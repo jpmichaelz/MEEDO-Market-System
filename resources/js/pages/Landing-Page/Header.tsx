@@ -1,17 +1,10 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { ArrowDown, Store } from 'lucide-react';
 import { Button } from '../../components/ui/button';
-import HeroBanner from './HeroBanner';
 
 export default function Header() {
-
-    const { url } = usePage();
-
-
     return (
         <>
-            {url === '/' && <HeroBanner />}
-
             <header className="fixed top-0 z-50 w-full border-b border-white/10 bg-white/90 backdrop-blur-md transition-all duration-300 supports-backdrop-filter:bg-white/60">
                 <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 sm:px-8 lg:px-12">
                     {/* Logo */}
@@ -129,6 +122,5 @@ export default function Header() {
                 </div>
             </header>
         </>
-
     );
 }

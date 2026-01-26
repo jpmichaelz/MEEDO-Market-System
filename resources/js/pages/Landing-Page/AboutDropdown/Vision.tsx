@@ -47,10 +47,10 @@ export default function Vision() {
                             variants={item}
                             className="mx-auto mt-4 max-w-2xl text-lg text-slate-600"
                         >
-                            We envision a public market ecosystem that sets
-                            the standard for efficiency, cleanliness, and
-                            economic vitality—powered by technology and
-                            driven by community values.
+                            We envision a public market ecosystem that sets the
+                            standard for efficiency, cleanliness, and economic
+                            vitality—powered by technology and driven by
+                            community values.
                         </motion.p>
                     </motion.div>
 
