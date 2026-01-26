@@ -1,0 +1,108 @@
+import { motion } from 'framer-motion';
+import { Globe, Lightbulb, Rocket } from 'lucide-react';
+import Footer from '../Footer';
+import Header from '../Header';
+
+export default function Vision() {
+    const container = {
+        hidden: { opacity: 0 },
+        show: {
+            opacity: 1,
+            transition: {
+                staggerChildren: 0.2,
+            },
+        },
+    };
+
+    const item = {
+        hidden: { opacity: 0, y: 20 },
+        show: { opacity: 1, y: 0 },
+    };
+
+    return (
+        <>
+            <Header />
+            <section id="vision" className="bg-white py-24">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                    <motion.div
+                        initial="hidden"
+                        whileInView="show"
+                        viewport={{ once: true }}
+                        variants={container}
+                        className="text-center"
+                    >
+                        <motion.h2
+                            variants={item}
+                            className="text-base font-semibold tracking-wide text-blue-600 uppercase"
+                        >
+                            Our Vision
+                        </motion.h2>
+                        <motion.p
+                            variants={item}
+                            className="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl"
+                        >
+                            A Future-Ready Marketplace for Everyone
+                        </motion.p>
+                        <motion.p
+                            variants={item}
+                            className="mx-auto mt-4 max-w-2xl text-lg text-slate-600"
+                        >
+                            We envision a public market ecosystem that sets
+                            the standard for efficiency, cleanliness, and
+                            economic vitality—powered by technology and
+                            driven by community values.
+                        </motion.p>
+                    </motion.div>
+
+                    <div className="mt-16 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                        {[
+                            {
+                                title: 'Regional Leader in Market Innovation',
+                                description:
+                                    'Setting the standard for market operations across the region through cutting-edge technology and innovative solutions.',
+                                icon: Globe,
+                                color: 'bg-blue-100 text-blue-600',
+                            },
+                            {
+                                title: 'Smart & Sustainable Operations',
+                                description:
+                                    'Implementing intelligent systems that ensure environmental responsibility while maximizing operational efficiency.',
+                                icon: Lightbulb,
+                                color: 'bg-green-100 text-green-600',
+                            },
+                            {
+                                title: '2030 Goals',
+                                description:
+                                    '100% Cashless Payment Adoption, Zero-Waste Management Systems, and Fully Digital Vendor Licensing.',
+                                icon: Rocket,
+                                color: 'bg-purple-100 text-purple-600',
+                            },
+                        ].map((card, index) => (
+                            <motion.div
+                                key={index}
+                                initial={{ opacity: 0, y: 20 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ delay: index * 0.2 }}
+                                className="relative rounded-2xl border border-slate-100 bg-slate-50 p-8 transition-shadow hover:shadow-lg"
+                            >
+                                <div
+                                    className={`mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl ${card.color}`}
+                                >
+                                    <card.icon className="h-6 w-6" />
+                                </div>
+                                <h3 className="mb-2 text-xl font-bold text-slate-900">
+                                    {card.title}
+                                </h3>
+                                <p className="text-slate-600">
+                                    {card.description}
+                                </p>
+                            </motion.div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+            <Footer />
+        </>
+    );
+}

@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Button } from '../ui/button';
+import { Button } from '../../components/ui/button';
 
 export default function CallToAction() {
     return (

@@ -16,4 +16,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     })->name('dashboard');
 });
 
-require __DIR__.'/settings.php';
+// Landing Page Route
+Route::get('/mission', function () {
+    return Inertia::render('Landing-Page/AboutDropdown/Mission');
+});
+Route::get('/vision', function () {
+    return Inertia::render('Landing-Page/AboutDropdown/Vision');;
+});
+Route::get('/about', function () {
+    return Inertia::render('Landing-Page/About');;
+});
+
+require __DIR__ . '/settings.php';

@@ -1,15 +1,36 @@
-import About from '@/components/landing-page/About';
-import Mission from '@/components/landing-page/AboutDropdown/Mission';
-import Vision from '@/components/landing-page/AboutDropdown/Vision';
-import CallToAction from '@/components/landing-page/CallToAction';
-import FeatureStall from '@/components/landing-page/FeatureStall';
-import Footer from '@/components/landing-page/Footer';
-import Header from '@/components/landing-page/Header';
-import HeroBanner from '@/components/landing-page/HeroBanner';
-import Services from '@/components/landing-page/Services';
-import { Head } from '@inertiajs/react';
+import About from '@/pages/Landing-Page/About';
+import CallToAction from '@/pages/Landing-Page/CallToAction';
+import FeatureStall from '@/pages/Landing-Page/FeatureStall';
+import Footer from '@/pages/Landing-Page/Footer';
+import Header from '@/pages/Landing-Page/Header';
+import HeroBanner from '@/pages/Landing-Page/HeroBanner';
+import Services from '@/pages/Landing-Page/Services';
+import { Head, usePage } from '@inertiajs/react';
+import { useEffect } from 'react';
 
 const LandingPage = () => {
+    const { url } = usePage();
+
+    useEffect(() => {
+        // Handle hash navigation - scroll to section after page loads
+        const hash = window.location.hash;
+        if (hash) {
+            // Small delay to ensure page is fully rendered
+            setTimeout(() => {
+                const element = document.querySelector(hash);
+                if (element) {
+                    const headerOffset = 80; // Account for fixed header
+                    const elementPosition = element.getBoundingClientRect().top;
+                    const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+                    window.scrollTo({
+                        top: offsetPosition,
+                        behavior: 'smooth',
+                    });
+                }
+            }, 100);
+        }
+    }, [url]);
     const container = {
         hidden: { opacity: 0 },
         show: {
@@ -40,12 +61,6 @@ const LandingPage = () => {
 
             {/* About Section */}
             <About />
-
-            {/* Mission Section */}
-            <Mission />
-
-            {/* Vision Section */}
-            <Vision />
 
             {/* Services Section */}
             <Services />
