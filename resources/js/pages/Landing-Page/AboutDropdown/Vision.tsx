@@ -22,7 +22,10 @@ export default function Vision() {
     return (
         <>
             <Header />
-            <section id="vision" className="bg-white py-24">
+            <section
+                id="vision"
+                className="mt-16 origin-top scale-[0.9] bg-white py-24"
+            >
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <motion.div
                         initial="hidden"
@@ -47,10 +50,15 @@ export default function Vision() {
                             variants={item}
                             className="mx-auto mt-4 max-w-2xl text-lg text-slate-600"
                         >
-                            We envision a public market ecosystem that sets the
-                            standard for efficiency, cleanliness, and economic
-                            vitality—powered by technology and driven by
-                            community values.
+                            Balingasag a premier agri-industrial city in the
+                            east of Misamis Oriental with disaster resilient
+                            infrastructures that complement a robust, vibrant
+                            economy, rooted on its rich culture and heritage
+                            with sustainable and balanced ecology, adaptive to
+                            changing environment, with god-loving,
+                            child-friendly, healthy, and empowered citizenry,
+                            with leaders of strong political will, responsive
+                            and peace and development-oriented.
                         </motion.p>
                     </motion.div>
 

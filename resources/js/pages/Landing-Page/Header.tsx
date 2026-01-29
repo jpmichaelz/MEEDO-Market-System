@@ -1,19 +1,18 @@
 import { Link } from '@inertiajs/react';
-import { ArrowDown, Store } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import { Button } from '../../components/ui/button';
+import SystemLogo from './SystemLogo';
 
 export default function Header() {
     return (
         <>
-            <header className="fixed top-0 z-50 w-full border-b border-white/10 bg-white/90 backdrop-blur-md transition-all duration-300 supports-backdrop-filter:bg-white/60">
-                <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 sm:px-8 lg:px-12">
+            <header className="fixed top-0 z-50 w-full border-b border-gray-400 bg-white/90 backdrop-blur-md transition-all duration-300 supports-backdrop-filter:bg-white/80">
+                <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 sm:px-8 lg:px-12">
                     {/* Logo */}
-                    <Link href="/" className="flex items-center gap-2">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white">
-                            <Store className="h-5 w-5" />
-                        </div>
-                        <span className="text-xl font-bold tracking-tight text-slate-900">
-                            MEEDO
+                    <Link href="/" className="flex flex-col items-start gap-1">
+                        <SystemLogo />
+                        <span className="text-sm font-medium text-gray-600">
+                            Municipal Economic Enterprise Development Office
                         </span>
                     </Link>
 

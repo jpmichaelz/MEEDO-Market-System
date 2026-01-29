@@ -1,7 +1,8 @@
-import { Button } from '@/components/ui/button';
 import { Link } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
 
 export default function HeroBanner() {
     return (

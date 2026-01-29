@@ -1,4 +1,5 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
+
 import InputError from '@/components/input-error';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
@@ -6,8 +7,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import AuthSimpleLayout from '@/layouts/auth/auth-simple-layout';
-import { register } from '@/routes';
+import SystemLogo from '@/pages/Landing-Page/SystemLogo';
+import { home, register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 
@@ -23,98 +24,160 @@ export default function Login({
     canRegister,
 }: Props) {
     return (
-        <AuthSimpleLayout
-            title="Welcome back"
-            description="Enter your email to sign in to your account"
-        >
+        <>
             <Head title="Log in" />
+            <div className="relative flex min-h-svh items-center justify-center overflow-hidden bg-white px-4 py-6">
+                {/* Subtle abstract background for a minimal, official feel */}
+                <div className="pointer-events-none absolute inset-0">
+                    <div className="absolute -top-16 -left-16 h-40 w-40 rounded-full bg-blue-100" />
+                    <div className="absolute top-1/3 right-0 h-32 w-32 rounded-full bg-yellow-100" />
+                    <div className="absolute bottom-0 left-1/4 h-24 w-64 bg-gradient-to-r from-blue-50 via-yellow-50 to-transparent" />
+                </div>
 
-            <Form
-                {...store.form()}
-                resetOnSuccess={['password']}
-                className="flex flex-col gap-6"
-            >
-                {({ processing, errors }) => (
-                    <>
-                        <div className="grid gap-6">
-                            <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    name="email"
-                                    required
-                                    autoFocus
-                                    tabIndex={1}
-                                    autoComplete="email"
-                                    placeholder="email@example.com"
-                                />
-                                <InputError message={errors.email} />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <div className="flex items-center">
-                                    <Label htmlFor="password">Password</Label>
-                                    {canResetPassword && (
-                                        <TextLink
-                                            href={request()}
-                                            className="ml-auto text-sm"
-                                            tabIndex={5}
-                                        >
-                                            Forgot password?
-                                        </TextLink>
-                                    )}
-                                </div>
-                                <Input
-                                    id="password"
-                                    type="password"
-                                    name="password"
-                                    required
-                                    tabIndex={2}
-                                    autoComplete="current-password"
-                                    placeholder="Password"
-                                />
-                                <InputError message={errors.password} />
-                            </div>
-
-                            <div className="flex items-center space-x-3">
-                                <Checkbox
-                                    id="remember"
-                                    name="remember"
-                                    tabIndex={3}
-                                />
-                                <Label htmlFor="remember">Remember me</Label>
-                            </div>
-
-                            <Button
-                                type="submit"
-                                className="mt-4 w-full rounded-full bg-blue-600 hover:bg-blue-700"
-                                tabIndex={4}
-                                disabled={processing}
-                                data-test="login-button"
+                <div className="relative w-full max-w-4xl scale-[0.9]">
+                    {/* Two-column layout */}
+                    <div className="flex flex-col gap-6 rounded-2xl border border-blue-100 bg-white p-6 shadow-xl ring-1 shadow-blue-100/80 ring-blue-50 lg:flex-row">
+                        {/* Left column - Logo and branding */}
+                        <div className="flex flex-1 flex-col items-center justify-center gap-4">
+                            <Link
+                                href={home()}
+                                className="flex flex-col items-center gap-2 text-center font-semibold text-slate-900"
                             >
-                                {processing && <Spinner />}
-                                Log in
-                            </Button>
+                                <div className="scale-150 transform">
+                                    <SystemLogo />
+                                </div>
+                            </Link>
+
+                            <div className="space-y-2 text-center">
+                                <h1 className="text-2xl font-bold text-slate-900">
+                                    Welcome Back
+                                </h1>
+                                <p className="mx-auto max-w-xs text-sm text-slate-600">
+                                    Sign in to your account to access the MEEDO
+                                    Market System.
+                                </p>
+                            </div>
                         </div>
 
-                        {canRegister && (
-                            <div className="text-center text-sm text-muted-foreground">
-                                Don't have an account?{' '}
-                                <TextLink href={register()} tabIndex={5}>
-                                    Sign up
-                                </TextLink>
-                            </div>
-                        )}
-                    </>
-                )}
-            </Form>
+                        {/* Right column - Login form */}
+                        <div className="flex flex-1 flex-col justify-center pl-6">
+                            <div className="space-y-4">
+                                <div className="space-y-1">
+                                    <h2 className="text-xl font-semibold text-slate-900">
+                                        Log in to your account
+                                    </h2>
+                                    <p className="text-xs text-slate-500">
+                                        Use your work email and password to
+                                        access the system.
+                                    </p>
+                                </div>
 
-            {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    {status}
+                                <Form
+                                    {...store.form()}
+                                    resetOnSuccess={['password']}
+                                    className="flex flex-col gap-6"
+                                >
+                                    {({ processing, errors }) => (
+                                        <>
+                                            <div className="grid gap-6">
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="email">
+                                                        Email address
+                                                    </Label>
+                                                    <Input
+                                                        id="email"
+                                                        type="email"
+                                                        name="email"
+                                                        required
+                                                        autoFocus
+                                                        tabIndex={1}
+                                                        autoComplete="email"
+                                                        placeholder="email@example.com"
+                                                    />
+                                                    <InputError
+                                                        message={errors.email}
+                                                    />
+                                                </div>
+
+                                                <div className="grid gap-2">
+                                                    <div className="flex items-center">
+                                                        <Label htmlFor="password">
+                                                            Password
+                                                        </Label>
+                                                        {canResetPassword && (
+                                                            <TextLink
+                                                                href={request()}
+                                                                className="ml-auto text-sm"
+                                                                tabIndex={5}
+                                                            >
+                                                                Forgot password?
+                                                            </TextLink>
+                                                        )}
+                                                    </div>
+                                                    <Input
+                                                        id="password"
+                                                        type="password"
+                                                        name="password"
+                                                        required
+                                                        tabIndex={2}
+                                                        autoComplete="current-password"
+                                                        placeholder="Password"
+                                                    />
+                                                    <InputError
+                                                        message={
+                                                            errors.password
+                                                        }
+                                                    />
+                                                </div>
+
+                                                <div className="flex items-center space-x-3">
+                                                    <Checkbox
+                                                        id="remember"
+                                                        name="remember"
+                                                        tabIndex={3}
+                                                    />
+                                                    <Label htmlFor="remember">
+                                                        Remember me
+                                                    </Label>
+                                                </div>
+
+                                                <Button
+                                                    type="submit"
+                                                    className="mt-4 w-full rounded-full bg-blue-600 text-white hover:bg-blue-700"
+                                                    tabIndex={4}
+                                                    disabled={processing}
+                                                    data-test="login-button"
+                                                >
+                                                    {processing && <Spinner />}
+                                                    Log in
+                                                </Button>
+                                            </div>
+
+                                            {canRegister && (
+                                                <div className="text-center text-sm text-muted-foreground">
+                                                    Don't have an account?{' '}
+                                                    <TextLink
+                                                        href={register()}
+                                                        tabIndex={5}
+                                                    >
+                                                        Sign up
+                                                    </TextLink>
+                                                </div>
+                                            )}
+                                        </>
+                                    )}
+                                </Form>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            )}
-        </AuthSimpleLayout>
+
+                {status && (
+                    <div className="mb-4 text-center text-sm font-medium text-slate-700">
+                        {status}
+                    </div>
+                )}
+            </div>
+        </>
     );
 }

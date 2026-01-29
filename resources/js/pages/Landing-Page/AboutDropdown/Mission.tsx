@@ -22,7 +22,10 @@ export default function Mission() {
     return (
         <>
             <Header />
-            <section id="mission" className="bg-white py-24">
+            <section
+                id="mission"
+                className="mt-16 origin-top scale-[0.9] bg-white py-24"
+            >
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <motion.div
                         initial="hidden"

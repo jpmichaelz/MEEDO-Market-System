@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { CheckCircle2, ShieldCheckIcon, Store } from 'lucide-react';
+import { CheckCircle2, ShieldCheckIcon } from 'lucide-react';
 
 export default function About() {
     const container = {
@@ -74,7 +74,11 @@ export default function About() {
                     <div className="relative">
                         <div className="aspect-square overflow-hidden rounded-2xl bg-slate-200 shadow-xl">
                             <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-blue-50 to-slate-100 text-slate-300">
-                                <Store className="h-32 w-32 opacity-20" />
+                                <img
+                                    src="/Images/Peoples Palace.jpg"
+                                    alt="LGU People's Palace"
+                                    className="h-full w-full object-cover"
+                                />
                             </div>
                         </div>
                         {/* Floating Card */}
