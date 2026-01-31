@@ -1,6 +1,6 @@
 import About from '@/pages/Landing-Page/About';
 import CallToAction from '@/pages/Landing-Page/CallToAction';
-import FeatureStall from '@/pages/Landing-Page/FeatureStall';
+import FeaturedSection from '@/pages/Landing-Page/FeatureSection';
 import Footer from '@/pages/Landing-Page/Footer';
 import Header from '@/pages/Landing-Page/Header';
 import HeroBanner from '@/pages/Landing-Page/HeroBanner';
@@ -19,7 +19,7 @@ const LandingPage = () => {
             <HeroBanner />
 
             {/* Featured Stalls Section */}
-            <FeatureStall />
+            <FeaturedSection />
 
             {/* About Section */}
             <About />

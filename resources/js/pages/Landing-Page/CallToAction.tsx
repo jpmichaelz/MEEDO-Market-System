@@ -3,7 +3,7 @@ import { Button } from '../../components/ui/button';
 
 export default function CallToAction() {
     return (
-        <section className="bg-blue-600 py-20">
+        <section className="bg-blue-800 py-20">
             <div className="mx-auto max-w-4xl px-6 text-center sm:px-8 lg:px-12">
                 <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
                     Ready to start your business journey?
