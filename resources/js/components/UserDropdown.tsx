@@ -1,0 +1,64 @@
+// components/UserDropdown.tsx
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Link } from '@inertiajs/react';
+import { LogOut, Settings, UserCircle2 } from 'lucide-react';
+
+interface AuthUser {
+    id: number;
+    name: string;
+    role: string;
+}
+
+interface UserDropdownProps {
+    scrolled: boolean;
+    user: AuthUser;
+}
+
+export default function UserDropdown({ scrolled, user }: UserDropdownProps) {
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <button className="flex items-center gap-2">
+                    <UserCircle2
+                        className={`stroke-[1.5] transition-all duration-300 ${scrolled ? 'h-7 w-7' : 'h-8 w-8'}`}
+                    />
+                    <span
+                        className={`hidden font-medium transition-all duration-300 lg:inline ${
+                            scrolled ? 'text-xs' : 'text-sm'
+                        }`}
+                    >
+                        {user.name}
+                    </span>
+                </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+                align="center"
+                side="bottom"
+                sideOffset={8}
+                className="w-48"
+            >
+                <DropdownMenuItem asChild>
+                    <Link href="/dashboard" className="flex items-center gap-2">
+                        <Settings className="h-4 w-4" /> Profile
+                    </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                    <Link
+                        href="/logout"
+                        method="post"
+                        className="flex items-center gap-2"
+                    >
+                        <LogOut className="h-4 w-4" /> Logout
+                    </Link>
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+}

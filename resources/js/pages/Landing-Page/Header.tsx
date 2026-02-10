@@ -1,17 +1,42 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { ArrowDown, MenuIcon, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+
+import UserDropdown from '@/components/UserDropdown';
 import { Button } from '../../components/ui/button';
 import SystemLogo from './SystemLogo';
 
+interface AuthUser {
+    id: number;
+    name: string;
+    role: string;
+}
+
+interface AuthProps {
+    user: AuthUser | null;
+}
+
+interface PageProps {
+    auth: AuthProps;
+    [key: string]: unknown;
+}
+
 export default function Header() {
     const [isOpen, setIsOpen] = useState(false);
+    const { auth } = usePage<PageProps>().props;
+    const [scrolled, setScrolled] = useState(false);
+
+    useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY > 50);
+        window.addEventListener('scroll', onScroll);
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
 
     const navLinks = [
         { name: 'About MEEDO', href: '/#about' },
-        { name: 'Mission', href: '/#mission' },
-        { name: 'Vision', href: '/#vision' },
-        { name: 'Partners & LGU', href: '/#partners' },
+        { name: 'Mission', href: '/mission' },
+        { name: 'Vision', href: '/vision' },
+        { name: 'Services', href: '/#services' },
     ];
 
     const solutionLinks = [
@@ -22,24 +47,46 @@ export default function Header() {
     ];
 
     return (
-        <header className="fixed top-0 z-50 w-full border-b border-gray-200 bg-white/90 backdrop-blur-md">
-            <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:h-20 md:px-8 lg:px-12">
+        <header
+            className={`fixed top-0 z-50 w-full border-b border-gray-200 bg-white/90 backdrop-blur-md transition-all duration-300 ${scrolled ? 'h-14 shadow-sm md:h-16' : 'h-16 md:h-20'}`}
+        >
+            <div
+                className={`mx-auto flex max-w-7xl items-center justify-between px-4 transition-all duration-300 md:px-8 lg:px-12 ${scrolled ? 'h-14 md:h-16' : 'h-16 md:h-20'}`}
+            >
                 {/* Logo */}
-                <Link href="/" className="flex flex-col">
-                    <SystemLogo />
-                    <span className="hidden text-xs font-medium text-gray-600 md:block">
+                <Link
+                    href="/"
+                    className="flex flex-col transition-all duration-300"
+                >
+                    <div
+                        className={`transition-transform duration-300 ${
+                            scrolled ? 'scale-90' : 'scale-100'
+                        }`}
+                    >
+                        <SystemLogo />
+                    </div>
+
+                    <span
+                        className={`hidden overflow-hidden font-medium text-gray-600 transition-all duration-300 md:block ${scrolled ? 'h-0 text-[10px] opacity-0' : 'h-auto text-xs opacity-100'}`}
+                    >
                         Municipal Economic Enterprise Development Office
                     </span>
-                    <span className="text-xs font-medium text-gray-600 md:hidden">
+
+                    <span
+                        className={`font-medium text-gray-600 transition-all duration-300 md:hidden ${scrolled ? 'text-[10px]' : 'text-xs'}`}
+                    >
                         MEEDO
                     </span>
                 </Link>
 
-                {/* Desktop / Tablet Navigation */}
-                <nav className="hidden items-center gap-6 md:flex">
-                    {/* About */}
+                {/* Desktop Navigation */}
+                <nav
+                    className={`hidden items-center transition-all duration-300 md:flex ${scrolled ? 'gap-4 text-sm' : 'text-md gap-6'}`}
+                >
                     <div className="group relative">
-                        <span className="text-md flex cursor-pointer items-center gap-1 font-medium text-slate-600 hover:text-blue-600">
+                        <span
+                            className={`flex cursor-pointer items-center gap-1 font-medium text-slate-600 transition-all duration-300 hover:text-blue-600 ${scrolled ? 'text-sm' : 'text-md'}`}
+                        >
                             About
                             <ArrowDown className="h-3 w-3 transition-transform group-hover:rotate-180" />
                         </span>
@@ -56,9 +103,10 @@ export default function Header() {
                         </div>
                     </div>
 
-                    {/* Solutions */}
                     <div className="group relative">
-                        <span className="text-md flex cursor-pointer items-center gap-1 font-medium text-slate-600 hover:text-blue-600">
+                        <span
+                            className={`flex cursor-pointer items-center gap-1 font-medium text-slate-600 transition-all duration-300 hover:text-blue-600 ${scrolled ? 'text-sm' : 'text-md'}`}
+                        >
                             Solutions
                             <ArrowDown className="h-3 w-3 transition-transform group-hover:rotate-180" />
                         </span>
@@ -77,39 +125,49 @@ export default function Header() {
 
                     <Link
                         href="/#policies"
-                        className="text-md font-medium text-slate-600 hover:text-blue-600"
+                        className={`font-medium text-slate-600 transition-all duration-300 hover:text-blue-600 ${scrolled ? 'text-sm' : 'text-md'}`}
                     >
                         Policies
                     </Link>
                     <Link
                         href="/#contact"
-                        className="text-md font-medium text-slate-600 hover:text-blue-600"
+                        className={`font-medium text-slate-600 transition-all duration-300 hover:text-blue-600 ${scrolled ? 'text-sm' : 'text-md'}`}
                     >
                         Contact
                     </Link>
                 </nav>
 
-                {/* Actions */}
-                <div className="hidden items-center gap-3 md:flex">
-                    <Link href="/login">
-                        <Button
-                            variant="ghost"
-                            className="font-semibold text-slate-600 hover:text-blue-600"
-                        >
-                            Sign In
-                        </Button>
-                    </Link>
-                    <Link href="/register">
-                        <Button className="cursor-pointer rounded-full bg-blue-900 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-800">
-                            Get Started
-                        </Button>
-                    </Link>
+                {/* Auth */}
+                <div className="flex items-center gap-4">
+                    {auth.user ? (
+                        <div className="relative">
+                            <UserDropdown
+                                scrolled={scrolled}
+                                user={auth.user}
+                            />
+                        </div>
+                    ) : (
+                        <div className="flex items-center gap-2">
+                            <Link
+                                href="/login"
+                                className={`font-medium text-gray-600 transition-all duration-300 hover:text-blue-600 ${scrolled ? 'text-xs' : 'text-sm'}`}
+                            >
+                                Log in
+                            </Link>
+                            <Link
+                                href="/register"
+                                className={`rounded-full bg-blue-600 font-medium text-white transition-all duration-300 hover:bg-blue-700 ${scrolled ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm'}`}
+                            >
+                                Register
+                            </Link>
+                        </div>
+                    )}
                 </div>
 
-                {/* Mobile Menu Button */}
+                {/* Mobile Toggle */}
                 <button
                     onClick={() => setIsOpen(!isOpen)}
-                    className="rounded-md p-2 text-gray-600 hover:bg-gray-500 md:hidden"
+                    className="rounded-md p-2 text-gray-600 hover:bg-gray-100 md:hidden"
                 >
                     {isOpen ? (
                         <X className="h-6 w-6" />
@@ -129,7 +187,7 @@ export default function Header() {
                         <Link
                             key={link.name}
                             href={link.href}
-                            className="block py-2 text-gray-700"
+                            className="block py-2"
                         >
                             {link.name}
                         </Link>
@@ -142,23 +200,17 @@ export default function Header() {
                         <Link
                             key={link.name}
                             href={link.href}
-                            className="block py-2 text-gray-700"
+                            className="block py-2"
                         >
                             {link.name}
                         </Link>
                     ))}
 
                     <div className="pt-4">
-                        <Link
-                            href="/#policies"
-                            className="block py-2 text-gray-700"
-                        >
+                        <Link href="/#policies" className="block py-2">
                             Policies
                         </Link>
-                        <Link
-                            href="/#contact"
-                            className="block py-2 text-gray-700"
-                        >
+                        <Link href="/#contact" className="block py-2">
                             Contact
                         </Link>
                         <Link href="/login">

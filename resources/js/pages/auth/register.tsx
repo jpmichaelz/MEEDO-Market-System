@@ -7,13 +7,14 @@ import { Spinner } from '@/components/ui/spinner';
 import { home, login } from '@/routes';
 import { store } from '@/routes/register';
 import { Form, Head, Link } from '@inertiajs/react';
+import { ArrowLeftFromLine } from 'lucide-react';
 import SystemLogo from '../Landing-Page/SystemLogo';
 
 export default function Register() {
     return (
         <>
             <Head title="Register" />
-            <div className="relative flex min-h-svh items-center justify-center overflow-hidden bg-white px-4 py-6">
+            <div className="relative flex min-h-svh items-center justify-center overflow-hidden bg-slate-100 px-4 py-6">
                 {/* Subtle abstract background for a minimal, official feel */}
                 <div className="pointer-events-none absolute inset-0">
                     <div className="absolute -top-16 -left-16 h-40 w-40 rounded-full bg-blue-100" />
@@ -24,6 +25,16 @@ export default function Register() {
                 <div className="relative w-full max-w-2xl scale-[0.9]">
                     {/* Single column layout */}
                     <div className="flex flex-col gap-6 rounded-2xl border border-blue-100 bg-white p-8 shadow-xl ring-1 shadow-blue-100/80 ring-blue-50">
+                        {/* Back button in top left of container */}
+                        <Link
+                            href={home()}
+                            className="absolute top-6 left-6 z-10"
+                        >
+                            <Button className="bg-blue-900 text-white hover:bg-blue-800">
+                                <ArrowLeftFromLine className="mr-2 h-4 w-4" />
+                                Back
+                            </Button>
+                        </Link>
                         {/* Logo and branding */}
                         <div className="flex flex-col items-center gap-4">
                             <Link
@@ -48,15 +59,6 @@ export default function Register() {
 
                         {/* Register form with two-column inputs */}
                         <div className="space-y-4">
-                            <div className="space-y-1">
-                                <h2 className="text-xl font-semibold text-slate-900">
-                                    Create your account
-                                </h2>
-                                <p className="text-xs text-slate-500">
-                                    Fill in your details to get started.
-                                </p>
-                            </div>
-
                             <Form
                                 {...store.form()}
                                 resetOnSuccess={[
