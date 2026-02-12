@@ -7,10 +7,14 @@ import { Spinner } from '@/components/ui/spinner';
 import { home, login } from '@/routes';
 import { store } from '@/routes/register';
 import { Form, Head, Link } from '@inertiajs/react';
-import { ArrowLeftFromLine } from 'lucide-react';
+import { ArrowLeftFromLine, EyeIcon, EyeOffIcon } from 'lucide-react';
+import { useState } from 'react';
 import SystemLogo from '../Landing-Page/SystemLogo';
 
 export default function Register() {
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
     return (
         <>
             <Head title="Register" />
@@ -30,8 +34,8 @@ export default function Register() {
                             href={home()}
                             className="absolute top-6 left-6 z-10"
                         >
-                            <Button className="bg-blue-900 text-white hover:bg-blue-800">
-                                <ArrowLeftFromLine className="mr-2 h-4 w-4" />
+                            <Button className="bg-blue-600 text-white hover:bg-blue-700">
+                                <ArrowLeftFromLine className="mr-2 h-3 w-3" />
                                 Back
                             </Button>
                         </Link>
@@ -72,8 +76,8 @@ export default function Register() {
                                     <>
                                         <div className="grid gap-6 md:grid-cols-2">
                                             <div className="grid gap-2">
-                                                <Label htmlFor="name">
-                                                    Name
+                                                <Label htmlFor="first_name">
+                                                    First Name
                                                 </Label>
                                                 <Input
                                                     id="name"
@@ -81,19 +85,39 @@ export default function Register() {
                                                     required
                                                     autoFocus
                                                     tabIndex={1}
-                                                    autoComplete="name"
-                                                    name="name"
-                                                    placeholder="Full name"
+                                                    autoComplete="first_name"
+                                                    name="first_name"
+                                                    placeholder="First Name"
                                                 />
                                                 <InputError
-                                                    message={errors.name}
+                                                    message={errors.first_name}
+                                                    className="mt-2"
+                                                />
+                                            </div>
+
+                                            <div className="grid gap-2">
+                                                <Label htmlFor="last_name">
+                                                    Last Name
+                                                </Label>
+                                                <Input
+                                                    id="last_name"
+                                                    type="text"
+                                                    required
+                                                    autoFocus
+                                                    tabIndex={1}
+                                                    autoComplete="last_name"
+                                                    name="last_name"
+                                                    placeholder="Last Name"
+                                                />
+                                                <InputError
+                                                    message={errors.last_name}
                                                     className="mt-2"
                                                 />
                                             </div>
 
                                             <div className="grid gap-2">
                                                 <Label htmlFor="email">
-                                                    Email address
+                                                    Email
                                                 </Label>
                                                 <Input
                                                     id="email"
@@ -110,18 +134,59 @@ export default function Register() {
                                             </div>
 
                                             <div className="grid gap-2">
+                                                <Label htmlFor="address">
+                                                    Address
+                                                </Label>
+                                                <Input
+                                                    id="address"
+                                                    type="text"
+                                                    required
+                                                    tabIndex={2}
+                                                    autoComplete="address"
+                                                    name="address"
+                                                    placeholder="address"
+                                                />
+                                                <InputError
+                                                    message={errors.address}
+                                                />
+                                            </div>
+
+                                            <div className="grid gap-2">
                                                 <Label htmlFor="password">
                                                     Password
                                                 </Label>
-                                                <Input
-                                                    id="password"
-                                                    type="password"
-                                                    required
-                                                    tabIndex={3}
-                                                    autoComplete="new-password"
-                                                    name="password"
-                                                    placeholder="Password"
-                                                />
+                                                <div className="relative">
+                                                    <Input
+                                                        id="password"
+                                                        type={
+                                                            showPassword
+                                                                ? 'text'
+                                                                : 'password'
+                                                        }
+                                                        required
+                                                        tabIndex={3}
+                                                        autoComplete="new-password"
+                                                        name="password"
+                                                        placeholder="Password"
+                                                        className="pr-10"
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setShowPassword(
+                                                                !showPassword,
+                                                            )
+                                                        }
+                                                        className="absolute top-1/2 right-3 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                                                        tabIndex={-1}
+                                                    >
+                                                        {showPassword ? (
+                                                            <EyeOffIcon className="h-4 w-4" />
+                                                        ) : (
+                                                            <EyeIcon className="h-4 w-4" />
+                                                        )}
+                                                    </button>
+                                                </div>
                                                 <InputError
                                                     message={errors.password}
                                                 />
@@ -131,15 +196,38 @@ export default function Register() {
                                                 <Label htmlFor="password_confirmation">
                                                     Confirm password
                                                 </Label>
-                                                <Input
-                                                    id="password_confirmation"
-                                                    type="password"
-                                                    required
-                                                    tabIndex={4}
-                                                    autoComplete="new-password"
-                                                    name="password_confirmation"
-                                                    placeholder="Confirm password"
-                                                />
+                                                <div className="relative">
+                                                    <Input
+                                                        id="password_confirmation"
+                                                        type={
+                                                            showConfirmPassword
+                                                                ? 'text'
+                                                                : 'password'
+                                                        }
+                                                        required
+                                                        tabIndex={4}
+                                                        autoComplete="new-password"
+                                                        name="password_confirmation"
+                                                        placeholder="Confirm password"
+                                                        className="pr-10"
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setShowConfirmPassword(
+                                                                !showConfirmPassword,
+                                                            )
+                                                        }
+                                                        className="absolute top-1/2 right-3 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                                                        tabIndex={-1}
+                                                    >
+                                                        {showConfirmPassword ? (
+                                                            <EyeOffIcon className="h-4 w-4" />
+                                                        ) : (
+                                                            <EyeIcon className="h-4 w-4" />
+                                                        )}
+                                                    </button>
+                                                </div>
                                                 <InputError
                                                     message={
                                                         errors.password_confirmation
