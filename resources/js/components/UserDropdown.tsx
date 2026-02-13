@@ -10,9 +10,16 @@ import { Link } from '@inertiajs/react';
 import { LogOut, Settings, UserCircle2 } from 'lucide-react';
 
 interface AuthUser {
-    id: number;
-    name: string;
-    role: string;
+    user_id: number;
+    first_name: string;
+    last_name: string;
+    email: string;
+    avatar?: string;
+    email_verified_at: string | null;
+    two_factor_enabled?: boolean;
+    created_at: string;
+    updated_at: string;
+    [key: string]: unknown;
 }
 
 interface UserDropdownProps {
@@ -33,7 +40,7 @@ export default function UserDropdown({ scrolled, user }: UserDropdownProps) {
                             scrolled ? 'text-xs' : 'text-sm'
                         }`}
                     >
-                        {user.name}
+                        {user.first_name}
                     </span>
                 </button>
             </DropdownMenuTrigger>

@@ -13,6 +13,7 @@ class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
+    protected $primaryKey = 'user_id';
 
     /**
      * The attributes that are mass assignable.
@@ -23,10 +24,12 @@ class User extends Authenticatable
         'first_name',
         'last_name',
         'email',
-        'address',
         'password',
-        'role',
     ];
+
+    public function vendor() {
+        return $this->hasOne(Vendor::class, 'user_id', 'user_id');
+    }
 
     /**
      * The attributes that should be hidden for serialization.

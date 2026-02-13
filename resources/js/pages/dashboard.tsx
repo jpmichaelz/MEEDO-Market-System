@@ -6,12 +6,16 @@ import type { BreadcrumbItem } from '@/types';
 import { Head } from '@inertiajs/react';
 import {
     CheckCircle,
+    ClipboardList,
     Clock,
     DollarSign,
+    FileText,
     Home,
+    MapPinned,
     Store,
     TrendingUp,
     Users,
+    UsersRound,
     XCircle,
 } from 'lucide-react';
 
@@ -26,28 +30,51 @@ export default function Dashboard() {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard" />
-            <div
-                className="flex h-full flex-1 flex-col gap-6 overflow-x-auto rounded-xl bg-gray-50 p-6"
-                style={{
-                    transform: 'scale(0.8)',
-                    transformOrigin: 'top left',
-                    width: '125%',
-                    height: '125%',
-                }}
-            >
-                {/* Welcome Section */}
-                <div className="rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 p-6 text-white">
-                    <h2 className="mb-2 text-3xl font-bold">
-                        Welcome back, Supervisor!
-                    </h2>
-                    <p className="text-blue-100">
-                        Here's what's happening with your market system today.
-                    </p>
+            <div className="flex h-full flex-1 flex-col gap-6 overflow-x-auto rounded-xl p-6">
+                {/* Quick Actions */}
+                <div className="rounded-xl border-0 bg-white p-6 shadow-sm">
+                    <h3 className="mb-4 text-lg font-semibold text-gray-900">
+                        Quick Actions
+                    </h3>
+                    <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+                        <button className="flex flex-col items-center gap-2 rounded-lg p-4 text-center transition-colors hover:bg-purple-50 hover:text-purple-700">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-purple-100">
+                                <MapPinned className="h-6 w-6 text-purple-600" />
+                            </div>
+                            <span className="text-sm font-medium">
+                                View Market Map
+                            </span>
+                        </button>
+                        <button className="flex flex-col items-center gap-2 rounded-lg p-4 text-center transition-colors hover:bg-blue-50 hover:text-blue-700">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-blue-100">
+                                <UsersRound className="h-6 w-6 text-blue-600" />
+                            </div>
+                            <span className="text-sm font-medium">
+                                View Vendors
+                            </span>
+                        </button>
+                        <button className="flex flex-col items-center gap-2 rounded-lg p-4 text-center transition-colors hover:bg-green-50 hover:text-green-700">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-green-100">
+                                <FileText className="h-6 w-6 text-green-600" />
+                            </div>
+                            <span className="text-sm font-medium">
+                                Generate Report
+                            </span>
+                        </button>
+                        <button className="flex flex-col items-center gap-2 rounded-lg p-4 text-center transition-colors hover:bg-gray-50 hover:text-gray-700">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-gray-100">
+                                <ClipboardList className="h-6 w-6 text-gray-600" />
+                            </div>
+                            <span className="text-sm font-medium">
+                                View Payment Records
+                            </span>
+                        </button>
+                    </div>
                 </div>
 
                 {/* Summary Cards */}
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-                    <Card className="bg-white">
+                    <Card className="border-0 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md">
                         <CardContent className="p-6">
                             <div className="flex items-center justify-between">
                                 <div>
@@ -68,7 +95,7 @@ export default function Dashboard() {
                         </CardContent>
                     </Card>
 
-                    <Card className="bg-white">
+                    <Card className="border-0 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md">
                         <CardContent className="p-6">
                             <div className="flex items-center justify-between">
                                 <div>
@@ -89,7 +116,7 @@ export default function Dashboard() {
                         </CardContent>
                     </Card>
 
-                    <Card className="bg-white">
+                    <Card className="border-0 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md">
                         <CardContent className="p-6">
                             <div className="flex items-center justify-between">
                                 <div>
@@ -110,7 +137,7 @@ export default function Dashboard() {
                         </CardContent>
                     </Card>
 
-                    <Card className="bg-white">
+                    <Card className="border-0 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md">
                         <CardContent className="p-6">
                             <div className="flex items-center justify-between">
                                 <div>
@@ -134,7 +161,7 @@ export default function Dashboard() {
 
                 {/* Applications Overview */}
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                    <Card className="bg-white lg:col-span-2">
+                    <Card className="border-0 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md lg:col-span-2">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
                                 <TrendingUp className="h-5 w-5" />
@@ -180,7 +207,7 @@ export default function Dashboard() {
                     </Card>
 
                     <div className="space-y-4">
-                        <Card className="bg-white">
+                        <Card className="border-0 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md">
                             <CardHeader>
                                 <CardTitle className="text-lg">
                                     Application Status
@@ -221,7 +248,7 @@ export default function Dashboard() {
 
                 {/* Latest Applications and Payment Overview */}
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                    <Card className="bg-white">
+                    <Card className="border-0 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md">
                         <CardHeader>
                             <CardTitle>Latest Applications</CardTitle>
                         </CardHeader>
@@ -307,7 +334,7 @@ export default function Dashboard() {
                         </CardContent>
                     </Card>
 
-                    <Card className="bg-white">
+                    <Card className="border-0 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md">
                         <CardHeader>
                             <CardTitle>Payment Overview</CardTitle>
                         </CardHeader>

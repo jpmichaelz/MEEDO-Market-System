@@ -37,8 +37,7 @@ return new class extends Migration
                 'remember_token'
             ]);
 
-            // Modify role column
-            $table->enum('role', ['head', 'market_supervisor', 'revenue_clerk_collector'])->default('vendor')->change();
+            // Role column will be added in a separate migration
         });
     }
 
@@ -57,7 +56,7 @@ return new class extends Migration
             $table->text('two_factor_recovery_codes')->nullable();
             $table->timestamp('two_factor_confirmed_at')->nullable();
             $table->string('remember_token', 100)->nullable();
-            $table->enum('role', ['vendor'])->default('vendor')->change();
+            // Role column will be added in a separate migration
         });
     }
 };

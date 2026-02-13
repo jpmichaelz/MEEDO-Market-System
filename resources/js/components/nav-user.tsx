@@ -21,6 +21,22 @@ export function NavUser() {
     const { state } = useSidebar();
     const isMobile = useIsMobile();
 
+    // Debug: Log the auth data
+    console.log('Auth data:', auth);
+    console.log('User data:', auth?.user);
+
+    // Fallback user if auth.user is undefined
+    const user = auth?.user || {
+        user_id: 0,
+        first_name: 'Guest',
+        last_name: 'User',
+        email: '',
+        avatar: undefined,
+        email_verified_at: null,
+        created_at: '',
+        updated_at: '',
+    };
+
     return (
         <SidebarMenu>
             <SidebarMenuItem>
@@ -31,7 +47,7 @@ export function NavUser() {
                             className="group text-sidebar-accent-foreground data-[state=open]:bg-sidebar-accent"
                             data-test="sidebar-menu-button"
                         >
-                            <UserInfo user={auth.user} />
+                            <UserInfo user={user} />
                             <ChevronsUpDown className="ml-auto size-4" />
                         </SidebarMenuButton>
                     </DropdownMenuTrigger>
@@ -46,7 +62,7 @@ export function NavUser() {
                                   : 'bottom'
                         }
                     >
-                        <UserMenuContent user={auth.user} />
+                        <UserMenuContent user={user} />
                     </DropdownMenuContent>
                 </DropdownMenu>
             </SidebarMenuItem>
