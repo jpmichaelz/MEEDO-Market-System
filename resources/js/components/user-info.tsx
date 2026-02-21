@@ -11,6 +11,11 @@ export function UserInfo({
 }) {
     const getInitials = useInitials();
 
+    // Defensive check for user
+    if (!user) {
+        return null;
+    }
+
     // Handle both old structure (name) and new structure (first_name)
     const displayName = user.first_name || user.last_name || 'Guest';
     const initials = getInitials(String(displayName));

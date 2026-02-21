@@ -1,4 +1,6 @@
 // components/UserDropdown.tsx
+import { Link } from '@inertiajs/react';
+import { LogOut, Settings, UserCircle2 } from 'lucide-react';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -6,8 +8,6 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Link } from '@inertiajs/react';
-import { LogOut, Settings, UserCircle2 } from 'lucide-react';
 
 interface AuthUser {
     user_id: number;
@@ -51,7 +51,23 @@ export default function UserDropdown({ scrolled, user }: UserDropdownProps) {
                 className="w-48"
             >
                 <DropdownMenuItem asChild>
-                    <Link href="/dashboard" className="flex items-center gap-2">
+                    <Link
+                        href={(() => {
+                            switch (user.role) {
+                                case 'vendor':
+                                    return '/vendor/dashboard';
+                                case 'head':
+                                    return '/head/dashboard';
+                                case 'market_supervisor':
+                                    return '/supervisor/dashboard';
+                                case 'revenue_clerk_collector':
+                                    return '/rcc/dashboard';
+                                default:
+                                    return '/dashboard';
+                            }
+                        })()}
+                        className="flex items-center gap-2"
+                    >
                         <Settings className="h-4 w-4" /> Profile
                     </Link>
                 </DropdownMenuItem>

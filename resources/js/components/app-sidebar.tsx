@@ -1,5 +1,6 @@
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
+import { sidebarMenus, type MenuItem } from '@/components/sidebar/menuConfig';
 import {
     Sidebar,
     SidebarContent,
@@ -11,23 +12,36 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { LayoutGrid } from 'lucide-react';
+
 import AppLogo from './app-logo';
 
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-];
+interface PageProps {
+    auth: {
+        user: {
+            role: string;
+        };
+    };
+    errors?: Record<string, string>;
+}
 
 export function AppSidebar() {
+    const page = usePage().props as PageProps;
+    const auth = page.auth;
+    const role = auth.user.role;
+
+    const menuItems: MenuItem[] = sidebarMenus[role] ?? [];
+
+    const mainNavItems: NavItem[] = menuItems.map((item) => ({
+        title: item.label,
+        href: item.href,
+        icon: item.icon || LayoutGrid,
+    }));
     return (
         <Sidebar
             collapsible="icon"
-            className="border-r border-gray-200 bg-white text-gray-800 [&_[data-sidebar=sidebar]]:border-r [&_[data-sidebar=sidebar]]:border-gray-200 [&_[data-sidebar=sidebar]]:bg-white [&_[data-sidebar=sidebar]]:text-gray-800"
+            className="border-r border-gray-200 bg-white text-gray-900 [&_[data-sidebar=sidebar]]:border-r [&_[data-sidebar=sidebar]]:border-gray-200 [&_[data-sidebar=sidebar]]:bg-white [&_[data-sidebar=sidebar]]:text-gray-900"
         >
             <SidebarHeader>
                 <SidebarMenu>
@@ -39,6 +53,7 @@ export function AppSidebar() {
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
+                <div className="mx-4 border-b border-gray-200"></div>
             </SidebarHeader>
 
             <SidebarContent>

@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
+use App\Http\Controllers\Head\DashboardController;
+use App\Http\Controllers\Head\ManageUserController;
 
 Route::get('/', function () {
     return Inertia::render('welcome', [
@@ -10,9 +12,45 @@ Route::get('/', function () {
     ]);
 })->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('dashboard', function () {
-        return Inertia::render('dashboard');
+// General Dashboard Route
+Route::get('/dashboard', function () {
+    return Inertia::render('dashboard');
+})->middleware('auth')->name('dashboard');
+
+// For Head Routing
+Route::middleware(['auth', 'role:head'])->prefix('head')->name('head.')->group(function () {
+
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Manage user Controller and routing
+    Route::get('/manage-users', [ManageUserController::class, 'index'])->name('manage-users');
+    Route::post('/users', [ManageUserController::class, 'store'])->name('users.store');
+    Route::get('/users/{user}/edit', [ManageUserController::class, 'edit'])->name('users.edit');
+    Route::put('/users/{user}', [ManageUserController::class, 'update'])->name('users.update');
+    Route::delete('/users/{user}', [ManageUserController::class, 'destroy'])->name('users.destroy');
+});
+
+// For Vendor Routing
+Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->group(function() {
+
+    Route::get('/dashboard', function () {
+        return Inertia::render('Vendor/Dashboard');
+    })->name('dashboard');
+});
+
+// For Market Supervisor Routing
+Route::middleware(['auth', 'role:market_supervisor'])->prefix('supervisor')->name('supervisor.')->group(function() {
+
+    Route::get('/dashboard', function () {
+        return Inertia::render('Supervisor/Dashboard');
+    })->name('dashboard');
+});
+
+// For Revenue Clerk Collector Routing
+Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name('rcc.')->group(function() {
+
+    Route::get('/dashboard', function () {
+        return Inertia::render('RCC/Dashboard');
     })->name('dashboard');
 });
 

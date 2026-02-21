@@ -1,7 +1,7 @@
-import { Button } from '@/components/ui/button';
 import { Link } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export default function HeroBanner() {
     return (
@@ -38,7 +38,7 @@ export default function HeroBanner() {
                         efficient, and digital marketplace ecosystem.
                     </p>
                     <div className="flex flex-col gap-4 sm:flex-row">
-                        <Link href="/apply">
+                        <Link href="/login">
                             <Button className="h-12 cursor-pointer rounded-full bg-blue-900 px-8 text-base font-semibold text-white shadow-lg transition-transform hover:scale-105 hover:bg-blue-800">
                                 Apply for a Stall
                                 <ArrowRight className="ml-2 h-5 w-5" />

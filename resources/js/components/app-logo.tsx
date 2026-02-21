@@ -1,6 +1,22 @@
+import { useSidebar } from '@/components/ui/sidebar';
 import SystemLogo from '@/pages/Landing-Page/SystemLogo';
 
 export default function AppLogo() {
+    const { state } = useSidebar();
+    const isCollapsed = state === 'collapsed';
+
+    if (isCollapsed) {
+        return (
+            <div className="flex items-center justify-center w-full">
+                <img
+                    src="/Images/MEEDOLogo.png"
+                    alt="MEEDO"
+                    className="h-5 w-12 dark:invert"
+                />
+            </div>
+        );
+    }
+
     return (
         <div className="flex flex-1 flex-col items-start">
             <div className="flex w-full items-center justify-start">

@@ -1,0 +1,214 @@
+import { Head, router, usePage } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import Swal from 'sweetalert2';
+
+import { Button } from '@/components/ui/button';
+import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
+import type { BreadcrumbItem } from '@/types';
+import { CreateUserModal } from './Create';
+import { EditUserModal } from './Edit';
+import type { Filters, PaginatedUsers, User } from './types';
+import UserFilter from './UserFilter';
+import UserTableList from './UserTableList';
+
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Manage Users', href: '/head/manage-users' },
+];
+
+export default function ManageUsers() {
+    const page = usePage<{ initialUsers?: PaginatedUsers }>();
+    const initialUsers = useMemo(
+        () => page.props.initialUsers?.data || [],
+        [page.props.initialUsers],
+    );
+
+    const [filters, setFilters] = useState<Filters>({
+        search: '',
+        role: '',
+        supervisor_id: '',
+    });
+    const [loading, setLoading] = useState(false);
+    const [users, setUsers] = useState<User[]>(initialUsers);
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const [editingUser, setEditingUser] = useState<User | null>(null);
+
+    const fetchFilteredUsers = useCallback(async () => {
+        const hasFilters = Object.values(filters).some(Boolean);
+        if (!hasFilters) {
+            setUsers(initialUsers);
+            return;
+        }
+
+        setLoading(true);
+        try {
+            const params = new URLSearchParams(
+                Object.entries(filters).filter(([, v]) => !!v) as [
+                    string,
+                    string,
+                ][],
+            ).toString();
+
+            const response = await fetch(`/head/manage-users?${params}`, {
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const data: PaginatedUsers = await response.json();
+            setUsers(data.data);
+        } catch (err) {
+            console.error('Failed to load users:', err);
+            setUsers([]);
+        } finally {
+            setLoading(false);
+        }
+    }, [filters, initialUsers]);
+
+    useEffect(() => {
+        fetchFilteredUsers();
+    }, [filters, fetchFilteredUsers]);
+
+    const updateFilter = (key: keyof Filters, value: string) => {
+        setFilters((prev) => ({ ...prev, [key]: value }));
+    };
+
+    const handleEditUser = async (user: User) => {
+        try {
+            const response = await fetch(`/head/users/${user.user_id}/edit`, {
+                headers: {
+                    Accept: 'application/json',
+                },
+            });
+
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const userData: User = await response.json();
+            setEditingUser(userData);
+            setIsEditModalOpen(true);
+        } catch (err) {
+            console.error('Failed to fetch user data:', err);
+            // Fallback to using the user data from the table if fetch fails
+            setEditingUser(user);
+            setIsEditModalOpen(true);
+        }
+    };
+
+    const handleCloseEditModal = () => {
+        setEditingUser(null);
+        setIsEditModalOpen(false);
+    };
+
+    const handleDeleteUser = async (user: User, event?: React.MouseEvent) => {
+        // Prevent any default behavior
+        if (event) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+
+        Swal.fire({
+            title: 'Are you sure?',
+            text: `You are about to delete ${user.first_name} ${user.last_name}.`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc2626', // red-600
+            cancelButtonColor: '#6b7280', // gray-500
+            confirmButtonText: 'Yes, delete it!',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                router.delete(`/head/users/${user.user_id}`, {
+                    preserveScroll: true,
+
+                    onStart: () => {
+                        Swal.fire({
+                            title: 'Deleting...',
+                            text: 'Please wait',
+                            allowOutsideClick: false,
+                            didOpen: () => {
+                                Swal.showLoading();
+                            },
+                        });
+                    },
+
+                    onSuccess: () => {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Deleted!',
+                            text: 'User has been deleted successfully.',
+                            confirmButtonColor: '#16a34a',
+                        });
+                    },
+
+                    onError: (errors) => {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Delete Failed',
+                            text: 'Something went wrong.',
+                            confirmButtonColor: '#dc2626',
+                        });
+
+                        console.error(errors);
+                    },
+                });
+            }
+        });
+    };
+
+    return (
+        <AppSidebarLayout breadcrumbs={breadcrumbs}>
+            <Head title="Manage Users" />
+
+            <div className="p-6 lg:p-8">
+                <div className="mx-auto max-w-7xl space-y-6">
+                    {/* Optional: small page-level title if you still want one outside */}
+                    {/* <h1 className="text-3xl font-bold text-gray-900">Manage Users</h1> */}
+
+                    {/* Main unified container – everything list-related */}
+                    <div className="rounded-xl border bg-white shadow-sm overflow-hidden">
+                        {/* Header section inside card */}
+                        <div className="border-b bg-blue-500/80 px-6 py-5">
+                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                                <h1 className="text-2xl font-semibold tracking-tight text-white">
+                                    Users
+                                </h1>
+                                <Button
+                                    className="gap-2 shadow-sm"
+                                    onClick={() => setIsCreateModalOpen(true)}
+                                >
+                                    <Plus size={16} />
+                                    Add User
+                                </Button>
+
+                                <CreateUserModal
+                                    open={isCreateModalOpen}
+                                    onOpenChange={setIsCreateModalOpen}
+                                />
+
+                                <EditUserModal
+                                    open={isEditModalOpen}
+                                    onOpenChange={handleCloseEditModal}
+                                    user={editingUser}
+                                />
+                            </div>
+                        </div>
+
+                        <UserFilter
+                            filters={filters}
+                            users={users}
+                            onFilterChange={updateFilter}
+                        />
+
+                        <UserTableList
+                            users={users}
+                            loading={loading}
+                            handleEditUser={handleEditUser}
+                            handleDeleteUser={handleDeleteUser}
+                        />
+                    </div>
+                </div>
+            </div>
+        </AppSidebarLayout>
+    );
+}

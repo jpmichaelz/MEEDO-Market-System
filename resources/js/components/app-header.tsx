@@ -69,6 +69,25 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
     const { auth } = page.props;
     const getInitials = useInitials();
     const { isCurrentUrl, whenCurrentUrl } = useCurrentUrl();
+
+    // Defensive check for auth.user
+    if (!auth?.user) {
+        return (
+            <>
+                <div className="border-b border-sidebar-border/80">
+                    <div className="mx-auto flex h-16 items-center px-4 md:max-w-7xl">
+                        <Link
+                            href={dashboard()}
+                            prefetch
+                            className="flex h-12 min-w-0 items-center space-x-2"
+                        >
+                            <AppLogo />
+                        </Link>
+                    </div>
+                </div>
+            </>
+        );
+    }
     return (
         <>
             <div className="border-b border-sidebar-border/80">
@@ -224,10 +243,12 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                     <Avatar className="size-8 overflow-hidden rounded-full">
                                         <AvatarImage
                                             src={auth.user.avatar}
-                                            alt={auth.user.name}
+                                            alt={`${auth.user.first_name || ''} ${auth.user.last_name || ''}`}
                                         />
                                         <AvatarFallback className="rounded-lg bg-neutral-200 text-black dark:bg-neutral-700 dark:text-white">
-                                            {getInitials(auth.user.name)}
+                                            {getInitials(
+                                                `${auth.user.first_name || ''} ${auth.user.last_name || ''}`,
+                                            )}
                                         </AvatarFallback>
                                     </Avatar>
                                 </Button>

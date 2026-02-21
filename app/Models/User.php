@@ -25,11 +25,9 @@ class User extends Authenticatable
         'last_name',
         'email',
         'password',
+        'role',
+        'contact_number',
     ];
-
-    public function vendor() {
-        return $this->hasOne(Vendor::class, 'user_id', 'user_id');
-    }
 
     /**
      * The attributes that should be hidden for serialization.
@@ -56,5 +54,13 @@ class User extends Authenticatable
             'two_factor_confirmed_at' => 'datetime',
             'role' => UserRole::class,
         ];
+    }
+
+    public function vendor() {
+        return $this->hasOne(Vendor::class, 'user_id', 'user_id');
+    }
+
+    public function ManageVendors() {
+        return $this->hasMany(Vendor::class, 'supervisor_id','user_id');
     }
 }
