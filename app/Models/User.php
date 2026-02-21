@@ -27,6 +27,7 @@ class User extends Authenticatable
         'password',
         'role',
         'contact_number',
+        'approval_status', // add this
     ];
 
     /**

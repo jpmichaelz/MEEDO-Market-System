@@ -5,6 +5,7 @@ use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use App\Http\Controllers\Head\DashboardController;
 use App\Http\Controllers\Head\ManageUserController;
+use App\Http\Controllers\Vendor\LetterOfIntentController;
 
 Route::get('/', function () {
     return Inertia::render('welcome', [
@@ -36,7 +37,10 @@ Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->g
     Route::get('/dashboard', function () {
         return Inertia::render('Vendor/Dashboard');
     })->name('dashboard');
+
+    Route::get('/letter-of-intent', [LetterOfIntentController::class, 'index'])->name('letter-of-intent.index');
 });
+
 
 // For Market Supervisor Routing
 Route::middleware(['auth', 'role:market_supervisor'])->prefix('supervisor')->name('supervisor.')->group(function() {

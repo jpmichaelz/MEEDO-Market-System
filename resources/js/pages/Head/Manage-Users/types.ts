@@ -8,6 +8,8 @@ export interface User {
     vendor?: {
         stall_name?: string;
         stall_number?: string;
+        account_status?: string;
+        approval_status?: string;
     } | null;
     created_at: string;
 }

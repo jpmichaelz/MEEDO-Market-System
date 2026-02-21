@@ -1,58 +1,61 @@
 import { motion } from 'framer-motion';
 import { ClipboardCheckIcon, MapPinIcon, ShieldCheckIcon } from 'lucide-react';
 
+const services = [
+    {
+        title: 'Digital Applications',
+        desc: 'Apply for stall rentals online and track your status in real-time.',
+        icon: ClipboardCheckIcon,
+        color: 'bg-blue-50 text-blue-600',
+    },
+    {
+        title: 'Interactive Mapping',
+        desc: 'View available stalls and dimensions on our digital market map.',
+        icon: MapPinIcon,
+        color: 'bg-purple-50 text-purple-600',
+    },
+    {
+        title: 'Secure Compliance',
+        desc: 'Manage contracts, permits, and payments with automated renewal alerts.',
+        icon: ShieldCheckIcon,
+        color: 'bg-amber-50 text-amber-600',
+    },
+];
+
 export default function Services() {
     return (
-        <section id="services" className="bg-white py-24">
-            <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
-                <div className="mx-auto mb-16 max-w-3xl text-center">
-                    <h2 className="text-base font-semibold tracking-wide text-blue-600 uppercase">
+        <section id="services" className="bg-slate-50 py-16">
+            <div className="mx-auto max-w-6xl px-6">
+                <div className="mx-auto mb-12 max-w-2xl text-center">
+                    <h2 className="text-sm font-bold tracking-widest text-blue-600 uppercase">
                         Our Services
                     </h2>
-                    <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                        Everything You Need to Run Your Stall
-                    </p>
-                    <p className="mt-4 text-base text-slate-600">
-                        From application to daily operations, MEEDO provides a
-                        comprehensive suite of tools for market vendors.
+                    <p className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">
+                        Everything You Need to{' '}
+                        <span className="text-blue-600">Run Your Stall</span>
                     </p>
                 </div>
 
-                <div className="grid gap-8 md:grid-cols-3">
-                    {[
-                        {
-                            title: 'Digital Applications',
-                            desc: 'Apply for stall rentals online. Track your application status in real-time without visiting the office.',
-                            icon: ClipboardCheckIcon,
-                            color: 'bg-blue-50 text-blue-600',
-                        },
-                        {
-                            title: 'Interactive Mapping',
-                            desc: 'View available stalls, check dimensions, and choose your preferred location using our digital market map.',
-                            icon: MapPinIcon,
-                            color: 'bg-purple-50 text-purple-600',
-                        },
-                        {
-                            title: 'Secure Compliance',
-                            desc: 'Manage contracts, permits, and payments securely. Get notified about renewals and deadlines.',
-                            icon: ShieldCheckIcon,
-                            color: 'bg-yellow-50 text-yellow-600',
-                        },
-                    ].map((service, i) => (
+                <div className="grid gap-6 md:grid-cols-3">
+                    {services.map((service, i) => (
                         <motion.div
                             key={i}
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ delay: i * 0.1 }}
                             whileHover={{ y: -5 }}
-                            className="group relative rounded-2xl border border-slate-100 bg-white p-8 shadow-sm transition-all hover:shadow-md"
+                            className="group relative rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:shadow-md hover:border-blue-200"
                         >
                             <div
-                                className={`mb-6 inline-flex h-14 w-14 items-center justify-center rounded-xl ${service.color}`}
+                                className={`mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${service.color}`}
                             >
-                                <service.icon className="h-7 w-7" />
+                                <service.icon className="h-6 w-6" />
                             </div>
-                            <h3 className="mb-3 text-xl font-bold text-slate-900">
+                            <h3 className="mb-2 text-lg font-bold text-slate-900">
                                 {service.title}
                             </h3>
-                            <p className="leading-relaxed text-slate-600">
+                            <p className="text-sm leading-relaxed text-slate-500">
                                 {service.desc}
                             </p>
                         </motion.div>

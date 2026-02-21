@@ -1,5 +1,5 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { UserPlus } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Swal from 'sweetalert2';
 
@@ -23,9 +23,13 @@ export default function ManageUsers() {
         [page.props.initialUsers],
     );
 
+    // Get URL parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialRole = urlParams.get('role') || '';
+
     const [filters, setFilters] = useState<Filters>({
         search: '',
-        role: '',
+        role: initialRole,
         supervisor_id: '',
     });
     const [loading, setLoading] = useState(false);
@@ -160,32 +164,38 @@ export default function ManageUsers() {
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Manage Users" />
 
-            <div className="p-6 lg:p-8">
-                <div className="mx-auto max-w-7xl space-y-6">
-                    {/* Optional: small page-level title if you still want one outside */}
-                    {/* <h1 className="text-3xl font-bold text-gray-900">Manage Users</h1> */}
-
+            <div className="p-4 lg:p-6">
+                <div className="mx-auto max-w-7xl space-y-4">
                     {/* Main unified container – everything list-related */}
                     <div className="rounded-xl border bg-white shadow-sm overflow-hidden">
                         {/* Header section inside card */}
-                        <div className="border-b bg-blue-500/80 px-6 py-5">
-                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                                <h1 className="text-2xl font-semibold tracking-tight text-white">
-                                    Users
-                                </h1>
+                        <div className="border-b bg-gradient-to-r from-blue-600 to-blue-500 px-6 py-5 rounded-t-lg">
+                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                                {/* Title + Subtext */}
+                                <div className="flex flex-col">
+                                    <h1 className="text-2xl font-semibold tracking-tight text-white">
+                                        User Management
+                                    </h1>
+                                    <p className="mt-1 text-sm text-blue-100">
+                                        Create your supervisor account to manage
+                                        operations efficiently
+                                    </p>
+                                </div>
+
+                                {/* Action Button */}
                                 <Button
-                                    className="gap-2 shadow-sm"
+                                    className="gap-2 shadow-sm bg-white text-blue-700 hover:bg-blue-50 border-blue-200 transition-colors"
                                     onClick={() => setIsCreateModalOpen(true)}
                                 >
-                                    <Plus size={16} />
+                                    <UserPlus size={16} />
                                     Add User
                                 </Button>
 
+                                {/* Modals */}
                                 <CreateUserModal
                                     open={isCreateModalOpen}
                                     onOpenChange={setIsCreateModalOpen}
                                 />
-
                                 <EditUserModal
                                     open={isEditModalOpen}
                                     onOpenChange={handleCloseEditModal}

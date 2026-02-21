@@ -36,18 +36,32 @@ export default function UserTableList({
             <div className="overflow-x-auto">
                 <Table>
                     <TableHeader>
-                        <TableRow className="bg-gray-50 border-b">
-                            <TableHead className="w-20 font-medium">
+                        <TableRow className="bg-gray-50/80 border-b border-gray-200">
+                            <TableHead className="w-16 font-semibold text-gray-700 text-sm">
                                 ID
                             </TableHead>
-                            <TableHead className="font-medium">Name</TableHead>
-                            <TableHead className="font-medium">Email</TableHead>
-                            <TableHead className="font-medium">Role</TableHead>
-                            <TableHead className="font-medium">Stall</TableHead>
-                            <TableHead className="font-medium">
-                                Created At
+                            <TableHead className="font-semibold text-gray-700 text-sm">
+                                Name
                             </TableHead>
-                            <TableHead className="text-right font-medium w-28">
+                            <TableHead className="font-semibold text-gray-700 text-sm">
+                                Email
+                            </TableHead>
+                            <TableHead className="font-semibold text-gray-700 text-sm">
+                                Role
+                            </TableHead>
+                            <TableHead className="font-semibold text-gray-700 text-sm">
+                                Stall
+                            </TableHead>
+                            <TableHead className="text-center font-semibold text-gray-700 text-sm">
+                                Account_Status
+                            </TableHead>
+                            <TableHead className="text-center font-semibold text-gray-700 text-sm">
+                                Approval_Status
+                            </TableHead>
+                            <TableHead className="font-semibold text-gray-700 text-sm">
+                                Created
+                            </TableHead>
+                            <TableHead className="text-center font-semibold text-gray-700 text-sm w-24">
                                 Actions
                             </TableHead>
                         </TableRow>
@@ -58,20 +72,35 @@ export default function UserTableList({
                         {loading ? (
                             <TableRow>
                                 <TableCell
-                                    colSpan={7}
-                                    className="h-48 text-center text-gray-500"
+                                    colSpan={8}
+                                    className="h-32 text-center text-gray-500"
                                 >
-                                    Loading users...
+                                    <div className="flex flex-col items-center justify-center space-y-2">
+                                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
+                                        <span className="text-sm">
+                                            Loading...
+                                        </span>
+                                    </div>
                                 </TableCell>
                             </TableRow>
                         ) : users.length === 0 ? (
                             /* Show empty state */
                             <TableRow>
                                 <TableCell
-                                    colSpan={7}
-                                    className="h-48 text-center text-gray-500"
+                                    colSpan={8}
+                                    className="h-32 text-center text-gray-500"
                                 >
-                                    No users found.
+                                    <div className="flex flex-col items-center justify-center space-y-1">
+                                        <div className="text-gray-400 text-2xl">
+                                            📋
+                                        </div>
+                                        <span className="text-gray-600 font-medium text-sm">
+                                            No users found
+                                        </span>
+                                        <span className="text-gray-400 text-xs">
+                                            Try adjusting filters
+                                        </span>
+                                    </div>
                                 </TableCell>
                             </TableRow>
                         ) : (
@@ -79,15 +108,15 @@ export default function UserTableList({
                             users.map((user) => (
                                 <TableRow
                                     key={user.user_id}
-                                    className="hover:bg-gray-50/70 transition-colors"
+                                    className="hover:bg-gray-50/50 border-b border-gray-100 transition-colors"
                                 >
-                                    <TableCell className="font-medium text-gray-600">
+                                    <TableCell className="font-medium text-gray-600 text-sm">
                                         #{user.user_id}
                                     </TableCell>
-                                    <TableCell className="font-medium">
+                                    <TableCell className="font-medium text-gray-900 text-sm">
                                         {user.first_name} {user.last_name}
                                     </TableCell>
-                                    <TableCell className="text-gray-600">
+                                    <TableCell className="text-gray-600 text-sm">
                                         {user.email}
                                     </TableCell>
                                     <TableCell>
@@ -95,7 +124,7 @@ export default function UserTableList({
                                             variant={getRoleBadgeVariant(
                                                 user.role,
                                             )}
-                                            className="text-xs font-medium px-2.5 py-0.5"
+                                            className="text-xs font-medium px-2 py-0.5"
                                         >
                                             {getRoleDisplay(user.role)}
                                         </Badge>
@@ -104,7 +133,7 @@ export default function UserTableList({
                                         {/* Show vendor info if exists */}
                                         {user.vendor ? (
                                             <div className="space-y-0.5">
-                                                <div className="font-medium text-gray-800">
+                                                <div className="font-medium text-gray-800 text-sm">
                                                     {user.vendor.stall_name ||
                                                         '—'}
                                                 </div>
@@ -114,12 +143,56 @@ export default function UserTableList({
                                                 </div>
                                             </div>
                                         ) : (
+                                            <span className="text-gray-400 text-sm">
+                                                —
+                                            </span>
+                                        )}
+                                    </TableCell>
+                                    <TableCell className="text-sm text-center">
+                                        {user.vendor ? (
+                                            <span
+                                                className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                                                    user.vendor
+                                                        .account_status ===
+                                                    'active'
+                                                        ? 'bg-green-100 text-green-800'
+                                                        : 'bg-gray-100 text-gray-800'
+                                                }`}
+                                            >
+                                                {user.vendor.account_status ||
+                                                    '—'}
+                                            </span>
+                                        ) : (
                                             <span className="text-gray-400">
                                                 —
                                             </span>
                                         )}
                                     </TableCell>
-                                    <TableCell className="text-gray-500 text-sm">
+                                    <TableCell className="text-sm text-center">
+                                        {user.vendor ? (
+                                            <span
+                                                className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                                                    user.vendor
+                                                        .approval_status ===
+                                                    'approved'
+                                                        ? 'bg-green-100 text-green-800'
+                                                        : user.vendor
+                                                                .approval_status ===
+                                                            'pending'
+                                                          ? 'bg-red-100 text-red-800'
+                                                          : 'bg-gray-100 text-gray-800'
+                                                }`}
+                                            >
+                                                {user.vendor.approval_status ||
+                                                    '—'}
+                                            </span>
+                                        ) : (
+                                            <span className="text-gray-400">
+                                                —
+                                            </span>
+                                        )}
+                                    </TableCell>
+                                    <TableCell className="text-gray-500 text-xs">
                                         {formatFilipinoTime(user.created_at)}
                                     </TableCell>
                                     <TableCell>
@@ -128,28 +201,28 @@ export default function UserTableList({
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
-                                                className="h-8 w-8 cursor-pointer"
+                                                className="h-7 w-7 hover:bg-blue-50 hover:text-blue-600 transition-colors"
                                             >
-                                                <Eye size={16} />
+                                                <Eye size={14} />
                                             </Button>
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
-                                                className="h-8 w-8 cursor-pointer"
+                                                className="h-7 w-7 hover:bg-blue-50 hover:text-blue-600 transition-colors"
                                                 onClick={() =>
                                                     handleEditUser(user)
                                                 }
                                             >
-                                                <Edit size={16} />
+                                                <Edit size={14} />
                                             </Button>
                                             <button
                                                 type="button"
-                                                className="h-8 w-8 text-red-600 hover:text-red-700 hover:bg-red-50 rounded-md flex items-center justify-center transition-colors cursor-pointer"
+                                                className="h-7 w-7 text-red-600 hover:text-red-700 hover:bg-red-50 rounded-md flex items-center justify-center transition-colors"
                                                 onClick={(e) =>
                                                     handleDeleteUser(user, e)
                                                 }
                                             >
-                                                <Trash2 size={16} />
+                                                <Trash2 size={14} />
                                             </button>
                                         </div>
                                     </TableCell>

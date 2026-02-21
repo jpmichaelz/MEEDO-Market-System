@@ -57,14 +57,13 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[425px]">
-                <DialogHeader>
-                    <DialogTitle className="text-xl">
+            <DialogContent className="sm:max-w-[500px] md:max-w-3xl">
+                <DialogHeader className="border-b border-gray-100 pb-4 bg-gradient-to-r from-blue-50 to-indigo-50 -mx-6 px-6">
+                    <DialogTitle className="text-xl font-semibold text-gray-900">
                         Create New User
                     </DialogTitle>
-                    <DialogDescription>
-                        Enter the details for the new user. Click save when
-                        you're done.
+                    <DialogDescription className="text-gray-600">
+                        Enter user details below.
                     </DialogDescription>
                 </DialogHeader>
 
@@ -173,12 +172,12 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
                             <Label htmlFor="password">Password</Label>
                             <Input
                                 id="password"
-                                type="password" // ← added type="password" (was missing)
+                                type="password"
                                 value={data.password}
                                 onChange={(e) =>
                                     setData('password', e.target.value)
                                 }
-                                placeholder="**********"
+                                placeholder="•••••••••"
                                 className={cn(
                                     submitted &&
                                         errors.password &&
@@ -199,7 +198,7 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
                             </Label>
                             <Input
                                 id="password_confirmation"
-                                type="password" // ← added type="password"
+                                type="password"
                                 value={data.password_confirmation}
                                 onChange={(e) =>
                                     setData(
@@ -207,7 +206,7 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
                                         e.target.value,
                                     )
                                 }
-                                placeholder="**********"
+                                placeholder="•••••••••"
                                 className={cn(
                                     submitted &&
                                         errors.password_confirmation &&

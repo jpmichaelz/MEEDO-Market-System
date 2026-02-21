@@ -1,8 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowDown, MenuIcon, X } from 'lucide-react';
+import { ArrowDown, LogIn, MenuIcon, UserPlus, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-import { Button } from '../../components/ui/button';
 import SystemLogo from './SystemLogo';
 
 interface AuthUser {
@@ -111,27 +110,61 @@ export default function Header() {
                 </nav>
 
                 {/* Auth */}
-                <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-2">
+                <div className="hidden items-center gap-3 md:flex">
+                    {!auth.user ? (
+                        <>
+                            {/* Login - Secondary */}
+                            <Link
+                                href="/login"
+                                className={`inline-flex items-center rounded-lg border border-slate-300 bg-white font-medium text-slate-700 transition-all duration-300 hover:border-blue-500 hover:text-blue-600 hover:shadow-sm ${
+                                    scrolled
+                                        ? 'px-3 py-1.5 text-xs'
+                                        : 'px-4 py-2 text-sm'
+                                }`}
+                            >
+                                <LogIn
+                                    className={`mr-2 ${
+                                        scrolled ? 'h-3 w-3' : 'h-4 w-4'
+                                    }`}
+                                />
+                                Log in
+                            </Link>
+
+                            {/* Register - Primary CTA */}
+                            <Link
+                                href="/register"
+                                className={`inline-flex items-center rounded-lg bg-blue-600 font-medium text-white shadow-sm transition-all duration-300 hover:bg-blue-700 hover:shadow-md ${
+                                    scrolled
+                                        ? 'px-3 py-1.5 text-xs'
+                                        : 'px-4 py-2 text-sm'
+                                }`}
+                            >
+                                <UserPlus
+                                    className={`mr-2 ${
+                                        scrolled ? 'h-3 w-3' : 'h-4 w-4'
+                                    }`}
+                                />
+                                Register
+                            </Link>
+                        </>
+                    ) : (
                         <Link
-                            href="/login"
-                            className={`font-medium text-gray-600 transition-all duration-300 hover:text-blue-600 ${scrolled ? 'text-xs' : 'text-sm'}`}
+                            href="/dashboard"
+                            className={`inline-flex items-center rounded-lg bg-blue-600 font-medium text-white shadow-sm transition-all duration-300 hover:bg-blue-700 hover:shadow-md ${
+                                scrolled
+                                    ? 'px-3 py-1.5 text-xs'
+                                    : 'px-4 py-2 text-sm'
+                            }`}
                         >
-                            Log in
+                            Dashboard
                         </Link>
-                        <Link
-                            href="/register"
-                            className={`rounded-full bg-blue-600 font-medium text-white transition-all duration-300 hover:bg-blue-700 ${scrolled ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm'}`}
-                        >
-                            Register
-                        </Link>
-                    </div>
+                    )}
                 </div>
 
                 {/* Mobile Toggle */}
                 <button
                     onClick={() => setIsOpen(!isOpen)}
-                    className="rounded-md p-2 text-gray-600 hover:bg-gray-100 md:hidden"
+                    className="rounded p-2 text-gray-600 hover:bg-gray-100 md:hidden"
                 >
                     {isOpen ? (
                         <X className="h-6 w-6" />
@@ -157,7 +190,7 @@ export default function Header() {
                         </Link>
                     ))}
 
-                    <div className="pt-4">
+                    <div className="pt-4 space-y-3">
                         <Link href="/#policies" className="block py-2">
                             Policies
                         </Link>
@@ -165,14 +198,25 @@ export default function Header() {
                             Contact
                         </Link>
                         {!auth.user && (
-                            <Link href="/login">
-                                <Button
-                                    variant="ghost"
-                                    className="mt-2 w-full justify-start"
+                            <>
+                                {/* Login - Secondary */}
+                                <Link
+                                    href="/login"
+                                    className="inline-flex items-center rounded-lg border border-slate-300 bg-white font-medium text-slate-700 transition-all duration-300 hover:border-blue-500 hover:text-blue-600 hover:shadow-sm px-4 py-2 text-sm w-full justify-center"
                                 >
-                                    Login
-                                </Button>
-                            </Link>
+                                    <LogIn className="mr-2 h-4 w-4" />
+                                    Log in
+                                </Link>
+
+                                {/* Register - Primary CTA */}
+                                <Link
+                                    href="/register"
+                                    className="inline-flex items-center rounded-lg bg-blue-600 font-medium text-white shadow-sm transition-all duration-300 hover:bg-blue-700 hover:shadow-md px-4 py-2 text-sm w-full justify-center"
+                                >
+                                    <UserPlus className="mr-2 h-4 w-4" />
+                                    Register
+                                </Link>
+                            </>
                         )}
                     </div>
                 </div>

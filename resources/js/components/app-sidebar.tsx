@@ -37,6 +37,11 @@ export function AppSidebar() {
         title: item.label,
         href: item.href,
         icon: item.icon || LayoutGrid,
+        children: item.children?.map((child) => ({
+            title: child.label,
+            href: child.href,
+            icon: child.icon,
+        })),
     }));
     return (
         <Sidebar

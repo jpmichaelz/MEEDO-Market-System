@@ -18,11 +18,11 @@ const LandingPage = () => {
             {/* Hero Section */}
             <HeroBanner />
 
-            {/* Featured Stalls Section */}
-            <FeaturedSection />
-
             {/* About Section */}
             <About />
+
+            {/* Featured Stalls Section */}
+            <FeaturedSection />
 
             {/* Services Section */}
             <Services />

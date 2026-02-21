@@ -11,7 +11,7 @@ import SystemLogo from '@/pages/Landing-Page/SystemLogo';
 import { home, register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
-import { ArrowLeftFromLine } from 'lucide-react';
+import { ArrowLeftFromLine, Lock, Mail } from 'lucide-react';
 
 type Props = {
     status?: string;
@@ -49,21 +49,28 @@ export default function Login({
                             </Button>
                         </Link>
                         {/* Left column - Logo and branding */}
-                        <div className="bg-blue-00 flex flex-1 flex-col items-center justify-center gap-4 rounded-l-2xl p-8 text-slate-800">
+                        <div className="relative flex flex-1 flex-col items-center justify-center gap-4 rounded-l-2xl p-8 text-gray-800 bg-gradient-to-br from-gray-50 via-gray-100 to-gray-200 overflow-hidden">
+                            {/* Background decorative elements */}
+                            <div className="absolute inset-0">
+                                <div className="absolute top-0 left-0 w-32 h-32 bg-white/50 rounded-full blur-xl" />
+                                <div className="absolute bottom-0 right-0 w-48 h-48 bg-gray-300/50 rounded-full blur-2xl" />
+                                <div className="absolute top-1/2 left-1/4 w-24 h-24 bg-gray-200/50 rounded-full blur-lg" />
+                            </div>
+
                             <Link
                                 href={home()}
-                                className="flex flex-col items-center gap-2 text-center font-semibold text-slate-800"
+                                className="relative z-10 flex flex-col items-center gap-2 text-center font-semibold"
                             >
                                 <div className="scale-150 transform">
                                     <SystemLogo />
                                 </div>
                             </Link>
 
-                            <div className="space-y-2 text-center">
-                                <h1 className="text-2xl font-bold text-slate-900">
+                            <div className="relative z-10 space-y-2 text-center">
+                                <h1 className="text-2xl font-bold">
                                     Welcome Back
                                 </h1>
-                                <p className="mx-auto max-w-xs text-sm text-slate-600">
+                                <p className="mx-auto max-w-xs text-sm text-gray-600">
                                     Sign in to your account to access the MEEDO
                                     Market System.
                                 </p>
@@ -95,16 +102,20 @@ export default function Login({
                                                     <Label htmlFor="email">
                                                         Email address
                                                     </Label>
-                                                    <Input
-                                                        id="email"
-                                                        type="email"
-                                                        name="email"
-                                                        required
-                                                        autoFocus
-                                                        tabIndex={1}
-                                                        autoComplete="email"
-                                                        placeholder="email@example.com"
-                                                    />
+                                                    <div className="relative">
+                                                        <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
+                                                        <Input
+                                                            id="email"
+                                                            type="email"
+                                                            name="email"
+                                                            required
+                                                            autoFocus
+                                                            tabIndex={1}
+                                                            autoComplete="email"
+                                                            placeholder="email@example.com"
+                                                            className="pl-10"
+                                                        />
+                                                    </div>
                                                     <InputError
                                                         message={errors.email}
                                                     />
@@ -125,15 +136,19 @@ export default function Login({
                                                             </TextLink>
                                                         )}
                                                     </div>
-                                                    <Input
-                                                        id="password"
-                                                        type="password"
-                                                        name="password"
-                                                        required
-                                                        tabIndex={2}
-                                                        autoComplete="current-password"
-                                                        placeholder="Password"
-                                                    />
+                                                    <div className="relative">
+                                                        <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
+                                                        <Input
+                                                            id="password"
+                                                            type="password"
+                                                            name="password"
+                                                            required
+                                                            tabIndex={2}
+                                                            autoComplete="current-password"
+                                                            placeholder="Password"
+                                                            className="pl-10"
+                                                        />
+                                                    </div>
                                                     <InputError
                                                         message={
                                                             errors.password
