@@ -36,7 +36,7 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
         );
     }, [expandedItems]);
 
-    // Check if any child of a menu item is the current URL, and expand that menu
+    // Check if any child of a menu item is current URL, and expand that menu
     useEffect(() => {
         setExpandedItems((prevExpanded) => {
             const newExpanded = new Set(prevExpanded); // Start with current expanded items
@@ -70,7 +70,9 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
 
     return (
         <SidebarGroup className="px-2 py-0">
-            <SidebarGroupLabel>Platform</SidebarGroupLabel>
+            <SidebarGroupLabel className="text-gray-400 text-xs font-semibold uppercase tracking-wider">
+                PLATFORM
+            </SidebarGroupLabel>
             <SidebarMenu>
                 {items.map((item) => {
                     const hasChildren =
@@ -90,9 +92,30 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                                         }
                                         isActive={isActive}
                                         tooltip={{ children: item.title }}
+                                        className={`
+                                            ${
+                                                isActive
+                                                    ? 'bg-gradient-to-r from-green-500 to-green-600 text-white shadow-lg'
+                                                    : 'text-gray-300 hover:text-white hover:bg-gray-800'
+                                            }
+                                            transition-all duration-200 rounded-lg px-3 py-2 mb-1
+                                        `}
                                     >
-                                        {item.icon && <item.icon />}
-                                        <span>{item.title}</span>
+                                        {item.icon && (
+                                            <item.icon className="h-5 w-5" />
+                                        )}
+                                        <div className="flex-1 text-left">
+                                            <div className="font-semibold">
+                                                {item.title}
+                                            </div>
+                                            {item.description && (
+                                                <div
+                                                    className={`text-xs ${isActive ? 'text-green-100' : 'text-gray-500'} mt-0.5`}
+                                                >
+                                                    {item.description}
+                                                </div>
+                                            )}
+                                        </div>
                                         {isExpanded ? (
                                             <ChevronDown className="ml-auto h-4 w-4" />
                                         ) : (
@@ -114,6 +137,17 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                                                                   )
                                                                 : false
                                                         }
+                                                        className={`
+                                                            ${
+                                                                child.href &&
+                                                                isCurrentUrl(
+                                                                    child.href,
+                                                                )
+                                                                    ? 'bg-gradient-to-r from-green-500 to-green-600 text-white'
+                                                                    : 'text-gray-400 hover:text-white hover:bg-gray-800'
+                                                            }
+                                                            transition-all duration-200 rounded-md
+                                                        `}
                                                     >
                                                         <Link
                                                             href={
@@ -134,10 +168,31 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                                     asChild
                                     isActive={isActive}
                                     tooltip={{ children: item.title }}
+                                    className={`
+                                        ${
+                                            isActive
+                                                ? 'bg-gradient-to-r from-green-500 to-green-600 text-white shadow-lg'
+                                                : 'text-gray-300 hover:text-white hover:bg-gray-800'
+                                        }
+                                        transition-all duration-200 rounded-lg px-3 py-2 mb-1
+                                    `}
                                 >
                                     <Link href={item.href || '#'} prefetch>
-                                        {item.icon && <item.icon />}
-                                        <span>{item.title}</span>
+                                        {item.icon && (
+                                            <item.icon className="h-5 w-5" />
+                                        )}
+                                        <div className="flex-1 text-left">
+                                            <div className="font-semibold">
+                                                {item.title}
+                                            </div>
+                                            {item.description && (
+                                                <div
+                                                    className={`text-xs ${isActive ? 'text-green-100' : 'text-gray-500'} mt-0.5`}
+                                                >
+                                                    {item.description}
+                                                </div>
+                                            )}
+                                        </div>
                                     </Link>
                                 </SidebarMenuButton>
                             )}

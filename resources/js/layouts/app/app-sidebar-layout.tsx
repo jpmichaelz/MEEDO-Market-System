@@ -11,10 +11,10 @@ export default function AppSidebarLayout({
     return (
         <AppShell variant="sidebar">
             <AppSidebar />
-            <AppContent variant="sidebar" className="overflow-x-hidden">
+            <div className="flex flex-col flex-1 overflow-x-hidden">
                 <AppSidebarHeader breadcrumbs={breadcrumbs} />
-                {children}
-            </AppContent>
+                <AppContent variant="sidebar">{children}</AppContent>
+            </div>
         </AppShell>
     );
 }

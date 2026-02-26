@@ -10,87 +10,89 @@ export default function FeatureStall() {
             type: 'Meat Section',
             description:
                 'Fresh cuts handled daily with proper sanitation tracking.',
-            image: '#',
+            image: '/Images/FeaturedStallsImg/meatStall.jpg',
         },
         {
             type: 'Vegetable Section',
             description:
                 'Locally sourced produce with digital stall monitoring.',
-            image: '#',
+            image: '/Images/FeaturedStallsImg/vegetableStall.jpg',
         },
         {
             type: 'Fish Section',
             description:
                 'Seafood stalls managed with compliance and renewal records.',
-            image: '#',
+            image: '/Images/FeaturedStallsImg/fishStall.jpg',
         },
         {
             type: 'Grocery Section',
             description:
                 'Dry and packaged goods tracked under one digital system.',
-            image: '#',
+            image: '/Images/FeaturedStallsImg/driedFishStall.jpg',
         },
         {
             type: 'Dry Goods Section',
             description:
                 'Efficient inventory and documentation for dry goods vendors.',
-            image: '#',
+            image: '/Images/FeaturedStallsImg/fruitStall.jpg',
         },
         {
             type: 'Eatery Section',
             description:
-                'Efficient inventory and documentation for dry goods vendors.',
-            image: '#',
+                'Efficient inventory and documentation for eatery vendors.',
+            image: '/Images/FeaturedStallsImg/eateryStall.jpg',
         },
         {
             type: 'Tobacco Section',
             description:
-                'Efficient inventory and documentation for dry goods vendors.',
-            image: '#',
+                'Efficient inventory and documentation for tobacco vendors.',
+            image: '/Images/FeaturedStallsImg/tobaccoStall.jpg',
         },
         {
             type: 'Grinding Section',
             description:
-                'Efficient inventory and documentation for dry goods vendors.',
-            image: '#',
+                'Efficient inventory and documentation for grinding vendors.',
+            image: '/Images/FeaturedStallsImg/fruitStall.jpg',
         },
         {
             type: 'Dried Fish Section',
             description:
-                'Efficient inventory and documentation for dry goods vendors.',
-            image: '#',
+                'Efficient inventory and documentation for dried fish vendors.',
+            image: '/Images/FeaturedStallsImg/driedFishStall.jpg',
         },
         {
             type: 'Salted Fish Section',
             description:
-                'Efficient inventory and documentation for dry goods vendors.',
-            image: '#',
+                'Efficient inventory and documentation for salted fish vendors.',
+            image: '/Images/FeaturedStallsImg/fishStall.jpg',
         },
         {
             type: 'Fancy Section',
             description:
-                'Efficient inventory and documentation for dry goods vendors.',
-            image: '#',
+                'Efficient inventory and documentation for fancy goods vendors.',
+            image: '/Images/FeaturedStallsImg/fruitStall.jpg',
         },
         {
             type: 'Fruit Section',
             description:
-                'Efficient inventory and documentation for dry goods vendors.',
-            image: '#',
+                'Efficient inventory and documentation for fruit vendors.',
+            image: '/Images/FeaturedStallsImg/fruitStall.jpg',
         },
         {
             type: 'Cafeteria Section',
             description:
-                'Efficient inventory and documentation for dry goods vendors.',
-            image: '#',
+                'Efficient inventory and documentation for cafeteria vendors.',
+            image: '/Images/FeaturedStallsImg/cafeteriaStall.jpg',
         },
     ];
     return (
         <>
             <style>{`
                 .swiper-pagination {
-                    bottom: -48px !important;
+                    bottom: -50px !important;
                     top: auto !important;
+                    left: 50% !important;
+                    transform: translateX(-50%) !important;
                 }
                 .swiper-pagination-bullet {
                     background: #cbd5e1 !important;
@@ -114,13 +116,23 @@ export default function FeatureStall() {
                     }}
                 />
                 <div className="relative z-10 mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
-                    <div className="mb-12 text-center">
-                        <h2 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">
-                            Featured Sections
+                    <div className="mb-16 text-center">
+                        <span className="inline-block px-4 py-1.5 mb-4 text-xs font-bold tracking-widest text-blue-600 uppercase bg-blue-50 rounded-full">
+                            Market Directory
+                        </span>
+                        <h2 className="text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">
+                            Featured{' '}
+                            <span className="text-blue-600">Sections</span>
                         </h2>
-                        <p className="mt-3 text-slate-600">
-                            Explore different types of Sections managed
-                            efficiently through MEEDO.
+                        <div className="mt-5 mx-auto w-20 h-1.5 bg-blue-600 rounded-full mb-6" />
+                        <p className="max-w-2xl mx-auto text-lg leading-relaxed text-slate-600">
+                            Explore a diverse range of market sectors managed
+                            with
+                            <span className="font-semibold text-slate-900">
+                                {' '}
+                                precision and efficiency{' '}
+                            </span>
+                            through the MEEDO digital ecosystem.
                         </p>
                     </div>
 
@@ -150,18 +162,25 @@ export default function FeatureStall() {
                         >
                             {sections.map((section, i) => (
                                 <SwiperSlide key={i}>
-                                    <div className="mx-2 flex h-full flex-col rounded-2xl bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-                                        <img
-                                            src={section.image}
-                                            alt={section.type}
-                                            className="mb-4 h-48 w-full rounded-xl object-cover lg:h-40"
-                                        />
-                                        <h3 className="text-lg font-semibold text-slate-900">
-                                            {section.type}
-                                        </h3>
-                                        <p className="mt-2 text-sm text-slate-600">
-                                            {section.description}
-                                        </p>
+                                    <div className="mx-2 flex h-full flex-col rounded-2xl bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg overflow-hidden">
+                                        <div className="relative h-64 overflow-hidden">
+                                            <img
+                                                src={section.image}
+                                                alt={section.type}
+                                                className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+                                            />
+                                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                                            <div className="absolute bottom-0 left-0 right-0 p-4">
+                                                <h3 className="text-lg font-semibold text-white">
+                                                    {section.type}
+                                                </h3>
+                                            </div>
+                                        </div>
+                                        <div className="p-4 flex-1">
+                                            <p className="text-sm text-slate-600">
+                                                {section.description}
+                                            </p>
+                                        </div>
                                     </div>
                                 </SwiperSlide>
                             ))}

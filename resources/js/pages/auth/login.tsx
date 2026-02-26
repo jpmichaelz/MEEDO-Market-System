@@ -49,7 +49,7 @@ export default function Login({
                             </Button>
                         </Link>
                         {/* Left column - Logo and branding */}
-                        <div className="relative flex flex-1 flex-col items-center justify-center gap-4 rounded-l-2xl p-8 text-gray-800 bg-gradient-to-br from-gray-50 via-gray-100 to-gray-200 overflow-hidden">
+                        <div className="relative flex flex-1 flex-col items-center justify-center gap-4 rounded-l-2xl p-8 text-blue-800 bg-gradient-to-br from-gray-50 via-gray-100 to-gray-200 overflow-hidden">
                             {/* Background decorative elements */}
                             <div className="absolute inset-0">
                                 <div className="absolute top-0 left-0 w-32 h-32 bg-white/50 rounded-full blur-xl" />

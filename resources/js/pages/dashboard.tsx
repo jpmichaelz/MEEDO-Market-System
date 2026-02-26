@@ -30,7 +30,7 @@ export default function Dashboard() {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard" />
-            <div className="flex h-full flex-1 flex-col gap-6 overflow-x-auto rounded-xl p-6">
+            <div className="flex h-full flex-1 flex-col gap-6 overflow-x-auto rounded-xl">
                 {/* Quick Actions */}
                 <div className="rounded-xl border-0 bg-white p-6 shadow-sm">
                     <h3 className="mb-4 text-lg font-semibold text-gray-900">
