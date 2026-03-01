@@ -7,12 +7,12 @@ export default function Footer() {
         <footer className="bg-slate-900 pt-16 pb-8 text-slate-400">
             <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
                 <div className="mb-12 grid gap-12 md:grid-cols-4">
-                    <div className="col-span-1 md:col-span-2">
-                        <SystemLogo />
-                        <span className="text-sm font-medium text-gray-400">
-                            Municipal Economic Enterprise Development Office
-                        </span>
-                        <p className="mt-6 max-w-md text-sm leading-relaxed">
+                    <div className="col-span-1 md:col-span-2 flex flex-col items-start">
+                        {/* items-start ensures everything stays left-aligned together */}
+                        <div className="mb-4">
+                            <SystemLogo /> {/* Adjust width as needed */}
+                        </div>
+                        <p className="max-w-md text-sm leading-relaxed">
                             The Municipal Economic Enterprise Development Office
                             (MEEDO) System is a government initiative designed
                             to modernize public market operations, ensuring

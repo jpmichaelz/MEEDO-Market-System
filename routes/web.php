@@ -6,6 +6,8 @@ use Laravel\Fortify\Features;
 use App\Http\Controllers\Head\DashboardController;
 use App\Http\Controllers\Head\ManageUserController;
 use App\Http\Controllers\Vendor\LetterOfIntentController;
+use App\Http\Controllers\MarketSupervisor\DashboardController as MarketSupervisorDashboardController;
+use App\Http\Controllers\MarketSupervisor\ManageVendorController;
 
 Route::get('/', function () {
     return Inertia::render('welcome', [
@@ -38,16 +40,22 @@ Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->g
         return Inertia::render('Vendor/Dashboard');
     })->name('dashboard');
 
-    Route::get('/letter-of-intent', [LetterOfIntentController::class, 'index'])->name('letter-of-intent.index');
+    Route::get('LetterOfIntent/letter-of-intent', [LetterOfIntentController::class, 'index'])->name('letter-of-intent.index');
+    // The actual PDF generation route
+    Route::get('/letter-of-intent/download', [LetterOfIntentController::class, 'download'])->name('letter-of-intent.download');
+    // The PDF preview route
+    Route::get('/letter-of-intent/preview', [LetterOfIntentController::class, 'preview'])->name('letter-of-intent.preview');
+    
 });
 
 
 // For Market Supervisor Routing
-Route::middleware(['auth', 'role:market_supervisor'])->prefix('supervisor')->name('supervisor.')->group(function() {
+Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor')->name('market-supervisor.')->group(function() {
 
-    Route::get('/dashboard', function () {
-        return Inertia::render('Supervisor/Dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', [MarketSupervisorDashboardController::class, 'index'])->name('dashboard');
+
+    // Manage Vendors controller and routing
+    Route::get('manage-vendors', [ManageVendorController::class, 'index'])->name('manage-vendors');
 });
 
 // For Revenue Clerk Collector Routing

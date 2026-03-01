@@ -11,6 +11,7 @@ import { EditUserModal } from './Edit';
 import type { Filters, PaginatedUsers, User } from './types';
 import UserFilter from './UserFilter';
 import UserTableList from './UserTableList';
+import { ViewUserModal } from './View';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Manage Users', href: '/head/manage-users' },
@@ -37,6 +38,8 @@ export default function ManageUsers() {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [editingUser, setEditingUser] = useState<User | null>(null);
+    const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+    const [viewingUser, setViewingUser] = useState<User | null>(null);
 
     const fetchFilteredUsers = useCallback(async () => {
         const hasFilters = Object.values(filters).some(Boolean);
@@ -98,6 +101,11 @@ export default function ManageUsers() {
             setEditingUser(user);
             setIsEditModalOpen(true);
         }
+    };
+
+    const handleViewModal = (user: User) => {
+        setViewingUser(user);
+        setIsViewModalOpen(true);
     };
 
     const handleCloseEditModal = () => {
@@ -164,43 +172,40 @@ export default function ManageUsers() {
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Manage Users" />
 
-            <div className="p-4 lg:p-6">
-                <div className="mx-auto max-w-7xl space-y-4">
+            <div className="p-2">
+                <div className="mx-auto max-w-7xl space-y-2">
                     {/* Main unified container – everything list-related */}
                     <div className="rounded-xl border bg-white shadow-sm overflow-hidden">
-                        {/* Header section inside card */}
-                        <div className="border-b bg-gradient-to-r from-blue-600 to-blue-500 px-6 py-5 rounded-t-lg">
-                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        {/* Header section - Tinted Glassmorphism */}
+                        <div className="relative border-b border-blue-500/10 bg-blue-50/40 px-5 py-3.5 backdrop-blur-xl dark:bg-blue-950/20">
+                            {/* The 'Sheen' - makes it look like polished glass */}
+                            <div className="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent pointer-events-none" />
+
+                            <div className="relative flex items-center justify-between gap-4">
                                 {/* Title + Subtext */}
                                 <div className="flex flex-col">
-                                    <h1 className="text-2xl font-semibold tracking-tight text-white">
-                                        User Management
-                                    </h1>
-                                    <p className="mt-1 text-sm text-blue-100">
-                                        Create your supervisor account to manage
-                                        operations efficiently
+                                    <div className="flex items-center gap-2">
+                                        <h1 className="text-[15px] font-bold tracking-tight text-blue-950 dark:text-blue-100">
+                                            User Management
+                                        </h1>
+                                        <span className="rounded-md bg-blue-600/10 border border-blue-600/20 px-1.5 py-0.5 text-[10px] font-bold text-blue-700 dark:text-blue-300">
+                                            {users.length}
+                                        </span>
+                                    </div>
+                                    <p className="text-[11px] text-blue-900/60 dark:text-blue-300/50 font-medium">
+                                        Manage accounts and access levels.
                                     </p>
                                 </div>
 
-                                {/* Action Button */}
+                                {/* Action Button - High Contrast Glass */}
                                 <Button
-                                    className="gap-2 shadow-sm bg-white text-blue-700 hover:bg-blue-50 border-blue-200 transition-colors"
+                                    size="sm"
+                                    className="h-8 gap-1.5 bg-blue-600 px-3 text-[11px] font-bold text-white shadow-[0_4px_12px_-2px_rgba(37,99,235,0.4)] hover:bg-blue-700 transition-all active:scale-95"
                                     onClick={() => setIsCreateModalOpen(true)}
                                 >
-                                    <UserPlus size={16} />
+                                    <UserPlus size={14} strokeWidth={2.5} />
                                     Add User
                                 </Button>
-
-                                {/* Modals */}
-                                <CreateUserModal
-                                    open={isCreateModalOpen}
-                                    onOpenChange={setIsCreateModalOpen}
-                                />
-                                <EditUserModal
-                                    open={isEditModalOpen}
-                                    onOpenChange={handleCloseEditModal}
-                                    user={editingUser}
-                                />
                             </div>
                         </div>
 
@@ -215,8 +220,25 @@ export default function ManageUsers() {
                             loading={loading}
                             handleEditUser={handleEditUser}
                             handleDeleteUser={handleDeleteUser}
+                            handleViewUser={handleViewModal}
                         />
                     </div>
+
+                    {/* Modals */}
+                    <CreateUserModal
+                        open={isCreateModalOpen}
+                        onOpenChange={setIsCreateModalOpen}
+                    />
+                    <EditUserModal
+                        open={isEditModalOpen}
+                        onOpenChange={handleCloseEditModal}
+                        user={editingUser}
+                    />
+                    <ViewUserModal
+                        open={isViewModalOpen}
+                        onOpenChange={setIsViewModalOpen}
+                        user={viewingUser}
+                    />
                 </div>
             </div>
         </AppSidebarLayout>

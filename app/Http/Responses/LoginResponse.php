@@ -20,7 +20,7 @@ class LoginResponse implements LoginResponseContract
         $redirectTo = match ($role) {
             'head'                      => route('head.dashboard'),
             'vendor'                    => route('vendor.dashboard'),
-            'market_supervisor'         => route('supervisor.dashboard'),
+            'market_supervisor'         => route('market-supervisor.dashboard'),
             'revenue_clerk_collector'   => route('rcc.dashboard'),
             default                     => route('dashboard'),
         };

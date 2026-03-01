@@ -1,21 +1,13 @@
 import { NavMain } from '@/components/nav-main';
-import { NavUser } from '@/components/nav-user';
 import { sidebarMenus, type MenuItem } from '@/components/sidebar/menuConfig';
 import {
     Sidebar,
     SidebarContent,
-    SidebarFooter,
     SidebarHeader,
-    SidebarMenu,
-    SidebarMenuButton,
-    SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
-import { Link, usePage } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
 import { LayoutGrid } from 'lucide-react';
-
-import AppLogo from './app-logo';
 
 interface PageProps {
     auth: {
@@ -35,6 +27,7 @@ export function AppSidebar() {
 
     const mainNavItems: NavItem[] = menuItems.map((item) => ({
         title: item.label,
+        description: item.description, // Ensure your types/config include this!
         href: item.href,
         icon: item.icon || LayoutGrid,
         children: item.children?.map((child) => ({
@@ -43,31 +36,22 @@ export function AppSidebar() {
             icon: child.icon,
         })),
     }));
+
     return (
         <Sidebar
             collapsible="icon"
-            className="border-r border-gray-200 bg-white text-gray-900 [&_[data-sidebar=sidebar]]:border-r [&_[data-sidebar=sidebar]]:border-gray-200 [&_[data-sidebar=sidebar]]:bg-white [&_[data-sidebar=sidebar]]:text-gray-900"
+            className="border-r border-slate-800 dark:border-slate-800 bg-slate-900 dark:bg-[#0f172a] text-white [&_[data-sidebar=sidebar]]:border-r [&_[data-sidebar=sidebar]]:border-slate-800 [&_[data-sidebar=sidebar]]:bg-slate-900 [&_[data-sidebar=sidebar]]:dark:bg-[#0f172a] [&_[data-sidebar=sidebar]]:text-white"
         >
-            <SidebarHeader>
-                <SidebarMenu>
-                    <SidebarMenuItem>
-                        <SidebarMenuButton size="2xl" asChild>
-                            <Link href={dashboard()} prefetch>
-                                <AppLogo />
-                            </Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                </SidebarMenu>
-                <div className="mx-4 border-b border-gray-200"></div>
+            <SidebarHeader className="p-6">
+                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em]">
+                    Platform
+                </p>
             </SidebarHeader>
 
-            <SidebarContent>
+            <SidebarContent className="px-2">
+                {/* We pass the items to NavMain where the actual styling happens */}
                 <NavMain items={mainNavItems} />
             </SidebarContent>
-
-            <SidebarFooter>
-                <NavUser />
-            </SidebarFooter>
         </Sidebar>
     );
 }

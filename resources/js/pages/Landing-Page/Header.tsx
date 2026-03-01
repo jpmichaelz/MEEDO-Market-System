@@ -31,6 +31,23 @@ export default function Header() {
         return () => window.removeEventListener('scroll', onScroll);
     }, []);
 
+    const getDashboardUrl = () => {
+        if (!auth.user?.role) return '/dashboard';
+
+        switch (auth.user.role) {
+            case 'head':
+                return '/head/dashboard';
+            case 'vendor':
+                return '/vendor/dashboard';
+            case 'market_supervisor':
+                return '/market-supervisor/dashboard';
+            case 'revenue_clerk_collector':
+                return '/rcc/dashboard';
+            default:
+                return '/dashboard';
+        }
+    };
+
     const navLinks = [
         { name: 'About MEEDO', href: '/#about' },
         { name: 'Mission', href: '/mission' },
@@ -48,27 +65,17 @@ export default function Header() {
                 {/* Logo */}
                 <Link
                     href="/"
-                    className="flex flex-col transition-all duration-300"
+                    className="flex items-center transition-all duration-300"
                 >
                     <div
-                        className={`transition-transform duration-300 ${
+                        className={`transition-all duration-300 origin-left flex flex-col items-start ${
                             scrolled ? 'scale-90' : 'scale-100'
                         }`}
                     >
+                        {/* We use 'items-start' here to override the external 
+            visual centering without touching the file itself */}
                         <SystemLogo />
                     </div>
-
-                    <span
-                        className={`hidden overflow-hidden font-medium text-gray-600 transition-all duration-300 md:block ${scrolled ? 'h-0 text-[10px] opacity-0' : 'h-auto text-xs opacity-100'}`}
-                    >
-                        Municipal Economic Enterprise Development Office
-                    </span>
-
-                    <span
-                        className={`font-medium text-gray-600 transition-all duration-300 md:hidden ${scrolled ? 'text-[10px]' : 'text-xs'}`}
-                    >
-                        MEEDO
-                    </span>
                 </Link>
 
                 {/* Desktop Navigation */}
@@ -149,7 +156,7 @@ export default function Header() {
                         </>
                     ) : (
                         <Link
-                            href="/dashboard"
+                            href={getDashboardUrl()}
                             className={`inline-flex items-center rounded-lg bg-blue-600 font-medium text-white shadow-sm transition-all duration-300 hover:bg-blue-700 hover:shadow-md ${
                                 scrolled
                                     ? 'px-3 py-1.5 text-xs'
@@ -197,6 +204,14 @@ export default function Header() {
                         <Link href="/#contact" className="block py-2">
                             Contact
                         </Link>
+                        {auth.user && (
+                            <Link
+                                href={getDashboardUrl()}
+                                className="inline-flex items-center rounded-lg bg-blue-600 font-medium text-white shadow-sm transition-all duration-300 hover:bg-blue-700 hover:shadow-md px-4 py-2 text-sm w-full justify-center"
+                            >
+                                Dashboard
+                            </Link>
+                        )}
                         {!auth.user && (
                             <>
                                 {/* Login - Secondary */}

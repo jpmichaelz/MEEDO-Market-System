@@ -11,38 +11,50 @@ export function UserInfo({
 }) {
     const getInitials = useInitials();
 
-    // Defensive check for user
-    if (!user) {
-        return null;
-    }
+    if (!user) return null;
 
-    // Handle both old structure (name) and new structure (first_name)
-    const displayName = user.first_name || user.last_name || 'Guest';
-    const initials = getInitials(String(displayName));
+    const displayName =
+        `${user.first_name ?? ''} ${user.last_name ?? ''}`.trim() || 'Guest';
 
-    // Debug: Log the user data
-    console.log('UserInfo received user:', user);
-    console.log('Display name:', displayName);
-    console.log('User initials:', initials);
+    const initials = getInitials(displayName);
 
     return (
-        <>
-            <Avatar className="h-8 w-8 overflow-hidden rounded-full">
-                <AvatarImage src={user.avatar} alt={String(displayName)} />
-                <AvatarFallback className="rounded-lg bg-neutral-200 text-black dark:bg-neutral-700 dark:text-white">
-                    {initials}
-                </AvatarFallback>
-            </Avatar>
-            <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">
-                    {String(displayName)}
+        <div className="flex items-center gap-2">
+            {/* Modern Avatar */}
+            <div className="relative">
+                <Avatar className="h-8 w-8 rounded-full ring-2 ring-blue-100 dark:ring-blue-900/50 transition-all duration-300 group-hover:ring-blue-400 dark:group-hover:ring-blue-600">
+                    <AvatarImage src={user.avatar} alt={displayName} />
+                    <AvatarFallback
+                        className="
+                            bg-gradient-to-br
+                            from-blue-500
+                            to-blue-600
+                            dark:from-blue-600
+                            dark:to-blue-700
+                            text-white
+                            font-semibold
+                        "
+                    >
+                        {initials}
+                    </AvatarFallback>
+                </Avatar>
+
+                {/* Optional Online Dot */}
+                <span className="absolute bottom-0 right-0 h-2 w-2 rounded-full bg-green-500 ring-2 ring-white dark:ring-slate-900" />
+            </div>
+
+            {/* Name + Email */}
+            <div className="flex flex-col leading-tight">
+                <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 transition-colors duration-300">
+                    {displayName}
                 </span>
+
                 {showEmail && (
-                    <span className="truncate text-xs text-muted-foreground">
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400 transition-colors duration-300">
                         {user.email}
                     </span>
                 )}
             </div>
-        </>
+        </div>
     );
 }

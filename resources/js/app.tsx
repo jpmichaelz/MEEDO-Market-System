@@ -3,6 +3,7 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../css/app.css';
+import { Toaster } from './components/ui/sonner';
 import { initializeTheme } from './hooks/use-appearance';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -19,12 +20,29 @@ createInertiaApp({
 
         root.render(
             <StrictMode>
+                <Toaster
+                    position="top-center"
+                    richColors
+                    theme="light"
+                    toastOptions={{
+                        // 'rounded-[22px]' gives it that signature "blob" or "squircle" look
+                        // 'border-none' and 'shadow-2xl' make it pop like a physical object
+                        className:
+                            'p-4 !rounded-[22px] !border-none !shadow-[0_20px_50px_rgba(0,0,0,0.2)]',
+                        classNames: {
+                            // High-contrast white text for the emerald background
+                            title: 'text-white! font-bold text-[14px] tracking-tight',
+                            description:
+                                'text-emerald-50! text-[12px] opacity-90 font-medium',
+                            // Ensuring the success state uses your clean emerald green
+                            success: 'bg-emerald-600! text-white!',
+                            error: 'bg-rose-600! text-white!',
+                        },
+                    }}
+                />
                 <App {...props} />
             </StrictMode>,
         );
-    },
-    progress: {
-        color: '#4B5563',
     },
 });
 

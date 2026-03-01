@@ -21,20 +21,10 @@ export function NavUser() {
     const { state } = useSidebar();
     const isMobile = useIsMobile();
 
-    // Debug: Log the auth data
-    console.log('Auth data:', auth);
-    console.log('User data:', auth?.user);
-
-    // Fallback user if auth.user is undefined
     const user = auth?.user || {
-        user_id: 0,
         first_name: 'Guest',
         last_name: 'User',
         email: '',
-        avatar: undefined,
-        email_verified_at: null,
-        created_at: '',
-        updated_at: '',
     };
 
     return (
@@ -44,23 +34,48 @@ export function NavUser() {
                     <DropdownMenuTrigger asChild>
                         <SidebarMenuButton
                             size="lg"
-                            className="group text-sidebar-accent-foreground data-[state=open]:bg-sidebar-accent"
-                            data-test="sidebar-menu-button"
+                            className="
+                                group
+                                relative
+                                rounded-2xl
+                                px-3
+                                py-2
+                                transition-all
+                                duration-300
+                                hover:bg-blue-50
+                                data-[state=open]:bg-blue-100/60
+                                data-[state=open]:shadow-md
+                            "
                         >
                             <UserInfo user={user} />
-                            <ChevronsUpDown className="ml-auto size-4" />
+                            <ChevronsUpDown className="ml-auto size-4 text-slate-400 transition-all duration-300 group-hover:text-blue-600 group-data-[state=open]:rotate-180" />
                         </SidebarMenuButton>
                     </DropdownMenuTrigger>
+
                     <DropdownMenuContent
-                        className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
                         align="end"
+                        sideOffset={12}
                         side={
                             isMobile
                                 ? 'bottom'
                                 : state === 'collapsed'
-                                  ? 'left'
-                                  : 'bottom'
+                                  ? 'right'
+                                  : 'top'
                         }
+                        className="
+                            w-56
+                            overflow-hidden
+                            rounded-xl
+                            border border-blue-100
+                            bg-white/90
+                            p-0
+                            shadow-[0_10px_30px_rgba(0,0,0,0.1)]
+                            backdrop-blur-xl
+                            animate-in
+                            fade-in-0
+                            zoom-in-95
+                            duration-200
+                        "
                     >
                         <UserMenuContent user={user} />
                     </DropdownMenuContent>

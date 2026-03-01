@@ -14,7 +14,7 @@ class LetterOfIntentController extends Controller
     public function index()
     {
         //
-        return Inertia::render('Vendor/LetterOfIntent');
+        return Inertia::render('Vendor/Letter-of-Intent/LetterOfIntent');
     }
 
     /**
@@ -63,5 +63,38 @@ class LetterOfIntentController extends Controller
     public function destroy(string $id)
     {
         //
+    }
+
+    public function download(Request $request)
+    {
+        $data = [
+            'recipient' => $request->recipient,
+            'address'   => $request->address,
+            'subject'   => $request->subject,
+            'body'      => $request->body,
+            'date'      => now()->format('F d, Y'),
+        ];
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.loi_template', $data);
+        
+        // Change ->download() to ->stream() for the "Ctrl+P" preview effect
+        return $pdf->stream('Letter_of_Intent.pdf');
+    }
+
+    public function preview(Request $request)
+    {
+        // Capture data from the URL query strings
+        $data = [
+            'recipient' => $request->query('recipient'),
+            'address'   => $request->query('address'),
+            'subject'   => $request->query('subject'),
+            'body'      => $request->query('body'),
+            'date'      => now()->format('F d, Y'),
+        ];
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.loi_template', $data);
+        
+        // This displays the PDF in the browser
+        return $pdf->stream('Letter_of_Intent.pdf');
     }
 }

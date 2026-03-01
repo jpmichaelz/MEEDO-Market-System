@@ -1,3 +1,5 @@
+import { Edit, Eye, Trash2 } from 'lucide-react';
+
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -8,7 +10,6 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Edit, Eye, Trash2 } from 'lucide-react';
 import type { User } from './types';
 import {
     formatFilipinoTime,
@@ -21,6 +22,7 @@ interface UserTableListProps {
     loading: boolean;
     handleEditUser: (user: User) => void;
     handleDeleteUser: (user: User, event?: React.MouseEvent) => void;
+    handleViewUser: (user: User) => void;
 }
 
 export default function UserTableList({
@@ -28,40 +30,41 @@ export default function UserTableList({
     loading,
     handleEditUser,
     handleDeleteUser,
+    handleViewUser,
 }: UserTableListProps) {
     return (
         <>
             {/* Table section */}
 
             <div className="overflow-x-auto">
-                <Table>
+                <Table className="table-fixed w-full">
                     <TableHeader>
                         <TableRow className="bg-gray-50/80 border-b border-gray-200">
-                            <TableHead className="w-16 font-semibold text-gray-700 text-sm">
+                            <TableHead className="w-10 font-semibold text-gray-700 text-xs py-2">
                                 ID
                             </TableHead>
-                            <TableHead className="font-semibold text-gray-700 text-sm">
+                            <TableHead className="w-28 font-semibold text-gray-700 text-xs py-2">
                                 Name
                             </TableHead>
-                            <TableHead className="font-semibold text-gray-700 text-sm">
+                            <TableHead className="w-36 font-semibold text-gray-700 text-xs py-2">
                                 Email
                             </TableHead>
-                            <TableHead className="font-semibold text-gray-700 text-sm">
+                            <TableHead className="w-16 font-semibold text-gray-700 text-xs py-2">
                                 Role
                             </TableHead>
-                            <TableHead className="font-semibold text-gray-700 text-sm">
+                            <TableHead className="w-24 font-semibold text-gray-700 text-xs py-2">
                                 Stall
                             </TableHead>
-                            <TableHead className="text-center font-semibold text-gray-700 text-sm">
-                                Account_Status
+                            <TableHead className="w-20 text-center font-semibold text-gray-700 text-xs py-2">
+                                Status
                             </TableHead>
-                            <TableHead className="text-center font-semibold text-gray-700 text-sm">
-                                Approval_Status
+                            <TableHead className="w-20 text-center font-semibold text-gray-700 text-xs py-2">
+                                Approval
                             </TableHead>
-                            <TableHead className="font-semibold text-gray-700 text-sm">
+                            <TableHead className="w-24 font-semibold text-gray-700 text-xs py-2">
                                 Created
                             </TableHead>
-                            <TableHead className="text-center font-semibold text-gray-700 text-sm w-24">
+                            <TableHead className="text-center font-semibold text-gray-700 text-xs py-2 w-16">
                                 Actions
                             </TableHead>
                         </TableRow>
@@ -110,48 +113,58 @@ export default function UserTableList({
                                     key={user.user_id}
                                     className="hover:bg-gray-50/50 border-b border-gray-100 transition-colors"
                                 >
-                                    <TableCell className="font-medium text-gray-600 text-sm">
+                                    <TableCell className="font-medium text-gray-600 text-xs py-2">
                                         #{user.user_id}
                                     </TableCell>
-                                    <TableCell className="font-medium text-gray-900 text-sm">
-                                        {user.first_name} {user.last_name}
+                                    <TableCell
+                                        className="font-medium text-gray-900 text-xs py-2 truncate"
+                                        title={`${user.first_name} ${user.last_name}`}
+                                    >
+                                        <div className="truncate">
+                                            {user.first_name} {user.last_name}
+                                        </div>
                                     </TableCell>
-                                    <TableCell className="text-gray-600 text-sm">
-                                        {user.email}
+                                    <TableCell
+                                        className="text-gray-600 text-xs py-2 truncate"
+                                        title={user.email}
+                                    >
+                                        <div className="truncate">
+                                            {user.email}
+                                        </div>
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell className="py-2">
                                         <Badge
                                             variant={getRoleBadgeVariant(
                                                 user.role,
                                             )}
-                                            className="text-xs font-medium px-2 py-0.5"
+                                            className="text-[10px] font-medium px-1.5 py-0"
                                         >
                                             {getRoleDisplay(user.role)}
                                         </Badge>
                                     </TableCell>
-                                    <TableCell className="text-sm">
+                                    <TableCell className="text-xs py-2">
                                         {/* Show vendor info if exists */}
                                         {user.vendor ? (
-                                            <div className="space-y-0.5">
-                                                <div className="font-medium text-gray-800 text-sm">
+                                            <div className="space-y-0">
+                                                <div className="font-medium text-gray-800 text-[10px] truncate">
                                                     {user.vendor.stall_name ||
                                                         '—'}
                                                 </div>
-                                                <div className="text-gray-500 text-xs">
+                                                <div className="text-gray-500 text-[9px]">
                                                     {user.vendor.stall_number ||
                                                         '—'}
                                                 </div>
                                             </div>
                                         ) : (
-                                            <span className="text-gray-400 text-sm">
+                                            <span className="text-gray-400 text-xs">
                                                 —
                                             </span>
                                         )}
                                     </TableCell>
-                                    <TableCell className="text-sm text-center">
+                                    <TableCell className="text-xs py-2 text-center">
                                         {user.vendor ? (
                                             <span
-                                                className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                                                className={`inline-flex items-center rounded-full px-1.5 py-0 text-[10px] font-medium ${
                                                     user.vendor
                                                         .account_status ===
                                                     'active'
@@ -168,10 +181,10 @@ export default function UserTableList({
                                             </span>
                                         )}
                                     </TableCell>
-                                    <TableCell className="text-sm text-center">
+                                    <TableCell className="text-xs py-2 text-center">
                                         {user.vendor ? (
                                             <span
-                                                className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                                                className={`inline-flex items-center rounded-full px-1.5 py-0 text-[10px] font-medium ${
                                                     user.vendor
                                                         .approval_status ===
                                                     'approved'
@@ -192,37 +205,40 @@ export default function UserTableList({
                                             </span>
                                         )}
                                     </TableCell>
-                                    <TableCell className="text-gray-500 text-xs">
+                                    <TableCell className="text-gray-500 text-[10px] py-2 whitespace-nowrap">
                                         {formatFilipinoTime(user.created_at)}
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell className="py-2">
                                         {/* Action buttons */}
-                                        <div className="flex items-center justify-end gap-1">
+                                        <div className="flex items-center justify-center gap-0.5">
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
-                                                className="h-7 w-7 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                                                className="h-6 w-6 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                                                onClick={() =>
+                                                    handleViewUser(user)
+                                                }
                                             >
-                                                <Eye size={14} />
+                                                <Eye size={12} />
                                             </Button>
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
-                                                className="h-7 w-7 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                                                className="h-6 w-6 hover:bg-blue-50 hover:text-blue-600 transition-colors"
                                                 onClick={() =>
                                                     handleEditUser(user)
                                                 }
                                             >
-                                                <Edit size={14} />
+                                                <Edit size={12} />
                                             </Button>
                                             <button
                                                 type="button"
-                                                className="h-7 w-7 text-red-600 hover:text-red-700 hover:bg-red-50 rounded-md flex items-center justify-center transition-colors"
+                                                className="h-6 w-6 text-red-600 hover:text-red-700 hover:bg-red-50 rounded-md flex items-center justify-center transition-colors"
                                                 onClick={(e) =>
                                                     handleDeleteUser(user, e)
                                                 }
                                             >
-                                                <Trash2 size={14} />
+                                                <Trash2 size={12} />
                                             </button>
                                         </div>
                                     </TableCell>

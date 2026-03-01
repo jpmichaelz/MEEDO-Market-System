@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { ClipboardCheckIcon, MapPinIcon, ShieldCheckIcon } from 'lucide-react';
+import SpotlightCard from '../../components/SpotlightCard';
 
 const services = [
     {
@@ -36,29 +37,37 @@ export default function Services() {
                     </p>
                 </div>
 
-                <div className="grid gap-6 md:grid-cols-3">
+                <div className="grid gap-8 md:grid-cols-3">
                     {services.map((service, i) => (
-                        <motion.div
+                        <SpotlightCard
                             key={i}
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ delay: i * 0.1 }}
-                            whileHover={{ y: -5 }}
-                            className="group relative rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:shadow-md hover:border-blue-200"
+                            /* Explicitly setting bg-white and removing any dark shadows */
+                            className="group relative rounded-3xl border border-slate-200 bg-white p-8 transition-all duration-300"
+                            /* Use a blue spotlight that's visible on a light background */
+                            spotlightColor="rgba(59, 130, 246, 0.5)"
                         >
-                            <div
-                                className={`mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${service.color}`}
+                            <motion.div
+                                initial={{ opacity: 0, y: 20 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ delay: i * 0.1 }}
+                                /* Keep this transparent so only the white SpotlightCard background shows */
+                                className="bg-transparent"
                             >
-                                <service.icon className="h-6 w-6" />
-                            </div>
-                            <h3 className="mb-2 text-lg font-bold text-slate-900">
-                                {service.title}
-                            </h3>
-                            <p className="text-sm leading-relaxed text-slate-500">
-                                {service.desc}
-                            </p>
-                        </motion.div>
+                                <div
+                                    className={`mb-6 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600`}
+                                >
+                                    <service.icon className="h-6 w-6" />
+                                </div>
+
+                                <h3 className="mb-2 text-xl font-bold text-slate-900">
+                                    {service.title}
+                                </h3>
+                                <p className="text-[15px] leading-relaxed text-slate-500">
+                                    {service.desc}
+                                </p>
+                            </motion.div>
+                        </SpotlightCard>
                     ))}
                 </div>
             </div>

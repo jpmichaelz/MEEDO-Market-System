@@ -10,7 +10,7 @@ import { Head } from '@inertiajs/react';
 const LandingPage = () => {
     return (
         <div className="min-h-screen bg-white font-sans text-slate-900 selection:bg-blue-100 selection:text-blue-900">
-            <Head title="MEEDO | Modern Public Market System"></Head>
+            <Head title="MEEDO"></Head>
 
             {/* Header Section */}
             <Header />

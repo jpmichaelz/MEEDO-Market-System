@@ -27,12 +27,17 @@ export default function Login({
     return (
         <>
             <Head title="Log in" />
-            <div className="relative flex min-h-svh items-center justify-center overflow-hidden bg-slate-100 px-4 py-6">
-                {/* Subtle abstract background for a minimal, official feel */}
-                <div className="pointer-events-none absolute inset-0">
-                    <div className="absolute -top-16 -left-16 h-40 w-40 rounded-full bg-blue-100" />
-                    <div className="absolute top-1/3 right-0 h-32 w-32 rounded-full bg-yellow-100" />
-                    <div className="absolute bottom-0 left-1/4 h-24 w-64 bg-gradient-to-r from-blue-50 via-yellow-50 to-transparent" />
+            <div className="relative flex min-h-svh items-center justify-center overflow-hidden px-4 py-6">
+                {/* Background image */}
+                <div className="absolute inset-0">
+                    <div
+                        className="w-full h-full bg-cover bg-center bg-no-repeat"
+                        style={{
+                            backgroundImage: 'url(/Images/PublicMarket.jpg)',
+                        }}
+                    />
+                    {/* Dark overlay for better text visibility */}
+                    <div className="absolute inset-0 bg-black/40" />
                 </div>
 
                 <div className="relative w-full max-w-4xl scale-[0.9]">
@@ -61,13 +66,13 @@ export default function Login({
                                 href={home()}
                                 className="relative z-10 flex flex-col items-center gap-2 text-center font-semibold"
                             >
-                                <div className="scale-150 transform">
+                                <div className="scale-150 text-center transform">
                                     <SystemLogo />
                                 </div>
                             </Link>
 
                             <div className="relative z-10 space-y-2 text-center">
-                                <h1 className="text-2xl font-bold">
+                                <h1 className="text-xl font-bold">
                                     Welcome Back
                                 </h1>
                                 <p className="mx-auto max-w-xs text-sm text-gray-600">
@@ -98,7 +103,7 @@ export default function Login({
                                     {({ processing, errors }) => (
                                         <>
                                             <div className="grid gap-6">
-                                                <div className="grid gap-2">
+                                                <div className="grid gap-2 text-gray-700">
                                                     <Label htmlFor="email">
                                                         Email address
                                                     </Label>
@@ -122,14 +127,14 @@ export default function Login({
                                                 </div>
 
                                                 <div className="grid gap-2">
-                                                    <div className="flex items-center">
+                                                    <div className="flex items-center text-gray-700">
                                                         <Label htmlFor="password">
                                                             Password
                                                         </Label>
                                                         {canResetPassword && (
                                                             <TextLink
                                                                 href={request()}
-                                                                className="ml-auto text-sm"
+                                                                className="ml-auto text-sm text-black font-medium"
                                                                 tabIndex={5}
                                                             >
                                                                 Forgot password?
@@ -146,7 +151,7 @@ export default function Login({
                                                             tabIndex={2}
                                                             autoComplete="current-password"
                                                             placeholder="Password"
-                                                            className="pl-10"
+                                                            className="pl-10 text-black"
                                                         />
                                                     </div>
                                                     <InputError
@@ -156,7 +161,7 @@ export default function Login({
                                                     />
                                                 </div>
 
-                                                <div className="flex items-center space-x-3">
+                                                <div className="flex items-center space-x-3 text-gray-800">
                                                     <Checkbox
                                                         id="remember"
                                                         name="remember"
@@ -169,10 +174,9 @@ export default function Login({
 
                                                 <Button
                                                     type="submit"
-                                                    className="mt-4 w-full rounded-full bg-blue-600 text-white hover:bg-blue-700"
+                                                    className="mt-4 w-full rounded-full bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
                                                     tabIndex={4}
                                                     disabled={processing}
-                                                    data-test="login-button"
                                                 >
                                                     {processing && <Spinner />}
                                                     Log in
@@ -180,10 +184,11 @@ export default function Login({
                                             </div>
 
                                             {canRegister && (
-                                                <div className="text-center text-sm text-muted-foreground">
+                                                <div className="text-center text-sm text-slate-500">
                                                     Don't have an account?{' '}
                                                     <TextLink
                                                         href={register()}
+                                                        className="text-black font-medium"
                                                         tabIndex={5}
                                                     >
                                                         Sign up

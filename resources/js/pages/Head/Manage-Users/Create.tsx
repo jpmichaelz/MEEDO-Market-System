@@ -1,6 +1,6 @@
 // components/modals/CreateUserModal.tsx
 import { useForm } from '@inertiajs/react';
-import { X } from 'lucide-react';
+import { Lock, Mail, Phone, User, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 
 interface CreateUserModalProps {
     open: boolean;
@@ -39,12 +40,20 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
 
         post('/head/users', {
             onSuccess: () => {
+                // sonner success call
+                toast.success('User Created Successfully', {
+                    description: `${data.first_name} ${data.last_name} has been added as Market Supervisor.`,
+                });
+
                 reset();
                 setSubmitted(false);
                 onOpenChange(false);
             },
             onError: () => {
                 setSubmitted(false);
+                toast.error('Form Submitted Failed', {
+                    description: 'Please check your inputs and try again.',
+                });
             },
         });
     };
@@ -57,198 +66,217 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[500px] md:max-w-3xl">
-                <DialogHeader className="border-b border-gray-100 pb-4 bg-gradient-to-r from-blue-50 to-indigo-50 -mx-6 px-6">
-                    <DialogTitle className="text-xl font-semibold text-gray-900">
-                        Create New User
-                    </DialogTitle>
-                    <DialogDescription className="text-gray-600">
-                        Enter user details below.
-                    </DialogDescription>
+            <DialogContent className="sm:max-w-[500px] md:max-w-3xl p-0 overflow-hidden border-none shadow-2xl">
+                {/* Compact Dark Header */}
+                <DialogHeader className="relative px-6 py-4 text-left bg-[#0f172a] border-b border-white/5 overflow-hidden">
+                    <div className="absolute -top-6 -right-6 w-24 h-24 bg-blue-500/10 blur-2xl rounded-full" />
+
+                    <div className="relative flex items-center gap-3">
+                        <div className="p-2 bg-blue-500/20 rounded-lg border border-blue-400/20">
+                            <UserPlus size={16} className="text-blue-400" />
+                        </div>
+                        <div>
+                            <DialogTitle className="text-base font-bold tracking-tight text-white">
+                                Create New User
+                            </DialogTitle>
+                            <DialogDescription className="text-slate-400 text-[11px] font-medium">
+                                Initialize a new account with specific access
+                                roles.
+                            </DialogDescription>
+                        </div>
+                    </div>
                 </DialogHeader>
 
+                {/* Compact Form Body */}
                 <form
                     onSubmit={handleSubmit}
-                    className="space-y-6 py-6 max-w-3xl mx-auto w-full"
+                    className="px-6 py-5 bg-slate-50/50 dark:bg-slate-950"
                 >
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-3.5">
                         {/* First Name */}
-                        <div className="grid gap-2">
-                            <Label htmlFor="first_name">First Name</Label>
-                            <Input
-                                id="first_name"
-                                value={data.first_name}
-                                onChange={(e) =>
-                                    setData('first_name', e.target.value)
-                                }
-                                placeholder="Juan"
-                                className={cn(
-                                    submitted &&
-                                        errors.first_name &&
-                                        'border-red-500 focus-visible:ring-red-500',
-                                )}
-                            />
-                            {submitted && errors.first_name && (
-                                <p className="text-sm text-red-600">
-                                    {errors.first_name}
-                                </p>
-                            )}
+                        <div className="space-y-1">
+                            <Label
+                                htmlFor="first_name"
+                                className="text-[10px] font-bold text-slate-500 uppercase tracking-wider ml-1"
+                            >
+                                First Name
+                            </Label>
+                            <div className="relative group">
+                                <User
+                                    size={14}
+                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors"
+                                />
+                                <Input
+                                    id="first_name"
+                                    value={data.first_name}
+                                    onChange={(e) =>
+                                        setData('first_name', e.target.value)
+                                    }
+                                    placeholder="Juan"
+                                    className={cn(
+                                        'h-9 pl-9 text-xs bg-white border-slate-200 focus:ring-1 focus:ring-blue-500/20 transition-all',
+                                        submitted &&
+                                            errors.first_name &&
+                                            'border-red-500 bg-red-50/50',
+                                    )}
+                                />
+                            </div>
                         </div>
 
                         {/* Last Name */}
-                        <div className="grid gap-2">
-                            <Label htmlFor="last_name">Last Name</Label>
-                            <Input
-                                id="last_name"
-                                value={data.last_name}
-                                onChange={(e) =>
-                                    setData('last_name', e.target.value)
-                                }
-                                placeholder="Dela Cruz"
-                                className={cn(
-                                    submitted &&
-                                        errors.last_name &&
-                                        'border-red-500 focus-visible:ring-red-500',
-                                )}
-                            />
-                            {submitted && errors.last_name && (
-                                <p className="text-sm text-red-600">
-                                    {errors.last_name}
-                                </p>
-                            )}
+                        <div className="space-y-1">
+                            <Label
+                                htmlFor="last_name"
+                                className="text-[10px] font-bold text-slate-500 uppercase tracking-wider ml-1"
+                            >
+                                Last Name
+                            </Label>
+                            <div className="relative group">
+                                <User
+                                    size={14}
+                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors"
+                                />
+                                <Input
+                                    id="last_name"
+                                    value={data.last_name}
+                                    onChange={(e) =>
+                                        setData('last_name', e.target.value)
+                                    }
+                                    placeholder="Dela Cruz"
+                                    className="h-9 pl-9 text-xs bg-white border-slate-200 focus:ring-1 focus:ring-blue-500/20 transition-all"
+                                />
+                            </div>
                         </div>
 
                         {/* Email */}
-                        <div className="grid gap-2">
-                            <Label htmlFor="email">Email</Label>
-                            <Input
-                                id="email"
-                                type="email"
-                                value={data.email}
-                                onChange={(e) =>
-                                    setData('email', e.target.value)
-                                }
-                                placeholder="juan@example.com"
-                                className={cn(
-                                    submitted &&
-                                        errors.email &&
-                                        'border-red-500 focus-visible:ring-red-500',
-                                )}
-                            />
-                            {submitted && errors.email && (
-                                <p className="text-sm text-red-600">
-                                    {errors.email}
-                                </p>
-                            )}
+                        <div className="space-y-1">
+                            <Label
+                                htmlFor="email"
+                                className="text-[10px] font-bold text-slate-500 uppercase tracking-wider ml-1"
+                            >
+                                Email Address
+                            </Label>
+                            <div className="relative group">
+                                <Mail
+                                    size={14}
+                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors"
+                                />
+                                <Input
+                                    id="email"
+                                    type="email"
+                                    value={data.email}
+                                    onChange={(e) =>
+                                        setData('email', e.target.value)
+                                    }
+                                    placeholder="juan@example.com"
+                                    className="h-9 pl-9 text-xs bg-white border-slate-200"
+                                />
+                            </div>
                         </div>
 
-                        {/* Contact Number */}
-                        <div className="grid gap-2">
-                            <Label htmlFor="contact_number">
+                        {/* Contact */}
+                        <div className="space-y-1">
+                            <Label
+                                htmlFor="contact_number"
+                                className="text-[10px] font-bold text-slate-500 uppercase tracking-wider ml-1"
+                            >
                                 Contact Number
                             </Label>
-                            <Input
-                                id="contact_number"
-                                value={data.contact_number}
-                                onChange={(e) =>
-                                    setData('contact_number', e.target.value)
-                                }
-                                placeholder="09123456789"
-                                className={cn(
-                                    submitted &&
-                                        errors.contact_number &&
-                                        'border-red-500 focus-visible:ring-red-500',
-                                )}
-                            />
-                            {submitted && errors.contact_number && (
-                                <p className="text-sm text-red-600">
-                                    {errors.contact_number}
-                                </p>
-                            )}
+                            <div className="relative group">
+                                <Phone
+                                    size={14}
+                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors"
+                                />
+                                <Input
+                                    id="contact_number"
+                                    value={data.contact_number}
+                                    onChange={(e) =>
+                                        setData(
+                                            'contact_number',
+                                            e.target.value,
+                                        )
+                                    }
+                                    placeholder="09123456789"
+                                    className="h-9 pl-9 text-xs bg-white border-slate-200"
+                                />
+                            </div>
                         </div>
 
                         {/* Password */}
-                        <div className="grid gap-2">
-                            <Label htmlFor="password">Password</Label>
-                            <Input
-                                id="password"
-                                type="password"
-                                value={data.password}
-                                onChange={(e) =>
-                                    setData('password', e.target.value)
-                                }
-                                placeholder="•••••••••"
-                                className={cn(
-                                    submitted &&
-                                        errors.password &&
-                                        'border-red-500 focus-visible:ring-red-500',
-                                )}
-                            />
-                            {submitted && errors.password && (
-                                <p className="text-sm text-red-600">
-                                    {errors.password}
-                                </p>
-                            )}
+                        <div className="space-y-1">
+                            <Label
+                                htmlFor="password"
+                                className="text-[10px] font-bold text-slate-500 uppercase tracking-wider ml-1"
+                            >
+                                Password
+                            </Label>
+                            <div className="relative group">
+                                <Lock
+                                    size={14}
+                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors"
+                                />
+                                <Input
+                                    id="password"
+                                    type="password"
+                                    value={data.password}
+                                    onChange={(e) =>
+                                        setData('password', e.target.value)
+                                    }
+                                    placeholder="•••••••••"
+                                    className="h-9 pl-9 text-xs bg-white border-slate-200"
+                                />
+                            </div>
                         </div>
 
                         {/* Confirm Password */}
-                        <div className="grid gap-2">
-                            <Label htmlFor="password_confirmation">
+                        <div className="space-y-1">
+                            <Label
+                                htmlFor="password_confirmation"
+                                className="text-[10px] font-bold text-slate-500 uppercase tracking-wider ml-1"
+                            >
                                 Confirm Password
                             </Label>
-                            <Input
-                                id="password_confirmation"
-                                type="password"
-                                value={data.password_confirmation}
-                                onChange={(e) =>
-                                    setData(
-                                        'password_confirmation',
-                                        e.target.value,
-                                    )
-                                }
-                                placeholder="•••••••••"
-                                className={cn(
-                                    submitted &&
-                                        errors.password_confirmation &&
-                                        'border-red-500 focus-visible:ring-red-500',
-                                )}
-                            />
-                            {submitted && errors.password_confirmation && (
-                                <p className="text-sm text-red-600">
-                                    {errors.password_confirmation}
-                                </p>
-                            )}
+                            <div className="relative group">
+                                <Lock
+                                    size={14}
+                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors"
+                                />
+                                <Input
+                                    id="password_confirmation"
+                                    type="password"
+                                    value={data.password_confirmation}
+                                    onChange={(e) =>
+                                        setData(
+                                            'password_confirmation',
+                                            e.target.value,
+                                        )
+                                    }
+                                    placeholder="•••••••••"
+                                    className="h-9 pl-9 text-xs bg-white border-slate-200"
+                                />
+                            </div>
                         </div>
                     </div>
 
-                    <DialogFooter className="gap-4 pt-2 sm:gap-0">
+                    {/* Action Footer */}
+                    <DialogFooter className="mt-6 pt-4 border-t border-slate-200/60 gap-3">
                         <Button
                             type="button"
-                            variant="outline"
+                            variant="ghost"
                             onClick={handleClose}
-                            disabled={processing}
-                            className="w-full sm:w-auto"
+                            className="h-8 text-[11px] font-bold text-slate-500 hover:text-slate-900"
                         >
                             Cancel
                         </Button>
                         <Button
                             type="submit"
                             disabled={processing}
-                            className="w-full sm:w-auto"
+                            className="h-8 px-6 bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] shadow-sm shadow-blue-500/20 active:scale-95 transition-all"
                         >
-                            {processing ? 'Creating...' : 'Create User'}
+                            {processing ? 'Processing...' : 'Create Account'}
                         </Button>
                     </DialogFooter>
                 </form>
-
-                {/* Optional close button in top-right */}
-                <button
-                    onClick={handleClose}
-                    className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground"
-                >
-                    <X className="h-4 w-4" />
-                    <span className="sr-only">Close</span>
-                </button>
             </DialogContent>
         </Dialog>
     );

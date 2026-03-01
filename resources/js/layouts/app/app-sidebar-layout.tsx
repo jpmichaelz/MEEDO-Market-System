@@ -1,7 +1,10 @@
+// resources/js/layouts/app/app-sidebar-layout.tsx
+
 import { AppContent } from '@/components/app-content';
 import { AppShell } from '@/components/app-shell';
 import { AppSidebar } from '@/components/app-sidebar';
 import { AppSidebarHeader } from '@/components/app-sidebar-header';
+import { SidebarInset } from '@/components/ui/sidebar';
 import type { AppLayoutProps } from '@/types';
 
 export default function AppSidebarLayout({
@@ -11,9 +14,13 @@ export default function AppSidebarLayout({
     return (
         <AppShell variant="sidebar">
             <AppSidebar />
-            <div className="flex flex-col flex-1 overflow-x-hidden">
+            <div className="flex flex-col flex-1">
                 <AppSidebarHeader breadcrumbs={breadcrumbs} />
-                <AppContent variant="sidebar">{children}</AppContent>
+                <SidebarInset className="pt-16">
+                    <div className="flex flex-1 flex-col">
+                        <AppContent variant="sidebar">{children}</AppContent>
+                    </div>
+                </SidebarInset>
             </div>
         </AppShell>
     );

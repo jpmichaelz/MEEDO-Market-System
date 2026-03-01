@@ -4,8 +4,10 @@ import {
     FileText,
     FileTextIcon,
     LayoutGrid,
+    Map,
     ShoppingCart,
     Users2Icon,
+    UsersIcon,
 } from 'lucide-react';
 
 export interface MenuItem {
@@ -38,7 +40,7 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
         { label: 'My Stall', href: '/vendor/stall', icon: ShoppingCart },
         {
             label: 'Letter of Intent',
-            href: '/vendor/letter-of-intent',
+            href: '/vendor/LetterOfIntent/letter-of-intent',
             icon: FileTextIcon,
         },
     ],
@@ -48,6 +50,16 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             label: 'Dashboard',
             href: '/market-supervisor/dashboard',
             icon: LayoutGrid,
+        },
+        {
+            label: 'Manage Vendors',
+            href: '/market-supervisor/manage-vendors',
+            icon: UsersIcon,
+        },
+        {
+            label: 'Maps',
+            href: '/market-supervisor/mapping',
+            icon: Map,
         },
         {
             label: 'Inspections',
