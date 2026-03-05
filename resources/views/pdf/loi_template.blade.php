@@ -9,7 +9,7 @@
             margin: 2.54cm; /* Standard 1-inch margins for printing */
         }
         body {
-            font-family: 'serif'; /* Formal font for legal/business docs */
+            font-family: 'Times New Roman', serif; /* Formal font */
             font-size: 12pt;
             line-height: 1.6;
             color: #000;
@@ -31,8 +31,9 @@
             text-transform: uppercase;
         }
         .content-section {
-            text-align: justify;
-            white-space: pre-wrap; /* Keeps the line breaks from your textarea */
+            text-align: left; /* Changed from justify */
+            white-space: pre-line; 
+            margin-top: 20px;
         }
         .signature-section {
             margin-top: 60px;
@@ -55,29 +56,25 @@
 <body>
 
     <div class="date-section">
-        {{ $date }}
+        {{ $date ?? \Carbon\Carbon::now()->format('F d, Y') }}
     </div>
 
     <div class="recipient-section">
         <strong>TO:</strong><br>
-        {{ $recipient ?? '____________________' }}<br>
-        {{ $address ?? '____________________' }}
+        {{ $recipient ?? 'Market Administrator' }}<br>
+        {{ $address ?? 'Balingasag Public Market, Balingasag, Misamis Oriental' }}
     </div>
 
     <div class="subject-section">
-        RE: LETTER OF INTENT FOR {{ $subject ?? 'GENERAL PURPOSE' }}
+        RE: LETTER OF INTENT SA PAG-ABANG OG STALL
     </div>
 
     <div class="content-section">
-        Dear {{ $recipient ?? 'Sir/Madam' }},
-
-        {{ $body }}
-
-        <p>This letter expresses my formal intent regarding the aforementioned subject. I look forward to the possibility of discussing this further and am available for a meeting at your earliest convenience.</p>
+        {!! $body !!}
     </div>
 
     <div class="signature-section">
-        Sincerely,<br><br>
+        Mapasalamaton,<br><br>
         
         <div class="sig-line"></div>
         <strong>(Signature over Printed Name)</strong><br>

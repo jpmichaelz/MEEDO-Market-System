@@ -33,12 +33,14 @@ class CreateNewUser implements CreatesNewUsers
                 'last_name'  => $input['last_name'],
                 'email'      => $input['email'],
                 'password'   => $input['password'],
+                'role'       => 'vendor', // VERY IMPORTANT
             ]);
 
             Vendor::create([
-                'user_id' => $user->user_id,
-                'address' => $input['address'],
-            ]);
+    'user_id' => $user->user_id,
+    'address' => $input['address'],
+    'approval_status' => 'pending',
+]);
 
             return $user;
         });

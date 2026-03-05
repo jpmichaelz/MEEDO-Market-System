@@ -29,6 +29,7 @@ class StoreSupervisorRequest extends FormRequest
             'email' => 'required|email|unique:users,email',
             'contact_number' => 'required|string|max:255',
             'password' => 'required|string|confirmed',
+            'role'           => 'required|in:market_supervisor,revenue_clerk_collector',
         ];
     }
 }

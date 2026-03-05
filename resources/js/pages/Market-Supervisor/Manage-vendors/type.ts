@@ -5,11 +5,15 @@ export interface vendor {
     email: string;
     contact_number: string;
     role: string;
+    image_url: string;
     vendor?: {
         stall_name?: string;
         stall_number?: string;
         account_status?: string;
         approval_status?: string;
+        letter_of_intent?: {
+            file_path?: string;
+        } | null;
     } | null;
     created_at: string;
 }
@@ -29,4 +33,8 @@ export type PaginatedUsers = {
     total: number;
 };
 
-export type RoleBadgeVariant = 'default' | 'secondary' | 'outline' | 'destructive';
+export type RoleBadgeVariant =
+    | 'default'
+    | 'secondary'
+    | 'outline'
+    | 'destructive';

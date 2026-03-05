@@ -42,21 +42,9 @@ export default function ManageUsers() {
     const [viewingUser, setViewingUser] = useState<User | null>(null);
 
     const fetchFilteredUsers = useCallback(async () => {
-        const hasFilters = Object.values(filters).some(Boolean);
-        if (!hasFilters) {
-            setUsers(initialUsers);
-            return;
-        }
-
         setLoading(true);
         try {
-            const params = new URLSearchParams(
-                Object.entries(filters).filter(([, v]) => !!v) as [
-                    string,
-                    string,
-                ][],
-            ).toString();
-
+            const params = new URLSearchParams(filters).toString();
             const response = await fetch(`/head/manage-users?${params}`, {
                 headers: {
                     Accept: 'application/json',
@@ -73,7 +61,7 @@ export default function ManageUsers() {
         } finally {
             setLoading(false);
         }
-    }, [filters, initialUsers]);
+    }, [filters]);
 
     useEffect(() => {
         fetchFilteredUsers();
@@ -111,6 +99,11 @@ export default function ManageUsers() {
     const handleCloseEditModal = () => {
         setEditingUser(null);
         setIsEditModalOpen(false);
+    };
+
+    const handleClosedViewModal = () => {
+        setViewingUser(null);
+        setIsViewModalOpen(false);
     };
 
     const handleDeleteUser = async (user: User, event?: React.MouseEvent) => {
@@ -172,7 +165,7 @@ export default function ManageUsers() {
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Manage Users" />
 
-            <div className="p-2">
+            <div className="p-2 m-3">
                 <div className="mx-auto max-w-7xl space-y-2">
                     {/* Main unified container – everything list-related */}
                     <div className="rounded-xl border bg-white shadow-sm overflow-hidden">
@@ -221,6 +214,7 @@ export default function ManageUsers() {
                             handleEditUser={handleEditUser}
                             handleDeleteUser={handleDeleteUser}
                             handleViewUser={handleViewModal}
+                            filters={filters}
                         />
                     </div>
 
@@ -236,7 +230,7 @@ export default function ManageUsers() {
                     />
                     <ViewUserModal
                         open={isViewModalOpen}
-                        onOpenChange={setIsViewModalOpen}
+                        onOpenChange={handleClosedViewModal}
                         user={viewingUser}
                     />
                 </div>

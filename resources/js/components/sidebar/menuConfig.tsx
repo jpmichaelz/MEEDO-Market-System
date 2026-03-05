@@ -1,10 +1,12 @@
 import type { LucideIcon } from 'lucide-react';
 import {
-    ClipboardCheck,
+    BellRing,
+    FileChartPie,
     FileText,
     FileTextIcon,
     LayoutGrid,
     Map,
+    PhilippinePeso,
     ShoppingCart,
     Users2Icon,
     UsersIcon,
@@ -29,6 +31,10 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
                 {
                     label: 'Market Supervisors',
                     href: '/head/manage-users?role=market_supervisor',
+                },
+                {
+                    label: 'Revenue Clerk Collector',
+                    href: '/head/manage-users?role=revenue_clerk_collector',
                 },
             ],
         },
@@ -57,14 +63,24 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             icon: UsersIcon,
         },
         {
+            label: 'Manage Payments',
+            href: '/market-supervisor/manage-payments',
+            icon: PhilippinePeso,
+        },
+        {
             label: 'Maps',
             href: '/market-supervisor/mapping',
             icon: Map,
         },
         {
-            label: 'Inspections',
-            href: '/market-supervisor/inspections',
-            icon: ClipboardCheck,
+            label: 'Reports',
+            href: '/market-supervisor/payment-reports',
+            icon: FileChartPie,
+        },
+        {
+            label: 'Notification',
+            href: '/market-supervisor/notification',
+            icon: BellRing,
         },
     ],
 

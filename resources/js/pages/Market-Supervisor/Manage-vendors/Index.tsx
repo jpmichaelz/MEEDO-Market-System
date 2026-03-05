@@ -1,10 +1,13 @@
-import { Head, usePage } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { useNotifications } from '@/hooks/use-notifications';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
+import { EditVendorModal } from './Edit';
 import type { vendor } from './type';
 import VendorFilter from './VendorFilter';
 import VendorTableList from './VendorTableList';
+import { ViewVendorModal } from './View';
 
 const breadcrumbs = [
     { title: 'Manage Vendors', href: '/market-supervisor/manage-vendors' },
@@ -17,6 +20,14 @@ export default function ManageVendors() {
         [page.props.initialVendors],
     );
 
+    const { notifyVendorApproved, notifyVendorRejected, showWarning } =
+        useNotifications();
+
+    // Helper function to get vendor full name
+    const getVendorName = (vendor: vendor) => {
+        return `${vendor.first_name} ${vendor.last_name}`.trim() || 'Vendor';
+    };
+
     const [filters, setFilters] = useState({
         search: '',
         role: '',
@@ -25,6 +36,10 @@ export default function ManageVendors() {
     });
     const [loading, setLoading] = useState(false);
     const [vendors, setVendors] = useState(initialVendors);
+    const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+    const [viewingVendor, setViewingVendor] = useState<vendor | null>(null);
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const [editingVendor, setEditingVendor] = useState<vendor | null>(null);
 
     const fetchFilteredVendors = useCallback(async () => {
         const hasFilters = Object.values(filters).some(Boolean);
@@ -71,10 +86,125 @@ export default function ManageVendors() {
         setFilters((prev) => ({ ...prev, [key]: value }));
     };
 
+    const handleViewVendor = async (vendor: vendor) => {
+        // Get the most up-to-date vendor data from the vendors array
+        const currentVendor = vendors.find((v) => v.user_id === vendor.user_id);
+        if (currentVendor) {
+            setViewingVendor(currentVendor);
+            setIsViewModalOpen(true);
+        } else {
+            // Fallback to basic vendor data if fetch fails
+            setViewingVendor(vendor);
+            setIsViewModalOpen(true);
+        }
+    };
+
+    const handleEditVendor = async (vendor: vendor) => {
+        // Get the most up-to-date vendor data from the vendors array
+        const currentVendor = vendors.find((v) => v.user_id === vendor.user_id);
+        if (currentVendor) {
+            setEditingVendor(currentVendor);
+            setIsEditModalOpen(true);
+        } else {
+            // Fallback to basic vendor data if fetch fails
+            setEditingVendor(vendor);
+            setIsEditModalOpen(true);
+        }
+    };
+
+    const handleCloseViewModal = (open: boolean) => {
+        setIsViewModalOpen(open);
+        if (!open) setViewingVendor(null);
+    };
+
+    const handleCloseEditModal = (open: boolean) => {
+        setIsEditModalOpen(open);
+        if (!open) setEditingVendor(null);
+    };
+
+    const handleToggleApproval = (vendor: vendor, checked: boolean) => {
+        console.log(
+            'Toggling approval for vendor:',
+            vendor.user_id,
+            'to:',
+            checked ? 'approved' : 'pending',
+        );
+
+        router.patch(
+            `/market-supervisor/manage-vendors/${vendor.user_id}/approval`,
+            { approval_status: checked ? 'approved' : 'pending' },
+            {
+                onSuccess: (page) => {
+                    console.log('Approval update successful:', page);
+
+                    // Update local state
+                    setVendors((prev) =>
+                        prev.map((v) =>
+                            v.user_id === vendor.user_id
+                                ? {
+                                      ...v,
+                                      vendor: {
+                                          ...v.vendor!,
+                                          approval_status: checked
+                                              ? 'approved'
+                                              : 'pending',
+                                      },
+                                  }
+                                : v,
+                        ),
+                    );
+
+                    // Update the editing vendor if the modal is open
+                    if (
+                        editingVendor &&
+                        editingVendor.user_id === vendor.user_id
+                    ) {
+                        setEditingVendor((prev) =>
+                            prev
+                                ? {
+                                      ...prev,
+                                      vendor: {
+                                          ...prev.vendor!,
+                                          approval_status: checked
+                                              ? 'approved'
+                                              : 'pending',
+                                      },
+                                  }
+                                : null,
+                        );
+                    }
+
+                    // Show notification based on approval action
+                    if (checked) {
+                        notifyVendorApproved(getVendorName(vendor), {
+                            description: 'Vendor can now access the system',
+                        });
+                    } else {
+                        notifyVendorRejected(
+                            getVendorName(vendor),
+                            'Approval has been revoked',
+                            {
+                                description:
+                                    'Vendor access has been temporarily suspended',
+                            },
+                        );
+                    }
+                },
+                onError: (errors) => {
+                    console.error('Failed to update approval status:', errors);
+                    showWarning(
+                        `Failed to update approval status for ${getVendorName(vendor)}`,
+                    );
+                },
+                onFinish: () => {
+                    console.log('Approval request finished');
+                },
+            },
+        );
+    };
+
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
-            <Head title="Manage Vendors" />
-
             <div className="min-h-screen bg-slate-50 dark:bg-[#0F111A] text-slate-900 dark:text-white p-4 md:p-8 transition-colors duration-300">
                 <div className="mx-auto max-w-7xl space-y-6">
                     {/* Main unified container – everything list-related */}
@@ -112,39 +242,31 @@ export default function ManageVendors() {
                         <VendorTableList
                             vendors={vendors}
                             loading={loading}
-                            handleToggleApproval={(vendor, checked) => {
-                                setVendors((prev) =>
-                                    prev.map((v) =>
-                                        v.user_id === vendor.user_id
-                                            ? {
-                                                  ...v,
-                                                  vendor: {
-                                                      ...v.vendor!,
-                                                      approval_status: checked
-                                                          ? 'approved'
-                                                          : 'pending',
-                                                  },
-                                              }
-                                            : v,
-                                    ),
-                                );
-                            }}
-                            handleEditVendor={(vendor) => {
-                                // TODO: Implement edit functionality
-                                console.log('Edit vendor:', vendor);
-                            }}
+                            handleEditVendor={handleEditVendor}
                             handleDeleteVendor={(vendor) => {
                                 // TODO: Implement delete functionality
-                                console.log('Delete vendor:', vendor);
+                                showWarning(
+                                    `Delete ${getVendorName(vendor)} - Feature coming soon!`,
+                                );
                             }}
-                            handleViewVendor={(vendor) => {
-                                // TODO: Implement view functionality
-                                console.log('View vendor:', vendor);
-                            }}
+                            handleViewVendor={handleViewVendor}
                         />
                     </div>
                 </div>
             </div>
+
+            <ViewVendorModal
+                open={isViewModalOpen}
+                onOpenChange={handleCloseViewModal}
+                vendor={viewingVendor}
+            />
+
+            <EditVendorModal
+                open={isEditModalOpen}
+                onOpenChange={handleCloseEditModal}
+                vendor={editingVendor}
+                handleToggleApproval={handleToggleApproval}
+            />
         </AppSidebarLayout>
     );
 }

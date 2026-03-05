@@ -25,13 +25,18 @@ class Vendor extends Model
         'account_status',
     ];
 
-    public function user() 
+    public function user()
     {
         return $this->belongsTo(User::class, 'user_id', 'user_id');
     }
 
-    public function supervisor() 
+    public function supervisor()
     {
         return $this->belongsTo(User::class, 'supervisor_id', 'user_id');
+    }
+
+    public function letterOfIntent()
+    {
+        return $this->hasOne(LetterOfIntent::class, 'vendor_id', 'vendor_id');
     }
 }

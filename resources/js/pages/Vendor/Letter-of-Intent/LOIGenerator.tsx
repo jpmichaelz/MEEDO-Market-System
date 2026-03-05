@@ -5,8 +5,6 @@ export default function LetterGenerator() {
     const { data, setData } = useForm({
         recipient: '',
         address: '',
-        subject: '',
-        body: '',
     });
 
     const downloadPdf = (e: React.FormEvent) => {
@@ -54,31 +52,6 @@ export default function LetterGenerator() {
                         onChange={(e) => setData('address', e.target.value)}
                         placeholder="e.g. Makati City, Philippines"
                     />
-                </div>
-
-                <div>
-                    <label className="block text-sm font-semibold text-gray-700">
-                        Subject / Purpose
-                    </label>
-                    <input
-                        type="text"
-                        className="w-full border p-2 rounded mt-1"
-                        value={data.subject}
-                        onChange={(e) => setData('subject', e.target.value)}
-                        placeholder="e.g. Job Application / Business Partnership"
-                    />
-                </div>
-
-                <div>
-                    <label className="block text-sm font-semibold text-gray-700">
-                        Letter Content
-                    </label>
-                    <textarea
-                        className="w-full border p-2 rounded mt-1 h-48"
-                        value={data.body}
-                        onChange={(e) => setData('body', e.target.value)}
-                        placeholder="Type the details of your intent here..."
-                    ></textarea>
                 </div>
 
                 <button

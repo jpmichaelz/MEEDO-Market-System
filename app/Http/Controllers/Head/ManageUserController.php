@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Head;
 
+use App\Models\Staff;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\HeadRequest\StoreSupervisorRequest;
 use App\Http\Requests\HeadRequest\UpdateUserRequest;
@@ -24,7 +26,7 @@ class ManageUserController extends Controller
         }
 
         // Start with base query
-        $query = User::with('vendor')->whereIn('role', [UserRole::VENDOR, UserRole::SUPERVISOR]);
+        $query = User::with('vendor')->whereIn('role', [UserRole::VENDOR, UserRole::SUPERVISOR, UserRole::REVENUE_CLERK_COLLECTOR]);
 
         // Apply search filter
         if ($request->search) {
@@ -77,17 +79,33 @@ class ManageUserController extends Controller
     public function store(StoreSupervisorRequest $request)
     {
         $validated = $request->validated();
-        
-        User::create([
-            'first_name' => $validated['first_name'],
-            'last_name' => $validated['last_name'],
-            'email' => $validated['email'],
-            'contact_number' => $validated['contact_number'],
-            'password' => bcrypt($validated['password']),
-            'role' => UserRole::SUPERVISOR, // ← Missing this!
-        ]);
 
-        return redirect()->route('head.manage-users')->with('success', 'Supervisor created successfully');
+        DB::transaction(function () use ($validated) {
+
+            // 1️⃣ Create the user
+            $user = User::create([
+                'first_name'     => $validated['first_name'],
+                'last_name'      => $validated['last_name'],
+                'email'          => $validated['email'],
+                'contact_number' => $validated['contact_number'],
+                'password'       => bcrypt($validated['password']),
+                'role'           => $validated['role'],
+            ]);
+
+            // 2️⃣ Create the staff
+            Staff::create([
+                'user_id'           => $user->user_id,
+                'position'          => $validated['role'] === 'market_supervisor'
+                                    ? 'Market Supervisor'
+                                    : 'Revenue Clerk Collector',
+                'employment_status' => 'active',
+            ]);
+
+        });
+
+        return redirect()
+            ->route('head.manage-users')
+            ->with('success', 'Supervisor created successfully');
     }
 
     /**

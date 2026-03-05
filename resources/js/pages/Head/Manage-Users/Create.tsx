@@ -28,6 +28,7 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
         last_name: '',
         email: '',
         contact_number: '',
+        role: 'market_supervisor',
         password: '',
         password_confirmation: '',
     });
@@ -92,7 +93,7 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
                     onSubmit={handleSubmit}
                     className="px-6 py-5 bg-slate-50/50 dark:bg-slate-950"
                 >
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-3.5">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-4">
                         {/* First Name */}
                         <div className="space-y-1">
                             <Label
@@ -148,8 +149,8 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
                             </div>
                         </div>
 
-                        {/* Email */}
-                        <div className="space-y-1">
+                        {/* Email - Full Width */}
+                        <div className="space-y-1 md:col-span-2">
                             <Label
                                 htmlFor="email"
                                 className="text-[10px] font-bold text-slate-500 uppercase tracking-wider ml-1"
@@ -174,7 +175,32 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
                             </div>
                         </div>
 
-                        {/* Contact */}
+                        {/* Role */}
+                        <div className="space-y-1">
+                            <Label
+                                htmlFor="role"
+                                className="text-[10px] font-bold text-slate-500 uppercase tracking-wider ml-1"
+                            >
+                                Role
+                            </Label>
+                            <select
+                                id="role"
+                                value={data.role}
+                                onChange={(e) =>
+                                    setData('role', e.target.value)
+                                }
+                                className="h-9 w-full text-xs bg-white border border-slate-200 rounded-md px-3 focus:ring-1 focus:ring-blue-500/20 transition-all"
+                            >
+                                <option value="market_supervisor">
+                                    Market Supervisor
+                                </option>
+                                <option value="revenue_clerk_collector">
+                                    RCC (Revenue Clerk Collector)
+                                </option>
+                            </select>
+                        </div>
+
+                        {/* Contact Number */}
                         <div className="space-y-1">
                             <Label
                                 htmlFor="contact_number"

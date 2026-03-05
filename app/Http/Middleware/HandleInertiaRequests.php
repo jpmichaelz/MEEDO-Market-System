@@ -44,6 +44,9 @@ class HandleInertiaRequests extends Middleware
                     'first_name' => $request->user()->first_name,
                     'last_name' => $request->user()->last_name,
                     'role' => $request->user()->role,
+                    'vendor' => $request->user()->vendor ? [
+                        'address' => $request->user()->vendor->address,
+                    ] : null,
                 ] : null,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',

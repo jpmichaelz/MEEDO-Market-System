@@ -40,10 +40,10 @@ export function AppSidebar() {
     return (
         <Sidebar
             collapsible="icon"
-            className="border-r border-slate-800 dark:border-slate-800 bg-slate-900 dark:bg-[#0f172a] text-white [&_[data-sidebar=sidebar]]:border-r [&_[data-sidebar=sidebar]]:border-slate-800 [&_[data-sidebar=sidebar]]:bg-slate-900 [&_[data-sidebar=sidebar]]:dark:bg-[#0f172a] [&_[data-sidebar=sidebar]]:text-white"
+            className="border-r border-sidebar-border bg-sidebar text-sidebar-foreground [&_[data-sidebar=sidebar]]:border-r [&_[data-sidebar=sidebar]]:border-sidebar-border [&_[data-sidebar=sidebar]]:bg-sidebar [&_[data-sidebar=sidebar]]:text-sidebar-foreground"
         >
             <SidebarHeader className="p-6">
-                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em]">
+                <p className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-[0.2em]">
                     Platform
                 </p>
             </SidebarHeader>

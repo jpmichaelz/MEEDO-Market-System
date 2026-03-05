@@ -8,6 +8,8 @@ use App\Http\Controllers\Head\ManageUserController;
 use App\Http\Controllers\Vendor\LetterOfIntentController;
 use App\Http\Controllers\MarketSupervisor\DashboardController as MarketSupervisorDashboardController;
 use App\Http\Controllers\MarketSupervisor\ManageVendorController;
+use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentController;
+use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentReportsController;
 
 Route::get('/', function () {
     return Inertia::render('welcome', [
@@ -34,32 +36,45 @@ Route::middleware(['auth', 'role:head'])->prefix('head')->name('head.')->group(f
 });
 
 // For Vendor Routing
-Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->group(function() {
+Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->group(function () {
 
     Route::get('/dashboard', function () {
         return Inertia::render('Vendor/Dashboard');
     })->name('dashboard');
 
     Route::get('LetterOfIntent/letter-of-intent', [LetterOfIntentController::class, 'index'])->name('letter-of-intent.index');
+
+    // Letter Of Intent Route Process
     // The actual PDF generation route
     Route::get('/letter-of-intent/download', [LetterOfIntentController::class, 'download'])->name('letter-of-intent.download');
     // The PDF preview route
     Route::get('/letter-of-intent/preview', [LetterOfIntentController::class, 'preview'])->name('letter-of-intent.preview');
-    
+    // Get LOI status route
+    Route::get('/letter-of-intent/status', [LetterOfIntentController::class, 'getStatus'])->name('letter-of-intent.status');
+    // File upload route
+    Route::post('/letter-of-intent/upload', [LetterOfIntentController::class, 'upload'])->name('letter-of-intent.upload');
 });
 
 
 // For Market Supervisor Routing
-Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor')->name('market-supervisor.')->group(function() {
+Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor')->name('market-supervisor.')->group(function () {
 
     Route::get('/dashboard', [MarketSupervisorDashboardController::class, 'index'])->name('dashboard');
 
     // Manage Vendors controller and routing
-    Route::get('manage-vendors', [ManageVendorController::class, 'index'])->name('manage-vendors');
+    Route::get('manage-vendors', [ManageVendorController::class, 'index'])->name('manage-vendors.index');
+    Route::get('manage-vendors/{id}', [ManageVendorController::class, 'show'])->name('manage-vendors.show');
+    Route::patch('manage-vendors/{id}/approval', [ManageVendorController::class, 'updateApproval'])->name('manage-vendors.updateApproval');
+
+    // Manage Payments and routing
+    Route::get('manage-payments', [PaymentController::class, 'index'])->name('payment.index');
+
+    // Payments Reports and routing
+    Route::get('payment-reports', [PaymentReportsController::class, 'index'])->name('payment-reports.index');
 });
 
 // For Revenue Clerk Collector Routing
-Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name('rcc.')->group(function() {
+Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name('rcc.')->group(function () {
 
     Route::get('/dashboard', function () {
         return Inertia::render('RCC/Dashboard');

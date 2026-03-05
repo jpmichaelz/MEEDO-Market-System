@@ -61,10 +61,10 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
     return (
         <SidebarGroup className="px-3 py-4 group-data-[collapsible=icon]:px-0">
             <div className="flex items-center justify-between mb-4 group-data-[collapsible=icon]:justify-center">
-                <SidebarGroupLabel className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.15em] px-2 group-data-[collapsible=icon]:hidden">
+                <SidebarGroupLabel className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-[0.15em] px-2 group-data-[collapsible=icon]:hidden">
                     Navigation Menu
                 </SidebarGroupLabel>
-                <SidebarTrigger className="flex-shrink-0 text-slate-500 hover:text-white" />
+                <SidebarTrigger className="flex-shrink-0 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400" />
             </div>
 
             <SidebarMenu className="gap-1.5">
@@ -77,11 +77,11 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                         : false;
 
                     const buttonClasses = `
-                        flex items-center rounded-lg transition-all duration-200 w-full
+                        flex items-center rounded-lg transition-all duration-200 w-full relative overflow-hidden
                         ${
                             isActive
-                                ? '!bg-blue-600 !text-white shadow-lg shadow-blue-900/30'
-                                : 'text-slate-400 hover:bg-blue-600 hover:text-white hover:shadow-md'
+                                ? '!bg-blue-600 !text-white shadow-lg shadow-blue-500/25 border border-blue-500/20'
+                                : 'text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:hover:text-blue-400 hover:shadow-md hover:scale-[1.02] border border-transparent hover:border-blue-200 dark:hover:border-blue-800'
                         }
                         /* When collapsed: force center, remove padding, remove gap to prevent off-center icons */
                         group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:gap-0
@@ -111,7 +111,7 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                                             </span>
                                             {item.description && (
                                                 <span
-                                                    className={`text-[10px] mt-1 ${isActive ? 'text-blue-100' : 'text-slate-500'}`}
+                                                    className={`text-[10px] mt-1 ${isActive ? 'text-blue-100' : 'text-slate-500 dark:text-slate-400'}`}
                                                 >
                                                     {item.description}
                                                 </span>
@@ -127,7 +127,7 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                                     </SidebarMenuButton>
 
                                     {isExpanded && (
-                                        <SidebarMenuSub className="ml-4 border-l border-slate-800 pl-2 mt-1 gap-1 group-data-[collapsible=icon]:hidden">
+                                        <SidebarMenuSub className="ml-4 border-l border-blue-200 dark:border-blue-800 pl-2 mt-1 gap-1 group-data-[collapsible=icon]:hidden">
                                             {item.children?.map((child) => (
                                                 <SidebarMenuSubItem
                                                     key={child.title}
@@ -147,13 +147,13 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                                                                 child.href ||
                                                                 '#'
                                                             }
-                                                            className={`px-2 py-1 rounded-md text-xs transition-colors ${
+                                                            className={`px-2 py-1 rounded-md text-xs transition-all duration-200 ${
                                                                 child.href &&
                                                                 isCurrentUrl(
                                                                     child.href,
                                                                 )
-                                                                    ? 'text-blue-400 font-medium'
-                                                                    : 'text-slate-500 hover:text-white'
+                                                                    ? 'text-blue-600 dark:text-blue-400 font-medium bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800'
+                                                                    : 'text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20'
                                                             }`}
                                                         >
                                                             {child.title}
@@ -184,7 +184,7 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                                             </span>
                                             {item.description && (
                                                 <span
-                                                    className={`text-[10px] mt-1 ${isActive ? 'text-blue-100' : 'text-slate-500'}`}
+                                                    className={`text-[10px] mt-1 ${isActive ? 'text-blue-100' : 'text-slate-500 dark:text-slate-400'}`}
                                                 >
                                                     {item.description}
                                                 </span>

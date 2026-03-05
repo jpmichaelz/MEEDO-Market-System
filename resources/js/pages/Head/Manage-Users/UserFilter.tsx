@@ -8,7 +8,7 @@ const ROLE_OPTIONS = [
     { value: '', label: 'All Roles' },
     { value: 'vendor', label: 'Vendors' },
     { value: 'market_supervisor', label: 'Market Supervisors' },
-    { value: 'accountant_officer', label: 'Revenue Collectors' },
+    { value: 'revenue_clerk_collector', label: 'Revenue Collectors' },
     { value: 'head', label: 'Head' },
 ];
 

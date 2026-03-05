@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use App\Enums\UserRole;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Auth;
 
 class ManageVendorController extends Controller
 {
@@ -15,21 +16,21 @@ class ManageVendorController extends Controller
      */
     public function index(Request $request)
     {
-        $auth = auth()->user();
+        $auth = Auth::user();
 
         if ($auth->role !== UserRole::SUPERVISOR) {
             abort(403, 'Unauthorized action.');
         }
 
         // Start with base query - only vendors
-        $query = User::with('vendor')->where('role', UserRole::VENDOR);
+        $query = User::with(['vendor', 'vendor.letterOfIntent'])->where('role', UserRole::VENDOR);
 
         // Apply search filter
         if ($request->search) {
-            $query->where(function($q) use ($request) {
+            $query->where(function ($q) use ($request) {
                 $q->where('first_name', 'like', '%' . $request->search . '%')
-                  ->orWhere('last_name', 'like', '%' . $request->search . '%')
-                  ->orWhere('email', 'like', '%' . $request->search . '%');
+                    ->orWhere('last_name', 'like', '%' . $request->search . '%')
+                    ->orWhere('email', 'like', '%' . $request->search . '%');
             });
         }
 
@@ -39,10 +40,10 @@ class ManageVendorController extends Controller
         }
 
         // Check if this is a filtered API request from our React component
-        $isApiRequest = $request->header('X-Requested-With') === 'XMLHttpRequest' && 
-                       $request->header('Accept') === 'application/json';
+        $isApiRequest = $request->header('X-Requested-With') === 'XMLHttpRequest' &&
+            $request->header('Accept') === 'application/json';
         $hasFilters = $request->hasAny(['search', 'sort']);
-        
+
         if ($hasFilters && $isApiRequest) {
             return response()->json($query->paginate(10));
         }
@@ -74,7 +75,17 @@ class ManageVendorController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $auth = Auth::user();
+
+        if ($auth->role !== UserRole::SUPERVISOR) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $vendor = User::with(['vendor', 'vendor.letterOfIntent'])
+            ->where('role', UserRole::VENDOR)
+            ->findOrFail($id);
+
+        return response()->json($vendor);
     }
 
     /**
@@ -91,6 +102,38 @@ class ManageVendorController extends Controller
     public function update(Request $request, string $id)
     {
         //
+    }
+
+    /**
+     * Update vendor approval status.
+     */
+    public function updateApproval(Request $request, string $id)
+    {
+        \Log::info('updateApproval called', ['id' => $id, 'approval_status' => $request->approval_status]);
+        
+        $auth = Auth::user();
+
+        if ($auth->role !== UserRole::SUPERVISOR) {
+            \Log::error('Unauthorized access attempt', ['user_id' => $auth->user_id, 'role' => $auth->role]);
+            abort(403, 'Unauthorized action.');
+        }
+
+        $vendor = User::with('vendor')->where('role', UserRole::VENDOR)->findOrFail($id);
+        
+        $request->validate([
+            'approval_status' => 'required|in:approved,pending',
+        ]);
+
+        if ($vendor->vendor) {
+            $vendor->vendor->approval_status = $request->approval_status;
+            $vendor->vendor->save();
+            \Log::info('Approval status updated', ['vendor_id' => $vendor->user_id, 'new_status' => $vendor->vendor->approval_status]);
+        } else {
+            \Log::error('Vendor record not found', ['user_id' => $vendor->user_id]);
+        }
+
+        // Return back with a success message for Inertia
+        return back()->with('success', 'Approval status updated successfully');
     }
 
     /**
