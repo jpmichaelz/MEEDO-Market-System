@@ -5,8 +5,9 @@ import {
     SidebarContent,
     SidebarHeader,
 } from '@/components/ui/sidebar';
+import SystemLogo from '@/pages/Landing-Page/SystemLogo';
 import type { NavItem } from '@/types';
-import { usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { LayoutGrid } from 'lucide-react';
 
 interface PageProps {
@@ -42,10 +43,13 @@ export function AppSidebar() {
             collapsible="icon"
             className="border-r border-sidebar-border bg-sidebar text-sidebar-foreground [&_[data-sidebar=sidebar]]:border-r [&_[data-sidebar=sidebar]]:border-sidebar-border [&_[data-sidebar=sidebar]]:bg-sidebar [&_[data-sidebar=sidebar]]:text-sidebar-foreground"
         >
-            <SidebarHeader className="p-6">
-                <p className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-[0.2em]">
-                    Platform
-                </p>
+            <SidebarHeader className="p-6 mt-4">
+                {/* Logo - Only show on mobile when sidebar is open */}
+                <div className="flex-shrink-0 py-2 md:hidden">
+                    <Link href="/">
+                        <SystemLogo />
+                    </Link>
+                </div>
             </SidebarHeader>
 
             <SidebarContent className="px-2">

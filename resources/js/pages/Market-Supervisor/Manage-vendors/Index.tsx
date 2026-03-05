@@ -131,7 +131,7 @@ export default function ManageVendors() {
         );
 
         router.patch(
-            `/market-supervisor/manage-vendors/${vendor.user_id}/approval`,
+            `/market-supervisor/vendors/${vendor.user_id}/approve`,
             { approval_status: checked ? 'approved' : 'pending' },
             {
                 onSuccess: (page) => {

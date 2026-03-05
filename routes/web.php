@@ -4,10 +4,16 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use App\Http\Controllers\Head\DashboardController;
-use App\Http\Controllers\Head\ManageUserController;
+use App\Http\Controllers\Head\UserController;
+use App\Http\Controllers\Head\CreateUserController;
+use App\Http\Controllers\Head\UpdateUserController;
+use App\Http\Controllers\Head\DeleteUserController;
 use App\Http\Controllers\Vendor\LetterOfIntentController;
 use App\Http\Controllers\MarketSupervisor\DashboardController as MarketSupervisorDashboardController;
-use App\Http\Controllers\MarketSupervisor\ManageVendorController;
+use App\Http\Controllers\MarketSupervisor\VendorController;
+use App\Http\Controllers\MarketSupervisor\UpdateApprovalController;
+use App\Http\Controllers\MarketSupervisor\VendorDetailsController;
+use App\Http\Controllers\MarketSupervisor\DeleteVendorController;
 use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentController;
 use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentReportsController;
 
@@ -28,11 +34,18 @@ Route::middleware(['auth', 'role:head'])->prefix('head')->name('head.')->group(f
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Manage user Controller and routing
-    Route::get('/manage-users', [ManageUserController::class, 'index'])->name('manage-users');
-    Route::post('/users', [ManageUserController::class, 'store'])->name('users.store');
-    Route::get('/users/{user}/edit', [ManageUserController::class, 'edit'])->name('users.edit');
-    Route::put('/users/{user}', [ManageUserController::class, 'update'])->name('users.update');
-    Route::delete('/users/{user}', [ManageUserController::class, 'destroy'])->name('users.destroy');
+    Route::get('/manage-users', [UserController::class, 'index'])->name('manage-users');
+    Route::get('/users/{id}', [UserController::class, 'show'])->name('users.show');
+    
+    // User Creation
+    Route::post('/users', [CreateUserController::class, 'store'])->name('users.store');
+    
+    // User Updates
+    Route::get('/users/{user}/edit', [UpdateUserController::class, 'edit'])->name('users.edit');
+    Route::put('/users/{user}', [UpdateUserController::class, 'update'])->name('users.update');
+    
+    // User Deletion
+    Route::delete('/users/{user}', [DeleteUserController::class, 'destroy'])->name('users.destroy');
 });
 
 // For Vendor Routing
@@ -62,9 +75,18 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
     Route::get('/dashboard', [MarketSupervisorDashboardController::class, 'index'])->name('dashboard');
 
     // Manage Vendors controller and routing
-    Route::get('manage-vendors', [ManageVendorController::class, 'index'])->name('manage-vendors.index');
-    Route::get('manage-vendors/{id}', [ManageVendorController::class, 'show'])->name('manage-vendors.show');
-    Route::patch('manage-vendors/{id}/approval', [ManageVendorController::class, 'updateApproval'])->name('manage-vendors.updateApproval');
+    Route::get('manage-vendors', [VendorController::class, 'index'])->name('manage-vendors.index');
+    Route::get('manage-vendors/{id}', [VendorController::class, 'show'])->name('manage-vendors.show');
+    
+    // Vendor Approval
+    Route::patch('vendors/{id}/approve', [UpdateApprovalController::class, 'update'])->name('vendors.approve');
+    
+    // Vendor Details
+    Route::get('vendors/{id}/edit', [VendorDetailsController::class, 'edit'])->name('vendors.edit');
+    Route::patch('vendors/{id}/details', [VendorDetailsController::class, 'update'])->name('vendors.update');
+    
+    // Delete Vendor
+    Route::delete('vendors/{id}', [DeleteVendorController::class, 'destroy'])->name('vendors.destroy');
 
     // Manage Payments and routing
     Route::get('manage-payments', [PaymentController::class, 'index'])->name('payment.index');

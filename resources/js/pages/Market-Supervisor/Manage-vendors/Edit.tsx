@@ -148,13 +148,21 @@ export function EditVendorModal({
                         </div>
 
                         {/* Approval Status Toggle */}
-                        <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800">
+                        <div className="mt-8 pt-6 border border-slate-200 dark:border-slate-800 bg-gradient-to-r from-amber-50/50 to-amber-100/50 dark:from-amber-950/20 dark:to-amber-900/20 p-4 rounded-lg">
                             <div className="flex items-center justify-between">
                                 <div className="flex flex-col">
-                                    <h3 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-1">
-                                        Approval Status
-                                    </h3>
-                                    <p className="text-[10px] text-slate-500">
+                                    <div className="flex items-center gap-2">
+                                        <div className="p-2 rounded-md bg-amber-500/20 border border-amber-300/50 dark:bg-amber-500/10 dark:border-amber-700/50">
+                                            <ShieldCheck
+                                                size={14}
+                                                className="text-amber-600 dark:text-amber-400"
+                                            />
+                                        </div>
+                                        <h3 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-1">
+                                            Approval Status
+                                        </h3>
+                                    </div>
+                                    <p className="text-[10px] text-slate-500 dark:text-slate-400">
                                         Toggle vendor approval status
                                     </p>
                                 </div>
@@ -173,11 +181,11 @@ export function EditVendorModal({
                                         className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-amber-500"
                                     />
                                     <Badge
-                                        className={`text-[10px] font-bold ${
+                                        className={`text-[10px] font-bold px-3 py-1.5 shadow-sm ${
                                             vendor?.vendor?.approval_status ===
                                             'approved'
-                                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-900'
-                                                : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900'
+                                                ? 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-900/60 dark:text-emerald-200 dark:border-emerald-700 shadow-emerald-500/20'
+                                                : 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-900/60 dark:text-amber-200 dark:border-amber-700 shadow-amber-500/20'
                                         }`}
                                         variant="outline"
                                     >
