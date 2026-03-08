@@ -1,3 +1,4 @@
+import { register } from '@/routes';
 import { Link } from '@inertiajs/react';
 import { Button } from '../../components/ui/button';
 
@@ -13,7 +14,7 @@ export default function CallToAction() {
                     market.
                 </p>
                 <div className="mt-10 flex justify-center gap-4">
-                    <Link href="/register">
+                    <Link href={register().url}>
                         <Button className="h-12 rounded-full bg-white px-8 text-blue-600 shadow-lg transition hover:bg-blue-50">
                             Create Vendor Account
                         </Button>

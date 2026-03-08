@@ -40,12 +40,18 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'auth' => [ 
                 'user' => $request->user() ? [
-                    'id' => $request->user()->id,
-                    'first_name' => $request->user()->first_name,
-                    'last_name' => $request->user()->last_name,
+                    'user_id' => $request->user()->user_id,
+                    'username' => $request->user()->username,
                     'role' => $request->user()->role,
+                    'first_name' => $request->user()->vendor?->first_name ?? 
+                                   ($request->user()->staff?->first_name ?? null),
+                    'last_name' => $request->user()->vendor?->last_name ?? 
+                                  ($request->user()->staff?->last_name ?? null),
+                    'email' => $request->user()->vendor?->email ?? 
+                               ($request->user()->staff?->email ?? null),
                     'vendor' => $request->user()->vendor ? [
                         'address' => $request->user()->vendor->address,
+                        'approval_status' => $request->user()->vendor->approval_status,
                     ] : null,
                 ] : null,
             ],

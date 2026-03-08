@@ -1,4 +1,6 @@
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Edit, Eye, MoreHorizontal, Trash2 } from 'lucide-react';
+
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -9,7 +11,6 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Edit, Eye, MoreHorizontal, Trash2 } from 'lucide-react';
 import type { vendor } from './type';
 import { formatFilipinoTime, getRoleDisplay } from './Utils';
 
@@ -19,6 +20,7 @@ interface VendorTableListProps {
     handleEditVendor: (vendor: vendor) => void;
     handleDeleteVendor: (vendor: vendor, event?: React.MouseEvent) => void;
     handleViewVendor: (vendor: vendor) => void;
+    handleToggleApproval: (vendor: vendor, checked: boolean) => void;
 }
 
 export default function VendorTableList({
@@ -27,10 +29,14 @@ export default function VendorTableList({
     handleEditVendor,
     handleDeleteVendor,
     handleViewVendor,
+    handleToggleApproval,
 }: VendorTableListProps) {
     // Helper to get initials for Avatar
-    const getInitials = (first: string, last: string) =>
-        `${first[0]}${last[0]}`.toUpperCase();
+    const getInitials = (first: string, last: string) => {
+        const firstInitial = first?.[0] || '';
+        const lastInitial = last?.[0] || '';
+        return `${firstInitial}${lastInitial}`.toUpperCase();
+    };
 
     return (
         <div className="rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm overflow-hidden">
@@ -117,14 +123,24 @@ export default function VendorTableList({
                                             <Avatar className="h-8 w-8 border border-slate-200 dark:border-slate-800">
                                                 <AvatarFallback className="bg-blue-50 text-blue-700 text-[10px] font-bold dark:bg-blue-900/30 dark:text-blue-300">
                                                     {getInitials(
-                                                        vendor.first_name,
-                                                        vendor.last_name,
+                                                        vendor.vendor
+                                                            ?.first_name ??
+                                                            vendor.first_name ??
+                                                            '',
+                                                        vendor.vendor
+                                                            ?.last_name ??
+                                                            vendor.last_name ??
+                                                            '',
                                                     )}
                                                 </AvatarFallback>
                                             </Avatar>
                                             <span className="font-semibold text-sm text-slate-900 dark:text-slate-100 tracking-tight">
-                                                {vendor.first_name}{' '}
-                                                {vendor.last_name}
+                                                {vendor.vendor?.first_name ??
+                                                    vendor.first_name ??
+                                                    ''}{' '}
+                                                {vendor.vendor?.last_name ??
+                                                    vendor.last_name ??
+                                                    ''}
                                             </span>
                                         </div>
                                     </TableCell>
@@ -132,7 +148,9 @@ export default function VendorTableList({
                                     {/* Email */}
                                     <TableCell className="py-4">
                                         <span className="text-sm text-muted-foreground hover:text-blue-600 transition-colors cursor-default truncate block max-w-[180px]">
-                                            {vendor.email}
+                                            {vendor.vendor?.email ||
+                                                vendor.email ||
+                                                'N/A'}
                                         </span>
                                     </TableCell>
 

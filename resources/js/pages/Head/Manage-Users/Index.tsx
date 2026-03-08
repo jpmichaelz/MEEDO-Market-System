@@ -1,10 +1,12 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { UserPlus } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 import Swal from 'sweetalert2';
 
 import { Button } from '@/components/ui/button';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
+import { manageUsers } from '@/routes/head';
 import type { BreadcrumbItem } from '@/types';
 import { CreateUserModal } from './Create';
 import { EditUserModal } from './Edit';
@@ -14,7 +16,7 @@ import UserTableList from './UserTableList';
 import { ViewUserModal } from './View';
 
 const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Manage Users', href: '/head/manage-users' },
+    { title: 'Manage Users', href: manageUsers().url },
 ];
 
 export default function ManageUsers() {
@@ -45,7 +47,7 @@ export default function ManageUsers() {
         setLoading(true);
         try {
             const params = new URLSearchParams(filters).toString();
-            const response = await fetch(`/head/manage-users?${params}`, {
+            const response = await fetch(`${manageUsers().url}?${params}`, {
                 headers: {
                     Accept: 'application/json',
                     'X-Requested-With': 'XMLHttpRequest',
@@ -113,47 +115,25 @@ export default function ManageUsers() {
             event.stopPropagation();
         }
 
+        // Show modern confirmation dialog with SweetAlert2
         Swal.fire({
             title: 'Are you sure?',
-            text: `You are about to delete ${user.first_name} ${user.last_name}.`,
+            text: `You are about to delete ${user.first_name} ${user.last_name}. This action cannot be undone.`,
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#dc2626', // red-600
             cancelButtonColor: '#6b7280', // gray-500
             confirmButtonText: 'Yes, delete it!',
-        }).then((result) => {
+        }).then((result: SweetAlertResult) => {
             if (result.isConfirmed) {
                 router.delete(`/head/users/${user.user_id}`, {
                     preserveScroll: true,
-
-                    onStart: () => {
-                        Swal.fire({
-                            title: 'Deleting...',
-                            text: 'Please wait',
-                            allowOutsideClick: false,
-                            didOpen: () => {
-                                Swal.showLoading();
-                            },
-                        });
-                    },
-
                     onSuccess: () => {
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Deleted!',
-                            text: 'User has been deleted successfully.',
-                            confirmButtonColor: '#16a34a',
-                        });
+                        // Show modern success message with Sonner
+                        toast.success('User deleted successfully');
                     },
-
                     onError: (errors) => {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Delete Failed',
-                            text: 'Something went wrong.',
-                            confirmButtonColor: '#dc2626',
-                        });
-
+                        toast.error('Failed to delete user');
                         console.error(errors);
                     },
                 });

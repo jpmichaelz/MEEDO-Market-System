@@ -1,10 +1,10 @@
-import { Link } from '@inertiajs/react';
-
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { NavUser } from '@/components/nav-user';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import SystemLogo from '@/pages/Landing-Page/SystemLogo';
+import { home } from '@/routes';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
+import { Link } from '@inertiajs/react';
 
 export function AppSidebarHeader({
     breadcrumbs = [],
@@ -18,7 +18,7 @@ export function AppSidebarHeader({
 
             {/* Logo - Removed fixed h-10 w-10 */}
             <div className="flex-shrink-0 py-2">
-                <Link href="/">
+                <Link href={home().url}>
                     <SystemLogo />
                 </Link>
             </div>

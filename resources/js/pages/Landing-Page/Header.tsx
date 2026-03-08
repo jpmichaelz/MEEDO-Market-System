@@ -1,3 +1,8 @@
+import { dashboard, home, login, mission, register, vision } from '@/routes';
+import { dashboard as headDashboard } from '@/routes/head';
+import { dashboard as msDashboard } from '@/routes/market-supervisor';
+import { dashboard as rccDashboard } from '@/routes/rcc';
+import { dashboard as vendorDashboard } from '@/routes/vendor';
 import { Link, usePage } from '@inertiajs/react';
 import { ArrowDown, LogIn, MenuIcon, UserPlus, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -6,9 +11,15 @@ import SystemLogo from './SystemLogo';
 
 interface AuthUser {
     user_id: number;
-    first_name: string;
-    last_name: string;
+    username: string;
+    first_name: string | null;
+    last_name: string | null;
     role: string;
+    email: string | null;
+    vendor?: {
+        address: string;
+        approval_status: string;
+    } | null;
 }
 
 interface AuthProps {
@@ -32,27 +43,27 @@ export default function Header() {
     }, []);
 
     const getDashboardUrl = () => {
-        if (!auth.user?.role) return '/dashboard';
+        if (!auth.user?.role) return dashboard().url;
 
         switch (auth.user.role) {
             case 'head':
-                return '/head/dashboard';
+                return headDashboard().url;
             case 'vendor':
-                return '/vendor/dashboard';
+                return vendorDashboard().url;
             case 'market_supervisor':
-                return '/market-supervisor/dashboard';
+                return msDashboard().url;
             case 'revenue_clerk_collector':
-                return '/rcc/dashboard';
+                return rccDashboard().url;
             default:
-                return '/dashboard';
+                return dashboard().url;
         }
     };
 
     const navLinks = [
-        { name: 'About MEEDO', href: '/#about' },
-        { name: 'Mission', href: '/mission' },
-        { name: 'Vision', href: '/vision' },
-        { name: 'Services', href: '/#services' },
+        { name: 'About MEEDO', href: `${home().url}#about` },
+        { name: 'Mission', href: mission().url },
+        { name: 'Vision', href: vision().url },
+        { name: 'Services', href: `${home().url}#services` },
     ];
 
     return (
@@ -64,7 +75,7 @@ export default function Header() {
             >
                 {/* Logo */}
                 <Link
-                    href="/"
+                    href={home().url}
                     className="flex items-center transition-all duration-300"
                 >
                     <div
@@ -103,13 +114,13 @@ export default function Header() {
                     </div>
 
                     <Link
-                        href="/#policies"
+                        href={`${home().url}#policies`}
                         className={`font-medium text-slate-600 transition-all duration-300 hover:text-blue-600 ${scrolled ? 'text-sm' : 'text-md'}`}
                     >
                         Policies
                     </Link>
                     <Link
-                        href="/#contact"
+                        href={`${home().url}#contact`}
                         className={`font-medium text-slate-600 transition-all duration-300 hover:text-blue-600 ${scrolled ? 'text-sm' : 'text-md'}`}
                     >
                         Contact
@@ -122,7 +133,7 @@ export default function Header() {
                         <>
                             {/* Login - Secondary */}
                             <Link
-                                href="/login"
+                                href={login().url}
                                 className={`inline-flex items-center rounded-lg border border-slate-300 bg-white font-medium text-slate-700 transition-all duration-300 hover:border-blue-500 hover:text-blue-600 hover:shadow-sm ${
                                     scrolled
                                         ? 'px-3 py-1.5 text-xs'
@@ -139,7 +150,7 @@ export default function Header() {
 
                             {/* Register - Primary CTA */}
                             <Link
-                                href="/register"
+                                href={register().url}
                                 className={`inline-flex items-center rounded-lg bg-blue-600 font-medium text-white shadow-sm transition-all duration-300 hover:bg-blue-700 hover:shadow-md ${
                                     scrolled
                                         ? 'px-3 py-1.5 text-xs'
@@ -198,10 +209,16 @@ export default function Header() {
                     ))}
 
                     <div className="pt-4 space-y-3">
-                        <Link href="/#policies" className="block py-2">
+                        <Link
+                            href={`${home().url}#policies`}
+                            className="block py-2"
+                        >
                             Policies
                         </Link>
-                        <Link href="/#contact" className="block py-2">
+                        <Link
+                            href={`${home().url}#contact`}
+                            className="block py-2"
+                        >
                             Contact
                         </Link>
                         {auth.user && (
@@ -216,7 +233,7 @@ export default function Header() {
                             <>
                                 {/* Login - Secondary */}
                                 <Link
-                                    href="/login"
+                                    href={login().url}
                                     className="inline-flex items-center rounded-lg border border-slate-300 bg-white font-medium text-slate-700 transition-all duration-300 hover:border-blue-500 hover:text-blue-600 hover:shadow-sm px-4 py-2 text-sm w-full justify-center"
                                 >
                                     <LogIn className="mr-2 h-4 w-4" />
@@ -225,7 +242,7 @@ export default function Header() {
 
                                 {/* Register - Primary CTA */}
                                 <Link
-                                    href="/register"
+                                    href={register().url}
                                     className="inline-flex items-center rounded-lg bg-blue-600 font-medium text-white shadow-sm transition-all duration-300 hover:bg-blue-700 hover:shadow-md px-4 py-2 text-sm w-full justify-center"
                                 >
                                     <UserPlus className="mr-2 h-4 w-4" />

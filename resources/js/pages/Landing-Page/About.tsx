@@ -84,14 +84,14 @@ export default function About() {
                         {/* Floating Card */}
                         <div className="absolute -bottom-6 -left-6 rounded-xl bg-white p-6 shadow-2xl">
                             <div className="flex items-center gap-4">
-                                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-yellow-100 text-yellow-600">
+                                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-600">
                                     <ShieldCheckIcon className="h-6 w-6" />
                                 </div>
                                 <div>
-                                    <div className="text-sm font-medium text-slate-500">
+                                    <div className="text-sm font-medium text-blue-500">
                                         Officially Recognized
                                     </div>
-                                    <div className="text-lg font-bold text-slate-900">
+                                    <div className="text-lg font-bold text-blue-900">
                                         LGU Partner
                                     </div>
                                 </div>

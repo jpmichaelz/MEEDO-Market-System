@@ -5,6 +5,8 @@ import Swal from 'sweetalert2';
 
 import { Button } from '@/components/ui/button';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
+import { manageUsers } from '@/routes/head';
+import { destroy, edit } from '@/routes/head/users';
 import type { BreadcrumbItem } from '@/types';
 import { CreateUserModal } from './Create';
 import { EditUserModal } from './Edit';
@@ -13,7 +15,7 @@ import UserFilter from './UserFilter';
 import UserTableList from './UserTableList';
 
 const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Manage Users', href: '/head/manage-users' },
+    { title: 'Manage Users', href: manageUsers().url },
 ];
 
 export default function ManageUsers() {
@@ -50,7 +52,7 @@ export default function ManageUsers() {
                 ][],
             ).toString();
 
-            const response = await fetch(`/head/manage-users?${params}`, {
+            const response = await fetch(`${manageUsers().url}?${params}`, {
                 headers: {
                     Accept: 'application/json',
                     'X-Requested-With': 'XMLHttpRequest',
@@ -78,7 +80,7 @@ export default function ManageUsers() {
 
     const handleEditUser = async (user: User) => {
         try {
-            const response = await fetch(`/head/users/${user.user_id}/edit`, {
+            const response = await fetch(edit({ user: user.user_id }).url, {
                 headers: {
                     Accept: 'application/json',
                 },
@@ -118,7 +120,7 @@ export default function ManageUsers() {
             confirmButtonText: 'Yes, delete it!',
         }).then((result) => {
             if (result.isConfirmed) {
-                router.delete(`/head/users/${user.user_id}`, {
+                router.delete(destroy({ user: user.user_id }).url, {
                     preserveScroll: true,
 
                     onStart: () => {

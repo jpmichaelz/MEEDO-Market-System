@@ -9,6 +9,8 @@ use App\Http\Controllers\Head\CreateUserController;
 use App\Http\Controllers\Head\UpdateUserController;
 use App\Http\Controllers\Head\DeleteUserController;
 use App\Http\Controllers\Vendor\LetterOfIntentController;
+use App\Http\Controllers\Vendor\RentalApplicationController;
+use App\Http\Controllers\Vendor\PaymentHistoryController;
 use App\Http\Controllers\MarketSupervisor\DashboardController as MarketSupervisorDashboardController;
 use App\Http\Controllers\MarketSupervisor\VendorController;
 use App\Http\Controllers\MarketSupervisor\UpdateApprovalController;
@@ -16,6 +18,7 @@ use App\Http\Controllers\MarketSupervisor\VendorDetailsController;
 use App\Http\Controllers\MarketSupervisor\DeleteVendorController;
 use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentController;
 use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentReportsController;
+use App\Http\Controllers\NotificationController;
 
 Route::get('/', function () {
     return Inertia::render('welcome', [
@@ -27,6 +30,14 @@ Route::get('/', function () {
 Route::get('/dashboard', function () {
     return Inertia::render('dashboard');
 })->middleware('auth')->name('dashboard');
+
+// Notification Routes
+Route::middleware(['auth'])->prefix('notifications')->name('notifications.')->group(function () {
+    Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::get('/unread-count', [NotificationController::class, 'unreadCount'])->name('unread-count');
+    Route::patch('/{notificationId}/read', [NotificationController::class, 'markAsRead'])->name('mark-read');
+    Route::patch('/mark-all-read', [NotificationController::class, 'markAllAsRead'])->name('mark-all-read');
+});
 
 // For Head Routing
 Route::middleware(['auth', 'role:head'])->prefix('head')->name('head.')->group(function () {
@@ -48,6 +59,60 @@ Route::middleware(['auth', 'role:head'])->prefix('head')->name('head.')->group(f
     Route::delete('/users/{user}', [DeleteUserController::class, 'destroy'])->name('users.destroy');
 });
 
+// For Market Supervisor Routing
+Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor')->name('market-supervisor.')->group(function () {
+
+    Route::get('/dashboard', [MarketSupervisorDashboardController::class, 'index'])->name('dashboard');
+
+    // Manage Vendors controller and routing
+    Route::get('manage-vendors', [VendorController::class, 'index'])->name('manage-vendors.index');
+    Route::get('manage-vendors/{id}', [VendorController::class, 'show'])->name('manage-vendors.show');
+    
+    // Vendor Approval
+    Route::patch('vendors/{id}/approve', [UpdateApprovalController::class, 'update'])->name('vendors.approve');
+    Route::patch('vendors/{id}/reject', [VendorController::class, 'rejectLetterOfIntent'])->name('vendors.reject');
+    
+    // Debug route
+    Route::get('debug-vendors', function() {
+        $vendors = \App\Models\User::with(['vendor', 'vendor.letterOfIntent.reviewer'])->where('role', 'vendor')->get();
+        return response()->json([
+            'count' => $vendors->count(),
+            'vendors' => $vendors->take(3)->map(function($vendor) {
+                return [
+                    'user_id' => $vendor->user_id,
+                    'first_name' => $vendor->first_name,
+                    'last_name' => $vendor->last_name,
+                    'email' => $vendor->email,
+                    'vendor_info' => $vendor->vendor ? [
+                        'vendor_id' => $vendor->vendor->vendor_id,
+                        'approval_status' => $vendor->vendor->approval_status,
+                        'account_status' => $vendor->vendor->account_status,
+                    ] : null
+                ];
+            })
+        ]);
+    });
+    
+    // Vendor Details
+    Route::get('vendors/{id}/edit', [VendorDetailsController::class, 'edit'])->name('vendors.edit');
+    Route::patch('vendors/{id}/details', [VendorDetailsController::class, 'update'])->name('vendors.update');
+    
+    // Delete Vendor
+    Route::delete('vendors/{id}', [DeleteVendorController::class, 'destroy'])->name('vendors.destroy');
+
+    // Manage Payments and routing
+    Route::get('manage-payments', [PaymentController::class, 'index'])->name('payment.index');
+
+    // Payments Reports and routing
+    Route::get('payment-reports', [PaymentReportsController::class, 'index'])->name('payment-reports.index');
+
+    // Stall Mapping
+    Route::get('stall-mapping', function () {
+        return Inertia::render('Market-Supervisor/Mapping/StallMaps');
+    })->name('stall-mapping');
+
+});
+
 // For Vendor Routing
 Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->group(function () {
 
@@ -66,34 +131,15 @@ Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->g
     Route::get('/letter-of-intent/status', [LetterOfIntentController::class, 'getStatus'])->name('letter-of-intent.status');
     // File upload route
     Route::post('/letter-of-intent/upload', [LetterOfIntentController::class, 'upload'])->name('letter-of-intent.upload');
+
+    // Application Form and routing
+    Route::get('vendor/rental-application', [RentalApplicationController::class, 'index'])->name('rental-application.index');
+
+    // Payment History and routing
+    Route::get('payment-history', [PaymentHistoryController::class, 'index'])->name('payment-history.index');
 });
 
 
-// For Market Supervisor Routing
-Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor')->name('market-supervisor.')->group(function () {
-
-    Route::get('/dashboard', [MarketSupervisorDashboardController::class, 'index'])->name('dashboard');
-
-    // Manage Vendors controller and routing
-    Route::get('manage-vendors', [VendorController::class, 'index'])->name('manage-vendors.index');
-    Route::get('manage-vendors/{id}', [VendorController::class, 'show'])->name('manage-vendors.show');
-    
-    // Vendor Approval
-    Route::patch('vendors/{id}/approve', [UpdateApprovalController::class, 'update'])->name('vendors.approve');
-    
-    // Vendor Details
-    Route::get('vendors/{id}/edit', [VendorDetailsController::class, 'edit'])->name('vendors.edit');
-    Route::patch('vendors/{id}/details', [VendorDetailsController::class, 'update'])->name('vendors.update');
-    
-    // Delete Vendor
-    Route::delete('vendors/{id}', [DeleteVendorController::class, 'destroy'])->name('vendors.destroy');
-
-    // Manage Payments and routing
-    Route::get('manage-payments', [PaymentController::class, 'index'])->name('payment.index');
-
-    // Payments Reports and routing
-    Route::get('payment-reports', [PaymentReportsController::class, 'index'])->name('payment-reports.index');
-});
 
 // For Revenue Clerk Collector Routing
 Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name('rcc.')->group(function () {
@@ -106,12 +152,12 @@ Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name
 // Landing Page Route
 Route::get('/mission', function () {
     return Inertia::render('Landing-Page/AboutDropdown/Mission');
-});
+})->name('mission');
 Route::get('/vision', function () {
-    return Inertia::render('Landing-Page/AboutDropdown/Vision');;
-});
+    return Inertia::render('Landing-Page/AboutDropdown/Vision');
+})->name('vision');
 Route::get('/about', function () {
-    return Inertia::render('Landing-Page/About');;
-});
+    return Inertia::render('Landing-Page/About');
+})->name('about');
 
 require __DIR__ . '/settings.php';

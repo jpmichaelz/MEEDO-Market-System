@@ -5,9 +5,12 @@ namespace App\Http\Controllers\MarketSupervisor;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Models\LetterOfIntent;
 use App\Enums\UserRole;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\NotificationController;
 
 class VendorController extends Controller
 {
@@ -22,27 +25,38 @@ class VendorController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        // Start with base query - only vendors
-        $query = User::with(['vendor', 'vendor.letterOfIntent'])->where('role', UserRole::VENDOR);
+        // Start with base query - only vendors, with left join to include vendors without vendor records
+        $query = User::leftJoin('vendors', 'users.user_id', '=', 'vendors.user_id')
+            ->with(['vendor', 'vendor.letterOfIntent.reviewer'])
+            ->where('role', UserRole::VENDOR)
+            ->select('users.*');
 
-        // Apply search filter
+        // Apply search filter (search in users table and vendors table)
         if ($request->search) {
             $query->where(function ($q) use ($request) {
-                $q->where('first_name', 'like', '%' . $request->search . '%')
-                    ->orWhere('last_name', 'like', '%' . $request->search . '%')
-                    ->orWhere('email', 'like', '%' . $request->search . '%');
+                $q->where('users.email', 'like', '%' . $request->search . '%')
+                    ->orWhere('vendors.first_name', 'like', '%' . $request->search . '%')
+                    ->orWhere('vendors.last_name', 'like', '%' . $request->search . '%');
             });
         }
 
-        // Apply sorting
+        // Apply approval_status filter
+        if ($request->approval_status) {
+            $query->where('vendors.approval_status', $request->approval_status);
+        }
+
+        // Apply sorting by vendor's first_name (fallback to username if no vendor record)
         if ($request->sort) {
-            $query->orderBy('first_name', $request->sort);
+            $query->orderByRaw('CASE 
+                WHEN vendors.first_name IS NOT NULL THEN vendors.first_name 
+                ELSE users.username 
+            END ' . $request->sort);
         }
 
         // Check if this is a filtered API request from our React component
         $isApiRequest = $request->header('X-Requested-With') === 'XMLHttpRequest' &&
             $request->header('Accept') === 'application/json';
-        $hasFilters = $request->hasAny(['search', 'sort']);
+        $hasFilters = $request->hasAny(['search', 'sort', 'approval_status']);
 
         if ($hasFilters && $isApiRequest) {
             return response()->json($query->paginate(10));
@@ -65,10 +79,64 @@ class VendorController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        $vendor = User::with(['vendor', 'vendor.letterOfIntent'])
+        $vendor = User::with(['vendor', 'vendor.letterOfIntent.reviewer'])
             ->where('role', UserRole::VENDOR)
             ->findOrFail($id);
 
         return response()->json($vendor);
+    }
+
+    /**
+     * Reject the vendor's letter of intent.
+     */
+    public function rejectLetterOfIntent(Request $request, string $id)
+    {
+        $auth = Auth::user();
+
+        if ($auth->role !== UserRole::SUPERVISOR) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $request->validate([
+            'rejection_reason' => 'nullable|string|max:1000',
+        ]);
+
+        $vendor = User::with(['vendor', 'vendor.letterOfIntent'])
+            ->where('role', UserRole::VENDOR)
+            ->findOrFail($id);
+
+        // Use database transaction to ensure data consistency
+        DB::transaction(function () use ($vendor, $request, $auth) {
+            // Update vendor status and rejection reason
+            if ($vendor->vendor) {
+                $vendor->vendor->update([
+                    'approval_status' => 'rejected',
+                    'rejection_reason' => $request->rejection_reason,
+                ]);
+            }
+
+            // Delete the letter of intent record to allow re-upload
+            if ($vendor->vendor && $vendor->vendor->letterOfIntent) {
+                $vendor->vendor->letterOfIntent()->delete();
+            }
+
+            // Send notification to vendor about rejection
+            $notificationController = new NotificationController();
+            $vendorName = $vendor->vendor->first_name . ' ' . $vendor->vendor->last_name;
+            $rejectionReason = $request->rejection_reason ?: 'Your letter of intent was not approved. Please review requirements and submit a new one.';
+            
+            $notificationController->notifyVendorRejected($vendorName, $rejectionReason);
+            
+            \Log::info('Vendor rejection notification sent', [
+                'vendor_id' => $vendor->user_id, 
+                'vendor_name' => $vendorName,
+                'rejection_reason' => $rejectionReason
+            ]);
+        });
+
+        return response()->json([
+            'message' => 'Letter of intent rejected successfully',
+            'vendor' => $vendor->fresh(['vendor'])
+        ]);
     }
 }

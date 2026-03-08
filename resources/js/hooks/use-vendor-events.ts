@@ -1,5 +1,6 @@
 import { useEffect, useCallback } from 'react';
 import { useNotifications } from './use-notifications';
+import { show } from '@/routes/market-supervisor/manage-vendors';
 
 interface VendorEvent {
     type: 'image_uploaded' | 'letter_submitted' | 'vendor_registered';
@@ -13,7 +14,7 @@ export const useVendorEvents = () => {
     const { 
         notifyVendorImageUploaded, 
         notifyVendorLetterSubmitted,
-        showInfo 
+        showInfo    
     } = useNotifications();
 
     // Simulate receiving vendor events from backend (WebSocket, SSE, or polling)
@@ -26,7 +27,7 @@ export const useVendorEvents = () => {
                         label: 'Review',
                         onClick: () => {
                             // Navigate to vendor details
-                            window.location.href = `/market-supervisor/manage-vendors/${event.vendorId}`;
+                            window.location.href = show({ id: event.vendorId }).url;
                         },
                     },
                 });
@@ -39,7 +40,7 @@ export const useVendorEvents = () => {
                         label: 'Review Now',
                         onClick: () => {
                             // Navigate to vendor details
-                            window.location.href = `/market-supervisor/manage-vendors/${event.vendorId}`;
+                            window.location.href = show({ id: event.vendorId }).url;
                         },
                     },
                 });
@@ -51,7 +52,8 @@ export const useVendorEvents = () => {
                     action: {
                         label: 'View Application',
                         onClick: () => {
-                            window.location.href = `/market-supervisor/manage-vendors/${event.vendorId}`;
+                            // Navigate to vendor details
+                            window.location.href = show({ id: event.vendorId }).url;
                         },
                     },
                 });

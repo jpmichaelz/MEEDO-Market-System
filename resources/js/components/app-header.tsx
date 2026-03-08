@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
     DropdownMenuContent,
+    DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
@@ -32,9 +33,12 @@ import { cn, toUrl } from '@/lib/utils';
 import { dashboard } from '@/routes';
 import type { BreadcrumbItem, NavItem, SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, Folder, LayoutGrid, Menu, Search } from 'lucide-react';
+import { DropdownMenuSeparator } from '@radix-ui/react-dropdown-menu';
+import { Bell, BookOpen, Folder, LayoutGrid, Menu, Search } from 'lucide-react';
 import AppLogo from './app-logo';
 import AppLogoIcon from './app-logo-icon';
+import { NotificationBell } from './notifications';
+import { Badge } from './ui/badge';
 
 type Props = {
     breadcrumbs?: BreadcrumbItem[];
@@ -234,6 +238,164 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                 ))}
                             </div>
                         </div>
+
+                        {/* Notification Bell */}
+                        <NotificationBell count={3} />
+
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="relative h-9 w-9 cursor-pointer group"
+                                >
+                                    <Bell className="h-4 w-4 opacity-80 group-hover:opacity-100 transition-opacity" />
+                                    <Badge className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-red-500 text-white text-xs flex items-center justify-center p-0 border-2 border-background">
+                                        3
+                                    </Badge>
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent className="w-80" align="end">
+                                <div className="flex items-center justify-between p-3 border-b">
+                                    <h4 className="font-semibold text-sm">
+                                        Notifications
+                                    </h4>
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        className="text-xs h-auto p-1"
+                                    >
+                                        Mark all as read
+                                    </Button>
+                                </div>
+                                <div className="max-h-96 overflow-y-auto">
+                                    {/* New notification */}
+                                    <DropdownMenuItem className="flex flex-col items-start p-3 cursor-pointer">
+                                        <div className="flex items-start justify-between w-full">
+                                            <div className="flex-1">
+                                                <div className="flex items-center gap-2 mb-1">
+                                                    <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                                                    <span className="font-medium text-sm">
+                                                        New Vendor Application
+                                                    </span>
+                                                    <Badge
+                                                        variant="secondary"
+                                                        className="text-xs"
+                                                    >
+                                                        New
+                                                    </Badge>
+                                                </div>
+                                                <p className="text-xs text-muted-foreground mb-1">
+                                                    John Doe has submitted a
+                                                    rental application for a
+                                                    food stall.
+                                                </p>
+                                                <p className="text-xs text-muted-foreground">
+                                                    2 minutes ago
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </DropdownMenuItem>
+
+                                    <DropdownMenuSeparator />
+
+                                    {/* Unread notification */}
+                                    <DropdownMenuItem className="flex flex-col items-start p-3 cursor-pointer bg-blue-50/50">
+                                        <div className="flex items-start justify-between w-full">
+                                            <div className="flex-1">
+                                                <div className="flex items-center gap-2 mb-1">
+                                                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                                                    <span className="font-medium text-sm">
+                                                        Payment Received
+                                                    </span>
+                                                    <Badge
+                                                        variant="outline"
+                                                        className="text-xs border-green-500 text-green-600"
+                                                    >
+                                                        Payment
+                                                    </Badge>
+                                                </div>
+                                                <p className="text-xs text-muted-foreground mb-1">
+                                                    Monthly rental payment
+                                                    received from Sarah's
+                                                    Boutique.
+                                                </p>
+                                                <p className="text-xs text-muted-foreground">
+                                                    1 hour ago
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </DropdownMenuItem>
+
+                                    <DropdownMenuSeparator />
+
+                                    {/* Read notification */}
+                                    <DropdownMenuItem className="flex flex-col items-start p-3 cursor-pointer opacity-70">
+                                        <div className="flex items-start justify-between w-full">
+                                            <div className="flex-1">
+                                                <div className="flex items-center gap-2 mb-1">
+                                                    <span className="font-medium text-sm">
+                                                        System Update
+                                                    </span>
+                                                    <Badge
+                                                        variant="outline"
+                                                        className="text-xs"
+                                                    >
+                                                        System
+                                                    </Badge>
+                                                </div>
+                                                <p className="text-xs text-muted-foreground mb-1">
+                                                    Market management system has
+                                                    been updated to version
+                                                    2.1.0.
+                                                </p>
+                                                <p className="text-xs text-muted-foreground">
+                                                    Yesterday
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </DropdownMenuItem>
+
+                                    <DropdownMenuSeparator />
+
+                                    {/* Another read notification */}
+                                    <DropdownMenuItem className="flex flex-col items-start p-3 cursor-pointer opacity-70">
+                                        <div className="flex items-start justify-between w-full">
+                                            <div className="flex-1">
+                                                <div className="flex items-center gap-2 mb-1">
+                                                    <span className="font-medium text-sm">
+                                                        Monthly Report Available
+                                                    </span>
+                                                    <Badge
+                                                        variant="outline"
+                                                        className="text-xs"
+                                                    >
+                                                        Report
+                                                    </Badge>
+                                                </div>
+                                                <p className="text-xs text-muted-foreground mb-1">
+                                                    Your monthly market
+                                                    performance report is now
+                                                    available.
+                                                </p>
+                                                <p className="text-xs text-muted-foreground">
+                                                    2 days ago
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </DropdownMenuItem>
+                                </div>
+                                <div className="p-2 border-t">
+                                    <Button
+                                        variant="ghost"
+                                        className="w-full text-sm justify-center"
+                                    >
+                                        View All Notifications
+                                    </Button>
+                                </div>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 <Button

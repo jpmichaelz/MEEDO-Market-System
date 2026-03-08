@@ -17,7 +17,6 @@ class LetterOfIntent extends Model
         'file_path',
         'file_name',
         'file_size',
-        'approval_status',
         'reviewed_by',
         'review_date',
     ];
@@ -33,7 +32,7 @@ class LetterOfIntent extends Model
 
     public function reviewer()
     {
-        return $this->belongsTo(Staff::class, 'reviewed_by');
+        return $this->belongsTo(User::class, 'reviewed_by', 'user_id');
     }
 
     // Helper to get vendor name through user relationship
@@ -48,5 +47,19 @@ class LetterOfIntent extends Model
         $lastName = $user->last_name ?? '';
         
         return trim($firstName . ' ' . $lastName) ?: 'Unknown Vendor';
+    }
+
+    // Helper to get reviewer name through user relationship
+    public function getReviewerNameAttribute()
+    {
+        $reviewer = $this->reviewer;
+        if (!$reviewer) {
+            return 'Not reviewed yet';
+        }
+        
+        $firstName = $reviewer->first_name ?? '';
+        $lastName = $reviewer->last_name ?? '';
+        
+        return trim($firstName . ' ' . $lastName) ?: 'Unknown Reviewer';
     }
 }

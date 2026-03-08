@@ -1,3 +1,4 @@
+import manageVendors from '@/routes/market-supervisor/index';
 import { toast } from 'sonner';
 
 export type NotificationType = 'success' | 'error' | 'info' | 'warning' | 'loading';
@@ -32,7 +33,7 @@ class NotificationService {
         label: 'Review',
         onClick: () => {
           // Navigate to vendor management or specific vendor
-          window.location.href = '/market-supervisor/manage-vendors';
+          window.location.href = manageVendors.index().url;
         },
       },
       ...options,

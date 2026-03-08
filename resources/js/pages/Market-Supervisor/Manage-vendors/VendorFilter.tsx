@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ArrowDownAZ, ArrowUpAZ, Search, X } from 'lucide-react';
+import { ArrowDown, CheckCircle, Clock, Search, X } from 'lucide-react';
 import type { Filters, vendor } from './type';
 
 interface VendorFilterProps {
@@ -14,9 +14,31 @@ export default function VendorFilter({
     onFilterChange,
 }: VendorFilterProps) {
     const toggleSort = () => {
-        // If it was asc, go to desc. If it was empty or desc, go to asc.
-        const nextSort = filters.sort === 'asc' ? 'desc' : 'asc';
+        // Toggle between asc, desc, and off
+        const currentSort = filters.sort;
+        let nextSort;
+        if (currentSort === 'asc') {
+            nextSort = 'desc';
+        } else if (currentSort === 'desc') {
+            nextSort = '';
+        } else {
+            nextSort = 'asc';
+        }
         onFilterChange('sort', nextSort);
+    };
+
+    const toggleApprovalStatus = () => {
+        // Toggle between all, pending, approved
+        const currentStatus = filters.approval_status;
+        let nextStatus;
+        if (currentStatus === '' || currentStatus === 'all') {
+            nextStatus = 'pending';
+        } else if (currentStatus === 'pending') {
+            nextStatus = 'approved';
+        } else {
+            nextStatus = '';
+        }
+        onFilterChange('approval_status', nextStatus);
     };
 
     return (
@@ -43,24 +65,53 @@ export default function VendorFilter({
                     )}
                 </div>
 
-                {/* Aesthetic Sort Button */}
+                {/* Approval Status Filter */}
+                <Button
+                    variant="outline"
+                    onClick={toggleApprovalStatus}
+                    className={`h-8 px-3 rounded-lg border-slate-200 dark:border-slate-700 transition-all duration-300 shadow-sm text-sm
+                        ${
+                            filters.approval_status === 'pending'
+                                ? 'bg-yellow-50 dark:bg-yellow-900/30 border-yellow-200 dark:border-yellow-800 text-yellow-600 dark:text-yellow-400 hover:bg-yellow-100 dark:hover:bg-yellow-900/50'
+                                : filters.approval_status === 'approved'
+                                  ? 'bg-green-50 dark:bg-green-900/30 border-green-200 dark:border-green-800 text-green-600 dark:text-green-400 hover:bg-green-100 dark:hover:bg-green-900/50'
+                                  : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
+                        }`}
+                >
+                    {filters.approval_status === 'pending' ? (
+                        <Clock className="size-4 mr-2" />
+                    ) : filters.approval_status === 'approved' ? (
+                        <CheckCircle className="size-4 mr-2" />
+                    ) : (
+                        <CheckCircle className="size-4 mr-2 opacity-50" />
+                    )}
+                    <span className="text-xs font-semibold">
+                        {filters.approval_status === 'pending'
+                            ? 'Pending'
+                            : filters.approval_status === 'approved'
+                              ? 'Approved'
+                              : 'Status'}
+                    </span>
+                </Button>
+
+                {/* A-Z Sort Button */}
                 <Button
                     variant="outline"
                     onClick={toggleSort}
                     className={`h-10 rounded-xl px-5 border-slate-200 dark:border-slate-700 transition-all duration-300 shadow-sm
                         ${
-                            filters.sort
-                                ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50'
+                            filters.sort === 'asc' || filters.sort === 'desc'
+                                ? 'bg-green-50 dark:bg-green-900/30 border-green-200 dark:border-green-800 text-green-600 dark:text-green-400 hover:bg-green-100 dark:hover:bg-green-900/50'
                                 : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
                         }`}
                 >
-                    {filters.sort === 'desc' ? (
-                        <ArrowDownAZ className="size-4 mr-2" />
-                    ) : (
-                        <ArrowUpAZ className="size-4 mr-2" />
-                    )}
+                    <ArrowDown className="size-4 mr-2" />
                     <span className="text-sm font-semibold tracking-wide">
-                        {filters.sort === 'desc' ? 'Z-A' : 'A-Z'}
+                        {filters.sort === 'asc'
+                            ? 'A-Z'
+                            : filters.sort === 'desc'
+                              ? 'Z-A'
+                              : 'Sort'}
                     </span>
                 </Button>
             </div>

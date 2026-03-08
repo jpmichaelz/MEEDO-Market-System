@@ -14,6 +14,9 @@ class Vendor extends Model
 
     protected $fillable = [
         'user_id',
+        'email',
+        'first_name',
+        'last_name',
         'address',
         'age',
         'sex',
@@ -23,6 +26,8 @@ class Vendor extends Model
         'annual_gross_income',
         'contact',
         'account_status',
+        'approval_status',
+        'rejection_reason',
     ];
 
     public function user()
@@ -38,5 +43,33 @@ class Vendor extends Model
     public function letterOfIntent()
     {
         return $this->hasOne(LetterOfIntent::class, 'vendor_id', 'vendor_id');
+    }
+
+    public function stallRentals()
+    {
+        return $this->hasMany(StallRental::class, 'vendor_id', 'vendor_id');
+    }
+
+    public function getActiveRentalAttribute()
+    {
+        return $this->stallRentals()
+            ->where('rental_status', 'active')
+            ->where('end_date', '>=', now())
+            ->first();
+    }
+
+    public function getFullNameAttribute()
+    {
+        return $this->user ? "{$this->user->first_name} {$this->user->last_name}" : 'Unknown';
+    }
+
+    public function getIsActiveAttribute()
+    {
+        return $this->account_status === 'active';
+    }
+
+    public function getIsApprovedAttribute()
+    {
+        return $this->approval_status === 'approved';
     }
 }

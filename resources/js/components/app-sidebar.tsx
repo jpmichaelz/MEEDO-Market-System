@@ -1,34 +1,74 @@
+import { Link, usePage } from '@inertiajs/react';
+import { FileCheck, LayoutGrid } from 'lucide-react';
+
 import { NavMain } from '@/components/nav-main';
-import { sidebarMenus, type MenuItem } from '@/components/sidebar/menuConfig';
+import { sidebarMenus } from '@/components/sidebar/menuConfig';
 import {
     Sidebar,
     SidebarContent,
     SidebarHeader,
 } from '@/components/ui/sidebar';
 import SystemLogo from '@/pages/Landing-Page/SystemLogo';
+import { home } from '@/routes';
+import PaymentHistory from '@/routes/vendor/payment-history';
+import rentalApplication from '@/routes/vendor/rental-application';
+
+import type { MenuItem } from '@/components/sidebar/menuConfig';
 import type { NavItem } from '@/types';
-import { Link, usePage } from '@inertiajs/react';
-import { LayoutGrid } from 'lucide-react';
 
 interface PageProps {
     auth: {
         user: {
             role: string;
+            vendor?: {
+                approval_status: 'pending' | 'approved' | 'rejected';
+            };
         };
     };
     errors?: Record<string, string>;
 }
 
 export function AppSidebar() {
-    const page = usePage().props as PageProps;
+    const page = usePage().props as unknown as PageProps;
     const auth = page.auth;
     const role = auth.user.role;
+    const vendorApprovalStatus = auth.user.vendor?.approval_status;
 
-    const menuItems: MenuItem[] = sidebarMenus[role] ?? [];
+    const baseMenuItems: MenuItem[] = sidebarMenus[role] ?? [];
+
+    // Add Rental Application and Payment History menus for approved vendors
+    const menuItems: MenuItem[] = [...baseMenuItems];
+    if (role === 'vendor' && vendorApprovalStatus === 'approved') {
+        const rentalApplicationMenu: MenuItem = {
+            label: 'Rental Application',
+            href: rentalApplication.index().url,
+            icon: FileCheck,
+        };
+
+        const paymentHistoryMenu: MenuItem = {
+            label: 'Payment History',
+            href: PaymentHistory.index().url,
+            icon: LayoutGrid,
+        };
+
+        // Add rental application menu after Letter of Intent
+        const letterOfIntentIndex = menuItems.findIndex(
+            (item) => item.label === 'Letter of Intent',
+        );
+        if (letterOfIntentIndex !== -1) {
+            menuItems.splice(
+                letterOfIntentIndex + 1,
+                0,
+                rentalApplicationMenu,
+                paymentHistoryMenu,
+            );
+        } else {
+            menuItems.push(rentalApplicationMenu, paymentHistoryMenu);
+        }
+    }
 
     const mainNavItems: NavItem[] = menuItems.map((item) => ({
         title: item.label,
-        description: item.description, // Ensure your types/config include this!
         href: item.href,
         icon: item.icon || LayoutGrid,
         children: item.children?.map((child) => ({
@@ -46,7 +86,7 @@ export function AppSidebar() {
             <SidebarHeader className="p-6 mt-4">
                 {/* Logo - Only show on mobile when sidebar is open */}
                 <div className="flex-shrink-0 py-2 md:hidden">
-                    <Link href="/">
+                    <Link href={home().url}>
                         <SystemLogo />
                     </Link>
                 </div>

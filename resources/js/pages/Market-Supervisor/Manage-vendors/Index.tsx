@@ -1,8 +1,13 @@
 import { router, usePage } from '@inertiajs/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
+import type { SweetAlertResult } from 'sweetalert2';
+import Swal from 'sweetalert2';
 
 import { useNotifications } from '@/hooks/use-notifications';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
+import marketSupervisorRoutes from '@/routes/market-supervisor';
+import { approve, destroy, reject } from '@/routes/market-supervisor/vendors';
 import { EditVendorModal } from './Edit';
 import type { vendor } from './type';
 import VendorFilter from './VendorFilter';
@@ -10,7 +15,10 @@ import VendorTableList from './VendorTableList';
 import { ViewVendorModal } from './View';
 
 const breadcrumbs = [
-    { title: 'Manage Vendors', href: '/market-supervisor/manage-vendors' },
+    {
+        title: 'Manage Vendors',
+        href: marketSupervisorRoutes.manageVendors.index().url,
+    },
 ];
 
 export default function ManageVendors() {
@@ -33,6 +41,8 @@ export default function ManageVendors() {
         role: '',
         supervisor_id: '',
         sort: '',
+        sortBy: 'name',
+        approval_status: '',
     });
     const [loading, setLoading] = useState(false);
     const [vendors, setVendors] = useState(initialVendors);
@@ -42,7 +52,11 @@ export default function ManageVendors() {
     const [editingVendor, setEditingVendor] = useState<vendor | null>(null);
 
     const fetchFilteredVendors = useCallback(async () => {
-        const hasFilters = Object.values(filters).some(Boolean);
+        console.log('Current filters:', filters);
+
+        const hasFilters = Object.entries(filters).some(
+            ([key, value]) => key !== 'sortBy' && !!value,
+        );
         if (!hasFilters) {
             setVendors(initialVendors);
             return;
@@ -50,15 +64,22 @@ export default function ManageVendors() {
 
         setLoading(true);
         try {
+            const filteredEntries = Object.entries(filters).filter(
+                ([key, value]) => key !== 'sortBy' && !!value,
+            );
+            console.log('Filtered entries:', filteredEntries);
+
             const params = new URLSearchParams(
-                Object.entries(filters).filter(([, v]) => !!v) as [
-                    string,
-                    string,
-                ][],
+                filteredEntries as [string, string][],
             ).toString();
 
+            console.log(
+                'Request URL:',
+                `${marketSupervisorRoutes.manageVendors.index().url}?${params}`,
+            );
+
             const response = await fetch(
-                `/market-supervisor/manage-vendors?${params}`,
+                `${marketSupervisorRoutes.manageVendors.index().url}?${params}`,
                 {
                     headers: {
                         Accept: 'application/json',
@@ -69,6 +90,7 @@ export default function ManageVendors() {
 
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             const data = await response.json();
+            console.log('Server response:', data);
             setVendors(data.data);
         } catch (err) {
             console.error('Failed to load vendors:', err);
@@ -122,6 +144,42 @@ export default function ManageVendors() {
         if (!open) setEditingVendor(null);
     };
 
+    const handleDeleteVendor = async (
+        vendor: vendor,
+        event?: React.MouseEvent,
+    ) => {
+        // Prevent any default behavior
+        if (event) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+
+        // Show modern confirmation dialog with SweetAlert2
+        Swal.fire({
+            title: 'Are you sure?',
+            text: `You are about to delete ${getVendorName(vendor)}. This action cannot be undone.`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc2626', // red-600
+            cancelButtonColor: '#6b7280', // gray-500
+            confirmButtonText: 'Yes, delete it!',
+        }).then((result: SweetAlertResult) => {
+            if (result.isConfirmed) {
+                router.delete(destroy({ id: vendor.user_id }).url, {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        // Show modern success message with Sonner
+                        toast.success('Vendor deleted successfully');
+                    },
+                    onError: (errors) => {
+                        toast.error('Failed to delete vendor');
+                        console.error(errors);
+                    },
+                });
+            }
+        });
+    };
+
     const handleToggleApproval = (vendor: vendor, checked: boolean) => {
         console.log(
             'Toggling approval for vendor:',
@@ -129,9 +187,15 @@ export default function ManageVendors() {
             'to:',
             checked ? 'approved' : 'pending',
         );
+        console.log('Current vendor status:', vendor.vendor?.approval_status);
+        console.log('Switch checked value:', checked);
+        console.log(
+            'Sending approval_status:',
+            checked ? 'approved' : 'pending',
+        );
 
         router.patch(
-            `/market-supervisor/vendors/${vendor.user_id}/approve`,
+            approve({ id: vendor.user_id }).url,
             { approval_status: checked ? 'approved' : 'pending' },
             {
                 onSuccess: (page) => {
@@ -203,6 +267,77 @@ export default function ManageVendors() {
         );
     };
 
+    const handleRejectLetter = (vendor: vendor, reason: string) => {
+        console.log(
+            'Rejecting letter for vendor:',
+            vendor.user_id,
+            'reason:',
+            reason,
+        );
+
+        router.patch(
+            reject({ id: vendor.user_id }).url,
+            { rejection_reason: reason },
+            {
+                onSuccess: (page) => {
+                    console.log('Rejection successful:', page);
+
+                    // Update local state
+                    setVendors((prev) =>
+                        prev.map((v) =>
+                            v.user_id === vendor.user_id
+                                ? {
+                                      ...v,
+                                      vendor: {
+                                          ...v.vendor!,
+                                          approval_status: 'rejected',
+                                          rejection_reason: reason,
+                                          letter_of_intent: null, // Clear the LOI
+                                      },
+                                  }
+                                : v,
+                        ),
+                    );
+
+                    // Update the viewing vendor if the modal is open
+                    if (
+                        viewingVendor &&
+                        viewingVendor.user_id === vendor.user_id
+                    ) {
+                        setViewingVendor((prev) =>
+                            prev
+                                ? {
+                                      ...prev,
+                                      vendor: {
+                                          ...prev.vendor!,
+                                          approval_status: 'rejected',
+                                          rejection_reason: reason,
+                                          letter_of_intent: null, // Clear the LOI
+                                      },
+                                  }
+                                : null,
+                        );
+                    }
+
+                    // Show rejection notification
+                    notifyVendorRejected(getVendorName(vendor), reason, {
+                        description:
+                            'Letter of intent was rejected. Vendor can upload a new one.',
+                    });
+                },
+                onError: (errors) => {
+                    console.error('Failed to reject letter:', errors);
+                    showWarning(
+                        `Failed to reject letter for ${getVendorName(vendor)}`,
+                    );
+                },
+                onFinish: () => {
+                    console.log('Rejection request finished');
+                },
+            },
+        );
+    };
+
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <div className="min-h-screen bg-slate-50 dark:bg-[#0F111A] text-slate-900 dark:text-white p-4 md:p-8 transition-colors duration-300">
@@ -243,13 +378,9 @@ export default function ManageVendors() {
                             vendors={vendors}
                             loading={loading}
                             handleEditVendor={handleEditVendor}
-                            handleDeleteVendor={(vendor) => {
-                                // TODO: Implement delete functionality
-                                showWarning(
-                                    `Delete ${getVendorName(vendor)} - Feature coming soon!`,
-                                );
-                            }}
+                            handleDeleteVendor={handleDeleteVendor}
                             handleViewVendor={handleViewVendor}
+                            handleToggleApproval={handleToggleApproval}
                         />
                     </div>
                 </div>
@@ -266,6 +397,7 @@ export default function ManageVendors() {
                 onOpenChange={handleCloseEditModal}
                 vendor={editingVendor}
                 handleToggleApproval={handleToggleApproval}
+                handleRejectLetter={handleRejectLetter}
             />
         </AppSidebarLayout>
     );

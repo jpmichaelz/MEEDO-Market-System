@@ -1,18 +1,33 @@
+import { Button } from '@/components/ui/button';
+import { login } from '@/routes';
 import { Link } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Cursor, useTypewriter } from 'react-simple-typewriter';
 
 export default function HeroBanner() {
+    const [text] = useTypewriter({
+        words: ['Public Market', 'Bus Terminal', 'Public Gym'],
+        loop: true,
+        deleteSpeed: 50,
+        typeSpeed: 70,
+        delaySpeed: 1500,
+    });
+
     return (
         <section className="relative overflow-hidden pt-32 pb-20 lg:pt-48 lg:pb-32">
             <div className="absolute inset-0 z-0">
                 <img
-                    src="/Images/HeroBannerImg.png"
+                    src="/Images/herobanner-2.png"
                     alt="Marketplace"
                     className="h-full w-full object-cover object-center"
                 />
                 <div className="absolute inset-0 bg-gradient-to-r from-slate-900/95 via-slate-900/80 to-slate-900/40" />
+            </div>
+
+            {/* Modern gradient border bottom with shadow */}
+            <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-blue-400/50 to-transparent">
+                <div className="h-1 bg-gradient-to-r from-blue-400 via-yellow-400 to-blue-400 animate-pulse shadow-lg shadow-blue-400/50 blur-sm"></div>
             </div>
 
             <div className="relative z-10 mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
@@ -26,10 +41,11 @@ export default function HeroBanner() {
                         <span className="mr-2 flex h-2 w-2 rounded-full bg-blue-400"></span>
                         Now accepting new vendor applications
                     </div>
-                    <h1 className="mb-6 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
+                    <h1 className="mb-6 text-4xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-6xl">
                         The Future of <br />
-                        <span className="bg-gradient-to-r from-blue-400 to-yellow-400 bg-clip-text text-transparent">
-                            Public Markets
+                        <span className="bg-gradient-to-r from-blue-400 to-yellow-400 bg-clip-text text-transparent sm:text-6xl lg:text-7xl">
+                            {text}
+                            <Cursor />
                         </span>
                     </h1>
                     <p className="mb-8 text-base leading-relaxed text-slate-300 sm:text-lg">
@@ -38,7 +54,7 @@ export default function HeroBanner() {
                         efficient, and digital marketplace ecosystem.
                     </p>
                     <div className="flex flex-col gap-4 sm:flex-row">
-                        <Link href="/login">
+                        <Link href={login().url}>
                             <Button className="h-12 cursor-pointer rounded-full bg-blue-900 px-8 text-base font-semibold text-white shadow-lg transition-transform hover:scale-105 hover:bg-blue-800">
                                 Apply for a Stall
                                 <ArrowRight className="ml-2 h-5 w-5" />

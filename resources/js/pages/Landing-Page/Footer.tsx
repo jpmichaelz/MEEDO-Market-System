@@ -1,3 +1,4 @@
+import { home, login } from '@/routes';
 import { Link } from '@inertiajs/react';
 import { MailIcon, MapPin, Phone } from 'lucide-react';
 import SystemLogo from './SystemLogo';
@@ -26,7 +27,7 @@ export default function Footer() {
                         <ul className="space-y-3 text-sm">
                             <li>
                                 <Link
-                                    href="#about"
+                                    href={`${home().url}#about`}
                                     className="hover:text-blue-400"
                                 >
                                     About Us
@@ -34,7 +35,7 @@ export default function Footer() {
                             </li>
                             <li>
                                 <Link
-                                    href="#services"
+                                    href={`${home().url}#services`}
                                     className="hover:text-blue-400"
                                 >
                                     Services
@@ -50,7 +51,7 @@ export default function Footer() {
                             </li>
                             <li>
                                 <Link
-                                    href="/login"
+                                    href={login().url}
                                     className="hover:text-blue-400"
                                 >
                                     Vendor Login

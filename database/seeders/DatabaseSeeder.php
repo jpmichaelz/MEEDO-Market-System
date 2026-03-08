@@ -13,11 +13,16 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
+        // 1. Create basic user (existing)
         User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',
+        ]);
+
+        // 2. Create market infrastructure (sections and stalls)
+        $this->call([
+            MarketDataSeeder::class,
+            PaymentDataSeeder::class,
         ]);
     }
 }

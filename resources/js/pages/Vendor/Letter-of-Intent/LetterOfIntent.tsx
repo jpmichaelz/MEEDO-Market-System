@@ -1,9 +1,7 @@
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
-
+import { status, upload } from '@/routes/vendor/letter-of-intent';
 import { Head } from '@inertiajs/react';
-
 import { FileText } from 'lucide-react';
-
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import DigitalFileGenerator from './DigitalFileGenerator';
@@ -27,25 +25,26 @@ export default function LetterOfIntentStatic() {
     const [currentLoi, setCurrentLoi] = useState<LetterOfIntentData | null>(
         null,
     );
+    const [vendorApprovalStatus, setVendorApprovalStatus] = useState<
+        'pending' | 'approved' | 'rejected'
+    >('pending');
     const [isLoading, setIsLoading] = useState(true);
 
     // Fetch current LOI status on component mount
     useEffect(() => {
         const fetchLoiStatus = async () => {
             try {
-                const response = await fetch(
-                    '/vendor/letter-of-intent/status',
-                    {
-                        headers: {
-                            Accept: 'application/json',
-                        },
+                const response = await fetch(status().url, {
+                    headers: {
+                        Accept: 'application/json',
                     },
-                );
+                });
 
                 const result = await response.json();
 
                 if (response.ok && result.success) {
-                    setCurrentLoi(result.data);
+                    setCurrentLoi(result.data.loi);
+                    setVendorApprovalStatus(result.data.vendor_approval_status);
                 }
             } catch (error) {
                 console.error('Failed to fetch LOI status:', error);
@@ -75,7 +74,7 @@ export default function LetterOfIntentStatic() {
         formData.append('file', selectedFile);
 
         try {
-            const response = await fetch('/vendor/letter-of-intent/upload', {
+            const response = await fetch(upload().url, {
                 method: 'POST',
                 body: formData,
                 headers: {
@@ -178,6 +177,7 @@ export default function LetterOfIntentStatic() {
                             onFileUpload={handleFileUpload}
                             currentLoi={currentLoi}
                             isLoading={isLoading}
+                            vendorApprovalStatus={vendorApprovalStatus}
                         />
                     </div>
                 </div>

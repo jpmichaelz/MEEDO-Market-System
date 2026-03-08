@@ -14,7 +14,9 @@ export function UserInfo({
     if (!user) return null;
 
     const displayName =
-        `${user.first_name ?? ''} ${user.last_name ?? ''}`.trim() || 'Guest';
+        user.first_name || user.last_name
+            ? `${user.first_name ?? ''} ${user.last_name ?? ''}`.trim()
+            : user.username || 'Guest';
 
     const initials = getInitials(displayName);
 

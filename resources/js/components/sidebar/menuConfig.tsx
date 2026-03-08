@@ -1,9 +1,15 @@
+import { dashboard as headDashboard, manageUsers } from '@/routes/head';
+import marketSupervisorRoutes from '@/routes/market-supervisor';
+import { dashboard as rccDashboard } from '@/routes/rcc';
+import { dashboard as vendorDashboard } from '@/routes/vendor';
+import letterOfIntent from '@/routes/vendor/letter-of-intent';
 import type { LucideIcon } from 'lucide-react';
 import {
     BellRing,
     FileChartPie,
     FileText,
     FileTextIcon,
+    FileWarning,
     LayoutGrid,
     Map,
     PhilippinePeso,
@@ -21,20 +27,26 @@ export interface MenuItem {
 
 export const sidebarMenus: Record<string, MenuItem[]> = {
     head: [
-        { label: 'Dashboard', href: '/head/dashboard', icon: LayoutGrid },
+        { label: 'Dashboard', href: headDashboard().url, icon: LayoutGrid },
         {
             label: 'Manage Users',
-            href: '/head/manage-users',
+            href: manageUsers().url,
             icon: Users2Icon,
             children: [
-                { label: 'Vendors', href: '/head/manage-users?role=vendor' },
+                {
+                    label: 'Vendors',
+                    href: manageUsers({ query: { role: 'vendor' } }).url,
+                },
                 {
                     label: 'Market Supervisors',
-                    href: '/head/manage-users?role=market_supervisor',
+                    href: manageUsers({ query: { role: 'market_supervisor' } })
+                        .url,
                 },
                 {
                     label: 'Revenue Clerk Collector',
-                    href: '/head/manage-users?role=revenue_clerk_collector',
+                    href: manageUsers({
+                        query: { role: 'revenue_clerk_collector' },
+                    }).url,
                 },
             ],
         },
@@ -42,11 +54,11 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
     ],
 
     vendor: [
-        { label: 'Dashboard', href: '/vendor/dashboard', icon: LayoutGrid },
+        { label: 'Dashboard', href: vendorDashboard().url, icon: LayoutGrid },
         { label: 'My Stall', href: '/vendor/stall', icon: ShoppingCart },
         {
             label: 'Letter of Intent',
-            href: '/vendor/LetterOfIntent/letter-of-intent',
+            href: letterOfIntent.index().url,
             icon: FileTextIcon,
         },
     ],
@@ -54,27 +66,32 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
     market_supervisor: [
         {
             label: 'Dashboard',
-            href: '/market-supervisor/dashboard',
+            href: marketSupervisorRoutes.dashboard().url,
             icon: LayoutGrid,
         },
         {
             label: 'Manage Vendors',
-            href: '/market-supervisor/manage-vendors',
+            href: marketSupervisorRoutes.manageVendors.index().url,
             icon: UsersIcon,
         },
         {
             label: 'Manage Payments',
-            href: '/market-supervisor/manage-payments',
+            href: marketSupervisorRoutes.payment.index().url,
             icon: PhilippinePeso,
         },
         {
             label: 'Maps',
-            href: '/market-supervisor/mapping',
+            href: '/market-supervisor/stall-mapping',
             icon: Map,
         },
         {
+            label: 'Vendor Compliance',
+            href: '/market-supervisor/vendor-compliance',
+            icon: FileWarning,
+        },
+        {
             label: 'Reports',
-            href: '/market-supervisor/payment-reports',
+            href: marketSupervisorRoutes.paymentReports.index().url,
             icon: FileChartPie,
         },
         {
@@ -85,7 +102,7 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
     ],
 
     revenue_clerk_collector: [
-        { label: 'Dashboard', href: '/revenue/dashboard', icon: LayoutGrid },
+        { label: 'Dashboard', href: rccDashboard().url, icon: LayoutGrid },
         { label: 'Collections', href: '/revenue/collections', icon: FileText },
     ],
 };

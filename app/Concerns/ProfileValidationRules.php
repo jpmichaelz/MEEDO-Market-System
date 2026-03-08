@@ -17,7 +17,6 @@ trait ProfileValidationRules
         return [
             'first_name' => $this->nameRules(),
             'last_name' => $this->nameRules(),
-            'email' => $this->emailRules($userId),
             'address' => ['required', 'string', 'max:255'],
         ];
     }

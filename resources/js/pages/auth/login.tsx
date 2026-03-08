@@ -11,7 +11,7 @@ import SystemLogo from '@/pages/Landing-Page/SystemLogo';
 import { home, register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
-import { ArrowLeftFromLine, Lock, Mail } from 'lucide-react';
+import { ArrowLeftFromLine, Lock, User } from 'lucide-react';
 
 type Props = {
     status?: string;
@@ -90,8 +90,8 @@ export default function Login({
                                         Log in to your account
                                     </h2>
                                     <p className="text-xs text-slate-500">
-                                        Use your work email and password to
-                                        access the system.
+                                        Use your username and password to access
+                                        the system.
                                     </p>
                                 </div>
 
@@ -104,25 +104,27 @@ export default function Login({
                                         <>
                                             <div className="grid gap-6">
                                                 <div className="grid gap-2 text-gray-700">
-                                                    <Label htmlFor="email">
-                                                        Email address
+                                                    <Label htmlFor="username">
+                                                        Username
                                                     </Label>
                                                     <div className="relative">
-                                                        <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
+                                                        <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
                                                         <Input
-                                                            id="email"
-                                                            type="email"
-                                                            name="email"
+                                                            id="username"
+                                                            type="text"
+                                                            name="username"
                                                             required
                                                             autoFocus
                                                             tabIndex={1}
-                                                            autoComplete="email"
-                                                            placeholder="email@example.com"
+                                                            autoComplete="username"
+                                                            placeholder="Enter your username"
                                                             className="pl-10"
                                                         />
                                                     </div>
                                                     <InputError
-                                                        message={errors.email}
+                                                        message={
+                                                            errors.username
+                                                        }
                                                     />
                                                 </div>
 

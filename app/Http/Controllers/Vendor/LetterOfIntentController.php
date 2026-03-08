@@ -81,10 +81,10 @@ class LetterOfIntentController extends Controller
                 ], 403);
             }
 
-            $vendorId = Auth::user()->vendor->vendor_id;
+            $vendor = Auth::user()->vendor;
 
             // Get the latest LOI submission for this vendor
-            $loi = LetterOfIntent::where('vendor_id', $vendorId)
+            $loi = LetterOfIntent::where('vendor_id', $vendor->vendor_id)
                 ->with(['vendor.user', 'reviewer'])
                 ->first();
 
@@ -94,7 +94,10 @@ class LetterOfIntentController extends Controller
 
             return response()->json([
                 'success' => true,
-                'data' => $loi
+                'data' => [
+                    'loi' => $loi,
+                    'vendor_approval_status' => $vendor->approval_status
+                ]
             ]);
         } catch (\Exception $e) {
             return response()->json([

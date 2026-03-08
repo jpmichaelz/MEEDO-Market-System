@@ -24,6 +24,7 @@ interface LoiImageUploaderProps {
     onFileUpload: () => void;
     currentLoi: LetterOfIntentData | null;
     isLoading: boolean;
+    vendorApprovalStatus: 'pending' | 'approved' | 'rejected';
 }
 
 const statusConfig = {
@@ -38,7 +39,8 @@ const statusConfig = {
         color: 'bg-emerald-50 text-emerald-700 border-emerald-200',
         icon: <CheckCircle size={18} />,
         label: 'Approved',
-        message: 'Your Letter of Intent has been accepted.',
+        message:
+            'Your vendor account has been approved! You can now access the rental application form from the sidebar.',
     },
     rejected: {
         color: 'bg-rose-50 text-rose-700 border-rose-200',
@@ -56,6 +58,7 @@ export default function LoiImageUploader({
     onFileUpload,
     currentLoi,
     isLoading,
+    vendorApprovalStatus,
 }: LoiImageUploaderProps) {
     // Show loading state
     if (isLoading) {
@@ -73,12 +76,10 @@ export default function LoiImageUploader({
         );
     }
 
-    // If there's an existing LOI, show status instead of upload form
+    // If there's an existing LOI, show status based on vendor approval status
     if (currentLoi) {
         const currentStatus =
-            statusConfig[
-                currentLoi.approval_status as keyof typeof statusConfig
-            ];
+            statusConfig[vendorApprovalStatus] || statusConfig.pending;
 
         return (
             <div className="flex flex-col space-y-6">
@@ -146,7 +147,7 @@ export default function LoiImageUploader({
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 flex flex-col">
                     <h3 className="text-sm font-bold text-gray-900 mb-4 flex items-center gap-2">
                         <UploadCloud size={18} className="text-indigo-600" />{' '}
-                        Submit Signed LOI
+                        Submit Signed Letter Of Intent
                     </h3>
 
                     <input

@@ -89,6 +89,34 @@ export default function Register() {
                                 {({ processing, errors }) => (
                                     <>
                                         <div className="grid gap-6 md:grid-cols-2">
+                                            {/* Username */}
+                                            <div className="grid gap-2">
+                                                <Label
+                                                    htmlFor="username"
+                                                    className="text-gray-700"
+                                                >
+                                                    Username
+                                                </Label>
+                                                <div className="relative">
+                                                    <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
+                                                    <Input
+                                                        id="username"
+                                                        type="text"
+                                                        name="username"
+                                                        required
+                                                        autoFocus
+                                                        tabIndex={1}
+                                                        autoComplete="username"
+                                                        placeholder="Choose a username"
+                                                        className="pl-10"
+                                                    />
+                                                </div>
+                                                <InputError
+                                                    message={errors.username}
+                                                    className="mt-2"
+                                                />
+                                            </div>
+
                                             {/* First Name */}
                                             <div className="grid gap-2">
                                                 <Label
@@ -104,7 +132,6 @@ export default function Register() {
                                                         type="text"
                                                         name="first_name"
                                                         required
-                                                        autoFocus
                                                         tabIndex={1}
                                                         autoComplete="first_name"
                                                         placeholder="First Name"

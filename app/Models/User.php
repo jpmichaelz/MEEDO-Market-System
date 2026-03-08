@@ -16,18 +16,23 @@ class User extends Authenticatable
     protected $primaryKey = 'user_id';
 
     /**
+     * The field to use for authentication.
+     */
+    public function username()
+    {
+        return 'username';
+    }
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var list<string>
      */
     protected $fillable = [
-        'first_name',
-        'last_name',
-        'email',
+        'username',
         'password',
         'role',
-        'contact_number',
-        'approval_status', // add this
+        'approval_status',
     ];
 
     /**
@@ -50,7 +55,6 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
             'role' => UserRole::class,
@@ -59,6 +63,10 @@ class User extends Authenticatable
 
     public function vendor() {
         return $this->hasOne(Vendor::class, 'user_id', 'user_id');
+    }
+
+    public function staff() {
+        return $this->hasOne(Staff::class, 'user_id', 'user_id');
     }
 
     public function ManageVendors() {
