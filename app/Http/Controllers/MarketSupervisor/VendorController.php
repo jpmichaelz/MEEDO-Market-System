@@ -120,23 +120,20 @@ class VendorController extends Controller
                 $vendor->vendor->letterOfIntent()->delete();
             }
 
-            // Send notification to vendor about rejection
-            $notificationController = new NotificationController();
+            // Send database notification to vendor about rejection
             $vendorName = $vendor->vendor->first_name . ' ' . $vendor->vendor->last_name;
             $rejectionReason = $request->rejection_reason ?: 'Your letter of intent was not approved. Please review requirements and submit a new one.';
             
-            $notificationController->notifyVendorRejected($vendorName, $rejectionReason);
+            $vendor->notify(new \App\Notifications\VendorRejectedAlert($vendorName, $rejectionReason));
             
-            \Log::info('Vendor rejection notification sent', [
+            \Log::info('Vendor rejection database notification sent', [
                 'vendor_id' => $vendor->user_id, 
                 'vendor_name' => $vendorName,
                 'rejection_reason' => $rejectionReason
             ]);
         });
 
-        return response()->json([
-            'message' => 'Letter of intent rejected successfully',
-            'vendor' => $vendor->fresh(['vendor'])
-        ]);
+        // Return Inertia-compatible redirect instead of raw JSON
+        return back()->with('success', 'Letter of intent rejected successfully');
     }
 }

@@ -28,16 +28,22 @@ export default function Login({
         <>
             <Head title="Log in" />
             <div className="relative flex min-h-svh items-center justify-center overflow-hidden px-4 py-6">
-                {/* Background image */}
-                <div className="absolute inset-0">
+                {/* Background: Visible Pattern + Smooth Gradient */}
+                <div className="absolute inset-0 bg-[#0f172a] overflow-hidden">
+                    {/* 1. Gradient: Navy (Bottom) to Royal Blue (Top) */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-[#1e3a8a] to-[#2563eb]" />
+
+                    {/* 2. Increased Opacity: Makes the pattern stand out clearly */}
                     <div
-                        className="w-full h-full bg-cover bg-center bg-no-repeat"
+                        className="absolute inset-0 opacity-[0.4]"
                         style={{
-                            backgroundImage: 'url(/Images/PublicMarket.jpg)',
+                            backgroundImage: `url('/images/cubes.png')`,
+                            backgroundRepeat: 'repeat',
                         }}
                     />
-                    {/* Dark overlay for better text visibility */}
-                    <div className="absolute inset-0 bg-black/40" />
+
+                    {/* 3. Soft Glow for a modern, premium feel */}
+                    <div className="absolute top-0 right-0 h-[600px] w-[600px] rounded-full bg-blue-500/20 blur-[150px]" />
                 </div>
 
                 <div className="relative w-full max-w-4xl scale-[0.9]">

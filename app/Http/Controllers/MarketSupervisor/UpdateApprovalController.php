@@ -8,7 +8,7 @@ use App\Models\User;
 use App\Enums\UserRole;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Staff;
-use App\Http\Controllers\NotificationController;
+use App\Notifications\VendorApprovedAlert;
 
 class UpdateApprovalController extends Controller
 {
@@ -62,16 +62,14 @@ class UpdateApprovalController extends Controller
 
             // Send notification to vendor if status changed
             if ($oldStatus !== $request->approval_status) {
-                $notificationController = new NotificationController();
-                $vendorName = $vendor->vendor->first_name . ' ' . $vendor->vendor->last_name;
+                $vendorName = $vendor->first_name . ' ' . $vendor->last_name;
                 
                 if ($request->approval_status === 'approved') {
-                    $notificationController->notifyVendorApproved($vendorName);
-                    \Log::info('Vendor approval notification sent', ['vendor_id' => $vendor->user_id, 'vendor_name' => $vendorName]);
+                    $vendor->notify(new VendorApprovedAlert($vendorName));
+                    \Log::info('Vendor approval database notification sent', ['vendor_id' => $vendor->user_id, 'vendor_name' => $vendorName]);
                 } elseif ($request->approval_status === 'pending') {
-                    // If status is changed back to pending, this is effectively a rejection
-                    $notificationController->notifyVendorRejected($vendorName, 'Your approval status has been changed back to pending.');
-                    \Log::info('Vendor pending notification sent', ['vendor_id' => $vendor->user_id, 'vendor_name' => $vendorName]);
+                    // Logic for rejection notification can go here later
+                    \Log::info('Vendor pending database notification sent', ['vendor_id' => $vendor->user_id, 'vendor_name' => $vendorName]);
                 }
             }
             

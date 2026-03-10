@@ -143,26 +143,29 @@ class NotificationController extends Controller
      */
     private function getNotificationsByRole(string|\App\Enums\UserRole $role): array
     {
+        $user = Auth::user();
+        if (!$user) return [];
+
+        // Fetch real database notifications for this user
+        $dbNotifications = $user->notifications()->take(20)->get()->map(function ($notification) {
+            return [
+                'id' => $notification->id,
+                'title' => $notification->data['title'] ?? 'Notification',
+                'message' => $notification->data['message'] ?? '',
+                'time' => $notification->created_at->diffForHumans(),
+                'type' => $notification->data['type'] ?? 'system',
+                'read' => !is_null($notification->read_at),
+            ];
+        })->toArray();
+
         // Convert enum to string if needed
         $roleValue = $role instanceof \App\Enums\UserRole ? $role->value : $role;
-        
-        // Get dynamic notifications from session first
-        $sessionKey = "notifications_{$roleValue}";
-        $dynamicNotifications = Session::get($sessionKey, []);
 
         switch ($roleValue) {
             case 'vendor':
                 $staticNotifications = [
                     [
-                        'id' => 1,
-                        'title' => 'Application Status Update',
-                        'message' => 'Your rental application has been approved! You can now set up your stall.',
-                        'time' => '10 minutes ago',
-                        'type' => 'success',
-                        'read' => false,
-                    ],
-                    [
-                        'id' => 2,
+                        'id' => uniqid(),
                         'title' => 'Payment Reminder',
                         'message' => 'Your monthly rental payment is due in 3 days. Please pay on time to avoid late fees.',
                         'time' => '2 hours ago',
@@ -170,121 +173,57 @@ class NotificationController extends Controller
                         'read' => false,
                     ],
                     [
-                        'id' => 3,
+                        'id' => uniqid(),
                         'title' => 'Market Update',
                         'message' => 'New market policies have been updated. Please review the changes.',
                         'time' => 'Yesterday',
                         'type' => 'system',
                         'read' => true,
-                    ],
-                    [
-                        'id' => 4,
-                        'title' => 'Monthly Report Available',
-                        'message' => 'Your monthly sales and performance report is now available.',
-                        'time' => '3 days ago',
-                        'type' => 'report',
-                        'read' => true,
-                    ],
+                    ]
                 ];
-                
-                // Merge dynamic notifications with static ones, prioritizing dynamic
-                return array_merge($dynamicNotifications, $staticNotifications);
+                return array_merge($dbNotifications, $staticNotifications);
 
             case 'market_supervisor':
                 $staticNotifications = [
                     [
-                        'id' => 1,
-                        'title' => 'New Vendor Application',
-                        'message' => 'John Doe has submitted a rental application for a food stall.',
-                        'time' => '2 minutes ago',
-                        'type' => 'new',
-                        'read' => false,
-                    ],
-                    [
-                        'id' => 2,
-                        'title' => 'Payment Received',
-                        'message' => "Monthly rental payment received from Sarah's Boutique.",
-                        'time' => '1 hour ago',
-                        'type' => 'payment',
-                        'read' => false,
-                    ],
-                    [
-                        'id' => 3,
+                        'id' => uniqid(),
                         'title' => 'System Update',
                         'message' => 'Market management system has been updated to version 2.1.0.',
                         'time' => 'Yesterday',
                         'type' => 'system',
                         'read' => true,
-                    ],
-                    [
-                        'id' => 4,
-                        'title' => 'Monthly Report Available',
-                        'message' => 'Your monthly market performance report is now available.',
-                        'time' => '2 days ago',
-                        'type' => 'report',
-                        'read' => true,
-                    ],
+                    ]
                 ];
-                
-                // Merge dynamic notifications with static ones, prioritizing dynamic
-                return array_merge($dynamicNotifications, $staticNotifications);
+                return array_merge($dbNotifications, $staticNotifications);
 
             case 'head':
                 $staticNotifications = [
                     [
-                        'id' => 1,
-                        'title' => 'New User Registration',
-                        'message' => 'A new market supervisor has registered and is pending approval.',
-                        'time' => '30 minutes ago',
-                        'type' => 'new',
-                        'read' => false,
-                    ],
-                    [
-                        'id' => 2,
+                        'id' => uniqid(),
                         'title' => 'System Maintenance',
                         'message' => 'Scheduled system maintenance will occur this weekend from 2AM to 6AM.',
                         'time' => '3 hours ago',
                         'type' => 'system',
                         'read' => false,
-                    ],
-                    [
-                        'id' => 3,
-                        'title' => 'Monthly Revenue Report',
-                        'message' => "This month's revenue report is ready for review.",
-                        'time' => 'Yesterday',
-                        'type' => 'report',
-                        'read' => true,
-                    ],
+                    ]
                 ];
-                
-                // Merge dynamic notifications with static ones, prioritizing dynamic
-                return array_merge($dynamicNotifications, $staticNotifications);
+                return array_merge($dbNotifications, $staticNotifications);
 
             case 'revenue_clerk_collector':
                 $staticNotifications = [
                     [
-                        'id' => 1,
+                        'id' => uniqid(),
                         'title' => 'Payment Processing Alert',
                         'message' => '5 payments are pending processing for this month.',
                         'time' => '1 hour ago',
                         'type' => 'payment',
                         'read' => false,
-                    ],
-                    [
-                        'id' => 2,
-                        'title' => 'Collection Report Due',
-                        'message' => 'Weekly collection report is due tomorrow.',
-                        'time' => '4 hours ago',
-                        'type' => 'system',
-                        'read' => false,
-                    ],
+                    ]
                 ];
-                
-                // Merge dynamic notifications with static ones, prioritizing dynamic
-                return array_merge($dynamicNotifications, $staticNotifications);
+                return array_merge($dbNotifications, $staticNotifications);
 
             default:
-                return [];
+                return $dbNotifications;
         }
     }
 
@@ -293,11 +232,8 @@ class NotificationController extends Controller
      */
     private function getUnreadCount(string|\App\Enums\UserRole $role): int
     {
-        // Convert enum to string if needed
-        $roleValue = $role instanceof \App\Enums\UserRole ? $role->value : $role;
-        
-        $notifications = $this->getNotificationsByRole($role);
-        return count(array_filter($notifications, fn($n) => !$n['read']));
+        $user = Auth::user();
+        return $user ? $user->unreadNotifications()->count() : 0;
     }
 
     /**
@@ -306,21 +242,12 @@ class NotificationController extends Controller
     public function markAsRead($notificationId): JsonResponse
     {
         $user = Auth::user();
-        $roleValue = $user->role instanceof \App\Enums\UserRole ? $user->role->value : $user->role;
-        $sessionKey = "notifications_{$roleValue}";
-        $notifications = Session::get($sessionKey, []);
-
-        // Find and mark the notification as read
-        foreach ($notifications as &$notification) {
-            if ($notification['id'] == $notificationId) {
-                $notification['read'] = true;
-                break;
+        if ($user) {
+            $notification = $user->notifications()->find($notificationId);
+            if ($notification) {
+                $notification->markAsRead();
             }
         }
-
-        Session::put($sessionKey, $notifications);
-        Session::save();
-
         return response()->json(['success' => true]);
     }
 
@@ -330,18 +257,9 @@ class NotificationController extends Controller
     public function markAllAsRead(): JsonResponse
     {
         $user = Auth::user();
-        $roleValue = $user->role instanceof \App\Enums\UserRole ? $user->role->value : $user->role;
-        $sessionKey = "notifications_{$roleValue}";
-        $notifications = Session::get($sessionKey, []);
-
-        // Mark all as read
-        foreach ($notifications as &$notification) {
-            $notification['read'] = true;
+        if ($user) {
+            $user->unreadNotifications->markAsRead();
         }
-
-        Session::put($sessionKey, $notifications);
-        Session::save();
-
         return response()->json(['success' => true]);
     }
 }

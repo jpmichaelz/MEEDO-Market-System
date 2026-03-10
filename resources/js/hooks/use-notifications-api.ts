@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { toast } from 'sonner';
 
 interface Notification {
     id: number;
@@ -21,6 +22,9 @@ export const useNotificationsAPI = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
+    const knownNotificationIds = useRef<Set<number>>(new Set());
+    const isInitialLoad = useRef(true);
+
     const fetchNotifications = useCallback(async () => {
         setLoading(true);
         setError(null);
@@ -38,6 +42,25 @@ export const useNotificationsAPI = () => {
             }
 
             const data: NotificationsResponse = await response.json();
+            
+            // Check for new notifications and trigger toasts
+            if (!isInitialLoad.current) {
+                data.notifications.forEach(notif => {
+                    if (!notif.read && !knownNotificationIds.current.has(notif.id)) {
+                        toast.info(notif.title, {
+                            description: notif.message,
+                            duration: 6000,
+                        });
+                    }
+                });
+            }
+
+            // Update known IDs
+            data.notifications.forEach(notif => {
+                knownNotificationIds.current.add(notif.id);
+            });
+            isInitialLoad.current = false;
+
             setNotifications(data.notifications);
             setUnreadCount(data.unread_count);
         } catch (err) {
@@ -121,11 +144,11 @@ export const useNotificationsAPI = () => {
         fetchNotifications();
         
         const interval = setInterval(() => {
-            fetchUnreadCount();
+            fetchNotifications(); // Changed to fetch full notifications for toasts
         }, 30000);
 
         return () => clearInterval(interval);
-    }, [fetchNotifications, fetchUnreadCount]);
+    }, [fetchNotifications]);
 
     // Listen for Inertia visits to refresh notifications
     useEffect(() => {

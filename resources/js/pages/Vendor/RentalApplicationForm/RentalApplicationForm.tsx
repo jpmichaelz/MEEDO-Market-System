@@ -1,11 +1,19 @@
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardFooter } from '@/components/ui/card';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import { Head } from '@inertiajs/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { route } from 'ziggy-js';
 
+import HorizontalStepper from './HorizontalStepper';
 import RentalFormSteps from './RentalFormSteps';
-import VerticalStepper from './VerticalStepper';
 
 interface Stall {
     id: string;
@@ -35,20 +43,37 @@ export default function RentalApplicationForm({
     vendorData,
     stalls,
 }: RentalApplicationFormProps) {
-    const [currentStep, setCurrentStep] = useState(1);
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [formData, setFormData] = useState<RentalApplicationData>({
-        name: vendorData?.name || '',
-        address: vendorData?.address || '',
-        age: vendorData?.age || '',
-        sex: vendorData?.sex || '',
-        residence: vendorData?.residence || '',
-        civilStatus: vendorData?.civilStatus || '',
-        occupation: vendorData?.occupation || '',
-        annualGrossIncome: vendorData?.annualGrossIncome || '',
-        contact: vendorData?.contact || '',
-        selectedStall: vendorData?.selectedStall || '',
+    const [currentStep, setCurrentStep] = useState(() => {
+        const savedStep = localStorage.getItem('rental_form_step');
+        if (savedStep) return parseInt(savedStep, 10);
+        return 1;
     });
+
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const [formData, setFormData] = useState<RentalApplicationData>(() => {
+        const savedData = localStorage.getItem('rental_form_data');
+        if (savedData) return JSON.parse(savedData);
+
+        return {
+            name: vendorData?.name || '',
+            address: vendorData?.address || '',
+            age: vendorData?.age || '',
+            sex: vendorData?.sex || '',
+            residence: vendorData?.residence || '',
+            civilStatus: vendorData?.civilStatus || '',
+            occupation: vendorData?.occupation || '',
+            annualGrossIncome: vendorData?.annualGrossIncome || '',
+            contact: vendorData?.contact || '',
+            selectedStall: vendorData?.selectedStall || '',
+        };
+    });
+
+    // Save progress to local storage whenever step or form data changes
+    useEffect(() => {
+        localStorage.setItem('rental_form_step', currentStep.toString());
+        localStorage.setItem('rental_form_data', JSON.stringify(formData));
+    }, [currentStep, formData]);
 
     const nextStep = () => {
         if (currentStep < 4) setCurrentStep(currentStep + 1);
@@ -63,11 +88,11 @@ export default function RentalApplicationForm({
             return !!(
                 formData.name?.trim() &&
                 formData.address?.trim() &&
-                formData.age?.trim() &&
+                formData.age?.toString().trim() &&
                 formData.residence?.trim() &&
                 formData.civilStatus?.trim() &&
                 formData.occupation?.trim() &&
-                formData.annualGrossIncome?.trim() &&
+                formData.annualGrossIncome?.toString().trim() &&
                 formData.contact?.trim()
             );
         }
@@ -77,7 +102,7 @@ export default function RentalApplicationForm({
         if (currentStep === 3) {
             return true; // Submit step - always valid if we reach it
         }
-        return true; // Step 4 is review step
+        return true; // Step 4 review step
     };
 
     const handleInputChange = (
@@ -94,7 +119,11 @@ export default function RentalApplicationForm({
         try {
             // Replace with real API call
             await new Promise((r) => setTimeout(r, 1400));
-            alert('Application submitted successfully!');
+            route('vendor.dashboard');
+
+            // Clear saved data on successful submit
+            localStorage.removeItem('rental_form_step');
+            localStorage.removeItem('rental_form_data');
         } catch {
             alert('Submission failed. Please try again.');
         } finally {
@@ -105,36 +134,40 @@ export default function RentalApplicationForm({
     return (
         <AppSidebarLayout>
             <Head title="Stall Rental Application" />
+            <div className="min-h-screen bg-gray-50 py-4 sm:py-8 lg:py-10 flex flex-col items-center">
+                <HorizontalStepper currentStep={currentStep} />
 
-            <div className="min-h-screen bg-gray-50 py-2 sm:py-8 lg:py-10">
-                <div className="w-full px-4 sm:px-6 lg:px-8">
+                <div className="w-full px-4 sm:px-6 lg:px-8 mt-4">
                     <div className="flex justify-center">
                         {/* Form content with stepper inside */}
                         <div className="w-full max-w-7x1">
                             <form onSubmit={handleSubmit}>
                                 <Card className="border shadow-sm rounded-lg sm:rounded-xl overflow-hidden">
-                                    <CardContent className="p-5 sm:p-6 lg:p-8">
-                                        <div className="flex flex-col lg:flex-row gap-6">
-                                            {/* Vertical stepper - hidden on mobile */}
-                                            <VerticalStepper
-                                                currentStep={currentStep}
-                                            />
+                                    <CardHeader className="bg-white border-b px-5 sm:px-6 lg:px-8 py-3">
+                                        <CardTitle className="text-xl sm:text-2xl font-bold text-blue-600">
+                                            Rental Application Form
+                                        </CardTitle>
+                                        <CardDescription className="text-sm text-blue-400">
+                                            Please provide your information and
+                                            select a stall to apply for a space.
+                                        </CardDescription>
+                                    </CardHeader>
 
-                                            {/* Form steps */}
-                                            <div className="flex-1">
-                                                <RentalFormSteps
-                                                    currentStep={currentStep}
-                                                    vendorData={formData}
-                                                    onInputChange={
-                                                        handleInputChange
-                                                    }
-                                                    stalls={stalls}
-                                                />
-                                            </div>
+                                    <CardContent className="p-5 sm:p-6 lg:p-8 bg-white">
+                                        {/* Form steps */}
+                                        <div className="w-full">
+                                            <RentalFormSteps
+                                                currentStep={currentStep}
+                                                vendorData={formData}
+                                                onInputChange={
+                                                    handleInputChange
+                                                }
+                                                stalls={stalls}
+                                            />
                                         </div>
                                     </CardContent>
 
-                                    <CardFooter className="flex justify-between px-5 sm:px-6 lg:px-8 py-4 sm:py-5 bg-gray-50 border-t">
+                                    <CardFooter className="flex justify-between px-5 sm:px-6 lg:px-8 py-2 sm:py-3 bg-gray-50 border-t align-center">
                                         <div>
                                             {currentStep > 1 && (
                                                 <Button
@@ -158,7 +191,7 @@ export default function RentalApplicationForm({
                                                         !isStepValid() ||
                                                         isSubmitting
                                                     }
-                                                    className="bg-green-600 hover:bg-green-700 min-w-[110px] sm:min-w-[130px]"
+                                                    className="bg-blue-600 hover:bg-blue-700 min-w-[110px] sm:min-w-[130px] shadow-sm"
                                                     size="sm"
                                                 >
                                                     Next
@@ -170,7 +203,7 @@ export default function RentalApplicationForm({
                                                         isSubmitting ||
                                                         !isStepValid()
                                                     }
-                                                    className="bg-green-600 hover:bg-green-700 min-w-[150px] sm:min-w-[170px]"
+                                                    className="bg-blue-600 hover:bg-blue-700 min-w-[150px] sm:min-w-[170px] shadow-sm"
                                                     size="sm"
                                                 >
                                                     {isSubmitting

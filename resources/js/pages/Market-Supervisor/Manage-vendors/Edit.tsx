@@ -331,10 +331,25 @@ export function EditVendorModal({
                                 </h2>
                             </div>
                             <div className="flex gap-2">
+                                {(vendor?.vendor?.approval_status ===
+                                    'pending' ||
+                                    !vendor?.vendor?.approval_status) && (
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() =>
+                                            setShowRejectDialog(true)
+                                        }
+                                        className="h-7 text-[9px] font-bold px-3 bg-red-400 text-white cursor-pointer hover:bg-red-500 hover:text-white border-0"
+                                    >
+                                        <XCircle size={12} className="mr-1.5" />{' '}
+                                        REJECT
+                                    </Button>
+                                )}
                                 <Button
                                     variant="outline"
                                     size="sm"
-                                    className="h-7 text-[9px] font-bold px-3 bg-blue-400 text-white cursor-pointer hover:border-blue-400 border-1"
+                                    className="h-7 text-[9px] font-bold px-3 bg-blue-400 text-white cursor-pointer hover:bg-blue-500 hover:text-white border-0"
                                 >
                                     <Download size={12} className="mr-1.5" />{' '}
                                     DOWNLOAD

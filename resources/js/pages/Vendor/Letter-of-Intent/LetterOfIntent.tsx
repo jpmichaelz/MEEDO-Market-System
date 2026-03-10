@@ -1,6 +1,7 @@
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import { status, upload } from '@/routes/vendor/letter-of-intent';
 import { Head } from '@inertiajs/react';
+import axios from 'axios';
 import { FileText } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -74,34 +75,16 @@ export default function LetterOfIntentStatic() {
         formData.append('file', selectedFile);
 
         try {
-            const response = await fetch(upload().url, {
-                method: 'POST',
-                body: formData,
+            const response = await axios.post(upload().url, formData, {
                 headers: {
-                    'X-CSRF-TOKEN':
-                        document
-                            .querySelector('meta[name="csrf-token"]')
-                            ?.getAttribute('content') || '',
+                    'Content-Type': 'multipart/form-data',
                     Accept: 'application/json',
                 },
             });
 
-            // Check if response is HTML (error page) instead of JSON
-            const contentType = response.headers.get('content-type');
-            if (!contentType || !contentType.includes('application/json')) {
-                const htmlText = await response.text();
-                console.error(
-                    'Server returned HTML instead of JSON:',
-                    htmlText.substring(0, 200),
-                );
-                throw new Error(
-                    'Server returned an error page. Please check your authentication and vendor status.',
-                );
-            }
+            const result = response.data;
 
-            const result = await response.json();
-
-            if (response.ok && result.success) {
+            if (result.success) {
                 // Show success message or update UI
                 toast.success('File uploaded successfully!');
                 // Update currentLoi to show status and disable upload
@@ -109,7 +92,14 @@ export default function LetterOfIntentStatic() {
                 // Clear selected file
                 setFileName(null);
                 setSelectedFile(null);
-            } else {
+            }
+        } catch (error) {
+            console.error('Upload error:', error);
+
+            if (axios.isAxiosError(error) && error.response) {
+                const response = error.response;
+                const result = response.data;
+
                 // Handle validation errors or other errors
                 if (response.status === 422 && result.errors) {
                     // Validation errors
@@ -117,15 +107,20 @@ export default function LetterOfIntentStatic() {
                         .flat()
                         .join('\n');
                     toast.error('Validation Error:\n' + errorMessages);
+                } else if (response.status === 419) {
+                    toast.error(
+                        'Session expired (CSRF mismatch). Please refresh the page and try again.',
+                    );
                 } else {
                     // Other errors
                     toast.error(
-                        'Upload failed: ' + (result.message || 'Unknown error'),
+                        'Upload failed: ' +
+                            (result?.message || 'Unknown server error'),
                     );
                 }
+                return;
             }
-        } catch (error) {
-            console.error('Upload error:', error);
+
             let errorMessage = 'Upload failed: ';
 
             if (error instanceof Error) {

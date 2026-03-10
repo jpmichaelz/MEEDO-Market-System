@@ -7,7 +7,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 interface Stall {
     id: string;
@@ -28,7 +28,7 @@ interface RentalApplicationData {
     selectedStall: string;
 }
 
-interface RentalFormStepsProps {
+interface Props {
     currentStep: number;
     vendorData?: RentalApplicationData;
     onInputChange?: (field: keyof RentalApplicationData, value: string) => void;
@@ -40,7 +40,10 @@ export default function RentalFormSteps({
     vendorData,
     onInputChange,
     stalls,
-}: RentalFormStepsProps) {
+}: Props) {
+    const [isSvgLoaded, setIsSvgLoaded] = useState(false);
+    const svgRef = useRef<HTMLObjectElement>(null);
+
     const [formData, setFormData] = useState<RentalApplicationData>({
         name: vendorData?.name || '',
         address: vendorData?.address || '',
@@ -51,10 +54,10 @@ export default function RentalFormSteps({
         occupation: vendorData?.occupation || '',
         annualGrossIncome: vendorData?.annualGrossIncome || '',
         contact: vendorData?.contact || '',
-        selectedStall: '',
+        selectedStall: vendorData?.selectedStall || '',
     });
 
-    const handleInputChange = (
+    const handleChange = (
         field: keyof RentalApplicationData,
         value: string,
     ) => {
@@ -62,32 +65,90 @@ export default function RentalFormSteps({
         onInputChange?.(field, value);
     };
 
+    // Dynamically update the stall background colors based on the selectedStall state.
+    // Runs whenever `formData.selectedStall` changes or the SVG is fully loaded.
+    useEffect(() => {
+        if (!isSvgLoaded) return;
+        const svgDoc = svgRef.current?.contentDocument;
+        if (!svgDoc) return;
+
+        // Loop through all gym stalls to apply or clear the red fill color
+        for (let i = 1; i <= 15; i++) {
+            const stallId = `gym_${i}`;
+            const stallElement = svgDoc.querySelector(
+                `[data-cell-id="${stallId}"]`,
+            ) as HTMLElement;
+
+            if (stallElement) {
+                if (formData.selectedStall === stallId) {
+                    // Highlight selected stall red
+                    stallElement.style.fill = '#ef4444'; // red-500
+                    stallElement
+                        .querySelectorAll('path, rect, polygon, circle')
+                        .forEach((el) => {
+                            (el as HTMLElement).style.fill = '#ef4444';
+                        });
+                } else {
+                    // Reset styling for unselected stalls
+                    stallElement.style.fill = '';
+                    stallElement
+                        .querySelectorAll('path, rect, polygon, circle')
+                        .forEach((el) => {
+                            (el as HTMLElement).style.fill = '';
+                        });
+                }
+            }
+        }
+    }, [formData.selectedStall, isSvgLoaded]);
+
+    // Handle initial setup when SVG document loads into the <object> element
+    const handleSvgLoad = (e: React.SyntheticEvent<HTMLObjectElement>) => {
+        const svgDoc = (e.target as HTMLObjectElement).contentDocument;
+        if (!svgDoc) return;
+
+        // Attach click listeners to all stalls so we can track selection
+        for (let i = 1; i <= 15; i++) {
+            const stallId = `gym_${i}`;
+            const stallElement = svgDoc.querySelector(
+                `[data-cell-id="${stallId}"]`,
+            );
+            if (stallElement) {
+                stallElement.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    // Update the state with the clicked stall's ID
+                    handleChange('selectedStall', stallId);
+                });
+                (stallElement as HTMLElement).style.cursor = 'pointer';
+            }
+        }
+        setIsSvgLoaded(true);
+    };
+
     return (
         <>
             {currentStep === 1 && (
-                <div className="space-y-5 sm:space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-x-4 gap-y-4 sm:gap-y-5">
-                        {/* First column */}
+                <div className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        {/* Column 1 */}
                         <div className="space-y-4">
                             <div>
                                 <Label
                                     htmlFor="name"
-                                    className="text-sm font-medium"
+                                    className="text-sm font-medium text-gray-700"
                                 >
-                                    Full Name
+                                    Full name
                                 </Label>
                                 <Input
                                     id="name"
                                     value={formData.name}
-                                    className="mt-1 h-9 text-sm bg-gray-50"
                                     readOnly
+                                    className="mt-1 h-12 text-base bg-slate-100/70 border-slate-200 text-slate-700 font-medium"
                                 />
                             </div>
-
                             <div>
                                 <Label
                                     htmlFor="address"
-                                    className="text-sm font-medium"
+                                    className="text-sm font-medium text-gray-700"
                                 >
                                     Address
                                 </Label>
@@ -95,20 +156,16 @@ export default function RentalFormSteps({
                                     id="address"
                                     value={formData.address}
                                     onChange={(e) =>
-                                        handleInputChange(
-                                            'address',
-                                            e.target.value,
-                                        )
+                                        handleChange('address', e.target.value)
                                     }
                                     placeholder="Complete address"
-                                    className="mt-1 h-9 text-sm"
+                                    className="mt-1 h-12 text-base bg-slate-50 border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all"
                                 />
                             </div>
-
                             <div>
                                 <Label
                                     htmlFor="age"
-                                    className="text-sm font-medium"
+                                    className="text-sm font-medium text-gray-700"
                                 >
                                     Age
                                 </Label>
@@ -117,20 +174,20 @@ export default function RentalFormSteps({
                                     type="number"
                                     value={formData.age}
                                     onChange={(e) =>
-                                        handleInputChange('age', e.target.value)
+                                        handleChange('age', e.target.value)
                                     }
-                                    placeholder="Your age"
-                                    className="mt-1 h-9 text-sm"
+                                    placeholder="Age"
+                                    className="mt-1 h-12 text-base bg-slate-50 border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all"
                                 />
                             </div>
                         </div>
 
-                        {/* Second column */}
+                        {/* Column 2 */}
                         <div className="space-y-4">
                             <div>
                                 <Label
                                     htmlFor="residence"
-                                    className="text-sm font-medium"
+                                    className="text-sm font-medium text-gray-700"
                                 >
                                     Residence
                                 </Label>
@@ -138,30 +195,29 @@ export default function RentalFormSteps({
                                     id="residence"
                                     value={formData.residence}
                                     onChange={(e) =>
-                                        handleInputChange(
+                                        handleChange(
                                             'residence',
                                             e.target.value,
                                         )
                                     }
-                                    placeholder="City/Municipality"
-                                    className="mt-1 h-9 text-sm"
+                                    placeholder="City / Municipality"
+                                    className="mt-1 h-12 text-base bg-slate-50 border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all"
                                 />
                             </div>
-
                             <div>
                                 <Label
                                     htmlFor="civilStatus"
-                                    className="text-sm font-medium"
+                                    className="text-sm font-medium text-gray-700"
                                 >
-                                    Civil Status
+                                    Civil status
                                 </Label>
                                 <Select
                                     value={formData.civilStatus}
-                                    onValueChange={(val) =>
-                                        handleInputChange('civilStatus', val)
+                                    onValueChange={(v) =>
+                                        handleChange('civilStatus', v)
                                     }
                                 >
-                                    <SelectTrigger className="mt-1 h-9 text-sm">
+                                    <SelectTrigger className="mt-1 h-12 text-base bg-slate-50 border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all">
                                         <SelectValue placeholder="Select" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -180,11 +236,10 @@ export default function RentalFormSteps({
                                     </SelectContent>
                                 </Select>
                             </div>
-
                             <div>
                                 <Label
                                     htmlFor="occupation"
-                                    className="text-sm font-medium"
+                                    className="text-sm font-medium text-gray-700"
                                 >
                                     Occupation
                                 </Label>
@@ -192,58 +247,54 @@ export default function RentalFormSteps({
                                     id="occupation"
                                     value={formData.occupation}
                                     onChange={(e) =>
-                                        handleInputChange(
+                                        handleChange(
                                             'occupation',
                                             e.target.value,
                                         )
                                     }
                                     placeholder="Current occupation"
-                                    className="mt-1 h-9 text-sm"
+                                    className="mt-1 h-12 text-base bg-slate-50 border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all"
                                 />
                             </div>
                         </div>
 
-                        {/* Third column */}
+                        {/* Column 3 */}
                         <div className="space-y-4">
                             <div>
                                 <Label
                                     htmlFor="annualGrossIncome"
-                                    className="text-sm font-medium"
+                                    className="text-sm font-medium text-gray-700"
                                 >
-                                    Annual Gross Income
+                                    Annual gross income
                                 </Label>
                                 <Input
                                     id="annualGrossIncome"
                                     value={formData.annualGrossIncome}
                                     onChange={(e) =>
-                                        handleInputChange(
+                                        handleChange(
                                             'annualGrossIncome',
                                             e.target.value,
                                         )
                                     }
                                     placeholder="e.g. 180000"
-                                    className="mt-1 h-9 text-sm"
+                                    className="mt-1 h-12 text-base bg-slate-50 border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all"
                                 />
                             </div>
-
                             <div>
                                 <Label
                                     htmlFor="contact"
-                                    className="text-sm font-medium"
+                                    className="text-sm font-medium text-gray-700"
                                 >
-                                    Contact Number
+                                    Contact number
                                 </Label>
                                 <Input
                                     id="contact"
                                     value={formData.contact}
                                     onChange={(e) =>
-                                        handleInputChange(
-                                            'contact',
-                                            e.target.value,
-                                        )
+                                        handleChange('contact', e.target.value)
                                     }
                                     placeholder="09XXXXXXXXX"
-                                    className="mt-1 h-9 text-sm"
+                                    className="mt-1 h-12 text-base bg-slate-50 border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all"
                                 />
                             </div>
                         </div>
@@ -252,188 +303,139 @@ export default function RentalFormSteps({
             )}
 
             {currentStep === 2 && (
-                <div className="space-y-6">
+                <div className="space-y-5">
                     <div>
-                        <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2">
-                            Select your stall location
+                        <h2 className="text-lg font-semibold text-gray-900">
+                            Choose stall
                         </h2>
-                        <p className="text-sm text-gray-600">
-                            Click on an available stall (green) on the map below
-                            to select your preferred location
+                        <p className="text-xs text-gray-500 mt-0.5">
+                            Select an available stall from the map or list below
                         </p>
                     </div>
 
-                    {/* Stall Map */}
-                    <div className="bg-gray-50 rounded-lg p-4 border">
-                        <div className="w-full overflow-auto">
-                            <img
-                                src="/FloorPlanMaps/Public_Gymnasium_Floor_Plan.svg"
-                                alt="Market Floor Plan"
-                                className="w-full h-auto max-h-[600px] object-contain"
+                    {/* Map placeholder – consider replacing with interactive StallMap */}
+                    <div className="bg-muted/40 rounded-lg border p-3">
+                        <div className="overflow-auto">
+                            <object
+                                ref={svgRef}
+                                data="/FloorPlanMaps/Public_Gymnasium_Floor_Plan.svg"
+                                type="image/svg+xml"
+                                className="w-full h-auto max-h-[420px] object-contain"
+                                onLoad={handleSvgLoad}
                             />
                         </div>
 
-                        {/* Map Legend */}
-                        <div className="flex flex-wrap gap-4 mt-4 text-sm">
-                            <div className="flex items-center gap-2">
-                                <div className="w-4 h-4 bg-green-500 rounded"></div>
-                                <span className="text-gray-700">Available</span>
+                        <div className="flex flex-wrap gap-4 mt-3 text-xs">
+                            <div className="flex items-center gap-1.5">
+                                <div className="w-3 h-3 bg-emerald-500 rounded-sm" />
+                                <span className="text-gray-600">Available</span>
                             </div>
-                            <div className="flex items-center gap-2">
-                                <div className="w-4 h-4 bg-red-500 rounded"></div>
-                                <span className="text-gray-700">Occupied</span>
+                            <div className="flex items-center gap-1.5">
+                                <div className="w-3 h-3 bg-red-500 rounded-sm" />
+                                <span className="text-gray-600">Occupied</span>
                             </div>
-                            <div className="flex items-center gap-2">
-                                <div className="w-4 h-4 bg-blue-500 rounded"></div>
-                                <span className="text-gray-700">Selected</span>
+                            <div className="flex items-center gap-1.5">
+                                <div className="w-3 h-3 bg-blue-500 rounded-sm" />
+                                <span className="text-gray-600">Selected</span>
                             </div>
-                        </div>
-                    </div>
-
-                    {/* Stall Selection Details */}
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        {/* Available Stalls List */}
-                        <div className="bg-white rounded-lg border p-4">
-                            <h3 className="font-semibold text-gray-900 mb-3">
-                                Available Stalls
-                            </h3>
-                            <div className="space-y-2 max-h-64 overflow-y-auto">
-                                {stalls
-                                    .filter((s) => s.status === 'available')
-                                    .map((stall) => (
-                                        <div
-                                            key={stall.id}
-                                            className={`p-3 rounded border cursor-pointer transition-colors ${
-                                                formData.selectedStall ===
-                                                stall.id
-                                                    ? 'bg-blue-50 border-blue-300'
-                                                    : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
-                                            }`}
-                                            onClick={() =>
-                                                handleInputChange(
-                                                    'selectedStall',
-                                                    stall.id,
-                                                )
-                                            }
-                                        >
-                                            <div className="flex items-center justify-between">
-                                                <div>
-                                                    <p className="font-medium text-gray-900">
-                                                        {stall.name}
-                                                    </p>
-                                                    <p className="text-xs text-gray-500">
-                                                        Click to select
-                                                    </p>
-                                                </div>
-                                                <div
-                                                    className={`w-3 h-3 rounded-full ${
-                                                        formData.selectedStall ===
-                                                        stall.id
-                                                            ? 'bg-blue-500'
-                                                            : 'bg-green-500'
-                                                    }`}
-                                                ></div>
-                                            </div>
-                                        </div>
-                                    ))}
-                            </div>
-                        </div>
-
-                        {/* Selected Stall Info */}
-                        <div className="bg-white rounded-lg border p-4">
-                            <h3 className="font-semibold text-gray-900 mb-3">
-                                Your Selection
-                            </h3>
-                            {formData.selectedStall ? (
-                                <div className="space-y-3">
-                                    <div className="p-3 bg-blue-50 border border-blue-200 rounded">
-                                        <div className="flex items-center justify-between">
-                                            <div>
-                                                <p className="font-medium text-gray-900">
-                                                    {
-                                                        stalls.find(
-                                                            (s) =>
-                                                                s.id ===
-                                                                formData.selectedStall,
-                                                        )?.name
-                                                    }
-                                                </p>
-                                                <p className="text-sm text-blue-700">
-                                                    Selected stall
-                                                </p>
-                                            </div>
-                                            <div className="w-4 h-4 bg-blue-500 rounded-full"></div>
-                                        </div>
-                                    </div>
-
-                                    <div className="text-sm text-gray-600 space-y-1">
-                                        <p>• Monthly rental rate applies</p>
-                                        <p>
-                                            • 1-month advance payment required
-                                        </p>
-                                        <p>• Valid business permit needed</p>
-                                    </div>
-                                </div>
-                            ) : (
-                                <div className="text-center py-8">
-                                    <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                                        <svg
-                                            className="w-6 h-6 text-gray-400"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            viewBox="0 0 24 24"
-                                        >
-                                            <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                strokeWidth={2}
-                                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
-                                            />
-                                        </svg>
-                                    </div>
-                                    <p className="text-gray-500 text-sm">
-                                        No stall selected yet
-                                    </p>
-                                    <p className="text-gray-400 text-xs mt-1">
-                                        Click on the map or list to select
-                                    </p>
-                                </div>
-                            )}
                         </div>
                     </div>
                 </div>
             )}
 
             {currentStep === 3 && (
-                <div className="space-y-6">
-                    <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
-                        Submit Application
-                    </h2>
+                <div className="space-y-5">
+                    <h2 className="text-lg font-semibold">Ready to submit</h2>
 
-                    <div className="bg-green-50 border border-green-200 rounded-lg p-6">
-                        <div className="flex items-start gap-3">
-                            <div className="text-green-600 mt-0.5">
-                                <svg
-                                    className="w-6 h-6"
-                                    fill="currentColor"
-                                    viewBox="0 0 20 20"
-                                >
-                                    <path
-                                        fillRule="evenodd"
-                                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                                        clipRule="evenodd"
-                                    />
-                                </svg>
+                    <div className="bg-emerald-50 border border-emerald-100 rounded-lg p-4 text-sm mb-4">
+                        <div className="flex gap-2.5 items-start">
+                            <div className="text-emerald-600 mt-0.5">✓</div>
+                            <div className="text-emerald-800">
+                                <p className="font-medium">
+                                    Application complete
+                                </p>
+                                <p className="mt-0.5">
+                                    Review your details below and click next to
+                                    continue.
+                                </p>
                             </div>
-                            <div className="text-sm text-green-800">
-                                <p className="font-medium mb-1">
-                                    Ready to Submit
-                                </p>
-                                <p>
-                                    Your application is complete and ready for
-                                    submission. Click the submit button to
-                                    proceed.
-                                </p>
+                        </div>
+                    </div>
+
+                    <div className="bg-gray-50/70 border rounded-lg p-4 space-y-5 text-sm">
+                        <div>
+                            <h3 className="font-medium mb-2">
+                                Personal information
+                            </h3>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
+                                {[
+                                    ['Full name', formData.name],
+                                    ['Address', formData.address],
+                                    ['Age', formData.age],
+                                    ['Residence', formData.residence],
+                                    [
+                                        'Civil status',
+                                        formData.civilStatus || '—',
+                                    ],
+                                    ['Occupation', formData.occupation],
+                                    [
+                                        'Annual income',
+                                        formData.annualGrossIncome,
+                                    ],
+                                    ['Contact', formData.contact],
+                                ].map(([label, value]) => (
+                                    <div key={label as string}>
+                                        <span className="text-gray-500">
+                                            {label}:
+                                        </span>{' '}
+                                        <span className="text-gray-900">
+                                            {value || '—'}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 className="font-medium mb-2">
+                                Stall selection
+                            </h3>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
+                                <div>
+                                    <span className="text-gray-500">
+                                        Location:
+                                    </span>{' '}
+                                    <span className="text-gray-900 font-medium">
+                                        {formData.selectedStall?.startsWith(
+                                            'gym_',
+                                        )
+                                            ? 'Public Gymnasium'
+                                            : formData.selectedStall?.startsWith(
+                                                    'terminal_',
+                                                )
+                                              ? 'Bus Terminal'
+                                              : formData.selectedStall
+                                                ? 'Public Market'
+                                                : '—'}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span className="text-gray-500">
+                                        Stall ID/Name:
+                                    </span>{' '}
+                                    <span className="text-gray-900 font-medium">
+                                        {formData.selectedStall
+                                            ? stalls.find(
+                                                  (s) =>
+                                                      s.id ===
+                                                      formData.selectedStall,
+                                              )?.name ||
+                                              formData.selectedStall
+                                                  .replace('gym_', 'Stall ')
+                                                  .replace('_', ' ')
+                                            : '—'}
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -441,129 +443,97 @@ export default function RentalFormSteps({
             )}
 
             {currentStep === 4 && (
-                <div className="space-y-6">
-                    <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
-                        Review Application
-                    </h2>
+                <div className="space-y-5">
+                    <h2 className="text-lg font-semibold">Review & submit</h2>
 
-                    <div className="bg-gray-50 rounded-lg p-6 space-y-6">
+                    <div className="bg-gray-50/70 border rounded-lg p-4 space-y-5 text-sm">
                         <div>
-                            <h3 className="font-semibold text-gray-900 mb-3">
-                                Applicant Information
+                            <h3 className="font-medium mb-2">
+                                Personal information
                             </h3>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                                <div>
-                                    <span className="font-medium text-gray-600">
-                                        Full Name:
-                                    </span>
-                                    <p className="text-gray-900">
-                                        {formData.name || 'Not provided'}
-                                    </p>
-                                </div>
-                                <div>
-                                    <span className="font-medium text-gray-600">
-                                        Address:
-                                    </span>
-                                    <p className="text-gray-900">
-                                        {formData.address || 'Not provided'}
-                                    </p>
-                                </div>
-                                <div>
-                                    <span className="font-medium text-gray-600">
-                                        Age:
-                                    </span>
-                                    <p className="text-gray-900">
-                                        {formData.age || 'Not provided'}
-                                    </p>
-                                </div>
-                                <div>
-                                    <span className="font-medium text-gray-600">
-                                        Residence:
-                                    </span>
-                                    <p className="text-gray-900">
-                                        {formData.residence || 'Not provided'}
-                                    </p>
-                                </div>
-                                <div>
-                                    <span className="font-medium text-gray-600">
-                                        Civil Status:
-                                    </span>
-                                    <p className="text-gray-900 capitalize">
-                                        {formData.civilStatus || 'Not provided'}
-                                    </p>
-                                </div>
-                                <div>
-                                    <span className="font-medium text-gray-600">
-                                        Occupation:
-                                    </span>
-                                    <p className="text-gray-900">
-                                        {formData.occupation || 'Not provided'}
-                                    </p>
-                                </div>
-                                <div>
-                                    <span className="font-medium text-gray-600">
-                                        Annual Gross Income:
-                                    </span>
-                                    <p className="text-gray-900">
-                                        {formData.annualGrossIncome ||
-                                            'Not provided'}
-                                    </p>
-                                </div>
-                                <div>
-                                    <span className="font-medium text-gray-600">
-                                        Contact Number:
-                                    </span>
-                                    <p className="text-gray-900">
-                                        {formData.contact || 'Not provided'}
-                                    </p>
-                                </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
+                                {[
+                                    ['Full name', formData.name],
+                                    ['Address', formData.address],
+                                    ['Age', formData.age],
+                                    ['Residence', formData.residence],
+                                    [
+                                        'Civil status',
+                                        formData.civilStatus || '—',
+                                    ],
+                                    ['Occupation', formData.occupation],
+                                    [
+                                        'Annual income',
+                                        formData.annualGrossIncome,
+                                    ],
+                                    ['Contact', formData.contact],
+                                ].map(([label, value]) => (
+                                    <div key={label}>
+                                        <span className="text-gray-500">
+                                            {label}:
+                                        </span>{' '}
+                                        <span className="text-gray-900">
+                                            {value || '—'}
+                                        </span>
+                                    </div>
+                                ))}
                             </div>
                         </div>
 
                         <div>
-                            <h3 className="font-semibold text-gray-900 mb-3">
-                                Stall Selection
+                            <h3 className="font-medium mb-2">
+                                Stall selection
                             </h3>
-                            <div className="text-sm">
-                                <span className="font-medium text-gray-600">
-                                    Selected Stall:
-                                </span>
-                                <p className="text-gray-900">
-                                    {formData.selectedStall
-                                        ? stalls.find(
-                                              (s) =>
-                                                  s.id ===
-                                                  formData.selectedStall,
-                                          )?.name
-                                        : 'Not selected'}
-                                </p>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
+                                <div>
+                                    <span className="text-gray-500">
+                                        Location:
+                                    </span>{' '}
+                                    <span className="text-gray-900 font-medium">
+                                        {formData.selectedStall?.startsWith(
+                                            'gym_',
+                                        )
+                                            ? 'Public Gymnasium'
+                                            : formData.selectedStall?.startsWith(
+                                                    'terminal_',
+                                                )
+                                              ? 'Bus Terminal'
+                                              : formData.selectedStall
+                                                ? 'Public Market'
+                                                : '—'}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span className="text-gray-500">
+                                        Stall ID/Name:
+                                    </span>{' '}
+                                    <span className="text-gray-900 font-medium">
+                                        {formData.selectedStall
+                                            ? stalls.find(
+                                                  (s) =>
+                                                      s.id ===
+                                                      formData.selectedStall,
+                                              )?.name ||
+                                              formData.selectedStall
+                                                  .replace('gym_', 'Stall ')
+                                                  .replace('_', ' ')
+                                            : '—'}
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                        <div className="flex items-start gap-3">
-                            <div className="text-blue-600 mt-0.5">
-                                <svg
-                                    className="w-5 h-5"
-                                    fill="currentColor"
-                                    viewBox="0 0 20 20"
-                                >
-                                    <path
-                                        fillRule="evenodd"
-                                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-                                        clipRule="evenodd"
-                                    />
-                                </svg>
-                            </div>
-                            <div className="text-sm text-blue-800">
-                                <p className="font-medium mb-1">
-                                    Application Submitted
+                    <div className="bg-blue-50 border border-blue-100 rounded-lg p-4 text-sm">
+                        <div className="flex gap-2.5 items-start">
+                            <div className="text-blue-600 mt-0.5">i</div>
+                            <div className="text-blue-800">
+                                <p className="font-medium">
+                                    Application will be reviewed
                                 </p>
-                                <p>
-                                    Your application has been submitted
-                                    successfully! You will receive notification
-                                    about the status within 3-5 business days.
+                                <p className="mt-0.5">
+                                    You’ll receive an update within 3–5 business
+                                    days.
                                 </p>
                             </div>
                         </div>

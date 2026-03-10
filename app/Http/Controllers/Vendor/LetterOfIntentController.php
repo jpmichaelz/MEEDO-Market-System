@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use App\Http\Requests\VendorRequest\StoreLoiUploadImageRequest;
 use Illuminate\Support\Facades\Auth;
+use App\Models\User;
+use App\Notifications\NewVendorAlert;
 
 class LetterOfIntentController extends Controller
 {
@@ -152,6 +154,11 @@ class LetterOfIntentController extends Controller
                 'file_size' => $file->getSize(),
                 'approval_status' => 'pending',
             ]);
+
+            // Notify all Market Supervisors
+            $vendorName = Auth::user()->first_name . ' ' . Auth::user()->last_name;
+            $supervisors = User::where('role', 'market_supervisor')->get();
+            \Illuminate\Support\Facades\Notification::send($supervisors, new NewVendorAlert($vendorName));
 
             return response()->json([
                 'success' => true,

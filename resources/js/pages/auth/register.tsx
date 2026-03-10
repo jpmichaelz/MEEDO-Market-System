@@ -28,21 +28,27 @@ export default function Register() {
         <>
             <Head title="Register" />
             <div className="fixed inset-0 flex items-center justify-center overflow-hidden px-4 py-2">
-                {/* Background image */}
-                <div className="absolute inset-0">
+                {/* Background: Smooth Dark-to-Light Blue Gradient with Visible Cube Pattern */}
+                <div className="fixed inset-0 bg-[#0f172a] overflow-hidden">
+                    {/* 1. Base Dark-to-Light Gradient */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-[#1e3a8a] via-[#1e40af] to-[#3b82f6]" />
+
+                    {/* 2. Visible Cube Pattern */}
                     <div
-                        className="w-full h-full bg-cover bg-center bg-no-repeat"
+                        className="absolute inset-0 opacity-[0.4]"
                         style={{
-                            backgroundImage: 'url(/Images/PublicMarket.jpg)',
+                            backgroundImage: `url('/images/cubes.png')`,
+                            backgroundRepeat: 'repeat',
                         }}
                     />
-                    {/* Dark overlay for better text visibility */}
-                    <div className="absolute inset-0 bg-black/40" />
+
+                    {/* 3. Soft Ambient Glow */}
+                    <div className="absolute top-0 right-0 h-[600px] w-[600px] rounded-full bg-blue-500/20 blur-[150px]" />
                 </div>
 
                 <div className="relative w-full max-w-2xl scale-[0.8] transform origin-center">
                     {/* Single column layout */}
-                    <div className="flex flex-col gap-4 rounded-2xl border border-blue-100 bg-white p-6 shadow-xl ring-1 shadow-blue-100/80 ring-blue-50">
+                    <div className="flex flex-col gap-4 rounded-2xl border border-blue-100 bg-white p-6 ring-1 ring-blue-50">
                         {/* Back button in top left of container */}
                         <Link
                             href={home()}
