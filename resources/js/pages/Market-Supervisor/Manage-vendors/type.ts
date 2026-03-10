@@ -10,6 +10,14 @@ export interface vendor {
         first_name?: string;
         last_name?: string;
         contact?: string;
+        email?: string;
+        address?: string;
+        age?: number;
+        sex?: 'male' | 'female';
+        residence?: string;
+        civil_status?: string;
+        occupation?: string;
+        annual_gross_income?: number;
         stall_name?: string;
         stall_number?: string;
         account_status?: string;

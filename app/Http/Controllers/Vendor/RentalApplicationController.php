@@ -7,8 +7,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use App\Models\Stall;
+use App\Models\User;
 use App\Models\Vendor;
+use App\Notifications\NewVendorAlert;
 use Carbon\Carbon;
+use App\Http\Requests\StoreRentalApplicationRequest;
 
 class RentalApplicationController extends Controller
 {
@@ -25,6 +28,45 @@ class RentalApplicationController extends Controller
             'vendorData' => $vendorData,
             'stalls' => $stalls,
         ]);
+    }
+
+    /**
+     * Handle submission of the rental application.
+     */
+    public function store(StoreRentalApplicationRequest $request)
+    {
+        $user = Auth::user();
+        $vendor = $user?->vendor;
+
+        if ($vendor) {
+            $fullName = $request->input('name', '');
+            $nameParts = explode(' ', $fullName);
+            $firstName = $nameParts[0] ?? $vendor->first_name;
+            $lastName = count($nameParts) > 1 ? implode(' ', array_slice($nameParts, 1)) : $vendor->last_name;
+
+            $vendor->update([
+                'first_name' => $firstName,
+                'last_name' => $lastName,
+                'address' => $request->input('address'),
+                'age' => $request->input('age'),
+                'residence' => $request->input('residence'),
+                'civil_status' => $request->input('civilStatus'),
+                'occupation' => $request->input('occupation'),
+                'annual_gross_income' => $request->input('annualGrossIncome'),
+                'contact' => $request->input('contact'),
+                'approval_status' => 'pending', 
+            ]);
+        }
+
+        $vendorName = $request->input('name') ?? ($vendor ? $vendor->first_name . ' ' . $vendor->last_name : 'Unknown');
+
+        // Notify all market supervisors
+        $supervisors = User::where('role', 'market_supervisor')->get();
+        foreach ($supervisors as $supervisor) {
+            $supervisor->notify(new NewVendorAlert($vendorName));
+        }
+
+        return redirect()->back()->with('success', 'Application submitted successfully.');
     }
 
     /**

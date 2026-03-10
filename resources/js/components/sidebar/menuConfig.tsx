@@ -7,6 +7,7 @@ import type { LucideIcon } from 'lucide-react';
 import {
     BellRing,
     FileChartPie,
+    FileCheck,
     FileText,
     FileTextIcon,
     FileWarning,
@@ -78,6 +79,11 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             label: 'Manage Payments',
             href: marketSupervisorRoutes.payment.index().url,
             icon: PhilippinePeso,
+        },
+        {
+            label: 'Rental Applications',
+            href: '/market-supervisor/rental-applications',
+            icon: FileCheck,
         },
         {
             label: 'Maps',

@@ -8,8 +8,10 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
-import { Head } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
+import { CheckCircle2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import { route } from 'ziggy-js';
 
 import HorizontalStepper from './HorizontalStepper';
@@ -50,6 +52,7 @@ export default function RentalApplicationForm({
     });
 
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isSubmitted, setIsSubmitted] = useState(false);
 
     const [formData, setFormData] = useState<RentalApplicationData>(() => {
         const savedData = localStorage.getItem('rental_form_data');
@@ -71,9 +74,11 @@ export default function RentalApplicationForm({
 
     // Save progress to local storage whenever step or form data changes
     useEffect(() => {
-        localStorage.setItem('rental_form_step', currentStep.toString());
-        localStorage.setItem('rental_form_data', JSON.stringify(formData));
-    }, [currentStep, formData]);
+        if (!isSubmitted) {
+            localStorage.setItem('rental_form_step', currentStep.toString());
+            localStorage.setItem('rental_form_data', JSON.stringify(formData));
+        }
+    }, [currentStep, formData, isSubmitted]);
 
     const nextStep = () => {
         if (currentStep < 4) setCurrentStep(currentStep + 1);
@@ -116,20 +121,106 @@ export default function RentalApplicationForm({
         e.preventDefault();
         if (!isStepValid()) return;
         setIsSubmitting(true);
-        try {
-            // Replace with real API call
-            await new Promise((r) => setTimeout(r, 1400));
-            route('vendor.dashboard');
 
-            // Clear saved data on successful submit
-            localStorage.removeItem('rental_form_step');
-            localStorage.removeItem('rental_form_data');
-        } catch {
-            alert('Submission failed. Please try again.');
-        } finally {
-            setIsSubmitting(false);
-        }
+        router.post(
+            route('vendor.rental-application.store'),
+            { ...formData },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    // Clear saved data on successful submit
+                    localStorage.removeItem('rental_form_step');
+                    localStorage.removeItem('rental_form_data');
+                    setIsSubmitted(true);
+                    toast.success('Application Submitted!', {
+                        description:
+                            'Your rental application has been sent for review.',
+                        duration: 5000,
+                    });
+                },
+                onError: (errors) => {
+                    const firstError = Object.values(errors)[0];
+                    toast.error('Submission failed', {
+                        description:
+                            firstError ||
+                            'Please check your form and try again.',
+                    });
+                },
+                onFinish: () => {
+                    setIsSubmitting(false);
+                },
+            },
+        );
     };
+
+    // Confirmation screen after successful submission
+    if (isSubmitted) {
+        return (
+            <AppSidebarLayout>
+                <Head title="Application Submitted" />
+                <div className="min-h-screen bg-gray-50 py-4 sm:py-8 lg:py-10 flex flex-col items-center">
+                    <div className="w-full px-4 sm:px-6 lg:px-8 mt-4">
+                        <div className="flex justify-center">
+                            <div className="w-full max-w-2xl">
+                                <Card className="border shadow-sm rounded-lg sm:rounded-xl overflow-hidden">
+                                    <CardContent className="p-8 sm:p-12 bg-white text-center">
+                                        <div className="flex justify-center mb-6">
+                                            <div className="w-20 h-20 rounded-full bg-emerald-100 flex items-center justify-center">
+                                                <CheckCircle2 className="w-10 h-10 text-emerald-600" />
+                                            </div>
+                                        </div>
+
+                                        <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">
+                                            Application Submitted Successfully
+                                        </h2>
+
+                                        <p className="text-gray-500 text-base sm:text-lg max-w-md mx-auto mb-2">
+                                            Your rental application has been
+                                            submitted and is now under review.
+                                        </p>
+
+                                        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mt-6 mb-8 text-sm">
+                                            <div className="flex gap-2.5 items-start justify-center">
+                                                <div className="text-amber-600 mt-0.5 text-lg">
+                                                    ⏳
+                                                </div>
+                                                <div className="text-amber-800 text-left">
+                                                    <p className="font-semibold">
+                                                        Waiting for Market
+                                                        Supervisor Approval
+                                                    </p>
+                                                    <p className="mt-1">
+                                                        The Market Supervisor
+                                                        will review your
+                                                        application and you will
+                                                        be notified once a
+                                                        decision has been made.
+                                                        This typically takes 3–5
+                                                        business days.
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <Button
+                                            onClick={() =>
+                                                router.visit(
+                                                    route('vendor.dashboard'),
+                                                )
+                                            }
+                                            className="bg-blue-600 hover:bg-blue-700 min-w-[180px] shadow-sm"
+                                        >
+                                            Back to Dashboard
+                                        </Button>
+                                    </CardContent>
+                                </Card>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </AppSidebarLayout>
+        );
+    }
 
     return (
         <AppSidebarLayout>

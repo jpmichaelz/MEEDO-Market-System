@@ -111,6 +111,9 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
         return Inertia::render('Market-Supervisor/Mapping/StallMaps');
     })->name('stall-mapping');
 
+    // Rental Applications
+    Route::get('rental-applications', [\App\Http\Controllers\MarketSupervisor\RentalApplicationController::class, 'index'])->name('rental-applications.index');
+
 });
 
 // For Vendor Routing
@@ -133,7 +136,8 @@ Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->g
     Route::post('/letter-of-intent/upload', [LetterOfIntentController::class, 'upload'])->name('letter-of-intent.upload');
 
     // Application Form and routing
-    Route::get('vendor/rental-application', [RentalApplicationController::class, 'index'])->name('rental-application.index');
+    Route::get('rental-application', [RentalApplicationController::class, 'index'])->name('rental-application.index');
+    Route::post('rental-application', [RentalApplicationController::class, 'store'])->name('rental-application.store');
 
     // Payment History and routing
     Route::get('payment-history', [PaymentHistoryController::class, 'index'])->name('payment-history.index');

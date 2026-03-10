@@ -5,6 +5,8 @@ import {
     Hash,
     Image as ImageIcon,
     Mail,
+    Map as MapIcon,
+    PhilippinePeso,
     Phone,
     ShieldCheck,
     Store,
@@ -145,6 +147,58 @@ export function ViewVendorModal({
                                         'Pending'
                                     }
                                     icon={<ShieldCheck size={14} />}
+                                />
+                            </div>
+
+                            {/* PERSONAL DETAILS SECTION (Rental Application Data) */}
+                            <div className="mt-8 mb-4">
+                                <h2 className="text-[13px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1">
+                                    Personal Details
+                                </h2>
+                                <p className="text-[11px] text-slate-500">
+                                    Information from the rental application.
+                                </p>
+                                <div className="h-0.5 w-8 bg-emerald-500 rounded-full mt-2" />
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-x-8 gap-y-6">
+                                <DetailRow
+                                    label="Home Address"
+                                    value={vendor?.vendor?.address}
+                                    icon={<MapIcon size={14} />}
+                                />
+                                <DetailRow
+                                    label="Residence"
+                                    value={vendor?.vendor?.residence}
+                                    icon={<MapIcon size={14} />}
+                                />
+                                <DetailRow
+                                    label="Age / Sex"
+                                    value={
+                                        vendor?.vendor?.age
+                                            ? `${vendor.vendor.age} / ${vendor.vendor.sex ?? 'N/A'}`
+                                            : '---'
+                                    }
+                                    icon={<User size={14} />}
+                                />
+                                <DetailRow
+                                    label="Civil Status"
+                                    value={vendor?.vendor?.civil_status}
+                                    icon={<User size={14} />}
+                                />
+                                <DetailRow
+                                    label="Occupation"
+                                    value={vendor?.vendor?.occupation}
+                                    icon={<ShieldCheck size={14} />}
+                                />
+                                <DetailRow
+                                    label="Annual Income"
+                                    value={
+                                        vendor?.vendor?.annual_gross_income
+                                            ? `₱${Number(vendor.vendor.annual_gross_income).toLocaleString()}`
+                                            : '---'
+                                    }
+                                    icon={<PhilippinePeso size={14} />}
                                 />
                             </div>
 
