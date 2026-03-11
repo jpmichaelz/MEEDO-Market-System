@@ -19,6 +19,9 @@ interface Stall {
     id: string;
     name: string;
     status: 'available' | 'occupied';
+    stall_number: string;
+    establishment: 'terminal' | 'public_market' | 'public_gymnasium';
+    rental_rate: number;
 }
 
 interface RentalApplicationData {
@@ -30,7 +33,7 @@ interface RentalApplicationData {
     civilStatus: string;
     occupation: string;
     annualGrossIncome: string;
-    contact: string;
+    contact_number: string;
     selectedStall: string;
 }
 
@@ -55,6 +58,7 @@ export default function RentalApplicationModal({
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
+    const [isProcessing, setIsProcessing] = useState(false);
 
     const [formData, setFormData] = useState<RentalApplicationData>(() => {
         const savedData = localStorage.getItem('rental_form_data');
@@ -69,7 +73,7 @@ export default function RentalApplicationModal({
             civilStatus: vendorData?.civilStatus || '',
             occupation: vendorData?.occupation || '',
             annualGrossIncome: vendorData?.annualGrossIncome || '',
-            contact: vendorData?.contact || '',
+            contact_number: vendorData?.contact_number || '',
             selectedStall: vendorData?.selectedStall || '',
         };
     });
@@ -87,19 +91,21 @@ export default function RentalApplicationModal({
         if (!isOpen) {
             // Don't reset if submitted successfully, let them see the success state
             if (!isSubmitted) {
-                setCurrentStep(1);
-                setFormData({
-                    name: vendorData?.name || '',
-                    address: vendorData?.address || '',
-                    birthdate: vendorData?.birthdate || '',
-                    sex: vendorData?.sex || '',
-                    residence: vendorData?.residence || '',
-                    civilStatus: vendorData?.civilStatus || '',
-                    occupation: vendorData?.occupation || '',
-                    annualGrossIncome: vendorData?.annualGrossIncome || '',
-                    contact: vendorData?.contact || '',
-                    selectedStall: vendorData?.selectedStall || '',
-                });
+                setTimeout(() => {
+                    setCurrentStep(1);
+                    setFormData({
+                        name: vendorData?.name || '',
+                        address: vendorData?.address || '',
+                        birthdate: vendorData?.birthdate || '',
+                        sex: vendorData?.sex || '',
+                        residence: vendorData?.residence || '',
+                        civilStatus: vendorData?.civilStatus || '',
+                        occupation: vendorData?.occupation || '',
+                        annualGrossIncome: vendorData?.annualGrossIncome || '',
+                        contact_number: vendorData?.contact_number || '',
+                        selectedStall: vendorData?.selectedStall || '',
+                    });
+                }, 0);
             }
         }
     }, [isOpen, isSubmitted, vendorData]);
@@ -122,7 +128,7 @@ export default function RentalApplicationModal({
                 formData.civilStatus?.trim() &&
                 formData.occupation?.trim() &&
                 formData.annualGrossIncome?.toString().trim() &&
-                formData.contact?.trim()
+                formData.contact_number?.trim()
             );
         }
         if (currentStep === 2) {
@@ -146,6 +152,16 @@ export default function RentalApplicationModal({
         if (!isStepValid()) return;
         setIsSubmitting(true);
 
+        // Debug: Log form data before submission
+        console.log('Form data being submitted:', formData);
+
+        // Move to processing step
+        setCurrentStep(4);
+        setIsProcessing(true);
+
+        // Simulate 2-second processing delay
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+
         router.post(
             rentalApplication.store().url,
             { ...formData },
@@ -155,6 +171,7 @@ export default function RentalApplicationModal({
                     // Clear saved data on successful submit
                     localStorage.removeItem('rental_form_step');
                     localStorage.removeItem('rental_form_data');
+                    setIsProcessing(false);
                     setIsSubmitted(true);
                     toast.success('Application Submitted!', {
                         description:
@@ -163,6 +180,10 @@ export default function RentalApplicationModal({
                     });
                 },
                 onError: (errors) => {
+                    setIsProcessing(false);
+                    setIsSubmitting(false);
+                    setCurrentStep(3); // Go back to review step on error
+                    console.log('Submission errors:', errors);
                     const firstError = Object.values(errors)[0];
                     toast.error('Submission failed', {
                         description:
@@ -171,7 +192,10 @@ export default function RentalApplicationModal({
                     });
                 },
                 onFinish: () => {
-                    setIsSubmitting(false);
+                    if (!isSubmitted) {
+                        setIsSubmitting(false);
+                        setIsProcessing(false);
+                    }
                 },
             },
         );
@@ -260,7 +284,10 @@ export default function RentalApplicationModal({
                 </DialogHeader>
 
                 <div className="mt-4">
-                    <HorizontalStepper currentStep={currentStep} />
+                    <HorizontalStepper
+                        currentStep={isSubmitted ? 5 : currentStep}
+                        isSubmitted={isSubmitted}
+                    />
 
                     <form onSubmit={handleSubmit} className="mt-6">
                         <div className="bg-white rounded-lg border">
@@ -287,7 +314,7 @@ export default function RentalApplicationModal({
                                 )}
                             </div>
                             <div>
-                                {currentStep < 4 ? (
+                                {currentStep < 3 ? (
                                     <Button
                                         type="button"
                                         onClick={nextStep}
@@ -299,7 +326,7 @@ export default function RentalApplicationModal({
                                     >
                                         Next
                                     </Button>
-                                ) : (
+                                ) : currentStep === 3 ? (
                                     <Button
                                         type="submit"
                                         disabled={
@@ -312,7 +339,7 @@ export default function RentalApplicationModal({
                                             ? 'Submitting...'
                                             : 'Submit Application'}
                                     </Button>
-                                )}
+                                ) : null}
                             </div>
                         </div>
                     </form>

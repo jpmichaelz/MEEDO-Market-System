@@ -7,7 +7,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { useState } from 'react';
 import StallMap from './StallMap';
 
 interface Stall {
@@ -15,6 +14,8 @@ interface Stall {
     name: string;
     status: 'available' | 'occupied';
     stall_number: string;
+    establishment: 'terminal' | 'public_market' | 'public_gymnasium';
+    rental_rate: number;
     x?: number;
     y?: number;
     occupied?: boolean;
@@ -29,7 +30,7 @@ interface RentalApplicationData {
     civilStatus: string;
     occupation: string;
     annualGrossIncome: string;
-    contact: string;
+    contact_number: string;
     selectedStall: string;
 }
 
@@ -65,24 +66,10 @@ export default function RentalApplicationDetails({
     onInputChange,
     stalls,
 }: Props) {
-    const [formData, setFormData] = useState<RentalApplicationData>(() => ({
-        name: vendorData?.name || '',
-        address: vendorData?.address || '',
-        birthdate: vendorData?.birthdate || '',
-        sex: vendorData?.sex || '',
-        residence: vendorData?.residence || '',
-        civilStatus: vendorData?.civilStatus || '',
-        occupation: vendorData?.occupation || '',
-        annualGrossIncome: vendorData?.annualGrossIncome || '',
-        contact: vendorData?.contact || '',
-        selectedStall: vendorData?.selectedStall || '',
-    }));
-
     const handleChange = (
         field: keyof RentalApplicationData,
         value: string,
     ) => {
-        setFormData((prev) => ({ ...prev, [field]: value }));
         onInputChange?.(field, value);
     };
 
@@ -102,7 +89,7 @@ export default function RentalApplicationDetails({
                                 </Label>
                                 <Input
                                     id="name"
-                                    value={formData.name}
+                                    value={vendorData?.name || ''}
                                     readOnly
                                     className="mt-0.5 h-6 sm:h-8 text-xs sm:text-sm bg-muted/40"
                                 />
@@ -116,7 +103,7 @@ export default function RentalApplicationDetails({
                                 </Label>
                                 <Input
                                     id="address"
-                                    value={formData.address}
+                                    value={vendorData?.address}
                                     onChange={(e) =>
                                         handleChange('address', e.target.value)
                                     }
@@ -134,7 +121,7 @@ export default function RentalApplicationDetails({
                                 <Input
                                     id="birthdate"
                                     type="date"
-                                    value={formData.birthdate}
+                                    value={vendorData?.birthdate || ''}
                                     onChange={(e) =>
                                         handleChange(
                                             'birthdate',
@@ -157,7 +144,7 @@ export default function RentalApplicationDetails({
                                 </Label>
                                 <Input
                                     id="residence"
-                                    value={formData.residence}
+                                    value={vendorData?.residence || ''}
                                     onChange={(e) =>
                                         handleChange(
                                             'residence',
@@ -176,7 +163,7 @@ export default function RentalApplicationDetails({
                                     Civil status
                                 </Label>
                                 <Select
-                                    value={formData.civilStatus}
+                                    value={vendorData?.civilStatus || ''}
                                     onValueChange={(v) =>
                                         handleChange('civilStatus', v)
                                     }
@@ -209,7 +196,7 @@ export default function RentalApplicationDetails({
                                 </Label>
                                 <Input
                                     id="occupation"
-                                    value={formData.occupation}
+                                    value={vendorData?.occupation || ''}
                                     onChange={(e) =>
                                         handleChange(
                                             'occupation',
@@ -233,7 +220,7 @@ export default function RentalApplicationDetails({
                                 </Label>
                                 <Input
                                     id="annualGrossIncome"
-                                    value={formData.annualGrossIncome}
+                                    value={vendorData?.annualGrossIncome || ''}
                                     onChange={(e) =>
                                         handleChange(
                                             'annualGrossIncome',
@@ -244,19 +231,23 @@ export default function RentalApplicationDetails({
                                     className="mt-0.5 h-6 sm:h-8 text-xs sm:text-sm"
                                 />
                             </div>
+
                             {/* Contact Number */}
                             <div>
                                 <Label
-                                    htmlFor="contact"
+                                    htmlFor="contact_number"
                                     className="text-xs font-medium"
                                 >
                                     Contact number
                                 </Label>
                                 <Input
-                                    id="contact"
-                                    value={formData.contact}
+                                    id="contact_number"
+                                    value={vendorData?.contact_number || ''}
                                     onChange={(e) =>
-                                        handleChange('contact', e.target.value)
+                                        handleChange(
+                                            'contact_number',
+                                            e.target.value,
+                                        )
                                     }
                                     placeholder="09XXXXXXXXX"
                                     className="mt-0.5 h-6 sm:h-8 text-xs sm:text-sm"
@@ -271,15 +262,20 @@ export default function RentalApplicationDetails({
                                 >
                                     Sex
                                 </Label>
-                                <Input
+                                <select
                                     id="sex"
-                                    value={formData.sex}
+                                    value={vendorData?.sex || ''}
                                     onChange={(e) =>
                                         handleChange('sex', e.target.value)
                                     }
-                                    placeholder="Male or Female"
-                                    className="mt-0.5 h-6 sm:h-8 text-xs sm:text-sm"
-                                />
+                                    className="mt-0.5 flex h-6 sm:h-8 w-full rounded-md border border-input bg-background px-3 py-1 text-xs sm:text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                                >
+                                    <option value="" disabled>
+                                        Select Sex
+                                    </option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                </select>
                             </div>
                         </div>
                     </div>
@@ -302,12 +298,21 @@ export default function RentalApplicationDetails({
                         <StallMap
                             stalls={stalls.map((stall) => ({
                                 id: stall.id,
+                                name: stall.name || `Stall ${stall.id}`,
                                 status: stall.status,
+                                stall_number: stall.stall_number || stall.id,
                                 x: 0,
                                 y: 0,
                                 occupied: stall.status === 'occupied',
+                                label: stall.name || `Stall ${stall.id}`,
+                                category: 'gym',
+                                rating: 0,
+                                reviews: 0,
+                                hours: '24/7',
+                                vendor: '',
+                                price: `₱${stall.rental_rate || 0}`,
                             }))}
-                            selectedStall={formData.selectedStall}
+                            selectedStall={vendorData?.selectedStall}
                             onStallSelect={(stallId: string) =>
                                 handleChange('selectedStall', stallId)
                             }
@@ -340,15 +345,15 @@ export default function RentalApplicationDetails({
                                 <div className="space-y-3">
                                     <ReviewItem
                                         label="Full Name"
-                                        value={formData.name}
+                                        value={vendorData?.name}
                                     />
                                     <ReviewItem
                                         label="Birthdate"
-                                        value={formData.birthdate}
+                                        value={vendorData?.birthdate}
                                     />
                                     <ReviewItem
                                         label="Address"
-                                        value={formData.address}
+                                        value={vendorData?.address}
                                     />
                                 </div>
 
@@ -356,19 +361,19 @@ export default function RentalApplicationDetails({
                                 <div className="space-y-3 uppercase">
                                     <ReviewItem
                                         label="Occupation"
-                                        value={formData.occupation}
+                                        value={vendorData?.occupation}
                                     />
                                     <ReviewItem
                                         label="Annual Income"
                                         value={
-                                            formData.annualGrossIncome
-                                                ? `₱${Number(formData.annualGrossIncome).toLocaleString()}`
+                                            vendorData?.annualGrossIncome
+                                                ? `₱${Number(vendorData?.annualGrossIncome).toLocaleString()}`
                                                 : '—'
                                         }
                                     />
                                     <ReviewItem
                                         label="Civil Status"
-                                        value={formData.civilStatus}
+                                        value={vendorData?.civilStatus}
                                     />
                                 </div>
 
@@ -376,7 +381,7 @@ export default function RentalApplicationDetails({
                                 <div className="space-y-3">
                                     <ReviewItem
                                         label="Contact Number"
-                                        value={formData.contact}
+                                        value={vendorData?.contact_number}
                                     />
                                     <div className="pt-2 border-t border-dashed">
                                         <div className="space-y-2">
@@ -386,24 +391,22 @@ export default function RentalApplicationDetails({
                                             <div className="bg-emerald-50 border border-emerald-100 rounded-lg p-2 flex items-center justify-between">
                                                 <div className="flex flex-col leading-tight">
                                                     <span className="text-xs font-bold text-emerald-900">
-                                                        {formData.selectedStall
-                                                            ? stalls.find(
-                                                                  (s) =>
-                                                                      s.id ===
-                                                                      formData.selectedStall,
-                                                              )?.name
+                                                        {vendorData?.selectedStall
+                                                            ? `Gym Stall ${vendorData.selectedStall}`
                                                             : 'No stall selected'}
                                                     </span>
                                                     <span className="text-[10px] text-emerald-600 font-mono">
-                                                        {formData.selectedStall
-                                                            ? `STALL NO: ${stalls.find((s) => s.id === formData.selectedStall)?.stall_number || formData.selectedStall}`
+                                                        {vendorData?.selectedStall
+                                                            ? `STALL NO: GYM-${vendorData.selectedStall}`
                                                             : ''}
                                                     </span>
                                                 </div>
-                                                {formData.selectedStall && (
+                                                {vendorData?.selectedStall && (
                                                     <div className="px-1.5 py-0.5 bg-emerald-600 text-white rounded text-[10px] font-bold">
                                                         gym_
-                                                        {formData.selectedStall}
+                                                        {
+                                                            vendorData?.selectedStall
+                                                        }
                                                     </div>
                                                 )}
                                             </div>

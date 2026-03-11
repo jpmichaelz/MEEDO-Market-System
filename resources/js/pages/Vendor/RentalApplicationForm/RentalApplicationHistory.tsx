@@ -52,7 +52,8 @@ import RentalApplicationButton from './RentalApplicationButton';
 interface RentalApplication {
     id: string;
     applicationNumber: string;
-    stallNumber: string;
+    stallId: string; // Database stall_id
+    stallNumber: string; // Display stall_number like GYM-15
     stallLocation: string;
     applicationDate: string;
     status: 'pending' | 'approved' | 'rejected' | 'under_review';
@@ -106,6 +107,7 @@ export default function RentalApplicationHistory({
                 app.stallNumber
                     .toLowerCase()
                     .includes(searchTerm.toLowerCase()) ||
+                app.stallId.toLowerCase().includes(searchTerm.toLowerCase()) ||
                 app.submittedBy
                     .toLowerCase()
                     .includes(searchTerm.toLowerCase());
@@ -152,6 +154,7 @@ export default function RentalApplicationHistory({
         const csv = [
             [
                 'Application #',
+                'Stall ID',
                 'Stall #',
                 'Location',
                 'Date',
@@ -161,6 +164,7 @@ export default function RentalApplicationHistory({
             ],
             ...filteredApplications.map((app) => [
                 app.applicationNumber,
+                app.stallId,
                 app.stallNumber,
                 app.stallLocation,
                 app.applicationDate,
@@ -188,6 +192,7 @@ export default function RentalApplicationHistory({
             .map(
                 (app) =>
                     `Application #: ${app.applicationNumber}\n` +
+                    `Stall ID: ${app.stallId}\n` +
                     `Stall #: ${app.stallNumber}\n` +
                     `Location: ${app.stallLocation}\n` +
                     `Date: ${app.applicationDate}\n` +
@@ -219,13 +224,13 @@ export default function RentalApplicationHistory({
                 <div className="w-full px-4 sm:px-6 lg:px-8">
                     <div className="max-w-7xl mx-auto">
                         {/* Header */}
-                        <div className="mb-8">
+                        <div className="mb-3 border-2 p-6 rounded-xl">
                             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                                 <div>
-                                    <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
+                                    <h1 className="text-1xl sm:text-2xl font-bold text-gray-900">
                                         Rental Application History
                                     </h1>
-                                    <p className="text-gray-500 mt-1">
+                                    <p className="text-gray-500 mt-1 text-md">
                                         View and manage your rental application
                                         submissions
                                     </p>
@@ -236,7 +241,7 @@ export default function RentalApplicationHistory({
                                         stalls={stalls}
                                         buttonText="Rental Application"
                                         variant="default"
-                                        className="flex items-center gap-2"
+                                        className="flex items-center gap-2 bg-blue-500 hover:bg-blue-600 duration-200 cursor-pointer"
                                     />
                                 </div>
                             </div>
@@ -345,6 +350,9 @@ export default function RentalApplicationHistory({
                                             <TableHead className="min-w-[200px] text-[11px] uppercase tracking-wider font-semibold">
                                                 Stall Details
                                             </TableHead>
+                                            <TableHead className="w-[100px] text-[11px] uppercase tracking-wider font-semibold">
+                                                Stall ID
+                                            </TableHead>
                                             <TableHead className="w-[120px] text-[11px] uppercase tracking-wider font-semibold">
                                                 Date
                                             </TableHead>
@@ -367,7 +375,7 @@ export default function RentalApplicationHistory({
                                         {filteredApplications.length === 0 ? (
                                             <TableRow>
                                                 <TableCell
-                                                    colSpan={7}
+                                                    colSpan={8}
                                                     className="h-48 text-center"
                                                 >
                                                     <div className="flex flex-col items-center justify-center py-10 opacity-60">
@@ -415,6 +423,15 @@ export default function RentalApplicationHistory({
                                                                         application.stallLocation
                                                                     }
                                                                 </div>
+                                                            </div>
+                                                        </TableCell>
+
+                                                        <TableCell className="py-4">
+                                                            <div className="font-mono text-xs text-slate-600 dark:text-slate-400">
+                                                                #
+                                                                {
+                                                                    application.stallId
+                                                                }
                                                             </div>
                                                         </TableCell>
 
@@ -547,7 +564,18 @@ export default function RentalApplicationHistory({
                                             <h3 className="font-medium mb-3">
                                                 Stall Information
                                             </h3>
-                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                                <div>
+                                                    <label className="text-sm font-medium text-gray-500">
+                                                        Stall ID
+                                                    </label>
+                                                    <p className="font-medium font-mono text-sm">
+                                                        #
+                                                        {
+                                                            selectedApplication.stallId
+                                                        }
+                                                    </p>
+                                                </div>
                                                 <div>
                                                     <label className="text-sm font-medium text-gray-500">
                                                         Stall Number
@@ -622,7 +650,7 @@ export default function RentalApplicationHistory({
                                                     setIsDetailsOpen(false)
                                                 }
                                             >
-                                                Close
+                                                CloseW
                                             </Button>
                                             <Button>
                                                 <Download className="w-4 h-4 mr-2" />

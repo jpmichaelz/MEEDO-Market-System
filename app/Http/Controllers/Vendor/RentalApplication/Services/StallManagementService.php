@@ -18,6 +18,9 @@ class StallManagementService
                     'id' => $stall->stall_id,
                     'name' => $stall->stall_number,
                     'status' => $stall->status,
+                    'stall_number' => $stall->stall_number,
+                    'establishment' => $stall->establishment,
+                    'rental_rate' => $stall->rental_rate,
                 ];
             })
             ->toArray();
@@ -28,8 +31,9 @@ class StallManagementService
      */
     public function getStallRent(string $stallId): float
     {
-        $stall = Stall::find($stallId);
-        return $stall ? $stall->monthly_rent : 0;
+        $stallNumber = 'GYM-' . $stallId;
+        $stall = Stall::where('stall_number', $stallNumber)->first();
+        return $stall ? (float) $stall->rental_rate : 0;
     }
 
     /**
@@ -37,7 +41,8 @@ class StallManagementService
      */
     public function reserveStall(string $stallId): bool
     {
-        $stall = Stall::find($stallId);
+        $stallNumber = 'GYM-' . $stallId;
+        $stall = Stall::where('stall_number', $stallNumber)->first();
         if ($stall && $stall->status === 'available') {
             $stall->update(['status' => 'reserved']);
             return true;

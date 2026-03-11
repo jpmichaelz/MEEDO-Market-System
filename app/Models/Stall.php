@@ -17,6 +17,7 @@ class Stall extends Model
         'rental_rate',
         'status',
         'water_meter_id',
+        'establishment',
     ];
 
     protected $casts = [

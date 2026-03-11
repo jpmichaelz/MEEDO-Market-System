@@ -26,11 +26,12 @@ class StoreRentalApplicationRequest extends FormRequest
             'name' => 'required|string',
             'address' => 'required|string',
             'birthdate' => 'required|date',
+            'sex' => 'required|string|in:male,female',
             'residence' => 'required|string',
             'civilStatus' => 'required|string',
             'occupation' => 'required|string',
             'annualGrossIncome' => 'required',
-            'contact' => 'required|string',
+            'contact_number' => 'required|string',
             'selectedStall' => 'required|string',
         ];
     }

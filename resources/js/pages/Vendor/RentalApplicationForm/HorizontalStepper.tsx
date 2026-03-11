@@ -1,15 +1,17 @@
 interface HorizontalStepperProps {
     currentStep: number;
+    isSubmitted?: boolean;
 }
 
 export default function HorizontalStepper({
     currentStep,
+    isSubmitted = false,
 }: HorizontalStepperProps) {
     const steps = [
         { num: 1, title: 'Application Form' },
         { num: 2, title: 'Stall Selection' },
         { num: 3, title: 'Submit & Review' },
-        { num: 4, title: 'Processing' },
+        { num: 4, title: isSubmitted ? 'Pending' : 'Processing' },
     ];
 
     return (
@@ -27,8 +29,10 @@ export default function HorizontalStepper({
                 />
 
                 {steps.map((step) => {
-                    const isActive = step.num === currentStep;
-                    const isCompleted = step.num < currentStep;
+                    const isActive = step.num === currentStep && !isSubmitted;
+                    const isCompleted =
+                        step.num < currentStep ||
+                        (isSubmitted && step.num <= 3);
 
                     return (
                         <div

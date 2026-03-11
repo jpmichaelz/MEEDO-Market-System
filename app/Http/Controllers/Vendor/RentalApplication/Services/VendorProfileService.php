@@ -32,7 +32,7 @@ class VendorProfileService
                 'civilStatus' => '',
                 'occupation' => '',
                 'annualGrossIncome' => '',
-                'contact' => '',
+                'contact_number' => '',
                 'selectedStall' => '',
             ];
         }
@@ -46,7 +46,7 @@ class VendorProfileService
             'civilStatus' => $vendor->civil_status ?? '',
             'occupation' => $vendor->occupation ?? '',
             'annualGrossIncome' => $vendor->annual_gross_income ?? '',
-            'contact' => $vendor->contact_number ?? '',
+            'contact_number' => $vendor->contact_number ?? '',
             'selectedStall' => '',
             'age' => $this->calculateAge($vendor),
         ];
@@ -74,17 +74,19 @@ class VendorProfileService
         $firstName = $nameParts[0] ?? $vendor->first_name;
         $lastName = count($nameParts) > 1 ? implode(' ', array_slice($nameParts, 1)) : $vendor->last_name;
 
-        $vendor->update([
+        $updateData = [
             'first_name' => $firstName,
             'last_name' => $lastName,
-            'address' => $applicationData['address'],
-            'birthdate' => $applicationData['birthdate'],
-            'sex' => $applicationData['sex'],
-            'residence' => $applicationData['residence'],
-            'civil_status' => $applicationData['civilStatus'],
-            'occupation' => $applicationData['occupation'],
-            'annual_gross_income' => $applicationData['annualGrossIncome'],
-            'contact_number' => $applicationData['contact'],
-        ]);
+            'address' => $applicationData['address'] ?? null,
+            'birthdate' => $applicationData['birthdate'] ?? null,
+            'sex' => $applicationData['sex'] ?? null,
+            'residence' => $applicationData['residence'] ?? null,
+            'civil_status' => $applicationData['civilStatus'] ?? null,
+            'occupation' => $applicationData['occupation'] ?? null,
+            'annual_gross_income' => $applicationData['annualGrossIncome'] ?? null,
+            'contact_number' => $applicationData['contact_number'] ?? null,
+        ];
+        
+        $vendor->update($updateData);
     }
 }

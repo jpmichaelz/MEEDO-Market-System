@@ -26,7 +26,13 @@ interface RentalApplicationButtonProps {
     vendorData?: RentalApplicationData;
     stalls: Stall[];
     buttonText?: string;
-    variant?: 'default' | 'outline' | 'secondary' | 'ghost' | 'link' | 'destructive';
+    variant?:
+        | 'default'
+        | 'outline'
+        | 'secondary'
+        | 'ghost'
+        | 'link'
+        | 'destructive';
     size?: 'default' | 'sm' | 'lg' | 'icon';
     className?: string;
 }

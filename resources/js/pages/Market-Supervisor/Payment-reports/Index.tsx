@@ -1,462 +1,327 @@
-import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import { Head } from '@inertiajs/react';
-import { useState } from 'react';
 import {
-    Area,
-    AreaChart,
+    Building,
+    DollarSign,
+    Download,
+    FileText,
+    TrendingUp,
+    Users,
+} from 'lucide-react';
+import {
     Bar,
     BarChart,
     CartesianGrid,
-    Cell,
-    Legend,
     Line,
     LineChart,
-    Pie,
-    PieChart,
     ResponsiveContainer,
     Tooltip,
     XAxis,
     YAxis,
 } from 'recharts';
 
+import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
+
 const breadcrumbs = [
-    { title: 'Payment Reports', href: '/market-supervisor/payment-reports' },
+    {
+        title: 'Reports & Analytics',
+        href: '/market-supervisor/payment-reports',
+    },
 ];
 
-const monthly = [
-    { month: 'Jan', payments: 320, revenue: 400000, performance: 90 },
-    { month: 'Feb', payments: 280, revenue: 350000, performance: 75 },
-    { month: 'Mar', payments: 39, revenue: 45000, performance: 20 },
-];
-const yearly = [
-    { year: '2024', payments: 3200, revenue: 4200000 },
-    { year: '2025', payments: 4100, revenue: 5300000 },
-    { year: '2026', payments: 639, revenue: 795000 },
-];
-const daily = [
-    { date: '03-01', payments: 12, revenue: 15000 },
-    { date: '03-02', payments: 18, revenue: 21000 },
-    { date: '03-03', payments: 9, revenue: 9000 },
+const revenueData = [
+    { month: 'Jan', revenue: 280000 },
+    { month: 'Feb', revenue: 320000 },
+    { month: 'Mar', revenue: 350000 },
+    { month: 'Apr', revenue: 310000 },
+    { month: 'May', revenue: 360000 },
+    { month: 'Jun', revenue: 340000 },
 ];
 
-const tabs = [
-    { key: 'monthly', label: 'Monthly' },
-    { key: 'yearly', label: 'Yearly' },
-    { key: 'daily', label: 'Daily' },
+const vendorData = [
+    { month: 'Jan', vendors: 45 },
+    { month: 'Feb', vendors: 48 },
+    { month: 'Mar', vendors: 52 },
+    { month: 'Apr', vendors: 55 },
+    { month: 'May', vendors: 57 },
+    { month: 'Jun', vendors: 58 },
 ];
 
-const pieData = [
-    { name: 'Cash', value: 420 },
-    { name: 'GCash', value: 150 },
-    { name: 'Bank', value: 69 },
+const availableReports = [
+    {
+        id: 1,
+        title: 'Monthly Revenue Report',
+        description: 'Detailed revenue breakdown for the month',
+        period: 'March 2024',
+        icon: DollarSign,
+        color: 'bg-blue-100',
+        iconColor: 'text-blue-600',
+    },
+    {
+        id: 2,
+        title: 'Vendor Activity Report',
+        description: 'Vendor registration and activity statistics',
+        period: 'March 2024',
+        icon: Users,
+        color: 'bg-blue-100',
+        iconColor: 'text-blue-600',
+    },
+    {
+        id: 3,
+        title: 'Stall Occupancy Report',
+        description: 'Stall utilization and vacancy rates',
+        period: 'March 2024',
+        icon: Building,
+        color: 'bg-blue-100',
+        iconColor: 'text-blue-600',
+    },
+    {
+        id: 4,
+        title: 'Payment Compliance Report',
+        description: 'Payment status and overdue accounts',
+        period: 'March 2024',
+        icon: FileText,
+        color: 'bg-blue-100',
+        iconColor: 'text-blue-600',
+    },
 ];
-const pieColors = ['#2563eb', '#10b981', '#f59e42'];
 
 export default function PaymentReports() {
-    const [activeTab, setActiveTab] = useState('monthly');
-    const data =
-        activeTab === 'monthly'
-            ? monthly
-            : activeTab === 'yearly'
-              ? yearly
-              : daily;
-
-    // Analytics
-    const totalRevenue = data.reduce((sum, r) => sum + r.revenue, 0);
-    const totalPayments = data.reduce((sum, r) => sum + r.payments, 0);
-    const avgPayment = totalPayments
-        ? Math.round(totalRevenue / totalPayments)
-        : 0;
-
-    // Chart key for x-axis
-    const xKey =
-        activeTab === 'monthly'
-            ? 'month'
-            : activeTab === 'yearly'
-              ? 'year'
-              : 'date';
-
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
-            <Head title="Payment Reports" />
-            <div className="min-h-screen p-4 md:p-6 bg-gradient-to-br from-blue-50 via-white to-emerald-50 dark:from-[#0f172a] dark:via-slate-900 dark:to-slate-950 space-y-6">
+            <Head title="Reports & Analytics" />
+            <div className="min-h-screen p-4 md:p-6 bg-gray-50">
                 {/* Header */}
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                    <div>
-                        <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-1">
-                            Payment Reports
-                        </h1>
-                        <p className="text-slate-500 dark:text-slate-400 text-base md:text-lg">
-                            Analytics and exportable summaries
-                        </p>
-                    </div>
-                    <div className="flex gap-2">
-                        <button
-                            className="px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 shadow text-sm"
-                            onClick={() => window.print()}
-                        >
-                            Export PDF
-                        </button>
-                        <button
-                            className="px-3 py-1.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 shadow text-sm"
-                            onClick={() => exportCSV(data, activeTab)}
-                        >
-                            Export CSV
-                        </button>
-                    </div>
+                <div className="mb-8">
+                    <h1 className="text-3xl font-bold text-gray-900 mb-2">
+                        Reports & Analytics
+                    </h1>
+                    <p className="text-gray-600">
+                        Generate and download comprehensive reports
+                    </p>
                 </div>
 
-                {/* Analytics Cards & Pie */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-                    <AnalyticsCard
-                        icon="💰"
-                        label="Total Revenue"
-                        value={`₱${totalRevenue.toLocaleString()}`}
+                {/* Key Metrics Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+                    <MetricCard
+                        icon={DollarSign}
+                        iconColor="bg-blue-50 text-blue-600 border border-blue-100"
+                        title="Monthly Revenue"
+                        value="P350,000"
+                        change="-1.2% from last month"
+                        changeType="negative"
                     />
-                    <AnalyticsCard
-                        icon="💳"
-                        label="Total Payments"
-                        value={totalPayments}
+                    <MetricCard
+                        icon={Users}
+                        iconColor="bg-blue-50 text-blue-600 border border-blue-100"
+                        title="Active Vendors"
+                        value="58"
+                        change="+6 new vendors"
+                        changeType="positive"
                     />
-                    <AnalyticsCard
-                        icon="📈"
-                        label="Avg Payment"
-                        value={`₱${avgPayment.toLocaleString()}`}
+                    <MetricCard
+                        icon={Building}
+                        iconColor="bg-blue-50 text-blue-600 border border-blue-100"
+                        title="Occupancy Rate"
+                        value="75%"
+                        change="45 of 60 stalls"
+                        changeType="neutral"
                     />
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 flex flex-col items-center justify-center shadow-md min-h-[110px]">
-                        <span className="text-xs text-slate-500 dark:text-slate-400 mb-1">
-                            Payment Methods
-                        </span>
-                        <ResponsiveContainer width={90} height={90}>
-                            <PieChart>
-                                <Pie
-                                    data={pieData}
-                                    dataKey="value"
-                                    nameKey="name"
-                                    cx="50%"
-                                    cy="50%"
-                                    outerRadius={40}
-                                    innerRadius={22}
-                                >
-                                    {pieData.map((entry, idx) => (
-                                        <Cell
-                                            key={`cell-${idx}`}
-                                            fill={
-                                                pieColors[
-                                                    idx % pieColors.length
-                                                ]
-                                            }
-                                        />
-                                    ))}
-                                </Pie>
-                            </PieChart>
-                        </ResponsiveContainer>
-                        <div className="flex gap-2 mt-2">
-                            {pieData.map((d, i) => (
-                                <span
-                                    key={d.name}
-                                    className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400"
-                                >
-                                    <span
-                                        className="inline-block w-2 h-2 rounded-full"
-                                        style={{ background: pieColors[i] }}
-                                    />
-                                    {d.name}
-                                </span>
-                            ))}
-                        </div>
-                    </div>
+                    <MetricCard
+                        icon={TrendingUp}
+                        iconColor="bg-blue-50 text-blue-600 border border-blue-100"
+                        title="Growth Rate"
+                        value="12%"
+                        change="Year over year"
+                        changeType="positive"
+                    />
                 </div>
 
-                {/* Tabs */}
-                <div className="flex gap-2 mt-2">
-                    {tabs.map((tab) => (
-                        <button
-                            key={tab.key}
-                            className={`px-4 py-1.5 rounded-full font-semibold transition-all border ${activeTab === tab.key ? 'bg-blue-600 text-white border-blue-600 shadow' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'}`}
-                            onClick={() => setActiveTab(tab.key)}
-                        >
-                            {tab.label}
-                        </button>
-                    ))}
-                </div>
-
-                {/* Compact Bar, Line, and Area Charts */}
-                <div className="grid md:grid-cols-3 gap-4 mt-1">
-                    {/* Bar Chart */}
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow p-3 md:p-4 flex flex-col items-center">
-                        <h2 className="text-sm font-bold mb-2">Bar Chart</h2>
-                        <div className="w-full h-40">
+                {/* Charts Section */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    {/* Revenue Trend Chart */}
+                    <div className="bg-white rounded-xl shadow-sm p-6">
+                        <h2 className="text-lg font-semibold text-gray-900 mb-4">
+                            Revenue Trend
+                        </h2>
+                        <div className="h-64">
                             <ResponsiveContainer width="100%" height="100%">
-                                <BarChart
-                                    data={data}
-                                    margin={{
-                                        top: 5,
-                                        right: 10,
-                                        left: 0,
-                                        bottom: 0,
-                                    }}
-                                    barSize={18}
-                                >
+                                <LineChart data={revenueData}>
                                     <CartesianGrid
                                         strokeDasharray="3 3"
-                                        stroke="#e5e7eb"
+                                        stroke="#f0f0f0"
                                     />
                                     <XAxis
-                                        dataKey={xKey}
-                                        stroke="#64748b"
-                                        fontSize={11}
+                                        dataKey="month"
+                                        stroke="#6b7280"
+                                        fontSize={12}
                                     />
-                                    <YAxis stroke="#64748b" fontSize={11} />
+                                    <YAxis
+                                        stroke="#6b7280"
+                                        fontSize={12}
+                                        tickFormatter={(value) =>
+                                            `P${value / 1000}k`
+                                        }
+                                    />
                                     <Tooltip
+                                        formatter={(value) => [
+                                            `P${value.toLocaleString()}`,
+                                            'Revenue',
+                                        ]}
                                         contentStyle={{
-                                            background: '#fff',
-                                            borderRadius: 8,
+                                            backgroundColor: '#ffffff',
                                             border: '1px solid #e5e7eb',
+                                            borderRadius: '8px',
                                         }}
                                     />
-                                    <Legend wrapperStyle={{ fontSize: 11 }} />
-                                    <Bar
-                                        dataKey="revenue"
-                                        fill="#2563eb"
-                                        name="Revenue"
-                                        radius={[6, 6, 0, 0]}
-                                    />
-                                    <Bar
-                                        dataKey="payments"
-                                        fill="#10b981"
-                                        name="Payments"
-                                        radius={[6, 6, 0, 0]}
-                                    />
-                                </BarChart>
-                            </ResponsiveContainer>
-                        </div>
-                    </div>
-                    {/* Line Chart */}
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow p-3 md:p-4 flex flex-col items-center">
-                        <h2 className="text-sm font-bold mb-2">Line Chart</h2>
-                        <div className="w-full h-40">
-                            <ResponsiveContainer width="100%" height="100%">
-                                <LineChart
-                                    data={data}
-                                    margin={{
-                                        top: 5,
-                                        right: 10,
-                                        left: 0,
-                                        bottom: 0,
-                                    }}
-                                >
-                                    <CartesianGrid
-                                        strokeDasharray="3 3"
-                                        stroke="#e5e7eb"
-                                    />
-                                    <XAxis
-                                        dataKey={xKey}
-                                        stroke="#64748b"
-                                        fontSize={11}
-                                    />
-                                    <YAxis stroke="#64748b" fontSize={11} />
-                                    <Tooltip
-                                        contentStyle={{
-                                            background: '#fff',
-                                            borderRadius: 8,
-                                            border: '1px solid #e5e7eb',
-                                        }}
-                                    />
-                                    <Legend wrapperStyle={{ fontSize: 11 }} />
                                     <Line
                                         type="monotone"
                                         dataKey="revenue"
                                         stroke="#2563eb"
-                                        name="Revenue"
                                         strokeWidth={2}
-                                        dot={{ r: 3 }}
-                                    />
-                                    <Line
-                                        type="monotone"
-                                        dataKey="payments"
-                                        stroke="#10b981"
-                                        name="Payments"
-                                        strokeWidth={2}
-                                        dot={{ r: 3 }}
+                                        dot={{ fill: '#2563eb', r: 4 }}
                                     />
                                 </LineChart>
                             </ResponsiveContainer>
                         </div>
                     </div>
-                    {/* Area Chart */}
-                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow p-3 md:p-4 flex flex-col items-center">
-                        <h2 className="text-sm font-bold mb-2">Area Chart</h2>
-                        <div className="w-full h-40">
+
+                    {/* Vendor Growth Chart */}
+                    <div className="bg-white rounded-xl shadow-sm p-6">
+                        <h2 className="text-lg font-semibold text-gray-900 mb-4">
+                            Vendor Growth
+                        </h2>
+                        <div className="h-64">
                             <ResponsiveContainer width="100%" height="100%">
-                                <AreaChart
-                                    data={data}
-                                    margin={{
-                                        top: 5,
-                                        right: 10,
-                                        left: 0,
-                                        bottom: 0,
-                                    }}
-                                >
+                                <BarChart data={vendorData}>
                                     <CartesianGrid
                                         strokeDasharray="3 3"
-                                        stroke="#e5e7eb"
+                                        stroke="#f0f0f0"
                                     />
                                     <XAxis
-                                        dataKey={xKey}
-                                        stroke="#64748b"
-                                        fontSize={11}
+                                        dataKey="month"
+                                        stroke="#6b7280"
+                                        fontSize={12}
                                     />
-                                    <YAxis stroke="#64748b" fontSize={11} />
+                                    <YAxis stroke="#6b7280" fontSize={12} />
                                     <Tooltip
+                                        formatter={(value) => [
+                                            value,
+                                            'Vendors',
+                                        ]}
                                         contentStyle={{
-                                            background: '#fff',
-                                            borderRadius: 8,
+                                            backgroundColor: '#ffffff',
                                             border: '1px solid #e5e7eb',
+                                            borderRadius: '8px',
                                         }}
                                     />
-                                    <Legend wrapperStyle={{ fontSize: 11 }} />
-                                    <Area
-                                        type="monotone"
-                                        dataKey="revenue"
-                                        stroke="#2563eb"
-                                        fill="#2563eb22"
-                                        name="Revenue"
-                                        strokeWidth={2}
+                                    <Bar
+                                        dataKey="vendors"
+                                        fill="#2563eb"
+                                        radius={[8, 8, 0, 0]}
                                     />
-                                    <Area
-                                        type="monotone"
-                                        dataKey="payments"
-                                        stroke="#10b981"
-                                        fill="#10b98122"
-                                        name="Payments"
-                                        strokeWidth={2}
-                                    />
-                                </AreaChart>
+                                </BarChart>
                             </ResponsiveContainer>
                         </div>
                     </div>
                 </div>
 
-                {/* Report Table */}
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow overflow-hidden mt-1">
-                    <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center gap-3">
-                        <h2 className="text-base font-bold">
-                            {tabs.find((t) => t.key === activeTab)?.label}{' '}
-                            Report
-                        </h2>
+                {/* Available Reports Section */}
+                <div className="bg-white rounded-xl shadow-sm p-6">
+                    <h2 className="text-xl font-semibold text-gray-900 mb-6">
+                        Available Reports
+                    </h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {availableReports.map((report) => (
+                            <ReportCard key={report.id} report={report} />
+                        ))}
                     </div>
-                    <ReportTable tab={activeTab} data={data} />
                 </div>
             </div>
         </AppSidebarLayout>
     );
 }
 
-function AnalyticsCard({
-    icon,
-    label,
+function MetricCard({
+    icon: Icon,
+    iconColor,
+    title,
     value,
+    change,
+    changeType,
 }: {
-    icon: string;
-    label: string;
-    value: string | number;
+    icon: React.ComponentType<{ className?: string }>;
+    iconColor: string;
+    title: string;
+    value: string;
+    change: string;
+    changeType: 'positive' | 'negative' | 'neutral';
 }) {
+    const changeColor =
+        changeType === 'positive'
+            ? 'text-emerald-600'
+            : changeType === 'negative'
+              ? 'text-red-600'
+              : 'text-slate-500';
+
     return (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 flex flex-col items-center justify-center shadow-md min-h-[110px]">
-            <div className="text-xl md:text-2xl">{icon}</div>
-            <div className="text-lg md:text-xl font-bold">{value}</div>
-            <div className="text-xs text-slate-500 dark:text-slate-400">
-                {label}
+        <div className="bg-white rounded-xl shadow-sm border border-slate-100 hover:shadow-md transition-all duration-200 overflow-hidden group">
+            <div className="p-4 sm:p-6">
+                <div className="flex items-start justify-between mb-3 sm:mb-4">
+                    <div
+                        className={`p-2 sm:p-3 rounded-xl ${iconColor} group-hover:scale-105 transition-transform duration-200`}
+                    >
+                        <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
+                    </div>
+                    <div
+                        className={`text-xs sm:text-sm font-medium px-2 py-1 rounded-full ${
+                            changeType === 'positive'
+                                ? 'bg-emerald-50 text-emerald-600'
+                                : changeType === 'negative'
+                                  ? 'bg-red-50 text-red-600'
+                                  : 'bg-slate-50 text-slate-500'
+                        }`}
+                    >
+                        {changeType === 'positive'
+                            ? '↑'
+                            : changeType === 'negative'
+                              ? '↓'
+                              : '→'}
+                    </div>
+                </div>
+                <div className="space-y-1">
+                    <p className="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">
+                        {value}
+                    </p>
+                    <p className="text-xs sm:text-sm font-medium text-slate-600">
+                        {title}
+                    </p>
+                    <p className={`text-xs ${changeColor} font-medium`}>
+                        {change}
+                    </p>
+                </div>
             </div>
+            <div className="h-1 bg-gradient-to-r from-blue-500 to-blue-600 opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
         </div>
     );
 }
 
-function ReportTable({ tab, data }: { tab: string; data: any[] }) {
-    return (
-        <table className="w-full text-xs md:text-sm">
-            <thead className="bg-slate-100 dark:bg-slate-800">
-                <tr>
-                    {tab === 'monthly' && (
-                        <th className="p-3 text-left">Month</th>
-                    )}
-                    {tab === 'yearly' && (
-                        <th className="p-3 text-left">Year</th>
-                    )}
-                    {tab === 'daily' && <th className="p-3 text-left">Date</th>}
-                    <th className="p-3 text-right">Payments</th>
-                    <th className="p-3 text-right">Revenue</th>
-                    {tab === 'monthly' && (
-                        <th className="p-3 text-left">Performance</th>
-                    )}
-                </tr>
-            </thead>
-            <tbody>
-                {data.map((row, idx) => (
-                    <tr
-                        key={idx}
-                        className="border-t border-slate-200 dark:border-slate-800"
-                    >
-                        {tab === 'monthly' && (
-                            <td className="p-3 font-medium">{row.month}</td>
-                        )}
-                        {tab === 'yearly' && (
-                            <td className="p-3 font-medium">{row.year}</td>
-                        )}
-                        {tab === 'daily' && (
-                            <td className="p-3 font-medium">{row.date}</td>
-                        )}
-                        <td className="p-3 text-right">
-                            {row.payments.toLocaleString()}
-                        </td>
-                        <td className="p-3 text-right font-semibold">
-                            ₱{row.revenue.toLocaleString()}
-                        </td>
-                        {tab === 'monthly' && (
-                            <td className="p-3 w-40">
-                                <div className="flex items-center gap-2">
-                                    <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2">
-                                        <div
-                                            className="bg-blue-600 h-2 rounded-full"
-                                            style={{
-                                                width: `${row.performance}%`,
-                                            }}
-                                        />
-                                    </div>
-                                    <span className="text-xs text-slate-500">
-                                        {row.performance}%
-                                    </span>
-                                </div>
-                            </td>
-                        )}
-                    </tr>
-                ))}
-            </tbody>
-        </table>
-    );
-}
+function ReportCard({ report }: { report: (typeof availableReports)[0] }) {
+    const Icon = report.icon;
 
-function exportCSV(data: any[], tab: string) {
-    let headers = '';
-    if (tab === 'monthly') headers = 'Month,Payments,Revenue,Performance';
-    if (tab === 'yearly') headers = 'Year,Payments,Revenue';
-    if (tab === 'daily') headers = 'Date,Payments,Revenue';
-    const rows = data.map((row) => {
-        if (tab === 'monthly')
-            return `${row.month},${row.payments},${row.revenue},${row.performance}`;
-        if (tab === 'yearly')
-            return `${row.year},${row.payments},${row.revenue}`;
-        if (tab === 'daily')
-            return `${row.date},${row.payments},${row.revenue}`;
-        return '';
-    });
-    const csvContent = [headers, ...rows].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `payment-reports-${tab}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    return (
+        <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+            <div className="flex items-start justify-between mb-3">
+                <div className={`p-2 rounded-lg ${report.color}`}>
+                    <Icon className={`w-5 h-5 ${report.iconColor}`} />
+                </div>
+                <span className="text-xs text-gray-500">{report.period}</span>
+            </div>
+            <h3 className="font-semibold text-gray-900 mb-1">{report.title}</h3>
+            <p className="text-sm text-gray-600 mb-3">{report.description}</p>
+            <button className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
+                <Download className="w-4 h-4" />
+                Download Report
+            </button>
+        </div>
+    );
 }
