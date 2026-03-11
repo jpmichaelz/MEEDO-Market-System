@@ -48,86 +48,105 @@ class RentalApplicationController extends Controller
                 'first_name' => $firstName,
                 'last_name' => $lastName,
                 'address' => $request->input('address'),
-                'age' => $request->input('age'),
+                'birthdate' => $request->input('birthdate'),
+                'sex' => $request->input('sex'),
                 'residence' => $request->input('residence'),
                 'civil_status' => $request->input('civilStatus'),
                 'occupation' => $request->input('occupation'),
                 'annual_gross_income' => $request->input('annualGrossIncome'),
-                'contact' => $request->input('contact'),
-                'approval_status' => 'pending', 
+                'contact_number' => $request->input('contact'),
             ]);
+
+            // Create rental application
+            $rentalApplication = \App\Models\RentalApplication::create([
+                'vendor_id' => $vendor->vendor_id,
+                'stall_id' => $request->input('selectedStall'),
+                'application_date' => Carbon::now(),
+                'status' => 'pending',
+                'monthly_rent' => $this->getStallRent($request->input('selectedStall')),
+            ]);
+
+            // Update stall status
+            $stall = Stall::find($request->input('selectedStall'));
+            if ($stall) {
+                $stall->update(['status' => 'reserved']);
+            }
+
+            // Notify market supervisor
+            $marketSupervisor = User::where('role', 'market_supervisor')->first();
+            if ($marketSupervisor) {
+                $marketSupervisor->notify(new NewVendorAlert($vendor, $rentalApplication));
+            }
+
+            return redirect()->route('vendor.dashboard')->with('success', 'Rental application submitted successfully!');
         }
 
-        $vendorName = $request->input('name') ?? ($vendor ? $vendor->first_name . ' ' . $vendor->last_name : 'Unknown');
-
-        // Notify all market supervisors
-        $supervisors = User::where('role', 'market_supervisor')->get();
-        foreach ($supervisors as $supervisor) {
-            $supervisor->notify(new NewVendorAlert($vendorName));
-        }
-
-        return redirect()->back()->with('success', 'Application submitted successfully.');
+        return redirect()->back()->with('error', 'Unable to submit application. Please try again.');
     }
 
     /**
-     * Get the authenticated vendor.
+     * Get authenticated vendor.
      */
-    private function getAuthenticatedVendor(): ?Vendor
+    private function getAuthenticatedVendor()
     {
         $user = Auth::user();
         return $user?->vendor;
     }
 
     /**
-     * Format vendor data for the frontend.
+     * Format vendor data for the form.
      */
-    private function formatVendorData(?Vendor $vendor): ?array
+    private function formatVendorData($vendor)
     {
         if (!$vendor) {
-            return null;
+            return [
+                'name' => '',
+                'address' => '',
+                'birthdate' => '',
+                'sex' => '',
+                'residence' => '',
+                'civilStatus' => '',
+                'occupation' => '',
+                'annualGrossIncome' => '',
+                'contact' => '',
+                'selectedStall' => '',
+            ];
         }
 
         return [
             'name' => $vendor->first_name . ' ' . $vendor->last_name,
             'address' => $vendor->address ?? '',
-            'age' => $this->calculateAge($vendor),
+            'birthdate' => $vendor->birthdate ?? '',
             'sex' => $vendor->sex ?? '',
             'residence' => $vendor->residence ?? '',
             'civilStatus' => $vendor->civil_status ?? '',
             'occupation' => $vendor->occupation ?? '',
             'annualGrossIncome' => $vendor->annual_gross_income ?? '',
-            'contact' => $vendor->contact ?? '',
+            'contact' => $vendor->contact_number ?? '',
+            'selectedStall' => '',
         ];
     }
 
     /**
-     * Calculate age from birthdate or use existing age field.
+     * Get available stalls.
      */
-    private function calculateAge(Vendor $vendor): string
+    private function getAvailableStalls()
     {
-        // Prefer birthdate if available
-        if ($vendor->birthdate) {
-            return Carbon::parse($vendor->birthdate)->age;
-        }
-        
-        // Fallback to existing age field during transition
-        return $vendor->age ?? '';
+        return Stall::where('status', 'available')->get()->map(function ($stall) {
+            return [
+                'id' => $stall->stall_id,
+                'name' => $stall->stall_number,
+                'status' => $stall->status,
+            ];
+        });
     }
 
     /**
-     * Get available stalls for rental application.
+     * Get stall rent price.
      */
-    private function getAvailableStalls(): array
+    private function getStallRent($stallId)
     {
-        return Stall::where('status', 'available')
-            ->get()
-            ->map(function ($stall) {
-                return [
-                    'id' => $stall->stall_id,
-                    'name' => $stall->stall_number,
-                    'status' => $stall->status,
-                ];
-            })
-            ->toArray();
+        $stall = Stall::find($stallId);
+        return $stall ? $stall->monthly_rent : 0;
     }
 }

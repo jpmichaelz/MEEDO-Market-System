@@ -1,0 +1,90 @@
+<?php
+
+namespace App\Http\Controllers\Vendor\RentalApplication\Services;
+
+use Illuminate\Support\Facades\Auth;
+use App\Models\Vendor;
+use Carbon\Carbon;
+
+class VendorProfileService
+{
+    /**
+     * Get authenticated vendor.
+     */
+    public function getAuthenticatedVendor(): ?Vendor
+    {
+        $user = Auth::user();
+        return $user?->vendor;
+    }
+
+    /**
+     * Format vendor data for frontend.
+     */
+    public function formatVendorData(?Vendor $vendor): ?array
+    {
+        if (!$vendor) {
+            return [
+                'name' => '',
+                'address' => '',
+                'birthdate' => '',
+                'sex' => '',
+                'residence' => '',
+                'civilStatus' => '',
+                'occupation' => '',
+                'annualGrossIncome' => '',
+                'contact' => '',
+                'selectedStall' => '',
+            ];
+        }
+
+        return [
+            'name' => $vendor->first_name . ' ' . $vendor->last_name,
+            'address' => $vendor->address ?? '',
+            'birthdate' => $vendor->birthdate ?? '',
+            'sex' => $vendor->sex ?? '',
+            'residence' => $vendor->residence ?? '',
+            'civilStatus' => $vendor->civil_status ?? '',
+            'occupation' => $vendor->occupation ?? '',
+            'annualGrossIncome' => $vendor->annual_gross_income ?? '',
+            'contact' => $vendor->contact_number ?? '',
+            'selectedStall' => '',
+            'age' => $this->calculateAge($vendor),
+        ];
+    }
+
+    /**
+     * Calculate age from birthdate.
+     */
+    private function calculateAge(Vendor $vendor): string
+    {
+        if ($vendor->birthdate) {
+            return Carbon::parse($vendor->birthdate)->age;
+        }
+        
+        return $vendor->age ?? '';
+    }
+
+    /**
+     * Update vendor information from application data.
+     */
+    public function updateVendorFromApplication(Vendor $vendor, array $applicationData): void
+    {
+        $fullName = $applicationData['name'] ?? '';
+        $nameParts = explode(' ', $fullName);
+        $firstName = $nameParts[0] ?? $vendor->first_name;
+        $lastName = count($nameParts) > 1 ? implode(' ', array_slice($nameParts, 1)) : $vendor->last_name;
+
+        $vendor->update([
+            'first_name' => $firstName,
+            'last_name' => $lastName,
+            'address' => $applicationData['address'],
+            'birthdate' => $applicationData['birthdate'],
+            'sex' => $applicationData['sex'],
+            'residence' => $applicationData['residence'],
+            'civil_status' => $applicationData['civilStatus'],
+            'occupation' => $applicationData['occupation'],
+            'annual_gross_income' => $applicationData['annualGrossIncome'],
+            'contact_number' => $applicationData['contact'],
+        ]);
+    }
+}

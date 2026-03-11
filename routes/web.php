@@ -4,20 +4,23 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use App\Http\Controllers\Head\DashboardController;
-use App\Http\Controllers\Head\UserController;
+use App\Http\Controllers\Head\UserManagement\ViewUsersController;
+use App\Http\Controllers\Head\UserManagement\ShowUserController;
 use App\Http\Controllers\Head\CreateUserController;
 use App\Http\Controllers\Head\UpdateUserController;
 use App\Http\Controllers\Head\DeleteUserController;
-use App\Http\Controllers\Vendor\LetterOfIntentController;
-use App\Http\Controllers\Vendor\RentalApplicationController;
-use App\Http\Controllers\Vendor\PaymentHistoryController;
+use App\Http\Controllers\Vendor\LetterOfIntent\LetterOfIntentController;
+use App\Http\Controllers\Vendor\RentalApplication\ShowRentalApplicationController;
+use App\Http\Controllers\Vendor\RentalApplication\StoreRentalApplicationController;
+use App\Http\Controllers\Vendor\VendorPaymentController\PaymentHistoryController;
 use App\Http\Controllers\MarketSupervisor\DashboardController as MarketSupervisorDashboardController;
-use App\Http\Controllers\MarketSupervisor\VendorController;
+use App\Http\Controllers\MarketSupervisor\VendorManagement\VendorController;
 use App\Http\Controllers\MarketSupervisor\UpdateApprovalController;
-use App\Http\Controllers\MarketSupervisor\VendorDetailsController;
-use App\Http\Controllers\MarketSupervisor\DeleteVendorController;
+use App\Http\Controllers\MarketSupervisor\VendorManagement\VendorDetailsController;
+use App\Http\Controllers\MarketSupervisor\VendorManagement\DeleteVendorController;
 use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentController;
 use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentReportsController;
+use App\Http\Controllers\MarketSupervisor\RentalApplication\ViewRentalApplicationsController;
 use App\Http\Controllers\NotificationController;
 
 Route::get('/', function () {
@@ -45,8 +48,8 @@ Route::middleware(['auth', 'role:head'])->prefix('head')->name('head.')->group(f
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Manage user Controller and routing
-    Route::get('/manage-users', [UserController::class, 'index'])->name('manage-users');
-    Route::get('/users/{id}', [UserController::class, 'show'])->name('users.show');
+    Route::get('/manage-users', ViewUsersController::class)->name('manage-users');
+    Route::get('/users/{id}', ShowUserController::class)->name('users.show');
     
     // User Creation
     Route::post('/users', [CreateUserController::class, 'store'])->name('users.store');
@@ -112,7 +115,7 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
     })->name('stall-mapping');
 
     // Rental Applications
-    Route::get('rental-applications', [\App\Http\Controllers\MarketSupervisor\RentalApplicationController::class, 'index'])->name('rental-applications.index');
+    Route::get('rental-applications', ViewRentalApplicationsController::class)->name('rental-applications.index');
 
 });
 
@@ -136,8 +139,8 @@ Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->g
     Route::post('/letter-of-intent/upload', [LetterOfIntentController::class, 'upload'])->name('letter-of-intent.upload');
 
     // Application Form and routing
-    Route::get('rental-application', [RentalApplicationController::class, 'index'])->name('rental-application.index');
-    Route::post('rental-application', [RentalApplicationController::class, 'store'])->name('rental-application.store');
+    Route::get('rental-application', ShowRentalApplicationController::class)->name('rental-application.index');
+    Route::post('rental-application', StoreRentalApplicationController::class)->name('rental-application.store');
 
     // Payment History and routing
     Route::get('payment-history', [PaymentHistoryController::class, 'index'])->name('payment-history.index');

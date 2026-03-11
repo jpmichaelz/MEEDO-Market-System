@@ -25,7 +25,7 @@ class StoreRentalApplicationRequest extends FormRequest
             //
             'name' => 'required|string',
             'address' => 'required|string',
-            'age' => 'required',
+            'birthdate' => 'required|date',
             'residence' => 'required|string',
             'civilStatus' => 'required|string',
             'occupation' => 'required|string',

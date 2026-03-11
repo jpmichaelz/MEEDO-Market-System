@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Head;
+namespace App\Http\Controllers\Head\UserManagement;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -8,12 +8,12 @@ use App\Enums\UserRole;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
-class UserController extends Controller
+class ViewUsersController extends Controller
 {
     /**
      * Display the manage users page or return JSON data for API requests.
      */
-    public function index(Request $request)
+    public function __invoke(Request $request)
     {
         $auth = auth()->user();
 
@@ -38,14 +38,6 @@ class UserController extends Controller
             $query->where('role', $request->role);
         }
 
-        // Apply supervisor filter (filter vendors by their supervisor)
-        // Temporarily disabled until supervisor_id column is added to vendors table
-        // if ($request->supervisor_id) {
-        //     $query->whereHas('vendor', function($q) use ($request) {
-        //         $q->where('supervisor_id', $request->supervisor_id);
-        //     });
-        // }
-
         // Check if this is a filtered API request from our React component
         $isApiRequest = $request->header('X-Requested-With') === 'XMLHttpRequest' && 
                        $request->header('Accept') === 'application/json';
@@ -59,20 +51,5 @@ class UserController extends Controller
         return Inertia::render('Head/Manage-Users/Index', [
             'initialUsers' => $query->paginate(10),
         ]);
-    }
-
-    /**
-     * Display the specified user.
-     */
-    public function show(string $id)
-    {
-        $auth = auth()->user();
-
-        if ($auth->role !== UserRole::HEAD) {
-            abort(403, 'Unauthorized action.');
-        }
-
-        $user = User::with('vendor', 'staff')->findOrFail($id);
-        return response()->json($user);
     }
 }

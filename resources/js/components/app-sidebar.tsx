@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { FileCheck, LayoutGrid } from 'lucide-react';
 
 import { NavMain } from '@/components/nav-main';
+import type { MenuItem } from '@/components/sidebar/menuConfig';
 import { sidebarMenus } from '@/components/sidebar/menuConfig';
 import {
     Sidebar,
@@ -12,8 +13,6 @@ import SystemLogo from '@/pages/Landing-Page/SystemLogo';
 import { home } from '@/routes';
 import PaymentHistory from '@/routes/vendor/payment-history';
 import rentalApplication from '@/routes/vendor/rental-application';
-
-import type { MenuItem } from '@/components/sidebar/menuConfig';
 import type { NavItem } from '@/types';
 
 interface PageProps {

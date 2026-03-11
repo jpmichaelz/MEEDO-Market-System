@@ -14,8 +14,9 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { route } from 'ziggy-js';
 
+import rentalApplication from '@/routes/vendor/rental-application';
 import HorizontalStepper from './HorizontalStepper';
-import RentalFormSteps from './RentalFormSteps';
+import RentalApplicationDetails from './RentalApplicationDetails';
 
 interface Stall {
     id: string;
@@ -26,7 +27,7 @@ interface Stall {
 interface RentalApplicationData {
     name: string;
     address: string;
-    age: string;
+    birthdate: string;
     sex: string;
     residence: string;
     civilStatus: string;
@@ -36,15 +37,15 @@ interface RentalApplicationData {
     selectedStall: string;
 }
 
-interface RentalApplicationFormProps {
+interface RentalApplicationWrapperProps {
     vendorData?: RentalApplicationData;
     stalls: Stall[];
 }
 
-export default function RentalApplicationForm({
+export default function RentalApplicationWrapper({
     vendorData,
     stalls,
-}: RentalApplicationFormProps) {
+}: RentalApplicationWrapperProps) {
     const [currentStep, setCurrentStep] = useState(() => {
         const savedStep = localStorage.getItem('rental_form_step');
         if (savedStep) return parseInt(savedStep, 10);
@@ -61,7 +62,7 @@ export default function RentalApplicationForm({
         return {
             name: vendorData?.name || '',
             address: vendorData?.address || '',
-            age: vendorData?.age || '',
+            birthdate: vendorData?.birthdate || '',
             sex: vendorData?.sex || '',
             residence: vendorData?.residence || '',
             civilStatus: vendorData?.civilStatus || '',
@@ -93,7 +94,7 @@ export default function RentalApplicationForm({
             return !!(
                 formData.name?.trim() &&
                 formData.address?.trim() &&
-                formData.age?.toString().trim() &&
+                formData.birthdate?.toString().trim() &&
                 formData.residence?.trim() &&
                 formData.civilStatus?.trim() &&
                 formData.occupation?.trim() &&
@@ -123,7 +124,7 @@ export default function RentalApplicationForm({
         setIsSubmitting(true);
 
         router.post(
-            route('vendor.rental-application.store'),
+            rentalApplication.store().url,
             { ...formData },
             {
                 preserveScroll: true,
@@ -243,11 +244,11 @@ export default function RentalApplicationForm({
                                             select a stall to apply for a space.
                                         </CardDescription>
                                     </CardHeader>
-
+                                    w
                                     <CardContent className="p-5 sm:p-6 lg:p-8 bg-white">
                                         {/* Form steps */}
                                         <div className="w-full">
-                                            <RentalFormSteps
+                                            <RentalApplicationDetails
                                                 currentStep={currentStep}
                                                 vendorData={formData}
                                                 onInputChange={
@@ -257,7 +258,6 @@ export default function RentalApplicationForm({
                                             />
                                         </div>
                                     </CardContent>
-
                                     <CardFooter className="flex justify-between px-5 sm:px-6 lg:px-8 py-2 sm:py-3 bg-gray-50 border-t align-center">
                                         <div>
                                             {currentStep > 1 && (

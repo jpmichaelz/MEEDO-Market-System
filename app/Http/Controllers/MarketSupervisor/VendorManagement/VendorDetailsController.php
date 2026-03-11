@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\MarketSupervisor;
+namespace App\Http\Controllers\MarketSupervisor\VendorManagement;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;

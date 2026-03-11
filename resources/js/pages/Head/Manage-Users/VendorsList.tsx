@@ -1,18 +1,20 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { SweetAlertResult } from 'sweetalert2';
 import Swal from 'sweetalert2';
 
 import { Button } from '@/components/ui/button';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import { manageUsers } from '@/routes/head';
-import { destroy, edit } from '@/routes/head/users';
 import type { BreadcrumbItem } from '@/types';
 import { CreateUserModal } from './Create';
 import { EditUserModal } from './Edit';
 import type { Filters, PaginatedUsers, User } from './types';
 import UserFilter from './UserFilter';
 import UserTableList from './UserTableList';
+
+import { destroy, edit } from '@/routes/head/users';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Manage Users', href: manageUsers().url },
@@ -118,7 +120,7 @@ export default function ManageUsers() {
             confirmButtonColor: '#dc2626', // red-600
             cancelButtonColor: '#6b7280', // gray-500
             confirmButtonText: 'Yes, delete it!',
-        }).then((result) => {
+        }).then((result: SweetAlertResult) => {
             if (result.isConfirmed) {
                 router.delete(destroy({ user: user.user_id }).url, {
                     preserveScroll: true,
@@ -204,6 +206,8 @@ export default function ManageUsers() {
                             loading={loading}
                             handleEditUser={handleEditUser}
                             handleDeleteUser={handleDeleteUser}
+                            handleViewUser={() => {}}
+                            filters={filters}
                         />
                     </div>
                 </div>

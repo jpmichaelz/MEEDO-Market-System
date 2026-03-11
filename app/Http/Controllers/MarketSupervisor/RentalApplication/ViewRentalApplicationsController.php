@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\MarketSupervisor;
+namespace App\Http\Controllers\MarketSupervisor\RentalApplication;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -9,12 +9,12 @@ use App\Enums\UserRole;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
 
-class RentalApplicationController extends Controller
+class ViewRentalApplicationsController extends Controller
 {
     /**
      * Display a listing of rental applications.
      */
-    public function index(Request $request)
+    public function __invoke(Request $request)
     {
         $auth = Auth::user();
 
