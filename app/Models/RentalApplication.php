@@ -1,0 +1,118 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class RentalApplication extends Model
+{
+    use HasFactory;
+
+    protected $table = 'rental_applications';
+
+    protected $primaryKey = 'application_id';
+
+    protected $fillable = [
+        'vendor_id',
+        'stall_id',
+        'application_status',
+        'submitted_at',
+        'reviewed_at',
+        'reviewed_by',
+        'rejection_reason',
+        'notes',
+    ];
+
+    protected $casts = [
+        'submitted_at' => 'datetime',
+        'reviewed_at' => 'datetime',
+    ];
+
+    /**
+     * Get the vendor that submitted the application.
+     */
+    public function vendor(): BelongsTo
+    {
+        return $this->belongsTo(Vendor::class, 'vendor_id', 'vendor_id');
+    }
+
+    /**
+     * Get the stall for this application.
+     */
+    public function stall(): BelongsTo
+    {
+        return $this->belongsTo(Stall::class, 'stall_id', 'stall_id');
+    }
+
+    /**
+     * Get the reviewer (market supervisor) who reviewed this application.
+     */
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by', 'user_id');
+    }
+
+    /**
+     * Check if application is pending review.
+     */
+    public function isPending(): bool
+    {
+        return $this->application_status === 'pending' || $this->application_status === 'submitted' || $this->application_status === 'under_review';
+    }
+
+    /**
+     * Check if application is approved.
+     */
+    public function isApproved(): bool
+    {
+        return $this->application_status === 'approved';
+    }
+
+    /**
+     * Check if application is rejected.
+     */
+    public function isRejected(): bool
+    {
+        return $this->application_status === 'rejected';
+    }
+
+    /**
+     * Mark application as approved.
+     */
+    public function markAsApproved(?int $reviewerId = null, ?string $notes = null): void
+    {
+        $this->update([
+            'application_status' => 'approved',
+            'reviewed_at' => now(),
+            'reviewed_by' => $reviewerId,
+            'notes' => $notes,
+        ]);
+    }
+
+    /**
+     * Mark application as rejected.
+     */
+    public function markAsRejected(int $reviewerId, string $reason): void
+    {
+        $this->update([
+            'application_status' => 'rejected',
+            'reviewed_at' => now(),
+            'reviewed_by' => $reviewerId,
+            'rejection_reason' => $reason,
+        ]);
+    }
+
+    /**
+     * Mark application as under review.
+     */
+    public function markAsUnderReview(int $reviewerId): void
+    {
+        $this->update([
+            'application_status' => 'under_review',
+            'reviewed_at' => now(),
+            'reviewed_by' => $reviewerId,
+        ]);
+    }
+}
