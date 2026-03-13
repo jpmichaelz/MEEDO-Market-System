@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use App\Models\Stall;
-use App\Models\StallRental;
+use App\Models\RentalApplication;
 use App\Models\Vendor;
 use Carbon\Carbon;
 use App\Http\Controllers\Vendor\RentalApplication\Services\VendorProfileService;
@@ -23,36 +23,45 @@ class ShowRentalApplicationController extends Controller
         $this->stallManagementService = $stallManagementService;
     }
 
-    /**
-     * Display the rental application form with vendor data and available stalls.
+    /**S vendor data and available stalls.
      */
     public function __invoke()
     {
         $vendor = $this->vendorProfileService->getAuthenticatedVendor();
+        
+        // Debug: Log vendor info
+        \Log::info('Authenticated Vendor:', [
+            'vendor' => $vendor ? $vendor->toArray() : null,
+            'vendor_id' => $vendor?->vendor_id,
+            'auth_user' => Auth::user()?->toArray(),
+            'auth_user_id' => Auth::id()
+        ]);
+        
         $vendorData = $this->vendorProfileService->formatVendorData($vendor);
         $stalls = $this->stallManagementService->getAvailableStalls();
 
-        // Fetch rental applications for this vendor
-        $applications = StallRental::where('vendor_id', $vendor->vendor_id)
-            ->with(['stall', 'vendor'])
-            ->orderBy('created_at', 'desc')
-            ->get()
-            ->map(function ($rental) {
-                return [
-                    'id' => (string) $rental->rental_id,
-                    'applicationNumber' => 'APP-' . str_pad($rental->rental_id, 6, '0', STR_PAD_LEFT),
-                    'stallId' => (string) $rental->stall_id,
-                    'stallNumber' => $rental->stall ? $rental->stall->stall_number : 'Unknown',
-                    'stallLocation' => $rental->stall ? ucfirst(str_replace('_', ' ', $rental->stall->establishment)) : 'Unknown',
-                    'applicationDate' => Carbon::parse($rental->created_at)->format('M d, Y'),
-                    'status' => $rental->rental_status,
-                    'monthlyRent' => (float) $rental->monthly_rent,
-                    'submittedBy' => $rental->vendor ? $rental->vendor->first_name . ' ' . $rental->vendor->last_name : 'Unknown',
-                    'reviewedBy' => null, // Can be added later when review system is implemented
-                    'reviewDate' => null,
-                    'notes' => $rental->notes,
-                ];
-            });
+        // Fetch rental applications for this vendor with eager loading
+        $applications = collect();
+        if ($vendor) {
+            $applications = RentalApplication::with(['stall:stall_id,stall_number,establishment', 'vendor:vendor_id,first_name,last_name'])
+                ->where('vendor_id', $vendor->vendor_id)
+                ->orderBy('submitted_at', 'desc')
+                ->get()
+                ->map(fn ($application) => [
+                    'id' => (string) $application->application_id,
+                    'applicationNumber' => 'APP-' . str_pad($application->application_id, 6, '0', STR_PAD_LEFT),
+                    'stallId' => (string) $application->stall_id,
+                    'stallNumber' => $application->stall?->stall_number ?? 'Unknown',
+                    'stallLocation' => $application->stall?->establishment ? ucfirst(str_replace('_', ' ', $application->stall->establishment)) : 'Unknown',
+                    'applicationDate' => $application->submitted_at->format('M d, Y'),
+                    'status' => $application->application_status,
+                    'monthlyRent' => 0, // This info might not be in rental_applications table
+                    'submittedBy' => $application->vendor?->first_name . ' ' . $application->vendor?->last_name ?? 'Unknown',
+                    'reviewedBy' => $application->reviewed_by,
+                    'reviewDate' => $application->reviewed_at?->format('M d, Y'),
+                    'notes' => $application->notes,
+                ]);
+        }
 
         return Inertia::render('Vendor/RentalApplicationForm/RentalApplicationHistory', [
             'vendorData' => $vendorData,

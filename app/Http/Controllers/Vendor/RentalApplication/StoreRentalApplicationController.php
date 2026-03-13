@@ -20,122 +20,93 @@ class StoreRentalApplicationController extends Controller
      */
     public function __invoke(StoreRentalApplicationRequest $request)
     {
-
-        // Attempt to find vendor associated with authenticated user
-        $user = Auth::user();
-        $vendor = null;
+        Log::info('🔥🔥🔥 RENTAL APPLICATION CONTROLLER CALLED 🔥🔥🔥');
+        Log::info('User: ' . (Auth::user() ? Auth::user()->username : 'Not authenticated'));
+        Log::info('Request data: ' . json_encode($request->all()));
         
-        if ($user) {
-            $vendor = Vendor::where('user_id', $user->user_id)->first();
-        }
-
-        // TEMPORARY: Fallback to known vendor ID if not authenticated for testing
-        if (!$vendor) {
-            Log::warning('Vendor not found for user, falling back to testing vendor ID 14', [
-                'user_id' => $user ? $user->user_id : 'unauthenticated'
-            ]);
-            $vendor = Vendor::find(14); // blacks60's vendor_id
-        }
-        
-        if (!$vendor) {
-            Log::error('Vendor not found during rental application submission');
-            return Inertia::render('Error', [
-                'status' => 'error',
-                'message' => 'Vendor profile not found. Please complete your registration.',
-            ]);
-        }
-
-        // Get the selected stall
-        $stallIdSnippet = $request->validated()['selectedStall'];
-        
-        // Try multiple formats just in case
-        $stallNumber = 'GYM-' . $stallIdSnippet;
-        $stall = Stall::where('stall_number', $stallNumber)->first();
-
-        // Fallback for cases where stallIdSnippet might already have prefix or be a raw ID
-        if (!$stall) {
-            $stall = Stall::where('stall_number', $stallIdSnippet)->first() ?? Stall::find($stallIdSnippet);
-        }
-
-        if (!$stall) {
-            Log::error('Stall not found during rental application', [
-                'stall_id_snippet' => $stallIdSnippet,
-                'constructed_number' => $stallNumber
-            ]);
-            return Inertia::render('Error', [
-                'status' => 'error',
-                'message' => "Stall '{$stallIdSnippet}' not found in our records.",
-            ]);
-        }
-
-        if ($stall->status !== 'available') {
-            Log::error('Stall not available during rental application', ['stall_id' => $stall->stall_id, 'status' => $stall->status]);
-            return Inertia::render('Error', [
-                'status' => 'error',
-                'message' => 'Selected stall is no longer available.',
-            ]);
-        }
-
-
         try {
-            Log::info('Creating rental application', [
-                'vendor_id' => $vendor->vendor_id,
-                'stall_id' => $stall->stall_id,
-                'stall_number' => $stallNumber,
-            ]);
+            // Get authenticated user
+            $user = Auth::user();
+            if (!$user) {
+                Log::error('❌ User not authenticated');
+                return back()->with('error', 'User not authenticated');
+            }
 
-            // Create rental application (SIMPLE)
-            $rentalApplication = RentalApplication::create([
+            // Get vendor
+            $vendor = Vendor::where('user_id', $user->user_id)->first();
+            if (!$vendor) {
+                Log::error('❌ Vendor profile not found for user: ' . $user->user_id);
+                return back()->with('error', 'Vendor profile not found');
+            }
+
+            Log::info('✅ Found vendor: ' . $vendor->vendor_id . ' for user: ' . $user->username);
+
+            // Get stall - try by stall_id first, then by stall_number (for gym stalls)
+            $stallId = $request->selectedStall;
+            Log::info('🔍 Looking for stall: ' . $stallId);
+            
+            // First try to find by stall_id (if it's a numeric ID)
+            $stall = Stall::find($stallId);
+            
+            // If not found, try by stall_number (for gym stalls like "1" -> "GYM-1")
+            if (!$stall) {
+                $stallNumber = 'GYM-' . $stallId;
+                $stall = Stall::where('stall_number', $stallNumber)->first();
+            }
+            
+            if (!$stall || $stall->status !== 'available') {
+                Log::error('❌ Stall not available: ' . $stallId);
+                return back()->with('error', 'Stall not available');
+            }
+
+            Log::info('✅ Found stall: ' . $stall->stall_id . ' (' . $stall->stall_number . ')');
+
+            // Update vendor profile with personal details from rental application
+            $vendor->update([
+                'address' => $request->address,
+                'birthdate' => $request->birthdate,
+                'sex' => $request->sex,
+                'residence' => $request->residence,
+                'civil_status' => $request->civilStatus,
+                'occupation' => $request->occupation,
+                'annual_gross_income' => $request->annualGrossIncome,
+                'contact_number' => $request->contact_number,
+            ]);
+            
+            Log::info('✅ Vendor profile updated with personal details');
+
+            // Create rental application with all form details
+            $application = RentalApplication::create([
                 'vendor_id' => $vendor->vendor_id,
                 'stall_id' => $stall->stall_id,
                 'application_status' => 'pending',
                 'submitted_at' => now(),
-                'notes' => 'Application submitted via rental form',
+                'notes' => json_encode([
+                    'name' => $request->name,
+                    'address' => $request->address,
+                    'birthdate' => $request->birthdate,
+                    'sex' => $request->sex,
+                    'residence' => $request->residence,
+                    'civilStatus' => $request->civilStatus,
+                    'occupation' => $request->occupation,
+                    'annualGrossIncome' => $request->annualGrossIncome,
+                    'contact_number' => $request->contact_number,
+                    'submitted_by' => $user->username,
+                    'submitted_at' => now()->toDateTimeString()
+                ]),
             ]);
 
-            Log::info('Rental application created successfully', [
-                'application_id' => $rentalApplication->application_id,
-                'vendor_id' => $rentalApplication->vendor_id,
-                'stall_id' => $rentalApplication->stall_id,
-            ]);
+            Log::info('✅✅✅ RENTAL APPLICATION CREATED: ' . $application->application_id . ' ✅✅✅');
 
             // Update stall status
             $stall->update(['status' => 'reserved']);
+            Log::info('✅ Stall status updated to reserved');
 
-            // Create stall rental record
-            $stallRental = StallRental::create([
-                'vendor_id' => $vendor->vendor_id,
-                'stall_id' => $stall->stall_id,
-                'start_date' => Carbon::now()->addDay(),
-                'end_date' => Carbon::now()->addMonth(),
-                'rental_status' => 'pending',
-                'monthly_rent' => $stall->rental_rate,
-                'notes' => 'Application submitted via rental form',
-            ]);
-
-            Log::info('Stall rental created successfully', [
-                'rental_id' => $stallRental->rental_id,
-                'vendor_id' => $stallRental->vendor_id,
-                'stall_id' => $stallRental->stall_id,
-            ]);
-
-            Log::info('✅✅✅ RENTAL APPLICATION PROCESSING COMPLETE ✅✅✅');
-
-            return redirect()->route('vendor.dashboard')->with('status', [
-                'type' => 'success',
-                'message' => 'Rental application submitted successfully!',
-            ]);
+            return back()->with('success', 'Application submitted successfully!');
 
         } catch (\Exception $e) {
-            Log::error('Rental application submission failed', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-            ]);
-
-            return Inertia::render('Error', [
-                'status' => 'error',
-                'message' => 'Failed to submit application. Please try again.',
-            ]);
+            Log::error('❌❌❌ RENTAL APPLICATION FAILED: ' . $e->getMessage());
+            return back()->with('error', 'Submission failed: ' . $e->getMessage());
         }
     }
 }

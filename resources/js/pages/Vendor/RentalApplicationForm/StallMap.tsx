@@ -65,8 +65,20 @@ export default function StallMap({
                 const dataCellId = cellElement.getAttribute('data-cell-id');
                 if (dataCellId) {
                     const stallId = dataCellId.replace('gym_', '');
-                    console.log('Stall selected:', stallId);
-                    onStallSelect(stallId);
+
+                    // Check if this stall is available
+                    const isAvailable = availableStalls.some(
+                        (stall) =>
+                            stall.id === stallId ||
+                            (stall.name && stall.name.includes(stallId || '')),
+                    );
+
+                    if (isAvailable) {
+                        console.log('Stall selected:', stallId);
+                        onStallSelect(stallId);
+                    } else {
+                        console.log('Stall not available:', stallId);
+                    }
                 }
             }
         });
@@ -78,21 +90,54 @@ export default function StallMap({
             const stallId = dataCellId?.replace('gym_', '');
             const isSelected = stallId === selectedStall;
 
-            (element as HTMLElement).style.cursor = 'pointer';
+            // Check if this stall is available
+            const isAvailable = availableStalls.some(
+                (stall) =>
+                    stall.id === stallId ||
+                    (stall.name && stall.name.includes(stallId || '')),
+            );
+
+            // Check if this stall is reserved (not available but might be reserved vs occupied)
+            const stall = stalls.find(
+                (s) =>
+                    s.id === stallId ||
+                    (s.name && s.name.includes(stallId || '')),
+            );
+            const isReserved = stall && stall.status === 'reserved';
+            const isOccupied = stall && stall.status === 'occupied';
+
+            (element as HTMLElement).style.cursor = isAvailable
+                ? 'pointer'
+                : 'not-allowed';
 
             // Visual feedback for interaction
             const rect = element.querySelector('rect');
             if (rect) {
                 if (isSelected) {
-                    rect.style.fill = '#ef4444'; // Red for selected (Occupied)
-                    rect.style.stroke = '#b91c1c'; // Darker red stroke
+                    rect.style.fill = '#dc2626'; // Bright red for selected
+                    rect.style.stroke = '#991b1b'; // Darker red stroke
                     rect.style.strokeWidth = '5';
                     rect.style.opacity = '1';
-                } else {
-                    rect.style.fill = '#00b500'; // Maintain Green for vacant
-                    rect.style.stroke = '#065f46'; // Emerald stroke
+                } else if (isAvailable) {
+                    rect.style.fill = '#22c55e'; // Green for available
+                    rect.style.stroke = '#16a34a'; // Darker green stroke
                     rect.style.strokeWidth = '2';
                     rect.style.opacity = '1';
+                } else if (isReserved) {
+                    rect.style.fill = '#f59e0b'; // Amber/orange for reserved
+                    rect.style.stroke = '#d97706'; // Darker amber stroke
+                    rect.style.strokeWidth = '2';
+                    rect.style.opacity = '0.8';
+                } else if (isOccupied) {
+                    rect.style.fill = '#dc2626'; // Red for occupied
+                    rect.style.stroke = '#991b1b'; // Darker red stroke
+                    rect.style.strokeWidth = '2';
+                    rect.style.opacity = '0.7';
+                } else {
+                    rect.style.fill = '#6b7280'; // Gray for other unavailable
+                    rect.style.stroke = '#374151'; // Darker gray stroke
+                    rect.style.strokeWidth = '2';
+                    rect.style.opacity = '0.5';
                 }
             }
         });
@@ -112,22 +157,51 @@ export default function StallMap({
             const stallId = dataCellId?.replace('gym_', '');
             const isSelected = stallId === selectedStall;
 
+            // Check stall status for proper coloring
+            const isAvailable = availableStalls.some(
+                (stall) =>
+                    stall.id === stallId ||
+                    (stall.name && stall.name.includes(stallId || '')),
+            );
+            const stall = stalls.find(
+                (s) =>
+                    s.id === stallId ||
+                    (s.name && s.name.includes(stallId || '')),
+            );
+            const isReserved = stall && stall.status === 'reserved';
+            const isOccupied = stall && stall.status === 'occupied';
+
             const rect = element.querySelector('rect');
             if (rect) {
                 if (isSelected) {
-                    rect.style.setProperty('fill', '#ef4444', 'important'); // Red for selected
-                    rect.style.setProperty('stroke', '#b91c1c', 'important');
+                    rect.style.setProperty('fill', '#dc2626', 'important'); // Bright red for selected
+                    rect.style.setProperty('stroke', '#991b1b', 'important');
                     rect.style.strokeWidth = '5';
                     rect.style.opacity = '1';
-                } else {
-                    rect.style.setProperty('fill', '#00b500', 'important'); // Green for vacant
-                    rect.style.setProperty('stroke', '#065f46', 'important');
+                } else if (isAvailable) {
+                    rect.style.setProperty('fill', '#22c55e', 'important'); // Green for available
+                    rect.style.setProperty('stroke', '#16a34a', 'important');
                     rect.style.strokeWidth = '2';
                     rect.style.opacity = '1';
+                } else if (isReserved) {
+                    rect.style.setProperty('fill', '#f59e0b', 'important'); // Amber/orange for reserved
+                    rect.style.setProperty('stroke', '#d97706', 'important');
+                    rect.style.strokeWidth = '2';
+                    rect.style.opacity = '0.8';
+                } else if (isOccupied) {
+                    rect.style.setProperty('fill', '#dc2626', 'important'); // Red for occupied
+                    rect.style.setProperty('stroke', '#991b1b', 'important');
+                    rect.style.strokeWidth = '2';
+                    rect.style.opacity = '0.7';
+                } else {
+                    rect.style.setProperty('fill', '#6b7280', 'important'); // Gray for other unavailable
+                    rect.style.setProperty('stroke', '#374151', 'important');
+                    rect.style.strokeWidth = '2';
+                    rect.style.opacity = '0.5';
                 }
             }
         });
-    }, [selectedStall]);
+    }, [selectedStall, availableStalls, stalls]);
 
     // ─── Drag handling ───────────────────────────────────────
     const handleMouseDown = (e: React.MouseEvent) => {

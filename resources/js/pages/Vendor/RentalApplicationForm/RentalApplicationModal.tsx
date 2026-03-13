@@ -123,21 +123,22 @@ export default function RentalApplicationModal({
             return !!(
                 formData.name?.trim() &&
                 formData.address?.trim() &&
-                formData.birthdate?.toString().trim() &&
+                formData.birthdate &&
+                formData.birthdate.trim() &&
+                formData.sex?.trim() &&
+                ['male', 'female'].includes(formData.sex.toLowerCase()) &&
                 formData.residence?.trim() &&
                 formData.civilStatus?.trim() &&
                 formData.occupation?.trim() &&
-                formData.annualGrossIncome?.toString().trim() &&
+                formData.annualGrossIncome &&
+                !isNaN(Number(formData.annualGrossIncome)) &&
                 formData.contact_number?.trim()
             );
         }
         if (currentStep === 2) {
-            return !!formData.selectedStall; // Stall selection required
+            return !!formData.selectedStall?.trim();
         }
-        if (currentStep === 3) {
-            return true; // Submit step - always valid if we reach it
-        }
-        return true; // Step 4 review step
+        return true;
     };
 
     const handleInputChange = (
@@ -154,6 +155,20 @@ export default function RentalApplicationModal({
 
         // Debug: Log form data before submission
         console.log('Form data being submitted:', formData);
+        console.log('Current step:', currentStep);
+        console.log('Is step valid?', isStepValid());
+        console.log('All form fields:', {
+            name: formData.name,
+            address: formData.address,
+            birthdate: formData.birthdate,
+            sex: formData.sex,
+            residence: formData.residence,
+            civilStatus: formData.civilStatus,
+            occupation: formData.occupation,
+            annualGrossIncome: formData.annualGrossIncome,
+            contact_number: formData.contact_number,
+            selectedStall: formData.selectedStall,
+        });
 
         // Move to processing step
         setCurrentStep(4);
@@ -162,43 +177,63 @@ export default function RentalApplicationModal({
         // Simulate 2-second processing delay
         await new Promise((resolve) => setTimeout(resolve, 2000));
 
-        router.post(
-            rentalApplication.store().url,
-            { ...formData },
-            {
-                preserveScroll: true,
-                onSuccess: () => {
-                    // Clear saved data on successful submit
-                    localStorage.removeItem('rental_form_step');
-                    localStorage.removeItem('rental_form_data');
-                    setIsProcessing(false);
-                    setIsSubmitted(true);
-                    toast.success('Application Submitted!', {
-                        description:
-                            'Your rental application has been sent for review.',
-                        duration: 5000,
-                    });
-                },
-                onError: (errors) => {
-                    setIsProcessing(false);
-                    setIsSubmitting(false);
-                    setCurrentStep(3); // Go back to review step on error
-                    console.log('Submission errors:', errors);
-                    const firstError = Object.values(errors)[0];
-                    toast.error('Submission failed', {
-                        description:
-                            firstError ||
-                            'Please check your form and try again.',
-                    });
-                },
-                onFinish: () => {
-                    if (!isSubmitted) {
-                        setIsSubmitting(false);
-                        setIsProcessing(false);
-                    }
-                },
+        // Submit the form
+        const submissionData = {
+            name: formData.name?.trim() || '',
+            address: formData.address?.trim() || '',
+            birthdate: formData.birthdate || '', // expect YYYY-MM-DD
+            sex: formData.sex || '',
+            residence: formData.residence?.trim() || '',
+            civilStatus: formData.civilStatus || '',
+            occupation: formData.occupation?.trim() || '',
+            annualGrossIncome: formData.annualGrossIncome
+                ? Number(formData.annualGrossIncome.replace(/[^0-9.]/g, ''))
+                : null,
+            contact_number: formData.contact_number?.trim() || '',
+            selectedStall: formData.selectedStall?.trim() || '',
+        };
+
+        console.log('🚀 ABOUT TO SUBMIT WITH DATA:', submissionData);
+        console.log('🚀 SUBMISSION URL:', rentalApplication.store().url);
+
+        router.post(rentalApplication.store().url, submissionData, {
+            preserveScroll: true,
+            onStart: () => {
+                console.log('🚀 REQUEST STARTED');
             },
-        );
+            onSuccess: () => {
+                console.log('✅ REQUEST SUCCESSFUL');
+                setIsProcessing(false);
+                setIsSubmitted(true);
+                toast.success('Application Submitted Successfully!', {
+                    description:
+                        'Your rental application has been submitted and is now under review.',
+                    duration: 5000,
+                });
+            },
+            onError: (errors: Record<string, string>) => {
+                console.error('❌ REQUEST FAILED:', errors);
+
+                setIsProcessing(false);
+                setIsSubmitting(false);
+                setCurrentStep(3);
+
+                // Better error display
+                const firstError =
+                    Object.values(errors)[0] ||
+                    'Please check the highlighted fields.';
+                toast.error('Unable to submit application', {
+                    description: firstError,
+                    duration: 6000,
+                });
+
+                // Optional: highlight invalid fields in UI if you have error state
+            },
+            onFinish: () => {
+                setIsSubmitting(false);
+                setIsProcessing(false);
+            },
+        });
     };
 
     const handleClose = () => {

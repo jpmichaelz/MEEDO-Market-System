@@ -119,6 +119,22 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
 
 });
 
+// Test route outside auth middleware to test controller directly
+Route::post('test-rental-application', [StoreRentalApplicationController::class, '__invoke'])->name('test.rental-application.store');
+
+// Simple test route to verify server is receiving requests
+Route::post('ping-test', function() {
+    Log::info('🏓 PING TEST ROUTE CALLED!');
+    Log::info('Request data: ' . json_encode(request()->all()));
+    return response()->json(['message' => 'Server received request!', 'timestamp' => now()]);
+})->name('ping.test');
+
+// Simple GET test route (no CSRF needed)
+Route::get('ping-test-get', function() {
+    Log::info('🏓 GET PING TEST ROUTE CALLED!');
+    return response()->json(['message' => 'GET test works!', 'timestamp' => now()]);
+})->name('ping.test.get');
+
 // For Vendor Routing
 Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->group(function () {
 
@@ -141,12 +157,46 @@ Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->g
     // Application Form and routing
     Route::get('rental-application', ShowRentalApplicationController::class)->name('rental-application.index');
     Route::post('rental-application', StoreRentalApplicationController::class)->name('rental-application.store');
+    
+    // Simple test route for rental application
+    Route::post('rental-application/test', function() {
+        Log::info('🧪 RENTAL APPLICATION TEST ROUTE CALLED');
+        Log::info('Request data: ' . json_encode(request()->all()));
+        
+        return response()->json([
+            'message' => 'Test route working!',
+            'data' => request()->all(),
+            'timestamp' => now()
+        ]);
+    })->name('rental-application.test');
+    
+    // Debug route for testing rental application
+    Route::get('rental-application/debug', function() {
+        return response()->json([
+            'message' => 'Debug route working',
+            'authenticated' => Auth::check(),
+            'user' => Auth::user(),
+            'vendor' => Auth::user() ? \App\Models\Vendor::where('user_id', Auth::user()->user_id)->first() : null,
+            'available_stalls' => \App\Models\Stall::where('status', 'available')->count(),
+            'your_rental_apps' => Auth::user() ? \App\Models\StallRental::where('vendor_id', Auth::user()->vendor?->vendor_id)->count() : 0,
+        ]);
+    })->name('rental-application.debug');
+    
+    // Test route without auth middleware
+    Route::post('rental-application/test', function() {
+        Log::info('🧪 TEST ROUTE CALLED WITHOUT AUTH');
+        return response()->json(['message' => 'Test route works!']);
+    })->name('rental-application.test');
 
     // Payment History and routing
     Route::get('payment-history', [PaymentHistoryController::class, 'index'])->name('payment-history.index');
 });
 
-
+// Test route without auth middleware (outside vendor group)
+Route::post('vendor/rental-application/test', function() {
+    Log::info('🧪 TEST ROUTE CALLED WITHOUT AUTH');
+    return response()->json(['message' => 'Test route works!']);
+})->name('rental-application.test');
 
 // For Revenue Clerk Collector Routing
 Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name('rcc.')->group(function () {

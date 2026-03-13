@@ -14,7 +14,18 @@ class VendorProfileService
     public function getAuthenticatedVendor(): ?Vendor
     {
         $user = Auth::user();
-        return $user?->vendor;
+        if (!$user) {
+            return null;
+        }
+        
+        // Try the relationship first
+        $vendor = $user->vendor;
+        if ($vendor) {
+            return $vendor;
+        }
+        
+        // Fallback to direct lookup in case relationship isn't loaded
+        return Vendor::where('user_id', $user->user_id)->first();
     }
 
     /**

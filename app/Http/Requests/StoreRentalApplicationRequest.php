@@ -3,6 +3,8 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
 
 class StoreRentalApplicationRequest extends FormRequest
 {
@@ -11,6 +13,8 @@ class StoreRentalApplicationRequest extends FormRequest
      */
     public function authorize(): bool
     {
+        Log::info('🔍 StoreRentalApplicationRequest authorize() called');
+        Log::info('User authenticated: ' . (Auth::check() ? 'Yes' : 'No'));
         return true;
     }
 
@@ -22,17 +26,25 @@ class StoreRentalApplicationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
-            'name' => 'required|string',
-            'address' => 'required|string',
+            'name' => 'required|string|max:255',
+            'address' => 'required|string|max:500',
             'birthdate' => 'required|date',
-            'sex' => 'required|string|in:male,female',
-            'residence' => 'required|string',
-            'civilStatus' => 'required|string',
-            'occupation' => 'required|string',
-            'annualGrossIncome' => 'required',
-            'contact_number' => 'required|string',
+            'sex' => 'required|in:male,female',
+            'residence' => 'required|string|max:255',
+            'civilStatus' => 'required|string|max:100',
+            'occupation' => 'required|string|max:255',
+            'annualGrossIncome' => 'required|numeric|min:0',
+            'contact_number' => 'required|string|max:20',
             'selectedStall' => 'required|string',
         ];
+    }
+
+    protected function failedValidation(\Illuminate\Contracts\Validation\Validator $validator)
+    {
+        Log::error('🚨 VALIDATION FAILED', [
+            'errors' => $validator->errors()->all(),
+            'request_data' => $this->all()
+        ]);
+        parent::failedValidation($validator);
     }
 }

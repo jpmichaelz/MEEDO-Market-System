@@ -11,7 +11,7 @@ export default function HorizontalStepper({
         { num: 1, title: 'Application Form' },
         { num: 2, title: 'Stall Selection' },
         { num: 3, title: 'Submit & Review' },
-        { num: 4, title: isSubmitted ? 'Pending' : 'Processing' },
+        { num: 4, title: isSubmitted ? 'Completed' : 'Processing' },
     ];
 
     return (
@@ -32,7 +32,7 @@ export default function HorizontalStepper({
                     const isActive = step.num === currentStep && !isSubmitted;
                     const isCompleted =
                         step.num < currentStep ||
-                        (isSubmitted && step.num <= 3);
+                        (isSubmitted && step.num <= 4); // Include step 4 when submitted
 
                     return (
                         <div
@@ -44,7 +44,9 @@ export default function HorizontalStepper({
                                     className={`w-3 h-3 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-[8px] sm:text-sm font-semibold transition-all duration-300 shadow-sm mx-auto
                                         ${
                                             isCompleted
-                                                ? 'bg-blue-600 border-none text-white ring-2 ring-blue-50'
+                                                ? isSubmitted && step.num === 4
+                                                    ? 'bg-green-600 border-none text-white ring-2 ring-green-50' // Green for completed step 4
+                                                    : 'bg-blue-600 border-none text-white ring-2 ring-blue-50' // Blue for other completed steps
                                                 : isActive
                                                   ? 'bg-white border-[2px] border-blue-600 text-blue-700 ring-2 ring-blue-50'
                                                   : 'bg-white border-2 border-gray-300 text-gray-400'
@@ -72,7 +74,7 @@ export default function HorizontalStepper({
                             <div className="mt-1 text-center w-full">
                                 <p
                                     className={`text-[8px] sm:text-sm transition-colors duration-300
-                                        ${isActive ? 'text-blue-700 font-bold' : isCompleted ? 'text-gray-800 font-medium' : 'text-gray-400 font-medium'}`}
+                                        ${isActive ? 'text-blue-700 font-bold' : isCompleted ? (isSubmitted && step.num === 4 ? 'text-green-700 font-medium' : 'text-gray-800 font-medium') : 'text-gray-400 font-medium'}`}
                                 >
                                     {step.title}
                                 </p>

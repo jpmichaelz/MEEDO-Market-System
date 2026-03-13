@@ -295,6 +295,31 @@ export default function RentalApplicationDetails({
 
                     {/* Interactive StallMap */}
                     <div className="bg-muted/40 rounded-lg p-3">
+                        {/* Stall Status Legend */}
+                        <div className="mb-3 p-2 bg-white rounded border">
+                            <h4 className="text-xs font-semibold text-gray-700 mb-2">
+                                Stall Status Legend:
+                            </h4>
+                            <div className="flex flex-wrap gap-3 text-xs">
+                                <div className="flex items-center gap-1">
+                                    <div className="w-3 h-3 bg-green-500 border border-green-700 rounded"></div>
+                                    <span>Available</span>
+                                </div>
+                                <div className="flex items-center gap-1">
+                                    <div className="w-3 h-3 bg-amber-500 border border-amber-700 rounded"></div>
+                                    <span>Reserved</span>
+                                </div>
+                                <div className="flex items-center gap-1">
+                                    <div className="w-3 h-3 bg-red-600 border border-red-800 rounded"></div>
+                                    <span>Occupied</span>
+                                </div>
+                                <div className="flex items-center gap-1">
+                                    <div className="w-3 h-3 bg-gray-500 border border-gray-700 rounded"></div>
+                                    <span>Unavailable</span>
+                                </div>
+                            </div>
+                        </div>
+
                         <StallMap
                             stalls={stalls.map((stall) => ({
                                 id: stall.id,

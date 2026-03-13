@@ -5,6 +5,7 @@ namespace App\Http\Controllers\MarketSupervisor\RentalApplication;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Models\StallRental;
 use App\Enums\UserRole;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
@@ -22,18 +23,15 @@ class ViewRentalApplicationsController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        // Only vendors who have submitted an application (e.g., have address filled)
-        $query = User::leftJoin('vendors', 'users.user_id', '=', 'vendors.user_id')
-            ->with(['vendor'])
-            ->where('users.role', UserRole::VENDOR->value)
-            ->whereNotNull('vendors.address') 
-            ->select('users.*');
+        // Query actual rental applications, not just users
+        $query = StallRental::with(['vendor', 'stall'])
+            ->whereHas('vendor')
+            ->select('stall_rentals.*');
 
         // Apply search filter
         if ($request->search) {
             $query->where(function ($q) use ($request) {
-                $q->where('users.email', 'like', '%' . $request->search . '%')
-                    ->orWhere('vendors.first_name', 'like', '%' . $request->search . '%')
+                $q->where('vendors.first_name', 'like', '%' . $request->search . '%')
                     ->orWhere('vendors.last_name', 'like', '%' . $request->search . '%');
             });
         }
@@ -44,23 +42,54 @@ class ViewRentalApplicationsController extends Controller
 
         // Apply sorting
         if ($request->sort) {
-            $query->orderByRaw('CASE 
-                WHEN vendors.first_name IS NOT NULL THEN vendors.first_name 
-                ELSE users.username 
-            END ' . $request->sort);
+            $query->orderBy('stall_rentals.created_at', $request->sort);
         } else {
-            $query->orderBy('users.created_at', 'desc');
+            $query->orderBy('stall_rentals.created_at', 'desc');
         }
 
         $isApiRequest = $request->header('X-Requested-With') === 'XMLHttpRequest' &&
             $request->header('Accept') === 'application/json';
 
+        // Transform data to match frontend vendor interface
+        $transformApplications = function ($applications) {
+            return $applications->getCollection()->map(function ($rental) {
+                $vendor = $rental->vendor;
+                $user = \App\Models\User::find($vendor->user_id);
+                
+                return [
+                    'user_id' => $vendor->user_id,
+                    'first_name' => $vendor->first_name,
+                    'last_name' => $vendor->last_name,
+                    'email' => $user?->email ?? '',
+                    'contact_number' => $vendor->contact_number,
+                    'role' => $user?->role?->value ?? 'vendor',
+                    'image_url' => $user?->image_url ?? '',
+                    'vendor' => [
+                        'first_name' => $vendor->first_name,
+                        'last_name' => $vendor->last_name,
+                        'contact' => $vendor->contact_number,
+                        'email' => $user?->email ?? '',
+                        'address' => $vendor->address ?? 'N/A',
+                        'approval_status' => $vendor->approval_status ?? 'pending',
+                        'stall_name' => $rental->stall?->stall_number,
+                        'stall_number' => $rental->stall?->stall_number,
+                    ],
+                    'created_at' => $rental->created_at,
+                ];
+            });
+        };
+
         if ($isApiRequest) {
-            return response()->json($query->paginate(10));
+            $paginated = $query->paginate(10);
+            $paginated->setCollection($transformApplications($paginated));
+            return response()->json($paginated);
         }
 
+        $paginated = $query->paginate(10);
+        $paginated->setCollection($transformApplications($paginated));
+
         return Inertia::render('Market-Supervisor/Rental-applications/Index', [
-            'initialApplications' => $query->paginate(10),
+            'initialApplications' => $paginated,
         ]);
     }
 }
