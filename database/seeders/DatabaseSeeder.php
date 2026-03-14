@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
 
         // 2. Create market infrastructure (sections and stalls)
         $this->call([
+            HeadRoleSeeder::class,
             MarketDataSeeder::class,
             PaymentDataSeeder::class,
         ]);

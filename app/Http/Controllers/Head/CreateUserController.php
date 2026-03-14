@@ -22,10 +22,7 @@ class CreateUserController extends Controller
 
             // 1️ Create the user
             $user = User::create([
-                'first_name'     => $validated['first_name'],
-                'last_name'      => $validated['last_name'],
-                'email'          => $validated['email'],
-                'contact_number' => $validated['contact_number'],
+                'username'       => $validated['username'],
                 'password'       => bcrypt($validated['password']),
                 'role'           => $validated['role'],
             ]);
@@ -33,6 +30,10 @@ class CreateUserController extends Controller
             // 2️ Create the staff
             Staff::create([
                 'user_id'           => $user->user_id,
+                'first_name'        => $validated['first_name'],
+                'last_name'         => $validated['last_name'],
+                'email'             => $validated['email'],
+                'contact_number'    => $validated['contact_number'],
                 'position'          => $validated['role'] === 'market_supervisor'
                                     ? 'Market Supervisor'
                                     : 'Revenue Clerk Collector',

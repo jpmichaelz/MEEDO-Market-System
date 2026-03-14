@@ -1,0 +1,179 @@
+import { Head } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
+import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
+import type { BreadcrumbItem } from '@/types';
+
+interface PageProps {
+    id: string;
+}
+
+const breadcrumbs: BreadcrumbItem[] = [
+    {
+        title: 'Dashboard',
+        href: '/rcc/dashboard',
+    },
+    {
+        title: 'Payment Transactions',
+        href: '/rcc/payment-transaction',
+    },
+    {
+        title: 'Payment Details',
+        href: '#',
+    },
+];
+
+export default function PaymentTransactionShow() {
+    const { id } = usePage().props as PageProps;
+    
+    // Mock payment data - in real app, this would come from API
+    const payment = {
+        id: parseInt(id),
+        referenceNumber: 'PAY-2024-001',
+        vendorId: 'V023',
+        vendorName: 'John Smith',
+        paymentType: 'rental',
+        amount: 5000,
+        paymentMethod: 'cash',
+        status: 'completed',
+        paymentDate: '2024-06-15',
+        description: 'Monthly rental payment',
+        rentalPeriod: {
+            stallNumber: 'B-15',
+            startDate: '2024-06-01',
+            endDate: '2024-06-30',
+        },
+        createdAt: '2024-06-15T10:30:00Z',
+    };
+
+    return (
+        <AppSidebarLayout breadcrumbs={breadcrumbs}>
+            <Head title={`Payment ${payment.referenceNumber}`} />
+            <div className="min-h-screen bg-gray-50 p-4">
+                <div className="mb-6">
+                    <div className="flex items-center justify-between">
+                        <div>
+                            <h1 className="text-2xl font-bold text-gray-900">
+                                Payment Details
+                            </h1>
+                            <p className="text-gray-600 text-sm mt-1">
+                                Reference: {payment.referenceNumber}
+                            </p>
+                        </div>
+                        <div className="flex gap-2">
+                            <Link
+                                href={`/rcc/payment-transaction/${id}/edit`}
+                                className="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
+                            >
+                                Edit Payment
+                            </Link>
+                            <Link
+                                href="/rcc/payment-transaction"
+                                className="inline-flex items-center px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg font-medium transition-colors"
+                            >
+                                Back to List
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+                
+                <div className="bg-white rounded-lg shadow-sm">
+                    <div className="p-6 border-b border-gray-200">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <h2 className="text-lg font-semibold text-gray-900">
+                                    {payment.referenceNumber}
+                                </h2>
+                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                                    payment.status === 'completed' 
+                                        ? 'bg-green-100 text-green-800'
+                                        : payment.status === 'pending'
+                                        ? 'bg-yellow-100 text-yellow-800'
+                                        : 'bg-red-100 text-red-800'
+                                }`}>
+                                    {payment.status.charAt(0).toUpperCase() + payment.status.slice(1)}
+                                </span>
+                            </div>
+                            <div className="text-right">
+                                <p className="text-2xl font-bold text-gray-900">
+                                    ₱{payment.amount.toLocaleString()}
+                                </p>
+                                <p className="text-sm text-gray-500">
+                                    {payment.paymentMethod.charAt(0).toUpperCase() + payment.paymentMethod.slice(1)}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div className="p-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h3 className="text-sm font-medium text-gray-500 mb-2">Vendor Information</h3>
+                                <div className="space-y-2">
+                                    <div>
+                                        <span className="text-sm text-gray-600">Vendor ID:</span>
+                                        <span className="ml-2 text-sm font-medium text-gray-900">{payment.vendorId}</span>
+                                    </div>
+                                    <div>
+                                        <span className="text-sm text-gray-600">Vendor Name:</span>
+                                        <span className="ml-2 text-sm font-medium text-gray-900">{payment.vendorName}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h3 className="text-sm font-medium text-gray-500 mb-2">Payment Details</h3>
+                                <div className="space-y-2">
+                                    <div>
+                                        <span className="text-sm text-gray-600">Payment Type:</span>
+                                        <span className="ml-2 text-sm font-medium text-gray-900">
+                                            {payment.paymentType === 'rental' ? 'Rental Payment' : 'Water Billing'}
+                                        </span>
+                                    </div>
+                                    <div>
+                                        <span className="text-sm text-gray-600">Payment Date:</span>
+                                        <span className="ml-2 text-sm font-medium text-gray-900">{payment.paymentDate}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            {payment.rentalPeriod && (
+                                <div>
+                                    <h3 className="text-sm font-medium text-gray-500 mb-2">Rental Period</h3>
+                                    <div className="space-y-2">
+                                        <div>
+                                            <span className="text-sm text-gray-600">Stall Number:</span>
+                                            <span className="ml-2 text-sm font-medium text-gray-900">{payment.rentalPeriod.stallNumber}</span>
+                                        </div>
+                                        <div>
+                                            <span className="text-sm text-gray-600">Period:</span>
+                                            <span className="ml-2 text-sm font-medium text-gray-900">
+                                                {payment.rentalPeriod.startDate} to {payment.rentalPeriod.endDate}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                            
+                            <div>
+                                <h3 className="text-sm font-medium text-gray-500 mb-2">Additional Information</h3>
+                                <div className="space-y-2">
+                                    <div>
+                                        <span className="text-sm text-gray-600">Description:</span>
+                                        <span className="ml-2 text-sm font-medium text-gray-900">{payment.description}</span>
+                                    </div>
+                                    <div>
+                                        <span className="text-sm text-gray-600">Created:</span>
+                                        <span className="ml-2 text-sm font-medium text-gray-900">
+                                            {new Date(payment.createdAt).toLocaleString()}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </AppSidebarLayout>
+    );
+}

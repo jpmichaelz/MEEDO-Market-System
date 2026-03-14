@@ -26,7 +26,8 @@ class StoreSupervisorRequest extends FormRequest
             //
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
+            'username' => 'required|string|max:255|unique:users,username',
+            'email' => 'required|email|unique:staff,email',
             'contact_number' => 'required|string|max:255',
             'password' => 'required|string|confirmed',
             'role'           => 'required|in:market_supervisor,revenue_clerk_collector',

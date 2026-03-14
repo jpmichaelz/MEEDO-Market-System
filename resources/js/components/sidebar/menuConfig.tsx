@@ -5,7 +5,6 @@ import { dashboard as vendorDashboard } from '@/routes/vendor';
 import letterOfIntent from '@/routes/vendor/letter-of-intent';
 import type { LucideIcon } from 'lucide-react';
 import {
-    BellRing,
     FileChartPie,
     FileCheck,
     FileText,
@@ -76,7 +75,7 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             icon: UsersIcon,
         },
         {
-            label: 'Manage Payments',
+            label: 'Payments History',
             href: marketSupervisorRoutes.payment.index().url,
             icon: PhilippinePeso,
         },
@@ -100,15 +99,19 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             href: marketSupervisorRoutes.paymentReports.index().url,
             icon: FileChartPie,
         },
-        {
-            label: 'Notification',
-            href: '/market-supervisor/notification',
-            icon: BellRing,
-        },
     ],
 
     revenue_clerk_collector: [
         { label: 'Dashboard', href: rccDashboard().url, icon: LayoutGrid },
-        { label: 'Collections', href: '/revenue/collections', icon: FileText },
+        {
+            label: 'Payment Transaction',
+            href: '/rcc/payment-transaction',
+            icon: FileText,
+        },
+        {
+            label: 'Payments History',
+            href: '/rcc/payments-history',
+            icon: PhilippinePeso,
+        },
     ],
 };

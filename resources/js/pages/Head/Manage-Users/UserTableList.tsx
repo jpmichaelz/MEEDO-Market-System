@@ -45,11 +45,8 @@ export default function UserTableList({
                         <TableHead className="w-14 text-xs font-semibold text-left">
                             ID
                         </TableHead>
-                        <TableHead className="w-36 text-xs font-semibold text-left">
-                            Name
-                        </TableHead>
-                        <TableHead className="w-52 text-xs font-semibold text-left">
-                            Email
+                        <TableHead className="w-56 text-xs font-semibold text-left">
+                            User Details
                         </TableHead>
                         <TableHead className="w-28 text-xs font-semibold text-left">
                             Role
@@ -76,7 +73,7 @@ export default function UserTableList({
                     {loading ? (
                         <TableRow>
                             <TableCell
-                                colSpan={9}
+                                colSpan={8}
                                 className="h-32 text-center text-gray-500"
                             >
                                 <div className="flex flex-col items-center justify-center space-y-2">
@@ -88,7 +85,7 @@ export default function UserTableList({
                     ) : users.length === 0 ? (
                         <TableRow>
                             <TableCell
-                                colSpan={9}
+                                colSpan={8}
                                 className="h-32 text-center text-gray-500"
                             >
                                 <div className="flex flex-col items-center justify-center space-y-1">
@@ -114,12 +111,15 @@ export default function UserTableList({
                                     #{user.user_id}
                                 </TableCell>
 
-                                <TableCell className="text-xs py-2 font-medium text-gray-900 break-words">
-                                    {user.first_name} {user.last_name}
-                                </TableCell>
-
-                                <TableCell className="text-xs py-2 text-gray-600 break-all">
-                                    {user.email}
+                                <TableCell className="text-xs py-2">
+                                    <div className="space-y-1">
+                                        <div className="font-medium text-gray-900">
+                                            {user.first_name} {user.last_name}
+                                        </div>
+                                        <div className="text-gray-600 break-all">
+                                            {user.email}
+                                        </div>
+                                    </div>
                                 </TableCell>
 
                                 <TableCell className="py-2">

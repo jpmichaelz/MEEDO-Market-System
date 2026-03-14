@@ -60,6 +60,11 @@ Route::middleware(['auth', 'role:head'])->prefix('head')->name('head.')->group(f
     
     // User Deletion
     Route::delete('/users/{user}', [DeleteUserController::class, 'destroy'])->name('users.destroy');
+    
+    // Reports
+    Route::get('/reports', function () {
+        return Inertia::render('Head/Reports');
+    })->name('reports.index');
 });
 
 // For Market Supervisor Routing
@@ -116,6 +121,11 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
 
     // Rental Applications
     Route::get('rental-applications', ViewRentalApplicationsController::class)->name('rental-applications.index');
+
+    // Vendor Compliance
+    Route::get('vendor-compliance', function () {
+        return Inertia::render('Market-Supervisor/VendorCompliance');
+    })->name('vendor-compliance.index');
 
 });
 
@@ -202,8 +212,29 @@ Route::post('vendor/rental-application/test', function() {
 Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name('rcc.')->group(function () {
 
     Route::get('/dashboard', function () {
-        return Inertia::render('RCC/Dashboard');
+        return Inertia::render('Revenue-clerk-collector/Dashboard');
     })->name('dashboard');
+
+    // Payment Transaction Routes for RCC
+    Route::get('/payment-transaction', function () {
+        return Inertia::render('Revenue-clerk-collector/payment-transaction/Index');
+    })->name('payment-transaction.index');
+
+    Route::get('/payment-transaction/create', function () {
+        return Inertia::render('Revenue-clerk-collector/payment-transaction/Create');
+    })->name('payment-transaction.create');
+
+    Route::get('/payment-transaction/{id}', function ($id) {
+        return Inertia::render('Revenue-clerk-collector/payment-transaction/Show', ['id' => $id]);
+    })->name('payment-transaction.show');
+
+    Route::get('/payment-transaction/{id}/edit', function ($id) {
+        return Inertia::render('Revenue-clerk-collector/payment-transaction/Edit', ['id' => $id]);
+    })->name('payment-transaction.edit');
+
+    Route::get('/payments-history', function () {
+        return Inertia::render('Revenue-clerk-collector/payments-history/Index');
+    })->name('payments-history.index');
 });
 
 // Landing Page Route

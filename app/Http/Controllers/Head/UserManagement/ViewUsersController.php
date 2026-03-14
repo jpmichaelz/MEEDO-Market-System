@@ -22,14 +22,21 @@ class ViewUsersController extends Controller
         }
 
         // Start with base query
-        $query = User::with('vendor')->whereIn('role', [UserRole::VENDOR, UserRole::SUPERVISOR, UserRole::REVENUE_CLERK_COLLECTOR]);
+        $query = User::with(['vendor', 'staff'])->whereIn('role', [UserRole::VENDOR, UserRole::SUPERVISOR, UserRole::REVENUE_CLERK_COLLECTOR]);
 
         // Apply search filter
         if ($request->search) {
             $query->where(function($q) use ($request) {
-                $q->where('first_name', 'like', '%' . $request->search . '%')
-                  ->orWhere('last_name', 'like', '%' . $request->search . '%')
-                  ->orWhere('email', 'like', '%' . $request->search . '%');
+                $q->whereHas('vendor', function($subQ) use ($request) {
+                    $subQ->where('first_name', 'like', '%' . $request->search . '%')
+                         ->orWhere('last_name', 'like', '%' . $request->search . '%')
+                         ->orWhere('email', 'like', '%' . $request->search . '%');
+                })
+                ->orWhereHas('staff', function($subQ) use ($request) {
+                    $subQ->where('first_name', 'like', '%' . $request->search . '%')
+                         ->orWhere('last_name', 'like', '%' . $request->search . '%');
+                })
+                ->orWhere('users.email', 'like', '%' . $request->search . '%');
             });
         }
 
@@ -44,12 +51,63 @@ class ViewUsersController extends Controller
         $hasFilters = $request->hasAny(['search', 'role', 'supervisor_id']);
         
         if ($hasFilters && $isApiRequest) {
-            return response()->json($query->paginate(10));
+            $users = $query->paginate(10);
+            
+            // Transform the data to include name and email fields
+            $transformedUsers = $users->getCollection()->map(function ($user) {
+                $nameData = [
+                    'first_name' => null,
+                    'last_name' => null,
+                    'email' => $user->email,
+                ];
+                
+                if ($user->vendor) {
+                    $nameData['first_name'] = $user->vendor->first_name;
+                    $nameData['last_name'] = $user->vendor->last_name;
+                    if ($user->vendor->email) {
+                        $nameData['email'] = $user->vendor->email;
+                    }
+                } elseif ($user->staff) {
+                    $nameData['first_name'] = $user->staff->first_name;
+                    $nameData['last_name'] = $user->staff->last_name;
+                }
+                
+                return array_merge($user->toArray(), $nameData);
+            });
+            
+            $users->setCollection($transformedUsers);
+            return response()->json($users);
         }
 
         // For regular page requests, return the Inertia page with initial data
+        $initialUsers = $query->paginate(10);
+        
+        // Transform the data to include name and email fields
+        $transformedInitialUsers = $initialUsers->getCollection()->map(function ($user) {
+            $nameData = [
+                'first_name' => null,
+                'last_name' => null,
+                'email' => $user->email,
+            ];
+            
+            if ($user->vendor) {
+                $nameData['first_name'] = $user->vendor->first_name;
+                $nameData['last_name'] = $user->vendor->last_name;
+                if ($user->vendor->email) {
+                    $nameData['email'] = $user->vendor->email;
+                }
+            } elseif ($user->staff) {
+                $nameData['first_name'] = $user->staff->first_name;
+                $nameData['last_name'] = $user->staff->last_name;
+            }
+            
+            return array_merge($user->toArray(), $nameData);
+        });
+        
+        $initialUsers->setCollection($transformedInitialUsers);
+        
         return Inertia::render('Head/Manage-Users/Index', [
-            'initialUsers' => $query->paginate(10),
+            'initialUsers' => $initialUsers,
         ]);
     }
 }

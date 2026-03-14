@@ -25,7 +25,7 @@ class ViewRentalApplicationsController extends Controller
 
         // Query actual rental applications, not just users
         $query = StallRental::with(['vendor', 'stall'])
-            ->whereHas('vendor')
+            ->join('vendors', 'stall_rentals.vendor_id', '=', 'vendors.vendor_id')
             ->select('stall_rentals.*');
 
         // Apply search filter

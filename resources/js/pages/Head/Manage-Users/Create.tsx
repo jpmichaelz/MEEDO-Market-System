@@ -1,7 +1,8 @@
 // components/modals/CreateUserModal.tsx
 import { useForm } from '@inertiajs/react';
-import { Lock, Mail, Phone, User, UserPlus } from 'lucide-react';
+import { AtSign, Lock, Mail, Phone, User, UserPlus } from 'lucide-react';
 import { useState } from 'react';
+import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -15,7 +16,6 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
-import { toast } from 'sonner';
 
 interface CreateUserModalProps {
     open: boolean;
@@ -26,6 +26,7 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
     const { data, setData, post, processing, errors, reset } = useForm({
         first_name: '',
         last_name: '',
+        username: '',
         email: '',
         contact_number: '',
         role: 'market_supervisor',
@@ -149,8 +150,38 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
                             </div>
                         </div>
 
-                        {/* Email - Full Width */}
-                        <div className="space-y-1 md:col-span-2">
+                        {/* Username */}
+                        <div className="space-y-1">
+                            <Label
+                                htmlFor="username"
+                                className="text-[10px] font-bold text-slate-500 uppercase tracking-wider ml-1"
+                            >
+                                Username
+                            </Label>
+                            <div className="relative group">
+                                <AtSign
+                                    size={14}
+                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors"
+                                />
+                                <Input
+                                    id="username"
+                                    value={data.username}
+                                    onChange={(e) =>
+                                        setData('username', e.target.value)
+                                    }
+                                    placeholder="juan_delacruz"
+                                    className={cn(
+                                        'h-9 pl-9 text-xs bg-white border-slate-200 focus:ring-1 focus:ring-blue-500/20 transition-all',
+                                        submitted &&
+                                            errors.username &&
+                                            'border-red-500 bg-red-50/50',
+                                    )}
+                                />
+                            </div>
+                        </div>
+
+                        {/* Email - Now in same row as username */}
+                        <div className="space-y-1">
                             <Label
                                 htmlFor="email"
                                 className="text-[10px] font-bold text-slate-500 uppercase tracking-wider ml-1"
@@ -169,8 +200,13 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
                                     onChange={(e) =>
                                         setData('email', e.target.value)
                                     }
-                                    placeholder="juan@example.com"
-                                    className="h-9 pl-9 text-xs bg-white border-slate-200"
+                                    placeholder="juan.delacruz@meedo.gov"
+                                    className={cn(
+                                        'h-9 pl-9 text-xs bg-white border-slate-200 focus:ring-1 focus:ring-blue-500/20 transition-all',
+                                        submitted &&
+                                            errors.email &&
+                                            'border-red-500 bg-red-50/50',
+                                    )}
                                 />
                             </div>
                         </div>
