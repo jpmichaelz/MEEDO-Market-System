@@ -5,11 +5,14 @@ import type { SweetAlertResult } from 'sweetalert2';
 import Swal from 'sweetalert2';
 
 import { useNotifications } from '@/hooks/use-notifications';
+
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import marketSupervisorRoutes from '@/routes/market-supervisor';
 import { approve, destroy, reject } from '@/routes/market-supervisor/vendors';
+
 import { EditVendorModal } from './Edit';
 import type { vendor } from './type';
+
 import VendorFilter from './VendorFilter';
 import VendorTableList from './VendorTableList';
 import { ViewVendorModal } from './View';
@@ -33,76 +36,112 @@ export default function ManageVendors() {
 
     // Helper function to get vendor full name
     const getVendorName = (vendor: vendor) => {
-        return `${vendor.first_name} ${vendor.last_name}`.trim() || 'Vendor';
+        return vendor.vendor
+            ? `${vendor.vendor.first_name || ''} ${vendor.vendor.last_name || ''}`.trim() ||
+                  'Vendor'
+            : 'Vendor';
     };
 
-    const [filters, setFilters] = useState({
+    const [filters, setFilters] = useState<{
+        search: string;
+        alphabeticalSort: '' | 'asc' | 'desc';
+        dateSort: '' | 'asc' | 'desc';
+        approvalStatus: string;
+    }>({
         search: '',
-        role: '',
-        supervisor_id: '',
-        sort: '',
-        sortBy: 'name',
-        approval_status: '',
+        alphabeticalSort: '',
+        dateSort: '',
+        approvalStatus: '',
     });
-    const [loading, setLoading] = useState(false);
+    const [allVendors, setAllVendors] = useState(initialVendors);
     const [vendors, setVendors] = useState(initialVendors);
+    const loading = false; // Client-side filtering is instant
     const [isViewModalOpen, setIsViewModalOpen] = useState(false);
     const [viewingVendor, setViewingVendor] = useState<vendor | null>(null);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [editingVendor, setEditingVendor] = useState<vendor | null>(null);
 
-    const fetchFilteredVendors = useCallback(async () => {
-        console.log('Current filters:', filters);
-
-        const hasFilters = Object.entries(filters).some(
-            ([key, value]) => key !== 'sortBy' && !!value,
-        );
-        if (!hasFilters) {
-            setVendors(initialVendors);
-            return;
-        }
-
-        setLoading(true);
-        try {
-            const filteredEntries = Object.entries(filters).filter(
-                ([key, value]) => key !== 'sortBy' && !!value,
-            );
-            console.log('Filtered entries:', filteredEntries);
-
-            const params = new URLSearchParams(
-                filteredEntries as [string, string][],
-            ).toString();
-
-            console.log(
-                'Request URL:',
-                `${marketSupervisorRoutes.manageVendors.index().url}?${params}`,
-            );
-
-            const response = await fetch(
-                `${marketSupervisorRoutes.manageVendors.index().url}?${params}`,
-                {
-                    headers: {
-                        Accept: 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest',
-                    },
-                },
-            );
-
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const data = await response.json();
-            console.log('Server response:', data);
-            setVendors(data.data);
-        } catch (err) {
-            console.error('Failed to load vendors:', err);
-            setVendors([]);
-        } finally {
-            setLoading(false);
-        }
-    }, [filters, initialVendors]);
-
+    // Update allVendors when initialVendors changes
     useEffect(() => {
-        fetchFilteredVendors();
-    }, [filters, fetchFilteredVendors]);
+        setAllVendors(initialVendors);
+    }, [initialVendors]);
+
+    // Apply all filters (search, sort, status)
+    const applyAllFilters = useCallback(() => {
+        let filtered = [...allVendors];
+
+        // Apply search filter
+        if (filters.search.trim()) {
+            const searchTerm = filters.search.toLowerCase();
+            filtered = filtered.filter((vendor) => {
+                const fullName = vendor.vendor
+                    ? `${vendor.vendor.first_name || ''} ${vendor.vendor.last_name || ''}`
+                          .toLowerCase()
+                          .trim()
+                    : ''.toLowerCase().trim();
+                const email = vendor.email?.toLowerCase() || '';
+                const stallName =
+                    vendor.vendor?.stall_name?.toLowerCase() || '';
+
+                return (
+                    fullName.includes(searchTerm) ||
+                    email.includes(searchTerm) ||
+                    stallName.includes(searchTerm)
+                );
+            });
+        }
+
+        // Apply status filter
+        if (filters.approvalStatus) {
+            filtered = filtered.filter(
+                (vendor) =>
+                    vendor.vendor?.approval_status === filters.approvalStatus,
+            );
+        }
+
+        // Apply alphabetical sort
+        if (filters.alphabeticalSort) {
+            filtered.sort((a, b) => {
+                const nameA = a.vendor
+                    ? `${a.vendor.first_name || ''} ${a.vendor.last_name || ''}`
+                          .toLowerCase()
+                          .trim()
+                    : ''.toLowerCase().trim();
+                const nameB = b.vendor
+                    ? `${b.vendor.first_name || ''} ${b.vendor.last_name || ''}`
+                          .toLowerCase()
+                          .trim()
+                    : ''.toLowerCase().trim();
+
+                if (filters.alphabeticalSort === 'asc') {
+                    return nameA.localeCompare(nameB);
+                } else {
+                    return nameB.localeCompare(nameA);
+                }
+            });
+        }
+
+        // Apply date sort
+        if (filters.dateSort) {
+            filtered.sort((a, b) => {
+                const dateA = new Date(a.created_at);
+                const dateB = new Date(b.created_at);
+
+                if (filters.dateSort === 'asc') {
+                    return dateA.getTime() - dateB.getTime(); // Oldest first
+                } else {
+                    return dateB.getTime() - dateA.getTime(); // Newest first
+                }
+            });
+        }
+
+        setVendors(filtered);
+    }, [allVendors, filters]);
+
+    // Apply filters when any filter changes
+    useEffect(() => {
+        applyAllFilters();
+    }, [applyAllFilters]);
 
     const updateFilter = (key: string, value: string) => {
         setFilters((prev) => ({ ...prev, [key]: value }));
@@ -202,7 +241,7 @@ export default function ManageVendors() {
                     console.log('Approval update successful:', page);
 
                     // Update local state
-                    setVendors((prev) =>
+                    setAllVendors((prev) =>
                         prev.map((v) =>
                             v.user_id === vendor.user_id
                                 ? {
@@ -283,7 +322,7 @@ export default function ManageVendors() {
                     console.log('Rejection successful:', page);
 
                     // Update local state
-                    setVendors((prev) =>
+                    setAllVendors((prev) =>
                         prev.map((v) =>
                             v.user_id === vendor.user_id
                                 ? {
@@ -340,12 +379,12 @@ export default function ManageVendors() {
 
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
-            <div className="min-h-screen bg-slate-50 dark:bg-[#0F111A] text-slate-900 dark:text-white p-4 md:p-8 transition-colors duration-300">
-                <div className="mx-auto max-w-7xl space-y-6">
+            <div className="min-h-screen bg-slate-50 dark:bg-[#0F111A] text-slate-900 dark:text-white p-2 md:p-4 transition-colors duration-300">
+                <div className="mx-auto max-w-7xl space-y-3">
                     {/* Main unified container – everything list-related */}
                     <div className="rounded-2xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-2xl overflow-hidden transition-colors duration-300">
                         {/* Header section - Tinted Glassmorphism */}
-                        <div className="relative border-b border-blue-500/10 dark:border-blue-500/20 bg-blue-50/40 dark:bg-blue-900/10 px-6 py-4 backdrop-blur-xl transition-colors duration-300">
+                        <div className="relative border-b border-blue-500/10 dark:border-blue-500/20 bg-blue-50/40 dark:bg-blue-900/10 px-4 py-3 backdrop-blur-xl transition-colors duration-300">
                             {/* The 'Sheen' - makes it look like polished glass */}
                             <div className="absolute inset-0 bg-gradient-to-b from-white/40 dark:from-white/5 to-transparent pointer-events-none" />
 
@@ -369,7 +408,6 @@ export default function ManageVendors() {
                         </div>
                         <VendorFilter
                             filters={filters}
-                            users={vendors}
                             onFilterChange={updateFilter}
                         />
 
@@ -377,9 +415,9 @@ export default function ManageVendors() {
                         <VendorTableList
                             vendors={vendors}
                             loading={loading}
+                            handleViewVendor={handleViewVendor}
                             handleEditVendor={handleEditVendor}
                             handleDeleteVendor={handleDeleteVendor}
-                            handleViewVendor={handleViewVendor}
                             handleToggleApproval={handleToggleApproval}
                         />
                     </div>

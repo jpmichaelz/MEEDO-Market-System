@@ -172,7 +172,9 @@ export default function RentalApplicationTableList({
                                                         ?.approval_status ===
                                                     'approved'
                                                 }
-                                                onCheckedChange={(checked: boolean) =>
+                                                onCheckedChange={(
+                                                    checked: boolean,
+                                                ) =>
                                                     handleToggleApproval(
                                                         app,
                                                         checked,

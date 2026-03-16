@@ -21,6 +21,7 @@ use App\Http\Controllers\MarketSupervisor\VendorManagement\DeleteVendorControlle
 use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentController;
 use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentReportsController;
 use App\Http\Controllers\MarketSupervisor\RentalApplication\ViewRentalApplicationsController;
+use App\Http\Controllers\MarketSupervisor\StallMappingController;
 use App\Http\Controllers\NotificationController;
 
 Route::get('/', function () {
@@ -33,6 +34,9 @@ Route::get('/', function () {
 Route::get('/dashboard', function () {
     return Inertia::render('dashboard');
 })->middleware('auth')->name('dashboard');
+
+// API Routes (accessible without auth for frontend)
+Route::get('api/stalls/occupied', [StallMappingController::class, 'getOccupiedStalls'])->name('api.stalls.occupied');
 
 // Notification Routes
 Route::middleware(['auth'])->prefix('notifications')->name('notifications.')->group(function () {
@@ -115,9 +119,7 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
     Route::get('payment-reports', [PaymentReportsController::class, 'index'])->name('payment-reports.index');
 
     // Stall Mapping
-    Route::get('stall-mapping', function () {
-        return Inertia::render('Market-Supervisor/Mapping/StallMaps');
-    })->name('stall-mapping');
+    Route::get('stall-mapping', [StallMappingController::class, 'index'])->name('stall-mapping');
 
     // Rental Applications
     Route::get('rental-applications', ViewRentalApplicationsController::class)->name('rental-applications.index');

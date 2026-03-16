@@ -2,6 +2,12 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import {
     Table,
     TableBody,
     TableCell,
@@ -22,9 +28,9 @@ import {
     MapPin,
     Phone,
     Search,
+    Store,
     TrendingUp,
     User,
-    X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
@@ -45,12 +51,13 @@ const mockVendors = [
         vendorName: 'Juan Santos',
         stallNumber: 'A-12',
         paymentStatus: 'Paid',
-        violationCount: 0,
+        violationCount: 3,
         utilizationRate: 95,
-        complianceScore: 92,
-        complianceLevel: 'High',
+        complianceScore: 72,
+        complianceLevel: 'Medium',
         contact: '09123456789',
         email: 'juan.santos@email.com',
+        establishment: 'Public Market',
     },
     {
         id: 2,
@@ -63,6 +70,7 @@ const mockVendors = [
         complianceLevel: 'Medium',
         contact: '09123456790',
         email: 'maria.reyes@email.com',
+        establishment: 'Public Gymnasium',
     },
     {
         id: 3,
@@ -75,18 +83,20 @@ const mockVendors = [
         complianceLevel: 'Low',
         contact: '09123456791',
         email: 'carlos.mendoza@email.com',
+        establishment: 'Bus Terminal',
     },
     {
         id: 4,
         vendorName: 'Elena Cruz',
         stallNumber: 'A-03',
         paymentStatus: 'Paid',
-        violationCount: 1,
+        violationCount: 6,
         utilizationRate: 88,
-        complianceScore: 85,
-        complianceLevel: 'High',
+        complianceScore: 42,
+        complianceLevel: 'Medium',
         contact: '09123456792',
         email: 'elena.cruz@email.com',
+        establishment: 'Public Market',
     },
     {
         id: 5,
@@ -99,6 +109,7 @@ const mockVendors = [
         complianceLevel: 'Medium',
         contact: '09123456793',
         email: 'roberto.tan@email.com',
+        establishment: 'Bus Terminal',
     },
     {
         id: 6,
@@ -111,36 +122,68 @@ const mockVendors = [
         complianceLevel: 'Low',
         contact: '09123456794',
         email: 'linda.martinez@email.com',
+        establishment: 'Public Gymnasium',
     },
     {
         id: 7,
         vendorName: 'Antonio Garcia',
         stallNumber: 'C-07',
         paymentStatus: 'Paid',
-        violationCount: 0,
+        violationCount: 4,
         utilizationRate: 92,
-        complianceScore: 90,
-        complianceLevel: 'High',
+        complianceScore: 65,
+        complianceLevel: 'Medium',
         contact: '09123456795',
         email: 'antonio.garcia@email.com',
+        establishment: 'Public Market',
     },
     {
         id: 8,
         vendorName: 'Rosa Flores',
         stallNumber: 'A-18',
         paymentStatus: 'Pending',
-        violationCount: 4,
+        violationCount: 8,
         utilizationRate: 55,
-        complianceScore: 48,
-        complianceLevel: 'Medium',
+        complianceScore: 28,
+        complianceLevel: 'Low',
         contact: '09123456796',
         email: 'rosa.flores@email.com',
+        establishment: 'Public Market',
+    },
+    {
+        id: 9,
+        vendorName: 'Felipe Del Rosario',
+        stallNumber: 'E-05',
+        paymentStatus: 'Paid',
+        violationCount: 0,
+        utilizationRate: 98,
+        complianceScore: 95,
+        complianceLevel: 'High',
+        contact: '09123456797',
+        email: 'felipe.delrosario@email.com',
+        establishment: 'Public Market',
+    },
+    {
+        id: 10,
+        vendorName: 'Carmen Santiago',
+        stallNumber: 'F-12',
+        paymentStatus: 'Paid',
+        violationCount: 1,
+        utilizationRate: 94,
+        complianceScore: 88,
+        complianceLevel: 'High',
+        contact: '09123456798',
+        email: 'carmen.santiago@email.com',
+        establishment: 'Public Gymnasium',
     },
 ];
 
 export default function VendorCompliance() {
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedComplianceLevel, setSelectedComplianceLevel] =
+        useState('all');
+    const [selectedEstablishment, setSelectedEstablishment] = useState('all');
+    const [selectedViolationFilter, setSelectedViolationFilter] =
         useState('all');
     const [selectedVendor, setSelectedVendor] = useState<
         (typeof mockVendors)[0] | null
@@ -162,7 +205,7 @@ export default function VendorCompliance() {
         return { high, medium, low };
     }, []);
 
-    // Filter vendors based on search and compliance level
+    // Filter vendors based on search, compliance level, establishment, and violations
     const filteredVendors = useMemo(() => {
         return mockVendors.filter((vendor) => {
             const matchesSearch = vendor.vendorName
@@ -171,17 +214,60 @@ export default function VendorCompliance() {
             const matchesCompliance =
                 selectedComplianceLevel === 'all' ||
                 vendor.complianceLevel === selectedComplianceLevel;
-            return matchesSearch && matchesCompliance;
+            const matchesEstablishment =
+                selectedEstablishment === 'all' ||
+                vendor.establishment === selectedEstablishment;
+            const matchesViolations =
+                selectedViolationFilter === 'all' ||
+                (selectedViolationFilter === 'high' &&
+                    vendor.violationCount >= 5) ||
+                (selectedViolationFilter === 'medium' &&
+                    vendor.violationCount >= 2 &&
+                    vendor.violationCount < 5) ||
+                (selectedViolationFilter === 'low' &&
+                    vendor.violationCount < 2);
+            return (
+                matchesSearch &&
+                matchesCompliance &&
+                matchesEstablishment &&
+                matchesViolations
+            );
         });
-    }, [searchTerm, selectedComplianceLevel]);
+    }, [
+        searchTerm,
+        selectedComplianceLevel,
+        selectedEstablishment,
+        selectedViolationFilter,
+    ]);
 
     const handleViewDetails = (vendor: (typeof mockVendors)[0]) => {
         setSelectedVendor(vendor);
+        setShowToast(true);
+        setToastMessage(`Viewing details for ${vendor.vendorName}`);
+        setTimeout(() => setShowToast(false), 3000);
     };
 
-    const handleSendReminder = (vendorName: string) => {
-        setToastMessage(`SMS reminder sent to ${vendorName} (prototype only)`);
+    const handleSendWarning = (vendor: (typeof mockVendors)[0]) => {
         setShowToast(true);
+        setToastMessage(
+            `Warning notice sent to ${vendor.vendorName} (Stall ${vendor.stallNumber})`,
+        );
+        setTimeout(() => setShowToast(false), 3000);
+    };
+
+    const handleIssuePenalty = (vendor: (typeof mockVendors)[0]) => {
+        setShowToast(true);
+        setToastMessage(
+            `Penalty issued to ${vendor.vendorName} for low compliance`,
+        );
+        setTimeout(() => setShowToast(false), 3000);
+    };
+
+    const handleSendReminder = (vendor: (typeof mockVendors)[0]) => {
+        setShowToast(true);
+        setToastMessage(
+            `Reminder sent to ${vendor.vendorName} to improve compliance`,
+        );
         setTimeout(() => setShowToast(false), 3000);
     };
 
@@ -229,53 +315,65 @@ export default function VendorCompliance() {
 
                 {/* Compliance Summary Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+                    {/* High Compliance */}
+                    <div className="rounded-xl border border-green-200 bg-green-50 p-5 shadow-sm hover:shadow-md transition">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm font-medium text-gray-600">
+                                <p className="text-sm font-medium text-green-700">
                                     High Compliance
                                 </p>
-                                <p className="text-2xl font-bold text-green-600 mt-1">
+                                <p className="text-3xl font-bold text-green-600 mt-1">
                                     {complianceSummary.high}
                                 </p>
-                                <p className="text-xs text-gray-500">Vendors</p>
+                                <p className="text-xs text-green-700/70 mt-1">
+                                    Vendors
+                                </p>
                             </div>
-                            <div className="bg-green-100 rounded-full p-2">
-                                <CheckCircle className="w-5 h-5 text-green-600" />
+
+                            <div className="bg-white rounded-xl p-3 shadow-sm">
+                                <CheckCircle className="w-6 h-6 text-green-600" />
                             </div>
                         </div>
                     </div>
 
-                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+                    {/* Medium Compliance */}
+                    <div className="rounded-xl border border-yellow-200 bg-yellow-50 p-5 shadow-sm hover:shadow-md transition">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm font-medium text-gray-600">
+                                <p className="text-sm font-medium text-yellow-700">
                                     Medium Compliance
                                 </p>
-                                <p className="text-2xl font-bold text-yellow-600 mt-1">
+                                <p className="text-3xl font-bold text-yellow-600 mt-1">
                                     {complianceSummary.medium}
                                 </p>
-                                <p className="text-xs text-gray-500">Vendors</p>
+                                <p className="text-xs text-yellow-700/70 mt-1">
+                                    Vendors
+                                </p>
                             </div>
-                            <div className="bg-yellow-100 rounded-full p-2">
-                                <Clock className="w-5 h-5 text-yellow-600" />
+
+                            <div className="bg-white rounded-xl p-3 shadow-sm">
+                                <Clock className="w-6 h-6 text-yellow-600" />
                             </div>
                         </div>
                     </div>
 
-                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+                    {/* Low Compliance */}
+                    <div className="rounded-xl border border-red-200 bg-red-50 p-5 shadow-sm hover:shadow-md transition">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm font-medium text-gray-600">
+                                <p className="text-sm font-medium text-red-700">
                                     Low Compliance
                                 </p>
-                                <p className="text-2xl font-bold text-red-600 mt-1">
+                                <p className="text-3xl font-bold text-red-600 mt-1">
                                     {complianceSummary.low}
                                 </p>
-                                <p className="text-xs text-gray-500">Vendors</p>
+                                <p className="text-xs text-red-700/70 mt-1">
+                                    Vendors
+                                </p>
                             </div>
-                            <div className="bg-red-100 rounded-full p-2">
-                                <AlertCircle className="w-5 h-5 text-red-600" />
+
+                            <div className="bg-white rounded-xl p-3 shadow-sm">
+                                <AlertCircle className="w-6 h-6 text-red-600" />
                             </div>
                         </div>
                     </div>
@@ -294,6 +392,34 @@ export default function VendorCompliance() {
                                 className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
                             />
                         </div>
+                        <select
+                            value={selectedEstablishment}
+                            onChange={(e) =>
+                                setSelectedEstablishment(e.target.value)
+                            }
+                            className="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                        >
+                            <option value="all">All Establishments</option>
+                            <option value="Public Market">Public Market</option>
+                            <option value="Public Gymnasium">
+                                Public Gymnasium
+                            </option>
+                            <option value="Bus Terminal">Bus Terminal</option>
+                        </select>
+                        <select
+                            value={selectedViolationFilter}
+                            onChange={(e) =>
+                                setSelectedViolationFilter(e.target.value)
+                            }
+                            className="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                        >
+                            <option value="all">All Violation Levels</option>
+                            <option value="high">High Violations (5+)</option>
+                            <option value="medium">
+                                Medium Violations (2-4)
+                            </option>
+                            <option value="low">Low Violations (0-1)</option>
+                        </select>
                         <select
                             value={selectedComplianceLevel}
                             onChange={(e) =>
@@ -321,14 +447,11 @@ export default function VendorCompliance() {
                                     <TableHead className="min-w-[100px] text-[10px] uppercase tracking-wider font-semibold py-2 px-3">
                                         Stall
                                     </TableHead>
-                                    <TableHead className="min-w-[100px] text-center text-[10px] uppercase tracking-wider font-semibold py-2 px-3">
-                                        Payment
+                                    <TableHead className="min-w-[120px] text-[10px] uppercase tracking-wider font-semibold py-2 px-3">
+                                        Establishment
                                     </TableHead>
                                     <TableHead className="min-w-[80px] text-center text-[10px] uppercase tracking-wider font-semibold py-2 px-3">
                                         Violations
-                                    </TableHead>
-                                    <TableHead className="min-w-[120px] text-[10px] uppercase tracking-wider font-semibold py-2 px-3">
-                                        Utilization
                                     </TableHead>
                                     <TableHead className="min-w-[100px] text-center text-[10px] uppercase tracking-wider font-semibold py-2 px-3">
                                         Score
@@ -345,7 +468,7 @@ export default function VendorCompliance() {
                                 {filteredVendors.length === 0 ? (
                                     <TableRow>
                                         <TableCell
-                                            colSpan={8}
+                                            colSpan={6}
                                             className="h-32 text-center"
                                         >
                                             <div className="flex flex-col items-center justify-center py-6 opacity-60">
@@ -394,21 +517,13 @@ export default function VendorCompliance() {
                                                     </span>
                                                 </div>
                                             </TableCell>
-                                            <TableCell className="py-2 px-3 text-center">
-                                                <Badge
-                                                    className={`text-[8px] font-bold ${
-                                                        vendor.paymentStatus ===
-                                                        'Paid'
-                                                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-900'
-                                                            : vendor.paymentStatus ===
-                                                                'Pending'
-                                                              ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900'
-                                                              : 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-400 dark:border-red-900'
-                                                    }`}
-                                                    variant="outline"
-                                                >
-                                                    {vendor.paymentStatus}
-                                                </Badge>
+                                            <TableCell className="py-2 px-3">
+                                                <div className="flex items-center gap-1">
+                                                    <Store className="h-3 w-3 text-slate-400" />
+                                                    <span className="text-xs text-slate-900 dark:text-slate-100">
+                                                        {vendor.establishment}
+                                                    </span>
+                                                </div>
                                             </TableCell>
                                             <TableCell className="py-2 px-3 text-center">
                                                 <div className="flex items-center justify-center gap-1">
@@ -432,30 +547,6 @@ export default function VendorCompliance() {
                                                             </span>
                                                         </>
                                                     )}
-                                                </div>
-                                            </TableCell>
-                                            <TableCell className="py-2 px-3">
-                                                <div className="flex items-center gap-1">
-                                                    <div className="w-12 bg-slate-200 rounded-full h-1.5">
-                                                        <div
-                                                            className={`h-1.5 rounded-full ${
-                                                                vendor.utilizationRate >=
-                                                                80
-                                                                    ? 'bg-emerald-500'
-                                                                    : vendor.utilizationRate >=
-                                                                        50
-                                                                      ? 'bg-amber-500'
-                                                                      : 'bg-red-500'
-                                                            }`}
-                                                            style={{
-                                                                width: `${vendor.utilizationRate}%`,
-                                                            }}
-                                                        ></div>
-                                                    </div>
-                                                    <span className="text-xs text-slate-900 dark:text-slate-100">
-                                                        {vendor.utilizationRate}
-                                                        %
-                                                    </span>
                                                 </div>
                                             </TableCell>
                                             <TableCell className="py-2 px-3 text-center">
@@ -482,8 +573,8 @@ export default function VendorCompliance() {
                                                     {vendor.complianceLevel}
                                                 </Badge>
                                             </TableCell>
-                                            <TableCell className="py-2 px-3 text-right pr-3">
-                                                <div className="flex items-center justify-end gap-1">
+                                            <TableCell className="py-2 px-3 text-center pr-3">
+                                                <div className="flex items-center justify-center gap-1">
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
@@ -496,18 +587,57 @@ export default function VendorCompliance() {
                                                     >
                                                         <Eye className="h-3 w-3" />
                                                     </Button>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        className="h-6 px-2 text-[8px] hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950"
-                                                        onClick={() =>
-                                                            handleSendReminder(
-                                                                vendor.vendorName,
-                                                            )
-                                                        }
-                                                    >
-                                                        Send
-                                                    </Button>
+
+                                                    {/* Low Compliance Actions */}
+                                                    {vendor.complianceLevel ===
+                                                        'Low' && (
+                                                        <>
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="icon"
+                                                                className="h-6 w-6 hover:text-orange-600 hover:bg-orange-50 dark:hover:bg-orange-950"
+                                                                onClick={() =>
+                                                                    handleSendWarning(
+                                                                        vendor,
+                                                                    )
+                                                                }
+                                                                title="Send Warning Notice"
+                                                            >
+                                                                <Mail className="h-3 w-3" />
+                                                            </Button>
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="icon"
+                                                                className="h-6 w-6 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950"
+                                                                onClick={() =>
+                                                                    handleIssuePenalty(
+                                                                        vendor,
+                                                                    )
+                                                                }
+                                                                title="Issue Penalty"
+                                                            >
+                                                                <FileWarning className="h-3 w-3" />
+                                                            </Button>
+                                                        </>
+                                                    )}
+
+                                                    {/* Medium Compliance Actions */}
+                                                    {vendor.complianceLevel ===
+                                                        'Medium' && (
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            className="h-6 w-6 hover:text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-950"
+                                                            onClick={() =>
+                                                                handleSendReminder(
+                                                                    vendor,
+                                                                )
+                                                            }
+                                                            title="Send Reminder"
+                                                        >
+                                                            <Clock className="h-3 w-3" />
+                                                        </Button>
+                                                    )}
                                                 </div>
                                             </TableCell>
                                         </TableRow>
@@ -518,127 +648,259 @@ export default function VendorCompliance() {
                     </div>
                 </div>
 
-                {/* Vendor Details Modal */}
-                {selectedVendor && (
-                    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                        <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
-                            <div className="flex items-center justify-between p-6 border-b border-gray-200">
-                                <h2 className="text-xl font-semibold text-gray-900">
-                                    Vendor Details
-                                </h2>
-                                <button
-                                    onClick={() => setSelectedVendor(null)}
-                                    className="text-gray-400 hover:text-gray-600"
-                                >
-                                    <X className="w-6 h-6" />
-                                </button>
-                            </div>
-                            <div className="p-6 space-y-4">
-                                <div className="flex items-center space-x-3">
-                                    <User className="w-5 h-5 text-gray-400" />
-                                    <div>
-                                        <p className="text-sm text-gray-500">
-                                            Vendor Name
-                                        </p>
-                                        <p className="font-medium text-gray-900">
-                                            {selectedVendor.vendorName}
-                                        </p>
-                                    </div>
+                {/* Vendor Details Dialog */}
+                <Dialog
+                    open={!!selectedVendor}
+                    onOpenChange={(open) => !open && setSelectedVendor(null)}
+                >
+                    <DialogContent className="!w-[50vw] !max-w-[1200px] !h-[88vh] p-0 overflow-hidden border-none shadow-2xl bg-white dark:bg-slate-950 flex flex-col">
+                        <DialogHeader className="px-4 py-2.5 bg-gradient-to-r from-slate-50 to-white dark:from-slate-900 dark:to-slate-800 border-b border-slate-200 dark:border-slate-700 flex-shrink-0 flex items-center justify-between">
+                            <div className="flex items-center gap-2.5">
+                                <div className="h-8 w-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-md flex items-center justify-center shadow-sm">
+                                    <FileWarning
+                                        size={14}
+                                        className="text-white"
+                                    />
                                 </div>
-                                <div className="flex items-center space-x-3">
-                                    <MapPin className="w-5 h-5 text-gray-400" />
-                                    <div>
-                                        <p className="text-sm text-gray-500">
-                                            Stall
-                                        </p>
-                                        <p className="font-medium text-gray-900">
-                                            {selectedVendor.stallNumber}
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="flex items-center space-x-3">
-                                    <DollarSign className="w-5 h-5 text-gray-400" />
-                                    <div>
-                                        <p className="text-sm text-gray-500">
-                                            Payment Status
-                                        </p>
-                                        <span
-                                            className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getPaymentStatusColor(selectedVendor.paymentStatus)}`}
-                                        >
-                                            {selectedVendor.paymentStatus}
+                                <div>
+                                    <DialogTitle className="text-sm font-bold text-slate-800 dark:text-white leading-tight">
+                                        Vendor Compliance Details
+                                    </DialogTitle>
+                                    <div className="flex items-center gap-2.5 text-[10px] text-slate-500 mt-0.5">
+                                        <span className="font-mono bg-slate-100 dark:bg-slate-700/60 px-1.5 py-0.5 rounded">
+                                            #{selectedVendor?.id}
+                                        </span>
+                                        <span className="flex items-center gap-1">
+                                            <AlertTriangle size={10} />{' '}
+                                            {selectedVendor?.complianceLevel}{' '}
+                                            Compliance
                                         </span>
                                     </div>
                                 </div>
-                                <div className="flex items-center space-x-3">
-                                    <AlertTriangle className="w-5 h-5 text-gray-400" />
-                                    <div>
-                                        <p className="text-sm text-gray-500">
-                                            Violations
-                                        </p>
-                                        <p className="font-medium text-gray-900">
-                                            {selectedVendor.violationCount}{' '}
-                                            violations
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="flex items-center space-x-3">
-                                    <TrendingUp className="w-5 h-5 text-gray-400" />
-                                    <div>
-                                        <p className="text-sm text-gray-500">
-                                            Stall Utilization
-                                        </p>
-                                        <p className="font-medium text-gray-900">
-                                            {selectedVendor.utilizationRate}%
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="flex items-center space-x-3">
-                                    <CheckCircle className="w-5 h-5 text-gray-400" />
-                                    <div>
-                                        <p className="text-sm text-gray-500">
-                                            Compliance Level
-                                        </p>
-                                        <span
-                                            className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full border ${getComplianceBadgeColor(selectedVendor.complianceLevel)}`}
-                                        >
-                                            {selectedVendor.complianceLevel}
-                                        </span>
-                                    </div>
-                                </div>
-                                <div className="flex items-center space-x-3">
-                                    <Phone className="w-5 h-5 text-gray-400" />
-                                    <div>
-                                        <p className="text-sm text-gray-500">
-                                            Contact
-                                        </p>
-                                        <p className="font-medium text-gray-900">
-                                            {selectedVendor.contact}
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="flex items-center space-x-3">
-                                    <Mail className="w-5 h-5 text-gray-400" />
-                                    <div>
-                                        <p className="text-sm text-gray-500">
-                                            Email
-                                        </p>
-                                        <p className="font-medium text-gray-900">
-                                            {selectedVendor.email}
-                                        </p>
-                                    </div>
-                                </div>
                             </div>
-                            <div className="flex justify-end p-6 border-t border-gray-200">
-                                <button
-                                    onClick={() => setSelectedVendor(null)}
-                                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                                >
-                                    Close
-                                </button>
+
+                            <div className="flex items-center gap-2 text-[10px] text-slate-500 dark:text-slate-400">
+                                <div className="flex gap-1.5 bg-slate-100 dark:bg-slate-800 rounded-full px-2.5 py-1">
+                                    <div className="w-2 h-2 rounded-full bg-blue-500" />
+                                </div>
+                                <span className="font-medium">
+                                    Compliance Overview
+                                </span>
+                            </div>
+                        </DialogHeader>
+
+                        <div className="flex-1 overflow-hidden bg-slate-50/40 dark:bg-transparent p-3">
+                            <div className="h-full flex flex-col overflow-y-auto">
+                                {/* Compliance Details Grid */}
+                                <div className="grid grid-cols-3 gap-2 text-[11px]">
+                                    {/* Vendor Name */}
+                                    <div className="flex items-start gap-3 p-3 rounded-lg bg-blue-50">
+                                        <User className="w-4 h-4 text-blue-600 mt-1" />
+                                        <div>
+                                            <p className="text-[9px] text-gray-500 uppercase tracking-wide">
+                                                Vendor Name
+                                            </p>
+                                            <p className="font-semibold text-gray-800 text-[10px] mt-1">
+                                                {selectedVendor?.vendorName}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    {/* Stall */}
+                                    <div className="flex items-start gap-3 p-3 rounded-lg bg-blue-50">
+                                        <MapPin className="w-4 h-4 text-blue-600 mt-1" />
+                                        <div>
+                                            <p className="text-[9px] text-gray-500 uppercase tracking-wide">
+                                                Stall Number
+                                            </p>
+                                            <p className="font-semibold text-gray-800 text-[10px] mt-1">
+                                                {selectedVendor?.stallNumber}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    {/* Payment Status */}
+                                    <div className="flex items-start gap-3 p-3 rounded-lg bg-blue-50">
+                                        <DollarSign className="w-4 h-4 text-blue-600 mt-1" />
+                                        <div>
+                                            <p className="text-[9px] text-gray-500 uppercase tracking-wide">
+                                                Payment Status
+                                            </p>
+                                            <span
+                                                className={`inline-flex px-2 py-1 mt-1 text-[9px] font-medium rounded-full ${getPaymentStatusColor(
+                                                    selectedVendor?.paymentStatus ||
+                                                        '',
+                                                )}`}
+                                            >
+                                                {selectedVendor?.paymentStatus}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    {/* Violations */}
+                                    <div className="flex items-start gap-3 p-3 rounded-lg bg-red-50">
+                                        <AlertTriangle className="w-4 h-4 text-red-600 mt-1" />
+                                        <div>
+                                            <p className="text-[9px] text-gray-500 uppercase tracking-wide">
+                                                Violations
+                                            </p>
+                                            <p className="font-semibold text-gray-800 text-[10px] mt-1">
+                                                {selectedVendor?.violationCount}{' '}
+                                                violations
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    {/* Stall Utilization */}
+                                    <div className="flex items-start gap-3 p-3 rounded-lg bg-blue-50">
+                                        <TrendingUp className="w-4 h-4 text-blue-600 mt-1" />
+                                        <div>
+                                            <p className="text-[9px] text-gray-500 uppercase tracking-wide">
+                                                Stall Utilization
+                                            </p>
+                                            <p className="font-semibold text-gray-800 text-[10px] mt-1">
+                                                {
+                                                    selectedVendor?.utilizationRate
+                                                }
+                                                %
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    {/* Compliance Score */}
+                                    <div className="flex items-start gap-3 p-3 rounded-lg bg-green-50">
+                                        <CheckCircle className="w-4 h-4 text-green-600 mt-1" />
+                                        <div>
+                                            <p className="text-[9px] text-gray-500 uppercase tracking-wide">
+                                                Compliance Score
+                                            </p>
+                                            <p className="font-semibold text-gray-800 text-[10px] mt-1">
+                                                {
+                                                    selectedVendor?.complianceScore
+                                                }
+                                                /100
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    {/* Contact */}
+                                    <div className="flex items-start gap-3 p-3 rounded-lg bg-blue-50">
+                                        <Phone className="w-4 h-4 text-blue-600 mt-1" />
+                                        <div>
+                                            <p className="text-[9px] text-gray-500 uppercase tracking-wide">
+                                                Contact Number
+                                            </p>
+                                            <p className="font-semibold text-gray-800 text-[10px] mt-1">
+                                                {selectedVendor?.contact}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    {/* Email */}
+                                    <div className="flex items-start gap-3 p-3 rounded-lg bg-blue-50">
+                                        <Mail className="w-4 h-4 text-blue-600 mt-1" />
+                                        <div>
+                                            <p className="text-[9px] text-gray-500 uppercase tracking-wide">
+                                                Email Address
+                                            </p>
+                                            <p className="font-semibold text-gray-800 text-[10px] mt-1">
+                                                {selectedVendor?.email}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    {/* Compliance Level */}
+                                    <div className="flex items-start gap-3 p-3 rounded-lg bg-purple-50">
+                                        <FileWarning className="w-4 h-4 text-purple-600 mt-1" />
+                                        <div>
+                                            <p className="text-[9px] text-gray-500 uppercase tracking-wide">
+                                                Compliance Level
+                                            </p>
+                                            <span
+                                                className={`inline-flex px-2 py-1 mt-1 text-[9px] font-medium rounded-full border ${getComplianceBadgeColor(
+                                                    selectedVendor?.complianceLevel ||
+                                                        '',
+                                                )}`}
+                                            >
+                                                {
+                                                    selectedVendor?.complianceLevel
+                                                }
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Payment Status Summary - Full Width */}
+                                <div className="mt-4 flex items-start gap-3 p-3 rounded-lg bg-red-50 border border-red-100">
+                                    <DollarSign className="w-5 h-5 text-red-600 mt-1" />
+                                    <div className="flex-1">
+                                        <p className="text-[9px] text-gray-500 uppercase tracking-wide mb-2">
+                                            Payment Status Summary (All Vendors)
+                                        </p>
+                                        <div className="grid grid-cols-2 gap-3 text-[10px]">
+                                            <div className="text-center p-2 bg-white rounded-lg">
+                                                <p className="font-bold text-green-700 text-lg">
+                                                    {
+                                                        mockVendors.filter(
+                                                            (v) =>
+                                                                v.paymentStatus ===
+                                                                'Paid',
+                                                        ).length
+                                                    }
+                                                </p>
+                                                <p className="text-gray-600">
+                                                    Paid
+                                                </p>
+                                            </div>
+                                            <div className="text-center p-2 bg-white rounded-lg">
+                                                <p className="font-bold text-red-700 text-lg">
+                                                    {
+                                                        mockVendors.filter(
+                                                            (v) =>
+                                                                v.paymentStatus ===
+                                                                'Overdue',
+                                                        ).length
+                                                    }
+                                                </p>
+                                                <p className="text-gray-600">
+                                                    Overdue
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Recommended Actions - For Low Compliance */}
+                                {selectedVendor?.complianceLevel === 'Low' && (
+                                    <div className="mt-4 p-3 rounded-lg bg-orange-50 border border-orange-100">
+                                        <p className="text-[9px] text-gray-500 uppercase tracking-wide mb-2">
+                                            Recommended Actions
+                                        </p>
+                                        <div className="grid grid-cols-2 gap-2 text-[10px]">
+                                            <div className="flex items-center gap-2 p-2 bg-white rounded-lg">
+                                                <Mail className="w-3 h-3 text-orange-600" />
+                                                <span>Send Warning Notice</span>
+                                            </div>
+                                            <div className="flex items-center gap-2 p-2 bg-white rounded-lg">
+                                                <FileWarning className="w-3 h-3 text-purple-600" />
+                                                <span>Issue Penalty</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         </div>
-                    </div>
-                )}
+
+                        <div className="px-4 py-2.5 bg-gradient-to-r from-white to-slate-50 dark:from-slate-900 dark:to-slate-800 border-t border-slate-200 dark:border-slate-700 flex-shrink-0 flex justify-end">
+                            <Button
+                                onClick={() => setSelectedVendor(null)}
+                                className="bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-[10px] px-3 py-1.5"
+                            >
+                                Close
+                            </Button>
+                        </div>
+                    </DialogContent>
+                </Dialog>
 
                 {/* Toast Notification */}
                 {showToast && (

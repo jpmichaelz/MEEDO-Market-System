@@ -14,7 +14,8 @@ export interface Payment {
     description: string | null;
     amount: number;
     payment_method: string | null; // e.g. "gcash", "cash", "bank_transfer"
-    status: 'pending' | 'completed' | 'failed' | 'refunded';
+    payment_type: 'rental' | 'water_bill';
+    status: 'pending' | 'completed' | 'overdue';
     paid_at: string | null;
     created_at: string;
     updated_at?: string;

@@ -29,7 +29,7 @@ class VendorController extends Controller
         $query = User::leftJoin('vendors', 'users.user_id', '=', 'vendors.user_id')
             ->with(['vendor', 'vendor.letterOfIntent.reviewer'])
             ->where('role', UserRole::VENDOR)
-            ->select('users.*');
+            ->select('users.*', 'vendors.contact_number', 'vendors.first_name as vendor_first_name', 'vendors.last_name as vendor_last_name', 'vendors.address', 'vendors.birthdate', 'vendors.sex', 'vendors.residence', 'vendors.civil_status', 'vendors.occupation', 'vendors.annual_gross_income', 'vendors.account_status', 'vendors.approval_status', 'vendors.rejection_reason', DB::raw('TIMESTAMPDIFF(YEAR, vendors.birthdate, CURDATE()) as age'));
 
         // Apply search filter (search in users table and vendors table)
         if ($request->search) {

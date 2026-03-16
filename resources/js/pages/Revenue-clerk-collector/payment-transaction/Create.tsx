@@ -1,8 +1,7 @@
-import { Head } from '@inertiajs/react';
-import { Link } from '@inertiajs/react';
-import PaymentTransactionModal from './PaymentTransactionModal';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
+import { Head, Link } from '@inertiajs/react';
+import PaymentTransactionModal from './PaymentTransactionModal';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -42,11 +41,13 @@ export default function PaymentTransactionCreate() {
                         </Link>
                     </div>
                 </div>
-                
+
                 <div className="bg-white rounded-lg shadow-sm p-6">
-                    <PaymentTransactionModal 
+                    <PaymentTransactionModal
                         isOpen={true}
-                        onClose={() => window.location.href = '/rcc/payment-transaction'}
+                        onClose={() =>
+                            (window.location.href = '/rcc/payment-transaction')
+                        }
                         onSubmit={(payment) => {
                             console.log('Payment submitted:', payment);
                             window.location.href = '/rcc/payment-transaction';

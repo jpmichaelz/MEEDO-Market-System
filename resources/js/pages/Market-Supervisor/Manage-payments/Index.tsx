@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import PaymentFilter from './PaymentFilter';
-import PaymentTableList from './PaymentTableList';
+import PaymentTableList, { samplePayments } from './PaymentTableList';
 import type { Payment, PaymentFilters } from './payment_types';
 
 const breadcrumbs = [
@@ -13,7 +13,7 @@ const breadcrumbs = [
 export default function ManagePayments() {
     const page = usePage<{ initialPayments?: { data: Payment[] } }>();
     const initialPayments = useMemo(
-        () => page.props.initialPayments?.data || [],
+        () => page.props.initialPayments?.data || samplePayments,
         [page.props.initialPayments],
     );
 

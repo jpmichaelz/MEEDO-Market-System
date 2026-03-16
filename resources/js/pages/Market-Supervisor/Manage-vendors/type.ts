@@ -6,13 +6,27 @@ export interface vendor {
     contact_number: string;
     role: string;
     image_url: string;
+    // Fields from vendors table (selected in controller)
+    vendor_first_name?: string;
+    vendor_last_name?: string;
+    address?: string;
+    birthdate?: string;
+    sex?: 'male' | 'female';
+    residence?: string;
+    civil_status?: string;
+    occupation?: string;
+    annual_gross_income?: number;
+    account_status?: string;
+    approval_status?: string;
+    rejection_reason?: string;
+    age?: number; // Calculated field from TIMESTAMPDIFF
     vendor?: {
         first_name?: string;
         last_name?: string;
-        contact?: string;
+        contact_number?: string;
         email?: string;
         address?: string;
-        age?: number;
+        birthdate?: string;
         sex?: 'male' | 'female';
         residence?: string;
         civil_status?: string;
@@ -37,13 +51,17 @@ export interface vendor {
     created_at: string;
 }
 
+// Re-export types from filter components for consistency
+export type ApprovalStatus = '' | 'pending' | 'approved' | 'rejected';
+export type SortDirection = '' | 'asc' | 'desc';
+
 export type Filters = {
     search: string;
     role: string;
     supervisor_id: string;
-    sort: string;
+    sort: SortDirection;
     sortBy: string; // 'name' or 'date'
-    approval_status: string;
+    approval_status: ApprovalStatus;
 };
 
 export type PaginatedUsers = {

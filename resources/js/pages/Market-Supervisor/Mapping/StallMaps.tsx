@@ -3,286 +3,207 @@ import { useEffect, useRef, useState } from 'react';
 
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 
-// Actual stall data from SVG - gym_1 to gym_15 with their coordinates
-const stalls = [
-    {
-        id: 'gym_1',
-        x: 1935,
-        y: 685,
-        name: 'Stall 1',
-        label: 'S1',
-        category: 'General',
-        rating: 4.5,
-        reviews: 234,
-        hours: '8:00 AM - 9:00 PM',
-        vendor: 'Vendor 1',
-        status: 'available',
-        price: '₱5,000/month',
-    },
-    {
-        id: 'gym_2',
-        x: 1935,
-        y: 781,
-        name: 'Stall 2',
-        label: 'S2',
-        category: 'General',
-        rating: 4.2,
-        reviews: 189,
-        hours: '9:00 AM - 8:00 PM',
-        vendor: 'Vendor 2',
-        status: 'occupied',
-        price: '₱4,500/month',
-    },
-    {
-        id: 'gym_3',
-        x: 1935,
-        y: 878,
-        name: 'Stall 3',
-        label: 'S3',
-        category: 'General',
-        rating: 4.8,
-        reviews: 412,
-        hours: '10:00 AM - 7:00 PM',
-        vendor: 'Vendor 3',
-        status: 'available',
-        price: '₱6,000/month',
-    },
-    {
-        id: 'gym_4',
-        x: 1805,
-        y: 985,
-        name: 'Stall 4',
-        label: 'S4',
-        category: 'General',
-        rating: 4.3,
-        reviews: 156,
-        hours: '8:00 AM - 9:00 PM',
-        vendor: 'Vendor 4',
-        status: 'available',
-        price: '₱5,200/month',
-    },
-    {
-        id: 'gym_5',
-        x: 1695,
-        y: 985,
-        name: 'Stall 5',
-        label: 'S5',
-        category: 'General',
-        rating: 4.6,
-        reviews: 278,
-        hours: '9:00 AM - 8:00 PM',
-        vendor: 'Vendor 5',
-        status: 'occupied',
-        price: '₱5,800/month',
-    },
-    {
-        id: 'gym_6',
-        x: 1585,
-        y: 985,
-        name: 'Stall 6',
-        label: 'S6',
-        category: 'General',
-        rating: 4.1,
-        reviews: 198,
-        hours: '10:00 AM - 7:00 PM',
-        vendor: 'Vendor 6',
-        status: 'available',
-        price: '₱4,800/month',
-    },
-    {
-        id: 'gym_7',
-        x: 1475,
-        y: 985,
-        name: 'Stall 7',
-        label: 'S7',
-        category: 'General',
-        rating: 4.7,
-        reviews: 345,
-        hours: '8:00 AM - 9:00 PM',
-        vendor: 'Vendor 7',
-        status: 'available',
-        price: '₱5,500/month',
-    },
-    {
-        id: 'gym_8',
-        x: 1365,
-        y: 985,
-        name: 'Stall 8',
-        label: 'S8',
-        category: 'General',
-        rating: 4.4,
-        reviews: 223,
-        hours: '9:00 AM - 8:00 PM',
-        vendor: 'Vendor 8',
-        status: 'occupied',
-        price: '₱5,300/month',
-    },
-    {
-        id: 'gym_9',
-        x: 1095,
-        y: 985,
-        name: 'Stall 9',
-        label: 'S9',
-        category: 'General',
-        rating: 4.9,
-        reviews: 467,
-        hours: '8:00 AM - 9:00 PM',
-        vendor: 'Vendor 9',
-        status: 'available',
-        price: '₱6,200/month',
-    },
-    {
-        id: 'gym_10',
-        x: 985,
-        y: 985,
-        name: 'Stall 10',
-        label: 'S10',
-        category: 'General',
-        rating: 4.0,
-        reviews: 145,
-        hours: '10:00 AM - 7:00 PM',
-        vendor: 'Vendor 10',
-        status: 'available',
-        price: '₱4,600/month',
-    },
-    {
-        id: 'gym_11',
-        x: 875,
-        y: 985,
-        name: 'Stall 11',
-        label: 'S11',
-        category: 'General',
-        rating: 4.5,
-        reviews: 289,
-        hours: '8:00 AM - 9:00 PM',
-        vendor: 'Vendor 11',
-        status: 'occupied',
-        price: '₱5,400/month',
-    },
-    {
-        id: 'gym_12',
-        x: 765,
-        y: 985,
-        name: 'Stall 12',
-        label: 'S12',
-        category: 'General',
-        rating: 4.3,
-        reviews: 201,
-        hours: '9:00 AM - 8:00 PM',
-        vendor: 'Vendor 12',
-        status: 'available',
-        price: '₱5,100/month',
-    },
-    {
-        id: 'gym_13',
-        x: 655,
-        y: 985,
-        name: 'Stall 13',
-        label: 'S13',
-        category: 'General',
-        rating: 4.6,
-        reviews: 334,
-        hours: '10:00 AM - 7:00 PM',
-        vendor: 'Vendor 13',
-        status: 'available',
-        price: '₱5,700/month',
-    },
-    {
-        id: 'gym_14',
-        x: 365,
-        y: 985,
-        name: 'Stall 14',
-        label: 'S14',
-        category: 'General',
-        rating: 4.2,
-        reviews: 178,
-        hours: '8:00 AM - 9:00 PM',
-        vendor: 'Vendor 14',
-        status: 'occupied',
-        price: '₱4,900/month',
-    },
-    {
-        id: 'gym_15',
-        x: 255,
-        y: 985,
-        name: 'Stall 15',
-        label: 'S15',
-        category: 'General',
-        rating: 4.8,
-        reviews: 389,
-        hours: '9:00 AM - 8:00 PM',
-        vendor: 'Vendor 15',
-        status: 'available',
-        price: '₱5,900/month',
-    },
-];
+interface Stall {
+    id: number;
+    stall_number: string;
+    status: string;
+    vendor?: string;
+    rental_rate?: number;
+    establishment: string;
+    gym_id: string;
+}
 
-export default function StallMap() {
+interface StallMapsProps {
+    stalls: Stall[];
+}
+
+// Stall coordinates for SVG positioning
+const stallCoordinates: { [key: string]: { x: number; y: number } } = {
+    gym_1: { x: 1935, y: 685 },
+    gym_2: { x: 1935, y: 781 },
+    gym_3: { x: 1935, y: 878 },
+    gym_4: { x: 1805, y: 985 },
+    gym_5: { x: 1695, y: 985 },
+    gym_6: { x: 1585, y: 985 },
+    gym_7: { x: 1475, y: 985 },
+    gym_8: { x: 1365, y: 985 },
+    gym_9: { x: 1095, y: 985 },
+    gym_10: { x: 985, y: 985 },
+    gym_11: { x: 875, y: 985 },
+    gym_12: { x: 765, y: 985 },
+    gym_13: { x: 655, y: 985 },
+    gym_14: { x: 365, y: 985 },
+    gym_15: { x: 255, y: 985 },
+};
+
+export default function StallMap({ stalls: initialStalls }: StallMapsProps) {
     const [selectedStall, setSelectedStall] = useState<string | null>(null);
+    const [occupiedStalls, setOccupiedStalls] = useState<string[]>([]);
     const [zoomLevel, setZoomLevel] = useState(1);
     const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
     const [isDragging, setIsDragging] = useState(false);
     const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
-    const [hasDragged, setHasDragged] = useState(false);
     const mapRef = useRef<HTMLDivElement>(null);
+
+    // Fetch occupied stalls from API
+    useEffect(() => {
+        const fetchOccupiedStalls = async () => {
+            try {
+                const response = await fetch('/api/stalls/occupied');
+                const data = await response.json();
+
+                // Handle both array and object responses
+                const occupiedIds = Array.isArray(data)
+                    ? data.map((stall: { gym_id: string }) => stall.gym_id)
+                    : Object.values(data).map((stall: any) => stall.gym_id);
+
+                setOccupiedStalls(occupiedIds);
+            } catch (error) {
+                console.error('Error fetching occupied stalls:', error);
+            }
+        };
+
+        fetchOccupiedStalls();
+    }, []);
 
     // ─── SVG Load Handler ───────────────────────────────────────
     const handleSvgLoad = (e: React.SyntheticEvent<HTMLObjectElement>) => {
-        const svgDoc = (e.target as HTMLObjectElement).contentDocument;
-        if (!svgDoc) return;
-
-        // Add click handlers to all stall elements
-        for (let i = 1; i <= 15; i++) {
-            const stallElement = svgDoc.querySelector(
-                `[data-cell-id="gym_${i}"]`,
-            );
-            if (stallElement) {
-                stallElement.addEventListener('click', (event) => {
-                    event.stopPropagation();
-                    alert(`Clicked SVG stall: gym_${i}`);
-                    setSelectedStall(`gym_${i}`);
-                });
-                (stallElement as HTMLElement).style.cursor = 'pointer';
-            }
+        const svgObject = e.target as HTMLObjectElement;
+        const svgDoc = svgObject.contentDocument;
+        if (!svgDoc) {
+            console.error('SVG contentDocument not found');
+            return;
         }
-    };
 
-    // ─── Stall selection ─────────────────────────────────────
-    const handleStallClick = (stallId: string, e: React.MouseEvent) => {
-        e.stopPropagation();
-        alert(`Clicked stall: ${stallId}`);
-        setSelectedStall((prev) => (prev === stallId ? null : stallId));
-    };
+        // Guard against multiple listeners if handleSvgLoad is called multiple times
+        if (
+            (svgDoc as unknown as { _stallMapInitialized?: boolean })
+                ._stallMapInitialized
+        )
+            return;
+        (
+            svgDoc as unknown as { _stallMapInitialized?: boolean }
+        )._stallMapInitialized = true;
 
-    const handleSvgClick = (e: React.MouseEvent) => {
-        // Get the click coordinates relative to the map
-        const mapRect = mapRef.current?.getBoundingClientRect();
-        if (!mapRect) return;
+        // Add a global click listener to the SVG document
+        svgDoc.addEventListener('click', (event) => {
+            // Prevent event bubbling up to the pan/zoom handlers
+            event.stopPropagation();
 
-        const clickX = e.clientX - mapRect.left;
-        const clickY = e.clientY - mapRect.top;
+            const target = event.target as SVGElement;
+            const cellElement = target.closest('[data-cell-id^="gym_"]');
 
-        // Adjust for zoom and pan
-        const adjustedX = (clickX - panOffset.x) / zoomLevel;
-        const adjustedY = (clickY - panOffset.y) / zoomLevel;
-
-        // Check if click is on any stall (with some tolerance)
-        const tolerance = 30; // pixels
-        const clickedStall = stalls.find((stall) => {
-            const distance = Math.sqrt(
-                Math.pow(adjustedX - stall.x, 2) +
-                    Math.pow(adjustedY - stall.y, 2),
-            );
-            return distance <= tolerance;
+            if (cellElement) {
+                const dataCellId = cellElement.getAttribute('data-cell-id');
+                if (dataCellId) {
+                    setSelectedStall(dataCellId);
+                }
+            }
         });
 
-        if (clickedStall) {
-            alert(`Clicked stall: ${clickedStall.id}`);
-            setSelectedStall((prev) =>
-                prev === clickedStall.id ? null : clickedStall.id,
+        // Set cursor to pointer and add initial highlights
+        const gymElements = svgDoc.querySelectorAll('[data-cell-id^="gym_"]');
+        gymElements.forEach((element) => {
+            const dataCellId = element.getAttribute('data-cell-id');
+            const isSelected = dataCellId === selectedStall;
+
+            // Check if this stall is occupied
+            const isOccupied = occupiedStalls.includes(dataCellId || '');
+
+            // Find stall data for more detailed status
+            const stallData = initialStalls.find(
+                (s) => s.gym_id === dataCellId,
             );
-        }
+            const stallStatus = stallData?.status || 'available';
+
+            (element as HTMLElement).style.cursor = 'pointer';
+
+            // Visual feedback for interaction
+            const rect = element.querySelector('rect');
+            if (rect) {
+                if (isSelected) {
+                    rect.style.fill = '#dc2626'; // Bright red for selected
+                    rect.style.stroke = '#991b1b'; // Darker red stroke
+                    rect.style.strokeWidth = '5';
+                    rect.style.opacity = '1';
+                } else if (stallStatus === 'occupied' || isOccupied) {
+                    rect.style.fill = '#dc2626'; // Red for occupied
+                    rect.style.stroke = '#991b1b'; // Darker red stroke
+                    rect.style.strokeWidth = '2';
+                    rect.style.opacity = '0.7';
+                } else if (stallStatus === 'reserved') {
+                    rect.style.fill = '#f59e0b'; // Amber/orange for reserved
+                    rect.style.stroke = '#d97706'; // Darker amber stroke
+                    rect.style.strokeWidth = '2';
+                    rect.style.opacity = '0.8';
+                } else if (stallStatus === 'maintenance') {
+                    rect.style.fill = '#6b7280'; // Gray for maintenance
+                    rect.style.stroke = '#374151'; // Darker gray stroke
+                    rect.style.strokeWidth = '2';
+                    rect.style.opacity = '0.5';
+                } else {
+                    rect.style.fill = '#22c55e'; // Green for available
+                    rect.style.stroke = '#16a34a'; // Darker green stroke
+                    rect.style.strokeWidth = '2';
+                    rect.style.opacity = '1';
+                }
+            }
+        });
+
+        console.log('SVG Interactivity initialized');
     };
+
+    // Update highlights when selectedStall or occupied stalls change
+    useEffect(() => {
+        const svgObject = mapRef.current?.querySelector('object');
+        const svgDoc = svgObject?.contentDocument;
+        if (!svgDoc) return;
+
+        const gymElements = svgDoc.querySelectorAll('[data-cell-id^="gym_"]');
+        gymElements.forEach((element) => {
+            const dataCellId = element.getAttribute('data-cell-id');
+            const isSelected = dataCellId === selectedStall;
+
+            // Check if this stall is occupied
+            const isOccupied = occupiedStalls.includes(dataCellId || '');
+
+            // Find stall data for more detailed status
+            const stallData = initialStalls.find(
+                (s) => s.gym_id === dataCellId,
+            );
+            const stallStatus = stallData?.status || 'available';
+
+            const rect = element.querySelector('rect');
+            if (rect) {
+                if (isSelected) {
+                    rect.style.setProperty('fill', '#dc2626', 'important'); // Bright red for selected
+                    rect.style.setProperty('stroke', '#991b1b', 'important');
+                    rect.style.strokeWidth = '5';
+                    rect.style.opacity = '1';
+                } else if (stallStatus === 'occupied' || isOccupied) {
+                    rect.style.setProperty('fill', '#dc2626', 'important'); // Red for occupied
+                    rect.style.setProperty('stroke', '#991b1b', 'important');
+                    rect.style.strokeWidth = '2';
+                    rect.style.opacity = '0.7';
+                } else if (stallStatus === 'reserved') {
+                    rect.style.setProperty('fill', '#f59e0b', 'important'); // Amber/orange for reserved
+                    rect.style.setProperty('stroke', '#d97706', 'important');
+                    rect.style.strokeWidth = '2';
+                    rect.style.opacity = '0.8';
+                } else if (stallStatus === 'maintenance') {
+                    rect.style.setProperty('fill', '#6b7280', 'important'); // Gray for maintenance
+                    rect.style.setProperty('stroke', '#374151', 'important');
+                    rect.style.strokeWidth = '2';
+                    rect.style.opacity = '0.5';
+                } else {
+                    rect.style.setProperty('fill', '#22c55e', 'important'); // Green for available
+                    rect.style.setProperty('stroke', '#16a34a', 'important');
+                    rect.style.strokeWidth = '2';
+                    rect.style.opacity = '1';
+                }
+            }
+        });
+    }, [selectedStall, occupiedStalls, initialStalls]);
 
     // ─── Drag handling ───────────────────────────────────────
     const handleMouseDown = (e: React.MouseEvent) => {
@@ -290,7 +211,6 @@ export default function StallMap() {
         e.stopPropagation();
 
         setIsDragging(true);
-        setHasDragged(false);
         setDragStart({
             x: e.clientX - panOffset.x,
             y: e.clientY - panOffset.y,
@@ -313,20 +233,12 @@ export default function StallMap() {
 
         if (dragDistance > 5) {
             // 5px threshold
-            setHasDragged(true);
             setPanOffset(newOffset);
         }
     };
 
-    const handleMouseUp = (e: React.MouseEvent) => {
+    const handleMouseUp = () => {
         setIsDragging(false);
-
-        // Only handle click if we didn't drag
-        if (!hasDragged) {
-            handleSvgClick(e);
-        }
-
-        setHasDragged(false);
     };
 
     const handleMouseLeave = () => {
@@ -457,13 +369,41 @@ export default function StallMap() {
                             Zoom: {Math.round(zoomLevel * 100)}%
                         </div>
 
+                        {/* Map Legend */}
+                        <div className="absolute top-16 left-4 z-30 bg-white rounded-lg shadow-md border border-gray-200 p-2.5 flex flex-col gap-2 min-w-[120px]">
+                            <div className="flex items-center gap-2">
+                                <div className="w-3 h-3 rounded bg-[#22c55e] border border-[#16a34a]"></div>
+                                <span className="text-[10px] font-semibold text-gray-600 uppercase tracking-tight">
+                                    Available
+                                </span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <div className="w-3 h-3 rounded bg-[#dc2626] border border-[#991b1b]"></div>
+                                <span className="text-[10px] font-semibold text-gray-600 uppercase tracking-tight">
+                                    Occupied
+                                </span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <div className="w-3 h-3 rounded bg-[#f59e0b] border border-[#d97706]"></div>
+                                <span className="text-[10px] font-semibold text-gray-600 uppercase tracking-tight">
+                                    Reserved
+                                </span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <div className="w-3 h-3 rounded bg-[#6b7280] border border-[#374151]"></div>
+                                <span className="text-[10px] font-semibold text-gray-600 uppercase tracking-tight">
+                                    Maintenance
+                                </span>
+                            </div>
+                        </div>
+
                         <div className="relative w-full h-full overflow-hidden">
                             <div
                                 className="w-full h-full transition-transform duration-150 ease-out"
                                 style={{
                                     transform: `scale(${zoomLevel}) translate(${panOffset.x}px, ${panOffset.y}px)`,
                                     transformOrigin: '0 0',
-                                    cursor: 'default',
+                                    cursor: isDragging ? 'grabbing' : 'grab',
                                 }}
                             >
                                 <object
@@ -471,51 +411,36 @@ export default function StallMap() {
                                     type="image/svg+xml"
                                     className="w-full h-full object-contain select-none"
                                     onLoad={handleSvgLoad}
+                                    style={{ pointerEvents: 'all' }}
                                 />
 
-                                {/* Stall Markers */}
-                                {stalls.map((stall) => (
-                                    <div
-                                        key={stall.id}
-                                        className="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer group"
-                                        style={{
-                                            left: `${stall.x}px`,
-                                            top: `${stall.y}px`,
-                                            width: '40px',
-                                            height: '40px',
-                                            zIndex:
-                                                selectedStall === stall.id
-                                                    ? 20
-                                                    : 10,
-                                        }}
-                                        onClick={(e) =>
-                                            handleStallClick(stall.id, e)
-                                        }
-                                    >
-                                        <div
-                                            className={`w-6 h-6 rounded-full border-3 border-white shadow-lg transition-all duration-150 ${
-                                                stall.status === 'available'
-                                                    ? 'bg-green-500 hover:bg-green-600'
-                                                    : 'bg-red-500 hover:bg-red-600'
-                                            } ${selectedStall === stall.id ? 'scale-125 ring-2 ring-blue-400' : 'hover:scale-125'}`}
-                                        />
+                                {/* Stall Information Popup */}
+                                {selectedStall &&
+                                    (() => {
+                                        const stallData = initialStalls.find(
+                                            (s) => s.gym_id === selectedStall,
+                                        );
+                                        const coords =
+                                            stallCoordinates[selectedStall];
+                                        if (!stallData || !coords) return null;
 
-                                        {/* Label tooltip on hover */}
-                                        <div className="absolute top-8 left-1/2 -translate-x-1/2 bg-gray-900/90 text-white text-xs px-2.5 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">
-                                            {stall.label}
-                                        </div>
-
-                                        {/* Popup */}
-                                        {selectedStall === stall.id && (
+                                        return (
                                             <div
-                                                className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 bg-white border border-gray-200 rounded-lg shadow-xl p-4 z-30 w-72 min-w-max"
+                                                className="absolute bg-white border-2 border-blue-500 rounded-lg shadow-2xl p-4 z-50 w-80 min-w-max"
+                                                style={{
+                                                    left: `${coords.x}px`,
+                                                    top: `${coords.y - 80}px`,
+                                                    transform:
+                                                        'translate(-50%, -100%)',
+                                                }}
                                                 onClick={(e) =>
                                                     e.stopPropagation()
                                                 }
                                             >
                                                 <div className="flex justify-between items-start mb-3">
                                                     <h3 className="font-semibold text-gray-900 text-lg">
-                                                        {stall.name}
+                                                        Stall{' '}
+                                                        {stallData.stall_number}
                                                     </h3>
                                                     <button
                                                         onClick={(e) => {
@@ -531,52 +456,55 @@ export default function StallMap() {
                                                 </div>
 
                                                 <div className="space-y-2 text-sm">
-                                                    <p className="text-gray-600">
-                                                        {stall.category}
-                                                    </p>
-                                                    <p>
-                                                        Vendor:{' '}
-                                                        <span className="font-medium">
-                                                            {stall.vendor}
-                                                        </span>
-                                                    </p>
                                                     <p>
                                                         Status:{' '}
                                                         <span
-                                                            className={`font-semibold ${
-                                                                stall.status ===
+                                                            className={`font-semibold capitalize ${
+                                                                stallData.status ===
                                                                 'available'
                                                                     ? 'text-green-600'
-                                                                    : 'text-red-600'
+                                                                    : stallData.status ===
+                                                                        'occupied'
+                                                                      ? 'text-red-600'
+                                                                      : stallData.status ===
+                                                                          'reserved'
+                                                                        ? 'text-amber-600'
+                                                                        : 'text-gray-600'
                                                             }`}
                                                         >
-                                                            {stall.status.toUpperCase()}
+                                                            {stallData.status}
                                                         </span>
                                                     </p>
-                                                    <p className="font-medium text-lg">
-                                                        {stall.price}
-                                                    </p>
+                                                    {stallData.vendor && (
+                                                        <p>
+                                                            Vendor:{' '}
+                                                            <span className="font-medium">
+                                                                {
+                                                                    stallData.vendor
+                                                                }
+                                                            </span>
+                                                        </p>
+                                                    )}
+                                                    {stallData.rental_rate && (
+                                                        <p className="font-medium text-lg">
+                                                            ₱
+                                                            {stallData.rental_rate.toLocaleString()}
+                                                            /month
+                                                        </p>
+                                                    )}
                                                     <p className="text-gray-600">
-                                                        {stall.hours}
+                                                        {stallData.establishment
+                                                            .replace('_', ' ')
+                                                            .replace(
+                                                                /\b\w/g,
+                                                                (l) =>
+                                                                    l.toUpperCase(),
+                                                            )}
                                                     </p>
-
-                                                    <div className="flex items-center pt-2">
-                                                        <span className="text-yellow-500 text-lg">
-                                                            ★
-                                                        </span>
-                                                        <span className="ml-1.5 font-medium">
-                                                            {stall.rating}
-                                                        </span>
-                                                        <span className="text-gray-500 ml-1 text-xs">
-                                                            ({stall.reviews}{' '}
-                                                            reviews)
-                                                        </span>
-                                                    </div>
                                                 </div>
                                             </div>
-                                        )}
-                                    </div>
-                                ))}
+                                        );
+                                    })()}
                             </div>
                         </div>
                     </div>
