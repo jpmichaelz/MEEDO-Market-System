@@ -21,6 +21,7 @@ use App\Http\Controllers\MarketSupervisor\VendorManagement\DeleteVendorControlle
 use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentController;
 use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentReportsController;
 use App\Http\Controllers\MarketSupervisor\RentalApplication\ViewRentalApplicationsController;
+use App\Http\Controllers\MarketSupervisor\RentalApplication\UpdateRentalApplicationController;
 use App\Http\Controllers\MarketSupervisor\StallMappingController;
 use App\Http\Controllers\NotificationController;
 
@@ -123,6 +124,7 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
 
     // Rental Applications
     Route::get('rental-applications', ViewRentalApplicationsController::class)->name('rental-applications.index');
+    Route::patch('rental-applications/{id}', [UpdateRentalApplicationController::class, '__invoke'])->name('rental-applications.update');
 
     // Vendor Compliance
     Route::get('vendor-compliance', function () {

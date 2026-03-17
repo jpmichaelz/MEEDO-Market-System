@@ -12,19 +12,55 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { vendor } from '../Manage-vendors/type';
 import { formatFilipinoTime } from '../Manage-vendors/Utils';
+interface RentalApplication {
+    application_id: number;
+    vendor_id: number;
+    stall_id: number;
+    application_status: 'draft' | 'under_review' | 'approved' | 'pending';
+    submitted_at: string;
+    reviewed_at?: string;
+    reviewed_by?: number;
+    rejection_reason?: string;
+    notes?: string;
+    created_at: string;
+    updated_at: string;
+
+    // Nested objects
+    vendor: {
+        vendor_id: number;
+        user_id: number;
+        first_name: string;
+        last_name: string;
+        email: string;
+        contact_number: string;
+        address?: string;
+        approval_status: string;
+        account_status: string;
+    };
+
+    stall: {
+        stall_id: number;
+        stall_number: string;
+        rental_rate: string;
+        status: string;
+        establishment: 'terminal' | 'public_market' | 'public_gymnasium';
+    };
+}
 
 interface RentalApplicationTableListProps {
-    applications: vendor[];
-    loading: boolean;
-    handleViewApplication: (application: vendor) => void;
-    handleToggleApproval: (application: vendor, checked: boolean) => void;
+    applications: RentalApplication[];
+    loading?: boolean;
+    handleViewApplication: (application: RentalApplication) => void;
+    handleToggleApproval: (
+        application: RentalApplication,
+        checked: boolean,
+    ) => void;
 }
 
 export default function RentalApplicationTableList({
     applications,
-    loading,
+    loading = false,
     handleViewApplication,
     handleToggleApproval,
 }: RentalApplicationTableListProps) {
@@ -34,11 +70,20 @@ export default function RentalApplicationTableList({
         return `${firstInitial}${lastInitial}`.toUpperCase();
     };
 
+    const getEstablishmentDisplay = (establishment: string) => {
+        const establishmentMap: Record<string, string> = {
+            terminal: 'Terminal',
+            public_market: 'Public Market',
+            public_gymnasium: 'Public Gymnasium',
+        };
+        return establishmentMap[establishment] || establishment;
+    };
+
     return (
-        <div className="rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm overflow-hidden">
-            <div className="overflow-x-auto">
-                <Table className="w-full">
-                    <TableHeader className="bg-slate-50/50 dark:bg-slate-900/50">
+        <div className="rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm">
+            <div className="max-h-[600px] overflow-y-auto">
+                <Table className="w-full sticky top-0">
+                    <TableHeader className="bg-slate-50/50 dark:bg-slate-900/50 sticky top-0 z-10">
                         <TableRow className="hover:bg-transparent">
                             <TableHead className="w-[80px] text-[11px] uppercase tracking-wider font-semibold">
                                 ID
@@ -46,8 +91,11 @@ export default function RentalApplicationTableList({
                             <TableHead className="min-w-[200px] text-[11px] uppercase tracking-wider font-semibold">
                                 Applicant
                             </TableHead>
+                            <TableHead className="min-w-[120px] text-[11px] uppercase tracking-wider font-semibold">
+                                Stall Number
+                            </TableHead>
                             <TableHead className="min-w-[150px] text-[11px] uppercase tracking-wider font-semibold">
-                                Stall Interest
+                                Establishment
                             </TableHead>
                             <TableHead className="w-[120px] text-center text-[11px] uppercase tracking-wider font-semibold">
                                 Status
@@ -68,7 +116,7 @@ export default function RentalApplicationTableList({
                         {loading ? (
                             <TableRow>
                                 <TableCell
-                                    colSpan={7}
+                                    colSpan={8}
                                     className="h-48 text-center"
                                 >
                                     <div className="flex flex-col items-center justify-center gap-3">
@@ -82,7 +130,7 @@ export default function RentalApplicationTableList({
                         ) : applications.length === 0 ? (
                             <TableRow>
                                 <TableCell
-                                    colSpan={7}
+                                    colSpan={8}
                                     className="h-48 text-center"
                                 >
                                     <div className="flex flex-col items-center justify-center py-10 opacity-60">
@@ -96,119 +144,154 @@ export default function RentalApplicationTableList({
                                 </TableCell>
                             </TableRow>
                         ) : (
-                            applications.map((app) => (
-                                <TableRow
-                                    key={app.user_id}
-                                    className="group transition-colors hover:bg-slate-50/50 dark:hover:bg-slate-900/40"
-                                >
-                                    <TableCell className="py-4 font-mono text-[11px] text-muted-foreground">
-                                        #{app.user_id}
-                                    </TableCell>
+                            applications.map((app) => {
+                                return (
+                                    <TableRow
+                                        key={app.application_id}
+                                        className="group transition-colors hover:bg-slate-50/50 dark:hover:bg-slate-900/40"
+                                    >
+                                        <TableCell className="py-4 font-mono text-[11px] text-muted-foreground">
+                                            #{app.application_id}
+                                        </TableCell>
 
-                                    <TableCell className="py-4">
-                                        <div className="flex items-center gap-3">
-                                            <Avatar className="h-8 w-8 border border-slate-200 dark:border-slate-800">
-                                                <AvatarFallback className="bg-blue-50 text-blue-700 text-[10px] font-bold dark:bg-blue-900/30 dark:text-blue-300">
-                                                    {getInitials(
-                                                        app.vendor
-                                                            ?.first_name ??
-                                                            app.first_name ??
-                                                            '',
-                                                        app.vendor?.last_name ??
-                                                            app.last_name ??
-                                                            '',
-                                                    )}
-                                                </AvatarFallback>
-                                            </Avatar>
-                                            <div className="flex flex-col">
-                                                <span className="font-semibold text-sm text-slate-900 dark:text-slate-100 tracking-tight">
-                                                    {app.vendor?.first_name ??
-                                                        app.first_name ??
-                                                        ''}{' '}
-                                                    {app.vendor?.last_name ??
-                                                        app.last_name ??
-                                                        ''}
-                                                </span>
-                                                <span className="text-[10px] text-muted-foreground">
-                                                    {app.vendor
-                                                        ?.contact_number ||
-                                                        app.email}
+                                        <TableCell className="py-4">
+                                            <div className="flex items-center gap-3">
+                                                <Avatar className="h-8 w-8 border border-slate-200 dark:border-slate-800">
+                                                    <AvatarFallback className="bg-bl    ue-50 text-blue-700 text-[10px] font-bold dark:bg-blue-900/30 dark:text-blue-300">
+                                                        {getInitials(
+                                                            app.vendor
+                                                                ?.first_name ||
+                                                                '',
+                                                            app.vendor
+                                                                ?.last_name ||
+                                                                '',
+                                                        )}
+                                                    </AvatarFallback>
+                                                </Avatar>
+                                                <div className="flex flex-col">
+                                                    <span className="font-semibold text-sm text-slate-900 dark:text-slate-100 tracking-tight">
+                                                        {app.vendor
+                                                            ?.first_name ||
+                                                            ''}{' '}
+                                                        {app.vendor
+                                                            ?.last_name || ''}
+                                                    </span>
+                                                    <span className="text-[10px] text-muted-foreground">
+                                                        {app.vendor
+                                                            ?.contact_number ||
+                                                            app.vendor?.email}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </TableCell>
+
+                                        <TableCell className="py-4 font-medium text-xs">
+                                            <span className="text-slate-600 dark:text-slate-400">
+                                                {app.stall?.stall_number ||
+                                                    'N/A'}
+                                            </span>
+                                        </TableCell>
+
+                                        <TableCell className="py-4">
+                                            <div className="flex items-center gap-2">
+                                                <div
+                                                    className={`w-2 h-2 rounded-full ${
+                                                        app.stall
+                                                            ?.establishment ===
+                                                        'terminal'
+                                                            ? 'bg-blue-500'
+                                                            : app.stall
+                                                                    ?.establishment ===
+                                                                'public_market'
+                                                              ? 'bg-green-500'
+                                                              : app.stall
+                                                                      ?.establishment ===
+                                                                  'public_gymnasium'
+                                                                ? 'bg-purple-500'
+                                                                : 'bg-gray-400'
+                                                    }`}
+                                                />
+                                                <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                                                    {app.stall?.establishment
+                                                        ? getEstablishmentDisplay(
+                                                              app.stall
+                                                                  ?.establishment,
+                                                          )
+                                                        : 'N/A'}
                                                 </span>
                                             </div>
-                                        </div>
-                                    </TableCell>
+                                        </TableCell>
 
-                                    <TableCell className="py-4 font-medium text-xs">
-                                        {/* Assuming there's a selected_stall or similar in the future, 
-                                            for now we just fallback or show address as interest area */}
-                                        <span className="text-slate-600 dark:text-slate-400">
-                                            {app.vendor?.address || 'N/A'}
-                                        </span>
-                                    </TableCell>
-
-                                    <TableCell className="py-4 text-center">
-                                        <Badge
-                                            className={`text-[10px] font-bold ${
-                                                app.vendor?.approval_status ===
-                                                'approved'
-                                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-900'
-                                                    : app.vendor
-                                                            ?.approval_status ===
-                                                        'rejected'
-                                                      ? 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-400 dark:border-red-900'
-                                                      : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900'
-                                            }`}
-                                            variant="outline"
-                                        >
-                                            {app.vendor?.approval_status ||
-                                                'pending'}
-                                        </Badge>
-                                    </TableCell>
-
-                                    <TableCell className="py-4 text-center">
-                                        <div className="flex items-center justify-center">
-                                            <Switch
-                                                checked={
-                                                    app.vendor
-                                                        ?.approval_status ===
+                                        <TableCell className="py-4 text-center">
+                                            <Badge
+                                                className={`text-[10px] font-bold ${
+                                                    app.application_status ===
                                                     'approved'
-                                                }
-                                                onCheckedChange={(
-                                                    checked: boolean,
-                                                ) =>
-                                                    handleToggleApproval(
-                                                        app,
-                                                        checked,
-                                                    )
-                                                }
-                                                className="data-[state=checked]:bg-emerald-500"
-                                            />
-                                        </div>
-                                    </TableCell>
-
-                                    <TableCell className="py-4 text-center">
-                                        <span className="text-xs text-slate-600 dark:text-slate-400">
-                                            {formatFilipinoTime(app.created_at)}
-                                        </span>
-                                    </TableCell>
-
-                                    <TableCell className="py-4 text-right pr-6">
-                                        <div className="flex items-center justify-end gap-1">
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                className="h-8 gap-1.5 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 text-xs"
-                                                onClick={() =>
-                                                    handleViewApplication(app)
-                                                }
+                                                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-900'
+                                                        : app.application_status ===
+                                                            'under_review'
+                                                          ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/30 dark:text-blue-400 dark:border-blue-900'
+                                                          : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900'
+                                                }`}
+                                                variant="outline"
                                             >
-                                                <Eye className="h-3.5 w-3.5" />
-                                                View Details
-                                            </Button>
-                                        </div>
-                                    </TableCell>
-                                </TableRow>
-                            ))
+                                                {app.application_status ||
+                                                    'pending'}
+                                            </Badge>
+                                        </TableCell>
+
+                                        <TableCell className="py-4 text-center">
+                                            <div className="flex items-center justify-center">
+                                                <Switch
+                                                    checked={
+                                                        app.application_status ===
+                                                        'approved'
+                                                    }
+                                                    onCheckedChange={(
+                                                        checked: boolean,
+                                                    ) =>
+                                                        handleToggleApproval(
+                                                            app,
+                                                            checked,
+                                                        )
+                                                    }
+                                                    className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-amber-500 cursor-pointer"
+                                                    disabled={
+                                                        app.application_status ===
+                                                        'under_review'
+                                                    }
+                                                />
+                                            </div>
+                                        </TableCell>
+
+                                        <TableCell className="py-4 text-center">
+                                            <span className="text-xs text-slate-600 dark:text-slate-400">
+                                                {formatFilipinoTime(
+                                                    app.submitted_at,
+                                                )}
+                                            </span>
+                                        </TableCell>
+
+                                        <TableCell className="py-4 text-right pr-6">
+                                            <div className="flex items-center justify-end gap-1">
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    className="h-8 gap-1.5 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 text-xs"
+                                                    onClick={() =>
+                                                        handleViewApplication(
+                                                            app,
+                                                        )
+                                                    }
+                                                >
+                                                    <Eye className="h-3.5 w-3.5" />
+                                                    View Details
+                                                </Button>
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                );
+                            })
                         )}
                     </TableBody>
                 </Table>

@@ -109,7 +109,7 @@ export default function HeadReports() {
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Reports" />
-            <div className="h-screen bg-gradient-to-br from-blue-50 to-indigo-50 p-3 overflow-hidden">
+            <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 p-3 overflow-y-auto">
                 {/* Page Header */}
                 <div className="mb-4">
                     <h1 className="text-xl font-bold text-blue-900 flex items-center gap-2">

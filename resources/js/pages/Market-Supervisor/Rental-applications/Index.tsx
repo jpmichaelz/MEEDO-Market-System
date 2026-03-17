@@ -1,12 +1,47 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { route } from 'ziggy-js';
 
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
-import type { vendor } from '../Manage-vendors/type';
 import { ViewVendorModal } from '../Manage-vendors/View';
+import RentalApplicationFilter from './RentalApplicationFilter';
 import RentalApplicationTableList from './RentalApplicationTableList';
+
+interface RentalApplication {
+    application_id: number;
+    vendor_id: number;
+    stall_id: number;
+    application_status: 'draft' | 'under_review' | 'approved' | 'pending';
+    submitted_at: string;
+    reviewed_at?: string;
+    reviewed_by?: number;
+    rejection_reason?: string;
+    notes?: string;
+    created_at: string;
+    updated_at: string;
+
+    // Nested objects
+    vendor: {
+        vendor_id: number;
+        user_id: number;
+        first_name: string;
+        last_name: string;
+        email: string;
+        contact_number: string;
+        address?: string;
+        approval_status: string;
+        account_status: string;
+    };
+
+    stall: {
+        stall_id: number;
+        stall_number: string;
+        rental_rate: string;
+        status: string;
+        establishment: 'terminal' | 'public_market' | 'public_gymnasium';
+    };
+}
 
 const breadcrumbs = [
     {
@@ -16,86 +51,124 @@ const breadcrumbs = [
 ];
 
 export default function RentalApplicationsIndex() {
-    const page = usePage<{ initialApplications?: { data: vendor[] } }>();
+    const page = usePage<{
+        initialApplications?: { data: RentalApplication[] };
+    }>();
     const initialApplications = useMemo(
         () => page.props.initialApplications?.data || [],
         [page.props.initialApplications],
     );
 
-    const [filters, setFilters] = useState({
-        search: '',
-        approval_status: 'pending',
-        sort: 'desc',
-    });
-    const [loading, setLoading] = useState(false);
-    const [applications, setApplications] = useState(initialApplications);
+    console.log('Initial applications loaded:', initialApplications);
+
+    const [applications, setApplications] =
+        useState<RentalApplication[]>(initialApplications);
     const [isViewModalOpen, setIsViewModalOpen] = useState(false);
-    const [viewingApplication, setViewingApplication] = useState<vendor | null>(
-        null,
-    );
+    const [viewingApplication, setViewingApplication] =
+        useState<RentalApplication | null>(null);
 
-    const fetchFilteredApplications = useCallback(async () => {
-        setLoading(true);
-        try {
-            const params = new URLSearchParams(filters).toString();
-            const response = await fetch(
-                `/market-supervisor/rental-applications?${params}`,
-                {
-                    headers: {
-                        Accept: 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest',
-                    },
-                },
-            );
-
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const data = await response.json();
-            setApplications(data.data);
-        } catch (err) {
-            console.error('Failed to load applications:', err);
-            toast.error('Failed to update application list');
-        } finally {
-            setLoading(false);
-        }
-    }, [filters]);
-
-    useEffect(() => {
-        fetchFilteredApplications();
-    }, [filters, fetchFilteredApplications]);
-
-    const handleViewApplication = (application: vendor) => {
+    const handleViewApplication = (application: RentalApplication) => {
         setViewingApplication(application);
         setIsViewModalOpen(true);
     };
 
-    const handleToggleApproval = (application: vendor, checked: boolean) => {
+    const [filters, setFilters] = useState({
+        search: '',
+        alphabeticalSort: '' as '' | 'asc' | 'desc',
+        dateSort: '' as '' | 'asc' | 'desc',
+        applicationStatus: '',
+    });
+
+    const handleFilterChange = (key: string, value: string) => {
+        setFilters((prev) => ({
+            ...prev,
+            [key]: value,
+        }));
+    };
+
+    // Apply filters to applications
+    const filteredApplications = useMemo(() => {
+        let filtered = [...applications];
+
+        // Search filter
+        if (filters.search) {
+            const searchLower = filters.search.toLowerCase();
+            filtered = filtered.filter(
+                (app) =>
+                    app.vendor.first_name.toLowerCase().includes(searchLower) ||
+                    app.vendor.last_name.toLowerCase().includes(searchLower) ||
+                    app.vendor.email.toLowerCase().includes(searchLower),
+            );
+        }
+
+        // Status filter
+        if (filters.applicationStatus) {
+            filtered = filtered.filter(
+                (app) => app.application_status === filters.applicationStatus,
+            );
+        }
+
+        // Alphabetical sort
+        if (filters.alphabeticalSort) {
+            filtered.sort((a, b) => {
+                const nameA =
+                    `${a.vendor.first_name} ${a.vendor.last_name}`.toLowerCase();
+                const nameB =
+                    `${b.vendor.first_name} ${b.vendor.last_name}`.toLowerCase();
+                return filters.alphabeticalSort === 'asc'
+                    ? nameA.localeCompare(nameB)
+                    : nameB.localeCompare(nameA);
+            });
+        }
+
+        // Date sort
+        if (filters.dateSort) {
+            filtered.sort((a, b) => {
+                const dateA = new Date(a.submitted_at).getTime();
+                const dateB = new Date(b.submitted_at).getTime();
+                return filters.dateSort === 'asc'
+                    ? dateA - dateB
+                    : dateB - dateA;
+            });
+        }
+
+        return filtered;
+    }, [applications, filters]);
+
+    const handleToggleApproval = (
+        application: RentalApplication,
+        checked: boolean,
+    ) => {
         const newStatus = checked ? 'approved' : 'pending';
 
+        console.log('Toggling approval:', {
+            applicationId: application.application_id,
+            currentStatus: application.application_status,
+            newStatus: newStatus,
+            checked: checked,
+        });
+
         router.patch(
-            route('market-supervisor.vendors.approve', {
-                id: application.user_id,
-            }),
-            { approval_status: newStatus },
+            route(
+                'market-supervisor.rental-applications.update',
+                application.application_id,
+            ),
+            { application_status: newStatus },
             {
                 onSuccess: () => {
                     toast.success(
-                        `Application ${newStatus === 'approved' ? 'approved' : 'revoked'}`,
+                        `Application ${newStatus === 'approved' ? 'approved' : 'set to pending'}`,
                     );
                     setApplications((prev) =>
                         prev.map((app) =>
-                            app.user_id === application.user_id
-                                ? {
-                                      ...app,
-                                      vendor: {
-                                          ...app.vendor!,
-                                          approval_status: newStatus,
-                                      },
-                                  }
+                            app.application_id === application.application_id
+                                ? { ...app, application_status: newStatus }
                                 : app,
                         ),
                     );
                 },
-                onError: () => {
+                onError: (errors) => {
+                    console.error('Update failed:', errors);
                     toast.error('Failed to update approval status');
                 },
             },
@@ -118,8 +191,8 @@ export default function RentalApplicationsIndex() {
                                             Rental Applications
                                         </h1>
                                         <span className="rounded-md bg-blue-600/10 dark:bg-blue-500/20 border border-blue-600/20 dark:border-blue-500/30 px-2 py-0.5 text-xs font-bold text-blue-700 dark:text-blue-400">
-                                            {applications.length} Pending
-                                            Approval
+                                            {filteredApplications.length}{' '}
+                                            Applications
                                         </span>
                                     </div>
                                     <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mt-0.5">
@@ -129,26 +202,13 @@ export default function RentalApplicationsIndex() {
                                 </div>
                             </div>
                         </div>
-
-                        {/* Search bar placeholder */}
-                        <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex gap-4">
-                            <input
-                                type="text"
-                                placeholder="Search applicants..."
-                                className="flex-1 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                value={filters.search}
-                                onChange={(e) =>
-                                    setFilters((prev) => ({
-                                        ...prev,
-                                        search: e.target.value,
-                                    }))
-                                }
-                            />
-                        </div>
+                        <RentalApplicationFilter
+                            filters={filters}
+                            onFilterChange={handleFilterChange}
+                        />
 
                         <RentalApplicationTableList
-                            applications={applications}
-                            loading={loading}
+                            applications={filteredApplications}
                             handleViewApplication={handleViewApplication}
                             handleToggleApproval={handleToggleApproval}
                         />
@@ -162,7 +222,35 @@ export default function RentalApplicationsIndex() {
                     setIsViewModalOpen(open);
                     if (!open) setViewingApplication(null);
                 }}
-                vendor={viewingApplication}
+                vendor={
+                    viewingApplication
+                        ? {
+                              user_id: viewingApplication.vendor.user_id,
+                              first_name: viewingApplication.vendor.first_name,
+                              last_name: viewingApplication.vendor.last_name,
+                              email: viewingApplication.vendor.email,
+                              contact_number:
+                                  viewingApplication.vendor.contact_number,
+                              role: 'vendor',
+                              image_url: '',
+                              vendor: {
+                                  first_name:
+                                      viewingApplication.vendor.first_name,
+                                  last_name:
+                                      viewingApplication.vendor.last_name,
+                                  email: viewingApplication.vendor.email,
+                                  contact_number:
+                                      viewingApplication.vendor.contact_number,
+                                  address: viewingApplication.vendor.address,
+                                  approval_status:
+                                      viewingApplication.vendor.approval_status,
+                                  account_status:
+                                      viewingApplication.vendor.account_status,
+                              },
+                              created_at: viewingApplication.created_at,
+                          }
+                        : null
+                }
             />
         </AppSidebarLayout>
     );

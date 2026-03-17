@@ -8,9 +8,8 @@ import { useNotifications } from '@/hooks/use-notifications';
 
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import marketSupervisorRoutes from '@/routes/market-supervisor';
-import { approve, destroy, reject } from '@/routes/market-supervisor/vendors';
+import { approve, destroy } from '@/routes/market-supervisor/vendors';
 
-import { EditVendorModal } from './Edit';
 import type { vendor } from './type';
 
 import VendorFilter from './VendorFilter';
@@ -58,8 +57,6 @@ export default function ManageVendors() {
     const loading = false; // Client-side filtering is instant
     const [isViewModalOpen, setIsViewModalOpen] = useState(false);
     const [viewingVendor, setViewingVendor] = useState<vendor | null>(null);
-    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-    const [editingVendor, setEditingVendor] = useState<vendor | null>(null);
 
     // Update allVendors when initialVendors changes
     useEffect(() => {
@@ -160,27 +157,9 @@ export default function ManageVendors() {
         }
     };
 
-    const handleEditVendor = async (vendor: vendor) => {
-        // Get the most up-to-date vendor data from the vendors array
-        const currentVendor = vendors.find((v) => v.user_id === vendor.user_id);
-        if (currentVendor) {
-            setEditingVendor(currentVendor);
-            setIsEditModalOpen(true);
-        } else {
-            // Fallback to basic vendor data if fetch fails
-            setEditingVendor(vendor);
-            setIsEditModalOpen(true);
-        }
-    };
-
     const handleCloseViewModal = (open: boolean) => {
         setIsViewModalOpen(open);
         if (!open) setViewingVendor(null);
-    };
-
-    const handleCloseEditModal = (open: boolean) => {
-        setIsEditModalOpen(open);
-        if (!open) setEditingVendor(null);
     };
 
     const handleDeleteVendor = async (
@@ -257,12 +236,12 @@ export default function ManageVendors() {
                         ),
                     );
 
-                    // Update the editing vendor if the modal is open
+                    // Update the viewing vendor if the modal is open
                     if (
-                        editingVendor &&
-                        editingVendor.user_id === vendor.user_id
+                        viewingVendor &&
+                        viewingVendor.user_id === vendor.user_id
                     ) {
-                        setEditingVendor((prev) =>
+                        setViewingVendor((prev) =>
                             prev
                                 ? {
                                       ...prev,
@@ -301,77 +280,6 @@ export default function ManageVendors() {
                 },
                 onFinish: () => {
                     console.log('Approval request finished');
-                },
-            },
-        );
-    };
-
-    const handleRejectLetter = (vendor: vendor, reason: string) => {
-        console.log(
-            'Rejecting letter for vendor:',
-            vendor.user_id,
-            'reason:',
-            reason,
-        );
-
-        router.patch(
-            reject({ id: vendor.user_id }).url,
-            { rejection_reason: reason },
-            {
-                onSuccess: (page) => {
-                    console.log('Rejection successful:', page);
-
-                    // Update local state
-                    setAllVendors((prev) =>
-                        prev.map((v) =>
-                            v.user_id === vendor.user_id
-                                ? {
-                                      ...v,
-                                      vendor: {
-                                          ...v.vendor!,
-                                          approval_status: 'rejected',
-                                          rejection_reason: reason,
-                                          letter_of_intent: null, // Clear the LOI
-                                      },
-                                  }
-                                : v,
-                        ),
-                    );
-
-                    // Update the viewing vendor if the modal is open
-                    if (
-                        viewingVendor &&
-                        viewingVendor.user_id === vendor.user_id
-                    ) {
-                        setViewingVendor((prev) =>
-                            prev
-                                ? {
-                                      ...prev,
-                                      vendor: {
-                                          ...prev.vendor!,
-                                          approval_status: 'rejected',
-                                          rejection_reason: reason,
-                                          letter_of_intent: null, // Clear the LOI
-                                      },
-                                  }
-                                : null,
-                        );
-                    }
-
-                    // Show rejection notification
-                    notifyVendorRejected(getVendorName(vendor), reason, {
-                        description:
-                            'Letter of intent was rejected. Vendor can upload a new one.',
-                    });
-                },
-                onError: (errors) => {
-                    console.error('Failed to reject letter:', errors);
-                    showWarning(
-                        `Failed to reject letter for ${getVendorName(vendor)}`,
-                    );
-                },
-                onFinish: () => {
-                    console.log('Rejection request finished');
                 },
             },
         );
@@ -416,7 +324,6 @@ export default function ManageVendors() {
                             vendors={vendors}
                             loading={loading}
                             handleViewVendor={handleViewVendor}
-                            handleEditVendor={handleEditVendor}
                             handleDeleteVendor={handleDeleteVendor}
                             handleToggleApproval={handleToggleApproval}
                         />
@@ -428,14 +335,6 @@ export default function ManageVendors() {
                 open={isViewModalOpen}
                 onOpenChange={handleCloseViewModal}
                 vendor={viewingVendor}
-            />
-
-            <EditVendorModal
-                open={isEditModalOpen}
-                onOpenChange={handleCloseEditModal}
-                vendor={editingVendor}
-                handleToggleApproval={handleToggleApproval}
-                handleRejectLetter={handleRejectLetter}
             />
         </AppSidebarLayout>
     );

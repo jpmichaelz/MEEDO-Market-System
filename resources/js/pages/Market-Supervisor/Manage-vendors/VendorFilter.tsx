@@ -33,14 +33,17 @@ export default function VendorFilter({
                     onChange={(value) =>
                         onFilterChange('alphabeticalSort', value)
                     }
+                    className="cursor-pointer"
                 />
                 <DateSortFilter
                     value={filters.dateSort}
                     onChange={(value) => onFilterChange('dateSort', value)}
                     label="Created"
+                    className="cursor-pointer"
                 />
                 <StatusFilter
                     value={filters.approvalStatus}
+                    className="cursor-pointer"
                     onChange={(value) =>
                         onFilterChange('approvalStatus', value)
                     }

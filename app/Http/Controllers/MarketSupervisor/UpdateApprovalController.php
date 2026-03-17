@@ -5,6 +5,7 @@ namespace App\Http\Controllers\MarketSupervisor;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Models\RentalApplication;
 use App\Enums\UserRole;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Staff;
@@ -13,12 +14,12 @@ use App\Notifications\VendorApprovedAlert;
 class UpdateApprovalController extends Controller
 {
     /**
-     * Update vendor approval status.
+     * Update vendor approval status or rental application status.
      */
     public function update(Request $request, string $id)
     {
         \Log::info('=== UPDATE APPROVAL CONTROLLER CALLED ===');
-        \Log::info('updateApproval called', ['id' => $id, 'approval_status' => $request->approval_status]);
+        \Log::info('updateApproval called', ['id' => $id, 'approval_status' => $request->approval_status, 'application_status' => $request->application_status]);
         
         $auth = Auth::user();
 
@@ -27,6 +28,12 @@ class UpdateApprovalController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
+        // Check if this is a rental application update
+        if ($request->has('application_status')) {
+            return $this->updateRentalApplication($request, $auth);
+        }
+
+        // Original vendor approval logic
         $vendor = User::with(['vendor', 'vendor.letterOfIntent'])->where('role', UserRole::VENDOR)->findOrFail($id);
         
         $request->validate([
@@ -103,5 +110,62 @@ class UpdateApprovalController extends Controller
 
         // Return back with a success message for regular form submissions
         return back()->with('success', 'Approval status updated successfully');
+    }
+
+    /**
+     * Update rental application status.
+     */
+    private function updateRentalApplication(Request $request, $auth)
+    {
+        \Log::info('Updating rental application status');
+        
+        $request->validate([
+            'application_status' => 'required|in:draft,under_review,approved,pending,rejected',
+        ]);
+
+        // Find the rental application by the vendor user_id
+        $vendor = User::where('role', UserRole::VENDOR)->findOrFail($request->id);
+        $rentalApplication = RentalApplication::where('vendor_id', $vendor->vendor->vendor_id)->first();
+
+        if (!$rentalApplication) {
+            \Log::error('Rental application not found', ['vendor_id' => $vendor->vendor->vendor_id]);
+            if ($request->header('X-Inertia')) {
+                return back()->with('error', 'Rental application not found');
+            }
+            return response()->json([
+                'success' => false,
+                'message' => 'Rental application not found'
+            ], 404);
+        }
+
+        $oldStatus = $rentalApplication->application_status;
+        $rentalApplication->application_status = $request->application_status;
+        $rentalApplication->reviewed_at = now();
+        $rentalApplication->reviewed_by = $auth->user_id;
+        $saved = $rentalApplication->save();
+
+        \Log::info('Rental application status updated', [
+            'application_id' => $rentalApplication->application_id,
+            'vendor_id' => $rentalApplication->vendor_id,
+            'old_status' => $oldStatus,
+            'new_status' => $request->application_status,
+            'saved' => $saved
+        ]);
+
+        // For Inertia requests, return back with success message
+        if ($request->header('X-Inertia')) {
+            return back()->with('success', 'Application status updated successfully');
+        }
+
+        // For AJAX requests, return JSON
+        return response()->json([
+            'success' => true,
+            'message' => 'Application status updated successfully',
+            'data' => [
+                'application_id' => $rentalApplication->application_id,
+                'application_status' => $rentalApplication->application_status,
+                'reviewed_at' => $rentalApplication->reviewed_at,
+            ]
+        ]);
     }
 }

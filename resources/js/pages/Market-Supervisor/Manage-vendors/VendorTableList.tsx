@@ -1,8 +1,9 @@
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Edit, Eye, Trash2 } from 'lucide-react';
+import { Eye, Trash2 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 import {
     Table,
     TableBody,
@@ -17,7 +18,6 @@ import { formatFilipinoTime, getRoleDisplay } from './Utils';
 interface VendorTableListProps {
     vendors: vendor[];
     loading: boolean;
-    handleEditVendor: (vendor: vendor) => void;
     handleDeleteVendor: (vendor: vendor, event?: React.MouseEvent) => void;
     handleViewVendor: (vendor: vendor) => void;
     handleToggleApproval: (vendor: vendor, checked: boolean) => void;
@@ -26,7 +26,6 @@ interface VendorTableListProps {
 export default function VendorTableList({
     vendors,
     loading,
-    handleEditVendor,
     handleDeleteVendor,
     handleViewVendor,
     handleToggleApproval,
@@ -189,7 +188,7 @@ export default function VendorTableList({
                                         <Button
                                             variant="ghost"
                                             size="icon"
-                                            className="h-6 w-6 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950"
+                                            className="h-6 w-6 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 cursor-pointer"
                                             onClick={() =>
                                                 handleViewVendor(vendor)
                                             }
@@ -197,21 +196,30 @@ export default function VendorTableList({
                                             <Eye className="h-3 w-3" />
                                         </Button>
 
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            className="h-6 w-6 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950"
-                                            onClick={() =>
-                                                handleEditVendor(vendor)
-                                            }
-                                        >
-                                            <Edit className="h-3 w-3" />
-                                        </Button>
+                                        <div className="flex items-center">
+                                            <Switch
+                                                checked={
+                                                    vendor.vendor
+                                                        ?.approval_status ===
+                                                    'approved'
+                                                }
+                                                onCheckedChange={(
+                                                    checked: boolean,
+                                                ) =>
+                                                    handleToggleApproval(
+                                                        vendor,
+                                                        checked,
+                                                    )
+                                                }
+                                                size="sm"
+                                                className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-amber-500 scale-75 cursor-pointer"
+                                            />
+                                        </div>
 
                                         <Button
                                             variant="ghost"
                                             size="icon"
-                                            className="h-6 w-6 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950"
+                                            className="h-6 w-6 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950 cursor-pointer"
                                             onClick={(e) =>
                                                 handleDeleteVendor(vendor, e)
                                             }

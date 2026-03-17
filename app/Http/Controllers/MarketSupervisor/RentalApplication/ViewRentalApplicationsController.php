@@ -23,85 +23,49 @@ class ViewRentalApplicationsController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        // Query rental applications with vendor and stall relationships
-        $query = RentalApplication::with(['vendor', 'stall', 'reviewer'])
-            ->join('vendors', 'rental_applications.vendor_id', '=', 'vendors.vendor_id')
-            ->select('rental_applications.*');
+        // Get all rental applications with eager loaded relationships
+        $applications = RentalApplication::with(['vendor.user', 'stall.section'])
+            ->orderBy('submitted_at', 'desc')
+            ->paginate(10);
 
-        // Apply search filter
-        if ($request->search) {
-            $query->where(function ($q) use ($request) {
-                $q->where('vendors.first_name', 'like', '%' . $request->search . '%')
-                    ->orWhere('vendors.last_name', 'like', '%' . $request->search . '%')
-                    ->orWhere('rental_applications.application_status', 'like', '%' . $request->search . '%');
-            });
+        // Simple transformation for frontend using eager loaded data
+        $transformed = $applications->getCollection()->map(function ($app) {
+            return [
+                'application_id' => $app->application_id,
+                'application_status' => $app->application_status,
+                'submitted_at' => $app->submitted_at,
+                'vendor' => [
+                    'vendor_id' => $app->vendor->vendor_id,
+                    'user_id' => $app->vendor->user_id,
+                    'first_name' => $app->vendor->first_name,
+                    'last_name' => $app->vendor->last_name,
+                    'email' => $app->vendor->email,
+                    'contact_number' => $app->vendor->contact_number,
+                    'approval_status' => $app->vendor->approval_status,
+                    'account_status' => $app->vendor->account_status,
+                ],
+                'stall' => [
+                    'stall_id' => $app->stall->stall_id,
+                    'stall_number' => $app->stall->stall_number,
+                    'rental_rate' => $app->stall->rental_rate,
+                    'establishment' => $app->stall->establishment,
+                    'status' => $app->stall->status,
+                ],
+            ];
+        });
+
+        $applications->setCollection($transformed);
+
+        // Check if this is a paginated AJAX request from frontend filtering
+        $isAjaxRequest = $request->header('X-Requested-With') === 'XMLHttpRequest' && 
+                        $request->has('page');
+
+        if ($isAjaxRequest) {
+            return response()->json($applications);
         }
-
-        // Apply application_status filter (default to pending)
-        $applicationStatus = $request->application_status ?? 'pending';
-        $query->where('rental_applications.application_status', $applicationStatus);
-
-        // Apply sorting
-        if ($request->sort) {
-            $query->orderBy('rental_applications.submitted_at', $request->sort);
-        } else {
-            $query->orderBy('rental_applications.submitted_at', 'desc');
-        }
-
-        $isApiRequest = $request->header('X-Requested-With') === 'XMLHttpRequest' &&
-            $request->header('Accept') === 'application/json';
-
-        // Transform data to match frontend rental application interface
-        $transformApplications = function ($applications) {
-            return $applications->getCollection()->map(function ($application) {
-                $vendor = $application->vendor;
-                $user = \App\Models\User::find($vendor->user_id);
-                
-                return [
-                    'application_id' => $application->application_id,
-                    'application_status' => $application->application_status,
-                    'submitted_at' => $application->submitted_at,
-                    'reviewed_at' => $application->reviewed_at,
-                    'rejection_reason' => $application->rejection_reason,
-                    'notes' => $application->notes,
-                    'vendor' => [
-                        'vendor_id' => $vendor->vendor_id,
-                        'user_id' => $vendor->user_id,
-                        'first_name' => $vendor->first_name,
-                        'last_name' => $vendor->last_name,
-                        'email' => $vendor->email,
-                        'contact_number' => $vendor->contact_number,
-                        'address' => $vendor->address ?? 'N/A',
-                        'approval_status' => $vendor->approval_status,
-                        'account_status' => $vendor->account_status,
-                    ],
-                    'stall' => [
-                        'stall_id' => $application->stall?->stall_id,
-                        'stall_number' => $application->stall?->stall_number,
-                        'rental_rate' => $application->stall?->rental_rate,
-                        'status' => $application->stall?->status,
-                        'establishment' => $application->stall?->establishment,
-                    ],
-                    'reviewer' => $application->reviewer ? [
-                        'user_id' => $application->reviewer->user_id,
-                        'username' => $application->reviewer->username,
-                    ] : null,
-                    'created_at' => $application->created_at,
-                ];
-            });
-        };
-
-        if ($isApiRequest) {
-            $paginated = $query->paginate(10);
-            $paginated->setCollection($transformApplications($paginated));
-            return response()->json($paginated);
-        }
-
-        $paginated = $query->paginate(10);
-        $paginated->setCollection($transformApplications($paginated));
 
         return Inertia::render('Market-Supervisor/Rental-applications/Index', [
-            'initialApplications' => $paginated,
+            'initialApplications' => $applications,
         ]);
     }
 }
