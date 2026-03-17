@@ -60,6 +60,11 @@ return [
             'report' => false,
         ],
 
+        'db-backups' => [
+            'driver' => 'local',
+            'root' => storage_path('app/db-backups'),
+        ],
+
     ],
 
     /*

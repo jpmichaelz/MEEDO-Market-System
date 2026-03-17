@@ -130,7 +130,8 @@ export default function RentalApplicationTableList({
                                                         ''}
                                                 </span>
                                                 <span className="text-[10px] text-muted-foreground">
-                                                    {app.vendor?.contact ||
+                                                    {app.vendor
+                                                        ?.contact_number ||
                                                         app.email}
                                                 </span>
                                             </div>

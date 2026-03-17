@@ -23,11 +23,16 @@ export default function ManagePayments() {
         sort: '',
     });
     const [loading, setLoading] = useState(false);
-    const [payments, setPayments] = useState(initialPayments);
+    const [allPayments, setAllPayments] = useState(initialPayments); // All payments from server
+    const [payments, setPayments] = useState(initialPayments); // Displayed payments (filtered)
 
     const fetchFilteredPayments = useCallback(async () => {
-        const hasFilters = Object.values(filters).some(Boolean);
-        if (!hasFilters) {
+        // Only fetch for non-search filters (status, sort)
+        const { search: _, ...otherFilters } = filters;
+        const hasOtherFilters = Object.values(otherFilters).some(Boolean);
+
+        if (!hasOtherFilters) {
+            setAllPayments(initialPayments);
             setPayments(initialPayments);
             return;
         }
@@ -35,7 +40,7 @@ export default function ManagePayments() {
         setLoading(true);
         try {
             const params = new URLSearchParams(
-                Object.entries(filters).filter(([, v]) => !!v) as [
+                Object.entries(otherFilters).filter(([, v]) => !!v) as [
                     string,
                     string,
                 ][],
@@ -53,9 +58,11 @@ export default function ManagePayments() {
 
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             const data = await response.json();
+            setAllPayments(data.data);
             setPayments(data.data);
         } catch (err) {
             console.error('Failed to load payments:', err);
+            setAllPayments([]);
             setPayments([]);
         } finally {
             setLoading(false);
@@ -64,10 +71,15 @@ export default function ManagePayments() {
 
     useEffect(() => {
         fetchFilteredPayments();
-    }, [filters, fetchFilteredPayments]);
+    }, [filters.status, filters.sort, fetchFilteredPayments]); // Only trigger on non-search filters
 
     const updateFilter = (key: keyof PaymentFilters, value: string) => {
         setFilters((prev) => ({ ...prev, [key]: value }));
+    };
+
+    const handleFilteredPayments = (filteredPayments: Payment[]) => {
+        console.log('Filtered payments:', filteredPayments);
+        setPayments(filteredPayments);
     };
 
     return (
@@ -104,8 +116,9 @@ export default function ManagePayments() {
 
                         <PaymentFilter
                             filters={filters}
-                            payments={payments}
+                            payments={allPayments}
                             onFilterChange={updateFilter}
+                            onFilteredPayments={handleFilteredPayments}
                         />
 
                         {/* Payments Table */}

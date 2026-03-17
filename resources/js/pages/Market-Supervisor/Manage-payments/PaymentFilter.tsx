@@ -1,17 +1,20 @@
+import SearchBarFilter from '@/components/Filters/SearchBarFilter';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { ArrowDownAZ, ArrowUpAZ, Search, X } from 'lucide-react';
+import { ArrowDownAZ, ArrowUpAZ } from 'lucide-react';
 import type { Payment, PaymentFilters } from './payment_types';
 
 interface PaymentFilterProps {
     filters: PaymentFilters;
     payments: Payment[];
     onFilterChange: (key: keyof PaymentFilters, value: string) => void;
+    onFilteredPayments?: (filteredPayments: Payment[]) => void;
 }
 
 export default function PaymentFilter({
     filters,
+    payments,
     onFilterChange,
+    onFilteredPayments,
 }: PaymentFilterProps) {
     const toggleSort = () => {
         // If it was asc → desc, if desc or empty → asc
@@ -24,23 +27,21 @@ export default function PaymentFilter({
             <div className="flex items-center gap-4">
                 {/* Modern Search Input */}
                 <div className="relative flex-1 group">
-                    <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-emerald-500 dark:group-focus-within:text-emerald-400" />
-                    <Input
-                        placeholder="Search by reference, vendor name or amount..."
-                        className="h-10 pl-10 pr-10 rounded-xl border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-slate-900 dark:text-white transition-all focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-emerald-500/20 dark:focus:ring-emerald-500/20 focus:border-emerald-500 dark:focus:border-emerald-400 text-sm shadow-sm"
+                    <SearchBarFilter
                         value={filters.search}
-                        onChange={(e) =>
-                            onFilterChange('search', e.target.value)
-                        }
+                        onChange={(value) => onFilterChange('search', value)}
+                        placeholder="Search by reference, vendor name or amount..."
+                        className="flex-1"
+                        items={payments}
+                        searchFields={[
+                            'reference_number',
+                            'vendor.first_name',
+                            'vendor.last_name',
+                            'amount',
+                            'description',
+                        ]}
+                        onFilteredItems={onFilteredPayments}
                     />
-                    {filters.search && (
-                        <button
-                            onClick={() => onFilterChange('search', '')}
-                            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
-                        >
-                            <X className="size-4" />
-                        </button>
-                    )}
                 </div>
 
                 {/* Aesthetic Sort Button */}

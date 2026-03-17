@@ -5,7 +5,7 @@ namespace App\Http\Controllers\MarketSupervisor\RentalApplication;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
-use App\Models\StallRental;
+use App\Models\RentalApplication;
 use App\Enums\UserRole;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
@@ -23,58 +23,70 @@ class ViewRentalApplicationsController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        // Query actual rental applications, not just users
-        $query = StallRental::with(['vendor', 'stall'])
-            ->join('vendors', 'stall_rentals.vendor_id', '=', 'vendors.vendor_id')
-            ->select('stall_rentals.*');
+        // Query rental applications with vendor and stall relationships
+        $query = RentalApplication::with(['vendor', 'stall', 'reviewer'])
+            ->join('vendors', 'rental_applications.vendor_id', '=', 'vendors.vendor_id')
+            ->select('rental_applications.*');
 
         // Apply search filter
         if ($request->search) {
             $query->where(function ($q) use ($request) {
                 $q->where('vendors.first_name', 'like', '%' . $request->search . '%')
-                    ->orWhere('vendors.last_name', 'like', '%' . $request->search . '%');
+                    ->orWhere('vendors.last_name', 'like', '%' . $request->search . '%')
+                    ->orWhere('rental_applications.application_status', 'like', '%' . $request->search . '%');
             });
         }
 
-        // Apply approval_status filter
-        $approvalStatus = $request->approval_status ?? 'pending';
-        $query->where('vendors.approval_status', $approvalStatus);
+        // Apply application_status filter (default to pending)
+        $applicationStatus = $request->application_status ?? 'pending';
+        $query->where('rental_applications.application_status', $applicationStatus);
 
         // Apply sorting
         if ($request->sort) {
-            $query->orderBy('stall_rentals.created_at', $request->sort);
+            $query->orderBy('rental_applications.submitted_at', $request->sort);
         } else {
-            $query->orderBy('stall_rentals.created_at', 'desc');
+            $query->orderBy('rental_applications.submitted_at', 'desc');
         }
 
         $isApiRequest = $request->header('X-Requested-With') === 'XMLHttpRequest' &&
             $request->header('Accept') === 'application/json';
 
-        // Transform data to match frontend vendor interface
+        // Transform data to match frontend rental application interface
         $transformApplications = function ($applications) {
-            return $applications->getCollection()->map(function ($rental) {
-                $vendor = $rental->vendor;
+            return $applications->getCollection()->map(function ($application) {
+                $vendor = $application->vendor;
                 $user = \App\Models\User::find($vendor->user_id);
                 
                 return [
-                    'user_id' => $vendor->user_id,
-                    'first_name' => $vendor->first_name,
-                    'last_name' => $vendor->last_name,
-                    'email' => $user?->email ?? '',
-                    'contact_number' => $vendor->contact_number,
-                    'role' => $user?->role?->value ?? 'vendor',
-                    'image_url' => $user?->image_url ?? '',
+                    'application_id' => $application->application_id,
+                    'application_status' => $application->application_status,
+                    'submitted_at' => $application->submitted_at,
+                    'reviewed_at' => $application->reviewed_at,
+                    'rejection_reason' => $application->rejection_reason,
+                    'notes' => $application->notes,
                     'vendor' => [
+                        'vendor_id' => $vendor->vendor_id,
+                        'user_id' => $vendor->user_id,
                         'first_name' => $vendor->first_name,
                         'last_name' => $vendor->last_name,
-                        'contact' => $vendor->contact_number,
-                        'email' => $user?->email ?? '',
+                        'email' => $vendor->email,
+                        'contact_number' => $vendor->contact_number,
                         'address' => $vendor->address ?? 'N/A',
-                        'approval_status' => $vendor->approval_status ?? 'pending',
-                        'stall_name' => $rental->stall?->stall_number,
-                        'stall_number' => $rental->stall?->stall_number,
+                        'approval_status' => $vendor->approval_status,
+                        'account_status' => $vendor->account_status,
                     ],
-                    'created_at' => $rental->created_at,
+                    'stall' => [
+                        'stall_id' => $application->stall?->stall_id,
+                        'stall_number' => $application->stall?->stall_number,
+                        'rental_rate' => $application->stall?->rental_rate,
+                        'status' => $application->stall?->status,
+                        'establishment' => $application->stall?->establishment,
+                    ],
+                    'reviewer' => $application->reviewer ? [
+                        'user_id' => $application->reviewer->user_id,
+                        'username' => $application->reviewer->username,
+                    ] : null,
+                    'created_at' => $application->created_at,
                 ];
             });
         };

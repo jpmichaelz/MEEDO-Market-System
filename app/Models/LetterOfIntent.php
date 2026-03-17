@@ -30,11 +30,6 @@ class LetterOfIntent extends Model
         return $this->belongsTo(Vendor::class, 'vendor_id');
     }
 
-    public function reviewer()
-    {
-        return $this->belongsTo(User::class, 'reviewed_by', 'user_id');
-    }
-
     // Helper to get vendor name through user relationship
     public function getVendorNameAttribute()
     {
@@ -49,17 +44,23 @@ class LetterOfIntent extends Model
         return trim($firstName . ' ' . $lastName) ?: 'Unknown Vendor';
     }
 
+    public function reviewer()
+    {
+        return $this->belongsTo(Staff::class, 'reviewed_by', 'staff_id');
+    }
+    
+
     // Helper to get reviewer name through user relationship
     public function getReviewerNameAttribute()
     {
         $reviewer = $this->reviewer;
-        if (!$reviewer) {
+        if(!$reviewer) {
             return 'Not reviewed yet';
         }
-        
+
         $firstName = $reviewer->first_name ?? '';
-        $lastName = $reviewer->last_name ?? '';
-        
-        return trim($firstName . ' ' . $lastName) ?: 'Unknown Reviewer';
+        $last_name = $reviewer->last_name ?? '';
+
+        return trim($firstName . ' ' . $last_name) ?: 'Unknown Reviewer';
     }
 }

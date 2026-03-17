@@ -56,14 +56,14 @@ export function ViewVendorModal({
     return (
         <>
             <Dialog open={open} onOpenChange={resetPageOnClose}>
-                <DialogContent className="!w-[50vw] !max-w-[1200px] !h-[88vh] p-0 overflow-hidden border-none shadow-2xl bg-white dark:bg-slate-950 flex flex-col">
+                <DialogContent className="!w-[50vw] !max-w-[1300px] !h-[90vh] p-0 overflow-hidden border-none shadow-2xl bg-white dark:bg-slate-950 flex flex-col">
                     {/* Header ─ very compact */}
-                    <DialogHeader className="px-4 py-2.5 bg-gradient-to-r from-slate-50 to-white dark:from-slate-900 dark:to-slate-800 border-b border-slate-200 dark:border-slate-700 flex-shrink-0 flex items-center justify-between">
+                    <DialogHeader className="px-4 py-2 bg-gradient-to-r from-slate-300 to-slate-200 dark:from-slate-900 dark:to-slate-800 border-b border-slate-200 dark:border-slate-700 flex-shrink-0 flex items-center justify-between">
                         <div className="flex items-center gap-2.5">
-                            <div className="h-8 w-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-md flex items-center justify-center shadow-sm">
+                            <div className="h-8 w-8 bg-blue-500 rounded-lg flex items-center justify-center">
                                 <User size={14} className="text-white" />
                             </div>
-                            <div>
+                            <div className="flex items-center gap-3">
                                 <DialogTitle className="text-sm font-bold text-slate-800 dark:text-white leading-tight">
                                     {vendor?.vendor_first_name ??
                                         vendor?.vendor?.first_name ??
@@ -72,12 +72,12 @@ export function ViewVendorModal({
                                         vendor?.vendor?.last_name ??
                                         ''}
                                 </DialogTitle>
-                                <div className="flex items-center gap-2.5 text-[10px] text-slate-500 mt-0.5">
+                                <div className="flex items-center gap-2 text-[9px] text-slate-500">
                                     <span className="font-mono bg-slate-100 dark:bg-slate-700/60 px-1.5 py-0.5 rounded">
                                         #{vendor?.user_id}
                                     </span>
                                     <span className="flex items-center gap-1">
-                                        <Calendar size={10} />{' '}
+                                        <Calendar size={9} />{' '}
                                         {vendor?.created_at
                                             ? new Date(
                                                   vendor.created_at,
