@@ -56,7 +56,7 @@ export function ViewVendorModal({
     return (
         <>
             <Dialog open={open} onOpenChange={resetPageOnClose}>
-                <DialogContent className="!w-[50vw] !max-w-[1300px] !h-[90vh] p-0 overflow-hidden border-none shadow-2xl bg-white dark:bg-slate-950 flex flex-col">
+                <DialogContent className="!w-[70vw] !max-w-[1300px] !h-[90vh] p-0 overflow-hidden border-none shadow-2xl bg-white dark:bg-slate-950 flex flex-col">
                     {/* Header ─ very compact */}
                     <DialogHeader className="px-4 py-2 bg-gradient-to-r from-slate-300 to-slate-200 dark:from-slate-900 dark:to-slate-800 border-b border-slate-200 dark:border-slate-700 flex-shrink-0 flex items-center justify-between">
                         <div className="flex items-center gap-2.5">
@@ -342,74 +342,151 @@ export function ViewVendorModal({
                             </div>
                         ) : (
                             /* Page 2: Letter of Intent ─ almost unchanged but tighter padding */
-                            <div className="h-full p-5 flex flex-col">
+                            <div className="h-full flex flex-col">
                                 <div className="flex items-center justify-between mb-3">
                                     <div className="flex items-center gap-2">
                                         <FileText
                                             size={15}
                                             className="text-blue-500"
                                         />
-                                        <h2 className="text-sm font-bold uppercase tracking-wide">
+                                        <h2 className="text-sm font-bold uppercase tracking-wide text-center">
                                             Letter of Intent
                                         </h2>
                                     </div>
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        className="h-7 text-xs px-3 bg-blue-600 hover:bg-blue-700 text-white border-none"
-                                        disabled={
-                                            !vendor?.vendor?.letter_of_intent
-                                                ?.file_path
-                                        }
-                                    >
-                                        <Download
-                                            size={13}
-                                            className="mr-1.5"
-                                        />{' '}
-                                        Download
-                                    </Button>
                                 </div>
 
-                                <div className="flex-1 bg-slate-100 dark:bg-slate-900/70 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center p-4 overflow-hidden">
-                                    {vendor?.vendor?.letter_of_intent
-                                        ?.file_path ? (
-                                        <>
-                                            <img
-                                                src={`/storage/${vendor?.vendor?.letter_of_intent?.file_path}`}
-                                                className="max-h-full max-w-full object-contain rounded shadow-sm bg-white cursor-pointer transition-transform hover:scale-105"
-                                                alt="Letter of Intent"
-                                                onError={(e) => {
-                                                    console.error(
-                                                        'Image failed to load:',
-                                                        e,
-                                                    );
-                                                    console.error(
-                                                        'Image URL:',
-                                                        `/storage/${vendor?.vendor?.letter_of_intent?.file_path}`,
-                                                    );
-                                                }}
-                                                onLoad={() => {
-                                                    console.log(
-                                                        'Image loaded successfully:',
-                                                        `/storage/${vendor?.vendor?.letter_of_intent?.file_path}`,
-                                                    );
-                                                }}
-                                                onClick={() =>
-                                                    setImageZoomOpen(true)
-                                                }
-                                            />
-                                        </>
-                                    ) : (
-                                        <div className="text-center text-slate-400">
-                                            <ImageIcon
-                                                size={44}
-                                                className="mx-auto mb-2 opacity-60"
-                                            />
-                                            <p className="text-xs font-medium uppercase tracking-wide">
-                                                No document uploaded
-                                            </p>
+                                <div className="flex-1 grid grid-cols-2 gap-4 overflow-hidden">
+                                    <div className="bg-slate-100 dark:bg-slate-900/70 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center p-4 overflow-hidden">
+                                        {vendor?.vendor?.letter_of_intent
+                                            ?.file_path ? (
+                                            <>
+                                                <img
+                                                    src={`/storage/${vendor?.vendor?.letter_of_intent?.file_path}`}
+                                                    className="max-h-full max-w-full object-contain rounded shadow-sm bg-white cursor-pointer transition-transform hover:scale-105"
+                                                    alt="Letter of Intent"
+                                                    onError={(e) => {
+                                                        console.error(
+                                                            'Image failed to load:',
+                                                            e,
+                                                        );
+                                                        console.error(
+                                                            'Image URL:',
+                                                            `/storage/${vendor?.vendor?.letter_of_intent?.file_path}`,
+                                                        );
+                                                    }}
+                                                    onLoad={() => {
+                                                        console.log(
+                                                            'Image loaded successfully:',
+                                                            `/storage/${vendor?.vendor?.letter_of_intent?.file_path}`,
+                                                        );
+                                                    }}
+                                                    onClick={() =>
+                                                        setImageZoomOpen(true)
+                                                    }
+                                                />
+                                            </>
+                                        ) : (
+                                            <div className="text-center text-slate-400">
+                                                <ImageIcon
+                                                    size={44}
+                                                    className="mx-auto mb-2 opacity-60"
+                                                />
+                                                <p className="text-xs font-medium uppercase tracking-wide">
+                                                    No document uploaded
+                                                </p>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Approval Status Section */}
+                                    <div className="bg-slate-100 dark:bg-slate-900/70 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 p-4 overflow-hidden">
+                                        <div className="space-y-4">
+                                            {/* Approval Status with Toggle */}
+                                            <div className="flex items-center justify-between">
+                                                <div className="flex items-center gap-2">
+                                                    <ShieldCheck
+                                                        size={16}
+                                                        className="text-slate-600 dark:text-slate-400"
+                                                    />
+                                                    <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                                                        Submission
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            {/* Date Information */}
+                                            <div className="space-y-2 pt-2 border-t border-slate-300 dark:border-slate-600">
+                                                <div className="flex items-center justify-between">
+                                                    <span className="text-xs text-slate-600 dark:text-slate-400">
+                                                        Date Submitted:
+                                                    </span>
+                                                    <span className="text-xs font-medium text-slate-800 dark:text-slate-200">
+                                                        {vendor?.created_at
+                                                            ? new Date(
+                                                                  vendor.created_at,
+                                                              ).toLocaleDateString()
+                                                            : '—'}
+                                                    </span>
+                                                </div>
+                                                <div className="flex items-center justify-between">
+                                                    <span className="text-xs text-slate-600 dark:text-slate-400">
+                                                        Document Uploaded:
+                                                    </span>
+                                                    <span className="text-xs font-medium text-slate-800 dark:text-slate-200">
+                                                        {vendor?.vendor
+                                                            ?.letter_of_intent
+                                                            ?.created_at
+                                                            ? new Date(
+                                                                  vendor.vendor
+                                                                      .letter_of_intent
+                                                                      .created_at,
+                                                              ).toLocaleDateString()
+                                                            : '—'}
+                                                    </span>
+                                                </div>
+                                                {vendor?.vendor
+                                                    ?.approval_status ===
+                                                    'approved' &&
+                                                    vendor?.vendor
+                                                        ?.letter_of_intent
+                                                        ?.review_date && (
+                                                        <div className="flex items-center justify-between">
+                                                            <span className="text-xs text-slate-600 dark:text-slate-400">
+                                                                Date Approved:
+                                                            </span>
+                                                            <span className="text-xs font-medium text-green-600 dark:text-green-400">
+                                                                {new Date(
+                                                                    vendor
+                                                                        .vendor
+                                                                        .letter_of_intent
+                                                                        .review_date,
+                                                                ).toLocaleDateString()}
+                                                            </span>
+                                                        </div>
+                                                    )}
+                                            </div>
+
+                                            {/* Download Button */}
+                                            <div className="pt-2 border-t border-slate-300 dark:border-slate-600">
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    className="h-12 text-sm px-3 bg-blue-600 hover:bg-blue-700 text-white border-none w-full  cursor-pointer"
+                                                    disabled={
+                                                        !vendor?.vendor
+                                                            ?.letter_of_intent
+                                                            ?.file_path
+                                                    }
+                                                >
+                                                    <Download
+                                                        size={15}
+                                                        className="mr-1.5"
+                                                    />{' '}
+                                                    Download Document
+                                                </Button>
+                                            </div>
                                         </div>
-                                    )}
+                                    </div>
                                 </div>
                             </div>
                         )}
@@ -447,7 +524,7 @@ export function ViewVendorModal({
 
             {/* Image Zoom Modal */}
             <Dialog open={imageZoomOpen} onOpenChange={setImageZoomOpen}>
-                <DialogContent className="!w-[95vw] !max-w-[1400px] !h-[90vh] p-0 overflow-hidden border-none shadow-2xl bg-black flex items-center justify-center">
+                <DialogContent className="!w-[40vw] !max-w-[1400px] !h-[90vh] p-2 p-0 overflow-hidden border-none shadow-2xl bg-black-200 flex items-center justify-center">
                     {vendor?.vendor?.letter_of_intent?.file_path && (
                         <img
                             src={`/storage/${vendor?.vendor?.letter_of_intent?.file_path}`}

@@ -2,10 +2,6 @@
 
 @import 'tw-animate-css';
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
@@ -155,10 +151,75 @@
     html {
         scroll-behavior: smooth;
     }
-  .maplibregl-popup-content {
-    @apply bg-transparent! shadow-none! p-0! rounded-none!;
+    .maplibregl-popup-content {
+        @apply rounded-none! bg-transparent! p-0! shadow-none!;
     }
-  .maplibregl-popup-tip {
-    @apply hidden!;
+    .maplibregl-popup-tip {
+        @apply hidden!;
     }
+}
+
+/* React Select Styles */
+.react-select-container {
+    @apply text-sm;
+}
+
+.react-select__control {
+    @apply rounded-lg border-gray-300 bg-white text-gray-900 shadow-sm dark:border-gray-600 dark:bg-[#0F111A] dark:text-white;
+}
+
+.react-select__control:hover {
+    @apply border-gray-400 dark:border-gray-500;
+}
+
+.react-select__control--is-focused {
+    @apply border-blue-500 border-transparent ring-2 ring-blue-500/30;
+}
+
+.react-select__value-container {
+    @apply px-3 py-2;
+}
+
+.react-select__single-value {
+    @apply text-gray-900 dark:text-white;
+}
+
+.react-select__input {
+    @apply text-gray-900 dark:text-white;
+}
+
+.react-select__placeholder {
+    @apply text-gray-500 dark:text-gray-400;
+}
+
+.react-select__menu {
+    @apply mt-1 rounded-lg border-gray-300 bg-white shadow-lg dark:border-gray-600 dark:bg-[#161B26];
+}
+
+.react-select__menu-list {
+    @apply py-1;
+}
+
+.react-select__option {
+    @apply cursor-pointer px-3 py-2 text-gray-900 dark:text-white;
+}
+
+.react-select__option:hover {
+    @apply bg-gray-100 dark:bg-gray-800;
+}
+
+.react-select__option--is-selected {
+    @apply bg-blue-500 text-white;
+}
+
+.react-select__option--is-focused {
+    @apply bg-gray-100 dark:bg-gray-800;
+}
+
+.react-select__loading-indicator {
+    @apply text-blue-500;
+}
+
+.react-select__clear-indicator {
+    @apply text-gray-500 hover:text-gray-700 dark:hover:text-gray-300;
 }

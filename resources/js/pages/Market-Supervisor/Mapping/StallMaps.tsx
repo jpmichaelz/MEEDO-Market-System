@@ -1,5 +1,6 @@
-import { Head } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
+import { route } from 'ziggy-js';
 
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 
@@ -8,6 +9,7 @@ interface Stall {
     stall_number: string;
     status: string;
     vendor?: string;
+    vendor_user_id?: number;
     rental_rate?: number;
     establishment: string;
     gym_id: string;
@@ -16,25 +18,6 @@ interface Stall {
 interface StallMapsProps {
     stalls: Stall[];
 }
-
-// Stall coordinates for SVG positioning
-const stallCoordinates: { [key: string]: { x: number; y: number } } = {
-    gym_1: { x: 1935, y: 685 },
-    gym_2: { x: 1935, y: 781 },
-    gym_3: { x: 1935, y: 878 },
-    gym_4: { x: 1805, y: 985 },
-    gym_5: { x: 1695, y: 985 },
-    gym_6: { x: 1585, y: 985 },
-    gym_7: { x: 1475, y: 985 },
-    gym_8: { x: 1365, y: 985 },
-    gym_9: { x: 1095, y: 985 },
-    gym_10: { x: 985, y: 985 },
-    gym_11: { x: 875, y: 985 },
-    gym_12: { x: 765, y: 985 },
-    gym_13: { x: 655, y: 985 },
-    gym_14: { x: 365, y: 985 },
-    gym_15: { x: 255, y: 985 },
-};
 
 export default function StallMap({ stalls: initialStalls }: StallMapsProps) {
     console.log('StallMap component mounted with stalls:', initialStalls);
@@ -105,10 +88,8 @@ export default function StallMap({ stalls: initialStalls }: StallMapsProps) {
             event.stopPropagation();
 
             const target = event.target as SVGElement;
-            console.log('Click target:', target);
 
             const cellElement = target.closest('[data-cell-id^="gym_"]');
-            console.log('Cell element found:', cellElement);
 
             if (cellElement) {
                 const dataCellId = cellElement.getAttribute('data-cell-id');
@@ -301,7 +282,6 @@ export default function StallMap({ stalls: initialStalls }: StallMapsProps) {
             ]}
         >
             <Head title="Stall Mapping" />
-
             <div className="p-6">
                 <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
                     <div className="p-4 border-b border-gray-200">
@@ -439,7 +419,7 @@ export default function StallMap({ stalls: initialStalls }: StallMapsProps) {
                 </div>
             </div>
 
-            {/* Always render drawer for smooth transitions */}
+            {/* Always render modal for smooth transitions */}
             {(() => {
                 const stall = selectedStall
                     ? initialStalls.find((s) => s.gym_id === selectedStall)
@@ -450,311 +430,200 @@ export default function StallMap({ stalls: initialStalls }: StallMapsProps) {
                         {/* Backdrop */}
                         <div
                             className={`
-                                fixed inset-0 bg-black/80 z-40 
-                                transition-all duration-700 ease-[cubic-bezier(0.23,1,0.32,1)]
-                                ${selectedStall ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}
-                            `}
+                    fixed inset-0 bg-black/60 z-40 
+                    transition-all duration-300 ease-out
+                    ${selectedStall ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}
+                `}
                             onClick={() => setSelectedStall(null)}
                         />
 
-                        {/* Drawer – enhanced smooth animation */}
                         <div
                             className={`
-                                fixed right-0 z-50
-                                top-6 bottom-6
-                                w-full max-w-[92%] xs:max-w-[420px] sm:max-w-[440px]
-                                mx-3 sm:mx-4
-                                bg-white 
-                                border-2 border-gray-300/80
-                                rounded-2xl sm:rounded-3xl
-                                shadow-xl shadow-gray-800/15
-                                overflow-hidden
-                                flex flex-col
-                                transition-all duration-700 ease-[cubic-bezier(0.23,1,0.32,1)]
-                                will-change-transform,opacity
-                                ${
-                                    selectedStall
-                                        ? 'translate-x-0 scale-100 opacity-100'
-                                        : 'translate-x-[110%] scale-95 opacity-0 pointer-events-none'
-                                }
-                            `}
+                    fixed inset-0 z-50 
+                    flex items-center justify-center 
+                    p-4 
+                    pointer-events-none
+                    transition-all duration-300 ease-out
+                    ${selectedStall ? 'opacity-100' : 'opacity-0'}
+                `}
                         >
-                            {stall && (
-                                <>
-                                    {/* Header */}
-                                    <div className="shrink-0 px-5 py-4 border-b border-gray-200/80 bg-gradient-to-b from-gray-50 to-white/80">
-                                        <div className="flex items-center justify-between gap-4">
-                                            <div>
-                                                <h3 className="text-xl font-bold text-gray-900 tracking-tight">
-                                                    Stall {stall.stall_number}
-                                                </h3>
-                                                <p className="text-sm text-gray-600 mt-0.5 font-medium">
-                                                    {stall.establishment.replace(
-                                                        '_',
-                                                        ' ',
-                                                    )}
-                                                </p>
-                                            </div>
+                            <div
+                                className={`
+                        bg-white 
+                        rounded-2xl shadow-2xl
+                        max-w-sm w-full
+                        max-h-[90vh] overflow-hidden
+                        flex flex-col
+                        transform transition-all duration-300 ease-out
+                        ${
+                            selectedStall
+                                ? 'scale-100 opacity-100 translate-y-0 pointer-events-auto'
+                                : 'scale-95 opacity-0 translate-y-4 pointer-events-none'
+                        }
+                    `}
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                {stall && (
+                                    <div className="flex flex-col h-full">
+                                        {/* Header */}
+                                        <div className="shrink-0 px-5 py-4 border-b border-gray-100 bg-white">
+                                            <div className="flex items-center justify-between gap-4">
+                                                <div>
+                                                    <h3 className="text-lg font-bold text-gray-900 tracking-tight">
+                                                        Stall{' '}
+                                                        {stall.stall_number}
+                                                    </h3>
+                                                    <p className="text-xs text-gray-500 font-medium uppercase tracking-wider">
+                                                        {stall.establishment.replace(
+                                                            '_',
+                                                            ' ',
+                                                        )}
+                                                    </p>
+                                                </div>
 
-                                            <button
-                                                onClick={() =>
-                                                    setSelectedStall(null)
-                                                }
-                                                className="p-2 -mr-1 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
-                                                aria-label="Close"
-                                            >
-                                                <svg
-                                                    className="w-5 h-5"
-                                                    fill="none"
-                                                    stroke="currentColor"
-                                                    viewBox="0 0 24 24"
+                                                <button
+                                                    onClick={() =>
+                                                        setSelectedStall(null)
+                                                    }
+                                                    className="p-1.5 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
+                                                    aria-label="Close"
                                                 >
-                                                    <path
-                                                        strokeLinecap="round"
-                                                        strokeLinejoin="round"
-                                                        strokeWidth={2}
-                                                        d="M6 18L18 6M6 6l12 12"
-                                                    />
-                                                </svg>
-                                            </button>
+                                                    <svg
+                                                        className="w-5 h-5"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        viewBox="0 0 24 24"
+                                                    >
+                                                        <path
+                                                            strokeLinecap="round"
+                                                            strokeLinejoin="round"
+                                                            strokeWidth={2}
+                                                            d="M6 18L18 6M6 6l12 12"
+                                                        />
+                                                    </svg>
+                                                </button>
+                                            </div>
                                         </div>
-                                    </div>
 
-                                    {/* Content */}
-                                    <div className="flex-1 overflow-y-auto px-5 py-5 space-y-5 bg-gray-50/40">
-                                        {/* Status */}
-                                        <div className="flex items-center gap-3">
-                                            <span className="text-sm font-medium text-gray-600">
-                                                Status
-                                            </span>
-                                            <span
-                                                className={`
-                                                    px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wide
+                                        {/* Body */}
+                                        <div className="flex-1 overflow-y-auto px-5 py-5 space-y-6">
+                                            {/* Info Grid */}
+                                            <div className="grid grid-cols-2 gap-x-4 gap-y-5">
+                                                <div className="space-y-1">
+                                                    <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">
+                                                        Status
+                                                    </p>
+                                                    <div>
+                                                        <span
+                                                            className={`
+                                                    inline-flex px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider
                                                     ${
                                                         stall.status ===
                                                         'available'
-                                                            ? 'bg-green-100 text-green-800 border border-green-200'
+                                                            ? 'bg-green-50 text-green-700 border border-green-100'
                                                             : stall.status ===
                                                                 'occupied'
-                                                              ? 'bg-red-100   text-red-800 border border-red-200'
+                                                              ? 'bg-red-50 text-red-700 border border-red-100'
                                                               : stall.status ===
                                                                   'reserved'
-                                                                ? 'bg-amber-100 text-amber-800 border border-amber-200'
-                                                                : 'bg-gray-100  text-gray-800 border border-gray-300'
+                                                                ? 'bg-amber-50 text-amber-700 border border-amber-100'
+                                                                : 'bg-gray-50 text-gray-700 border border-gray-200'
                                                     }
                                                 `}
-                                            >
-                                                {stall.status}
-                                            </span>
-                                        </div>
-
-                                        <div className="grid gap-4 sm:grid-cols-2">
-                                            {stall.vendor && (
-                                                <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-                                                    <div className="flex items-center gap-2 mb-2.5">
-                                                        <svg
-                                                            className="w-4.5 h-4.5 text-blue-600"
-                                                            fill="none"
-                                                            stroke="currentColor"
-                                                            viewBox="0 0 24 24"
                                                         >
-                                                            <path
-                                                                strokeLinecap="round"
-                                                                strokeLinejoin="round"
-                                                                strokeWidth={2}
-                                                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                                                            />
-                                                        </svg>
-                                                        <h4 className="text-sm font-semibold text-gray-800">
-                                                            Vendor
-                                                        </h4>
-                                                    </div>
-                                                    <p className="text-sm font-medium text-gray-900">
-                                                        {stall.vendor}
-                                                    </p>
-                                                </div>
-                                            )}
-
-                                            {stall.rental_rate && (
-                                                <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-                                                    <div className="flex items-center gap-2 mb-2.5">
-                                                        <svg
-                                                            className="w-4.5 h-4.5 text-blue-600"
-                                                            fill="none"
-                                                            stroke="currentColor"
-                                                            viewBox="0 0 24 24"
-                                                        >
-                                                            <path
-                                                                strokeLinecap="round"
-                                                                strokeLinejoin="round"
-                                                                strokeWidth={2}
-                                                                d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"
-                                                            />
-                                                        </svg>
-                                                        <h4 className="text-sm font-semibold text-gray-800">
-                                                            Monthly Rent
-                                                        </h4>
-                                                    </div>
-                                                    <p className="text-xl font-bold text-blue-700">
-                                                        ₱
-                                                        {Number(
-                                                            stall.rental_rate,
-                                                        ).toLocaleString()}
-                                                        <span className="text-xs font-normal text-gray-500 ml-1.5">
-                                                            /mo
+                                                            {stall.status}
                                                         </span>
-                                                    </p>
+                                                    </div>
                                                 </div>
-                                            )}
-                                        </div>
 
-                                        <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-                                            <div className="flex items-center gap-2 mb-2.5">
-                                                <svg
-                                                    className="w-4.5 h-4.5 text-blue-600"
-                                                    fill="none"
-                                                    stroke="currentColor"
-                                                    viewBox="0 0 24 24"
-                                                >
-                                                    <path
-                                                        strokeLinecap="round"
-                                                        strokeLinejoin="round"
-                                                        strokeWidth={2}
-                                                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"
-                                                    />
-                                                </svg>
-                                                <h4 className="text-sm font-semibold text-gray-800">
-                                                    Establishment
-                                                </h4>
-                                            </div>
-                                            <p className="text-sm text-gray-700">
-                                                {stall.establishment.replace(
-                                                    '_',
-                                                    ' ',
-                                                )}
-                                            </p>
-                                        </div>
-
-                                        {/* Payment History Section */}
-                                        <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-                                            <div className="flex items-center gap-2 mb-3">
-                                                <svg
-                                                    className="w-4.5 h-4.5 text-blue-600"
-                                                    fill="none"
-                                                    stroke="currentColor"
-                                                    viewBox="0 0 24 24"
-                                                >
-                                                    <path
-                                                        strokeLinecap="round"
-                                                        strokeLinejoin="round"
-                                                        strokeWidth={2}
-                                                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                                                    />
-                                                </svg>
-                                                <h4 className="text-sm font-semibold text-gray-800">
-                                                    Payment History
-                                                </h4>
-                                            </div>
-
-                                            {/* Sample Payment History - replace with actual data */}
-                                            <div className="space-y-2">
-                                                {stall.status === 'occupied' ? (
-                                                    <>
-                                                        <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                                                            <div>
-                                                                <p className="text-xs font-medium text-gray-900">
-                                                                    January 2026
-                                                                </p>
-                                                                <p className="text-[10px] text-gray-500">
-                                                                    Paid on Jan
-                                                                    5, 2026
-                                                                </p>
-                                                            </div>
-                                                            <span className="text-sm font-bold text-green-600">
-                                                                ₱ 1,200
-                                                            </span>
-                                                        </div>
-                                                        <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                                                            <div>
-                                                                <p className="text-xs font-medium text-orange-600">
-                                                                    December
-                                                                    2025
-                                                                </p>
-                                                                <p className="text-[10px] text-orange-500">
-                                                                    Missed - Due
-                                                                    Dec 1, 2025
-                                                                </p>
-                                                            </div>
-                                                            <span className="text-sm font-bold text-red-600">
-                                                                ₱ 1,200
-                                                            </span>
-                                                        </div>
-                                                        <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                                                            <div>
-                                                                <p className="text-xs font-medium text-gray-900">
-                                                                    November
-                                                                    2025
-                                                                </p>
-                                                                <p className="text-[10px] text-gray-500">
-                                                                    Paid on Nov
-                                                                    2, 2025
-                                                                </p>
-                                                            </div>
-                                                            <span className="text-sm font-bold text-green-600">
-                                                                ₱ 1,200
-                                                            </span>
-                                                        </div>
-                                                        <div className="flex justify-between items-center py-2">
-                                                            <div>
-                                                                <p className="text-xs font-medium text-gray-900">
-                                                                    October 2025
-                                                                </p>
-                                                                <p className="text-[10px] text-gray-500">
-                                                                    Paid on Oct
-                                                                    1, 2025
-                                                                </p>
-                                                            </div>
-                                                            <span className="text-sm font-bold text-green-600">
-                                                                ₱ 1,200
-                                                            </span>
-                                                        </div>
-                                                    </>
-                                                ) : (
-                                                    <div className="text-center py-6">
-                                                        <svg
-                                                            className="w-8 h-8 text-gray-300 mx-auto mb-2"
-                                                            fill="none"
-                                                            stroke="currentColor"
-                                                            viewBox="0 0 24 24"
-                                                        >
-                                                            <path
-                                                                strokeLinecap="round"
-                                                                strokeLinejoin="round"
-                                                                strokeWidth={2}
-                                                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                                                            />
-                                                        </svg>
-                                                        <p className="text-sm text-gray-500 font-medium">
-                                                            No payment history
-                                                            yet
+                                                {stall.rental_rate && (
+                                                    <div className="space-y-1">
+                                                        <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">
+                                                            Monthly Rate
                                                         </p>
-                                                        <p className="text-xs text-gray-400 mt-1">
-                                                            Payment history will
-                                                            appear here once the
-                                                            stall is occupied
+                                                        <p className="text-sm font-bold text-gray-900">
+                                                            ₱
+                                                            {Number(
+                                                                stall.rental_rate,
+                                                            ).toLocaleString()}
+                                                        </p>
+                                                    </div>
+                                                )}
+
+                                                {stall.vendor && (
+                                                    <div className="space-y-1 col-span-2 bg-gray-50/50 p-3 rounded-xl border border-gray-100">
+                                                        <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">
+                                                            Assigned Vendor
+                                                        </p>
+                                                        <p className="text-sm font-semibold text-gray-900">
+                                                            {stall.vendor}
                                                         </p>
                                                     </div>
                                                 )}
                                             </div>
+
+                                            {/* Actions */}
+                                            <div className="flex flex-col gap-2 pt-2">
+                                                {stall.vendor &&
+                                                    stall.vendor_user_id && (
+                                                        <button
+                                                            onClick={() => {
+                                                                router.visit(
+                                                                    route(
+                                                                        'market-supervisor.manage-vendors.index',
+                                                                    ),
+                                                                    {
+                                                                        data: {
+                                                                            viewVendorId:
+                                                                                stall.vendor_user_id,
+                                                                        },
+                                                                    },
+                                                                );
+                                                            }}
+                                                            className="w-full inline-flex items-center justify-center px-4 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors text-sm font-semibold shadow-sm shadow-blue-200"
+                                                        >
+                                                            View Vendor Details
+                                                        </button>
+                                                    )}
+
+                                                {stall.status === 'occupied' &&
+                                                    stall.vendor_user_id && (
+                                                        <button
+                                                            onClick={() => {
+                                                                router.visit(
+                                                                    route(
+                                                                        'market-supervisor.payment.index',
+                                                                    ),
+                                                                    {
+                                                                        data: {
+                                                                            viewVendorId:
+                                                                                stall.vendor_user_id,
+                                                                        },
+                                                                    },
+                                                                );
+                                                            }}
+                                                            className="w-full inline-flex items-center justify-center px-4 py-2.5 bg-white text-gray-700 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors text-sm font-semibold"
+                                                        >
+                                                            Payment History
+                                                        </button>
+                                                    )}
+                                            </div>
                                         </div>
 
-                                        <div className="text-xs text-gray-500 flex justify-between pt-3 border-t border-gray-200/60">
-                                            <span>Stall ID: {stall.id}</span>
-                                            <span>Gym ID: {stall.gym_id}</span>
+                                        {/* Footer */}
+                                        <div className="shrink-0 px-5 py-3 bg-gray-50/50 border-t border-gray-100">
+                                            <div className="flex items-center justify-between text-[10px] text-gray-400 font-medium">
+                                                <span>
+                                                    SYSTEM ID: {stall.id}
+                                                </span>
+                                                <span className="bg-gray-200/50 px-1.5 py-0.5 rounded uppercase">
+                                                    {stall.gym_id}
+                                                </span>
+                                            </div>
                                         </div>
                                     </div>
-                                </>
-                            )}
+                                )}
+                            </div>
                         </div>
                     </>
                 );

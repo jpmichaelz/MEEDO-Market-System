@@ -6,6 +6,10 @@ export interface vendor {
     contact_number: string;
     role: string;
     image_url: string;
+    // Stall information from rental_applications and stalls tables
+    stall_number?: string;
+    establishment?: string;
+    rental_status?: string;
     // Fields from vendors table (selected in controller)
     vendor_first_name?: string;
     vendor_last_name?: string;
@@ -41,6 +45,7 @@ export interface vendor {
             file_path?: string;
             reviewed_by?: number;
             review_date?: string;
+            created_at?: string;
             reviewer?: {
                 user_id: number;
                 first_name: string;

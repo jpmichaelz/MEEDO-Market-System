@@ -95,7 +95,7 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             icon: FileWarning,
         },
         {
-            label: 'Reports',
+            label: 'Reports & Analytics',
             href: marketSupervisorRoutes.paymentReports.index().url,
             icon: FileChartPie,
         },

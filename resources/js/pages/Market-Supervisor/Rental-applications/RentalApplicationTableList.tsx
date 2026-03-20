@@ -1,5 +1,6 @@
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Eye, FileCheck } from 'lucide-react';
+
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -80,9 +81,9 @@ export default function RentalApplicationTableList({
     };
 
     return (
-        <div className="rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm">
-            <div className="max-h-[600px] overflow-y-auto">
-                <Table className="w-full sticky top-0">
+        <div className="rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm overflow-x-hidden">
+            <div className="max-h-[600px] overflow-y-auto overflow-x-hidden">
+                <Table className="w-full">
                     <TableHeader className="bg-slate-50/50 dark:bg-slate-900/50 sticky top-0 z-10">
                         <TableRow className="hover:bg-transparent">
                             <TableHead className="w-[80px] text-[11px] uppercase tracking-wider font-semibold">
