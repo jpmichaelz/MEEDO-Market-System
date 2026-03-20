@@ -21,6 +21,7 @@ import type { BreadcrumbItem } from '@/types';
 import { Head } from '@inertiajs/react';
 import { Edit, Eye, MoreHorizontal, Search, Store, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import PaymentTransactionModal from './PaymentTransactionModal';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -159,6 +160,22 @@ export default function PaymentTransactionIndex() {
 
     const handleCreatePayment = () => {
         setIsCreateModalOpen(true);
+    };
+
+    const handlePaymentSubmit = (paymentData: {
+        vendorId: string;
+        vendorName: string;
+        paymentType: 'rental' | 'water_billing';
+        referenceNumber: string;
+        amount: string;
+        paymentMethod: 'cash' | 'gcash' | 'bank_transfer' | 'check';
+        paymentDate: string;
+        description: string;
+    }) => {
+        // Here you would normally send the data to your backend
+        console.log('Payment data:', paymentData);
+        // For now, just close the modal
+        setIsCreateModalOpen(false);
     };
 
     const handleCloseModals = () => {
@@ -595,103 +612,11 @@ export default function PaymentTransactionIndex() {
                 </Dialog>
 
                 {/* Create Payment Modal */}
-                <Dialog
-                    open={isCreateModalOpen}
-                    onOpenChange={setIsCreateModalOpen}
-                >
-                    <DialogContent className="max-w-2xl">
-                        <DialogHeader>
-                            <DialogTitle>Process New Payment</DialogTitle>
-                        </DialogHeader>
-                        <div className="space-y-4">
-                            <div className="text-sm text-gray-600">
-                                Enter payment details to process a new
-                                transaction
-                            </div>
-                            <div className="grid grid-cols-2 gap-4">
-                                <div>
-                                    <label className="text-sm font-medium text-gray-500">
-                                        Vendor ID
-                                    </label>
-                                    <Input
-                                        placeholder="e.g., V023"
-                                        className="mt-1"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="text-sm font-medium text-gray-500">
-                                        Payment Type
-                                    </label>
-                                    <select className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg">
-                                        <option value="rental">Rental</option>
-                                        <option value="water_billing">
-                                            Water Billing
-                                        </option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label className="text-sm font-medium text-gray-500">
-                                        Amount (₱)
-                                    </label>
-                                    <Input
-                                        type="number"
-                                        placeholder="0.00"
-                                        className="mt-1"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="text-sm font-medium text-gray-500">
-                                        Payment Method
-                                    </label>
-                                    <select className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg">
-                                        <option value="cash">Cash</option>
-                                        <option value="gcash">GCash</option>
-                                        <option value="bank_transfer">
-                                            Bank Transfer
-                                        </option>
-                                        <option value="check">Check</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label className="text-sm font-medium text-gray-500">
-                                        Stall Number
-                                    </label>
-                                    <Input
-                                        placeholder="e.g., B-15"
-                                        className="mt-1"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="text-sm font-medium text-gray-500">
-                                        Payment Date
-                                    </label>
-                                    <Input type="date" className="mt-1" />
-                                </div>
-                            </div>
-                            <div>
-                                <label className="text-sm font-medium text-gray-500">
-                                    Description
-                                </label>
-                                <textarea
-                                    className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg"
-                                    rows={3}
-                                    placeholder="Enter payment description..."
-                                />
-                            </div>
-                            <div className="flex justify-end gap-2">
-                                <Button
-                                    variant="outline"
-                                    onClick={handleCloseModals}
-                                >
-                                    Cancel
-                                </Button>
-                                <Button onClick={handleCloseModals}>
-                                    Process Payment
-                                </Button>
-                            </div>
-                        </div>
-                    </DialogContent>
-                </Dialog>
+                <PaymentTransactionModal
+                    isOpen={isCreateModalOpen}
+                    onClose={handleCloseModals}
+                    onSubmit={handlePaymentSubmit}
+                />
             </div>
         </AppSidebarLayout>
     );

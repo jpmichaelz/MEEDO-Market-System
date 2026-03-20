@@ -21,6 +21,7 @@ class StallMappingController extends Controller
                 // Determine stall status based on rental application information
                 $status = 'available';
                 $vendor = null;
+                $vendorUserId = null;
                 
                 // Check for rental applications for this stall
                 $rentalApplication = $stall->rentalApplications->first();
@@ -28,9 +29,11 @@ class StallMappingController extends Controller
                     if ($rentalApplication->application_status === 'approved') {
                         $status = 'occupied';
                         $vendor = $rentalApplication->vendor ? $rentalApplication->vendor->first_name . ' ' . $rentalApplication->vendor->last_name : 'Unknown Vendor';
+                        $vendorUserId = $rentalApplication->vendor?->user_id;
                     } elseif ($rentalApplication->application_status === 'pending') {
                         $status = 'reserved';
                         $vendor = $rentalApplication->vendor ? $rentalApplication->vendor->first_name . ' ' . $rentalApplication->vendor->last_name : 'Unknown Vendor';
+                        $vendorUserId = $rentalApplication->vendor?->user_id;
                     }
                 } elseif ($stall->status === 'maintenance') {
                     $status = 'maintenance';
@@ -41,6 +44,7 @@ class StallMappingController extends Controller
                     'stall_number' => $stall->stall_number,
                     'status' => $status,
                     'vendor' => $vendor,
+                    'vendor_user_id' => $vendorUserId,
                     'rental_rate' => $stall->rental_rate,
                     'establishment' => $stall->establishment,
                     // Map stall_number to gym_id format for SVG compatibility
@@ -76,5 +80,79 @@ class StallMappingController extends Controller
             ->values(); // Reset array keys
 
         return response()->json($occupiedStalls);
+    }
+
+    /**
+     * Get the latest payment for a vendor by user_id.
+     */
+    public function getVendorPayment(string $userId)
+    {
+        $vendor = Vendor::where('user_id', $userId)->first();
+
+        if (!$vendor) {
+            return response()->json(null);
+        }
+
+        // Get the latest rental application for this vendor
+        $rentalApp = RentalApplication::where('vendor_id', $vendor->vendor_id)
+            ->where('application_status', 'approved')
+            ->first();
+
+        if (!$rentalApp) {
+            return response()->json(null);
+        }
+
+        // Get the stall rental
+        $stallRental = \App\Models\StallRental::where('vendor_id', $vendor->vendor_id)->first();
+
+        if (!$stallRental) {
+            return response()->json(null);
+        }
+
+        // Get the latest payment
+        $payment = \App\Models\RentalPayment::where('rental_id', $stallRental->rental_id)
+            ->orderByDesc('created_at')
+            ->first();
+
+        if (!$payment) {
+            // Return a synthetic "pending" payment if no payment records exist yet
+            return response()->json([
+                'id' => 0,
+                'reference_number' => 'N/A',
+                'vendor_id' => $vendor->vendor_id,
+                'vendor' => [
+                    'first_name' => $vendor->first_name,
+                    'last_name' => $vendor->last_name,
+                    'email' => $vendor->email,
+                    'contact_number' => $vendor->contact_number,
+                ],
+                'description' => 'Stall rental payment',
+                'amount' => $stallRental->monthly_rent ?? 0,
+                'payment_method' => null,
+                'payment_type' => 'rental',
+                'status' => 'pending',
+                'paid_at' => null,
+                'created_at' => $stallRental->created_at,
+            ]);
+        }
+
+        return response()->json([
+            'id' => $payment->payment_id,
+            'reference_number' => $payment->reference_number ?? 'N/A',
+            'vendor_id' => $vendor->vendor_id,
+            'vendor' => [
+                'first_name' => $vendor->first_name,
+                'last_name' => $vendor->last_name,
+                'email' => $vendor->email,
+                'contact_number' => $vendor->contact_number,
+            ],
+            'description' => $payment->notes ?? 'Stall rental payment',
+            'amount' => $payment->amount_paid > 0 ? $payment->amount_paid : $payment->amount_due,
+            'payment_method' => $payment->payment_method,
+            'payment_type' => 'rental',
+            'status' => $payment->payment_status,
+            'paid_at' => $payment->payment_date,
+            'created_at' => $payment->created_at,
+        ]);
     }
 }

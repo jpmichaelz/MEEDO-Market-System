@@ -1,0 +1,57 @@
+export interface RentalApplication {
+    application_id: number;
+    vendor_id: number;
+    stall_id: number;
+    application_status:
+        | 'draft'
+        | 'under_review'
+        | 'approved'
+        | 'pending'
+        | 'rejected';
+    submitted_at: string;
+    reviewed_at?: string;
+    reviewed_by?: number;
+    rejection_reason?: string;
+    notes?: string;
+    created_at: string;
+    updated_at: string;
+
+    // Nested objects
+    vendor: {
+        vendor_id: number;
+        user_id: number;
+        first_name: string;
+        last_name: string;
+        email: string;
+        contact_number: string;
+        address?: string;
+        approval_status: string;
+        account_status: string;
+    };
+
+    stall: {
+        stall_id: number;
+        stall_number: string;
+        rental_rate: string;
+        status: string;
+        establishment: 'terminal' | 'public_market' | 'public_gymnasium';
+    };
+}
+
+export interface RentalApplicationProps {
+    application: RentalApplication | null;
+}
+
+export const STATUS_LABELS: Record<string, string> = {
+    draft: 'Draft',
+    under_review: 'Under Review',
+    approved: 'Approved',
+    pending: 'Pending',
+    rejected: 'Rejected',
+};
+
+export const ESTABLISHMENT_LABELS: Record<string, string> = {
+    terminal: 'Terminal',
+    public_market: 'Public Market',
+    public_gymnasium: 'Public Gymnasium',
+};

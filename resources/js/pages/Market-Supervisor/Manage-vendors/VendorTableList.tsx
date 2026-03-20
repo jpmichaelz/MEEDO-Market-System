@@ -13,7 +13,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import type { vendor } from './type';
-import { formatFilipinoTime, getRoleDisplay } from './Utils';
+import { formatFilipinoTime } from './Utils';
 
 interface VendorTableListProps {
     vendors: vendor[];
@@ -59,8 +59,8 @@ export default function VendorTableList({
                                 Contact
                             </TableHead>
 
-                            <TableHead className="w-[80px] px-2 py-2 text-center text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold">
-                                Role
+                            <TableHead className="min-w-[130px] px-2 py-2 text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold">
+                                Stall
                             </TableHead>
 
                             <TableHead className="w-[90px] px-2 py-2 text-center text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold">
@@ -135,14 +135,22 @@ export default function VendorTableList({
                                     </span>
                                 </TableCell>
 
-                                {/* Role */}
-                                <TableCell className="px-2 py-2 text-center">
-                                    <Badge
-                                        variant="outline"
-                                        className="text-[9px] font-bold px-2 py-[2px] rounded-full bg-indigo-50 text-indigo-700 border-indigo-100 dark:bg-indigo-950/40 dark:text-indigo-400 dark:border-indigo-900"
-                                    >
-                                        {getRoleDisplay(vendor.role)}
-                                    </Badge>
+                                {/* Stall */}
+                                <TableCell className="px-2 py-2">
+                                    {vendor.stall_number ? (
+                                        <div className="text-xs">
+                                            <div className="font-medium text-slate-900 dark:text-slate-100 truncate block max-w-[130px]">
+                                                {vendor.stall_number}
+                                            </div>
+                                            <div className="text-muted-foreground truncate block max-w-[130px]">
+                                                {vendor.establishment}
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <span className="text-xs text-muted-foreground truncate block max-w-[130px]">
+                                            Not yet applied
+                                        </span>
+                                    )}
                                 </TableCell>
 
                                 {/* Account */}

@@ -4,15 +4,20 @@ import { toast } from 'sonner';
 import { route } from 'ziggy-js';
 
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
-import { ViewVendorModal } from '../Manage-vendors/View';
 import RentalApplicationFilter from './RentalApplicationFilter';
 import RentalApplicationTableList from './RentalApplicationTableList';
+import { ViewRentalDetailsModal } from './ViewRentalDetailsModal';
 
 interface RentalApplication {
     application_id: number;
     vendor_id: number;
     stall_id: number;
-    application_status: 'draft' | 'under_review' | 'approved' | 'pending';
+    application_status:
+        | 'draft'
+        | 'under_review'
+        | 'approved'
+        | 'pending'
+        | 'rejected';
     submitted_at: string;
     reviewed_at?: string;
     reviewed_by?: number;
@@ -178,7 +183,7 @@ export default function RentalApplicationsIndex() {
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Rental Applications" />
-            <div className="min-h-screen bg-slate-50 dark:bg-[#0F111A] text-slate-900 dark:text-white p-4 md:p-8 transition-colors duration-300">
+            <div className="min-h-screen overflow-x-hidden bg-slate-50 dark:bg-[#0F111A] text-slate-900 dark:text-white p-4 md:p-8 transition-colors duration-300">
                 <div className="mx-auto max-w-7xl space-y-6">
                     <div className="rounded-2xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-2xl overflow-hidden transition-colors duration-300">
                         {/* Header Section */}
@@ -216,41 +221,13 @@ export default function RentalApplicationsIndex() {
                 </div>
             </div>
 
-            <ViewVendorModal
+            <ViewRentalDetailsModal
                 open={isViewModalOpen}
                 onOpenChange={(open) => {
                     setIsViewModalOpen(open);
                     if (!open) setViewingApplication(null);
                 }}
-                vendor={
-                    viewingApplication
-                        ? {
-                              user_id: viewingApplication.vendor.user_id,
-                              first_name: viewingApplication.vendor.first_name,
-                              last_name: viewingApplication.vendor.last_name,
-                              email: viewingApplication.vendor.email,
-                              contact_number:
-                                  viewingApplication.vendor.contact_number,
-                              role: 'vendor',
-                              image_url: '',
-                              vendor: {
-                                  first_name:
-                                      viewingApplication.vendor.first_name,
-                                  last_name:
-                                      viewingApplication.vendor.last_name,
-                                  email: viewingApplication.vendor.email,
-                                  contact_number:
-                                      viewingApplication.vendor.contact_number,
-                                  address: viewingApplication.vendor.address,
-                                  approval_status:
-                                      viewingApplication.vendor.approval_status,
-                                  account_status:
-                                      viewingApplication.vendor.account_status,
-                              },
-                              created_at: viewingApplication.created_at,
-                          }
-                        : null
-                }
+                application={viewingApplication}
             />
         </AppSidebarLayout>
     );

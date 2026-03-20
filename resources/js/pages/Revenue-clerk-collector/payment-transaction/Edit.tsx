@@ -1,9 +1,7 @@
-import { Head } from '@inertiajs/react';
-import { Link } from '@inertiajs/react';
-import { usePage } from '@inertiajs/react';
-import PaymentTransactionModal from './PaymentTransactionModal';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
+import { Head, Link, usePage } from '@inertiajs/react';
+import PaymentTransactionModal from './PaymentTransactionModal';
 
 interface PageProps {
     id: string;
@@ -26,7 +24,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 export default function PaymentTransactionEdit() {
     const { id } = usePage().props as PageProps;
-    
+
     // Mock payment data - in real app, this would come from API
     const payment = {
         id: parseInt(id),
@@ -77,11 +75,13 @@ export default function PaymentTransactionEdit() {
                         </div>
                     </div>
                 </div>
-                
+
                 <div className="bg-white rounded-lg shadow-sm p-6">
-                    <PaymentTransactionModal 
+                    <PaymentTransactionModal
                         isOpen={true}
-                        onClose={() => window.location.href = '/rcc/payment-transaction'}
+                        onClose={() =>
+                            (window.location.href = '/rcc/payment-transaction')
+                        }
                         onSubmit={(updatedPayment) => {
                             console.log('Payment updated:', updatedPayment);
                             window.location.href = `/rcc/payment-transaction/${id}`;

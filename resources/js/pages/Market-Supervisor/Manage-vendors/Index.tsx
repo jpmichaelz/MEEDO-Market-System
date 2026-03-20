@@ -1,6 +1,7 @@
 import { router, usePage } from '@inertiajs/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import { route } from 'ziggy-js';
 import type { SweetAlertResult } from 'sweetalert2';
 import Swal from 'sweetalert2';
 
@@ -41,13 +42,18 @@ export default function ManageVendors() {
             : 'Vendor';
     };
 
+    // Extract query parameters for initial state
+    const urlParams = new URLSearchParams(page.url.split('?')[1] || '');
+    const initialSearch = urlParams.get('search') || '';
+    const viewVendorId = urlParams.get('viewVendorId');
+
     const [filters, setFilters] = useState<{
         search: string;
         alphabeticalSort: '' | 'asc' | 'desc';
         dateSort: '' | 'asc' | 'desc';
         approvalStatus: string;
     }>({
-        search: '',
+        search: initialSearch,
         alphabeticalSort: '',
         dateSort: '',
         approvalStatus: '',
@@ -57,6 +63,27 @@ export default function ManageVendors() {
     const loading = false; // Client-side filtering is instant
     const [isViewModalOpen, setIsViewModalOpen] = useState(false);
     const [viewingVendor, setViewingVendor] = useState<vendor | null>(null);
+
+    // Auto-open vendor modal when navigating from stall map with viewVendorId
+    useEffect(() => {
+        if (viewVendorId) {
+            const fetchVendor = async () => {
+                try {
+                    const showUrl = route('market-supervisor.manage-vendors.show', { id: viewVendorId });
+                    const response = await fetch(showUrl, {
+                        headers: { 'Accept': 'application/json' },
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const vendorData = await response.json();
+                    setViewingVendor(vendorData);
+                    setIsViewModalOpen(true);
+                } catch (error) {
+                    console.error('Failed to auto-open vendor modal:', error);
+                }
+            };
+            fetchVendor();
+        }
+    }, [viewVendorId]);
 
     // Update allVendors when initialVendors changes
     useEffect(() => {

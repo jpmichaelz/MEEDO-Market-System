@@ -121,6 +121,7 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
 
     // Stall Mapping
     Route::get('stall-mapping', [StallMappingController::class, 'index'])->name('stall-mapping');
+    Route::get('stall-mapping/vendor-payment/{userId}', [StallMappingController::class, 'getVendorPayment'])->name('stall-mapping.vendor-payment');
 
     // Rental Applications
     Route::get('rental-applications', ViewRentalApplicationsController::class)->name('rental-applications.index');
