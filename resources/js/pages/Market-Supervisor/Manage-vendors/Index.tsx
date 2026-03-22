@@ -1,9 +1,9 @@
 import { router, usePage } from '@inertiajs/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { route } from 'ziggy-js';
 import type { SweetAlertResult } from 'sweetalert2';
 import Swal from 'sweetalert2';
+import { route } from 'ziggy-js';
 
 import { useNotifications } from '@/hooks/use-notifications';
 
@@ -69,11 +69,15 @@ export default function ManageVendors() {
         if (viewVendorId) {
             const fetchVendor = async () => {
                 try {
-                    const showUrl = route('market-supervisor.manage-vendors.show', { id: viewVendorId });
+                    const showUrl = route(
+                        'market-supervisor.manage-vendors.show',
+                        { id: viewVendorId },
+                    );
                     const response = await fetch(showUrl, {
-                        headers: { 'Accept': 'application/json' },
+                        headers: { Accept: 'application/json' },
                     });
-                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    if (!response.ok)
+                        throw new Error(`HTTP ${response.status}`);
                     const vendorData = await response.json();
                     setViewingVendor(vendorData);
                     setIsViewModalOpen(true);

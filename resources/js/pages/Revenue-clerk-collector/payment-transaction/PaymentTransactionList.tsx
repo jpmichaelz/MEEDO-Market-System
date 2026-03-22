@@ -1,16 +1,12 @@
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import {
     Table,
     TableBody,
-    TableCell,
     TableHead,
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Edit, Eye, MoreHorizontal, Store, Trash2 } from 'lucide-react';
 
+// Define the Payment interface for type safety
 interface Payment {
     id: number;
     referenceNumber: string;
@@ -19,30 +15,25 @@ interface Payment {
     vendorEmail: string;
     paymentType: 'rental' | 'water_billing';
     amount: number;
+    balance?: number;
     paymentMethod: 'cash' | 'gcash' | 'bank_transfer' | 'check';
-    status: 'pending' | 'completed' | 'failed' | 'refunded';
+    status: 'pending' | 'completed' | 'partial' | 'failed' | 'refunded';
     paymentDate: string;
     description?: string;
     stallNumber?: string;
-    billingPeriod?: string;
     createdAt: string;
 }
 
+// Props for the component
 interface PaymentTransactionListProps {
-    payments: Payment[];
-    onView?: (payment: Payment) => void;
-    onEdit?: (payment: Payment) => void;
-    onDelete?: (payment: Payment) => void;
-    onAddNew?: () => void;
+    payments: Payment[]; // list of payments to display
+    onView?: (payment: Payment) => void; // callback when view button is clicked
+    onEdit?: (payment: Payment) => void; // callback when edit button is clicked
+    onDelete?: (payment: Payment) => void; // callback when delete button is clicked
+    onAddNew?: () => void; // callback to add a new payment
 }
 
-// Helper functions
-const getInitials = (first: string, last: string) => {
-    const firstInitial = first?.[0] || '';
-    const lastInitial = last?.[0] || '';
-    return `${firstInitial}${lastInitial}`.toUpperCase();
-};
-
+// Helper function to return badge styles based on payment status
 const getStatusBadge = (status: string) => {
     const variants = {
         completed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -54,6 +45,7 @@ const getStatusBadge = (status: string) => {
     return variants[status as keyof typeof variants] || variants.pending;
 };
 
+// Helper function to return badge styles based on payment type
 const getPaymentTypeBadge = (type: string) => {
     const variants = {
         rental: 'bg-blue-50 text-blue-700 border-blue-200',
@@ -63,57 +55,73 @@ const getPaymentTypeBadge = (type: string) => {
     return variants[type as keyof typeof variants] || variants.rental;
 };
 
+// Main PaymentTransactionList component
 export default function PaymentTransactionList({
     payments,
     onView,
     onEdit,
     onDelete,
-    onAddNew,
 }: PaymentTransactionListProps) {
     return (
         <div className="rounded-md border border-slate-200 bg-white shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
                 <Table className="w-full">
+                    {/* Table Header */}
                     <TableHeader className="bg-slate-50/50">
                         <TableRow className="hover:bg-transparent">
+                            {/* ID column */}
                             <TableHead className="w-[120px] text-[11px] uppercase tracking-wider font-semibold">
-                                Reference
+                                #ID
                             </TableHead>
+
+                            {/* Vendor */}
                             <TableHead className="min-w-[200px] text-[11px] uppercase tracking-wider font-semibold">
                                 Vendor
                             </TableHead>
+
+                            {/* Payment Type */}
                             <TableHead className="w-[100px] text-center text-[11px] uppercase tracking-wider font-semibold">
-                                Type
+                                Payment Type
                             </TableHead>
+
+                            {/* Amount */}
                             <TableHead className="w-[100px] text-center text-[11px] uppercase tracking-wider font-semibold">
-                                Stall
-                            </TableHead>
-                            <TableHead className="w-[120px] text-center text-[11px] uppercase tracking-wider font-semibold">
                                 Amount (₱)
                             </TableHead>
+
+                            {/* Stall */}
+                            <TableHead className="w-[120px] text-center text-[11px] uppercase tracking-wider font-semibold">
+                                Stall
+                            </TableHead>
+
+                            {/* Balance */}
+                            <TableHead className="w-[120px] text-center text-[11px] uppercase tracking-wider font-semibold">
+                                Balance
+                            </TableHead>
+
+                            {/* Status */}
                             <TableHead className="w-[100px] text-center text-[11px] uppercase tracking-wider font-semibold">
                                 Status
                             </TableHead>
+
+                            {/* Payment Date */}
                             <TableHead className="w-[120px] text-[11px] uppercase tracking-wider font-semibold">
                                 Payment Date
                             </TableHead>
+
+                            {/* Actions */}
                             <TableHead className="text-center pr-6 w-[120px] text-[11px] uppercase tracking-wider font-semibold">
                                 Actions
                             </TableHead>
                         </TableRow>
                     </TableHeader>
 
+                    {/* Table Body */}
                     <TableBody>
-                        {payments.length === 0 ? (
+                        {!payments || payments.length === 0 ? (
                             <TableRow>
-                                <TableCell
-                                    colSpan={8}
-                                    className="h-48 text-center"
-                                >
+                                <td colSpan={9} className="h-48 text-center">
                                     <div className="flex flex-col items-center justify-center py-10 opacity-60">
-                                        <div className="bg-slate-100 p-4 rounded-full mb-3">
-                                            <MoreHorizontal className="h-8 w-8 text-slate-400" />
-                                        </div>
                                         <p className="text-sm font-semibold text-slate-900">
                                             No payment transactions found
                                         </p>
@@ -122,139 +130,106 @@ export default function PaymentTransactionList({
                                             filters.
                                         </p>
                                     </div>
-                                </TableCell>
+                                </td>
                             </TableRow>
                         ) : (
                             payments.map((payment) => (
-                                <TableRow
-                                    key={payment.id}
-                                    className="group transition-colors hover:bg-slate-50/50"
-                                >
-                                    {/* Reference Number */}
-                                    <TableCell className="py-4 font-mono text-[11px] text-muted-foreground">
+                                <TableRow key={payment.id}>
+                                    {/* ID */}
+                                    <td className="text-sm font-medium px-2 py-1">
                                         {payment.referenceNumber}
-                                    </TableCell>
+                                    </td>
 
-                                    {/* Vendor with Avatar */}
-                                    <TableCell className="py-4">
-                                        <div className="flex items-center gap-3">
-                                            <Avatar className="h-8 w-8 border border-slate-200">
-                                                <AvatarFallback className="bg-blue-50 text-blue-700 text-[10px] font-bold">
-                                                    {getInitials(
-                                                        payment.vendorName.split(
-                                                            ' ',
-                                                        )[0] || '',
-                                                        payment.vendorName.split(
-                                                            ' ',
-                                                        )[1] || '',
-                                                    )}
-                                                </AvatarFallback>
-                                            </Avatar>
-                                            <div>
-                                                <span className="font-semibold text-sm text-slate-900 tracking-tight block">
-                                                    {payment.vendorName}
-                                                </span>
-                                                <span className="text-xs text-muted-foreground">
-                                                    {payment.vendorEmail}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </TableCell>
+                                    {/* Vendor Name */}
+                                    <td className="text-sm px-2 py-1">
+                                        {payment.vendorName}
+                                    </td>
 
-                                    {/* Payment Type */}
-                                    <TableCell className="py-4 text-center">
-                                        <Badge
-                                            variant="outline"
-                                            className={`font-bold text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full ${getPaymentTypeBadge(payment.paymentType)}`}
+                                    {/* Payment Type Badge */}
+                                    <td className="text-center px-2 py-1">
+                                        <span
+                                            className={`inline-flex px-2 py-1 text-[10px] font-semibold rounded-lg border ${getPaymentTypeBadge(
+                                                payment.paymentType,
+                                            )}`}
                                         >
-                                            {payment.paymentType === 'rental'
-                                                ? 'Rental'
-                                                : 'Water Billing'}
-                                        </Badge>
-                                    </TableCell>
-
-                                    {/* Stall */}
-                                    <TableCell className="py-4 text-center">
-                                        <div className="flex items-center justify-center gap-1.5">
-                                            <Store className="h-3 w-3 text-blue-600" />
-                                            <span className="font-semibold text-sm text-blue-600">
-                                                {payment.stallNumber || 'N/A'}
-                                            </span>
-                                        </div>
-                                    </TableCell>
+                                            {payment.paymentType.replace(
+                                                '_',
+                                                ' ',
+                                            )}
+                                        </span>
+                                    </td>
 
                                     {/* Amount */}
-                                    <TableCell className="py-4 text-center">
-                                        <div className="flex items-center justify-center gap-1.5">
-                                            <span className="font-semibold text-sm text-green-600">
-                                                ₱
-                                                {payment.amount.toLocaleString()}
-                                            </span>
-                                        </div>
-                                    </TableCell>
+                                    <td className="text-center px-2 py-1">
+                                        ₱{payment.amount.toLocaleString()}
+                                    </td>
 
-                                    {/* Status */}
-                                    <TableCell className="py-4 text-center">
-                                        <Badge
-                                            variant="outline"
-                                            className={`font-bold text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full ${getStatusBadge(payment.status)}`}
+                                    {/* Stall Number */}
+                                    <td className="text-center px-2 py-1">
+                                        {payment.stallNumber || '-'}
+                                    </td>
+
+                                    {/* Balance */}
+                                    <td className="text-center px-2 py-1">
+                                        {payment.balance !== undefined
+                                            ? `₱${payment.balance.toLocaleString()}`
+                                            : '-'}
+                                    </td>
+
+                                    {/* Payment Status Badge with Partial Balance */}
+                                    <td className="text-center px-2 py-1">
+                                        <span
+                                            className={`inline-flex px-2 py-1 text-[10px] font-semibold rounded-lg border ${getStatusBadge(
+                                                payment.status,
+                                            )}`}
                                         >
-                                            {payment.status}
-                                        </Badge>
-                                    </TableCell>
+                                            {payment.status === 'partial'
+                                                ? `Partial (₱${payment.balance?.toLocaleString()} remaining)`
+                                                : payment.status
+                                                      .charAt(0)
+                                                      .toUpperCase() +
+                                                  payment.status.slice(1)}
+                                        </span>
+                                    </td>
 
                                     {/* Payment Date */}
-                                    <TableCell className="py-4">
-                                        <div className="flex flex-col">
-                                            <span className="text-xs text-slate-600">
-                                                {new Date(
-                                                    payment.paymentDate,
-                                                ).toLocaleDateString()}
-                                            </span>
-                                            <span className="text-xs text-muted-foreground">
-                                                {new Date(
-                                                    payment.createdAt,
-                                                ).toLocaleTimeString()}
-                                            </span>
-                                        </div>
-                                    </TableCell>
+                                    <td className="text-center px-2 py-1">
+                                        {payment.paymentDate
+                                            ? new Date(
+                                                  payment.paymentDate,
+                                              ).toLocaleDateString()
+                                            : '-'}
+                                    </td>
 
                                     {/* Actions */}
-                                    <TableCell className="py-4 text-right pr-6">
-                                        <div className="flex items-center justify-end gap-1">
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                className="h-8 w-8 hover:text-blue-600 hover:bg-blue-50"
-                                                onClick={() =>
-                                                    onView && onView(payment)
-                                                }
+                                    <td className="text-center px-2 py-1 space-x-1">
+                                        {onView && (
+                                            <button
+                                                onClick={() => onView(payment)}
+                                                className="px-2 py-1 bg-blue-50 text-blue-700 rounded"
                                             >
-                                                <Eye className="h-4 w-4" />
-                                            </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                className="h-8 w-8 hover:text-amber-600 hover:bg-amber-50"
-                                                onClick={() =>
-                                                    onEdit && onEdit(payment)
-                                                }
+                                                View
+                                            </button>
+                                        )}
+                                        {onEdit && (
+                                            <button
+                                                onClick={() => onEdit(payment)}
+                                                className="px-2 py-1 bg-amber-50 text-amber-700 rounded"
                                             >
-                                                <Edit className="h-4 w-4" />
-                                            </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                className="h-8 w-8 text-red-500 hover:text-red-700 hover:bg-red-50"
+                                                Edit
+                                            </button>
+                                        )}
+                                        {onDelete && (
+                                            <button
                                                 onClick={() =>
-                                                    onDelete &&
                                                     onDelete(payment)
                                                 }
+                                                className="px-2 py-1 bg-red-50 text-red-700 rounded"
                                             >
-                                                <Trash2 className="h-4 w-4" />
-                                            </Button>
-                                        </div>
-                                    </TableCell>
+                                                Delete
+                                            </button>
+                                        )}
+                                    </td>
                                 </TableRow>
                             ))
                         )}

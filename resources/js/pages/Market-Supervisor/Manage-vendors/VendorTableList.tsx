@@ -13,7 +13,6 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import type { vendor } from './type';
-import { formatFilipinoTime } from './Utils';
 
 interface VendorTableListProps {
     vendors: vendor[];
@@ -40,42 +39,38 @@ export default function VendorTableList({
     return (
         <div className="rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
-                <Table className="w-full">
+                <Table className="w-full min-w-[850px]">
                     <TableHeader className="bg-slate-50/50 dark:bg-slate-900/50">
                         <TableRow className="hover:bg-transparent">
-                            <TableHead className="w-[55px] px-2 py-2 text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold">
+                            <TableHead className="w-[50px] px-2 py-1 text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold">
                                 ID
                             </TableHead>
 
-                            <TableHead className="min-w-[140px] px-2 py-2 text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold">
+                            <TableHead className="min-w-[140px] px-2 py-1 text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold">
                                 Vendor
                             </TableHead>
 
-                            <TableHead className="min-w-[130px] px-2 py-2 text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold">
+                            <TableHead className="min-w-[130px] px-2 py-1 text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold">
                                 Email
                             </TableHead>
 
-                            <TableHead className="min-w-[130px] px-2 py-2 text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold">
+                            <TableHead className="min-w-[120px] px-2 py-1 text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold">
                                 Contact
                             </TableHead>
 
-                            <TableHead className="min-w-[130px] px-2 py-2 text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold">
+                            <TableHead className="min-w-[120px] px-2 py-1 text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold">
                                 Stall
                             </TableHead>
 
-                            <TableHead className="w-[90px] px-2 py-2 text-center text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold">
+                            <TableHead className="w-[90px] px-2 py-1 text-center text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold">
                                 Account
                             </TableHead>
 
-                            <TableHead className="w-[90px] px-2 py-2 text-center text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold">
+                            <TableHead className="w-[90px] px-2 py-1 text-center text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold">
                                 Approval
                             </TableHead>
 
-                            <TableHead className="w-[100px] px-2 py-2 text-center text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold">
-                                Joined
-                            </TableHead>
-
-                            <TableHead className="w-[90px] px-2 py-2 text-center pr-3 text-[9px] sm:text-[10px] uppercase tracking-wider font-semibold">
+                            <TableHead className="w-[90px] px-2 py-1 text-center pr-3 text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold">
                                 Actions
                             </TableHead>
                         </TableRow>
@@ -88,7 +83,7 @@ export default function VendorTableList({
                                 className="group hover:bg-slate-50/40 dark:hover:bg-slate-900/40"
                             >
                                 {/* ID */}
-                                <TableCell className="px-2 py-2 font-mono text-[10px] text-muted-foreground">
+                                <TableCell className="px-2 py-2 font-mono text-[11px] text-muted-foreground">
                                     #{vendor.user_id}
                                 </TableCell>
 
@@ -108,7 +103,7 @@ export default function VendorTableList({
                                             </AvatarFallback>
                                         </Avatar>
 
-                                        <span className="font-semibold text-xs text-slate-900 dark:text-slate-100">
+                                        <span className="font-semibold text-sm text-slate-900 dark:text-slate-100">
                                             {vendor.vendor?.first_name ??
                                                 vendor.first_name ??
                                                 ''}{' '}
@@ -121,7 +116,7 @@ export default function VendorTableList({
 
                                 {/* Email */}
                                 <TableCell className="px-2 py-2">
-                                    <span className="text-xs text-muted-foreground truncate block max-w-[150px]">
+                                    <span className="text-sm text-muted-foreground truncate block max-w-[150px]">
                                         {vendor.vendor?.email ||
                                             vendor.email ||
                                             'N/A'}
@@ -130,7 +125,7 @@ export default function VendorTableList({
 
                                 {/* Contact */}
                                 <TableCell className="px-2 py-2">
-                                    <span className="text-xs text-muted-foreground truncate block max-w-[130px]">
+                                    <span className="text-sm text-muted-foreground truncate block max-w-[130px]">
                                         {vendor.contact_number || 'N/A'}
                                     </span>
                                 </TableCell>
@@ -138,7 +133,7 @@ export default function VendorTableList({
                                 {/* Stall */}
                                 <TableCell className="px-2 py-2">
                                     {vendor.stall_number ? (
-                                        <div className="text-xs">
+                                        <div className="text-sm">
                                             <div className="font-medium text-slate-900 dark:text-slate-100 truncate block max-w-[130px]">
                                                 {vendor.stall_number}
                                             </div>
@@ -147,7 +142,7 @@ export default function VendorTableList({
                                             </div>
                                         </div>
                                     ) : (
-                                        <span className="text-xs text-muted-foreground truncate block max-w-[130px]">
+                                        <span className="text-sm text-muted-foreground truncate block max-w-[130px]">
                                             Not yet applied
                                         </span>
                                     )}
@@ -157,11 +152,11 @@ export default function VendorTableList({
                                 <TableCell className="px-2 py-2 text-center">
                                     {vendor.vendor?.account_status ===
                                     'active' ? (
-                                        <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
+                                        <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
                                             Active
                                         </span>
                                     ) : (
-                                        <span className="text-[10px] text-muted-foreground">
+                                        <span className="text-[11px] text-muted-foreground">
                                             Inactive
                                         </span>
                                     )}
@@ -171,7 +166,7 @@ export default function VendorTableList({
                                 <TableCell className="px-2 py-2 text-center">
                                     <Badge
                                         variant="outline"
-                                        className={`text-[9px] px-2 py-[2px] ${
+                                        className={`text-[10px] px-2 py-[2px] ${
                                             vendor.vendor?.approval_status ===
                                             'approved'
                                                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
@@ -183,20 +178,13 @@ export default function VendorTableList({
                                     </Badge>
                                 </TableCell>
 
-                                {/* Joined */}
-                                <TableCell className="px-2 py-2">
-                                    <span className="text-[10px] text-slate-600 dark:text-slate-400">
-                                        {formatFilipinoTime(vendor.created_at)}
-                                    </span>
-                                </TableCell>
-
                                 {/* Actions */}
                                 <TableCell className="px-2 py-2 text-right">
-                                    <div className="flex justify-end gap-1">
+                                    <div className="flex justify-center items-center gap-1">
                                         <Button
                                             variant="ghost"
                                             size="icon"
-                                            className="h-6 w-6 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 cursor-pointer"
+                                            className="h-6 w-6 text-blue-500 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-950 cursor-pointer"
                                             onClick={() =>
                                                 handleViewVendor(vendor)
                                             }
@@ -204,25 +192,23 @@ export default function VendorTableList({
                                             <Eye className="h-3 w-3" />
                                         </Button>
 
-                                        <div className="flex items-center">
-                                            <Switch
-                                                checked={
-                                                    vendor.vendor
-                                                        ?.approval_status ===
-                                                    'approved'
-                                                }
-                                                onCheckedChange={(
-                                                    checked: boolean,
-                                                ) =>
-                                                    handleToggleApproval(
-                                                        vendor,
-                                                        checked,
-                                                    )
-                                                }
-                                                size="sm"
-                                                className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-amber-500 scale-75 cursor-pointer"
-                                            />
-                                        </div>
+                                        <Switch
+                                            checked={
+                                                vendor.vendor
+                                                    ?.approval_status ===
+                                                'approved'
+                                            }
+                                            onCheckedChange={(
+                                                checked: boolean,
+                                            ) =>
+                                                handleToggleApproval(
+                                                    vendor,
+                                                    checked,
+                                                )
+                                            }
+                                            size="sm"
+                                            className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-amber-500 scale-75 cursor-pointer"
+                                        />
 
                                         <Button
                                             variant="ghost"

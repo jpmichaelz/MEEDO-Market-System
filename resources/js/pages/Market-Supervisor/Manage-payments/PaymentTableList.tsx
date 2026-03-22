@@ -8,16 +8,10 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import {
-    AlertTriangle,
-    CheckCircle,
-    Clock,
-    Eye,
-    PhilippinePeso,
-} from 'lucide-react';
+import { CheckCircle, Clock, Eye, PhilippinePeso } from 'lucide-react';
 import { useState } from 'react';
 import type { Payment } from './payment_types';
-import { formatCurrency, getPaymentStatusDisplay } from './utils';
+import { formatCurrency } from './utils';
 import ViewModal from './View';
 
 export const samplePayments: Payment[] = [
@@ -219,6 +213,40 @@ export default function PaymentTableList({
     const [selectedPayment, setSelectedPayment] = useState<Payment | null>(
         null,
     );
+
+    // Helper function to extract stall number from description
+    const getStallNumber = (description: string) => {
+        const establishment = getEstablishment(description);
+        const match = description.match(/([A-Z]-?\d{1,2}|\d{1,2})/);
+        const stallNumber = match ? match[0].replace(/[A-Z]-?/, '') : '12';
+
+        switch (establishment) {
+            case 'Public Gymnasium':
+                return `GYM-${stallNumber}`;
+            case 'Bus Terminal':
+                return `TERMINAL-${stallNumber}`;
+            case 'Public Market':
+                return `MARKET-${stallNumber}`;
+            case 'Barangay Hall':
+                return `LAMBAGU-${stallNumber}`;
+            default:
+                return stallNumber;
+        }
+    };
+
+    // Helper function to extract establishment from description
+    const getEstablishment = (description: string) => {
+        if (description.includes('Public Market')) return 'Public Market';
+        if (description.includes('Public Gymnasium')) return 'Public Gymnasium';
+        if (description.includes('Bus Terminal')) return 'Bus Terminal';
+        if (
+            description.includes('Barangay 3') ||
+            description.includes('Barangay 6')
+        ) {
+            return 'Barangay Hall';
+        }
+        return 'Other';
+    };
     return (
         <>
             <div className="rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm overflow-hidden">
@@ -229,14 +257,14 @@ export default function PaymentTableList({
                                 <TableHead className="min-w-[180px] text-[10px] uppercase tracking-wider font-semibold py-2 px-3">
                                     Vendor Name
                                 </TableHead>
+                                <TableHead className="min-w-[100px] text-[10px] uppercase tracking-wider font-semibold py-2 px-3">
+                                    Stall
+                                </TableHead>
                                 <TableHead className="min-w-[150px] text-[10px] uppercase tracking-wider font-semibold py-2 px-3">
-                                    Reference Number
+                                    Establishment
                                 </TableHead>
-                                <TableHead className="min-w-[120px] text-[10px]  text-center uppercase tracking-wider font-semibold py-2 px-3">
+                                <TableHead className="min-w-[120px] text-[10px] text-center uppercase tracking-wider font-semibold py-2 px-3">
                                     Amount
-                                </TableHead>
-                                <TableHead className="min-w-[100px] text-center text-[10px] uppercase tracking-wider font-semibold py-2 px-3">
-                                    Type
                                 </TableHead>
                                 <TableHead className="min-w-[100px] text-center text-[10px] uppercase tracking-wider font-semibold py-2 px-3">
                                     Status
@@ -313,11 +341,18 @@ export default function PaymentTableList({
                                             </div>
                                         </TableCell>
                                         <TableCell className="py-2 px-3">
-                                            <div className="flex items-center gap-1">
-                                                <span className="text-xs text-slate-900 dark:text-slate-100 font-mono bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">
-                                                    #{payment.reference_number}
-                                                </span>
-                                            </div>
+                                            <span className="text-xs font-medium text-slate-900 dark:text-slate-100">
+                                                {getStallNumber(
+                                                    payment.description || '',
+                                                )}
+                                            </span>
+                                        </TableCell>
+                                        <TableCell className="py-2 px-3">
+                                            <span className="text-xs text-slate-600 dark:text-slate-400">
+                                                {getEstablishment(
+                                                    payment.description || '',
+                                                )}
+                                            </span>
                                         </TableCell>
                                         <TableCell className="py-2 px-3 text-center">
                                             <div className="flex items-center justify-center gap-1">
@@ -332,43 +367,19 @@ export default function PaymentTableList({
                                         </TableCell>
                                         <TableCell className="py-2 px-3 text-center">
                                             <div className="flex items-center justify-center gap-1">
-                                                <span className="text-xs text-slate-900 dark:text-slate-100 capitalize">
-                                                    {payment.payment_type ===
-                                                    'rental'
-                                                        ? 'Rental'
-                                                        : 'Water Bill'}
-                                                </span>
-                                            </div>
-                                        </TableCell>
-                                        <TableCell className="py-2 px-3 text-center">
-                                            <div className="flex items-center justify-center gap-1">
                                                 {payment.status ===
                                                 'completed' ? (
                                                     <>
                                                         <CheckCircle className="h-3 w-3 text-emerald-500" />
                                                         <span className="text-xs font-medium text-emerald-600">
-                                                            {getPaymentStatusDisplay(
-                                                                payment.status,
-                                                            )}
-                                                        </span>
-                                                    </>
-                                                ) : payment.status ===
-                                                  'pending' ? (
-                                                    <>
-                                                        <Clock className="h-3 w-3 text-amber-500" />
-                                                        <span className="text-xs font-medium text-amber-600">
-                                                            {getPaymentStatusDisplay(
-                                                                payment.status,
-                                                            )}
+                                                            Full Paid
                                                         </span>
                                                     </>
                                                 ) : (
                                                     <>
-                                                        <AlertTriangle className="h-3 w-3 text-red-500" />
-                                                        <span className="text-xs font-medium text-red-600">
-                                                            {getPaymentStatusDisplay(
-                                                                payment.status,
-                                                            )}
+                                                        <Clock className="h-3 w-3 text-amber-500" />
+                                                        <span className="text-xs font-medium text-amber-600">
+                                                            Partial Pay
                                                         </span>
                                                     </>
                                                 )}

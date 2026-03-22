@@ -83,7 +83,7 @@ export function VendorStallDetails({
             {/* Rental Status Block */}
             <div className="mb-4">
                 <div
-                    className={`p-3 rounded-lg border ${
+                    className={`p-4 rounded-lg border ${
                         application?.application_status === 'approved'
                             ? 'bg-green-100 border-green-300 dark:bg-green-950/30 dark:border-green-700'
                             : application?.application_status === 'under_review'
@@ -195,7 +195,7 @@ function DetailRow({
                 {icon}
                 {label}
             </div>
-            <div className="text-[13px] font-medium text-slate-800 dark:text-slate-200 leading-tight truncate">
+            <div className="text-[14px] font-medium text-slate-800 dark:text-slate-200 leading-tight truncate">
                 {value || '—'}
             </div>
         </div>

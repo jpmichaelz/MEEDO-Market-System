@@ -46,11 +46,6 @@ const complianceData = [
     { month: 'Jun', compliant: 55, nonCompliant: 3 },
 ];
 
-const stallUtilizationData = [
-    { name: 'Occupied', value: 136, color: '#2563eb' },
-    { name: 'Vacant', value: 234, color: '#93c5fd' },
-];
-
 const revenueTrendData = [
     { month: 'Jan', revenue: 45000, vendors: 42 },
     { month: 'Feb', revenue: 52000, vendors: 45 },
@@ -60,7 +55,23 @@ const revenueTrendData = [
     { month: 'Jun', revenue: 68000, vendors: 55 },
 ];
 
-export default function HeadDashboard() {
+interface DashboardStats {
+    vendors: number;
+    occupied: number;
+    available: number;
+    revenue: number;
+}
+
+interface HeadDashboardProps {
+    stats: DashboardStats;
+}
+
+export default function HeadDashboard({ stats }: HeadDashboardProps) {
+    // Update stall utilization data with dynamic stats
+    const stallUtilizationData = [
+        { name: 'Occupied', value: stats.occupied, color: '#2563eb' },
+        { name: 'Vacant', value: stats.available, color: '#93c5fd' },
+    ];
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Head Dashboard" />
@@ -84,7 +95,7 @@ export default function HeadDashboard() {
                                     Total Vendors
                                 </p>
                                 <p className="mt-1 text-xl font-bold text-blue-900">
-                                    383
+                                    {stats.vendors}
                                 </p>
                                 <div className="mt-2 flex items-center text-xs">
                                     <TrendingUp className="mr-1 h-3 w-3 text-emerald-500" />
@@ -109,7 +120,7 @@ export default function HeadDashboard() {
                                     Vacant Stalls
                                 </p>
                                 <p className="mt-1 text-xl font-bold text-blue-900">
-                                    234
+                                    {stats.available}
                                 </p>
                                 <div className="mt-2 flex items-center text-xs">
                                     <TrendingDown className="mr-1 h-3 w-3 text-red-500" />
@@ -134,7 +145,7 @@ export default function HeadDashboard() {
                                     Occupied Stalls
                                 </p>
                                 <p className="mt-1 text-xl font-bold text-blue-900">
-                                    136
+                                    {stats.occupied}
                                 </p>
                                 <div className="mt-2 flex items-center text-xs">
                                     <TrendingUp className="mr-1 h-3 w-3 text-emerald-500" />
@@ -159,7 +170,7 @@ export default function HeadDashboard() {
                                     Monthly Revenue
                                 </p>
                                 <p className="mt-1 text-xl font-bold text-blue-900">
-                                    ₱234K
+                                    ₱{(stats.revenue / 1000).toFixed(0)}K
                                 </p>
                                 <div className="mt-2 flex items-center text-xs">
                                     <TrendingUp className="mr-1 h-3 w-3 text-emerald-500" />

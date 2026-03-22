@@ -41,6 +41,7 @@ class ViewRentalApplicationsController extends Controller
                     'last_name' => $app->vendor->last_name,
                     'email' => $app->vendor->email,
                     'contact_number' => $app->vendor->contact_number,
+                    'address' => $app->vendor->address,
                     'approval_status' => $app->vendor->approval_status,
                     'account_status' => $app->vendor->account_status,
                 ],

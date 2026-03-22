@@ -25,7 +25,7 @@ interface Payment {
     paymentType: 'rental' | 'water_billing';
     amount: number;
     paymentMethod: 'cash' | 'gcash' | 'bank_transfer' | 'check';
-    status: 'pending' | 'completed' | 'failed' | 'refunded';
+    status: 'pending' | 'completed' | 'partial' | 'failed' | 'refunded';
     paymentDate: string;
     description?: string;
     stallNumber?: string;
@@ -44,86 +44,11 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-// Mock payment data
-const payments: Payment[] = [
-    {
-        id: 1,
-        referenceNumber: 'PAY-2024-001',
-        vendorId: 'V023',
-        vendorName: 'John Smith',
-        vendorEmail: 'john.smith@email.com',
-        paymentType: 'rental',
-        amount: 5000,
-        paymentMethod: 'cash',
-        status: 'completed',
-        paymentDate: '2024-06-15',
-        description: 'Monthly rental payment',
-        stallNumber: 'B-15',
-        createdAt: '2024-06-15T10:30:00Z',
-    },
-    {
-        id: 2,
-        referenceNumber: 'PAY-2024-002',
-        vendorId: 'V045',
-        vendorName: 'Jane Doe',
-        vendorEmail: 'jane.doe@email.com',
-        paymentType: 'water_billing',
-        amount: 350,
-        paymentMethod: 'gcash',
-        status: 'completed',
-        paymentDate: '2024-06-14',
-        description: 'Water bill payment',
-        billingPeriod: 'June 2024',
-        createdAt: '2024-06-14T14:20:00Z',
-    },
-    {
-        id: 3,
-        referenceNumber: 'PAY-2024-003',
-        vendorId: 'V067',
-        vendorName: 'Mike Johnson',
-        vendorEmail: 'mike.j@email.com',
-        paymentType: 'rental',
-        amount: 4500,
-        paymentMethod: 'bank_transfer',
-        status: 'pending',
-        paymentDate: '2024-06-16',
-        description: 'Monthly rental payment',
-        stallNumber: 'A-08',
-        createdAt: '2024-06-16T09:15:00Z',
-    },
-    {
-        id: 4,
-        referenceNumber: 'PAY-2024-004',
-        vendorId: 'V089',
-        vendorName: 'Sarah Wilson',
-        vendorEmail: 'sarah.w@email.com',
-        paymentType: 'rental',
-        amount: 7500,
-        paymentMethod: 'check',
-        status: 'completed',
-        paymentDate: '2024-06-13',
-        description: 'Quarterly rental payment',
-        stallNumber: 'C-12',
-        createdAt: '2024-06-13T16:45:00Z',
-    },
-    {
-        id: 5,
-        referenceNumber: 'PAY-2024-005',
-        vendorId: 'V012',
-        vendorName: 'Tom Brown',
-        vendorEmail: 'tom.brown@email.com',
-        paymentType: 'water_billing',
-        amount: 280,
-        paymentMethod: 'cash',
-        status: 'failed',
-        paymentDate: '2024-06-12',
-        description: 'Water bill payment - insufficient funds',
-        billingPeriod: 'June 2024',
-        createdAt: '2024-06-12T11:30:00Z',
-    },
-];
-
-export default function PaymentTransactionIndex() {
+export default function PaymentTransactionIndex({
+    payments,
+}: {
+    payments: any[];
+}) {
     const [selectedPayment, setSelectedPayment] = useState<Payment | null>(
         null,
     );

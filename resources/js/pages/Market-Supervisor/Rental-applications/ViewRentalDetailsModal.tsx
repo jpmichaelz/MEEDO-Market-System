@@ -47,7 +47,7 @@ export function ViewRentalDetailsModal({
 
     return (
         <Dialog open={open} onOpenChange={resetPageOnClose}>
-            <DialogContent className="!w-[50vw] !max-w-[1300px] !h-[90vh] p-0 overflow-hidden border-none shadow-2xl bg-white dark:bg-slate-950 flex flex-col">
+            <DialogContent className="!w-[60vw] !max-w-[1300px] !h-[90vh] p-0 overflow-hidden border-none shadow-2xl bg-white dark:bg-slate-950 flex flex-col">
                 {/* Header ─ very compact */}
                 <DialogHeader className="px-4 py-2 bg-gradient-to-r from-slate-300 to-slate-200 dark:from-slate-900 dark:to-slate-800 border-b border-slate-200 dark:border-slate-700 flex-shrink-0 flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
@@ -96,40 +96,16 @@ export function ViewRentalDetailsModal({
                 {/* Main content */}
                 <div className="flex-1 overflow-hidden bg-slate-50/40 dark:bg-transparent p-3">
                     {currentPage === 1 ? (
-                        <>
-                            <VendorDetails
-                                application={application}
-                                getStatusColor={getStatusColor}
-                            />
-                            {/* Navigation Button */}
-                            <div className="mt-6 flex justify-end">
-                                <Button
-                                    onClick={() => setCurrentPage(2)}
-                                    className="flex items-center gap-2"
-                                    variant="default"
-                                >
-                                    Stall Details
-                                    <ChevronRight size={16} />
-                                </Button>
-                            </div>
-                        </>
+                        <VendorDetails
+                            application={application}
+                            getStatusColor={getStatusColor}
+                        />
                     ) : (
                         <>
                             <VendorStallDetails
                                 application={application}
                                 getStatusColor={getStatusColor}
                             />
-                            {/* Navigation Button */}
-                            <div className="mt-6 flex justify-start">
-                                <Button
-                                    onClick={() => setCurrentPage(1)}
-                                    className="flex items-center gap-2"
-                                    variant="outline"
-                                >
-                                    <ChevronLeft size={16} />
-                                    Vendor Details
-                                </Button>
-                            </div>
                         </>
                     )}
                 </div>

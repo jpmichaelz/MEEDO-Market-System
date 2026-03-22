@@ -9,7 +9,6 @@ use App\Models\Vendor;
 use App\Models\Stall;
 use App\Models\Section;
 use App\Models\RentalPayment;
-use App\Models\WaterBilling;
 use App\Models\StallRental;
 use App\Models\User;
 use Carbon\Carbon;
@@ -55,34 +54,27 @@ class DashboardController extends Controller
             : 0;
 
         // Revenue Metrics
-        $monthlyRevenue = RentalPayment::where('payment_status', 'completed')
-            ->whereMonth('payment_date', $currentMonth)
+        $monthlyRevenue = RentalPayment::whereHas('rental', function($query) {
+            $query->where('payment_status', 'paid');
+        })->whereMonth('payment_date', $currentMonth)
             ->whereYear('payment_date', $currentYear)
-            ->sum('amount_paid');
+            ->sum('amount');
 
-        $yearlyRevenue = RentalPayment::where('payment_status', 'completed')
-            ->whereYear('payment_date', $currentYear)
-            ->sum('amount_paid');
+        $yearlyRevenue = RentalPayment::whereHas('rental', function($query) {
+            $query->where('payment_status', 'paid');
+        })->whereYear('payment_date', $currentYear)
+            ->sum('amount');
 
-        $waterRevenue = WaterBilling::where('status', 'paid')
-            ->whereMonth('payment_date', $currentMonth)
-            ->whereYear('payment_date', $currentYear)
-            ->sum('total_billing');
-
-        $totalMonthlyRevenue = $monthlyRevenue + $waterRevenue;
+        $totalMonthlyRevenue = $monthlyRevenue;
 
         // Calculate revenue growth
-        $lastMonthRevenue = RentalPayment::where('payment_status', 'completed')
-            ->whereMonth('payment_date', Carbon::now()->subMonth()->month)
+        $lastMonthRevenue = RentalPayment::whereHas('rental', function($query) {
+            $query->where('payment_status', 'paid');
+        })->whereMonth('payment_date', Carbon::now()->subMonth()->month)
             ->whereYear('payment_date', Carbon::now()->subMonth()->year)
-            ->sum('amount_paid');
+            ->sum('amount');
 
-        $lastMonthWaterRevenue = WaterBilling::where('status', 'paid')
-            ->whereMonth('payment_date', Carbon::now()->subMonth()->month)
-            ->whereYear('payment_date', Carbon::now()->subMonth()->year)
-            ->sum('total_billing');
-
-        $lastMonthTotalRevenue = $lastMonthRevenue + $lastMonthWaterRevenue;
+        $lastMonthTotalRevenue = $lastMonthRevenue;
         $revenueGrowth = $lastMonthTotalRevenue > 0 
             ? round((($totalMonthlyRevenue - $lastMonthTotalRevenue) / $lastMonthTotalRevenue) * 100, 1)
             : 0;
@@ -98,10 +90,11 @@ class DashboardController extends Controller
         $monthlyTrend = [];
         for ($i = 5; $i >= 0; $i--) {
             $date = Carbon::now()->subMonths($i);
-            $monthRevenue = RentalPayment::where('payment_status', 'completed')
-                ->whereMonth('payment_date', $date->month)
+            $monthRevenue = RentalPayment::whereHas('rental', function($query) use ($date) {
+                $query->where('payment_status', 'paid');
+            })->whereMonth('payment_date', $date->month)
                 ->whereYear('payment_date', $date->year)
-                ->sum('amount_paid');
+                ->sum('amount');
             
             $monthVendors = Vendor::whereMonth('created_at', $date->month)
                 ->whereYear('created_at', $date->year)
@@ -115,29 +108,31 @@ class DashboardController extends Controller
         }
 
         // Risk Distribution (based on payment status)
-        $overduePayments = RentalPayment::where('payment_status', 'pending')
-            ->where('due_date', '<', Carbon::now())
-            ->count();
+        $unpaidPayments = RentalPayment::whereHas('rental', function($query) {
+            $query->where('payment_status', 'unpaid');
+        })->count();
 
-        $pendingPayments = RentalPayment::where('payment_status', 'pending')
-            ->where('due_date', '>=', Carbon::now())
-            ->count();
+        $partialPayments = RentalPayment::whereHas('rental', function($query) {
+            $query->where('payment_status', 'partial');
+        })->count();
 
-        $completedPayments = RentalPayment::where('payment_status', 'completed')
-            ->count();
+        $paidPayments = RentalPayment::whereHas('rental', function($query) {
+            $query->where('payment_status', 'paid');
+        })->count();
 
-        $totalPayments = $overduePayments + $pendingPayments + $completedPayments;
+        $totalPayments = $unpaidPayments + $partialPayments + $paidPayments;
         $riskDistribution = [
-            'high' => $overduePayments,
-            'medium' => $pendingPayments,
-            'low' => $completedPayments,
+            'high' => $unpaidPayments,
+            'medium' => $partialPayments,
+            'low' => $paidPayments,
         ];
 
         // Payment Breakdown
-        $paymentBreakdown = RentalPayment::where('payment_status', 'completed')
-            ->whereMonth('payment_date', $currentMonth)
+        $paymentBreakdown = RentalPayment::whereHas('rental', function($query) {
+            $query->where('payment_status', 'paid');
+        })->whereMonth('payment_date', $currentMonth)
             ->whereYear('payment_date', $currentYear)
-            ->selectRaw('payment_method, SUM(amount_paid) as total, COUNT(*) as count')
+            ->selectRaw('payment_method, SUM(amount) as total, COUNT(*) as count')
             ->groupBy('payment_method')
             ->get()
             ->map(function ($payment) use ($totalMonthlyRevenue) {
@@ -172,7 +167,9 @@ class DashboardController extends Controller
 
         // Recent payments
         $recentPayments = RentalPayment::with(['rental.vendor.user'])
-            ->where('payment_status', 'completed')
+            ->whereHas('rental', function($query) {
+                $query->where('payment_status', 'paid');
+            })
             ->orderBy('payment_date', 'desc')
             ->take(3)
             ->get();
@@ -183,7 +180,7 @@ class DashboardController extends Controller
                 'type' => 'payment',
                 'title' => 'Payment received',
                 'desc' => $payment->rental->vendor->full_name ?? 'Unknown Vendor',
-                'amount' => $payment->amount_paid,
+                'amount' => $payment->amount,
                 'time' => $payment->payment_date->diffForHumans(),
                 'color' => 'blue',
             ];
@@ -195,9 +192,10 @@ class DashboardController extends Controller
         });
 
         // Weekly total
-        $weeklyTotal = RentalPayment::where('payment_status', 'completed')
-            ->whereBetween('payment_date', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])
-            ->sum('amount_paid');
+        $weeklyTotal = RentalPayment::whereHas('rental', function($query) {
+            $query->where('payment_status', 'paid');
+        })->whereBetween('payment_date', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])
+            ->sum('amount');
 
         // Monthly projection
         $daysInMonth = Carbon::now()->daysInMonth;
@@ -209,7 +207,7 @@ class DashboardController extends Controller
             'analyticsData' => [
                 'revenueMetrics' => [
                     'monthly' => $totalMonthlyRevenue,
-                    'yearly' => $yearlyRevenue + $waterRevenue,
+                    'yearly' => $yearlyRevenue,
                     'growth' => $revenueGrowth,
                     'dailyAverage' => $dailyAverage,
                 ],

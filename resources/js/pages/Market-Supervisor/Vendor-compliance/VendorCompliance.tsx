@@ -437,7 +437,7 @@ export default function VendorCompliance() {
 
                 {/* Vendor Compliance Table */}
                 <div className="rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm overflow-hidden">
-                    <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
+                    <div className="overflow-x-auto">
                         <Table className="w-full">
                             <TableHeader className="bg-slate-50/50 dark:bg-slate-900/50 sticky top-0 z-10">
                                 <TableRow className="hover:bg-transparent">
@@ -459,7 +459,7 @@ export default function VendorCompliance() {
                                     <TableHead className="min-w-[100px] text-center text-[10px] uppercase tracking-wider font-semibold py-2 px-3">
                                         Level
                                     </TableHead>
-                                    <TableHead className="text-center pr-3 min-w-[120px] text-[10px] uppercase tracking-wider font-semibold py-2 px-3">
+                                    <TableHead className="text-center pr-3 min-w-[10px] text-[12px] uppercase tracking-wider font-semibold py-3 px-4">
                                         Actions
                                     </TableHead>
                                 </TableRow>
@@ -491,10 +491,10 @@ export default function VendorCompliance() {
                                             key={vendor.id}
                                             className="group transition-colors hover:bg-slate-50/50 dark:hover:bg-slate-900/40"
                                         >
-                                            <TableCell className="py-2 px-3">
+                                            <TableCell className="py-3 px-4">
                                                 <div className="flex items-center gap-2">
-                                                    <Avatar className="h-6 w-6 border border-slate-200 dark:border-slate-800">
-                                                        <AvatarFallback className="bg-blue-50 text-blue-700 text-[8px] font-bold dark:bg-blue-900/30 dark:text-blue-300">
+                                                    <Avatar className="h-7 w-7 border border-slate-200 dark:border-slate-800">
+                                                        <AvatarFallback className="bg-blue-50 text-blue-700 text-[10px] font-bold dark:bg-blue-900/30 dark:text-blue-300">
                                                             {vendor.vendorName
                                                                 .split(' ')
                                                                 .map(
@@ -504,34 +504,34 @@ export default function VendorCompliance() {
                                                                 .toUpperCase()}
                                                         </AvatarFallback>
                                                     </Avatar>
-                                                    <span className="font-semibold text-xs text-slate-900 dark:text-slate-100 tracking-tight">
+                                                    <span className="font-semibold text-sm text-slate-900 dark:text-slate-100 tracking-tight">
                                                         {vendor.vendorName}
                                                     </span>
                                                 </div>
                                             </TableCell>
-                                            <TableCell className="py-2 px-3">
+                                            <TableCell className="py-3 px-4">
                                                 <div className="flex items-center gap-1">
-                                                    <MapPin className="h-3 w-3 text-slate-400" />
-                                                    <span className="text-xs text-slate-900 dark:text-slate-100">
+                                                    <MapPin className="h-4 w-4 text-slate-400" />
+                                                    <span className="text-sm text-slate-900 dark:text-slate-100">
                                                         {vendor.stallNumber}
                                                     </span>
                                                 </div>
                                             </TableCell>
-                                            <TableCell className="py-2 px-3">
+                                            <TableCell className="py-3 px-4">
                                                 <div className="flex items-center gap-1">
-                                                    <Store className="h-3 w-3 text-slate-400" />
-                                                    <span className="text-xs text-slate-900 dark:text-slate-100">
+                                                    <Store className="h-4 w-4 text-slate-400" />
+                                                    <span className="text-sm text-slate-900 dark:text-slate-100">
                                                         {vendor.establishment}
                                                     </span>
                                                 </div>
                                             </TableCell>
-                                            <TableCell className="py-2 px-3 text-center">
+                                            <TableCell className="py-3 px-4 text-center">
                                                 <div className="flex items-center justify-center gap-1">
                                                     {vendor.violationCount >
                                                     0 ? (
                                                         <>
-                                                            <AlertTriangle className="h-3 w-3 text-red-500" />
-                                                            <span className="text-xs font-medium text-red-600">
+                                                            <AlertTriangle className="h-4 w-4 text-red-500" />
+                                                            <span className="text-sm font-medium text-red-600">
                                                                 {
                                                                     vendor.violationCount
                                                                 }
@@ -539,8 +539,8 @@ export default function VendorCompliance() {
                                                         </>
                                                     ) : (
                                                         <>
-                                                            <CheckCircle className="h-3 w-3 text-emerald-500" />
-                                                            <span className="text-xs font-medium text-emerald-600">
+                                                            <CheckCircle className="h-4 w-4 text-emerald-500" />
+                                                            <span className="text-sm font-medium text-emerald-600">
                                                                 {
                                                                     vendor.violationCount
                                                                 }
@@ -549,17 +549,17 @@ export default function VendorCompliance() {
                                                     )}
                                                 </div>
                                             </TableCell>
-                                            <TableCell className="py-2 px-3 text-center">
+                                            <TableCell className="py-3 px-4 text-center">
                                                 <div className="flex items-center justify-center gap-1">
-                                                    <TrendingUp className="h-3 w-3 text-slate-400" />
-                                                    <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                                                    <TrendingUp className="h-4 w-4 text-slate-400" />
+                                                    <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                                                         {vendor.complianceScore}
                                                     </span>
                                                 </div>
                                             </TableCell>
-                                            <TableCell className="py-2 px-3 text-center">
+                                            <TableCell className="py-3 px-4 text-center">
                                                 <Badge
-                                                    className={`text-[8px] font-bold ${
+                                                    className={`text-[10px] font-bold ${
                                                         vendor.complianceLevel ===
                                                         'High'
                                                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-900'
@@ -573,71 +573,82 @@ export default function VendorCompliance() {
                                                     {vendor.complianceLevel}
                                                 </Badge>
                                             </TableCell>
-                                            <TableCell className="py-2 px-3 text-center pr-3">
-                                                <div className="flex items-center justify-center gap-1">
+                                            <TableCell className="py-3 px-4 text-center pr-4">
+                                                <div className="flex items-center justify-center">
+                                                    {/* View (always enabled) */}
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
-                                                        className="h-6 w-6 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950"
+                                                        className="h-8 w-8 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 cursor-pointer"
                                                         onClick={() =>
                                                             handleViewDetails(
                                                                 vendor,
                                                             )
                                                         }
+                                                        title="View Vendor Details"
                                                     >
-                                                        <Eye className="h-3 w-3" />
+                                                        <Eye className="h-6 w-6" />
                                                     </Button>
 
-                                                    {/* Low Compliance Actions */}
-                                                    {vendor.complianceLevel ===
-                                                        'Low' && (
-                                                        <>
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="icon"
-                                                                className="h-6 w-6 hover:text-orange-600 hover:bg-orange-50 dark:hover:bg-orange-950"
-                                                                onClick={() =>
-                                                                    handleSendWarning(
-                                                                        vendor,
-                                                                    )
-                                                                }
-                                                                title="Send Warning Notice"
-                                                            >
-                                                                <Mail className="h-3 w-3" />
-                                                            </Button>
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="icon"
-                                                                className="h-6 w-6 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950"
-                                                                onClick={() =>
-                                                                    handleIssuePenalty(
-                                                                        vendor,
-                                                                    )
-                                                                }
-                                                                title="Issue Penalty"
-                                                            >
-                                                                <FileWarning className="h-3 w-3" />
-                                                            </Button>
-                                                        </>
-                                                    )}
+                                                    {/* Send Warning */}
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        disabled={
+                                                            vendor.complianceLevel !==
+                                                            'Low'
+                                                        }
+                                                        className="h-8 w-8 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer
+                       hover:text-orange-600 hover:bg-orange-50 dark:hover:bg-orange-950"
+                                                        onClick={() =>
+                                                            handleSendWarning(
+                                                                vendor,
+                                                            )
+                                                        }
+                                                        title="Send Warning Notice Email"
+                                                    >
+                                                        <Mail className="h-6 w-6" />
+                                                    </Button>
 
-                                                    {/* Medium Compliance Actions */}
-                                                    {vendor.complianceLevel ===
-                                                        'Medium' && (
-                                                        <Button
-                                                            variant="ghost"
-                                                            size="icon"
-                                                            className="h-6 w-6 hover:text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-950"
-                                                            onClick={() =>
-                                                                handleSendReminder(
-                                                                    vendor,
-                                                                )
-                                                            }
-                                                            title="Send Reminder"
-                                                        >
-                                                            <Clock className="h-3 w-3" />
-                                                        </Button>
-                                                    )}
+                                                    {/* Issue Penalty */}
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        disabled={
+                                                            vendor.complianceLevel !==
+                                                            'Low'
+                                                        }
+                                                        className="h-8 w-8 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer
+                       hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950"
+                                                        onClick={() =>
+                                                            handleIssuePenalty(
+                                                                vendor,
+                                                            )
+                                                        }
+                                                        title="Issue Penalty Notice"
+                                                    >
+                                                        <FileWarning className="h-6 w-6" />
+                                                    </Button>
+
+                                                    {/* Send Reminder */}
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        disabled={
+                                                            vendor.complianceLevel !==
+                                                            'Medium'
+                                                        }
+                                                        className="h-8 w-8 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer
+                       hover:text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-950"
+                                                        onClick={() =>
+                                                            handleSendReminder(
+                                                                vendor,
+                                                            )
+                                                        }
+                                                        title="Send Compliance Reminder Email"
+                                                    >
+                                                        <Clock className="h-6 w-6" />
+                                                    </Button>
                                                 </div>
                                             </TableCell>
                                         </TableRow>

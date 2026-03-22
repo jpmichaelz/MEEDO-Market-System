@@ -81,21 +81,21 @@ export default function RentalApplicationTableList({
     };
 
     return (
-        <div className="rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm overflow-x-hidden">
-            <div className="max-h-[600px] overflow-y-auto overflow-x-hidden">
+        <div className="rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm">
+            <div className="max-h-[600px] overflow-y-auto">
                 <Table className="w-full">
                     <TableHeader className="bg-slate-50/50 dark:bg-slate-900/50 sticky top-0 z-10">
                         <TableRow className="hover:bg-transparent">
                             <TableHead className="w-[80px] text-[11px] uppercase tracking-wider font-semibold">
                                 ID
                             </TableHead>
-                            <TableHead className="min-w-[200px] text-[11px] uppercase tracking-wider font-semibold">
+                            <TableHead className="w-[100px] text-[11px] uppercase tracking-wider font-semibold">
                                 Applicant
                             </TableHead>
-                            <TableHead className="min-w-[120px] text-[11px] uppercase tracking-wider font-semibold">
+                            <TableHead className="w-[110px] text-[11px] uppercase tracking-wider font-semibold">
                                 Stall Number
                             </TableHead>
-                            <TableHead className="min-w-[150px] text-[11px] uppercase tracking-wider font-semibold">
+                            <TableHead className="w-[130px] text-[11px] uppercase tracking-wider font-semibold">
                                 Establishment
                             </TableHead>
                             <TableHead className="w-[120px] text-center text-[11px] uppercase tracking-wider font-semibold">
@@ -104,7 +104,7 @@ export default function RentalApplicationTableList({
                             <TableHead className="w-[120px] text-center text-[11px] uppercase tracking-wider font-semibold">
                                 Quick Approve
                             </TableHead>
-                            <TableHead className="w-[150px] text-center text-[11px] uppercase tracking-wider font-semibold">
+                            <TableHead className="w-[130px] text-center text-[11px] uppercase tracking-wider font-semibold">
                                 Submission Date
                             </TableHead>
                             <TableHead className="text-center pr-6 w-[120px] text-[11px] uppercase tracking-wider font-semibold">

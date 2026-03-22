@@ -1,11 +1,11 @@
 import {
+    ChevronLeft,
     FileCheck,
     Hash,
     MapPin,
     PhilippinePeso,
     Store,
     User,
-    ChevronLeft,
 } from 'lucide-react';
 
 import React from 'react';
@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/dialog';
 
 import type { RentalApplication } from '../types';
-import { STATUS_LABELS, ESTABLISHMENT_LABELS } from '../types';
+import { ESTABLISHMENT_LABELS, STATUS_LABELS } from '../types';
 
 interface VendorStallDetailsPageProps {
     open: boolean;

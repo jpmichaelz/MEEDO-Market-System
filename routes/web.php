@@ -23,6 +23,7 @@ use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentReportsContro
 use App\Http\Controllers\MarketSupervisor\RentalApplication\ViewRentalApplicationsController;
 use App\Http\Controllers\MarketSupervisor\RentalApplication\UpdateRentalApplicationController;
 use App\Http\Controllers\MarketSupervisor\StallMappingController;
+use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\PaymentTransactionController;
 use App\Http\Controllers\NotificationController;
 
 Route::get('/', function () {
@@ -129,8 +130,13 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
 
     // Vendor Compliance
     Route::get('vendor-compliance', function () {
-        return Inertia::render('Market-Supervisor/VendorCompliance');
+        return Inertia::render('Market-Supervisor/Vendor-compliance/VendorCompliance');
     })->name('vendor-compliance.index');
+
+    // Notifications
+    Route::get('notifications', function () {
+        return Inertia::render('Market-Supervisor/Notifications/Notifications');
+    })->name('notifications.index');
 
 });
 
@@ -213,6 +219,9 @@ Route::post('vendor/rental-application/test', function() {
     return response()->json(['message' => 'Test route works!']);
 })->name('rental-application.test');
 
+// Test route for payment controller
+Route::get('/test-payment-controller', [PaymentTransactionController::class, 'index']);
+
 // For Revenue Clerk Collector Routing
 Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name('rcc.')->group(function () {
 
@@ -221,9 +230,7 @@ Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name
     })->name('dashboard');
 
     // Payment Transaction Routes for RCC
-    Route::get('/payment-transaction', function () {
-        return Inertia::render('Revenue-clerk-collector/payment-transaction/Index');
-    })->name('payment-transaction.index');
+    Route::get('/payment-transaction', [PaymentTransactionController::class, 'index'])->name('payment-transaction.index');
 
     Route::get('/payment-transaction/create', function () {
         return Inertia::render('Revenue-clerk-collector/payment-transaction/Create');

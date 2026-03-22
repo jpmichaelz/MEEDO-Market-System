@@ -27,7 +27,7 @@ export function VendorDetails({
     return (
         <div className="flex flex-col overflow-y-auto">
             {/* Single compact grid – no section headers */}
-            <div className="grid grid-cols-3 gap-2 text-[11px]">
+            <div className="grid grid-cols-3 gap-2 text-[20px]">
                 <DetailRow
                     label="Application ID"
                     value={`#${application?.application_id}`}
@@ -54,11 +54,6 @@ export function VendorDetails({
                     icon={<Calendar size={13} />}
                 />
                 <DetailRow
-                    label="Vendor ID"
-                    value={`#${application?.vendor?.vendor_id}`}
-                    icon={<Hash size={13} />}
-                />
-                <DetailRow
                     label="Full Name"
                     value={`${application?.vendor?.first_name || ''} ${application?.vendor?.last_name || ''}`}
                     icon={<User size={13} />}
@@ -79,19 +74,9 @@ export function VendorDetails({
                     icon={<MapPin size={13} />}
                 />
                 <DetailRow
-                    label="Approval Status"
-                    value={application?.vendor?.approval_status || '—'}
-                    icon={<FileCheck size={13} />}
-                />
-                <DetailRow
                     label="Account Status"
                     value={application?.vendor?.account_status || '—'}
                     icon={<User size={13} />}
-                />
-                <DetailRow
-                    label="User ID"
-                    value={`User-${application?.vendor?.user_id}`}
-                    icon={<Hash size={13} />}
                 />
                 <DetailRow
                     label="Stall Number"
@@ -195,7 +180,7 @@ function DetailRow({
                 {icon}
                 {label}
             </div>
-            <div className="text-[13px] font-medium text-slate-800 dark:text-slate-200 leading-tight truncate">
+            <div className="text-[14px] font-medium text-slate-800 dark:text-slate-200 leading-tight truncate">
                 {value || '—'}
             </div>
         </div>

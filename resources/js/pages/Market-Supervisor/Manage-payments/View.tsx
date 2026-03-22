@@ -238,84 +238,218 @@ export default function ViewModal({
                                     {/* Sample payment history - replace with actual data */}
                                     {[
                                         {
-                                            date: '2024-03-15',
+                                            date: '2026-03-21',
                                             amount: 2500,
                                             status: 'paid',
                                             type: 'Rental',
+                                            subPayments: [
+                                                {
+                                                    date: '2026-03-18',
+                                                    amount: 1500,
+                                                    status: 'partial',
+                                                },
+                                                {
+                                                    date: '2026-03-15',
+                                                    amount: 1000,
+                                                    status: 'partial',
+                                                },
+                                            ],
                                         },
                                         {
-                                            date: '2024-02-15',
+                                            date: '2026-02-15',
                                             amount: 2500,
                                             status: 'paid',
                                             type: 'Rental',
+                                            subPayments: [
+                                                {
+                                                    date: '2026-02-10',
+                                                    amount: 1200,
+                                                    status: 'partial',
+                                                },
+                                                {
+                                                    date: '2026-02-05',
+                                                    amount: 1300,
+                                                    status: 'partial',
+                                                },
+                                            ],
                                         },
                                         {
-                                            date: '2024-01-15',
+                                            date: '2026-01-15',
                                             amount: 2500,
                                             status: 'overdue',
                                             type: 'Rental',
+                                            subPayments: [
+                                                {
+                                                    date: '2026-01-10',
+                                                    amount: 800,
+                                                    status: 'partial',
+                                                },
+                                            ],
                                         },
                                         {
-                                            date: '2023-12-15',
+                                            date: '2025-12-15',
                                             amount: 180,
                                             status: 'paid',
                                             type: 'Water Bill',
+                                            subPayments: [
+                                                {
+                                                    date: '2025-12-10',
+                                                    amount: 90,
+                                                    status: 'partial',
+                                                },
+                                            ],
                                         },
                                         {
-                                            date: '2023-11-15',
+                                            date: '2025-11-15',
                                             amount: 2500,
                                             status: 'paid',
                                             type: 'Rental',
+                                            subPayments: [
+                                                {
+                                                    date: '2025-11-10',
+                                                    amount: 1500,
+                                                    status: 'partial',
+                                                },
+                                            ],
+                                        },
+                                        {
+                                            date: '2025-10-15',
+                                            amount: 2500,
+                                            status: 'paid',
+                                            type: 'Rental',
+                                            subPayments: [
+                                                {
+                                                    date: '2025-10-10',
+                                                    amount: 1000,
+                                                    status: 'partial',
+                                                },
+                                            ],
+                                        },
+                                        {
+                                            date: '2025-09-15',
+                                            amount: 200,
+                                            status: 'paid',
+                                            type: 'Water Bill',
+                                            subPayments: [
+                                                {
+                                                    date: '2025-09-10',
+                                                    amount: 100,
+                                                    status: 'partial',
+                                                },
+                                            ],
                                         },
                                     ].map((payment, index) => (
-                                        <div
-                                            key={index}
-                                            className="flex items-center justify-between p-3 rounded-lg bg-white border border-gray-200 hover:bg-gray-50 transition-colors"
-                                        >
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-2 h-2 rounded-full bg-blue-500" />
-                                                <div>
-                                                    <p className="text-xs font-medium text-gray-800">
-                                                        {new Date(
-                                                            payment.date,
-                                                        ).toLocaleDateString(
-                                                            'en-US',
-                                                            {
-                                                                year: 'numeric',
-                                                                month: 'short',
-                                                                day: 'numeric',
-                                                            },
-                                                        )}
-                                                    </p>
-                                                    <p className="text-[10px] text-gray-500">
-                                                        {payment.type}
-                                                    </p>
-                                                </div>
-                                            </div>
-
-                                            <div className="flex items-center gap-3">
-                                                <div className="text-right">
-                                                    <p className="text-xs font-semibold text-gray-800">
-                                                        {formatCurrency(
-                                                            payment.amount,
-                                                            'PHP',
-                                                        )}
-                                                    </p>
+                                        <div key={index} className="space-y-1">
+                                            {/* Main Payment */}
+                                            <div className="flex items-center justify-between p-3 rounded-lg bg-white border border-gray-200 hover:bg-gray-50 transition-colors">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-2 h-2 rounded-full bg-blue-500" />
+                                                    <div>
+                                                        <p className="text-xs font-medium text-gray-800">
+                                                            {new Date(
+                                                                payment.date,
+                                                            ).toLocaleDateString(
+                                                                'en-US',
+                                                                {
+                                                                    year: 'numeric',
+                                                                    month: 'short',
+                                                                    day: 'numeric',
+                                                                },
+                                                            )}
+                                                        </p>
+                                                        <p className="text-[10px] text-gray-500">
+                                                            {payment.type}
+                                                        </p>
+                                                    </div>
                                                 </div>
 
-                                                <div
-                                                    className={`px-2 py-1 rounded-full text-[10px] font-medium ${
-                                                        payment.status ===
+                                                <div className="flex items-center gap-3">
+                                                    <div className="text-right">
+                                                        <p className="text-xs font-semibold text-gray-800">
+                                                            {formatCurrency(
+                                                                payment.amount,
+                                                                'PHP',
+                                                            )}
+                                                        </p>
+                                                    </div>
+
+                                                    <div
+                                                        className={`px-2 py-1 rounded-full text-[10px] font-medium ${
+                                                            payment.status ===
+                                                            'paid'
+                                                                ? 'bg-green-100 text-green-700'
+                                                                : payment.status ===
+                                                                    'partial'
+                                                                  ? 'bg-amber-100 text-amber-700'
+                                                                  : 'bg-red-100 text-red-700'
+                                                        }`}
+                                                    >
+                                                        {payment.status ===
                                                         'paid'
-                                                            ? 'bg-green-100 text-green-700'
-                                                            : 'bg-red-100 text-red-700'
-                                                    }`}
-                                                >
-                                                    {payment.status === 'paid'
-                                                        ? 'Paid'
-                                                        : 'Overdue'}
+                                                            ? 'Paid'
+                                                            : payment.status ===
+                                                                'partial'
+                                                              ? 'Partial Pay'
+                                                              : 'Overdue'}
+                                                    </div>
                                                 </div>
                                             </div>
+
+                                            {/* Sub-payments */}
+                                            {payment.subPayments &&
+                                                payment.subPayments.length >
+                                                    0 && (
+                                                    <div className="ml-6 space-y-1">
+                                                        {payment.subPayments.map(
+                                                            (
+                                                                subPayment,
+                                                                subIndex,
+                                                            ) => (
+                                                                <div
+                                                                    key={
+                                                                        subIndex
+                                                                    }
+                                                                    className="flex items-center justify-between p-2 rounded-lg bg-gray-50 border border-gray-100"
+                                                                >
+                                                                    <div className="flex items-center gap-2">
+                                                                        <div className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                                                                        <div>
+                                                                            <p className="text-[10px] font-medium text-gray-600">
+                                                                                {new Date(
+                                                                                    subPayment.date,
+                                                                                ).toLocaleDateString(
+                                                                                    'en-US',
+                                                                                    {
+                                                                                        month: 'short',
+                                                                                        day: 'numeric',
+                                                                                    },
+                                                                                )}
+                                                                            </p>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <div className="flex items-center gap-2">
+                                                                        <div className="text-right">
+                                                                            <p className="text-[10px] font-semibold text-gray-600">
+                                                                                {formatCurrency(
+                                                                                    subPayment.amount,
+                                                                                    'PHP',
+                                                                                )}
+                                                                            </p>
+                                                                        </div>
+
+                                                                        <div
+                                                                            className={`px-1.5 py-0.5 rounded-full text-[9px] font-medium bg-amber-100 text-amber-700`}
+                                                                        >
+                                                                            Partial
+                                                                            Pay
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            ),
+                                                        )}
+                                                    </div>
+                                                )}
                                         </div>
                                     ))}
                                 </div>
