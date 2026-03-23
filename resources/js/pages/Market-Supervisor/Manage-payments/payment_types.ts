@@ -3,28 +3,59 @@
 
 export interface Payment {
     id: number;
-    reference_number: string;
-    vendor_id: number;
-    vendor?: {
-        first_name: string;
-        last_name: string;
-        email?: string;
-        contact_number?: string;
-    } | null;
-    description: string | null;
     amount: number;
-    payment_method: string | null; // e.g. "gcash", "cash", "bank_transfer"
-    payment_type: 'rental' | 'water_bill';
-    status: 'pending' | 'completed' | 'overdue';
-    paid_at: string | null;
+    payment_date: string | null;
+    payment_method: string | null;
     created_at: string;
     updated_at?: string;
+    rental: {
+        id: number;
+        start_date: string;
+        end_date: string;
+        rental_status: string;
+        monthly_rent: number;
+        total_amount: number;
+        payment_status: string;
+        notes: string | null;
+        vendor: {
+            id: number;
+            first_name: string;
+            last_name: string;
+            email: string;
+            contact_number: string;
+            account_status: string;
+            approval_status: string;
+            user: {
+                id: number;
+                username: string;
+                role: string;
+            };
+        };
+        stall: {
+            id: number;
+            stall_number: string;
+            rental_rate: number;
+            status: string;
+            establishment: string;
+            section: {
+                id: number;
+                section_name: string;
+                description: string;
+            };
+        };
+    };
+    recorded_by: {
+        id: number;
+        username: string;
+        role: string;
+    } | null;
 }
 
 export type PaymentFilters = {
     search: string;
-    status?: string; // optional - you can add dropdown later: pending/completed/failed/refunded
-    sort: string; // 'asc' | 'desc'  (we're using it for A-Z / date sorting)
+    alphabeticalSort: '' | 'asc' | 'desc';
+    dateSort: '' | 'asc' | 'desc';
+    paymentStatus: string;
 };
 
 export type PaginatedPayments = {

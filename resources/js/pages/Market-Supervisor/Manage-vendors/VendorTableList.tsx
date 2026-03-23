@@ -1,7 +1,6 @@
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Eye, Trash2 } from 'lucide-react';
 
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import {
@@ -83,7 +82,7 @@ export default function VendorTableList({
                                 className="group hover:bg-slate-50/40 dark:hover:bg-slate-900/40"
                             >
                                 {/* ID */}
-                                <TableCell className="px-2 py-2 font-mono text-[11px] text-muted-foreground">
+                                <TableCell className="px-2 py-2 font-mono text-[12px] text-muted-foreground">
                                     #{vendor.user_id}
                                 </TableCell>
 
@@ -91,7 +90,7 @@ export default function VendorTableList({
                                 <TableCell className="px-2 py-2">
                                     <div className="flex items-center gap-2">
                                         <Avatar className="h-6 w-6 border border-slate-200 dark:border-slate-800">
-                                            <AvatarFallback className="bg-blue-50 text-blue-700 text-[8px] font-bold dark:bg-blue-900/30 dark:text-blue-300">
+                                            <AvatarFallback className="bg-blue-50 text-blue-700 text-[9px] font-bold dark:bg-blue-900/30 dark:text-blue-300">
                                                 {getInitials(
                                                     vendor.vendor?.first_name ??
                                                         vendor.first_name ??
@@ -152,11 +151,11 @@ export default function VendorTableList({
                                 <TableCell className="px-2 py-2 text-center">
                                     {vendor.vendor?.account_status ===
                                     'active' ? (
-                                        <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                                        <span className="text-[12px] font-medium text-emerald-600 dark:text-emerald-400">
                                             Active
                                         </span>
                                     ) : (
-                                        <span className="text-[11px] text-muted-foreground">
+                                        <span className="text-[12px] text-muted-foreground">
                                             Inactive
                                         </span>
                                     )}
@@ -164,18 +163,20 @@ export default function VendorTableList({
 
                                 {/* Approval */}
                                 <TableCell className="px-2 py-2 text-center">
-                                    <Badge
-                                        variant="outline"
-                                        className={`text-[10px] px-2 py-[2px] ${
+                                    <Switch
+                                        checked={
                                             vendor.vendor?.approval_status ===
                                             'approved'
-                                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                                : 'bg-amber-50 text-amber-700 border-amber-200'
-                                        }`}
-                                    >
-                                        {vendor.vendor?.approval_status ||
-                                            'N/A'}
-                                    </Badge>
+                                        }
+                                        onCheckedChange={(checked: boolean) =>
+                                            handleToggleApproval(
+                                                vendor,
+                                                checked,
+                                            )
+                                        }
+                                        size="default"
+                                        className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-amber-500 scale-90 cursor-pointer"
+                                    />
                                 </TableCell>
 
                                 {/* Actions */}
@@ -191,24 +192,6 @@ export default function VendorTableList({
                                         >
                                             <Eye className="h-3 w-3" />
                                         </Button>
-
-                                        <Switch
-                                            checked={
-                                                vendor.vendor
-                                                    ?.approval_status ===
-                                                'approved'
-                                            }
-                                            onCheckedChange={(
-                                                checked: boolean,
-                                            ) =>
-                                                handleToggleApproval(
-                                                    vendor,
-                                                    checked,
-                                                )
-                                            }
-                                            size="sm"
-                                            className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-amber-500 scale-75 cursor-pointer"
-                                        />
 
                                         <Button
                                             variant="ghost"

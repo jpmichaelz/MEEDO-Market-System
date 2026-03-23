@@ -1,16 +1,30 @@
+import { Head } from '@inertiajs/react';
+import {
+    Calendar,
+    CheckCircle,
+    Clock,
+    Download,
+    FileText,
+    Hash,
+    MapPin,
+    PhilippinePeso,
+    Search,
+    ShieldCheck,
+    Store,
+    User,
+    XCircle,
+} from 'lucide-react';
+import { useMemo, useState } from 'react';
+
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
-    DialogDescription,
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
-import { Head } from '@inertiajs/react';
-import { CheckCircle, Clock, Download, Search, XCircle } from 'lucide-react';
-import { useMemo, useState } from 'react';
 import RentalApplicationButton from './RentalApplicationButton';
 import RentalApplicationFilter from './RentalApplicationFilter';
 import RentalApplicationTable from './RentalApplicationTable';
@@ -51,6 +65,30 @@ interface RentalApplicationHistoryProps {
     applications?: RentalApplication[];
 }
 
+function DetailRow({
+    label,
+    value,
+    icon,
+}: {
+    label: string;
+    value?: string;
+    icon: React.ReactNode;
+}) {
+    if (!label) return <div />; // placeholder for empty cells
+
+    return (
+        <div className="border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 p-2 rounded-md hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+            <div className="flex items-center gap-1.5 text-[9.5px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
+                {icon}
+                {label}
+            </div>
+            <div className="text-[11.5px] font-medium text-slate-800 dark:text-slate-200 leading-tight truncate">
+                {value || '—'}
+            </div>
+        </div>
+    );
+}
+
 export default function RentalApplicationHistory({
     vendorData,
     stalls,
@@ -61,6 +99,7 @@ export default function RentalApplicationHistory({
     const [selectedApplication, setSelectedApplication] =
         useState<RentalApplication | null>(null);
     const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+    const [currentPage, setCurrentPage] = useState(1);
 
     // Filter and search logic
     const filteredApplications = useMemo(() => {
@@ -181,6 +220,12 @@ export default function RentalApplicationHistory({
     const viewApplicationDetails = (application: RentalApplication) => {
         setSelectedApplication(application);
         setIsDetailsOpen(true);
+        setCurrentPage(1);
+    };
+
+    const resetPageOnClose = (newOpen: boolean) => {
+        setIsDetailsOpen(newOpen);
+        if (!newOpen) setCurrentPage(1);
     };
 
     return (
@@ -243,163 +288,308 @@ export default function RentalApplicationHistory({
                         {/* Application Details Dialog */}
                         <Dialog
                             open={isDetailsOpen}
-                            onOpenChange={setIsDetailsOpen}
+                            onOpenChange={resetPageOnClose}
                         >
-                            <DialogContent className="max-w-2xl">
-                                <DialogHeader>
-                                    <DialogTitle>
-                                        Application Details
-                                    </DialogTitle>
-                                    <DialogDescription>
-                                        Complete information for application #
-                                        {selectedApplication?.applicationNumber}
-                                    </DialogDescription>
+                            <DialogContent className="!w-[70vw] !max-w-[1300px] !h-[90vh] p-0 overflow-hidden border-none shadow-2xl bg-white dark:bg-slate-950 flex flex-col">
+                                {/* Header ─ very compact */}
+                                <DialogHeader className="px-4 py-2 bg-gradient-to-r from-slate-300 to-slate-200 dark:from-slate-900 dark:to-slate-800 border-b border-slate-200 dark:border-slate-700 flex-shrink-0 flex items-center justify-between">
+                                    <div className="flex items-center gap-2.5">
+                                        <div
+                                            className={`h-8 w-8 rounded-lg flex items-center justify-center ${
+                                                selectedApplication?.status ===
+                                                'approved'
+                                                    ? 'bg-green-500'
+                                                    : selectedApplication?.status ===
+                                                        'pending'
+                                                      ? 'bg-yellow-500'
+                                                      : selectedApplication?.status ===
+                                                          'rejected'
+                                                        ? 'bg-red-500'
+                                                        : 'bg-blue-500'
+                                            }`}
+                                        >
+                                            <FileText
+                                                size={14}
+                                                className="text-white"
+                                            />
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                            <DialogTitle className="text-sm font-bold text-slate-800 dark:text-white leading-tight">
+                                                {
+                                                    selectedApplication?.applicationNumber
+                                                }
+                                            </DialogTitle>
+                                            <div className="flex items-center gap-2 text-[9px] text-slate-500">
+                                                <span className="font-mono bg-slate-100 dark:bg-slate-700/60 px-1.5 py-0.5 rounded">
+                                                    #{selectedApplication?.id}
+                                                </span>
+                                                <span className="flex items-center gap-1">
+                                                    <Calendar size={9} />{' '}
+                                                    {
+                                                        selectedApplication?.applicationDate
+                                                    }
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex items-center gap-2 text-[10px] text-slate-500 dark:text-slate-400">
+                                        <span className="font-medium">
+                                            Application Details
+                                        </span>
+                                    </div>
                                 </DialogHeader>
-                                {selectedApplication && (
-                                    <div className="space-y-6">
-                                        {/* Status and Basic Info */}
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                            <div>
-                                                <label className="text-sm font-medium text-gray-500">
-                                                    Application Number
-                                                </label>
-                                                <p className="font-medium">
-                                                    {
-                                                        selectedApplication.applicationNumber
-                                                    }
-                                                </p>
-                                            </div>
-                                            <div>
-                                                <label className="text-sm font-medium text-gray-500">
-                                                    Status
-                                                </label>
-                                                <div className="mt-1">
-                                                    {getStatusBadge(
-                                                        selectedApplication.status,
-                                                    )}
-                                                </div>
-                                            </div>
-                                            <div>
-                                                <label className="text-sm font-medium text-gray-500">
-                                                    Application Date
-                                                </label>
-                                                <p className="font-medium">
-                                                    {
-                                                        selectedApplication.applicationDate
-                                                    }
-                                                </p>
-                                            </div>
-                                            <div>
-                                                <label className="text-sm font-medium text-gray-500">
-                                                    Monthly Rent
-                                                </label>
-                                                <p className="font-medium">
-                                                    ₱
-                                                    {selectedApplication.monthlyRent.toLocaleString()}
-                                                </p>
-                                            </div>
+
+                                {/* Main content */}
+                                <div className="flex-1 overflow-hidden bg-slate-50/40 dark:bg-transparent p-3">
+                                    <div className="h-full flex flex-col overflow-y-auto">
+                                        {/* Single compact grid – no section headers */}
+                                        <div className="grid grid-cols-3 gap-2 text-[11px]">
+                                            <DetailRow
+                                                label="Application Number"
+                                                value={
+                                                    selectedApplication?.applicationNumber
+                                                }
+                                                icon={<Hash size={13} />}
+                                            />
+                                            <DetailRow
+                                                label="Application Date"
+                                                value={
+                                                    selectedApplication?.applicationDate
+                                                }
+                                                icon={<Calendar size={13} />}
+                                            />
+                                            <DetailRow
+                                                label="Monthly Rent"
+                                                value={
+                                                    selectedApplication?.monthlyRent
+                                                        ? `₱${selectedApplication.monthlyRent.toLocaleString()}`
+                                                        : '—'
+                                                }
+                                                icon={
+                                                    <PhilippinePeso size={13} />
+                                                }
+                                            />
+                                            <DetailRow
+                                                label="Stall ID"
+                                                value={
+                                                    selectedApplication?.stallId
+                                                        ? `#${selectedApplication.stallId}`
+                                                        : '—'
+                                                }
+                                                icon={<Hash size={13} />}
+                                            />
+                                            <DetailRow
+                                                label="Stall Number"
+                                                value={
+                                                    selectedApplication?.stallNumber
+                                                }
+                                                icon={<Store size={13} />}
+                                            />
+                                            <DetailRow
+                                                label="Location"
+                                                value={
+                                                    selectedApplication?.stallLocation
+                                                }
+                                                icon={<MapPin size={13} />}
+                                            />
+                                            <DetailRow
+                                                label="Submitted By"
+                                                value={
+                                                    selectedApplication?.submittedBy
+                                                }
+                                                icon={<User size={13} />}
+                                            />
+                                            <DetailRow
+                                                label="Reviewed By"
+                                                value={
+                                                    selectedApplication?.reviewedBy ||
+                                                    '—'
+                                                }
+                                                icon={<User size={13} />}
+                                            />
+                                            <DetailRow
+                                                label="Review Date"
+                                                value={
+                                                    selectedApplication?.reviewDate ||
+                                                    '—'
+                                                }
+                                                icon={<Calendar size={13} />}
+                                            />
                                         </div>
 
-                                        {/* Stall Information */}
-                                        <div className="border rounded-lg p-4 bg-gray-50">
-                                            <h3 className="font-medium mb-3">
-                                                Stall Information
-                                            </h3>
-                                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                                <div>
-                                                    <label className="text-sm font-medium text-gray-500">
-                                                        Stall ID
-                                                    </label>
-                                                    <p className="font-medium font-mono text-sm">
-                                                        #
-                                                        {
-                                                            selectedApplication.stallId
-                                                        }
-                                                    </p>
-                                                </div>
-                                                <div>
-                                                    <label className="text-sm font-medium text-gray-500">
-                                                        Stall Number
-                                                    </label>
-                                                    <p className="font-medium">
-                                                        {
-                                                            selectedApplication.stallNumber
-                                                        }
-                                                    </p>
-                                                </div>
-                                                <div>
-                                                    <label className="text-sm font-medium text-gray-500">
-                                                        Location
-                                                    </label>
-                                                    <p className="font-medium">
-                                                        {
-                                                            selectedApplication.stallLocation
-                                                        }
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {/* Review Information */}
-                                        {selectedApplication.reviewedBy && (
-                                            <div className="border rounded-lg p-4 bg-blue-50">
-                                                <h3 className="font-medium mb-3">
-                                                    Review Information
-                                                </h3>
-                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                                    <div>
-                                                        <label className="text-sm font-medium text-gray-500">
-                                                            Reviewed By
-                                                        </label>
-                                                        <p className="font-medium">
-                                                            {
-                                                                selectedApplication.reviewedBy
-                                                            }
-                                                        </p>
+                                        {/* Notes Section */}
+                                        {selectedApplication?.notes && (
+                                            <div className="mt-4">
+                                                <div className="border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 p-3 rounded-md">
+                                                    <div className="flex items-center gap-1.5 text-[9.5px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">
+                                                        <FileText size={13} />
+                                                        Notes
                                                     </div>
-                                                    <div>
-                                                        <label className="text-sm font-medium text-gray-500">
-                                                            Review Date
-                                                        </label>
-                                                        <p className="font-medium">
-                                                            {
-                                                                selectedApplication.reviewDate
+                                                    <div className="grid grid-cols-3 gap-2 text-[11px]">
+                                                        {(() => {
+                                                            try {
+                                                                const notesData =
+                                                                    JSON.parse(
+                                                                        selectedApplication.notes,
+                                                                    );
+                                                                return Object.entries(
+                                                                    notesData,
+                                                                ).map(
+                                                                    ([
+                                                                        key,
+                                                                        value,
+                                                                    ]) => (
+                                                                        <DetailRow
+                                                                            key={
+                                                                                key
+                                                                            }
+                                                                            label={key
+                                                                                .replace(
+                                                                                    /([A-Z])/g,
+                                                                                    ' $1',
+                                                                                )
+                                                                                .trim()}
+                                                                            value={String(
+                                                                                value,
+                                                                            )}
+                                                                            icon={
+                                                                                <FileText
+                                                                                    size={
+                                                                                        13
+                                                                                    }
+                                                                                />
+                                                                            }
+                                                                        />
+                                                                    ),
+                                                                );
+                                                            } catch (e) {
+                                                                console.error(
+                                                                    'Failed to parse notes JSON:',
+                                                                    e,
+                                                                );
+                                                                return (
+                                                                    <DetailRow
+                                                                        label="Error"
+                                                                        value="Error displaying notes."
+                                                                        icon={
+                                                                            <XCircle
+                                                                                size={
+                                                                                    13
+                                                                                }
+                                                                            />
+                                                                        }
+                                                                    />
+                                                                );
                                                             }
-                                                        </p>
+                                                        })()}
                                                     </div>
                                                 </div>
-                                                {selectedApplication.notes && (
-                                                    <div className="mt-4">
-                                                        <label className="text-sm font-medium text-gray-500">
-                                                            Notes
-                                                        </label>
-                                                        <p className="mt-1 text-sm">
-                                                            {
-                                                                selectedApplication.notes
-                                                            }
-                                                        </p>
-                                                    </div>
-                                                )}
                                             </div>
                                         )}
 
+                                        {/* Approval status block – compact */}
+                                        <div className="mt-4 border-t border-slate-200 dark:border-slate-700 pt-3">
+                                            <div
+                                                className={`p-3 rounded-lg border ${
+                                                    selectedApplication?.status ===
+                                                    'approved'
+                                                        ? 'bg-green-100 border-green-300 dark:bg-green-950/30 dark:border-green-700'
+                                                        : selectedApplication?.status ===
+                                                            'rejected'
+                                                          ? 'bg-red-50/70 border-red-200 dark:bg-red-950/20 dark:border-red-800'
+                                                          : 'bg-amber-50/70 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
+                                                }`}
+                                            >
+                                                <div className="flex items-center justify-between">
+                                                    <div className="flex items-center gap-2">
+                                                        <ShieldCheck
+                                                            size={18}
+                                                            className={
+                                                                selectedApplication?.status ===
+                                                                'approved'
+                                                                    ? 'text-green-600'
+                                                                    : selectedApplication?.status ===
+                                                                        'rejected'
+                                                                      ? 'text-red-600'
+                                                                      : 'text-amber-600'
+                                                            }
+                                                        />
+                                                        <span className="font-semibold text-sm">
+                                                            Approval Status
+                                                        </span>
+                                                    </div>
+                                                    <Badge
+                                                        variant="outline"
+                                                        className="text-xs px-2.5 py-0.5 font-bold uppercase"
+                                                    >
+                                                        {selectedApplication?.status ||
+                                                            'Pending'}
+                                                    </Badge>
+                                                </div>
+
+                                                {selectedApplication?.status ===
+                                                    'approved' &&
+                                                    selectedApplication?.reviewDate && (
+                                                        <div className="mt-2.5 pt-2.5 border-t border-emerald-100 dark:border-emerald-900/40 text-[10px] text-slate-600 dark:text-slate-400 grid grid-cols-2 gap-2">
+                                                            <div>
+                                                                Reviewed by:{' '}
+                                                                <span className="font-medium text-slate-800 dark:text-slate-200">
+                                                                    {
+                                                                        selectedApplication.reviewedBy
+                                                                    }
+                                                                </span>
+                                                            </div>
+                                                            <div className="text-right">
+                                                                Date:{' '}
+                                                                <span className="font-medium text-slate-800 dark:text-slate-200">
+                                                                    {
+                                                                        selectedApplication.reviewDate
+                                                                    }
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                    )}
+
+                                                {selectedApplication?.status ===
+                                                    'rejected' &&
+                                                    selectedApplication?.notes && (
+                                                        <div className="mt-2.5 pt-2 border-t border-red-100 dark:border-red-900/40">
+                                                            <div className="text-[10px] font-medium text-red-700 dark:text-red-300 mb-1">
+                                                                Rejection Reason
+                                                            </div>
+                                                            <p className="text-[11px] text-red-800 dark:text-red-200 bg-red-50/50 dark:bg-red-950/30 p-2 rounded border border-red-200/60 dark:border-red-800/40">
+                                                                {
+                                                                    selectedApplication.notes
+                                                                }
+                                                            </p>
+                                                        </div>
+                                                    )}
+                                            </div>
+                                        </div>
+
                                         {/* Actions */}
-                                        <div className="flex justify-end gap-2 pt-4 border-t">
+                                        <div className="flex justify-end gap-2 pt-4 border-t mt-auto">
                                             <Button
                                                 variant="outline"
+                                                size="sm"
                                                 onClick={() =>
                                                     setIsDetailsOpen(false)
                                                 }
+                                                className="h-8 px-3 text-xs hover:bg-red-200 cursor-pointer duration-200"
                                             >
-                                                CloseW
+                                                Close
                                             </Button>
-                                            <Button>
-                                                <Download className="w-4 h-4 mr-2" />
+                                            <Button
+                                                size="sm"
+                                                className="h-8 px-3 text-xs bg-blue-600 hover:bg-blue-800 cursor-pointer duration-200"
+                                            >
+                                                <Download className="w-3 h-3 mr-1" />
                                                 Download Receipt
                                             </Button>
                                         </div>
                                     </div>
-                                )}
+                                </div>
                             </DialogContent>
                         </Dialog>
                     </div>

@@ -13,12 +13,29 @@ class DashboardController extends Controller
     //
     public function index()
     {
-        $user = User::with('vendor')->find(Auth::id());
+        $user = User::with(['vendor.stallRentals.stall'])->find(Auth::id());
         
-        // Debug: Log what we're getting
-        \Log::info('User ID: ' . Auth::id());
-        \Log::info('User data: ' . json_encode($user));
-        \Log::info('Vendor data: ' . json_encode($user->vendor));
+        // Get active rental if exists
+        $activeRental = null;
+        if ($user && $user->vendor) {
+            $activeRental = $user->vendor->stallRentals()
+                ->with('stall')
+                ->where('rental_status', 'active')
+                ->where('end_date', '>=', now())
+                ->first();
+            
+            // Transform active rental for frontend
+            if ($activeRental) {
+                $user->vendor->active_rental = [
+                    'rental_id' => $activeRental->rental_id,
+                    'stall_number' => $activeRental->stall->stall_number ?? 'Unknown',
+                    'rental_status' => $activeRental->rental_status,
+                    'monthly_rent' => $activeRental->monthly_rent,
+                    'payment_status' => $activeRental->payment_status ?? 'unpaid',
+                    'end_date' => $activeRental->end_date->toDateString(),
+                ];
+            }
+        }
         
         return Inertia::render('Vendor/Dashboard', [
             'auth' => [

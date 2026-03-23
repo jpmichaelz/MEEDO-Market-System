@@ -37,10 +37,16 @@ const complianceData = [
     { month: 'Jun', compliant: 55, nonCompliant: 3 },
 ];
 
-const stallUtilizationData = [
-    { name: 'Occupied', value: 45 },
-    { name: 'Vacant', value: 15 },
-];
+interface DashboardStats {
+    vendors: number;
+    occupied: number;
+    available: number;
+    revenue: number;
+}
+
+interface SupervisorDashboardProps {
+    stats: DashboardStats;
+}
 
 const recentActivities = [
     {
@@ -90,7 +96,14 @@ const recentActivities = [
     },
 ];
 
-export default function SupervisorDashboard() {
+export default function SupervisorDashboard({
+    stats,
+}: SupervisorDashboardProps) {
+    // Update stall utilization data with dynamic stats
+    const stallUtilizationData = [
+        { name: 'Occupied', value: stats.occupied },
+        { name: 'Vacant', value: stats.available },
+    ];
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard" />
@@ -102,8 +115,8 @@ export default function SupervisorDashboard() {
                     <div className="bg-gradient-to-br from-blue-400 to-blue-500 p-4 rounded-lg text-white flex justify-between">
                         <div>
                             <p className="text-xs">Total Vendors</p>
-                            <p className="text-xl font-bold">58</p>
-                            <p className="text-xs">+5 this month</p>
+                            <p className="text-xl font-bold">{stats.vendors}</p>
+                            <p className="text-xs">Active vendors</p>
                         </div>
                         <Users />
                     </div>
@@ -112,7 +125,9 @@ export default function SupervisorDashboard() {
                     <div className="bg-gradient-to-br from-emerald-400 to-emerald-500 p-4 rounded-lg text-white flex justify-between">
                         <div>
                             <p className="text-xs">Total Stalls</p>
-                            <p className="text-xl font-bold">60</p>
+                            <p className="text-xl font-bold">
+                                {stats.occupied + stats.available}
+                            </p>
                         </div>
                         <Building />
                     </div>
@@ -121,7 +136,9 @@ export default function SupervisorDashboard() {
                     <div className="bg-gradient-to-br from-purple-400 to-purple-500 p-4 rounded-lg text-white flex justify-between">
                         <div>
                             <p className="text-xs">Occupied</p>
-                            <p className="text-xl font-bold">45</p>
+                            <p className="text-xl font-bold">
+                                {stats.occupied}
+                            </p>
                         </div>
                         <CheckCircle />
                     </div>
@@ -130,7 +147,9 @@ export default function SupervisorDashboard() {
                     <div className="bg-gradient-to-br from-amber-400 to-amber-500 p-4 rounded-lg text-white flex justify-between">
                         <div>
                             <p className="text-xs">Vacant</p>
-                            <p className="text-xl font-bold">15</p>
+                            <p className="text-xl font-bold">
+                                {stats.available}
+                            </p>
                         </div>
                         <AlertCircle />
                     </div>

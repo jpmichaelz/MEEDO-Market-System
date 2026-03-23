@@ -14,9 +14,10 @@ import { useRef, useState } from 'react';
 import {
     Area,
     AreaChart,
-    Bar,
-    BarChart,
     CartesianGrid,
+    Cell,
+    Pie,
+    PieChart,
     ResponsiveContainer,
     Tooltip,
     XAxis,
@@ -73,23 +74,20 @@ const samplePaymentHistory = [
         ref: 'PAY-2024-001',
         vendor: 'Juan Santos',
         amount: 3500,
-        type: 'Rental',
-        status: 'Completed',
+        status: 'Paid',
         date: 'Jan 15, 2024',
     },
     {
         ref: 'PAY-2024-002',
         vendor: 'Maria Reyes',
         amount: 2800,
-        type: 'Rental',
-        status: 'Pending',
+        status: 'Partial Pay',
         date: 'Jan 16, 2024',
     },
     {
         ref: 'PAY-2024-003',
         vendor: 'Carlos Mendoza',
         amount: 450,
-        type: 'Water Bill',
         status: 'Overdue',
         date: 'Jan 14, 2024',
     },
@@ -97,56 +95,49 @@ const samplePaymentHistory = [
         ref: 'PAY-2024-004',
         vendor: 'Elena Cruz',
         amount: 3200,
-        type: 'Rental',
-        status: 'Completed',
+        status: 'Paid',
         date: 'Jan 17, 2024',
     },
     {
         ref: 'PAY-2024-005',
         vendor: 'Roberto Tan',
         amount: 2900,
-        type: 'Water Bill',
-        status: 'Completed',
+        status: 'Paid',
         date: 'Jan 13, 2024',
     },
     {
         ref: 'PAY-2024-006',
         vendor: 'Linda Martinez',
         amount: 2750,
-        type: 'Rental',
-        status: 'Pending',
+        status: 'Partial Pay',
         date: 'Jan 10, 2024',
     },
     {
         ref: 'PAY-2024-007',
         vendor: 'Antonio Garcia',
         amount: 3800,
-        type: 'Rental',
-        status: 'Completed',
+        status: 'Paid',
         date: 'Jan 18, 2024',
     },
     {
         ref: 'PAY-2024-008',
         vendor: 'Rosa Flores',
         amount: 3100,
-        type: 'Water Bill',
-        status: 'Pending',
+        status: 'Partial Pay',
         date: 'Jan 19, 2024',
     },
     {
         ref: 'PAY-2024-009',
         vendor: 'Felipe Del Rosario',
         amount: 4200,
-        type: 'Rental',
-        status: 'Completed',
+        status: 'Paid',
         date: 'Jan 20, 2024',
     },
     {
         ref: 'PAY-2024-010',
         vendor: 'Carmen Santiago',
         amount: 2600,
-        type: 'Water Bill',
-        status: 'Completed',
+        status: 'Paid',
         date: 'Jan 21, 2024',
     },
 ];
@@ -179,18 +170,9 @@ export default function PaymentReports() {
     const handlePrint = () => window.print();
 
     const handleExportCSV = () => {
-        const headers = [
-            'Reference',
-            'Vendor',
-            'Amount',
-            'Type',
-            'Status',
-            'Date',
-        ];
+        const headers = ['Reference', 'Vendor', 'Amount', 'Status', 'Date'];
         const rows = samplePaymentHistory.map((p) =>
-            [p.ref, `"${p.vendor}"`, p.amount, p.type, p.status, p.date].join(
-                ',',
-            ),
+            [p.ref, `"${p.vendor}"`, p.amount, p.status, p.date].join(','),
         );
         const csv = [headers.join(','), ...rows].join('\n');
         const blob = new Blob([csv], { type: 'text/csv' });
@@ -322,173 +304,220 @@ export default function PaymentReports() {
                         </p>
                     </div>
 
-                    {/* ── KPI Cards ─────────────────────────────────────────── */}
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-                        <KpiCard
-                            icon={DollarSign}
-                            label="Total Revenue"
-                            value={formatPHP(totalRevenue)}
-                            color="blue"
-                        />
-                        <KpiCard
-                            icon={CheckCircle}
-                            label="Completed"
-                            value={String(totalCompleted)}
-                            color="emerald"
-                        />
-                        <KpiCard
-                            icon={Clock}
-                            label="Pending"
-                            value={String(totalPending)}
-                            color="amber"
-                        />
-                        <KpiCard
-                            icon={Building}
-                            label="Occupancy Rate"
-                            value="75%"
-                            color="violet"
-                        />
-                    </div>
-
-                    {/* ── Charts ────────────────────────────────────────────── */}
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-                        {/* Revenue */}
-                        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4">
-                            <p className="text-sm font-semibold text-gray-800 mb-3">
-                                Revenue Trend
-                            </p>
-                            <ResponsiveContainer width="100%" height={190}>
-                                <AreaChart
-                                    data={data}
-                                    margin={{
-                                        top: 4,
-                                        right: 6,
-                                        left: 0,
-                                        bottom: 0,
-                                    }}
-                                >
-                                    <defs>
-                                        <linearGradient
-                                            id="revGrad"
-                                            x1="0"
-                                            y1="0"
-                                            x2="0"
-                                            y2="1"
-                                        >
-                                            <stop
-                                                offset="5%"
-                                                stopColor="#2563eb"
-                                                stopOpacity={0.12}
-                                            />
-                                            <stop
-                                                offset="95%"
-                                                stopColor="#2563eb"
-                                                stopOpacity={0}
-                                            />
-                                        </linearGradient>
-                                    </defs>
-                                    <CartesianGrid
-                                        strokeDasharray="3 3"
-                                        stroke="#f3f4f6"
-                                    />
-                                    <XAxis
-                                        dataKey="label"
-                                        stroke="#9ca3af"
-                                        fontSize={11}
-                                        tickLine={false}
-                                        axisLine={false}
-                                    />
-                                    <YAxis
-                                        stroke="#9ca3af"
-                                        fontSize={11}
-                                        tickLine={false}
-                                        axisLine={false}
-                                        tickFormatter={(v) =>
-                                            `₱${(v / 1000).toFixed(0)}k`
-                                        }
-                                    />
-                                    <Tooltip
-                                        formatter={(v: number | undefined) => [
-                                            formatPHP(v || 0),
-                                            'Revenue',
-                                        ]}
-                                        contentStyle={{
-                                            background: '#fff',
-                                            border: '1px solid #e5e7eb',
-                                            borderRadius: 8,
-                                            fontSize: 12,
-                                        }}
-                                    />
-                                    <Area
-                                        type="monotone"
-                                        dataKey="revenue"
-                                        stroke="#2563eb"
-                                        strokeWidth={2}
-                                        fill="url(#revGrad)"
-                                        dot={false}
-                                        activeDot={{ r: 4, fill: '#2563eb' }}
-                                    />
-                                </AreaChart>
-                            </ResponsiveContainer>
+                    {/* METRICS - 4 COLUMNS */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        {/* Card 1 - Total Revenue */}
+                        <div className="bg-gradient-to-br from-blue-400 to-blue-500 p-4 rounded-lg text-white flex justify-between">
+                            <div>
+                                <p className="text-xs">Total Revenue</p>
+                                <p className="text-xl font-bold">
+                                    {formatPHP(totalRevenue)}
+                                </p>
+                                <p className="text-xs">This period</p>
+                            </div>
+                            <DollarSign className="w-6 h-6" />
                         </div>
 
-                        {/* Completed vs Pending */}
-                        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4">
-                            <p className="text-sm font-semibold text-gray-800 mb-3">
-                                Completed vs Pending
-                            </p>
-                            <ResponsiveContainer width="100%" height={190}>
-                                <BarChart
-                                    data={data}
-                                    margin={{
-                                        top: 4,
-                                        right: 6,
-                                        left: 0,
-                                        bottom: 0,
-                                    }}
-                                    barGap={2}
-                                >
-                                    <CartesianGrid
-                                        strokeDasharray="3 3"
-                                        stroke="#f3f4f6"
-                                    />
-                                    <XAxis
-                                        dataKey="label"
-                                        stroke="#9ca3af"
-                                        fontSize={11}
-                                        tickLine={false}
-                                        axisLine={false}
-                                    />
-                                    <YAxis
-                                        stroke="#9ca3af"
-                                        fontSize={11}
-                                        tickLine={false}
-                                        axisLine={false}
-                                    />
-                                    <Tooltip
-                                        contentStyle={{
-                                            background: '#fff',
-                                            border: '1px solid #e5e7eb',
-                                            borderRadius: 8,
-                                            fontSize: 12,
-                                        }}
-                                    />
-                                    <Bar
-                                        dataKey="completed"
-                                        name="Completed"
-                                        fill="#10b981"
-                                        radius={[4, 4, 0, 0]}
-                                        maxBarSize={18}
-                                    />
-                                    <Bar
-                                        dataKey="pending"
-                                        name="Pending"
-                                        fill="#f59e0b"
-                                        radius={[4, 4, 0, 0]}
-                                        maxBarSize={18}
-                                    />
-                                </BarChart>
-                            </ResponsiveContainer>
+                        {/* Card 2 - Paid */}
+                        <div className="bg-gradient-to-br from-emerald-400 to-emerald-500 p-4 rounded-lg text-white flex justify-between">
+                            <div>
+                                <p className="text-xs">Paid</p>
+                                <p className="text-xl font-bold">
+                                    {totalCompleted}
+                                </p>
+                                <p className="text-xs">Payments</p>
+                            </div>
+                            <CheckCircle className="w-6 h-6" />
+                        </div>
+
+                        {/* Card 3 - Partial Pay */}
+                        <div className="bg-gradient-to-br from-amber-400 to-amber-500 p-4 rounded-lg text-white flex justify-between">
+                            <div>
+                                <p className="text-xs">Partial Pay</p>
+                                <p className="text-xl font-bold">
+                                    {totalPending}
+                                </p>
+                                <p className="text-xs">Payments</p>
+                            </div>
+                            <Clock className="w-6 h-6" />
+                        </div>
+
+                        {/* Card 4 - Occupancy Rate */}
+                        <div className="bg-gradient-to-br from-purple-400 to-purple-500 p-4 rounded-lg text-white flex justify-between">
+                            <div>
+                                <p className="text-xs">Occupancy Rate</p>
+                                <p className="text-xl font-bold">75%</p>
+                                <p className="text-xs">Current</p>
+                            </div>
+                            <Building className="w-6 h-6" />
+                        </div>
+                    </div>
+
+                    {/* CHARTS ROW */}
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+                        {/* Revenue Trend - WIDER */}
+                        <div className="lg:col-span-2 bg-white p-4 rounded-lg shadow-sm">
+                            <h2 className="font-semibold mb-3">
+                                Revenue Trend
+                            </h2>
+
+                            <div className="h-72">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <AreaChart data={data}>
+                                        <defs>
+                                            <linearGradient
+                                                id="revenueBlue"
+                                                x1="0"
+                                                y1="0"
+                                                x2="0"
+                                                y2="1"
+                                            >
+                                                <stop
+                                                    offset="0%"
+                                                    stopColor="#3b82f6"
+                                                />
+                                                <stop
+                                                    offset="100%"
+                                                    stopColor="#1d4ed8"
+                                                />
+                                            </linearGradient>
+                                        </defs>
+                                        <CartesianGrid strokeDasharray="3 3" />
+                                        <XAxis dataKey="label" />
+                                        <YAxis
+                                            tickFormatter={(v) =>
+                                                `₱${(v / 1000).toFixed(0)}k`
+                                            }
+                                        />
+                                        <Tooltip
+                                            formatter={(v: number) => [
+                                                formatPHP(v),
+                                                'Revenue',
+                                            ]}
+                                        />
+                                        <Area
+                                            type="monotone"
+                                            dataKey="revenue"
+                                            stroke="#3b82f6"
+                                            strokeWidth={2}
+                                            fill="url(#revenueBlue)"
+                                        />
+                                    </AreaChart>
+                                </ResponsiveContainer>
+                            </div>
+                        </div>
+
+                        {/* Payment Status Distribution */}
+                        <div className="bg-white p-4 rounded-lg shadow-sm">
+                            <h2 className="font-semibold mb-3 text-gray-900">
+                                Payment Status
+                            </h2>
+
+                            <div className="relative h-72">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <PieChart>
+                                        <defs>
+                                            {/* Blue Gradients */}
+                                            <linearGradient
+                                                id="paidBlue"
+                                                x1="0"
+                                                y1="0"
+                                                x2="0"
+                                                y2="1"
+                                            >
+                                                <stop
+                                                    offset="0%"
+                                                    stopColor="#3b82f6"
+                                                />
+                                                <stop
+                                                    offset="100%"
+                                                    stopColor="#1d4ed8"
+                                                />
+                                            </linearGradient>
+
+                                            <linearGradient
+                                                id="partialBlue"
+                                                x1="0"
+                                                y1="0"
+                                                x2="0"
+                                                y2="1"
+                                            >
+                                                <stop
+                                                    offset="0%"
+                                                    stopColor="#93c5fd"
+                                                />
+                                                <stop
+                                                    offset="100%"
+                                                    stopColor="#60a5fa"
+                                                />
+                                            </linearGradient>
+
+                                            <linearGradient
+                                                id="overdueRed"
+                                                x1="0"
+                                                y1="0"
+                                                x2="0"
+                                                y2="1"
+                                            >
+                                                <stop
+                                                    offset="0%"
+                                                    stopColor="#ef4444"
+                                                />
+                                                <stop
+                                                    offset="100%"
+                                                    stopColor="#dc2626"
+                                                />
+                                            </linearGradient>
+                                        </defs>
+
+                                        <Pie
+                                            data={[
+                                                {
+                                                    name: 'Paid',
+                                                    value: totalCompleted,
+                                                },
+                                                {
+                                                    name: 'Partial Pay',
+                                                    value: totalPending,
+                                                },
+                                                { name: 'Overdue', value: 2 },
+                                            ]}
+                                            cx="50%"
+                                            cy="50%"
+                                            innerRadius={50}
+                                            outerRadius={80}
+                                            paddingAngle={4}
+                                            dataKey="value"
+                                        >
+                                            <Cell fill="url(#paidBlue)" />
+                                            <Cell fill="url(#partialBlue)" />
+                                            <Cell fill="url(#overdueRed)" />
+                                        </Pie>
+                                        <Tooltip
+                                            formatter={(v: number) => [
+                                                v,
+                                                'Payments',
+                                            ]}
+                                        />
+                                    </PieChart>
+                                </ResponsiveContainer>
+
+                                {/* Legend */}
+                                <div className="absolute bottom-0 left-0 right-0 flex justify-center gap-4 text-xs">
+                                    <div className="flex items-center gap-1">
+                                        <div className="w-3 h-3 rounded bg-blue-500"></div>
+                                        <span>Paid</span>
+                                    </div>
+                                    <div className="flex items-center gap-1">
+                                        <div className="w-3 h-3 rounded bg-blue-300"></div>
+                                        <span>Partial</span>
+                                    </div>
+                                    <div className="flex items-center gap-1">
+                                        <div className="w-3 h-3 rounded bg-red-500"></div>
+                                        <span>Overdue</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -512,7 +541,6 @@ export default function PaymentReports() {
                                             'Reference',
                                             'Vendor',
                                             'Amount',
-                                            'Type',
                                             'Status',
                                             'Date',
                                         ].map((h) => (
@@ -554,27 +582,14 @@ export default function PaymentReports() {
                                                 </span>
                                             </td>
 
-                                            {/* Type */}
-                                            <td className="px-4 py-2.5">
-                                                <span
-                                                    className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${
-                                                        p.type === 'Rental'
-                                                            ? 'bg-blue-50 text-blue-700'
-                                                            : 'bg-violet-50 text-violet-700'
-                                                    }`}
-                                                >
-                                                    {p.type}
-                                                </span>
-                                            </td>
-
                                             {/* Status */}
                                             <td className="px-4 py-2.5">
                                                 <span className="flex items-center gap-1">
-                                                    {p.status ===
-                                                        'Completed' && (
+                                                    {p.status === 'Paid' && (
                                                         <CheckCircle className="w-3 h-3 text-emerald-500" />
                                                     )}
-                                                    {p.status === 'Pending' && (
+                                                    {p.status ===
+                                                        'Partial Pay' && (
                                                         <Clock className="w-3 h-3 text-amber-500" />
                                                     )}
                                                     {p.status === 'Overdue' && (
@@ -582,11 +597,10 @@ export default function PaymentReports() {
                                                     )}
                                                     <span
                                                         className={`text-[11px] font-medium ${
-                                                            p.status ===
-                                                            'Completed'
+                                                            p.status === 'Paid'
                                                                 ? 'text-emerald-600'
                                                                 : p.status ===
-                                                                    'Pending'
+                                                                    'Partial Pay'
                                                                   ? 'text-amber-600'
                                                                   : 'text-red-600'
                                                         }`}
@@ -616,39 +630,5 @@ export default function PaymentReports() {
                 {/* /print-area */}
             </div>
         </AppSidebarLayout>
-    );
-}
-
-// ─── KPI Card ─────────────────────────────────────────────────────────────────
-function KpiCard({
-    icon: Icon,
-    label,
-    value,
-    color,
-}: {
-    icon: React.ComponentType<{ className?: string }>;
-    label: string;
-    value: string;
-    color: 'blue' | 'emerald' | 'amber' | 'violet';
-}) {
-    const palette: Record<string, string> = {
-        blue: 'bg-blue-50 text-blue-600',
-        emerald: 'bg-emerald-50 text-emerald-600',
-        amber: 'bg-amber-50 text-amber-600',
-        violet: 'bg-violet-50 text-violet-600',
-    };
-
-    return (
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 flex items-center gap-3">
-            <div className={`p-2.5 rounded-xl shrink-0 ${palette[color]}`}>
-                <Icon className="w-4 h-4" />
-            </div>
-            <div className="min-w-0">
-                <p className="text-lg font-bold text-gray-900 leading-tight truncate">
-                    {value}
-                </p>
-                <p className="text-[11px] text-gray-500 mt-0.5">{label}</p>
-            </div>
-        </div>
     );
 }

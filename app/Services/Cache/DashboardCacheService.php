@@ -14,7 +14,10 @@ class DashboardCacheService
         return Cache::remember('dashboard.stats', 300, function () {
             return [
                 'vendors' => Vendor::count(),
-                'occupied' => Stall::where('status', 'occupied')->count(),
+                'occupied' => Stall::whereHas('stallRentals', function($query) {
+                    $query->where('rental_status', 'active')
+                          ->orWhere('payment_status', 'paid');
+                })->count(),
                 'available' => Stall::where('status', 'available')->count(),
                 'revenue' => RentalPayment::sum('amount'),
             ];
