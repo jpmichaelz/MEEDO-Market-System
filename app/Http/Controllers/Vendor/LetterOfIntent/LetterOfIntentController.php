@@ -155,6 +155,8 @@ class LetterOfIntentController extends Controller
                 'approval_status' => 'pending',
             ]);
 
+            $letterOfIntent->image_url = asset('storage/' . $letterOfIntent->file_path);
+
             // Notify all Market Supervisors
             $vendorName = Auth::user()->first_name . ' ' . Auth::user()->last_name;
             $supervisors = User::where('role', 'market_supervisor')->get();

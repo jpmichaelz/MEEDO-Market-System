@@ -7,13 +7,34 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import rentalApplication from '@/routes/vendor/rental-application';
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { CheckCircle2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { route } from 'ziggy-js';
 import HorizontalStepper from './HorizontalStepper';
 import RentalApplicationDetails from './RentalApplicationDetails';
+
+interface PageProps {
+    auth: {
+        user: {
+            user_id: number;
+            username: string;
+            role: string;
+            email: string;
+            vendor?: {
+                vendor_id: number;
+                first_name: string;
+                last_name: string;
+                email: string;
+                contact_number: string;
+                account_status: string;
+                approval_status: string;
+            };
+        };
+    };
+    [key: string]: unknown;
+}
 
 interface Stall {
     id: string;
@@ -50,6 +71,7 @@ export default function RentalApplicationModal({
     vendorData,
     stalls,
 }: RentalApplicationModalProps) {
+    const page = usePage<PageProps>();
     const [currentStep, setCurrentStep] = useState(() => {
         const savedStep = localStorage.getItem('rental_form_step');
         if (savedStep) return parseInt(savedStep, 10);
@@ -151,6 +173,17 @@ export default function RentalApplicationModal({
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!isStepValid()) return;
+
+        // Check if user is authenticated
+        if (!page.props.auth?.user) {
+            toast.error('Authentication Required', {
+                description:
+                    'Your session has expired. Please refresh the page and log in again.',
+                duration: 6000,
+            });
+            return;
+        }
+
         setIsSubmitting(true);
 
         // Debug: Log form data before submission
@@ -177,7 +210,7 @@ export default function RentalApplicationModal({
         // Simulate 2-second processing delay
         await new Promise((resolve) => setTimeout(resolve, 2000));
 
-        // Submit the form
+        // Submit the form using fetch with proper authentication
         const submissionData = {
             name: formData.name?.trim() || '',
             address: formData.address?.trim() || '',
@@ -196,13 +229,106 @@ export default function RentalApplicationModal({
         console.log('🚀 ABOUT TO SUBMIT WITH DATA:', submissionData);
         console.log('🚀 SUBMISSION URL:', rentalApplication.store().url);
 
-        router.post(rentalApplication.store().url, submissionData, {
-            preserveScroll: true,
-            onStart: () => {
-                console.log('🚀 REQUEST STARTED');
+        // Refresh session before submission to ensure it's still valid
+        try {
+            const refreshResponse = await fetch(
+                '/vendor/rental-application/debug',
+                {
+                    method: 'GET',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    credentials: 'same-origin',
+                },
+            );
+
+            if (!refreshResponse.ok) {
+                throw new Error('Session refresh failed');
+            }
+
+            const refreshData = await refreshResponse.json();
+            console.log('🔄 Session refreshed:', refreshData.authenticated);
+
+            if (!refreshData.authenticated) {
+                throw new Error('Session expired during refresh');
+            }
+        } catch (refreshError) {
+            console.error('❌ Session refresh failed:', refreshError);
+            toast.error('Session Expired', {
+                description:
+                    'Your session has expired. Please refresh the page and log in again.',
+                duration: 6000,
+            });
+            setIsProcessing(false);
+            setIsSubmitting(false);
+            setCurrentStep(3);
+            return;
+        }
+
+        // Use fetch with proper headers including authentication
+        console.log('🚀 Starting fetch request...');
+        fetch(rentalApplication.store().url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN':
+                    document
+                        .querySelector('meta[name="csrf-token"]')
+                        ?.getAttribute('content') || '',
+                'X-Requested-With': 'XMLHttpRequest', // Important for Laravel to detect AJAX
+                Accept: 'application/json',
             },
-            onSuccess: () => {
-                console.log('✅ REQUEST SUCCESSFUL');
+            credentials: 'same-origin', // Important for cookies/session
+            body: JSON.stringify(submissionData),
+        })
+            .then((response) => {
+                console.log('📡 Response received:', response.status);
+                console.log('📡 Response headers:', response.headers);
+
+                // Check if response is actually JSON
+                const contentType = response.headers.get('content-type');
+                console.log('📡 Content-Type:', contentType);
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        throw new Error(
+                            'Your session has expired. Please refresh the page and try again.',
+                        );
+                    }
+                    return response.text().then((text) => {
+                        console.log('📡 Error response text:', text);
+                        throw new Error(
+                            `HTTP error! status: ${response.status}, Response: ${text.substring(0, 200)}...`,
+                        );
+                    });
+                }
+
+                if (contentType && contentType.includes('application/json')) {
+                    return response.json();
+                } else {
+                    // If not JSON, read as text to see what we got
+                    return response.text().then((text) => {
+                        console.log(
+                            '📡 Non-JSON response:',
+                            text.substring(0, 500),
+                        );
+                        if (
+                            text.includes('<!DOCTYPE html>') &&
+                            text.includes('login')
+                        ) {
+                            throw new Error(
+                                'Your session has expired. Please refresh the page and log in again.',
+                            );
+                        }
+                        throw new Error(
+                            `Expected JSON but got ${contentType}. Response: ${text.substring(0, 200)}...`,
+                        );
+                    });
+                }
+            })
+            .then((data) => {
+                console.log('✅ REQUEST SUCCESSFUL', data);
+                console.log('✅ About to set isSubmitted to true');
                 setIsProcessing(false);
                 setIsSubmitted(true);
                 toast.success('Application Submitted Successfully!', {
@@ -210,30 +336,23 @@ export default function RentalApplicationModal({
                         'Your rental application has been submitted and is now under review.',
                     duration: 5000,
                 });
-            },
-            onError: (errors: Record<string, string>) => {
-                console.error('❌ REQUEST FAILED:', errors);
-
+            })
+            .catch((error) => {
+                console.error('❌ REQUEST FAILED:', error);
                 setIsProcessing(false);
                 setIsSubmitting(false);
                 setCurrentStep(3);
-
-                // Better error display
-                const firstError =
-                    Object.values(errors)[0] ||
-                    'Please check the highlighted fields.';
                 toast.error('Unable to submit application', {
-                    description: firstError,
+                    description:
+                        error.message || 'Please check the highlighted fields.',
                     duration: 6000,
                 });
-
-                // Optional: highlight invalid fields in UI if you have error state
-            },
-            onFinish: () => {
+            })
+            .finally(() => {
+                console.log('🏁 REQUEST FINISHED');
                 setIsSubmitting(false);
                 setIsProcessing(false);
-            },
-        });
+            });
     };
 
     const handleClose = () => {

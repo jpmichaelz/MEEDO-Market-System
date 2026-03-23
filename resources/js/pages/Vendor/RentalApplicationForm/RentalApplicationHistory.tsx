@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import {
     Calendar,
     CheckCircle,
@@ -14,7 +14,7 @@ import {
     User,
     XCircle,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -37,6 +37,7 @@ interface RentalApplication {
     stallLocation: string;
     applicationDate: string;
     status: 'pending' | 'approved' | 'rejected' | 'under_review';
+    paymentStatus?: 'full_pay' | 'partial_pay';
     monthlyRent: number;
     submittedBy: string;
     reviewedBy?: string;
@@ -78,51 +79,121 @@ function DetailRow({
 
     return (
         <div className="border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 p-2 rounded-md hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
-            <div className="flex items-center gap-1.5 text-[9.5px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
+            <div className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
                 {icon}
                 {label}
             </div>
-            <div className="text-[11.5px] font-medium text-slate-800 dark:text-slate-200 leading-tight truncate">
+            <div className="text-[14px] font-medium text-slate-800 dark:text-slate-200 leading-snug truncate">
                 {value || '—'}
             </div>
         </div>
     );
 }
 
+const breadcrumbs = [
+    {
+        title: 'Rental Application History',
+        href: '/vendor/rental-applications/history',
+    },
+];
+
 export default function RentalApplicationHistory({
     vendorData,
     stalls,
     applications = [],
 }: RentalApplicationHistoryProps) {
-    const [searchTerm, setSearchTerm] = useState('');
-    const [statusFilter, setStatusFilter] = useState<string>('all');
+    const page = usePage();
+    const initialApplications = useMemo(
+        () => applications || [],
+        [applications],
+    );
+
+    // Extract query parameters for initial state
+    const urlParams = new URLSearchParams(page.url.split('?')[1] || '');
+    const initialSearch = urlParams.get('search') || '';
+
+    const [filters, setFilters] = useState<{
+        search: string;
+        statusFilter: string;
+        paymentStatusFilter: string;
+        dateSortFilter: '' | 'asc' | 'desc';
+    }>({
+        search: initialSearch,
+        statusFilter: 'all',
+        paymentStatusFilter: 'all',
+        dateSortFilter: '',
+    });
+    const [allApplications, setAllApplications] = useState(initialApplications);
+    const [applicationsList, setApplicationsList] =
+        useState(initialApplications);
     const [selectedApplication, setSelectedApplication] =
         useState<RentalApplication | null>(null);
     const [isDetailsOpen, setIsDetailsOpen] = useState(false);
-    const [currentPage, setCurrentPage] = useState(1);
 
-    // Filter and search logic
-    const filteredApplications = useMemo(() => {
-        return applications.filter((app) => {
-            const matchesSearch =
-                searchTerm === '' ||
-                app.applicationNumber
-                    .toLowerCase()
-                    .includes(searchTerm.toLowerCase()) ||
-                app.stallNumber
-                    .toLowerCase()
-                    .includes(searchTerm.toLowerCase()) ||
-                app.stallId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                app.submittedBy
-                    .toLowerCase()
-                    .includes(searchTerm.toLowerCase());
+    // Update allApplications when applications changes
+    useEffect(() => {
+        setAllApplications(initialApplications);
+    }, [initialApplications]);
 
-            const matchesStatus =
-                statusFilter === 'all' || app.status === statusFilter;
+    // Apply all filters (search, sort, status)
+    const applyAllFilters = useCallback(() => {
+        let filtered = [...allApplications];
 
-            return matchesSearch && matchesStatus;
-        });
-    }, [applications, searchTerm, statusFilter]);
+        // Apply search filter
+        if (filters.search.trim()) {
+            const searchTerm = filters.search.toLowerCase();
+            filtered = filtered.filter((app) => {
+                return (
+                    app.applicationNumber.toLowerCase().includes(searchTerm) ||
+                    app.stallNumber.toLowerCase().includes(searchTerm) ||
+                    app.stallId.toLowerCase().includes(searchTerm) ||
+                    app.submittedBy.toLowerCase().includes(searchTerm)
+                );
+            });
+        }
+
+        // Apply status filter
+        if (filters.statusFilter && filters.statusFilter !== 'all') {
+            filtered = filtered.filter(
+                (app) => app.status === filters.statusFilter,
+            );
+        }
+
+        // Apply payment status filter
+        if (
+            filters.paymentStatusFilter &&
+            filters.paymentStatusFilter !== 'all'
+        ) {
+            filtered = filtered.filter(
+                (app) => app.paymentStatus === filters.paymentStatusFilter,
+            );
+        }
+
+        // Apply date sort
+        if (filters.dateSortFilter) {
+            filtered.sort((a, b) => {
+                const dateA = new Date(a.applicationDate);
+                const dateB = new Date(b.applicationDate);
+
+                if (filters.dateSortFilter === 'asc') {
+                    return dateA.getTime() - dateB.getTime(); // Oldest first
+                } else {
+                    return dateB.getTime() - dateA.getTime(); // Newest first
+                }
+            });
+        }
+
+        setApplicationsList(filtered);
+    }, [allApplications, filters]);
+
+    // Apply filters when any filter changes
+    useEffect(() => {
+        applyAllFilters();
+    }, [applyAllFilters]);
+
+    const updateFilter = (key: string, value: string) => {
+        setFilters((prev) => ({ ...prev, [key]: value }));
+    };
 
     // Status badge styling
     const getStatusBadge = (status: string) => {
@@ -167,7 +238,7 @@ export default function RentalApplicationHistory({
                 'Monthly Rent',
                 'Submitted By',
             ],
-            ...filteredApplications.map((app) => [
+            ...applicationsList.map((app) => [
                 app.applicationNumber,
                 app.stallId,
                 app.stallNumber,
@@ -193,7 +264,7 @@ export default function RentalApplicationHistory({
     const exportToPDF = () => {
         // This would typically use a PDF library like jsPDF
         // For now, we'll create a simple text export
-        const text = filteredApplications
+        const text = applicationsList
             .map(
                 (app) =>
                     `Application #: ${app.applicationNumber}\n` +
@@ -220,32 +291,44 @@ export default function RentalApplicationHistory({
     const viewApplicationDetails = (application: RentalApplication) => {
         setSelectedApplication(application);
         setIsDetailsOpen(true);
-        setCurrentPage(1);
     };
 
-    const resetPageOnClose = (newOpen: boolean) => {
-        setIsDetailsOpen(newOpen);
-        if (!newOpen) setCurrentPage(1);
+    const handleCloseDetailsModal = (open: boolean) => {
+        setIsDetailsOpen(open);
+        if (!open) {
+            setSelectedApplication(null);
+        }
     };
 
     return (
-        <AppSidebarLayout>
+        <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Rental Application History" />
-            <div className="min-h-screen bg-gray-50 py-4 sm:py-8 w-full lg:py-10">
-                <div className="w-full px-4 sm:px-6 lg:px-8">
-                    <div className="max-w-7xl mx-auto">
-                        {/* Header */}
-                        <div className="mb-3 border-2 p-6 rounded-xl">
-                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                                <div>
-                                    <h1 className="text-1xl sm:text-2xl font-bold text-gray-900">
-                                        Rental Application History
-                                    </h1>
-                                    <p className="text-gray-500 mt-1 text-md">
+            <div className="min-h-screen bg-slate-50 dark:bg-[#0F111A] text-slate-900 dark:text-white p-1 mt-2 md:p-2 transition-colors duration-300">
+                <div className="w-full space-y-2">
+                    {/* Main unified container – everything list-related */}
+                    <div className="rounded-2xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-2xl overflow-hidden transition-colors duration-300">
+                        {/* Header section - Tinted Glassmorphism */}
+                        <div className="relative border-b border-blue-500/10 dark:border-blue-500/20 bg-blue-50/40 dark:bg-blue-900/10 px-3 py-2 backdrop-blur-xl transition-colors duration-300">
+                            {/* The 'Sheen' - makes it look like polished glass */}
+                            <div className="absolute inset-0 bg-gradient-to-b from-white/40 dark:from-white/5 to-transparent pointer-events-none" />
+
+                            <div className="relative flex items-center justify-between gap-4">
+                                {/* Title + Subtext */}
+                                <div className="flex flex-col">
+                                    <div className="flex items-center gap-3">
+                                        <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white transition-colors duration-300">
+                                            Rental Application History
+                                        </h1>
+                                        <span className="rounded-md bg-blue-600/10 dark:bg-blue-500/20 border border-blue-600/20 dark:border-blue-500/30 px-2 py-0.5 text-xs font-bold text-blue-700 dark:text-blue-400 transition-colors duration-300">
+                                            {applicationsList.length} Total
+                                        </span>
+                                    </div>
+                                    <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mt-0.5 transition-colors duration-300">
                                         View and manage your rental application
-                                        submissions
+                                        submissions.
                                     </p>
                                 </div>
+                                {/* Action Button */}
                                 <div className="flex items-center gap-2">
                                     <RentalApplicationButton
                                         vendorData={vendorData}
@@ -258,343 +341,310 @@ export default function RentalApplicationHistory({
                             </div>
                         </div>
 
-                        {/* Filters and Search */}
                         <RentalApplicationFilter
-                            searchTerm={searchTerm}
-                            setSearchTerm={setSearchTerm}
-                            statusFilter={statusFilter}
-                            setStatusFilter={setStatusFilter}
+                            searchTerm={filters.search}
+                            setSearchTerm={(value) =>
+                                updateFilter('search', value)
+                            }
+                            statusFilter={filters.statusFilter}
+                            setStatusFilter={(value) =>
+                                updateFilter('statusFilter', value)
+                            }
+                            paymentStatusFilter={filters.paymentStatusFilter}
+                            setPaymentStatusFilter={(value) =>
+                                updateFilter('paymentStatusFilter', value)
+                            }
+                            dateSortFilter={filters.dateSortFilter}
+                            setDateSortFilter={(value) =>
+                                updateFilter('dateSortFilter', value)
+                            }
                             onExportCSV={exportToCSV}
                             onExportPDF={exportToPDF}
                         />
 
-                        {/* Results Summary */}
-                        <div className="mb-4 flex items-center justify-between">
-                            <p className="text-sm text-gray-500">
-                                Showing {filteredApplications.length} of{' '}
-                                {applications.length} applications
-                            </p>
+                        {/* Applications Table */}
+                        <div className="overflow-hidden">
+                            <RentalApplicationTable
+                                applications={applicationsList}
+                                searchTerm={filters.search}
+                                statusFilter={filters.statusFilter}
+                                onViewDetails={viewApplicationDetails}
+                                getStatusBadge={getStatusBadge}
+                            />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Application Details Dialog */}
+            <Dialog open={isDetailsOpen} onOpenChange={handleCloseDetailsModal}>
+                <DialogContent className="!w-[85vw] !max-w-[900px] !h-[85vh] p-0 overflow-hidden border-none shadow-2xl bg-white dark:bg-slate-950 flex flex-col">
+                    {/* Header ─ very compact */}
+                    <DialogHeader className="px-4 py-2 bg-gradient-to-r from-slate-300 to-slate-200 dark:from-slate-900 dark:to-slate-800 border-b border-slate-200 dark:border-slate-700 flex-shrink-0 flex items-center justify-between">
+                        <div className="flex items-center gap-2.5">
+                            <div
+                                className={`h-8 w-8 rounded-lg flex items-center justify-center ${
+                                    selectedApplication?.status === 'approved'
+                                        ? 'bg-green-500'
+                                        : selectedApplication?.status ===
+                                            'pending'
+                                          ? 'bg-yellow-500'
+                                          : selectedApplication?.status ===
+                                              'rejected'
+                                            ? 'bg-red-500'
+                                            : 'bg-blue-500'
+                                }`}
+                            >
+                                <FileText size={14} className="text-white" />
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <DialogTitle className="text-sm font-bold text-slate-800 dark:text-white leading-tight">
+                                    {selectedApplication?.applicationNumber}
+                                </DialogTitle>
+                                <div className="flex items-center gap-2 text-[9px] text-slate-500">
+                                    <span className="font-mono bg-slate-100 dark:bg-slate-700/60 px-1.5 py-0.5 rounded">
+                                        #{selectedApplication?.id}
+                                    </span>
+                                    <span className="flex items-center gap-1">
+                                        <Calendar size={9} />{' '}
+                                        {selectedApplication?.applicationDate}
+                                    </span>
+                                </div>
+                            </div>
                         </div>
 
-                        {/* Applications Table */}
-                        <RentalApplicationTable
-                            applications={filteredApplications}
-                            searchTerm={searchTerm}
-                            statusFilter={statusFilter}
-                            onViewDetails={viewApplicationDetails}
-                            getStatusBadge={getStatusBadge}
-                        />
+                        <div className="flex items-center gap-2 text-[10px] text-slate-500 dark:text-slate-400">
+                            <span className="font-medium">
+                                Application Details
+                            </span>
+                        </div>
+                    </DialogHeader>
 
-                        {/* Application Details Dialog */}
-                        <Dialog
-                            open={isDetailsOpen}
-                            onOpenChange={resetPageOnClose}
-                        >
-                            <DialogContent className="!w-[70vw] !max-w-[1300px] !h-[90vh] p-0 overflow-hidden border-none shadow-2xl bg-white dark:bg-slate-950 flex flex-col">
-                                {/* Header ─ very compact */}
-                                <DialogHeader className="px-4 py-2 bg-gradient-to-r from-slate-300 to-slate-200 dark:from-slate-900 dark:to-slate-800 border-b border-slate-200 dark:border-slate-700 flex-shrink-0 flex items-center justify-between">
-                                    <div className="flex items-center gap-2.5">
-                                        <div
-                                            className={`h-8 w-8 rounded-lg flex items-center justify-center ${
-                                                selectedApplication?.status ===
-                                                'approved'
-                                                    ? 'bg-green-500'
-                                                    : selectedApplication?.status ===
-                                                        'pending'
-                                                      ? 'bg-yellow-500'
-                                                      : selectedApplication?.status ===
-                                                          'rejected'
-                                                        ? 'bg-red-500'
-                                                        : 'bg-blue-500'
-                                            }`}
-                                        >
-                                            <FileText
-                                                size={14}
-                                                className="text-white"
-                                            />
+                    {/* Main content */}
+                    <div className="flex-1 overflow-hidden bg-slate-50/40 dark:bg-transparent p-2">
+                        <div className="h-full flex flex-col overflow-y-auto">
+                            {/* Single compact grid – no section headers */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                                <DetailRow
+                                    label="Application Number"
+                                    value={
+                                        selectedApplication?.applicationNumber
+                                    }
+                                    icon={<Hash size={13} />}
+                                />
+                                <DetailRow
+                                    label="Application Date"
+                                    value={selectedApplication?.applicationDate}
+                                    icon={<Calendar size={13} />}
+                                />
+                                <DetailRow
+                                    label="Monthly Rent"
+                                    value={
+                                        selectedApplication?.monthlyRent
+                                            ? `₱${selectedApplication.monthlyRent.toLocaleString()}`
+                                            : '—'
+                                    }
+                                    icon={<PhilippinePeso size={13} />}
+                                />
+                                <DetailRow
+                                    label="Stall ID"
+                                    value={
+                                        selectedApplication?.stallId
+                                            ? `#${selectedApplication.stallId}`
+                                            : '—'
+                                    }
+                                    icon={<Hash size={13} />}
+                                />
+                                <DetailRow
+                                    label="Stall Number"
+                                    value={selectedApplication?.stallNumber}
+                                    icon={<Store size={13} />}
+                                />
+                                <DetailRow
+                                    label="Location"
+                                    value={selectedApplication?.stallLocation}
+                                    icon={<MapPin size={13} />}
+                                />
+                                <DetailRow
+                                    label="Submitted By"
+                                    value={selectedApplication?.submittedBy}
+                                    icon={<User size={13} />}
+                                />
+                                <DetailRow
+                                    label="Reviewed By"
+                                    value={
+                                        selectedApplication?.reviewedBy || '—'
+                                    }
+                                    icon={<User size={13} />}
+                                />
+                                <DetailRow
+                                    label="Review Date"
+                                    value={
+                                        selectedApplication?.reviewDate || '—'
+                                    }
+                                    icon={<Calendar size={13} />}
+                                />
+                            </div>
+
+                            {/* Notes Section */}
+                            {selectedApplication?.notes && (
+                                <div className="mt-3">
+                                    <div className="border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 p-2 rounded-md">
+                                        <div className="flex items-center gap-1 text-[8px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1.5">
+                                            <FileText size={11} />
+                                            Notes
                                         </div>
-                                        <div className="flex items-center gap-3">
-                                            <DialogTitle className="text-sm font-bold text-slate-800 dark:text-white leading-tight">
-                                                {
-                                                    selectedApplication?.applicationNumber
-                                                }
-                                            </DialogTitle>
-                                            <div className="flex items-center gap-2 text-[9px] text-slate-500">
-                                                <span className="font-mono bg-slate-100 dark:bg-slate-700/60 px-1.5 py-0.5 rounded">
-                                                    #{selectedApplication?.id}
-                                                </span>
-                                                <span className="flex items-center gap-1">
-                                                    <Calendar size={9} />{' '}
-                                                    {
-                                                        selectedApplication?.applicationDate
-                                                    }
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div className="flex items-center gap-2 text-[10px] text-slate-500 dark:text-slate-400">
-                                        <span className="font-medium">
-                                            Application Details
-                                        </span>
-                                    </div>
-                                </DialogHeader>
-
-                                {/* Main content */}
-                                <div className="flex-1 overflow-hidden bg-slate-50/40 dark:bg-transparent p-3">
-                                    <div className="h-full flex flex-col overflow-y-auto">
-                                        {/* Single compact grid – no section headers */}
-                                        <div className="grid grid-cols-3 gap-2 text-[11px]">
-                                            <DetailRow
-                                                label="Application Number"
-                                                value={
-                                                    selectedApplication?.applicationNumber
-                                                }
-                                                icon={<Hash size={13} />}
-                                            />
-                                            <DetailRow
-                                                label="Application Date"
-                                                value={
-                                                    selectedApplication?.applicationDate
-                                                }
-                                                icon={<Calendar size={13} />}
-                                            />
-                                            <DetailRow
-                                                label="Monthly Rent"
-                                                value={
-                                                    selectedApplication?.monthlyRent
-                                                        ? `₱${selectedApplication.monthlyRent.toLocaleString()}`
-                                                        : '—'
-                                                }
-                                                icon={
-                                                    <PhilippinePeso size={13} />
-                                                }
-                                            />
-                                            <DetailRow
-                                                label="Stall ID"
-                                                value={
-                                                    selectedApplication?.stallId
-                                                        ? `#${selectedApplication.stallId}`
-                                                        : '—'
-                                                }
-                                                icon={<Hash size={13} />}
-                                            />
-                                            <DetailRow
-                                                label="Stall Number"
-                                                value={
-                                                    selectedApplication?.stallNumber
-                                                }
-                                                icon={<Store size={13} />}
-                                            />
-                                            <DetailRow
-                                                label="Location"
-                                                value={
-                                                    selectedApplication?.stallLocation
-                                                }
-                                                icon={<MapPin size={13} />}
-                                            />
-                                            <DetailRow
-                                                label="Submitted By"
-                                                value={
-                                                    selectedApplication?.submittedBy
-                                                }
-                                                icon={<User size={13} />}
-                                            />
-                                            <DetailRow
-                                                label="Reviewed By"
-                                                value={
-                                                    selectedApplication?.reviewedBy ||
-                                                    '—'
-                                                }
-                                                icon={<User size={13} />}
-                                            />
-                                            <DetailRow
-                                                label="Review Date"
-                                                value={
-                                                    selectedApplication?.reviewDate ||
-                                                    '—'
-                                                }
-                                                icon={<Calendar size={13} />}
-                                            />
-                                        </div>
-
-                                        {/* Notes Section */}
-                                        {selectedApplication?.notes && (
-                                            <div className="mt-4">
-                                                <div className="border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 p-3 rounded-md">
-                                                    <div className="flex items-center gap-1.5 text-[9.5px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">
-                                                        <FileText size={13} />
-                                                        Notes
-                                                    </div>
-                                                    <div className="grid grid-cols-3 gap-2 text-[11px]">
-                                                        {(() => {
-                                                            try {
-                                                                const notesData =
-                                                                    JSON.parse(
-                                                                        selectedApplication.notes,
-                                                                    );
-                                                                return Object.entries(
-                                                                    notesData,
-                                                                ).map(
-                                                                    ([
-                                                                        key,
-                                                                        value,
-                                                                    ]) => (
-                                                                        <DetailRow
-                                                                            key={
-                                                                                key
-                                                                            }
-                                                                            label={key
-                                                                                .replace(
-                                                                                    /([A-Z])/g,
-                                                                                    ' $1',
-                                                                                )
-                                                                                .trim()}
-                                                                            value={String(
-                                                                                value,
-                                                                            )}
-                                                                            icon={
-                                                                                <FileText
-                                                                                    size={
-                                                                                        13
-                                                                                    }
-                                                                                />
-                                                                            }
-                                                                        />
-                                                                    ),
-                                                                );
-                                                            } catch (e) {
-                                                                console.error(
-                                                                    'Failed to parse notes JSON:',
-                                                                    e,
-                                                                );
-                                                                return (
-                                                                    <DetailRow
-                                                                        label="Error"
-                                                                        value="Error displaying notes."
-                                                                        icon={
-                                                                            <XCircle
-                                                                                size={
-                                                                                    13
-                                                                                }
-                                                                            />
-                                                                        }
-                                                                    />
-                                                                );
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                                            {(() => {
+                                                try {
+                                                    const notesData =
+                                                        JSON.parse(
+                                                            selectedApplication.notes,
+                                                        );
+                                                    return Object.entries(
+                                                        notesData,
+                                                    ).map(([key, value]) => (
+                                                        <DetailRow
+                                                            key={key}
+                                                            label={key
+                                                                .replace(
+                                                                    /([A-Z])/g,
+                                                                    ' $1',
+                                                                )
+                                                                .trim()}
+                                                            value={String(
+                                                                value,
+                                                            )}
+                                                            icon={
+                                                                <FileText
+                                                                    size={13}
+                                                                />
                                                             }
-                                                        })()}
-                                                    </div>
+                                                        />
+                                                    ));
+                                                } catch (e) {
+                                                    console.error(
+                                                        'Failed to parse notes JSON:',
+                                                        e,
+                                                    );
+                                                    return (
+                                                        <DetailRow
+                                                            label="Error"
+                                                            value="Error displaying notes."
+                                                            icon={
+                                                                <XCircle
+                                                                    size={13}
+                                                                />
+                                                            }
+                                                        />
+                                                    );
+                                                }
+                                            })()}
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Approval status block – compact */}
+                            <div className="mt-3 border-t border-slate-200 dark:border-slate-700 pt-2">
+                                <div
+                                    className={`p-2 rounded-lg border ${
+                                        selectedApplication?.status ===
+                                        'approved'
+                                            ? 'bg-green-100 border-green-300 dark:bg-green-950/30 dark:border-green-700'
+                                            : selectedApplication?.status ===
+                                                'rejected'
+                                              ? 'bg-red-50/70 border-red-200 dark:bg-red-950/20 dark:border-red-800'
+                                              : 'bg-amber-50/70 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
+                                    }`}
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-2">
+                                            <ShieldCheck
+                                                size={18}
+                                                className={
+                                                    selectedApplication?.status ===
+                                                    'approved'
+                                                        ? 'text-green-600'
+                                                        : selectedApplication?.status ===
+                                                            'rejected'
+                                                          ? 'text-red-600'
+                                                          : 'text-amber-600'
+                                                }
+                                            />
+                                            <span className="font-semibold text-sm">
+                                                Approval Status
+                                            </span>
+                                        </div>
+                                        <Badge
+                                            variant="outline"
+                                            className="text-xs px-2.5 py-0.5 font-bold uppercase"
+                                        >
+                                            {selectedApplication?.status ||
+                                                'Pending'}
+                                        </Badge>
+                                    </div>
+
+                                    {selectedApplication?.status ===
+                                        'approved' &&
+                                        selectedApplication?.reviewDate && (
+                                            <div className="mt-2.5 pt-2.5 border-t border-emerald-100 dark:border-emerald-900/40 text-[10px] text-slate-600 dark:text-slate-400 grid grid-cols-2 gap-2">
+                                                <div>
+                                                    Reviewed by:{' '}
+                                                    <span className="font-medium text-slate-800 dark:text-slate-200">
+                                                        {
+                                                            selectedApplication.reviewedBy
+                                                        }
+                                                    </span>
+                                                </div>
+                                                <div className="text-right">
+                                                    Date:{' '}
+                                                    <span className="font-medium text-slate-800 dark:text-slate-200">
+                                                        {
+                                                            selectedApplication.reviewDate
+                                                        }
+                                                    </span>
                                                 </div>
                                             </div>
                                         )}
 
-                                        {/* Approval status block – compact */}
-                                        <div className="mt-4 border-t border-slate-200 dark:border-slate-700 pt-3">
-                                            <div
-                                                className={`p-3 rounded-lg border ${
-                                                    selectedApplication?.status ===
-                                                    'approved'
-                                                        ? 'bg-green-100 border-green-300 dark:bg-green-950/30 dark:border-green-700'
-                                                        : selectedApplication?.status ===
-                                                            'rejected'
-                                                          ? 'bg-red-50/70 border-red-200 dark:bg-red-950/20 dark:border-red-800'
-                                                          : 'bg-amber-50/70 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
-                                                }`}
-                                            >
-                                                <div className="flex items-center justify-between">
-                                                    <div className="flex items-center gap-2">
-                                                        <ShieldCheck
-                                                            size={18}
-                                                            className={
-                                                                selectedApplication?.status ===
-                                                                'approved'
-                                                                    ? 'text-green-600'
-                                                                    : selectedApplication?.status ===
-                                                                        'rejected'
-                                                                      ? 'text-red-600'
-                                                                      : 'text-amber-600'
-                                                            }
-                                                        />
-                                                        <span className="font-semibold text-sm">
-                                                            Approval Status
-                                                        </span>
-                                                    </div>
-                                                    <Badge
-                                                        variant="outline"
-                                                        className="text-xs px-2.5 py-0.5 font-bold uppercase"
-                                                    >
-                                                        {selectedApplication?.status ||
-                                                            'Pending'}
-                                                    </Badge>
+                                    {selectedApplication?.status ===
+                                        'rejected' &&
+                                        selectedApplication?.notes && (
+                                            <div className="mt-2.5 pt-2 border-t border-red-100 dark:border-red-900/40">
+                                                <div className="text-[10px] font-medium text-red-700 dark:text-red-300 mb-1">
+                                                    Rejection Reason
                                                 </div>
-
-                                                {selectedApplication?.status ===
-                                                    'approved' &&
-                                                    selectedApplication?.reviewDate && (
-                                                        <div className="mt-2.5 pt-2.5 border-t border-emerald-100 dark:border-emerald-900/40 text-[10px] text-slate-600 dark:text-slate-400 grid grid-cols-2 gap-2">
-                                                            <div>
-                                                                Reviewed by:{' '}
-                                                                <span className="font-medium text-slate-800 dark:text-slate-200">
-                                                                    {
-                                                                        selectedApplication.reviewedBy
-                                                                    }
-                                                                </span>
-                                                            </div>
-                                                            <div className="text-right">
-                                                                Date:{' '}
-                                                                <span className="font-medium text-slate-800 dark:text-slate-200">
-                                                                    {
-                                                                        selectedApplication.reviewDate
-                                                                    }
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                    )}
-
-                                                {selectedApplication?.status ===
-                                                    'rejected' &&
-                                                    selectedApplication?.notes && (
-                                                        <div className="mt-2.5 pt-2 border-t border-red-100 dark:border-red-900/40">
-                                                            <div className="text-[10px] font-medium text-red-700 dark:text-red-300 mb-1">
-                                                                Rejection Reason
-                                                            </div>
-                                                            <p className="text-[11px] text-red-800 dark:text-red-200 bg-red-50/50 dark:bg-red-950/30 p-2 rounded border border-red-200/60 dark:border-red-800/40">
-                                                                {
-                                                                    selectedApplication.notes
-                                                                }
-                                                            </p>
-                                                        </div>
-                                                    )}
+                                                <p className="text-[11px] text-red-800 dark:text-red-200 bg-red-50/50 dark:bg-red-950/30 p-2 rounded border border-red-200/60 dark:border-red-800/40">
+                                                    {selectedApplication.notes}
+                                                </p>
                                             </div>
-                                        </div>
-
-                                        {/* Actions */}
-                                        <div className="flex justify-end gap-2 pt-4 border-t mt-auto">
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                onClick={() =>
-                                                    setIsDetailsOpen(false)
-                                                }
-                                                className="h-8 px-3 text-xs hover:bg-red-200 cursor-pointer duration-200"
-                                            >
-                                                Close
-                                            </Button>
-                                            <Button
-                                                size="sm"
-                                                className="h-8 px-3 text-xs bg-blue-600 hover:bg-blue-800 cursor-pointer duration-200"
-                                            >
-                                                <Download className="w-3 h-3 mr-1" />
-                                                Download Receipt
-                                            </Button>
-                                        </div>
-                                    </div>
+                                        )}
                                 </div>
-                            </DialogContent>
-                        </Dialog>
+                            </div>
+
+                            {/* Actions */}
+                            <div className="flex justify-end gap-2 pt-3 border-t mt-auto">
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setIsDetailsOpen(false)}
+                                    className="h-8 px-3 text-xs hover:bg-red-200 cursor-pointer duration-200"
+                                >
+                                    Close
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    className="h-8 px-3 text-xs bg-blue-600 hover:bg-blue-800 cursor-pointer duration-200"
+                                >
+                                    <Download className="w-3 h-3 mr-1" />
+                                    Download Receipt
+                                </Button>
+                            </div>
+                        </div>
                     </div>
-                </div>
-            </div>
+                </DialogContent>
+            </Dialog>
         </AppSidebarLayout>
     );
 }

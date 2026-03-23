@@ -1,25 +1,20 @@
+import DateSortFilter from '@/components/Filters/DateSortFilter';
+import SearchBarFilter from '@/components/Filters/SearchBarFilter';
+import StatusFilter from '@/components/Filters/StatusFilter';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Input } from '@/components/ui/input';
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
-import {
+    AlertCircle,
+    CheckCircle,
     Download,
     FileDown,
     FileSpreadsheet,
-    Filter,
-    Search,
+    XCircle,
 } from 'lucide-react';
 
 interface RentalApplicationFilterProps {
@@ -27,91 +22,117 @@ interface RentalApplicationFilterProps {
     setSearchTerm: (value: string) => void;
     statusFilter: string;
     setStatusFilter: (value: string) => void;
+    paymentStatusFilter: string;
+    setPaymentStatusFilter: (value: string) => void;
+    dateSortFilter: '' | 'asc' | 'desc';
+    setDateSortFilter: (value: '' | 'asc' | 'desc') => void;
     onExportCSV: () => void;
     onExportPDF: () => void;
 }
+
+const rentalStatusOptions = [
+    {
+        value: 'pending',
+        label: 'Pending',
+        icon: <AlertCircle className="w-4 h-4" />,
+        color: 'yellow' as const,
+    },
+    {
+        value: 'under_review',
+        label: 'Under Review',
+        icon: <AlertCircle className="w-4 h-4" />,
+        color: 'blue' as const,
+    },
+    {
+        value: 'approved',
+        label: 'Approved',
+        icon: <CheckCircle className="w-4 h-4" />,
+        color: 'green' as const,
+    },
+    {
+        value: 'rejected',
+        label: 'Rejected',
+        icon: <XCircle className="w-4 h-4" />,
+        color: 'red' as const,
+    },
+];
+
+const paymentStatusOptions = [
+    {
+        value: 'full_pay',
+        label: 'Full Pay',
+        icon: <CheckCircle className="w-4 h-4" />,
+        color: 'green' as const,
+    },
+    {
+        value: 'partial_pay',
+        label: 'Partial Pay',
+        icon: <AlertCircle className="w-4 h-4" />,
+        color: 'yellow' as const,
+    },
+];
 
 export default function RentalApplicationFilter({
     searchTerm,
     setSearchTerm,
     statusFilter,
     setStatusFilter,
+    paymentStatusFilter,
+    setPaymentStatusFilter,
+    dateSortFilter,
+    setDateSortFilter,
     onExportCSV,
     onExportPDF,
 }: RentalApplicationFilterProps) {
     return (
-        <Card className="mb-6">
-            <CardContent className="p-6">
-                <div className="flex flex-col lg:flex-row gap-4">
-                    {/* Search */}
-                    <div className="flex-1">
-                        <div className="relative">
-                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                            <Input
-                                placeholder="Search by application number, stall, or name..."
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                                className="pl-10"
-                            />
-                        </div>
-                    </div>
+        <div className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 px-2 sm:px-3 py-2 sm:py-3 transition-colors duration-300">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
+                <SearchBarFilter
+                    value={searchTerm}
+                    onChange={setSearchTerm}
+                    placeholder="Search by application number, stall, or name..."
+                    className="w-full"
+                />
+                <StatusFilter
+                    value={statusFilter}
+                    onChange={setStatusFilter}
+                    options={rentalStatusOptions}
+                    emptyLabel="All Status"
+                />
+                <StatusFilter
+                    value={paymentStatusFilter}
+                    onChange={setPaymentStatusFilter}
+                    options={paymentStatusOptions}
+                    emptyLabel="All Payment Status"
+                />
 
-                    {/* Status Filter */}
-                    <div className="w-full lg:w-48">
-                        <Select
-                            value={statusFilter}
-                            onValueChange={setStatusFilter}
+                <DateSortFilter
+                    value={dateSortFilter}
+                    onChange={setDateSortFilter}
+                    label="Date"
+                />
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button
+                            variant="outline"
+                            className="flex items-center gap-2"
                         >
-                            <SelectTrigger>
-                                <div className="flex items-center gap-2">
-                                    <Filter className="w-4 h-4" />
-                                    <SelectValue placeholder="Filter by status" />
-                                </div>
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">
-                                    All Status
-                                </SelectItem>
-                                <SelectItem value="pending">
-                                    Pending
-                                </SelectItem>
-                                <SelectItem value="under_review">
-                                    Under Review
-                                </SelectItem>
-                                <SelectItem value="approved">
-                                    Approved
-                                </SelectItem>
-                                <SelectItem value="rejected">
-                                    Rejected
-                                </SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-
-                    {/* Export Dropdown */}
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button
-                                variant="outline"
-                                className="flex items-center gap-2"
-                            >
-                                <Download className="w-4 h-4" />
-                                Export
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={onExportCSV}>
-                                <FileSpreadsheet className="w-4 h-4 mr-2" />
-                                Export as CSV
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={onExportPDF}>
-                                <FileDown className="w-4 h-4 mr-2" />
-                                Export as PDF
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                </div>
-            </CardContent>
-        </Card>
+                            <Download className="w-4 h-4" />
+                            Export
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={onExportCSV}>
+                            <FileSpreadsheet className="w-4 h-4 mr-2" />
+                            Export as CSV
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={onExportPDF}>
+                            <FileDown className="w-4 h-4 mr-2" />
+                            Export as PDF
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div>
+        </div>
     );
 }

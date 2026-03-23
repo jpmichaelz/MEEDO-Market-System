@@ -1,6 +1,7 @@
 import {
     CheckCircle,
     Clock,
+    Eye,
     FileText,
     Loader2,
     UploadCloud,
@@ -12,6 +13,7 @@ interface LetterOfIntentData {
     approval_status: 'pending' | 'approved' | 'rejected';
     file_name: string;
     file_size: number;
+    image_url?: string;
     review_date?: string;
     reviewed_by?: string;
 }
@@ -19,6 +21,7 @@ interface LetterOfIntentData {
 interface LoiImageUploaderProps {
     fileInputRef: React.RefObject<HTMLInputElement | null>;
     fileName: string | null;
+    selectedFile: File | null;
     isUploading: boolean;
     onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
     onFileUpload: () => void;
@@ -53,6 +56,7 @@ const statusConfig = {
 export default function LoiImageUploader({
     fileInputRef,
     fileName,
+    selectedFile,
     isUploading,
     onFileChange,
     onFileUpload,
@@ -80,6 +84,11 @@ export default function LoiImageUploader({
     if (currentLoi) {
         const currentStatus =
             statusConfig[vendorApprovalStatus] || statusConfig.pending;
+
+        const handleViewUploaded = () => {
+            if (!currentLoi.image_url) return;
+            window.open(currentLoi.image_url, '_blank', 'noopener,noreferrer');
+        };
 
         return (
             <div className="flex flex-col space-y-6">
@@ -115,6 +124,20 @@ export default function LoiImageUploader({
                             ).toLocaleDateString()}
                         </div>
                     )}
+
+                    <button
+                        type="button"
+                        onClick={handleViewUploaded}
+                        disabled={!currentLoi.image_url}
+                        className={`mt-3 inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-all ${
+                            currentLoi.image_url
+                                ? 'border-blue-600 bg-blue-600 text-white hover:bg-blue-700 hover:border-blue-700 cursor-pointer'
+                                : 'border-gray-200 bg-gray-100 cursor-not-allowed opacity-60'
+                        }`}
+                    >
+                        <Eye size={14} />
+                        View uploaded file
+                    </button>
                 </div>
             </div>
         );
@@ -124,6 +147,14 @@ export default function LoiImageUploader({
     const approvalStatus = 'pending';
     const currentStatus =
         statusConfig[approvalStatus as keyof typeof statusConfig];
+
+    const handleViewSelected = () => {
+        if (!selectedFile) return;
+        const url = URL.createObjectURL(selectedFile);
+        window.open(url, '_blank', 'noopener,noreferrer');
+        setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    };
+
     return (
         <>
             {/* RIGHT SIDE: STATUS & UPLOAD */}
@@ -167,8 +198,27 @@ export default function LoiImageUploader({
                         </div>
 
                         {fileName ? (
-                            <div className="flex items-center gap-2 text-indigo-600 font-bold bg-indigo-50 px-4 py-2 rounded-full text-xs">
-                                <CheckCircle size={14} /> {fileName}
+                            <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-2 text-indigo-600 font-bold bg-indigo-50 px-4 py-2 rounded-full text-xs">
+                                    <CheckCircle size={14} /> {fileName}
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleViewSelected();
+                                    }}
+                                    disabled={!selectedFile}
+                                    className={`inline-flex items-center gap-1 rounded-full border px-3 py-2 text-xs font-bold transition-all ${
+                                        selectedFile
+                                            ? 'border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-50'
+                                            : 'border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed'
+                                    }`}
+                                >
+                                    <Eye size={14} />
+                                    View
+                                </button>
                             </div>
                         ) : (
                             <>

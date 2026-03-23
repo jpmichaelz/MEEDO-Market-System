@@ -173,7 +173,7 @@ export default function VendorDashboard({ auth }: VendorDashboardProps) {
                             <div className="flex gap-2">
                                 {!isApproved && (
                                     <Link
-                                        href="/vendor/letter-of-intent"
+                                        href="/vendor/LetterOfIntent/letter-of-intent"
                                         className="px-3 py-1.5 bg-orange-600 text-white text-sm rounded-lg hover:bg-orange-700 transition-colors"
                                     >
                                         <FileText className="w-4 h-4 inline mr-1" />

@@ -1,6 +1,7 @@
 import { Calendar, Download, Eye, FileText, MapPin } from 'lucide-react';
 
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import {
@@ -20,6 +21,7 @@ interface RentalApplication {
     stallLocation: string;
     applicationDate: string;
     status: 'pending' | 'approved' | 'rejected' | 'under_review';
+    paymentStatus?: 'full_pay' | 'partial_pay';
     monthlyRent: number;
     submittedBy: string;
     reviewedBy?: string;
@@ -57,40 +59,68 @@ export default function RentalApplicationTable({
             .toUpperCase()
             .slice(0, 2);
     };
+
+    // Payment status badge styling
+    const getPaymentStatusBadge = (paymentStatus?: string) => {
+        if (!paymentStatus) return null;
+
+        const styles = {
+            full_pay: 'bg-green-100 text-green-800 border-green-200',
+            partial_pay: 'bg-yellow-100 text-yellow-800 border-yellow-200',
+        };
+
+        const icons = {
+            full_pay: (
+                <span className="w-2 h-2 bg-green-500 rounded-full mr-1" />
+            ),
+            partial_pay: (
+                <span className="w-2 h-2 bg-yellow-500 rounded-full mr-1" />
+            ),
+        };
+
+        return (
+            <Badge
+                variant="outline"
+                className={styles[paymentStatus as keyof typeof styles]}
+            >
+                <span className="flex items-center gap-1">
+                    {icons[paymentStatus as keyof typeof icons]}
+                    {paymentStatus === 'full_pay' ? 'Full Pay' : 'Partial Pay'}
+                </span>
+            </Badge>
+        );
+    };
     return (
         <>
-            <div className="rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm overflow-hidden">
+            <div className="rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm">
                 <div className="overflow-x-auto">
                     <Table className="w-full">
                         <TableHeader className="bg-slate-50/50 dark:bg-slate-900/50">
                             <TableRow className="hover:bg-transparent">
-                                <TableHead className="w-[140px] text-[11px] uppercase tracking-wider font-semibold">
+                                <TableHead className="w-[120px] text-[11px] uppercase tracking-wider font-semibold">
                                     Application #
                                 </TableHead>
-                                <TableHead className="min-w-[200px] text-[11px] uppercase tracking-wider font-semibold">
+                                <TableHead className="min-w-[180px] text-[11px] uppercase tracking-wider font-semibold">
                                     Stall Details
                                 </TableHead>
                                 <TableHead className="w-[100px] text-[11px] uppercase tracking-wider font-semibold">
-                                    Stall ID
-                                </TableHead>
-                                <TableHead className="w-[120px] text-[11px] uppercase tracking-wider font-semibold">
                                     Date
                                 </TableHead>
-                                <TableHead className="w-[120px] text-center text-[11px] uppercase tracking-wider font-semibold">
+                                <TableHead className="w-[100px] text-center text-[11px] uppercase tracking-wider font-semibold">
                                     Status
                                 </TableHead>
-                                <TableHead className="w-[120px] text-[11px] uppercase tracking-wider font-semibold">
-                                    Monthly Rent
+                                <TableHead className="w-[110px] text-[11px] uppercase tracking-wider font-semibold">
+                                    Stall Monthly Rent
                                 </TableHead>
-                                <TableHead className="min-w-[180px] text-[11px] uppercase tracking-wider font-semibold">
+                                <TableHead className="min-w-[160px] text-[11px] uppercase tracking-wider font-semibold">
                                     Submitted By
                                 </TableHead>
                                 {showApprovalToggle && (
-                                    <TableHead className="w-[120px] text-center text-[11px] uppercase tracking-wider font-semibold">
+                                    <TableHead className="w-[100px] text-center text-[11px] uppercase tracking-wider font-semibold">
                                         Quick Approve
                                     </TableHead>
                                 )}
-                                <TableHead className="text-center pr-6 w-[100px] text-[11px] uppercase tracking-wider font-semibold">
+                                <TableHead className="text-center pr-6 w-[80px] text-[11px] uppercase tracking-wider font-semibold">
                                     Actions
                                 </TableHead>
                             </TableRow>
@@ -142,12 +172,6 @@ export default function RentalApplicationTable({
                                         </TableCell>
 
                                         <TableCell className="py-4">
-                                            <div className="font-mono text-xs text-slate-600 dark:text-slate-400">
-                                                #{application.stallId}
-                                            </div>
-                                        </TableCell>
-
-                                        <TableCell className="py-4">
                                             <div className="flex flex-col">
                                                 <span className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-1">
                                                     <Calendar className="w-3 h-3" />
@@ -162,10 +186,11 @@ export default function RentalApplicationTable({
                                             {getStatusBadge(application.status)}
                                         </TableCell>
 
-                                        <TableCell className="py-4">
+                                        <TableCell className="py-4 text-center">
                                             <span className="font-semibold text-sm text-slate-900 dark:text-slate-100">
                                                 ₱
                                                 {application.monthlyRent.toLocaleString()}
+                                                .00
                                             </span>
                                         </TableCell>
 

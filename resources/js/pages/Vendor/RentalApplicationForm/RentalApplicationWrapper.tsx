@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -16,9 +16,15 @@ import HorizontalStepper from './HorizontalStepper';
 import RentalApplicationDetails from './RentalApplicationDetails';
 
 interface Stall {
-    id: string;
-    name: string;
+    stall_id: number;
+    section_id: number;
+    stall_number: string;
+    rental_rate: string;
     status: 'available' | 'occupied';
+    water_meter_id: number | null;
+    establishment: string;
+    created_at: string;
+    updated_at: string;
 }
 
 interface RentalApplicationData {
@@ -120,42 +126,38 @@ export default function RentalApplicationWrapper({
         console.log('🚀 Submitting rental application:', formData);
         console.log('🚀 Form data details:', JSON.stringify(formData, null, 2));
 
-        // Create a hidden form and submit it traditionally
-        const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = '/vendor/rental-application';
-
-        console.log('🚀 Form created with action:', form.action);
-
-        // Add CSRF token
-        const csrfToken = document.createElement('input');
-        csrfToken.type = 'hidden';
-        csrfToken.name = '_token';
-        csrfToken.value =
-            document
-                .querySelector('meta[name="csrf-token"]')
-                ?.getAttribute('content') || '';
-        form.appendChild(csrfToken);
-
-        console.log('🚀 CSRF token:', csrfToken.value ? 'Found' : 'Missing');
-
-        // Add form fields
-        Object.entries(formData).forEach(([key, value]) => {
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = key;
-            input.value = value;
-            form.appendChild(input);
-            console.log('🚀 Adding field:', key, '=', value);
-        });
-
-        console.log('🚀 About to submit form...');
-
-        // Submit the form
-        document.body.appendChild(form);
-        form.submit();
-
-        console.log('🚀 Form submitted!');
+        // Use Inertia.js router for submission
+        console.log('🚀 Starting Inertia POST request...');
+        router.post(
+            '/vendor/rental-application',
+            Object.fromEntries(
+                Object.entries(formData).map(([key, value]) => [
+                    key,
+                    typeof value === 'string' ? value : value.toString(),
+                ]) as [string, string][],
+            ) as Record<string, string>,
+            {
+                onStart: () => {
+                    console.log('🚀 Inertia request started');
+                },
+                onSuccess: (page) => {
+                    console.log('✅ Application submitted successfully!', page);
+                    console.log('✅ Redirecting to dashboard...');
+                    setIsSubmitting(false);
+                },
+                onError: (errors) => {
+                    console.error('❌ Submission failed:', errors);
+                    setIsSubmitting(false);
+                },
+                onFinish: () => {
+                    console.log('🏁 Inertia request finished');
+                    setIsSubmitting(false);
+                },
+                onProgress: (progress) => {
+                    console.log('📊 Progress:', progress);
+                },
+            },
+        );
     };
 
     return (

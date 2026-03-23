@@ -2,53 +2,77 @@
 
 namespace App\Http\Controllers\MarketSupervisor\RentalApplication;
 
+// Import needed classes
 use App\Http\Controllers\Controller;
 use App\Models\RentalApplication;
 use App\Enums\UserRole;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Requests\MarketSupervisorRequest\UpdateRentalApplicationRequest;
+use App\Models\StallRental;
 
 class UpdateRentalApplicationController extends Controller
 {
     /**
      * Update the rental application status.
+     * This handles when a market supervisor approves or rejects a rental application.
      */
-    public function __invoke(Request $request, $id)
+    public function __invoke(UpdateRentalApplicationRequest $request, $id)
     {
+        // Log that we received the request for debugging
         \Log::info('UpdateRentalApplicationController called', [
             'id' => $id,
             'request_data' => $request->all(),
             'user_id' => Auth::user()?->user_id,
         ]);
 
+        // Get the current logged-in user
         $auth = Auth::user();
 
+        // Check if the user is a market supervisor
+        // If not, show an error page
         if ($auth->role !== UserRole::SUPERVISOR) {
             abort(403, 'Unauthorized action.');
         }
 
-        $validated = $request->validate([
-            'application_status' => 'required|in:draft,under_review,approved,pending,rejected',
-        ]);
-
+        // Get the validated data from the form request
+        $validated = $request->validated();
+        
+        // Find the rental application by its ID
         $rentalApplication = RentalApplication::findOrFail($id);
         
+        // Log what we're about to do
         \Log::info('Updating rental application', [
             'application_id' => $rentalApplication->application_id,
             'old_status' => $rentalApplication->application_status,
             'new_status' => $validated['application_status'],
         ]);
         
+        // Update the rental application with new status and reviewer info
         $rentalApplication->update([
             'application_status' => $validated['application_status'],
-            'reviewed_at' => now(),
-            'reviewed_by' => $auth->user_id,
+            'reviewed_at' => now(),              // When it was reviewed
+            'reviewed_by' => $auth->user_id,     // Who reviewed it
         ]);
 
+        
+        // If the application was approved, create a stall rental
+        if ($validated['application_status'] === 'approved') {
+            // Create a new stall rental record in the database
+            StallRental::create([
+                'vendor_id' => $rentalApplication->vendor_id,     // Who is renting
+                'stall_id' => $rentalApplication->stall_id,       // Which stall
+                'start_date' => $validated['start_date'],         // When rental starts
+                'end_date' => $validated['end_date'],             // When rental ends
+                'rental_status' => 'active',                      // Status is active
+                'monthly_rent' => $rentalApplication->stall->rental_rate, // Monthly cost
+            ]);
+        }
+
+        // Log that we successfully updated everything
         \Log::info('Rental application updated successfully');
 
-        // For Inertia requests, we should not return JSON
-        // Let Inertia handle the response naturally
+        // Go back to the previous page with a success message
         return back()->with('success', 'Application status updated successfully.');
     }
 }

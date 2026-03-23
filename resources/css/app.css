@@ -140,6 +140,9 @@
 
         /* Ensure the main sidebar width is also defined */
         --sidebar-width: 16rem;
+
+        /* Ensure proper spacing for main content */
+        --sidebar-gutter: 1rem;
     }
     * {
         @apply border-border;

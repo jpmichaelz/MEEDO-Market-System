@@ -1,8 +1,3 @@
-import { dashboard as headDashboard, manageUsers } from '@/routes/head';
-import marketSupervisorRoutes from '@/routes/market-supervisor';
-import { dashboard as rccDashboard } from '@/routes/rcc';
-import { dashboard as vendorDashboard } from '@/routes/vendor';
-import letterOfIntent from '@/routes/vendor/letter-of-intent';
 import type { LucideIcon } from 'lucide-react';
 import {
     BellRing,
@@ -18,6 +13,11 @@ import {
     Users2Icon,
     UsersIcon,
 } from 'lucide-react';
+
+import { dashboard as headDashboard, manageUsers } from '@/routes/head';
+import marketSupervisorRoutes from '@/routes/market-supervisor';
+import { dashboard as rccDashboard } from '@/routes/rcc';
+import { dashboard as vendorDashboard } from '@/routes/vendor';
 
 export interface MenuItem {
     label: string;
@@ -56,10 +56,10 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
 
     vendor: [
         { label: 'Dashboard', href: vendorDashboard().url, icon: LayoutGrid },
-        { label: 'My Stall', href: '/vendor/stall', icon: ShoppingCart },
+        { label: 'My Stall', href: '/vendor/mystall', icon: ShoppingCart },
         {
             label: 'Letter of Intent',
-            href: letterOfIntent.index().url,
+            href: '/vendor/LetterOfIntent/letter-of-intent',
             icon: FileTextIcon,
         },
     ],

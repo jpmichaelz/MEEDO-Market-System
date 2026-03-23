@@ -13,6 +13,7 @@ interface LetterOfIntentData {
     approval_status: 'pending' | 'approved' | 'rejected';
     file_name: string;
     file_size: number;
+    image_url?: string;
     review_date?: string;
     reviewed_by?: string;
 }
@@ -167,6 +168,7 @@ export default function LetterOfIntentStatic() {
                         <LoiImageUploader
                             fileInputRef={fileInputRef}
                             fileName={fileName}
+                            selectedFile={selectedFile}
                             isUploading={isUploading}
                             onFileChange={handleFileChange}
                             onFileUpload={handleFileUpload}

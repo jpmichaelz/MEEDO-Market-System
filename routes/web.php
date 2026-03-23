@@ -3,16 +3,23 @@
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
+
+// === HEAD ===
 use App\Http\Controllers\Head\DashboardController;
 use App\Http\Controllers\Head\UserManagement\ViewUsersController;
 use App\Http\Controllers\Head\UserManagement\ShowUserController;
 use App\Http\Controllers\Head\CreateUserController;
 use App\Http\Controllers\Head\UpdateUserController;
 use App\Http\Controllers\Head\DeleteUserController;
+
+// === VENDOR ===
 use App\Http\Controllers\Vendor\LetterOfIntent\LetterOfIntentController;
 use App\Http\Controllers\Vendor\RentalApplication\ShowRentalApplicationController;
 use App\Http\Controllers\Vendor\RentalApplication\StoreRentalApplicationController;
 use App\Http\Controllers\Vendor\VendorPaymentController\PaymentHistoryController;
+use App\Http\Controllers\Vendor\MyStall\MyStallController;
+
+// === MARKET SUPERVISOR ===
 use App\Http\Controllers\MarketSupervisor\DashboardController as MarketSupervisorDashboardController;
 use App\Http\Controllers\MarketSupervisor\VendorManagement\VendorController;
 use App\Http\Controllers\MarketSupervisor\UpdateApprovalController;
@@ -23,7 +30,11 @@ use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentReportsContro
 use App\Http\Controllers\MarketSupervisor\RentalApplication\ViewRentalApplicationsController;
 use App\Http\Controllers\MarketSupervisor\RentalApplication\UpdateRentalApplicationController;
 use App\Http\Controllers\MarketSupervisor\StallMappingController;
+
+// === REVENUE CLERK COLLECTOR ===
 use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\PaymentTransactionController;
+
+// === SHARED ===
 use App\Http\Controllers\NotificationController;
 
 Route::get('/', function () {
@@ -211,6 +222,49 @@ Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->g
 
     // Payment History and routing
     Route::get('payment-history', [PaymentHistoryController::class, 'index'])->name('payment-history.index');
+
+    // My Stall Routing
+    Route::get('mystall', [MyStallController::class, 'index'])->name('mystall.index');
+    
+    // Debug route for MyStall
+    Route::get('mystall/debug', function() {
+        $user = Auth::user();
+        if (!$user) {
+            return response()->json(['error' => 'No authenticated user']);
+        }
+        
+        $vendor = Vendor::where('user_id', $user->user_id)->first();
+        if (!$vendor) {
+            return response()->json(['error' => 'No vendor found for user', 'user_id' => $user->user_id]);
+        }
+        
+        $allRentals = $vendor->stallRentals()
+            ->with('stall.section')
+            ->get();
+            
+        $stallsData = [];
+        foreach ($allRentals as $rental) {
+            if ($rental && $rental->stall) {
+                $stallsData[] = [
+                    'rental_id' => $rental->rental_id,
+                    'stall_id' => $rental->stall_id,
+                    'stall_number' => $rental->stall->stall_number ?? null,
+                    'status' => $rental->stall->status ?? null,
+                    'rental_status' => $rental->rental_status,
+                    'start_date' => $rental->start_date,
+                    'end_date' => $rental->end_date,
+                    'is_active' => $rental->rental_status === 'active' && $rental->end_date >= now(),
+                ];
+            }
+        }
+            
+        return response()->json([
+            'user_id' => $user->user_id,
+            'vendor_id' => $vendor->vendor_id,
+            'total_rentals' => $allRentals->count(),
+            'stalls' => $stallsData
+        ]);
+    })->name('mystall.debug');
 });
 
 // Test route without auth middleware (outside vendor group)

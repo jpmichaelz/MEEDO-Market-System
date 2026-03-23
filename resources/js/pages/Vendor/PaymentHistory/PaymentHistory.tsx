@@ -1,5 +1,4 @@
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import {
     Table,
     TableBody,
@@ -9,84 +8,46 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
-import { Download, Eye, Receipt } from 'lucide-react';
+import PaymentHistoryFilter from '@/pages/Vendor/PaymentHistory/PaymentHistoryFilter';
+import { Head, usePage } from '@inertiajs/react';
+import { Receipt } from 'lucide-react';
+import { useMemo, useState } from 'react';
 
-// Combined payment data structure - would come from backend API
+// Payment data structure from backend API
 interface Payment {
     id: number;
-    type: 'rental' | 'water';
+    type: 'rental';
     reference: string;
     description: string;
     amount: number;
-    status: string;
+    status: 'full_paid' | 'partial';
     due_date: string;
     payment_date: string | null;
-    payment_method: string | null;
+    total_paid: number;
+    remaining_balance: number;
+    payment_count: number;
     rental_id: number;
-    receipt_url: string | null;
+    stall_number: string;
+    start_date: string;
+    end_date: string;
 }
-
-// Mock data that matches your database structure
-const mockPayments: Payment[] = [
-    {
-        id: 1,
-        type: 'rental',
-        reference: 'RP-2024-001',
-        description: 'Monthly Stall Rental - January 2024',
-        amount: 1500.0,
-        status: 'completed',
-        due_date: '2024-01-10',
-        payment_date: '2024-01-08',
-        payment_method: 'GCash',
-        rental_id: 1,
-        receipt_url: '/receipts/rp-2024-001.pdf',
-    },
-    {
-        id: 2,
-        type: 'water',
-        reference: 'WB-2024-001',
-        description: 'Water Billing - December 2023 (8 units @ ₱109.46)',
-        amount: 875.68,
-        status: 'completed',
-        due_date: '2024-01-15',
-        payment_date: '2024-01-12',
-        payment_method: 'Bank Transfer',
-        rental_id: 1,
-        receipt_url: '/receipts/wb-2024-001.pdf',
-    },
-    {
-        id: 3,
-        type: 'rental',
-        reference: 'RP-2024-002',
-        description: 'Monthly Stall Rental - February 2024',
-        amount: 1500.0,
-        status: 'pending',
-        due_date: '2024-02-10',
-        payment_date: null,
-        payment_method: null,
-        rental_id: 1,
-        receipt_url: null,
-    },
-    {
-        id: 4,
-        type: 'water',
-        reference: 'WB-2024-002',
-        description: 'Water Billing - January 2024 (12 units @ ₱109.46)',
-        amount: 1313.52,
-        status: 'overdue',
-        due_date: '2024-02-15',
-        payment_date: null,
-        payment_method: null,
-        rental_id: 1,
-        receipt_url: null,
-    },
-];
 
 const breadcrumbs = [
     { title: 'Payment History', href: '/vendor/payment-history' },
 ];
 
 export default function PaymentHistory() {
+    const { props } = usePage();
+    const paymentsProp = props.payments as Payment[] | undefined;
+    const payments = useMemo(() => paymentsProp ?? [], [paymentsProp]);
+
+    const [searchTerm, setSearchTerm] = useState('');
+    const [statusFilter, setStatusFilter] = useState('');
+    const [paymentTypeFilter, setPaymentTypeFilter] = useState('');
+    const [dateSortFilter, setDateSortFilter] = useState<'' | 'asc' | 'desc'>(
+        '',
+    );
+
     // Format currency
     const formatCurrency = (amount: number) => {
         return new Intl.NumberFormat('en-PH', {
@@ -106,49 +67,32 @@ export default function PaymentHistory() {
     };
 
     // Get type badge styling
-    const getTypeBadge = (type: 'rental' | 'water') => {
-        if (type === 'rental') {
-            return (
-                <Badge className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/30 dark:text-blue-400 dark:border-blue-900 text-[10px] font-bold">
-                    Rental
-                </Badge>
-            );
-        } else {
-            return (
-                <Badge className="bg-cyan-50 text-cyan-700 border-cyan-200 dark:bg-cyan-950/30 dark:text-cyan-400 dark:border-cyan-900 text-[10px] font-bold">
-                    Water
-                </Badge>
-            );
-        }
+    const getTypeBadge = (type: 'rental') => {
+        return (
+            <Badge className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/30 dark:text-blue-400 dark:border-blue-900 text-[10px] font-bold">
+                Rental
+            </Badge>
+        );
     };
 
     // Get status badge styling
-    const getStatusBadge = (status: string) => {
+    const getStatusBadge = (status: 'full_paid' | 'partial') => {
         switch (status) {
-            case 'completed':
+            case 'full_paid':
                 return (
                     <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-900 text-[10px] font-bold">
                         <span className="flex items-center gap-1.5">
                             <span className="h-1 w-1 rounded-full bg-emerald-500" />
-                            Completed
+                            Full Paid
                         </span>
                     </Badge>
                 );
-            case 'pending':
+            case 'partial':
                 return (
                     <Badge className="bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900 text-[10px] font-bold">
                         <span className="flex items-center gap-1.5">
                             <span className="h-1 w-1 rounded-full bg-amber-500" />
-                            Pending
-                        </span>
-                    </Badge>
-                );
-            case 'overdue':
-                return (
-                    <Badge className="bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-400 dark:border-red-900 text-[10px] font-bold">
-                        <span className="flex items-center gap-1.5">
-                            <span className="h-1 w-1 rounded-full bg-red-500 animate-pulse" />
-                            Overdue
+                            Partial
                         </span>
                     </Badge>
                 );
@@ -161,26 +105,134 @@ export default function PaymentHistory() {
         }
     };
 
-    // Handle view receipt
-    const handleViewReceipt = (payment: Payment) => {
-        if (payment.receipt_url) {
-            window.open(payment.receipt_url, '_blank');
-        }
+    const filteredPayments = useMemo(() => {
+        const term = searchTerm.trim().toLowerCase();
+
+        const matchesSearch = (payment: Payment) => {
+            if (!term) return true;
+            const haystack = [
+                payment.id,
+                payment.reference,
+                payment.description,
+                payment.stall_number,
+                payment.amount,
+                payment.total_paid,
+                payment.remaining_balance,
+            ]
+                .join(' ')
+                .toLowerCase();
+
+            return haystack.includes(term);
+        };
+
+        const matchesStatus = (payment: Payment) => {
+            if (!statusFilter) return true;
+            return payment.status === statusFilter;
+        };
+
+        const matchesType = (payment: Payment) => {
+            if (!paymentTypeFilter) return true;
+            return payment.type === paymentTypeFilter;
+        };
+
+        const parseSortDate = (payment: Payment) => {
+            const raw = payment.payment_date ?? payment.due_date;
+            const d = new Date(raw);
+            const t = d.getTime();
+            return Number.isNaN(t) ? 0 : t;
+        };
+
+        const list = payments
+            .filter(matchesSearch)
+            .filter(matchesStatus)
+            .filter(matchesType);
+
+        if (!dateSortFilter) return list;
+
+        return [...list].sort((a, b) => {
+            const at = parseSortDate(a);
+            const bt = parseSortDate(b);
+            return dateSortFilter === 'asc' ? at - bt : bt - at;
+        });
+    }, [payments, searchTerm, statusFilter, paymentTypeFilter, dateSortFilter]);
+
+    const filteredStats = useMemo(() => {
+        const fullPaidCount = filteredPayments.filter(
+            (p) => p.status === 'full_paid',
+        ).length;
+        const partialCount = filteredPayments.filter(
+            (p) => p.status === 'partial',
+        ).length;
+
+        return {
+            total_transactions: filteredPayments.length,
+            full_paid_count: fullPaidCount,
+            partial_count: partialCount,
+        };
+    }, [filteredPayments]);
+
+    const onExportCSV = () => {
+        const headers = [
+            'ID',
+            'Type',
+            'Reference',
+            'Description',
+            'Amount',
+            'Status',
+            'Payment Date',
+            'Due Date',
+            'Total Paid',
+            'Remaining Balance',
+            'Stall Number',
+            'Start Date',
+            'End Date',
+        ];
+
+        const escapeCell = (value: unknown) => {
+            const s = String(value ?? '');
+            if (/[",\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+            return s;
+        };
+
+        const rows = filteredPayments.map((p) => [
+            p.id,
+            p.type,
+            p.reference,
+            p.description,
+            p.amount,
+            p.status,
+            p.payment_date ?? '',
+            p.due_date,
+            p.total_paid,
+            p.remaining_balance,
+            p.stall_number,
+            p.start_date,
+            p.end_date,
+        ]);
+
+        const csv = [headers, ...rows]
+            .map((row) => row.map(escapeCell).join(','))
+            .join('\n');
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'payment-history.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
     };
 
-    // Handle download receipt
-    const handleDownloadReceipt = (payment: Payment) => {
-        if (payment.receipt_url) {
-            const link = document.createElement('a');
-            link.href = payment.receipt_url;
-            link.download = `receipt-${payment.reference}.pdf`;
-            link.click();
-        }
+    const onExportPDF = () => {
+        window.print();
     };
 
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
-            <div className="min-h-screen bg-slate-50 dark:bg-[#0F111A] text-slate-900 dark:text-white p-4 md:p-8 transition-colors duration-300">
+            <Head title="Payment History" />
+            <div className="min-h-screen bg-slate-50 dark:bg-[#0F111A] text-slate-900 dark:text-white md:p-4 transition-colors duration-300">
                 <div className="mx-auto max-w-7xl space-y-6">
                     {/* Main unified container – everything list-related */}
                     <div className="rounded-2xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-2xl overflow-hidden transition-colors duration-300">
@@ -197,7 +249,8 @@ export default function PaymentHistory() {
                                             Payment History
                                         </h1>
                                         <span className="rounded-md bg-green-600/10 dark:bg-green-500/20 border border-green-600/20 dark:border-green-500/30 px-2 py-0.5 text-xs font-bold text-green-700 dark:text-green-400 transition-colors duration-300">
-                                            {mockPayments.length} Transactions
+                                            {filteredPayments.length}{' '}
+                                            Transactions
                                         </span>
                                     </div>
                                     <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mt-0.5 transition-colors duration-300">
@@ -210,44 +263,18 @@ export default function PaymentHistory() {
                                 <div className="flex items-center gap-4">
                                     <div className="text-right">
                                         <p className="text-xs text-slate-500 dark:text-slate-400">
-                                            Total Paid
+                                            Full Paid
                                         </p>
                                         <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
-                                            {formatCurrency(
-                                                mockPayments
-                                                    .filter(
-                                                        (p) =>
-                                                            p.status ===
-                                                            'completed',
-                                                    )
-                                                    .reduce(
-                                                        (sum, p) =>
-                                                            sum + p.amount,
-                                                        0,
-                                                    ),
-                                            )}
+                                            {filteredStats.full_paid_count}
                                         </p>
                                     </div>
                                     <div className="text-right">
                                         <p className="text-xs text-slate-500 dark:text-slate-400">
-                                            Pending
+                                            Partial
                                         </p>
                                         <p className="text-sm font-bold text-amber-600 dark:text-amber-400">
-                                            {formatCurrency(
-                                                mockPayments
-                                                    .filter(
-                                                        (p) =>
-                                                            p.status ===
-                                                                'pending' ||
-                                                            p.status ===
-                                                                'overdue',
-                                                    )
-                                                    .reduce(
-                                                        (sum, p) =>
-                                                            sum + p.amount,
-                                                        0,
-                                                    ),
-                                            )}
+                                            {filteredStats.partial_count}
                                         </p>
                                     </div>
                                 </div>
@@ -256,6 +283,18 @@ export default function PaymentHistory() {
 
                         {/* Payments Table */}
                         <div className="rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm overflow-hidden">
+                            <PaymentHistoryFilter
+                                searchTerm={searchTerm}
+                                setSearchTerm={setSearchTerm}
+                                statusFilter={statusFilter}
+                                setStatusFilter={setStatusFilter}
+                                paymentTypeFilter={paymentTypeFilter}
+                                setPaymentTypeFilter={setPaymentTypeFilter}
+                                dateSortFilter={dateSortFilter}
+                                setDateSortFilter={setDateSortFilter}
+                                onExportCSV={onExportCSV}
+                                onExportPDF={onExportPDF}
+                            />
                             <div className="overflow-x-auto">
                                 <Table className="w-full">
                                     <TableHeader className="bg-slate-50/50 dark:bg-slate-900/50">
@@ -276,21 +315,18 @@ export default function PaymentHistory() {
                                                 Status
                                             </TableHead>
                                             <TableHead className="w-[100px] text-center text-[11px] uppercase tracking-wider font-semibold">
-                                                Payment Date
+                                                Paid
                                             </TableHead>
                                             <TableHead className="w-[100px] text-center text-[11px] uppercase tracking-wider font-semibold">
-                                                Due Date
+                                                Balance
                                             </TableHead>
-                                            <TableHead className="w-[120px] text-center text-[11px] uppercase tracking-wider font-semibold">
-                                                Method
-                                            </TableHead>
-                                            <TableHead className="text-center pr-6 w-[100px] text-[11px] uppercase tracking-wider font-semibold">
-                                                Actions
+                                            <TableHead className="w-[100px] text-center text-[11px] uppercase tracking-wider font-semibold">
+                                                Period
                                             </TableHead>
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
-                                        {mockPayments.length === 0 ? (
+                                        {filteredPayments.length === 0 ? (
                                             <TableRow>
                                                 <TableCell
                                                     colSpan={9}
@@ -314,7 +350,7 @@ export default function PaymentHistory() {
                                                 </TableCell>
                                             </TableRow>
                                         ) : (
-                                            mockPayments.map((payment) => (
+                                            filteredPayments.map((payment) => (
                                                 <TableRow
                                                     key={payment.id}
                                                     className="group transition-colors hover:bg-slate-50/50 dark:hover:bg-slate-900/40"
@@ -339,6 +375,17 @@ export default function PaymentHistory() {
                                                                     payment.description
                                                                 }
                                                             </span>
+                                                            <span className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                                                                {
+                                                                    payment.payment_count
+                                                                }{' '}
+                                                                payment
+                                                                {payment.payment_count !==
+                                                                1
+                                                                    ? 's'
+                                                                    : ''}{' '}
+                                                                made
+                                                            </span>
                                                         </div>
                                                     </TableCell>
 
@@ -358,77 +405,50 @@ export default function PaymentHistory() {
                                                         )}
                                                     </TableCell>
 
-                                                    {/* Payment Date */}
+                                                    {/* Paid Amount */}
                                                     <TableCell className="py-4 text-center">
-                                                        <span className="text-xs text-slate-600 dark:text-slate-400">
-                                                            {formatDate(
-                                                                payment.payment_date,
+                                                        <span className="font-bold text-sm text-emerald-600 dark:text-emerald-400">
+                                                            {formatCurrency(
+                                                                payment.total_paid,
                                                             )}
                                                         </span>
                                                     </TableCell>
 
-                                                    {/* Due Date */}
+                                                    {/* Remaining Balance */}
                                                     <TableCell className="py-4 text-center">
                                                         <span
-                                                            className={`text-xs ${payment.status === 'overdue' ? 'text-red-600 dark:text-red-400 font-medium' : 'text-slate-600 dark:text-slate-400'}`}
+                                                            className={`font-bold text-sm ${
+                                                                payment.remaining_balance <=
+                                                                0
+                                                                    ? 'text-emerald-600 dark:text-emerald-400'
+                                                                    : 'text-red-600 dark:text-red-400'
+                                                            }`}
                                                         >
-                                                            {formatDate(
-                                                                payment.due_date,
+                                                            {formatCurrency(
+                                                                Math.abs(
+                                                                    payment.remaining_balance,
+                                                                ),
                                                             )}
+                                                            {payment.remaining_balance <
+                                                                0 &&
+                                                                ' (overpaid)'}
                                                         </span>
                                                     </TableCell>
 
-                                                    {/* Payment Method */}
+                                                    {/* Rental Period */}
                                                     <TableCell className="py-4 text-center">
-                                                        {payment.payment_method ? (
-                                                            <Badge
-                                                                variant="outline"
-                                                                className="text-[10px]"
-                                                            >
-                                                                {
-                                                                    payment.payment_method
-                                                                }
-                                                            </Badge>
-                                                        ) : (
-                                                            <span className="text-xs text-muted-foreground">
-                                                                N/A
+                                                        <div className="flex flex-col">
+                                                            <span className="text-xs text-slate-600 dark:text-slate-400">
+                                                                {formatDate(
+                                                                    payment.start_date,
+                                                                )}
                                                             </span>
-                                                        )}
-                                                    </TableCell>
-
-                                                    {/* Actions */}
-                                                    <TableCell className="py-4 text-right pr-6">
-                                                        <div className="flex items-center justify-end gap-1">
-                                                            {payment.receipt_url && (
-                                                                <>
-                                                                    <Button
-                                                                        variant="ghost"
-                                                                        size="icon"
-                                                                        className="h-8 w-8 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950"
-                                                                        onClick={() =>
-                                                                            handleViewReceipt(
-                                                                                payment,
-                                                                            )
-                                                                        }
-                                                                        title="View Receipt"
-                                                                    >
-                                                                        <Eye className="h-4 w-4" />
-                                                                    </Button>
-                                                                    <Button
-                                                                        variant="ghost"
-                                                                        size="icon"
-                                                                        className="h-8 w-8 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-950"
-                                                                        onClick={() =>
-                                                                            handleDownloadReceipt(
-                                                                                payment,
-                                                                            )
-                                                                        }
-                                                                        title="Download Receipt"
-                                                                    >
-                                                                        <Download className="h-4 w-4" />
-                                                                    </Button>
-                                                                </>
-                                                            )}
+                                                            <span className="text-xs text-slate-500 dark:text-slate-400">
+                                                                to{' '}
+                                                                {formatDate(
+                                                                    payment.end_date,
+                                                                )}
+                                                            </span>
                                                         </div>
                                                     </TableCell>
                                                 </TableRow>
