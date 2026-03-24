@@ -16,6 +16,30 @@ import {
 import { useEffect, useState } from 'react';
 import Select from 'react-select';
 
+function DetailRow({
+    label,
+    value,
+    icon,
+}: {
+    label: string;
+    value?: string;
+    icon: React.ReactNode;
+}) {
+    if (!label) return <div />; // placeholder for empty cells
+
+    return (
+        <div className="border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 p-2 rounded-md hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+            <div className="flex items-center gap-1.5 text-[9.5px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
+                {icon}
+                {label}
+            </div>
+            <div className="text-[11.5px] font-medium text-slate-800 dark:text-slate-200 leading-tight truncate">
+                {value || '—'}
+            </div>
+        </div>
+    );
+}
+
 interface PaymentTransactionModalProps {
     isOpen: boolean;
     onClose: () => void;
@@ -266,10 +290,22 @@ export default function PaymentTransactionModal({
                             <User className="w-4 h-4" />
                             Vendor Information
                         </h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <DetailRow
+                                label="Vendor Name"
+                                value={formData.vendorName || 'Select a vendor'}
+                                icon={<User className="w-3 h-3" />}
+                            />
+                            <DetailRow
+                                label="Vendor ID"
+                                value={formData.vendorId || 'Auto-populated'}
+                                icon={<User className="w-3 h-3" />}
+                            />
+                        </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                    Vendor Name
+                                    Search & Select Vendor
                                 </label>
                                 <Select
                                     options={vendorOptions}
@@ -289,23 +325,6 @@ export default function PaymentTransactionModal({
                                 {errors.vendorName && (
                                     <p className="text-xs text-red-500 mt-1">
                                         {errors.vendorName}
-                                    </p>
-                                )}
-                            </div>
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                    Vendor ID
-                                </label>
-                                <input
-                                    type="text"
-                                    value={formData.vendorId}
-                                    readOnly
-                                    className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white"
-                                    placeholder="Auto-populated from vendor selection"
-                                />
-                                {errors.vendorId && (
-                                    <p className="text-xs text-red-500 mt-1">
-                                        {errors.vendorId}
                                     </p>
                                 )}
                             </div>

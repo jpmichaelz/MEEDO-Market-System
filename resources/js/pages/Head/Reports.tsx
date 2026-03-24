@@ -1,16 +1,16 @@
 import { Head } from '@inertiajs/react';
 import {
-    Activity,
-    BarChart3,
-    Calendar,
+    AlertTriangle,
+    Building,
+    CheckCircle,
     DollarSign,
     Download,
     FileText,
-    Filter,
-    TrendingUp,
+    PhilippinePeso,
+    Printer,
     Users,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
     Area,
     AreaChart,
@@ -30,36 +30,255 @@ import {
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
 
+// ─── Breadcrumbs ─────────────────────────────────────────────────────────────
 const breadcrumbs: BreadcrumbItem[] = [
     {
-        title: 'Reports',
+        title: 'Reports & Analytics',
         href: '/head/reports',
     },
 ];
 
-// Mock data for comprehensive analytics
-const monthlyRevenueData = [
-    { month: 'Jan', revenue: 45000, vendors: 42, stalls: 60 },
-    { month: 'Feb', revenue: 52000, vendors: 45, stalls: 60 },
-    { month: 'Mar', revenue: 58000, vendors: 49, stalls: 60 },
-    { month: 'Apr', revenue: 61000, vendors: 52, stalls: 60 },
-    { month: 'May', revenue: 65000, vendors: 54, stalls: 60 },
-    { month: 'Jun', revenue: 68000, vendors: 55, stalls: 60 },
-    { month: 'Jul', revenue: 72000, vendors: 58, stalls: 60 },
-    { month: 'Aug', revenue: 75000, vendors: 61, stalls: 60 },
-    { month: 'Sep', revenue: 78000, vendors: 63, stalls: 60 },
-    { month: 'Oct', revenue: 82000, vendors: 67, stalls: 60 },
-    { month: 'Nov', revenue: 85000, vendors: 70, stalls: 60 },
-    { month: 'Dec', revenue: 88000, vendors: 73, stalls: 60 },
+// ─── Establishment Color Mapping ───────────────────────────────────────────
+const establishmentColors: Record<string, { bg: string; text: string }> = {
+    'Public Market': { bg: 'bg-blue-100', text: 'text-blue-700' },
+    'Public Gymnasium': { bg: 'bg-emerald-100', text: 'text-emerald-700' },
+    'Bus Terminal': { bg: 'bg-amber-100', text: 'text-amber-700' },
+    'Lambago Cafe': { bg: 'bg-purple-100', text: 'text-purple-700' },
+};
+
+// ─── Chart Data ───────────────────────────────────────────────────────────────
+const weeklyData = [
+    {
+        label: 'Mon',
+        revenue: 42000,
+        vendors: 42,
+        stalls: 60,
+        compliant: 38,
+        nonCompliant: 4,
+        establishment: 'Public Market',
+    },
+    {
+        label: 'Tue',
+        revenue: 58000,
+        vendors: 45,
+        stalls: 60,
+        compliant: 40,
+        nonCompliant: 5,
+        establishment: 'Public Market',
+    },
+    {
+        label: 'Wed',
+        revenue: 37000,
+        vendors: 49,
+        stalls: 60,
+        compliant: 44,
+        nonCompliant: 5,
+        establishment: 'Bus Terminal',
+    },
+    {
+        label: 'Thu',
+        revenue: 65000,
+        vendors: 52,
+        stalls: 60,
+        compliant: 47,
+        nonCompliant: 5,
+        establishment: 'Public Gymnasium',
+    },
+    {
+        label: 'Fri',
+        revenue: 73000,
+        vendors: 54,
+        stalls: 60,
+        compliant: 51,
+        nonCompliant: 4,
+        establishment: 'Lambago Cafe',
+    },
+    {
+        label: 'Sat',
+        revenue: 88000,
+        vendors: 55,
+        stalls: 60,
+        compliant: 55,
+        nonCompliant: 5,
+        establishment: 'Public Market',
+    },
+    {
+        label: 'Sun',
+        revenue: 51000,
+        vendors: 58,
+        stalls: 60,
+        compliant: 58,
+        nonCompliant: 4,
+        establishment: 'Bus Terminal',
+    },
 ];
 
-const yearlyRevenueData = [
-    { year: '2019', revenue: 450000, vendors: 35, stalls: 50 },
-    { year: '2020', revenue: 520000, vendors: 42, stalls: 55 },
-    { year: '2021', revenue: 680000, vendors: 48, stalls: 58 },
-    { year: '2022', revenue: 750000, vendors: 55, stalls: 60 },
-    { year: '2023', revenue: 820000, vendors: 65, stalls: 60 },
-    { year: '2024', revenue: 880000, vendors: 73, stalls: 60 },
+const monthlyData = [
+    {
+        label: 'Jan',
+        revenue: 280000,
+        vendors: 42,
+        stalls: 60,
+        compliant: 38,
+        nonCompliant: 4,
+        establishment: 'Public Market',
+    },
+    {
+        label: 'Feb',
+        revenue: 320000,
+        vendors: 45,
+        stalls: 60,
+        compliant: 40,
+        nonCompliant: 5,
+        establishment: 'Bus Terminal',
+    },
+    {
+        label: 'Mar',
+        revenue: 350000,
+        vendors: 49,
+        stalls: 60,
+        compliant: 44,
+        nonCompliant: 5,
+        establishment: 'Public Gymnasium',
+    },
+    {
+        label: 'Apr',
+        revenue: 310000,
+        vendors: 52,
+        stalls: 60,
+        compliant: 47,
+        nonCompliant: 5,
+        establishment: 'Lambago Cafe',
+    },
+    {
+        label: 'May',
+        revenue: 360000,
+        vendors: 54,
+        stalls: 60,
+        compliant: 51,
+        nonCompliant: 4,
+        establishment: 'Public Market',
+    },
+    {
+        label: 'Jun',
+        revenue: 340000,
+        vendors: 55,
+        stalls: 60,
+        compliant: 55,
+        nonCompliant: 5,
+        establishment: 'Bus Terminal',
+    },
+    {
+        label: 'Jul',
+        revenue: 390000,
+        vendors: 58,
+        stalls: 60,
+        compliant: 58,
+        nonCompliant: 4,
+        establishment: 'Public Gymnasium',
+    },
+    {
+        label: 'Aug',
+        revenue: 420000,
+        vendors: 61,
+        stalls: 60,
+        compliant: 60,
+        nonCompliant: 3,
+        establishment: 'Lambago Cafe',
+    },
+    {
+        label: 'Sep',
+        revenue: 405000,
+        vendors: 63,
+        stalls: 60,
+        compliant: 63,
+        nonCompliant: 3,
+        establishment: 'Public Market',
+    },
+    {
+        label: 'Oct',
+        revenue: 445000,
+        vendors: 67,
+        stalls: 60,
+        compliant: 65,
+        nonCompliant: 2,
+        establishment: 'Bus Terminal',
+    },
+    {
+        label: 'Nov',
+        revenue: 470000,
+        vendors: 70,
+        stalls: 60,
+        compliant: 68,
+        nonCompliant: 2,
+        establishment: 'Public Gymnasium',
+    },
+    {
+        label: 'Dec',
+        revenue: 510000,
+        vendors: 73,
+        stalls: 60,
+        compliant: 70,
+        nonCompliant: 3,
+        establishment: 'Lambago Cafe',
+    },
+];
+
+const yearlyData = [
+    {
+        label: '2019',
+        revenue: 2800000,
+        vendors: 35,
+        stalls: 50,
+        compliant: 320,
+        nonCompliant: 40,
+        establishment: 'Public Market',
+    },
+    {
+        label: '2020',
+        revenue: 3200000,
+        vendors: 42,
+        stalls: 55,
+        compliant: 375,
+        nonCompliant: 35,
+        establishment: 'Bus Terminal',
+    },
+    {
+        label: '2021',
+        revenue: 3750000,
+        vendors: 48,
+        stalls: 58,
+        compliant: 440,
+        nonCompliant: 30,
+        establishment: 'Public Gymnasium',
+    },
+    {
+        label: '2022',
+        revenue: 4300000,
+        vendors: 55,
+        stalls: 60,
+        compliant: 510,
+        nonCompliant: 28,
+        establishment: 'Lambago Cafe',
+    },
+    {
+        label: '2023',
+        revenue: 4790000,
+        vendors: 65,
+        stalls: 60,
+        compliant: 580,
+        nonCompliant: 25,
+        establishment: 'Public Market',
+    },
+    {
+        label: '2024',
+        revenue: 5200000,
+        vendors: 73,
+        stalls: 60,
+        compliant: 620,
+        nonCompliant: 22,
+        establishment: 'Bus Terminal',
+    },
 ];
 
 const vendorStatusData = [
@@ -74,501 +293,653 @@ const stallOccupancyData = [
     { name: 'Maintenance', value: 15, color: '#f59e0b' },
 ];
 
-const complianceTrendData = [
-    { month: 'Jan', compliant: 38, nonCompliant: 4 },
-    { month: 'Feb', compliant: 40, nonCompliant: 5 },
-    { month: 'Mar', compliant: 44, nonCompliant: 5 },
-    { month: 'Apr', compliant: 47, nonCompliant: 5 },
-    { month: 'May', compliant: 51, nonCompliant: 4 },
-    { month: 'Jun', compliant: 55, nonCompliant: 5 },
-    { month: 'Jul', compliant: 58, nonCompliant: 4 },
-    { month: 'Aug', compliant: 60, nonCompliant: 3 },
-    { month: 'Sep', compliant: 63, nonCompliant: 3 },
-    { month: 'Oct', compliant: 65, nonCompliant: 2 },
-    { month: 'Nov', compliant: 68, nonCompliant: 2 },
-    { month: 'Dec', compliant: 70, nonCompliant: 3 },
-];
+type Period = 'weekly' | 'monthly' | 'yearly';
+
+const PERIOD_DATA: Record<Period, typeof weeklyData> = {
+    weekly: weeklyData,
+    monthly: monthlyData,
+    yearly: yearlyData,
+};
+
+const formatPHP = (v: number) =>
+    new Intl.NumberFormat('en-PH', {
+        style: 'currency',
+        currency: 'PHP',
+        maximumFractionDigits: 0,
+    }).format(v);
 
 export default function HeadReports() {
-    const [selectedPeriod, setSelectedPeriod] = useState('monthly');
-    const [selectedYear, setSelectedYear] = useState('2024');
+    const [period, setPeriod] = useState<Period>('monthly');
+    const printRef = useRef<HTMLDivElement>(null);
 
-    const currentYearData = yearlyRevenueData.find(
-        (d) => d.year === selectedYear,
-    );
-    const totalRevenue = monthlyRevenueData.reduce(
-        (sum, item) => sum + item.revenue,
-        0,
-    );
-    const avgMonthlyRevenue = totalRevenue / monthlyRevenueData.length;
-    const totalVendors =
-        monthlyRevenueData[monthlyRevenueData.length - 1]?.vendors || 0;
-    const totalStalls =
-        monthlyRevenueData[monthlyRevenueData.length - 1]?.stalls || 0;
+    const data = PERIOD_DATA[period];
+    const totalRevenue = data.reduce((s, d) => s + d.revenue, 0);
+    const totalVendors = data[data.length - 1]?.vendors || 0;
+    const totalStalls = data[data.length - 1]?.stalls || 0;
+    const totalCompliant = data.reduce((s, d) => s + d.compliant, 0);
+    const totalNonCompliant = data.reduce((s, d) => s + d.nonCompliant, 0);
+    const complianceRate = (
+        (totalCompliant / (totalCompliant + totalNonCompliant)) *
+        100
+    ).toFixed(1);
+
+    const handlePrint = () => window.print();
+
+    const handleExportCSV = () => {
+        const headers = [
+            'Period',
+            'Revenue',
+            'Vendors',
+            'Stalls',
+            'Compliant',
+            'Non-Compliant',
+        ];
+        const rows = data.map((d) =>
+            [
+                d.label,
+                d.revenue,
+                d.vendors,
+                d.stalls,
+                d.compliant,
+                d.nonCompliant,
+            ].join(','),
+        );
+        const csv = [headers.join(','), ...rows].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `market-report-${period}-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    };
 
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
-            <Head title="Reports" />
-            <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 p-3 overflow-y-auto">
-                {/* Page Header */}
-                <div className="mb-4">
-                    <h1 className="text-xl font-bold text-blue-900 flex items-center gap-2">
-                        <FileText className="w-5 h-5 text-blue-600" />
-                        Analytics & Reports
-                    </h1>
-                    <p className="text-blue-600 text-xs mt-1">
-                        Comprehensive Market Management Analytics
-                    </p>
-                </div>
+            <Head title="Reports & Analytics" />
 
-                {/* Period Selector */}
-                <div className="bg-white rounded-xl shadow-lg border border-blue-100 p-4 mb-6">
-                    <div className="flex flex-col sm:flex-row gap-4 items-center">
-                        <div className="flex items-center gap-2">
-                            <Calendar className="w-4 h-4 text-blue-500" />
-                            <label className="text-sm font-medium text-blue-900">
-                                Period:
-                            </label>
+            {/* ── Print Styles ──────────────────────────────────────────────── */}
+            <style>{`
+                @media print {
+                    body * { visibility: hidden !important; }
+                    #print-area, #print-area * { visibility: visible !important; }
+                    #print-area { position: absolute; inset: 0; padding: 28px; font-family: sans-serif; }
+                    .no-print { display: none !important; }
+
+                    /* Plain table — no color at all */
+                    #print-payment-table {
+                        border-collapse: collapse;
+                        width: 100%;
+                        margin-top: 12px;
+                    }
+                    #print-payment-table th,
+                    #print-payment-table td {
+                        border: 1px solid #bbb !important;
+                        padding: 5px 9px !important;
+                        background: #fff !important;
+                        color: #000 !important;
+                        font-size: 11px !important;
+                        text-align: left !important;
+                    }
+                    #print-payment-table th {
+                        font-weight: 700 !important;
+                        background: #f0f0f0 !important;
+                        text-transform: uppercase;
+                        font-size: 9px !important;
+                        letter-spacing: 0.05em;
+                    }
+                    /* Hide icons inside table cells */
+                    #print-payment-table svg { display: none !important; }
+                    /* Remove badge styling */
+                    #print-payment-table span {
+                        background: none !important;
+                        color: #000 !important;
+                        border: none !important;
+                        padding: 0 !important;
+                        border-radius: 0 !important;
+                        font-size: 11px !important;
+                        font-weight: normal !important;
+                    }
+                }
+            `}</style>
+
+            <div className="min-h-screen p-4 md:p-6 bg-gray-50">
+                {/* ── Header ────────────────────────────────────────────────── */}
+                <div className="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <h1 className="text-2xl font-bold text-gray-900">
+                            Reports & Analytics
+                        </h1>
+                        <p className="text-gray-500 text-sm mt-0.5">
+                            Comprehensive Market Management Analytics
+                        </p>
+                    </div>
+
+                    <div className="no-print flex flex-wrap items-center gap-2">
+                        {/* Period toggle */}
+                        <div className="flex items-center bg-white border border-gray-200 rounded-lg p-1 gap-0.5">
+                            {(['weekly', 'monthly', 'yearly'] as Period[]).map(
+                                (p) => (
+                                    <button
+                                        key={p}
+                                        onClick={() => setPeriod(p)}
+                                        className={`px-3 py-1.5 rounded-md text-xs font-medium capitalize transition-all ${
+                                            period === p
+                                                ? 'bg-blue-600 text-white shadow-sm'
+                                                : 'text-gray-500 hover:text-gray-800'
+                                        }`}
+                                    >
+                                        {p}
+                                    </button>
+                                ),
+                            )}
                         </div>
-                        <div className="flex gap-2">
-                            <button
-                                onClick={() => setSelectedPeriod('monthly')}
-                                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                                    selectedPeriod === 'monthly'
-                                        ? 'bg-blue-600 text-white'
-                                        : 'bg-blue-100 text-blue-700 hover:bg-blue-200'
-                                }`}
-                            >
-                                Monthly
-                            </button>
-                            <button
-                                onClick={() => setSelectedPeriod('yearly')}
-                                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                                    selectedPeriod === 'yearly'
-                                        ? 'bg-blue-600 text-white'
-                                        : 'bg-blue-100 text-blue-700 hover:bg-blue-200'
-                                }`}
-                            >
-                                Yearly
-                            </button>
-                        </div>
-                        {selectedPeriod === 'yearly' && (
-                            <div className="flex items-center gap-2">
-                                <Filter className="w-4 h-4 text-blue-500" />
-                                <select
-                                    value={selectedYear}
-                                    onChange={(e) =>
-                                        setSelectedYear(e.target.value)
-                                    }
-                                    className="px-3 py-2 border border-blue-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                >
-                                    {yearlyRevenueData.map((item) => (
-                                        <option
-                                            key={item.year}
-                                            value={item.year}
-                                        >
-                                            {item.year}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                        )}
+
+                        <button
+                            onClick={handleExportCSV}
+                            className="flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-200 text-gray-600 text-xs font-medium rounded-lg hover:border-blue-300 hover:text-blue-600 transition-all"
+                        >
+                            <Download className="w-3.5 h-3.5" />
+                            Export CSV
+                        </button>
+
+                        <button
+                            onClick={handlePrint}
+                            className="flex items-center gap-1.5 px-3 py-2 bg-blue-600 text-white text-xs font-medium rounded-lg hover:bg-blue-700 transition-all"
+                        >
+                            <Printer className="w-3.5 h-3.5" />
+                            Print
+                        </button>
                     </div>
                 </div>
 
-                {/* Summary Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-                    <div className="bg-white rounded-xl shadow-lg border border-blue-100 p-4 hover:shadow-xl transition-all duration-300">
-                        <div className="flex items-center justify-between">
-                            <div className="flex-1">
-                                <p className="text-xs font-medium text-blue-600 uppercase tracking-wider">
-                                    Total Revenue
+                {/* ── Printable Area ────────────────────────────────────────── */}
+                <div id="print-area" ref={printRef}>
+                    {/* Print-only header */}
+                    <div className="hidden print:block mb-4 pb-3 border-b border-gray-300">
+                        <h2 className="text-lg font-bold text-gray-900">
+                            Market Management Report
+                        </h2>
+                        <p className="text-xs text-gray-500 mt-0.5">
+                            Period:{' '}
+                            <span className="font-semibold capitalize">
+                                {period}
+                            </span>
+                            &nbsp;&nbsp;|&nbsp;&nbsp; Generated:{' '}
+                            {new Date().toLocaleDateString('en-PH', {
+                                year: 'numeric',
+                                month: 'long',
+                                day: 'numeric',
+                            })}
+                        </p>
+                    </div>
+
+                    {/* METRICS - 4 COLUMNS */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        {/* Card 1 - Total Revenue */}
+                        <div className="bg-gradient-to-br from-blue-400 to-blue-500 p-4 rounded-lg text-white flex justify-between">
+                            <div>
+                                <p className="text-xs">Total Revenue</p>
+                                <p className="text-xl font-bold">
+                                    {formatPHP(totalRevenue)}
                                 </p>
-                                <p className="mt-1 text-xl font-bold text-blue-900">
-                                    ₱
-                                    {selectedPeriod === 'monthly'
-                                        ? avgMonthlyRevenue.toLocaleString()
-                                        : currentYearData?.revenue.toLocaleString()}
+                                <p className="text-xs">This period</p>
+                            </div>
+                            <DollarSign className="w-6 h-6" />
+                        </div>
+
+                        {/* Card 2 - Total Vendors */}
+                        <div className="bg-gradient-to-br from-emerald-400 to-emerald-500 p-4 rounded-lg text-white flex justify-between">
+                            <div>
+                                <p className="text-xs">Total Vendors</p>
+                                <p className="text-xl font-bold">
+                                    {totalVendors}
                                 </p>
-                                <div className="mt-2 flex items-center text-xs">
-                                    <TrendingUp className="mr-1 h-3 w-3 text-emerald-500" />
-                                    <span className="text-emerald-600 font-semibold">
-                                        +
-                                        {selectedPeriod === 'monthly'
-                                            ? '12.3%'
-                                            : '7.3%'}
-                                    </span>
-                                    <span className="text-gray-500 ml-1">
-                                        vs last period
-                                    </span>
-                                </div>
+                                <p className="text-xs">Active vendors</p>
                             </div>
-                            <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-3 shadow-lg">
-                                <DollarSign className="h-5 w-5 text-white" />
+                            <Users className="w-6 h-6" />
+                        </div>
+
+                        {/* Card 3 - Total Stalls */}
+                        <div className="bg-gradient-to-br from-amber-400 to-amber-500 p-4 rounded-lg text-white flex justify-between">
+                            <div>
+                                <p className="text-xs">Total Stalls</p>
+                                <p className="text-xl font-bold">
+                                    {totalStalls}
+                                </p>
+                                <p className="text-xs">Available</p>
                             </div>
+                            <Building className="w-6 h-6" />
+                        </div>
+
+                        {/* Card 4 - Compliance Rate */}
+                        <div className="bg-gradient-to-br from-purple-400 to-purple-500 p-4 rounded-lg text-white flex justify-between">
+                            <div>
+                                <p className="text-xs">Compliance Rate</p>
+                                <p className="text-xl font-bold">
+                                    {complianceRate}%
+                                </p>
+                                <p className="text-xs">Current rate</p>
+                            </div>
+                            <CheckCircle className="w-6 h-6" />
                         </div>
                     </div>
 
-                    <div className="bg-white rounded-xl shadow-lg border border-blue-100 p-4 hover:shadow-xl transition-all duration-300">
-                        <div className="flex items-center justify-between">
-                            <div className="flex-1">
-                                <p className="text-xs font-medium text-blue-600 uppercase tracking-wider">
-                                    Total Vendors
-                                </p>
-                                <p className="mt-1 text-xl font-bold text-blue-900">
-                                    {selectedPeriod === 'monthly'
-                                        ? totalVendors
-                                        : currentYearData?.vendors}
-                                </p>
-                                <div className="mt-2 flex items-center text-xs">
-                                    <Users className="mr-1 h-3 w-3 text-blue-500" />
-                                    <span className="text-blue-600 font-semibold">
-                                        {selectedPeriod === 'monthly'
-                                            ? '+8 this month'
-                                            : '+12.2% YoY'}
-                                    </span>
-                                </div>
-                            </div>
-                            <div className="bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl p-3 shadow-lg">
-                                <Users className="h-5 w-5 text-white" />
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="bg-white rounded-xl shadow-lg border border-blue-100 p-4 hover:shadow-xl transition-all duration-300">
-                        <div className="flex items-center justify-between">
-                            <div className="flex-1">
-                                <p className="text-xs font-medium text-blue-600 uppercase tracking-wider">
-                                    Total Stalls
-                                </p>
-                                <p className="mt-1 text-xl font-bold text-blue-900">
-                                    {selectedPeriod === 'monthly'
-                                        ? totalStalls
-                                        : currentYearData?.stalls}
-                                </p>
-                                <div className="mt-2 flex items-center text-xs">
-                                    <Activity className="mr-1 h-3 w-3 text-blue-500" />
-                                    <span className="text-blue-600 font-semibold">
-                                        No change
-                                    </span>
-                                </div>
-                            </div>
-                            <div className="bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl p-3 shadow-lg">
-                                <Activity className="h-5 w-5 text-white" />
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="bg-white rounded-xl shadow-lg border border-blue-100 p-4 hover:shadow-xl transition-all duration-300">
-                        <div className="flex items-center justify-between">
-                            <div className="flex-1">
-                                <p className="text-xs font-medium text-blue-600 uppercase tracking-wider">
-                                    Compliance Rate
-                                </p>
-                                <p className="mt-1 text-xl font-bold text-blue-900">
-                                    94.2%
-                                </p>
-                                <div className="mt-2 flex items-center text-xs">
-                                    <TrendingUp className="mr-1 h-3 w-3 text-emerald-500" />
-                                    <span className="text-emerald-600 font-semibold">
-                                        +2.1%
-                                    </span>
-                                    <span className="text-gray-500 ml-1">
-                                        improvement
-                                    </span>
-                                </div>
-                            </div>
-                            <div className="bg-gradient-to-br from-cyan-500 to-blue-600 rounded-xl p-3 shadow-lg">
-                                <BarChart3 className="h-5 w-5 text-white" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Charts Section */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
-                    {/* Revenue Trend Chart */}
-                    <div className="lg:col-span-2 bg-white rounded-xl shadow-lg border border-blue-100 p-5">
-                        <div className="flex items-center justify-between mb-4">
-                            <h2 className="text-lg font-bold text-blue-900">
-                                {selectedPeriod === 'monthly'
-                                    ? 'Monthly Revenue Trend'
-                                    : 'Yearly Revenue Trend'}
+                    {/* CHARTS ROW */}
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+                        {/* Revenue Trend - WIDER */}
+                        <div className="lg:col-span-2 bg-white p-4 rounded-lg shadow-sm">
+                            <h2 className="font-semibold mb-3">
+                                Revenue Trend
                             </h2>
-                            <div className="flex items-center gap-2">
-                                <TrendingUp className="w-5 h-5 text-blue-600" />
-                                <button className="px-3 py-1 bg-blue-100 text-blue-700 rounded-lg text-xs hover:bg-blue-200 transition-colors flex items-center gap-1">
-                                    <Download className="w-3 h-3" />
-                                    Export
-                                </button>
+
+                            <div className="h-72">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <AreaChart data={data}>
+                                        <defs>
+                                            <linearGradient
+                                                id="revenueBlue"
+                                                x1="0"
+                                                y1="0"
+                                                x2="0"
+                                                y2="1"
+                                            >
+                                                <stop
+                                                    offset="0%"
+                                                    stopColor="#3b82f6"
+                                                />
+                                                <stop
+                                                    offset="100%"
+                                                    stopColor="#1d4ed8"
+                                                />
+                                            </linearGradient>
+                                        </defs>
+                                        <CartesianGrid strokeDasharray="3 3" />
+                                        <XAxis dataKey="label" />
+                                        <YAxis
+                                            tickFormatter={(v) =>
+                                                `₱${(v / 1000).toFixed(0)}k`
+                                            }
+                                        />
+                                        <Tooltip
+                                            formatter={(v) => [
+                                                formatPHP(
+                                                    typeof v === 'number'
+                                                        ? v
+                                                        : 0,
+                                                ),
+                                                'Revenue',
+                                            ]}
+                                        />
+                                        <Area
+                                            type="monotone"
+                                            dataKey="revenue"
+                                            stroke="#3b82f6"
+                                            strokeWidth={2}
+                                            fill="url(#revenueBlue)"
+                                        />
+                                    </AreaChart>
+                                </ResponsiveContainer>
                             </div>
                         </div>
-                        <div className="h-80">
-                            <ResponsiveContainer width="100%" height="100%">
-                                <AreaChart
-                                    data={
-                                        selectedPeriod === 'monthly'
-                                            ? monthlyRevenueData
-                                            : yearlyRevenueData
-                                    }
-                                >
-                                    <defs>
-                                        <linearGradient
-                                            id="colorRevenue"
-                                            x1="0"
-                                            y1="0"
-                                            x2="0"
-                                            y2="1"
-                                        >
-                                            <stop
-                                                offset="5%"
-                                                stopColor="#2563eb"
-                                                stopOpacity={0.8}
-                                            />
-                                            <stop
-                                                offset="95%"
-                                                stopColor="#2563eb"
-                                                stopOpacity={0.1}
-                                            />
-                                        </linearGradient>
-                                    </defs>
-                                    <CartesianGrid
-                                        strokeDasharray="3 3"
-                                        stroke="#f0f0f0"
-                                    />
-                                    <XAxis
-                                        dataKey={
-                                            selectedPeriod === 'monthly'
-                                                ? 'month'
-                                                : 'year'
-                                        }
-                                        stroke="#6b7280"
-                                        fontSize={12}
-                                    />
-                                    <YAxis stroke="#6b7280" fontSize={12} />
-                                    <Tooltip
-                                        contentStyle={{
-                                            backgroundColor: '#ffffff',
-                                            border: '1px solid #e5e7eb',
-                                            borderRadius: '8px',
-                                        }}
-                                    />
-                                    <Area
-                                        type="monotone"
-                                        dataKey="revenue"
-                                        stroke="#2563eb"
-                                        fillOpacity={1}
-                                        fill="url(#colorRevenue)"
-                                        strokeWidth={2}
-                                    />
-                                </AreaChart>
-                            </ResponsiveContainer>
-                        </div>
-                    </div>
 
-                    {/* Vendor Status Distribution */}
-                    <div className="bg-white rounded-xl shadow-lg border border-blue-100 p-5">
-                        <div className="flex items-center justify-between mb-4">
-                            <h2 className="text-lg font-bold text-blue-900">
+                        {/* Vendor Status Distribution */}
+                        <div className="bg-white p-4 rounded-lg shadow-sm">
+                            <h2 className="font-semibold mb-3 text-gray-900">
                                 Vendor Status
                             </h2>
-                            <Users className="w-5 h-5 text-blue-500" />
-                        </div>
-                        <div className="h-64">
-                            <ResponsiveContainer width="100%" height="100%">
-                                <PieChart>
-                                    <Pie
-                                        data={vendorStatusData}
-                                        cx="50%"
-                                        cy="50%"
-                                        innerRadius={60}
-                                        outerRadius={80}
-                                        paddingAngle={5}
-                                        dataKey="value"
-                                    >
-                                        {vendorStatusData.map(
-                                            (entry, index) => (
-                                                <Cell
-                                                    key={`cell-${index}`}
-                                                    fill={entry.color}
+
+                            <div className="relative h-72">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <PieChart>
+                                        <defs>
+                                            {/* Blue Gradients */}
+                                            <linearGradient
+                                                id="activeBlue"
+                                                x1="0"
+                                                y1="0"
+                                                x2="0"
+                                                y2="1"
+                                            >
+                                                <stop
+                                                    offset="0%"
+                                                    stopColor="#3b82f6"
                                                 />
-                                            ),
-                                        )}
-                                    </Pie>
-                                    <Tooltip />
-                                </PieChart>
-                            </ResponsiveContainer>
-                        </div>
-                        <div className="flex justify-center gap-4 mt-4">
-                            {vendorStatusData.map((item) => (
-                                <div
-                                    key={item.name}
-                                    className="flex items-center gap-2"
-                                >
-                                    <div
-                                        className="w-3 h-3 rounded-full"
-                                        style={{
-                                            backgroundColor: item.color,
-                                        }}
-                                    />
-                                    <span className="text-xs text-gray-600">
-                                        {item.name}: {item.value}
-                                    </span>
+                                                <stop
+                                                    offset="100%"
+                                                    stopColor="#1d4ed8"
+                                                />
+                                            </linearGradient>
+
+                                            <linearGradient
+                                                id="inactiveRed"
+                                                x1="0"
+                                                y1="0"
+                                                x2="0"
+                                                y2="1"
+                                            >
+                                                <stop
+                                                    offset="0%"
+                                                    stopColor="#ef4444"
+                                                />
+                                                <stop
+                                                    offset="100%"
+                                                    stopColor="#dc2626"
+                                                />
+                                            </linearGradient>
+
+                                            <linearGradient
+                                                id="pendingAmber"
+                                                x1="0"
+                                                y1="0"
+                                                x2="0"
+                                                y2="1"
+                                            >
+                                                <stop
+                                                    offset="0%"
+                                                    stopColor="#f59e0b"
+                                                />
+                                                <stop
+                                                    offset="100%"
+                                                    stopColor="#d97706"
+                                                />
+                                            </linearGradient>
+                                        </defs>
+
+                                        <Pie
+                                            data={vendorStatusData}
+                                            cx="50%"
+                                            cy="50%"
+                                            innerRadius={50}
+                                            outerRadius={80}
+                                            paddingAngle={4}
+                                            dataKey="value"
+                                        >
+                                            <Cell fill="url(#activeBlue)" />
+                                            <Cell fill="url(#inactiveRed)" />
+                                            <Cell fill="url(#pendingAmber)" />
+                                        </Pie>
+                                        <Tooltip
+                                            formatter={(v) => [
+                                                typeof v === 'number' ? v : 0,
+                                                'Vendors',
+                                            ]}
+                                        />
+                                    </PieChart>
+                                </ResponsiveContainer>
+
+                                {/* Legend */}
+                                <div className="absolute bottom-0 left-0 right-0 flex justify-center gap-4 text-xs">
+                                    {vendorStatusData.map((item) => (
+                                        <div
+                                            key={item.name}
+                                            className="flex items-center gap-1"
+                                        >
+                                            <div
+                                                className="w-3 h-3 rounded"
+                                                style={{
+                                                    backgroundColor: item.color,
+                                                }}
+                                            ></div>
+                                            <span>{item.name}</span>
+                                        </div>
+                                    ))}
                                 </div>
-                            ))}
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                {/* Additional Analytics */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
-                    {/* Stall Occupancy */}
-                    <div className="bg-white rounded-xl shadow-lg border border-blue-100 p-5">
-                        <div className="flex items-center justify-between mb-4">
-                            <h2 className="text-lg font-bold text-blue-900">
+                    {/* ADDITIONAL CHARTS ROW */}
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+                        {/* Stall Occupancy */}
+                        <div className="bg-white p-4 rounded-lg shadow-sm">
+                            <h2 className="font-semibold mb-3 text-gray-900">
                                 Stall Occupancy
                             </h2>
-                            <Activity className="w-5 h-5 text-blue-500" />
-                        </div>
-                        <div className="h-64">
-                            <ResponsiveContainer width="100%" height="100%">
-                                <PieChart>
-                                    <Pie
-                                        data={stallOccupancyData}
-                                        cx="50%"
-                                        cy="50%"
-                                        innerRadius={60}
-                                        outerRadius={80}
-                                        paddingAngle={5}
-                                        dataKey="value"
-                                    >
-                                        {stallOccupancyData.map(
-                                            (entry, index) => (
-                                                <Cell
-                                                    key={`cell-${index}`}
-                                                    fill={entry.color}
+
+                            <div className="relative h-72">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <PieChart>
+                                        <defs>
+                                            <linearGradient
+                                                id="occupiedBlue"
+                                                x1="0"
+                                                y1="0"
+                                                x2="0"
+                                                y2="1"
+                                            >
+                                                <stop
+                                                    offset="0%"
+                                                    stopColor="#3b82f6"
                                                 />
-                                            ),
-                                        )}
-                                    </Pie>
-                                    <Tooltip />
-                                </PieChart>
-                            </ResponsiveContainer>
-                        </div>
-                        <div className="flex justify-center gap-4 mt-4">
-                            {stallOccupancyData.map((item) => (
-                                <div
-                                    key={item.name}
-                                    className="flex items-center gap-2"
-                                >
-                                    <div
-                                        className="w-3 h-3 rounded-full"
-                                        style={{
-                                            backgroundColor: item.color,
-                                        }}
-                                    />
-                                    <span className="text-xs text-gray-600">
-                                        {item.name}: {item.value}
-                                    </span>
+                                                <stop
+                                                    offset="100%"
+                                                    stopColor="#1d4ed8"
+                                                />
+                                            </linearGradient>
+
+                                            <linearGradient
+                                                id="vacantLightBlue"
+                                                x1="0"
+                                                y1="0"
+                                                x2="0"
+                                                y2="1"
+                                            >
+                                                <stop
+                                                    offset="0%"
+                                                    stopColor="#93c5fd"
+                                                />
+                                                <stop
+                                                    offset="100%"
+                                                    stopColor="#60a5fa"
+                                                />
+                                            </linearGradient>
+
+                                            <linearGradient
+                                                id="maintenanceAmber"
+                                                x1="0"
+                                                y1="0"
+                                                x2="0"
+                                                y2="1"
+                                            >
+                                                <stop
+                                                    offset="0%"
+                                                    stopColor="#f59e0b"
+                                                />
+                                                <stop
+                                                    offset="100%"
+                                                    stopColor="#d97706"
+                                                />
+                                            </linearGradient>
+                                        </defs>
+
+                                        <Pie
+                                            data={stallOccupancyData}
+                                            cx="50%"
+                                            cy="50%"
+                                            innerRadius={50}
+                                            outerRadius={80}
+                                            paddingAngle={4}
+                                            dataKey="value"
+                                        >
+                                            <Cell fill="url(#occupiedBlue)" />
+                                            <Cell fill="url(#vacantLightBlue)" />
+                                            <Cell fill="url(#maintenanceAmber)" />
+                                        </Pie>
+                                        <Tooltip
+                                            formatter={(v) => [
+                                                typeof v === 'number' ? v : 0,
+                                                'Stalls',
+                                            ]}
+                                        />
+                                    </PieChart>
+                                </ResponsiveContainer>
+
+                                {/* Legend */}
+                                <div className="absolute bottom-0 left-0 right-0 flex justify-center gap-4 text-xs">
+                                    {stallOccupancyData.map((item) => (
+                                        <div
+                                            key={item.name}
+                                            className="flex items-center gap-1"
+                                        >
+                                            <div
+                                                className="w-3 h-3 rounded"
+                                                style={{
+                                                    backgroundColor: item.color,
+                                                }}
+                                            ></div>
+                                            <span>{item.name}</span>
+                                        </div>
+                                    ))}
                                 </div>
-                            ))}
+                            </div>
                         </div>
-                    </div>
 
-                    {/* Compliance Trend */}
-                    <div className="bg-white rounded-xl shadow-lg border border-blue-100 p-5">
-                        <div className="flex items-center justify-between mb-4">
-                            <h2 className="text-lg font-bold text-blue-900">
-                                Compliance Trend
+                        {/* Vendor Compliance Trend */}
+                        <div className="bg-white p-4 rounded-lg shadow-sm">
+                            <h2 className="font-semibold mb-3 text-gray-900">
+                                Vendor Compliance Trend
                             </h2>
-                            <BarChart3 className="w-5 h-5 text-blue-500" />
-                        </div>
-                        <div className="h-64">
-                            <ResponsiveContainer width="100%" height="100%">
-                                <BarChart
-                                    data={
-                                        selectedPeriod === 'monthly'
-                                            ? complianceTrendData.slice(0, 6)
-                                            : complianceTrendData.filter(
-                                                  (_, i) => i % 2 === 0,
-                                              )
-                                    }
-                                >
-                                    <CartesianGrid
-                                        strokeDasharray="3 3"
-                                        stroke="#f0f0f0"
-                                    />
-                                    <XAxis
-                                        dataKey={
-                                            selectedPeriod === 'monthly'
-                                                ? 'month'
-                                                : 'month'
-                                        }
-                                        stroke="#6b7280"
-                                        fontSize={12}
-                                    />
-                                    <YAxis stroke="#6b7280" fontSize={12} />
-                                    <Tooltip
-                                        contentStyle={{
-                                            backgroundColor: '#ffffff',
-                                            border: '1px solid #e5e7eb',
-                                            borderRadius: '8px',
-                                        }}
-                                    />
-                                    <Legend />
-                                    <Bar
-                                        dataKey="compliant"
-                                        fill="#2563eb"
-                                        name="Compliant"
-                                        radius={[8, 8, 0, 0]}
-                                    />
-                                    <Bar
-                                        dataKey="nonCompliant"
-                                        fill="#ef4444"
-                                        name="Non-Compliant"
-                                        radius={[8, 8, 0, 0]}
-                                    />
-                                </BarChart>
-                            </ResponsiveContainer>
-                        </div>
-                    </div>
-                </div>
 
-                {/* Export Options */}
-                <div className="bg-white rounded-xl shadow-lg border border-blue-100 p-5">
-                    <div className="flex items-center justify-between mb-4">
-                        <h2 className="text-lg font-bold text-blue-900">
-                            Export Reports
-                        </h2>
-                        <Download className="w-5 h-5 text-blue-500" />
+                            <div className="h-72">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <BarChart data={data}>
+                                        <CartesianGrid strokeDasharray="3 3" />
+                                        <XAxis dataKey="label" />
+                                        <YAxis />
+                                        <Tooltip
+                                            formatter={(v) => [
+                                                typeof v === 'number' ? v : 0,
+                                                'Vendors',
+                                            ]}
+                                        />
+                                        <Legend />
+                                        <Bar
+                                            dataKey="compliant"
+                                            fill="#3b82f6"
+                                            name="Compliant"
+                                            radius={[8, 8, 0, 0]}
+                                        />
+                                        <Bar
+                                            dataKey="nonCompliant"
+                                            fill="#ef4444"
+                                            name="Non-Compliant"
+                                            radius={[8, 8, 0, 0]}
+                                        />
+                                    </BarChart>
+                                </ResponsiveContainer>
+                            </div>
+                        </div>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                        <button className="flex items-center justify-center gap-2 px-4 py-3 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors">
-                            <FileText className="w-4 h-4" />
-                            <span className="text-sm font-medium">
-                                PDF Report
-                            </span>
-                        </button>
-                        <button className="flex items-center justify-center gap-2 px-4 py-3 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors">
-                            <Download className="w-4 h-4" />
-                            <span className="text-sm font-medium">
-                                Excel Data
-                            </span>
-                        </button>
-                        <button className="flex items-center justify-center gap-2 px-4 py-3 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors">
-                            <FileText className="w-4 h-4" />
-                            <span className="text-sm font-medium">
-                                CSV Export
-                            </span>
-                        </button>
-                        <button className="flex items-center justify-center gap-2 px-4 py-3 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors">
-                            <Calendar className="w-4 h-4" />
-                            <span className="text-sm font-medium">
-                                Schedule Report
-                            </span>
-                        </button>
+
+                    {/* DATA TABLE */}
+                    <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+                        <div className="px-4 py-3 border-b border-gray-100 flex items-center gap-2">
+                            <FileText className="w-4 h-4 text-gray-400" />
+                            <p className="text-sm font-semibold text-gray-800">
+                                Period Summary
+                            </p>
+                        </div>
+
+                        <div className="overflow-x-auto">
+                            <table
+                                id="print-payment-table"
+                                className="w-full text-xs"
+                            >
+                                <thead>
+                                    <tr className="bg-gray-50 border-b border-gray-100">
+                                        {[
+                                            'Period',
+                                            'Establishment',
+                                            'Revenue',
+                                            'Vendors',
+                                            'Stalls',
+                                            'Compliant',
+                                            'Non-Compliant',
+                                        ].map((h) => (
+                                            <th
+                                                key={h}
+                                                className="px-4 py-2.5 text-left text-[10px] uppercase tracking-wider font-semibold text-gray-500"
+                                            >
+                                                {h}
+                                            </th>
+                                        ))}
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-50">
+                                    {data.map((d, i) => (
+                                        <tr
+                                            key={i}
+                                            className="hover:bg-gray-50/60 transition-colors"
+                                        >
+                                            {/* Period */}
+                                            <td className="px-4 py-2.5 font-medium text-gray-800">
+                                                {d.label}
+                                            </td>
+
+                                            {/* Establishment */}
+                                            <td className="px-4 py-2.5">
+                                                <span
+                                                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${establishmentColors[d.establishment]?.bg || 'bg-gray-100'} ${establishmentColors[d.establishment]?.text || 'text-gray-700'}`}
+                                                >
+                                                    <Building className="w-3 h-3" />
+                                                    {d.establishment}
+                                                </span>
+                                            </td>
+
+                                            {/* Revenue */}
+                                            <td className="px-4 py-2.5">
+                                                <span className="flex items-center gap-1 font-semibold text-gray-900">
+                                                    <PhilippinePeso className="w-3 h-3 text-gray-400" />
+                                                    {d.revenue.toLocaleString(
+                                                        'en-PH',
+                                                    )}
+                                                </span>
+                                            </td>
+
+                                            {/* Vendors */}
+                                            <td className="px-4 py-2.5 font-medium text-gray-800">
+                                                {d.vendors}
+                                            </td>
+
+                                            {/* Stalls */}
+                                            <td className="px-4 py-2.5 font-medium text-gray-800">
+                                                {d.stalls}
+                                            </td>
+
+                                            {/* Compliant */}
+                                            <td className="px-4 py-2.5">
+                                                <span className="flex items-center gap-1">
+                                                    <CheckCircle className="w-3 h-3 text-emerald-500" />
+                                                    <span className="text-emerald-600 font-medium">
+                                                        {d.compliant}
+                                                    </span>
+                                                </span>
+                                            </td>
+
+                                            {/* Non-Compliant */}
+                                            <td className="px-4 py-2.5">
+                                                <span className="flex items-center gap-1">
+                                                    <AlertTriangle className="w-3 h-3 text-red-500" />
+                                                    <span className="text-red-600 font-medium">
+                                                        {d.nonCompliant}
+                                                    </span>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    {/* Print-only footer */}
+                    <div className="hidden print:block mt-6 pt-3 border-t border-gray-300 text-[10px] text-gray-400 text-center">
+                        Public Market Management System &mdash; Confidential
+                        &mdash; Printed {new Date().toLocaleString('en-PH')}
                     </div>
                 </div>
+                {/* /print-area */}
             </div>
         </AppSidebarLayout>
     );

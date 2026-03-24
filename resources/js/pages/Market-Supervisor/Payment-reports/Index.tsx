@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import {
-    Area,
     AreaChart,
     CartesianGrid,
     Cell,
@@ -233,7 +232,7 @@ export default function PaymentReports() {
                 }
             `}</style>
 
-            <div className="min-h-screen p-4 md:p-6 bg-gray-50">
+            <div className="min-h-screen p-4 md:p-6 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
                 {/* ── Header ────────────────────────────────────────────────── */}
                 <div className="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
@@ -247,7 +246,7 @@ export default function PaymentReports() {
 
                     <div className="no-print flex flex-wrap items-center gap-2">
                         {/* Period toggle */}
-                        <div className="flex items-center bg-white border border-gray-200 rounded-lg p-1 gap-0.5">
+                        <div className="flex items-center bg-slate-50/80 dark:bg-gray-800/80 border border-slate-200/50 dark:border-gray-700/50 rounded-lg p-1 gap-0.5 backdrop-blur-sm transition-colors duration-300">
                             {(['weekly', 'monthly', 'yearly'] as Period[]).map(
                                 (p) => (
                                     <button
@@ -267,7 +266,7 @@ export default function PaymentReports() {
 
                         <button
                             onClick={handleExportCSV}
-                            className="flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-200 text-gray-600 text-xs font-medium rounded-lg hover:border-blue-300 hover:text-blue-600 transition-all"
+                            className="flex items-center gap-1.5 px-3 py-2 bg-slate-50/80 dark:bg-gray-800/80 border border-slate-200/50 dark:border-gray-700/50 text-gray-600 text-xs font-medium rounded-lg hover:border-blue-300 hover:text-blue-600 transition-all backdrop-blur-sm transition-colors duration-300"
                         >
                             <Download className="w-3.5 h-3.5" />
                             Export CSV
@@ -356,7 +355,7 @@ export default function PaymentReports() {
                     {/* CHARTS ROW */}
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
                         {/* Revenue Trend - WIDER */}
-                        <div className="lg:col-span-2 bg-white p-4 rounded-lg shadow-sm">
+                        <div className="lg:col-span-2 bg-slate-50/80 dark:bg-gray-800/80 p-4 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
                             <h2 className="font-semibold mb-3">
                                 Revenue Trend
                             </h2>
@@ -388,16 +387,6 @@ export default function PaymentReports() {
                                             tickFormatter={(v) =>
                                                 `₱${(v / 1000).toFixed(0)}k`
                                             }
-                                        />
-                                        <Tooltip
-                                            formatter={(v: number) => [
-                                                formatPHP(v),
-                                                'Revenue',
-                                            ]}
-                                        />
-                                        <Area
-                                            type="monotone"
-                                            dataKey="revenue"
                                             stroke="#3b82f6"
                                             strokeWidth={2}
                                             fill="url(#revenueBlue)"
@@ -408,7 +397,7 @@ export default function PaymentReports() {
                         </div>
 
                         {/* Payment Status Distribution */}
-                        <div className="bg-white p-4 rounded-lg shadow-sm">
+                        <div className="bg-slate-50/80 dark:bg-gray-800/80 p-4 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
                             <h2 className="font-semibold mb-3 text-gray-900">
                                 Payment Status
                             </h2>
@@ -494,8 +483,8 @@ export default function PaymentReports() {
                                             <Cell fill="url(#overdueRed)" />
                                         </Pie>
                                         <Tooltip
-                                            formatter={(v: number) => [
-                                                v,
+                                            formatter={(v) => [
+                                                typeof v === 'number' ? v : 0,
                                                 'Payments',
                                             ]}
                                         />
@@ -522,8 +511,8 @@ export default function PaymentReports() {
                     </div>
 
                     {/* ── Payment History Table ──────────────────────────────── */}
-                    <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-                        <div className="px-4 py-3 border-b border-gray-100 flex items-center gap-2">
+                    <div className="bg-slate-50/80 dark:bg-gray-800/80 rounded-xl border border-slate-200/50 dark:border-gray-700/50 shadow-sm overflow-hidden backdrop-blur-sm transition-colors duration-300">
+                        <div className="px-4 py-3 border-b border-slate-200/50 dark:border-gray-700/50 flex items-center gap-2 transition-colors duration-300">
                             <FileText className="w-4 h-4 text-gray-400" />
                             <p className="text-sm font-semibold text-gray-800">
                                 Payment History
@@ -536,7 +525,7 @@ export default function PaymentReports() {
                                 className="w-full text-xs"
                             >
                                 <thead>
-                                    <tr className="bg-gray-50 border-b border-gray-100">
+                                    <tr className="bg-slate-100/50 dark:bg-gray-800/50 border-b border-slate-200/30 dark:border-gray-700/30 transition-colors duration-300">
                                         {[
                                             'Reference',
                                             'Vendor',
@@ -553,11 +542,11 @@ export default function PaymentReports() {
                                         ))}
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-gray-50">
+                                <tbody className="divide-y divide-slate-200/30 dark:divide-gray-700/30 transition-colors duration-300">
                                     {samplePaymentHistory.map((p, i) => (
                                         <tr
                                             key={i}
-                                            className="hover:bg-gray-50/60 transition-colors"
+                                            className="hover:bg-slate-100/60 dark:hover:bg-gray-800/60 transition-colors duration-200"
                                         >
                                             {/* Reference */}
                                             <td className="px-4 py-2.5">

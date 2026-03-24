@@ -14,9 +14,10 @@ class PaymentTransactionController extends Controller
         $endOfMonth = Carbon::now()->endOfMonth()->toDateString();
 
         $users = User::with([
-            'vendor.stallRentals.stall',
+            'vendor.stallRentals.stall.section',
             'vendor.stallRentals.rentalPayments' => function ($query) use ($startOfMonth, $endOfMonth) {
-                $query->whereBetween('payment_date', [$startOfMonth, $endOfMonth]);
+                $query->whereBetween('payment_date', [$startOfMonth, $endOfMonth])
+                      ->with('recordedBy');
             }
         ])->get();
 
@@ -48,15 +49,33 @@ class PaymentTransactionController extends Controller
                     'vendorId' => (string)$user->user_id,
                     'vendorName' => $user->vendor->first_name . ' ' . $user->vendor->last_name,
                     'vendorEmail' => $user->vendor->email ?? 'no-email@example.com',
+                    'vendorContact' => $user->vendor->contact_number ?? '-',
+                    'vendorAccountStatus' => $user->vendor->account_status ?? 'active',
+                    'vendorApprovalStatus' => $user->vendor->approval_status ?? 'approved',
                     'paymentType' => 'rental',
                     'amount' => (float)$totalAmount,
                     'balance' => (float)$balance,
                     'paymentMethod' => $paymentMethod,
-                    'status' => $paymentStatus === 'partial' ? 'pending' : $paymentStatus,
+                    'status' => $paymentStatus,
                     'paymentDate' => $paymentDate,
                     'description' => 'Monthly rental payment',
                     'stallNumber' => $rental->stall->stall_number ?? '-',
+                    'stallRentalRate' => (float)($rental->stall->rental_rate ?? 0),
+                    'stallStatus' => $rental->stall->status ?? 'available',
+                    'stallEstablishment' => $rental->stall->establishment ?? 'Main Market',
+                    'sectionName' => $rental->stall->section->section_name ?? 'General',
+                    'sectionDescription' => $rental->stall->section->description ?? null,
+                    'rentalStatus' => $rental->rental_status ?? 'active',
+                    'rentalNotes' => $rental->notes ?? null,
+                    'startDate' => $rental->start_date?->toDateString() ?? null,
+                    'endDate' => $rental->end_date?->toDateString() ?? null,
+                    'recordedBy' => $latestPayment && $latestPayment->recordedBy ? [
+                        'id' => $latestPayment->recordedBy->user_id,
+                        'username' => $latestPayment->recordedBy->username,
+                        'role' => $latestPayment->recordedBy->role,
+                    ] : null,
                     'createdAt' => $rental->created_at?->toISOString() ?? now()->toISOString(),
+                    'updatedAt' => $rental->updated_at?->toISOString() ?? now()->toISOString(),
                 ];
             }
         }

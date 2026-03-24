@@ -60,7 +60,7 @@ export default function VendorDashboard({ auth }: VendorDashboardProps) {
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Vendor Dashboard" />
 
-            <div className="p-4 md:p-6 bg-gray-50 space-y-6">
+            <div className="p-4 md:p-6 bg-slate-100 dark:bg-gray-900 space-y-6 transition-colors duration-300">
                 {/* Status Alert */}
                 {!isApproved && (
                     <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
@@ -165,7 +165,7 @@ export default function VendorDashboard({ auth }: VendorDashboardProps) {
                 {/* CONTENT ROWS */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                     {/* Quick Actions - WIDER */}
-                    <div className="lg:col-span-2 bg-white p-4 rounded-lg shadow-sm">
+                    <div className="lg:col-span-2 bg-slate-50/80 dark:bg-gray-800/80 p-4 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
                         <div className="flex items-center justify-between mb-4">
                             <h2 className="font-semibold text-gray-900">
                                 Quick Actions
@@ -194,8 +194,8 @@ export default function VendorDashboard({ auth }: VendorDashboardProps) {
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             {!isApproved && (
-                                <div className="flex items-center gap-3 p-3 bg-orange-50 rounded-lg border border-orange-200">
-                                    <div className="p-2 bg-orange-100 rounded-lg">
+                                <div className="flex items-center gap-3 p-3 bg-orange-50/80 dark:bg-orange-900/20 rounded-lg border border-orange-200/50 dark:border-orange-800/50 backdrop-blur-sm transition-colors duration-300">
+                                    <div className="p-2 bg-orange-100/80 dark:bg-orange-900/40 rounded-lg border border-orange-200/30 dark:border-orange-800/30 transition-colors duration-300">
                                         <Upload className="h-5 w-5 text-orange-600" />
                                     </div>
                                     <div>
@@ -210,8 +210,8 @@ export default function VendorDashboard({ auth }: VendorDashboardProps) {
                             )}
 
                             {isApproved && !activeRental && (
-                                <div className="flex items-center gap-3 p-3 bg-indigo-50 rounded-lg border border-indigo-200">
-                                    <div className="p-2 bg-indigo-100 rounded-lg">
+                                <div className="flex items-center gap-3 p-3 bg-indigo-50/80 dark:bg-indigo-900/20 rounded-lg border border-indigo-200/50 dark:border-indigo-800/50 backdrop-blur-sm transition-colors duration-300">
+                                    <div className="p-2 bg-indigo-100/80 dark:bg-indigo-900/40 rounded-lg border border-indigo-200/30 dark:border-indigo-800/30 transition-colors duration-300">
                                         <Store className="h-5 w-5 text-indigo-600" />
                                     </div>
                                     <div>
@@ -229,9 +229,9 @@ export default function VendorDashboard({ auth }: VendorDashboardProps) {
                                 <>
                                     <Link
                                         href="/vendor/stall-details"
-                                        className="flex items-center gap-3 p-3 bg-blue-50 rounded-lg border border-blue-200 hover:bg-blue-100 transition-colors"
+                                        className="flex items-center gap-3 p-3 bg-blue-50/80 dark:bg-blue-900/20 rounded-lg border border-blue-200/50 dark:border-blue-800/50 hover:bg-blue-100/50 dark:hover:bg-blue-900/30 transition-colors duration-200 backdrop-blur-sm"
                                     >
-                                        <div className="p-2 bg-blue-100 rounded-lg">
+                                        <div className="p-2 bg-blue-100/80 dark:bg-blue-900/40 rounded-lg border border-blue-200/30 dark:border-blue-800/30 transition-colors duration-300">
                                             <MapPin className="h-5 w-5 text-blue-600" />
                                         </div>
                                         <div>
@@ -247,9 +247,9 @@ export default function VendorDashboard({ auth }: VendorDashboardProps) {
 
                                     <Link
                                         href="/vendor/payment-history"
-                                        className="flex items-center gap-3 p-3 bg-green-50 rounded-lg border border-green-200 hover:bg-green-100 transition-colors"
+                                        className="flex items-center gap-3 p-3 bg-green-50/80 dark:bg-green-900/20 rounded-lg border border-green-200/50 dark:border-green-800/50 hover:bg-green-100/50 dark:hover:bg-green-900/30 transition-colors duration-200 backdrop-blur-sm"
                                     >
-                                        <div className="p-2 bg-green-100 rounded-lg">
+                                        <div className="p-2 bg-green-100/80 dark:bg-green-900/40 rounded-lg border border-green-200/30 dark:border-green-800/30 transition-colors duration-300">
                                             <Receipt className="h-5 w-5 text-green-600" />
                                         </div>
                                         <div>
@@ -267,7 +267,7 @@ export default function VendorDashboard({ auth }: VendorDashboardProps) {
                     </div>
 
                     {/* Account Status */}
-                    <div className="bg-white p-4 rounded-lg shadow-sm">
+                    <div className="bg-slate-50/80 dark:bg-gray-800/80 p-4 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
                         <h2 className="font-semibold mb-3 text-gray-900">
                             Account Status
                         </h2>
@@ -327,7 +327,7 @@ export default function VendorDashboard({ auth }: VendorDashboardProps) {
 
                 {/* RENTAL DETAILS - FULL WIDTH */}
                 {activeRental && (
-                    <div className="bg-white p-4 rounded-lg shadow-sm">
+                    <div className="bg-slate-50/80 dark:bg-gray-800/80 p-4 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
                         <div className="flex items-center justify-between mb-4">
                             <h2 className="font-semibold text-gray-900">
                                 Rental Details

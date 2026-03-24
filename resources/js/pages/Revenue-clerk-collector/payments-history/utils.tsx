@@ -1,0 +1,61 @@
+import type { Payment } from './payment_types';
+
+// Format currency
+export const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('en-PH', {
+        style: 'currency',
+        currency: 'PHP',
+    }).format(amount);
+};
+
+// Format date
+export const formatDate = (dateString: string) => {
+    if (!dateString) return 'N/A';
+    return new Date(dateString).toLocaleDateString('en-PH', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+    });
+};
+
+// Get status badge styling
+export const getStatusBadge = (status: string) => {
+    switch (status) {
+        case 'completed':
+            return 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-900';
+        case 'pending':
+            return 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900';
+        case 'failed':
+            return 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-400 dark:border-red-900';
+        case 'refunded':
+            return 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/30 dark:text-purple-400 dark:border-purple-900';
+        default:
+            return 'bg-gray-50 text-gray-700 border-gray-200 dark:bg-gray-950/30 dark:text-gray-400 dark:border-gray-900';
+    }
+};
+
+// Get type badge styling
+export const getPaymentTypeBadge = (type: string) => {
+    const variants = {
+        rental: 'bg-blue-50 text-blue-700 border-blue-200',
+        water_billing: 'bg-cyan-50 text-cyan-700 border-cyan-200',
+    };
+    return variants[type as keyof typeof variants] || variants.rental;
+};
+
+// Handle view receipt
+export const handleViewReceipt = (payment: Payment) => {
+    if (payment.receiptUrl) {
+        window.open(payment.receiptUrl, '_blank');
+    }
+};
+
+// Handle download receipt
+export const handleDownloadReceipt = (payment: Payment) => {
+    if (payment.receiptUrl) {
+        const link = document.createElement('a');
+        link.href = payment.receiptUrl;
+        link.download = `receipt-${payment.referenceNumber}.pdf`;
+        link.click();
+    }
+};

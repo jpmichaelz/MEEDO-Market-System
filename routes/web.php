@@ -33,6 +33,7 @@ use App\Http\Controllers\MarketSupervisor\StallMappingController;
 
 // === REVENUE CLERK COLLECTOR ===
 use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\PaymentTransactionController;
+use App\Http\Controllers\RevenueClerkCollectorController\PaymentsHistory\PaymentsHistoryController;
 
 // === SHARED ===
 use App\Http\Controllers\NotificationController;
@@ -76,7 +77,7 @@ Route::middleware(['auth', 'role:head'])->prefix('head')->name('head.')->group(f
     Route::put('/users/{user}', [UpdateUserController::class, 'update'])->name('users.update');
     
     // User Deletion
-    Route::delete('/users/{user}', [DeleteUserController::class, 'destroy'])->name('users.destroy');
+    Route::delete('/users/{user_id}', [DeleteUserController::class, 'destroy'])->name('users.destroy');
     
     // Reports
     Route::get('/reports', function () {
@@ -298,9 +299,7 @@ Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name
         return Inertia::render('Revenue-clerk-collector/payment-transaction/Edit', ['id' => $id]);
     })->name('payment-transaction.edit');
 
-    Route::get('/payments-history', function () {
-        return Inertia::render('Revenue-clerk-collector/payments-history/Index');
-    })->name('payments-history.index');
+    Route::get('/payments-history', [PaymentsHistoryController::class, 'index'])->name('payments-history.index');
 });
 
 // Landing Page Route

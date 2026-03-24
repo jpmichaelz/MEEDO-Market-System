@@ -3,6 +3,7 @@
 namespace App\Http\Requests\MarketSupervisorRequest;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Enums\UserRole;
 
 class UpdateRentalApplicationRequest extends FormRequest
 {
@@ -11,7 +12,7 @@ class UpdateRentalApplicationRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user()->role === 'market_supervisor';
+        return $this->user()->role === UserRole::SUPERVISOR;
     }
 
     /**
@@ -21,8 +22,8 @@ class UpdateRentalApplicationRequest extends FormRequest
     {
         return [
             'application_status' => 'required|in:draft,approved,pending,rejected',
-            'start_date' => 'required_if:application_status,approved|date|after_or_equal:today',
-            'end_date' => 'required_if:application_status,approved|date|after:start_date',
+            'start_date' => 'nullable|date|after_or_equal:today',
+            'end_date' => 'nullable|date|after:start_date',
         ];
     }
 

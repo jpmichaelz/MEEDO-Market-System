@@ -13,6 +13,22 @@ const getRoleBadgeVariant = (
     }
 };
 
+// New function for modern role badge colors
+const getRoleBadgeColors = (role: string) => {
+    switch (role) {
+        case 'vendor':
+            return 'bg-blue-100 text-blue-700 border-blue-200';
+        case 'market_supervisor':
+            return 'bg-emerald-100 text-emerald-700 border-emerald-200';
+        case 'accountant_officer':
+            return 'bg-purple-100 text-purple-700 border-purple-200';
+        case 'admin':
+            return 'bg-red-100 text-red-700 border-red-200';
+        default:
+            return 'bg-gray-100 text-gray-700 border-gray-200';
+    }
+};
+
 const getRoleDisplay = (role: string) => {
     switch (role) {
         case 'vendor':
@@ -38,4 +54,9 @@ const formatFilipinoTime = (dateString: string) => {
     });
 };
 
-export { formatFilipinoTime, getRoleBadgeVariant, getRoleDisplay };
+export {
+    formatFilipinoTime,
+    getRoleBadgeColors,
+    getRoleBadgeVariant,
+    getRoleDisplay,
+};

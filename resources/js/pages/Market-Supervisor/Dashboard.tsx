@@ -1,40 +1,23 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import {
     AlertCircle,
     Building,
-    CheckCircle,
+    Clock,
     DollarSign,
+    RefreshCw,
+    SquareArrowOutUpRight,
     Users,
 } from 'lucide-react';
+import { useState } from 'react';
 
-import {
-    Bar,
-    BarChart,
-    CartesianGrid,
-    Cell,
-    Legend,
-    Pie,
-    PieChart,
-    ResponsiveContainer,
-    Tooltip,
-    XAxis,
-    YAxis,
-} from 'recharts';
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
+import { route } from 'ziggy-js';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/market-supervisor/dashboard' },
-];
-
-const complianceData = [
-    { month: 'Jan', compliant: 42, nonCompliant: 3 },
-    { month: 'Feb', compliant: 45, nonCompliant: 3 },
-    { month: 'Mar', compliant: 49, nonCompliant: 3 },
-    { month: 'Apr', compliant: 52, nonCompliant: 3 },
-    { month: 'May', compliant: 54, nonCompliant: 3 },
-    { month: 'Jun', compliant: 55, nonCompliant: 3 },
 ];
 
 interface DashboardStats {
@@ -44,8 +27,19 @@ interface DashboardStats {
     revenue: number;
 }
 
+interface PendingApplication {
+    application_id: number;
+    application_type: 'rental' | 'loi';
+    application_status: string;
+    submitted_at: string;
+    vendor_name: string;
+    stall_number: string;
+    stall_establishment: string;
+}
+
 interface SupervisorDashboardProps {
     stats: DashboardStats;
+    pendingApplications: PendingApplication[];
 }
 
 const recentActivities = [
@@ -98,92 +92,278 @@ const recentActivities = [
 
 export default function SupervisorDashboard({
     stats,
+    pendingApplications,
 }: SupervisorDashboardProps) {
+    const [filter, setFilter] = useState<'all' | 'loi' | 'rental'>('all');
+
     // Update stall utilization data with dynamic stats
     const stallUtilizationData = [
         { name: 'Occupied', value: stats.occupied },
         { name: 'Vacant', value: stats.available },
     ];
+
+    // Filter applications based on selected filter
+    const filteredApplications = pendingApplications.filter((app) => {
+        if (filter === 'all') return true;
+        // Use the application_type field to distinguish between LOI and Rental
+        return app.application_type === filter;
+    });
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard" />
 
-            <div className="p-4 md:p-6 bg-gray-50 space-y-6">
+            <div className="p-4 md:p-6 bg-slate-100 dark:bg-gray-900 space-y-6 transition-colors duration-300">
                 {/* METRICS - 4 COLUMNS */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {/* Card 1 */}
-                    <div className="bg-gradient-to-br from-blue-400 to-blue-500 p-4 rounded-lg text-white flex justify-between">
-                        <div>
-                            <p className="text-xs">Total Vendors</p>
-                            <p className="text-xl font-bold">{stats.vendors}</p>
-                            <p className="text-xs">Active vendors</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    {/* Card 1: Total Vendors */}
+                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-all duration-200 hover:border-blue-300 hover:from-blue-100 hover:to-blue-200">
+                        <Link
+                            href={route(
+                                'market-supervisor.manage-vendors.index',
+                            )}
+                            className="float-right p-1.5 rounded-md bg-white/80 text-blue-600 hover:bg-white transition-colors backdrop-blur-sm"
+                        >
+                            <SquareArrowOutUpRight className="w-3.5 h-3.5" />
+                        </Link>
+                        <div className="flex items-start space-x-3">
+                            <div className="p-2 bg-blue-500 rounded-lg shadow-sm">
+                                <Users className="w-4 h-4 text-white" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <p className="text-xs font-medium text-blue-700 uppercase tracking-wide">
+                                    Total Vendors
+                                </p>
+                                <p className="text-xl font-bold text-blue-900 mt-0.5">
+                                    {stats.vendors}
+                                </p>
+                                <p className="text-xs text-blue-600 mt-0.5">
+                                    Active vendors
+                                </p>
+                            </div>
                         </div>
-                        <Users />
                     </div>
 
-                    {/* Card 2 */}
-                    <div className="bg-gradient-to-br from-emerald-400 to-emerald-500 p-4 rounded-lg text-white flex justify-between">
-                        <div>
-                            <p className="text-xs">Total Stalls</p>
-                            <p className="text-xl font-bold">
-                                {stats.occupied + stats.available}
-                            </p>
+                    {/* Card 2: Total Stalls */}
+                    <div className="bg-gradient-to-br from-sky-50 to-sky-100 border border-sky-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-all duration-200 hover:border-sky-300 hover:from-sky-100 hover:to-sky-200">
+                        <Link
+                            href={route('market-supervisor.stall-mapping')}
+                            className="float-right p-1.5 rounded-md bg-white/80 text-sky-600 hover:bg-white transition-colors backdrop-blur-sm"
+                        >
+                            <SquareArrowOutUpRight className="w-3.5 h-3.5" />
+                        </Link>
+                        <div className="flex items-start space-x-3">
+                            <div className="p-2 bg-sky-500 rounded-lg shadow-sm">
+                                <Building className="w-4 h-4 text-white" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <p className="text-xs font-medium text-sky-700 uppercase tracking-wide">
+                                    Total Stalls
+                                </p>
+                                <p className="text-xl font-bold text-sky-900 mt-0.5">
+                                    {stats.occupied + stats.available}
+                                </p>
+                                <p className="text-xs text-sky-600 mt-0.5">
+                                    Total capacity
+                                </p>
+                            </div>
                         </div>
-                        <Building />
                     </div>
 
-                    {/* Card 3 */}
-                    <div className="bg-gradient-to-br from-purple-400 to-purple-500 p-4 rounded-lg text-white flex justify-between">
-                        <div>
-                            <p className="text-xs">Occupied</p>
-                            <p className="text-xl font-bold">
-                                {stats.occupied}
-                            </p>
+                    {/* Card 3: Occupied */}
+                    <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 border border-indigo-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-all duration-200 hover:border-indigo-300 hover:from-indigo-100 hover:to-indigo-200">
+                        <Link
+                            href={route(
+                                'market-supervisor.payment-reports.index',
+                            )}
+                            className="float-right p-1.5 rounded-md bg-white/80 text-indigo-600 hover:bg-white transition-colors backdrop-blur-sm"
+                        >
+                            <SquareArrowOutUpRight className="w-3.5 h-3.5" />
+                        </Link>
+                        <div className="flex items-start space-x-3">
+                            <div className="p-2 bg-indigo-500 rounded-lg shadow-sm">
+                                <Clock className="w-4 h-4 text-white" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <p className="text-xs font-medium text-indigo-700 uppercase tracking-wide">
+                                    Occupied
+                                </p>
+                                <p className="text-xl font-bold text-indigo-900 mt-0.5">
+                                    {stats.occupied}
+                                </p>
+                                <p className="text-xs text-indigo-600 mt-0.5">
+                                    Currently active
+                                </p>
+                            </div>
                         </div>
-                        <CheckCircle />
                     </div>
 
-                    {/* Card 4 */}
-                    <div className="bg-gradient-to-br from-amber-400 to-amber-500 p-4 rounded-lg text-white flex justify-between">
-                        <div>
-                            <p className="text-xs">Vacant</p>
-                            <p className="text-xl font-bold">
-                                {stats.available}
-                            </p>
+                    {/* Card 4: Vacant */}
+                    <div className="bg-gradient-to-br from-cyan-50 to-cyan-100 border border-cyan-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-all duration-200 hover:border-cyan-300 hover:from-cyan-100 hover:to-cyan-200">
+                        <Link
+                            href={route(
+                                'market-supervisor.rental-applications.index',
+                            )}
+                            className="float-right p-1.5 rounded-md bg-white/80 text-cyan-600 hover:bg-white transition-colors backdrop-blur-sm"
+                        >
+                            <SquareArrowOutUpRight className="w-3.5 h-3.5" />
+                        </Link>
+                        <div className="flex items-start space-x-3">
+                            <div className="p-2 bg-cyan-500 rounded-lg shadow-sm">
+                                <RefreshCw className="w-4 h-4 text-white" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <p className="text-xs font-medium text-cyan-700 uppercase tracking-wide">
+                                    Vacant
+                                </p>
+                                <p className="text-xl font-bold text-cyan-900 mt-0.5">
+                                    {stats.available}
+                                </p>
+                                <p className="text-xs text-cyan-600 mt-0.5">
+                                    Available for rent
+                                </p>
+                            </div>
                         </div>
-                        <AlertCircle />
                     </div>
                 </div>
 
                 {/* CHARTS ROW */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                    {/* Vendor Compliance - WIDER */}
-                    <div className="lg:col-span-2 bg-white p-4 rounded-lg shadow-sm">
-                        <h2 className="font-semibold mb-3">
-                            Vendor Compliance
-                        </h2>
+                    {/* Pending Applications - WIDER */}
+                    <div className="lg:col-span-2 bg-slate-50/80 dark:bg-gray-800/80 p-4 rounded-lg shadow-sm border border-slate-100/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
+                        <div className="flex justify-between items-center mb-4">
+                            <h2 className="font-semibold text-gray-900">
+                                Pending Applications
+                            </h2>
+                            <div className="flex items-center gap-2">
+                                {/* Filter Buttons */}
+                                <div className="flex bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-1">
+                                    <button
+                                        onClick={() => setFilter('all')}
+                                        className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                                            filter === 'all'
+                                                ? 'bg-blue-500 text-white'
+                                                : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
+                                        }`}
+                                    >
+                                        All
+                                    </button>
+                                    <button
+                                        onClick={() => setFilter('loi')}
+                                        className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                                            filter === 'loi'
+                                                ? 'bg-blue-500 text-white'
+                                                : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
+                                        }`}
+                                    >
+                                        LOI
+                                    </button>
+                                    <button
+                                        onClick={() => setFilter('rental')}
+                                        className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                                            filter === 'rental'
+                                                ? 'bg-blue-500 text-white'
+                                                : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
+                                        }`}
+                                    >
+                                        Rental
+                                    </button>
+                                </div>
+                                <Link
+                                    href={route(
+                                        'market-supervisor.rental-applications.index',
+                                    )}
+                                    className="text-xs text-blue-600 hover:text-blue-800 transition-colors"
+                                >
+                                    View all →
+                                </Link>
+                            </div>
+                        </div>
 
-                        <div className="h-72">
-                            <ResponsiveContainer width="100%" height="100%">
-                                <BarChart data={complianceData}>
-                                    <CartesianGrid strokeDasharray="3 3" />
-                                    <XAxis dataKey="month" />
-                                    <YAxis />
-                                    <Tooltip />
-                                    <Legend />
-
-                                    <Bar dataKey="compliant" fill="#3b82f6" />
-                                    <Bar
-                                        dataKey="nonCompliant"
-                                        fill="#93c5fd"
-                                    />
-                                </BarChart>
-                            </ResponsiveContainer>
+                        <div className="space-y-1">
+                            {filteredApplications.length > 0 ? (
+                                filteredApplications.map((application) => (
+                                    <div
+                                        key={application.application_id}
+                                        className="bg-white dark:bg-gray-800 rounded-lg p-2 border border-gray-200 dark:border-gray-700 hover:shadow-md transition-all duration-200"
+                                    >
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex-1">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="flex items-center gap-2">
+                                                        <div className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></div>
+                                                        <span className="font-medium text-gray-900 dark:text-white">
+                                                            {
+                                                                application.vendor_name
+                                                            }
+                                                        </span>
+                                                    </div>
+                                                    <span className="text-xs text-gray-500">
+                                                        • Stall{' '}
+                                                        {
+                                                            application.stall_number
+                                                        }
+                                                    </span>
+                                                    <span className="text-xs text-gray-400">
+                                                        •{' '}
+                                                        {
+                                                            application.stall_establishment
+                                                        }
+                                                    </span>
+                                                </div>
+                                                <div className="flex items-center gap-1.5 mt-0.5">
+                                                    <span
+                                                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
+                                                            application.application_status ===
+                                                            'pending'
+                                                                ? 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200'
+                                                                : application.application_status ===
+                                                                    'under_review'
+                                                                  ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
+                                                                  : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300'
+                                                        }`}
+                                                    >
+                                                        {application.application_status ===
+                                                        'pending'
+                                                            ? 'Pending'
+                                                            : application.application_status ===
+                                                                'under_review'
+                                                              ? 'Under Review'
+                                                              : 'Submitted'}
+                                                    </span>
+                                                    <span className="text-xs text-gray-400">
+                                                        {
+                                                            application.submitted_at
+                                                        }
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                <button className="p-1.5 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-900 dark:text-blue-300 dark:hover:bg-blue-800 transition-colors">
+                                                    <SquareArrowOutUpRight className="w-3.5 h-3.5" />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))
+                            ) : (
+                                <div className="text-center py-8 text-gray-500 dark:text-gray-400">
+                                    <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
+                                        <Users className="w-6 h-6 text-gray-400" />
+                                    </div>
+                                    <p className="text-sm font-medium">
+                                        No pending applications
+                                    </p>
+                                    <p className="text-xs mt-1">
+                                        All rental applications have been
+                                        reviewed
+                                    </p>
+                                </div>
+                            )}
                         </div>
                     </div>
 
                     {/* Stall Utilization */}
-                    <div className="bg-white p-4 rounded-xl shadow-sm">
+                    <div className="bg-slate-50/80 dark:bg-gray-800/80 p-4 rounded-xl shadow-sm border border-slate-100/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
                         <h2 className="font-semibold mb-3 text-gray-900">
                             Stall Utilization
                         </h2>
@@ -309,8 +489,8 @@ export default function SupervisorDashboard({
                 </div>
 
                 {/* FULL WIDTH RECENT ACTIVITIES */}
-                <div className="bg-white rounded-lg shadow-sm overflow-hidden">
-                    <div className="px-6 py-4 border-b border-gray-100">
+                <div className="bg-slate-50/80 dark:bg-gray-800/80 rounded-lg shadow-sm overflow-hidden border border-slate-100/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
+                    <div className="px-6 py-4 border-b border-slate-200/50 dark:border-gray-700/50 bg-slate-100/30 dark:bg-gray-900/30 transition-colors duration-300">
                         <h2 className="font-semibold text-gray-900">
                             Recent Activities
                         </h2>
@@ -318,7 +498,7 @@ export default function SupervisorDashboard({
 
                     <div className="overflow-x-auto">
                         <table className="w-full">
-                            <thead className="bg-gray-50 border-b border-gray-100">
+                            <thead className="bg-slate-100/50 dark:bg-gray-800/50 border-b border-slate-200/30 dark:border-gray-700/30 transition-colors duration-300">
                                 <tr>
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                                         Type
@@ -334,13 +514,13 @@ export default function SupervisorDashboard({
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody className="divide-y divide-slate-200/30 dark:divide-gray-700/30 transition-colors duration-300">
                                 {recentActivities.map((activity, index) => {
                                     const Icon = activity.icon;
                                     return (
                                         <tr
                                             key={activity.id}
-                                            className={`hover:bg-gray-50 transition-colors ${index === 0 ? '' : ''}`}
+                                            className={`hover:bg-slate-100/50 dark:hover:bg-gray-800/50 transition-colors duration-200 ${index === 0 ? '' : ''}`}
                                         >
                                             <td className="px-6 py-4 whitespace-nowrap">
                                                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">

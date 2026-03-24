@@ -3,6 +3,8 @@ import { Head, router, usePage } from '@inertiajs/react';
 import { UserPlus } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import type { SweetAlertResult } from 'sweetalert2';
+import Swal from 'sweetalert2';
 
 import { Button } from '@/components/ui/button';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
@@ -130,6 +132,8 @@ export default function ManageUsers() {
                     onSuccess: () => {
                         // Show modern success message with Sonner
                         toast.success('User deleted successfully');
+                        // Refresh the users list
+                        fetchFilteredUsers();
                     },
                     onError: (errors) => {
                         toast.error('Failed to delete user');

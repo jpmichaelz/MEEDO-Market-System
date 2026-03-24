@@ -140,10 +140,10 @@ export default function LetterOfIntentStatic() {
         <AppSidebarLayout>
             <Head title="Letter of Intent" />
 
-            <div className="h-full bg-slate-50 flex flex-col overflow-hidden">
-                <header className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between shrink-0">
+            <div className="h-full bg-slate-100 dark:bg-gray-900 flex flex-col overflow-hidden transition-colors duration-300">
+                <header className="bg-slate-50/80 dark:bg-gray-800/80 border-b border-slate-200/50 dark:border-gray-700/50 px-6 py-4 flex items-center justify-between shrink-0 backdrop-blur-sm transition-colors duration-300">
                     <div className="flex items-center gap-2">
-                        <div className="p-2 bg-indigo-50 rounded-lg">
+                        <div className="p-2 bg-indigo-50/80 dark:bg-indigo-900/20 rounded-lg border border-indigo-200/30 dark:border-indigo-800/30 transition-colors duration-300">
                             <FileText size={20} className="text-indigo-600" />
                         </div>
 

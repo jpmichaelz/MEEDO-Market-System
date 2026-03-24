@@ -1,37 +1,11 @@
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
+import { Head, usePage } from '@inertiajs/react';
+import { useMemo, useState } from 'react';
+
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
-import { Head } from '@inertiajs/react';
-import { PhilippinePeso, Search } from 'lucide-react';
-import { useState } from 'react';
+import type { Payment, PaymentFilters } from './payment_types';
+import PaymentTransactionFilter from './PaymentTransactionFilter';
 import PaymentTransactionList from './PaymentTransactionList';
-import PaymentTransactionModal from './PaymentTransactionModal';
-
-// Define Payment interface to match the component's expectations
-interface Payment {
-    id: number;
-    referenceNumber: string;
-    vendorId: string;
-    vendorName: string;
-    vendorEmail: string;
-    paymentType: 'rental' | 'water_billing';
-    amount: number;
-    paymentMethod: 'cash' | 'gcash' | 'bank_transfer' | 'check';
-    status: 'pending' | 'completed' | 'partial' | 'failed' | 'refunded';
-    paymentDate: string;
-    description?: string;
-    stallNumber?: string;
-    billingPeriod?: string;
-    createdAt: string;
-}
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -44,298 +18,126 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-export default function PaymentTransactionIndex({
-    payments,
-}: {
-    payments: any[];
-}) {
-    const [selectedPayment, setSelectedPayment] = useState<Payment | null>(
-        null,
+export default function PaymentTransactionIndex() {
+    const page = usePage<{ payments: Payment[] }>();
+    const initialPayments = useMemo(
+        () => page.props.payments || [],
+        [page.props.payments],
     );
-    const [isViewModalOpen, setIsViewModalOpen] = useState(false);
-    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
-    const handleViewPayment = (payment: Payment) => {
-        setSelectedPayment(payment);
-        setIsViewModalOpen(true);
+    const [filters, setFilters] = useState<PaymentFilters>({
+        search: '',
+        alphabeticalSort: '',
+        dateSort: '',
+        paymentStatus: '',
+    });
+
+    const updateFilter = (key: string, value: string) => {
+        setFilters((prev) => ({ ...prev, [key]: value }));
     };
 
-    const handleEditPayment = (payment: Payment) => {
-        setSelectedPayment(payment);
-        setIsEditModalOpen(true);
-    };
+    // Client-side filtering for search
+    const filteredPayments = initialPayments.filter((payment) => {
+        if (!filters.search) return true;
 
-    const handleCreatePayment = () => {
-        setIsCreateModalOpen(true);
-    };
+        const searchLower = filters.search.toLowerCase();
+        const vendorName = payment.vendorName.toLowerCase();
+        const vendorEmail = payment.vendorEmail.toLowerCase();
+        const stallNumber = (payment.stallNumber || '').toLowerCase();
+        const establishment = (payment.establishment || '').toLowerCase();
 
-    const handlePaymentSubmit = (paymentData: {
-        vendorId: string;
-        vendorName: string;
-        paymentType: 'rental' | 'water_billing';
-        referenceNumber: string;
-        amount: string;
-        paymentMethod: 'cash' | 'gcash' | 'bank_transfer' | 'check';
-        paymentDate: string;
-        description: string;
-    }) => {
-        // Here you would normally send the data to your backend
-        console.log('Payment data:', paymentData);
-        // For now, just close the modal
-        setIsCreateModalOpen(false);
-    };
+        return (
+            vendorName.includes(searchLower) ||
+            vendorEmail.includes(searchLower) ||
+            stallNumber.includes(searchLower) ||
+            establishment.includes(searchLower)
+        );
+    });
 
-    const handleCloseModals = () => {
-        setIsViewModalOpen(false);
-        setIsEditModalOpen(false);
-        setIsCreateModalOpen(false);
-        setSelectedPayment(null);
-    };
+    // Apply other filters
+    const finalPayments = filteredPayments.filter((payment) => {
+        if (filters.paymentStatus) {
+            if (filters.paymentStatus === 'partial') {
+                return payment.status === 'partial';
+            }
+            if (filters.paymentStatus === 'paid') {
+                return payment.status === 'completed';
+            }
+            if (filters.paymentStatus === 'unpaid') {
+                return payment.status === 'pending';
+            }
+            if (filters.paymentStatus === 'overdue') {
+                // For overdue, we need to check if payment is pending AND past due date
+                // Since we don't have due date info in flat structure,
+                // we'll treat pending payments as potentially overdue
+                return payment.status === 'pending';
+            }
+            return payment.status === filters.paymentStatus;
+        }
+        return true;
+    });
+
+    // Apply sorting
+    const sortedPayments = [...finalPayments].sort((a, b) => {
+        // Alphabetical sorting
+        if (filters.alphabeticalSort) {
+            const nameA = a.vendorName.toLowerCase();
+            const nameB = b.vendorName.toLowerCase();
+            return filters.alphabeticalSort === 'asc'
+                ? nameA.localeCompare(nameB)
+                : nameB.localeCompare(nameA);
+        }
+
+        // Date sorting
+        if (filters.dateSort) {
+            const dateA = new Date(a.createdAt).getTime();
+            const dateB = new Date(b.createdAt).getTime();
+            return filters.dateSort === 'asc' ? dateA - dateB : dateB - dateA;
+        }
+
+        return 0;
+    });
+
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Payment Transactions" />
-            <div className="min-h-screen bg-gray-50 p-4">
-                {/* Header */}
-                <div className="mb-6">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <h1 className="text-2xl font-bold text-gray-900">
-                                Payment Transactions
-                            </h1>
-                            <p className="text-gray-600 text-sm mt-1">
-                                Manage and track all payment transactions
-                            </p>
-                        </div>
-                        <Button
-                            onClick={handleCreatePayment}
-                            className="inline-flex items-center gap-3 px-8 py-6 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-medium transition-colors cursor-pointer"
-                        >
-                            {/* Single Icon */}
-                            <PhilippinePeso size={22} strokeWidth={2.5} />
+            <div className="min-h-screen bg-slate-50 dark:bg-[#0F111A] text-slate-900 dark:text-white p-4 md:p-8 transition-colors duration-300">
+                <div className="mx-auto max-w-7xl space-y-6">
+                    {/* Main unified container – everything list-related */}
+                    <div className="rounded-2xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-2xl overflow-hidden transition-colors duration-300">
+                        {/* Header section - Tinted Glassmorphism (emerald money theme) */}
+                        <div className="relative border-b border-emerald-500/10 dark:border-emerald-500/20 bg-emerald-50/40 dark:bg-emerald-900/10 px-6 py-4 backdrop-blur-xl transition-colors duration-300">
+                            {/* The 'Sheen' - makes it look like polished glass */}
+                            <div className="absolute inset-0 bg-gradient-to-b from-white/40 dark:from-white/5 to-transparent pointer-events-none" />
 
-                            <span>Process Payment</span>
-                        </Button>
-                    </div>
-                </div>
-
-                {/* Search and Filters */}
-                <div className="bg-white rounded-lg shadow-sm p-4 mb-6">
-                    <div className="flex flex-col sm:flex-row gap-4">
-                        <div className="flex-1">
-                            <div className="relative">
-                                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                                <Input
-                                    placeholder="Search by reference, vendor name, or email..."
-                                    className="pl-10"
-                                />
-                            </div>
-                        </div>
-                        <div className="flex gap-2">
-                            <select className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <option value="">All Status</option>
-                                <option value="completed">Completed</option>
-                                <option value="pending">Pending</option>
-                                <option value="failed">Failed</option>
-                                <option value="refunded">Refunded</option>
-                            </select>
-                            <select className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <option value="">All Types</option>
-                                <option value="rental">Rental</option>
-                                <option value="water_billing">
-                                    Water Billing
-                                </option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Payment Transactions Table */}
-                <PaymentTransactionList
-                    payments={payments}
-                    onView={handleViewPayment}
-                    onEdit={handleEditPayment}
-                />
-
-                {/* View Payment Modal */}
-                <Dialog
-                    open={isViewModalOpen}
-                    onOpenChange={setIsViewModalOpen}
-                >
-                    <DialogContent className="max-w-2xl">
-                        <DialogHeader>
-                            <DialogTitle>Payment Details</DialogTitle>
-                        </DialogHeader>
-                        {selectedPayment && (
-                            <div className="space-y-4">
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div>
-                                        <label className="text-sm font-medium text-gray-500">
-                                            Reference Number
-                                        </label>
-                                        <p className="text-sm font-semibold">
-                                            {selectedPayment.referenceNumber}
-                                        </p>
+                            <div className="relative flex items-center justify-between gap-4">
+                                {/* Title + Subtext */}
+                                <div className="flex flex-col">
+                                    <div className="flex items-center gap-3">
+                                        <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white transition-colors duration-300">
+                                            Payment Transactions
+                                        </h1>
+                                        <span className="rounded-md bg-emerald-600/10 dark:bg-emerald-500/20 border border-emerald-600/20 dark:border-emerald-500/30 px-2 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-400 transition-colors duration-300">
+                                            {sortedPayments.length} Total
+                                        </span>
                                     </div>
-                                    <div>
-                                        <label className="text-sm font-medium text-gray-500">
-                                            Status
-                                        </label>
-                                        <Badge
-                                            variant="outline"
-                                            className="px-2.5 py-0.5 rounded-full"
-                                        >
-                                            {selectedPayment.status}
-                                        </Badge>
-                                    </div>
-                                    <div>
-                                        <label className="text-sm font-medium text-gray-500">
-                                            Vendor
-                                        </label>
-                                        <p className="text-sm font-semibold">
-                                            {selectedPayment.vendorName}
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <label className="text-sm font-medium text-gray-500">
-                                            Amount
-                                        </label>
-                                        <p className="text-sm font-semibold text-green-600">
-                                            ₱
-                                            {selectedPayment.amount.toLocaleString()}
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <label className="text-sm font-medium text-gray-500">
-                                            Payment Type
-                                        </label>
-                                        <p className="text-sm font-semibold">
-                                            {selectedPayment.paymentType ===
-                                            'rental'
-                                                ? 'Rental'
-                                                : 'Water Billing'}
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <label className="text-sm font-medium text-gray-500">
-                                            Stall
-                                        </label>
-                                        <p className="text-sm font-semibold">
-                                            {selectedPayment.stallNumber ||
-                                                'N/A'}
-                                        </p>
-                                    </div>
-                                </div>
-                                <div>
-                                    <label className="text-sm font-medium text-gray-500">
-                                        Description
-                                    </label>
-                                    <p className="text-sm">
-                                        {selectedPayment.description}
+                                    <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mt-0.5 transition-colors duration-300">
+                                        Track, verify, and reconcile vendor
+                                        payments securely.
                                     </p>
                                 </div>
                             </div>
-                        )}
-                    </DialogContent>
-                </Dialog>
+                        </div>
 
-                {/* Edit Payment Modal */}
-                <Dialog
-                    open={isEditModalOpen}
-                    onOpenChange={setIsEditModalOpen}
-                >
-                    <DialogContent className="max-w-2xl">
-                        <DialogHeader>
-                            <DialogTitle>Edit Payment</DialogTitle>
-                        </DialogHeader>
-                        {selectedPayment && (
-                            <div className="space-y-4">
-                                <div className="text-sm text-gray-600">
-                                    Edit payment details for{' '}
-                                    {selectedPayment.referenceNumber}
-                                </div>
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div>
-                                        <label className="text-sm font-medium text-gray-500">
-                                            Amount
-                                        </label>
-                                        <Input
-                                            type="number"
-                                            defaultValue={
-                                                selectedPayment.amount
-                                            }
-                                            className="mt-1"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className="text-sm font-medium text-gray-500">
-                                            Status
-                                        </label>
-                                        <select className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg">
-                                            <option
-                                                value="completed"
-                                                selected={
-                                                    selectedPayment.status ===
-                                                    'completed'
-                                                }
-                                            >
-                                                Completed
-                                            </option>
-                                            <option
-                                                value="pending"
-                                                selected={
-                                                    selectedPayment.status ===
-                                                    'pending'
-                                                }
-                                            >
-                                                Pending
-                                            </option>
-                                            <option
-                                                value="failed"
-                                                selected={
-                                                    selectedPayment.status ===
-                                                    'failed'
-                                                }
-                                            >
-                                                Failed
-                                            </option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div>
-                                    <label className="text-sm font-medium text-gray-500">
-                                        Description
-                                    </label>
-                                    <textarea
-                                        className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg"
-                                        rows={3}
-                                        defaultValue={
-                                            selectedPayment.description
-                                        }
-                                    />
-                                </div>
-                                <div className="flex justify-end gap-2">
-                                    <Button
-                                        variant="outline"
-                                        onClick={handleCloseModals}
-                                    >
-                                        Cancel
-                                    </Button>
-                                    <Button onClick={handleCloseModals}>
-                                        Save Changes
-                                    </Button>
-                                </div>
-                            </div>
-                        )}
-                    </DialogContent>
-                </Dialog>
+                        <PaymentTransactionFilter
+                            filters={filters}
+                            onFilterChange={updateFilter}
+                        />
 
-                {/* Create Payment Modal */}
-                <PaymentTransactionModal
-                    isOpen={isCreateModalOpen}
-                    onClose={handleCloseModals}
-                    onSubmit={handlePaymentSubmit}
-                />
+                        {/* Payment Transactions Table */}
+                        <PaymentTransactionList payments={sortedPayments} />
+                    </div>
+                </div>
             </div>
         </AppSidebarLayout>
     );

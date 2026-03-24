@@ -62,11 +62,17 @@ class UpdateRentalApplicationController extends Controller
             StallRental::create([
                 'vendor_id' => $rentalApplication->vendor_id,     // Who is renting
                 'stall_id' => $rentalApplication->stall_id,       // Which stall
-                'start_date' => $validated['start_date'],         // When rental starts
-                'end_date' => $validated['end_date'],             // When rental ends
+                'start_date' => $validated['start_date'] ?? now(), // When rental starts
+                'end_date' => $validated['end_date'] ?? now()->addMonth(), // When rental ends
                 'rental_status' => 'active',                      // Status is active
                 'monthly_rent' => $rentalApplication->stall->rental_rate, // Monthly cost
             ]);
+
+            // Change the reserved stall's status to occupied
+            $rentalApplication->stall()->update(['status' => 'occupied']);
+        } elseif ($validated['application_status'] === 'rejected') {
+            // If rejected, revert the stall's status to available
+            $rentalApplication->stall()->update(['status' => 'available']);
         }
 
         // Log that we successfully updated everything

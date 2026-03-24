@@ -22,7 +22,7 @@ export default function PaymentTransactionCreate() {
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Process Payment" />
-            <div className="min-h-screen bg-gray-50 p-4">
+            <div className="min-h-screen bg-slate-100 dark:bg-gray-900 p-4 transition-colors duration-300">
                 <div className="mb-6">
                     <div className="flex items-center justify-between">
                         <div>
@@ -42,7 +42,7 @@ export default function PaymentTransactionCreate() {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-lg shadow-sm p-6">
+                <div className="bg-slate-50/80 dark:bg-gray-800/80 rounded-lg shadow-sm p-6 border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
                     <PaymentTransactionModal
                         isOpen={true}
                         onClose={() =>

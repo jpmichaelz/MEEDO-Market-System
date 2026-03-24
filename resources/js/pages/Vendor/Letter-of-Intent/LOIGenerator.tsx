@@ -22,7 +22,7 @@ export default function LetterGenerator() {
     };
 
     return (
-        <div className="max-w-2xl mx-auto p-8 bg-white shadow-lg rounded-xl mt-10">
+        <div className="max-w-2xl mx-auto p-8 bg-slate-50/80 dark:bg-gray-800/80 shadow-lg rounded-xl mt-10 border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
             <h1 className="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">
                 Digital Letter Creator
             </h1>

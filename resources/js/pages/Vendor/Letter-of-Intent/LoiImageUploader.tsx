@@ -68,7 +68,7 @@ export default function LoiImageUploader({
     if (isLoading) {
         return (
             <div className="flex flex-col space-y-6">
-                <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 flex flex-col">
+                <div className="bg-slate-50/80 dark:bg-gray-800/80 rounded-2xl shadow-sm border border-slate-200/50 dark:border-gray-700/50 p-6 flex flex-col backdrop-blur-sm transition-colors duration-300">
                     <div className="flex items-center justify-center py-12">
                         <Loader2
                             size={24}
@@ -175,7 +175,7 @@ export default function LoiImageUploader({
                     </p>
                 </div>
 
-                <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 flex flex-col">
+                <div className="bg-slate-50/80 dark:bg-gray-800/80 rounded-2xl shadow-sm border border-slate-200/50 dark:border-gray-700/50 p-6 flex flex-col backdrop-blur-sm transition-colors duration-300">
                     <h3 className="text-sm font-bold text-gray-900 mb-4 flex items-center gap-2">
                         <UploadCloud size={18} className="text-indigo-600" />{' '}
                         Submit Signed Letter Of Intent
@@ -191,15 +191,15 @@ export default function LoiImageUploader({
 
                     <div
                         onClick={() => fileInputRef.current?.click()}
-                        className="group border-2 border-dashed border-gray-100 rounded-2xl py-16 px-4 text-center hover:border-indigo-300 hover:bg-indigo-50/30 transition-all cursor-pointer flex flex-col items-center justify-center bg-gray-50/50"
+                        className="group border-2 border-dashed border-slate-200/50 dark:border-gray-700/50 rounded-2xl py-16 px-4 text-center hover:border-indigo-300 hover:bg-indigo-50/30 transition-all cursor-pointer flex flex-col items-center justify-center bg-slate-100/50 dark:bg-gray-800/50"
                     >
-                        <div className="bg-white w-14 h-14 rounded-full shadow-sm flex items-center justify-center mb-4 group-hover:scale-110 transition-transform border border-gray-100">
+                        <div className="bg-white dark:bg-gray-900 w-14 h-14 rounded-full shadow-sm flex items-center justify-center mb-4 group-hover:scale-110 transition-transform border border-slate-200/50 dark:border-gray-700/50">
                             <UploadCloud className="h-6 w-6 text-indigo-600" />
                         </div>
 
                         {fileName ? (
                             <div className="flex items-center gap-2">
-                                <div className="flex items-center gap-2 text-indigo-600 font-bold bg-indigo-50 px-4 py-2 rounded-full text-xs">
+                                <div className="flex items-center gap-2 text-indigo-600 font-bold bg-indigo-50/80 dark:bg-indigo-900/20 px-4 py-2 rounded-full text-xs border border-indigo-200/30 dark:border-indigo-800/30 transition-colors duration-300">
                                     <CheckCircle size={14} /> {fileName}
                                 </div>
 

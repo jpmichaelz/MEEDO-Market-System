@@ -301,7 +301,7 @@ export default function VendorCompliance() {
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Vendor Compliance Monitoring" />
 
-            <div className="min-h-screen bg-gray-50 p-4">
+            <div className="min-h-screen bg-slate-100 dark:bg-gray-900 p-4 transition-colors duration-300">
                 {/* Page Header */}
                 <div className="mb-6">
                     <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
@@ -380,7 +380,7 @@ export default function VendorCompliance() {
                 </div>
 
                 {/* Search and Filter */}
-                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-4">
+                <div className="bg-slate-50/80 dark:bg-gray-800/80 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 p-3 mb-4 backdrop-blur-sm transition-colors duration-300">
                     <div className="flex flex-col md:flex-row gap-3">
                         <div className="flex-1 relative">
                             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
@@ -436,10 +436,10 @@ export default function VendorCompliance() {
                 </div>
 
                 {/* Vendor Compliance Table */}
-                <div className="rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm overflow-hidden">
+                <div className="rounded-md border border-slate-200/50 dark:border-slate-800/50 bg-slate-50/80 dark:bg-slate-950/80 shadow-sm overflow-hidden backdrop-blur-sm transition-colors duration-300">
                     <div className="overflow-x-auto">
                         <Table className="w-full">
-                            <TableHeader className="bg-slate-50/50 dark:bg-slate-900/50 sticky top-0 z-10">
+                            <TableHeader className="bg-slate-100/50 dark:bg-slate-900/50 sticky top-0 z-10 transition-colors duration-300">
                                 <TableRow className="hover:bg-transparent">
                                     <TableHead className="min-w-[180px] text-[10px] uppercase tracking-wider font-semibold py-2 px-3">
                                         Vendor Name
@@ -489,7 +489,7 @@ export default function VendorCompliance() {
                                     filteredVendors.map((vendor) => (
                                         <TableRow
                                             key={vendor.id}
-                                            className="group transition-colors hover:bg-slate-50/50 dark:hover:bg-slate-900/40"
+                                            className="group transition-colors hover:bg-slate-100/50 dark:hover:bg-slate-900/40 duration-200"
                                         >
                                             <TableCell className="py-3 px-4">
                                                 <div className="flex items-center gap-2">

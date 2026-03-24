@@ -64,10 +64,10 @@ export default function DigitalFileGenerator() {
         <>
             {/* LEFT SIDE: DIGITAL GENERATOR */}
             <div className="flex flex-col space-y-6">
-                <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                <div className="bg-slate-50/80 dark:bg-gray-800/80 rounded-2xl shadow-sm border border-slate-200/50 dark:border-gray-700/50 overflow-hidden backdrop-blur-sm transition-colors duration-300">
                     <div className="bg-indigo-600 p-4 text-white">
                         <div className="flex items-center gap-3">
-                            <div className="p-2 bg-white/20 rounded-lg">
+                            <div className="p-2 bg-white/20 dark:bg-white/10 rounded-lg border border-white/10 dark:border-white/5 transition-colors duration-300">
                                 <FileText size={24} />
                             </div>
 
@@ -96,7 +96,7 @@ export default function DigitalFileGenerator() {
                                     type="text"
                                     placeholder="e.g. Mayor Juan Dela Cruz"
                                     value={data.recipient}
-                                    className="w-full mt-1 text-sm border border-gray-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white transition-all shadow-sm"
+                                    className="w-full mt-1 text-sm border border-slate-300 dark:border-gray-600 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-900 transition-all shadow-sm"
                                     onChange={(e) =>
                                         setData('recipient', e.target.value)
                                     }
@@ -114,7 +114,7 @@ export default function DigitalFileGenerator() {
                                     type="text"
                                     placeholder="e.g. City Hall, Balingasag, Misamis Oriental"
                                     value={data.address}
-                                    className="w-full mt-1 text-sm border border-gray-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white transition-all shadow-sm"
+                                    className="w-full mt-1 text-sm border border-slate-300 dark:border-gray-600 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-900 transition-all shadow-sm"
                                     onChange={(e) =>
                                         setData('address', e.target.value)
                                     }
@@ -129,7 +129,7 @@ export default function DigitalFileGenerator() {
                                 </label>
 
                                 <select
-                                    className="w-full mt-1 text-sm border border-gray-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white transition-all shadow-sm"
+                                    className="w-full mt-1 text-sm border border-slate-300 dark:border-gray-600 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-900 transition-all shadow-sm"
                                     value={data.stallLocation}
                                     onChange={(e) =>
                                         setData('stallLocation', e.target.value)
@@ -161,7 +161,7 @@ export default function DigitalFileGenerator() {
                                 </label>
 
                                 <select
-                                    className="w-full mt-1 text-sm border border-gray-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white transition-all shadow-sm"
+                                    className="w-full mt-1 text-sm border border-slate-300 dark:border-gray-600 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-900 transition-all shadow-sm"
                                     value={data.section}
                                     onChange={(e) =>
                                         setData('section', e.target.value)
@@ -227,7 +227,7 @@ export default function DigitalFileGenerator() {
                             </button>
                         </div>
 
-                        <div className="flex items-center justify-center gap-2 text-[11px] text-gray-400 italic bg-gray-50 p-2 rounded-lg">
+                        <div className="flex items-center justify-center gap-2 text-[11px] text-gray-400 italic bg-slate-100/50 dark:bg-gray-800/50 p-2 rounded-lg border border-slate-200/30 dark:border-gray-700/30 transition-colors duration-300">
                             <span className="flex items-center gap-1">
                                 <InfoIcon size={14} /> Directly opens the print
                                 dialog window.

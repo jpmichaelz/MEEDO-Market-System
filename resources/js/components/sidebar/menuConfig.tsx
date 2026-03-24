@@ -51,7 +51,7 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
                 },
             ],
         },
-        { label: 'Reports', href: '/head/reports', icon: FileText },
+        { label: 'Reports & Analytics', href: '/head/reports', icon: FileText },
     ],
 
     vendor: [
@@ -74,11 +74,6 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             label: 'Manage Vendors',
             href: marketSupervisorRoutes.manageVendors.index().url,
             icon: UsersIcon,
-        },
-        {
-            label: 'Payments History',
-            href: marketSupervisorRoutes.payment.index().url,
-            icon: PhilippinePeso,
         },
         {
             label: 'Rental Applications',
@@ -104,6 +99,11 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             label: 'Reports & Analytics',
             href: marketSupervisorRoutes.paymentReports.index().url,
             icon: FileChartPie,
+        },
+        {
+            label: 'Payments History',
+            href: marketSupervisorRoutes.payment.index().url,
+            icon: PhilippinePeso,
         },
     ],
 

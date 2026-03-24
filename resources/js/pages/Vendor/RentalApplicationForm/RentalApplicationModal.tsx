@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/dialog';
 import rentalApplication from '@/routes/vendor/rental-application';
 import { router, usePage } from '@inertiajs/react';
+import axios from 'axios';
 import { CheckCircle2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -265,69 +266,18 @@ export default function RentalApplicationModal({
             return;
         }
 
-        // Use fetch with proper headers including authentication
-        console.log('🚀 Starting fetch request...');
-        fetch(rentalApplication.store().url, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN':
-                    document
-                        .querySelector('meta[name="csrf-token"]')
-                        ?.getAttribute('content') || '',
-                'X-Requested-With': 'XMLHttpRequest', // Important for Laravel to detect AJAX
-                Accept: 'application/json',
-            },
-            credentials: 'same-origin', // Important for cookies/session
-            body: JSON.stringify(submissionData),
-        })
-            .then((response) => {
-                console.log('📡 Response received:', response.status);
-                console.log('📡 Response headers:', response.headers);
-
-                // Check if response is actually JSON
-                const contentType = response.headers.get('content-type');
-                console.log('📡 Content-Type:', contentType);
-
-                if (!response.ok) {
-                    if (response.status === 401) {
-                        throw new Error(
-                            'Your session has expired. Please refresh the page and try again.',
-                        );
-                    }
-                    return response.text().then((text) => {
-                        console.log('📡 Error response text:', text);
-                        throw new Error(
-                            `HTTP error! status: ${response.status}, Response: ${text.substring(0, 200)}...`,
-                        );
-                    });
-                }
-
-                if (contentType && contentType.includes('application/json')) {
-                    return response.json();
-                } else {
-                    // If not JSON, read as text to see what we got
-                    return response.text().then((text) => {
-                        console.log(
-                            '📡 Non-JSON response:',
-                            text.substring(0, 500),
-                        );
-                        if (
-                            text.includes('<!DOCTYPE html>') &&
-                            text.includes('login')
-                        ) {
-                            throw new Error(
-                                'Your session has expired. Please refresh the page and log in again.',
-                            );
-                        }
-                        throw new Error(
-                            `Expected JSON but got ${contentType}. Response: ${text.substring(0, 200)}...`,
-                        );
-                    });
-                }
+        // Use axios with proper headers to automatically handle CSRF token
+        console.log('🚀 Starting axios request...');
+        axios
+            .post(rentalApplication.store().url, submissionData, {
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest', // Important for Laravel to detect AJAX
+                },
+                withCredentials: true, // Important for cookies/session
             })
-            .then((data) => {
-                console.log('✅ REQUEST SUCCESSFUL', data);
+            .then((response) => {
+                console.log('✅ REQUEST SUCCESSFUL', response.data);
                 console.log('✅ About to set isSubmitted to true');
                 setIsProcessing(false);
                 setIsSubmitted(true);
@@ -342,9 +292,24 @@ export default function RentalApplicationModal({
                 setIsProcessing(false);
                 setIsSubmitting(false);
                 setCurrentStep(3);
+
+                let errorMessage = 'Please check the highlighted fields.';
+                if (axios.isAxiosError(error)) {
+                    if (error.response?.status === 401) {
+                        errorMessage =
+                            'Your session has expired. Please refresh the page and try again.';
+                    } else if (error.response?.status === 419) {
+                        errorMessage =
+                            'Session expired (CSRF mismatch). Please refresh the page and try again.';
+                    } else if (error.response?.data?.message) {
+                        errorMessage = error.response.data.message;
+                    }
+                } else if (error instanceof Error) {
+                    errorMessage = error.message;
+                }
+
                 toast.error('Unable to submit application', {
-                    description:
-                        error.message || 'Please check the highlighted fields.',
+                    description: errorMessage,
                     duration: 6000,
                 });
             })
@@ -377,12 +342,12 @@ export default function RentalApplicationModal({
                     </DialogHeader>
                     <div className="text-center py-6">
                         <div className="flex justify-center mb-6">
-                            <div className="w-20 h-20 rounded-full bg-emerald-100 flex items-center justify-center">
+                            <div className="bg-emerald-50/80 dark:bg-emerald-900/20 w-20 h-20 rounded-full flex items-center justify-center border border-emerald-200/50 dark:border-emerald-800/50 transition-colors duration-300">
                                 <CheckCircle2 className="w-10 h-10 text-emerald-600" />
                             </div>
                         </div>
 
-                        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6 text-sm">
+                        <div className="bg-amber-50/80 dark:bg-amber-900/20 border border-amber-200/50 dark:border-amber-800/50 rounded-lg p-4 mb-6 text-sm backdrop-blur-sm transition-colors duration-300">
                             <div className="flex gap-2.5 items-start justify-center">
                                 <div className="text-amber-600 mt-0.5 text-lg">
                                     ⏳

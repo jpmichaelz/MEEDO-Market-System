@@ -100,10 +100,10 @@ function ZoomControls({ scale }: { scale: number }) {
 
     return (
         <>
-            <div className="absolute top-4 right-4 z-30 flex flex-col bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden">
+            <div className="absolute top-4 right-4 z-30 flex flex-col bg-slate-50/80 dark:bg-gray-800/80 rounded-lg shadow-md border border-slate-200/50 dark:border-gray-700/50 overflow-hidden backdrop-blur-sm transition-colors duration-300">
                 <button
                     onClick={() => zoomIn()}
-                    className="p-2.5 hover:bg-gray-100 transition-colors border-b border-gray-200"
+                    className="p-2.5 hover:bg-slate-200/50 dark:hover:bg-gray-700/50 transition-colors border-b border-slate-200/50 dark:border-gray-700/50 transition-colors duration-200"
                     title="Zoom in"
                 >
                     <svg
@@ -122,7 +122,7 @@ function ZoomControls({ scale }: { scale: number }) {
                 </button>
                 <button
                     onClick={() => zoomOut()}
-                    className="p-2.5 hover:bg-gray-100 transition-colors border-b border-gray-200"
+                    className="p-2.5 hover:bg-slate-200/50 dark:hover:bg-gray-700/50 transition-colors border-b border-slate-200/50 dark:border-gray-700/50 transition-colors duration-200"
                     title="Zoom out"
                 >
                     <svg
@@ -141,7 +141,7 @@ function ZoomControls({ scale }: { scale: number }) {
                 </button>
                 <button
                     onClick={() => resetTransform()}
-                    className="p-2.5 hover:bg-gray-100 transition-colors"
+                    className="p-2.5 hover:bg-slate-200/50 dark:hover:bg-gray-700/50 transition-colors transition-colors duration-200"
                     title="Reset view"
                 >
                     <svg
@@ -160,7 +160,7 @@ function ZoomControls({ scale }: { scale: number }) {
                 </button>
             </div>
 
-            <div className="absolute top-4 left-4 z-30 bg-white rounded-lg shadow-md border border-gray-200 px-3 py-2 text-xs font-medium text-gray-700">
+            <div className="absolute top-4 left-4 z-30 bg-slate-50/80 dark:bg-gray-800/80 rounded-lg shadow-md border border-slate-200/50 dark:border-gray-700/50 px-3 py-2 text-xs font-medium text-gray-700 backdrop-blur-sm transition-colors duration-300">
                 Zoom: {Math.round(scale * 100)}%
             </div>
         </>
@@ -340,9 +340,9 @@ export default function StallMap({ stalls: initialStalls }: StallMapsProps) {
         >
             <Head title="Stall Mapping" />
 
-            <div className="p-6">
-                <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-                    <div className="p-4 border-b border-gray-200">
+            <div className="p-6 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
+                <div className="bg-slate-50/80 dark:bg-gray-800/80 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 overflow-hidden backdrop-blur-sm transition-colors duration-300">
+                    <div className="p-4 border-b border-slate-200/50 dark:border-gray-700/50 transition-colors duration-300">
                         <h1 className="text-2xl font-semibold text-gray-900">
                             Public Gymnasium Floor Plan
                         </h1>
@@ -354,7 +354,7 @@ export default function StallMap({ stalls: initialStalls }: StallMapsProps) {
 
                     {/* ── Map container ── */}
                     <div
-                        className="h-[70vh] bg-gray-100 relative overflow-hidden"
+                        className="h-[70vh] bg-slate-200/50 dark:bg-gray-800/50 relative overflow-hidden transition-colors duration-300"
                         ref={mapRef}
                     >
                         <TransformWrapper
@@ -372,7 +372,7 @@ export default function StallMap({ stalls: initialStalls }: StallMapsProps) {
                                 <ZoomControls scale={currentScale} />
 
                                 {/* Legend */}
-                                <div className="absolute top-16 left-4 z-30 bg-white rounded-lg shadow-md border border-gray-200 p-2.5 flex flex-col gap-2 min-w-[120px]">
+                                <div className="absolute top-16 left-4 z-30 bg-slate-50/80 dark:bg-gray-800/80 rounded-lg shadow-md border border-slate-200/50 dark:border-gray-700/50 p-2.5 flex flex-col gap-2 min-w-[120px] backdrop-blur-sm transition-colors duration-300">
                                     {LEGEND.map(({ color, border, label }) => (
                                         <div
                                             key={label}
@@ -473,7 +473,7 @@ export default function StallMap({ stalls: initialStalls }: StallMapsProps) {
                                 <div className="flex flex-col h-full">
                                     <div className="flex-1 overflow-y-auto p-2">
                                         <div className="grid grid-cols-2 gap-2">
-                                            <div className="bg-white p-3 rounded-lg border border-gray-200">
+                                            <div className="bg-slate-50/80 dark:bg-gray-800/50 p-3 rounded-lg border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
                                                 <p className="text-[10px] text-gray-500 font-bold uppercase">
                                                     Stall
                                                 </p>
@@ -482,7 +482,7 @@ export default function StallMap({ stalls: initialStalls }: StallMapsProps) {
                                                 </p>
                                             </div>
 
-                                            <div className="bg-white p-3 rounded-lg border border-gray-200">
+                                            <div className="bg-slate-50/80 dark:bg-gray-800/50 p-3 rounded-lg border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
                                                 <p className="text-[10px] text-gray-500 font-bold uppercase">
                                                     Establishment
                                                 </p>
@@ -494,7 +494,7 @@ export default function StallMap({ stalls: initialStalls }: StallMapsProps) {
                                                 </p>
                                             </div>
 
-                                            <div className="bg-white p-3 rounded-lg border border-gray-200">
+                                            <div className="bg-slate-50/80 dark:bg-gray-800/50 p-3 rounded-lg border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
                                                 <p className="text-[10px] text-gray-500 font-bold uppercase">
                                                     Status
                                                 </p>
@@ -517,7 +517,7 @@ export default function StallMap({ stalls: initialStalls }: StallMapsProps) {
                                             </div>
 
                                             {stall.rental_rate && (
-                                                <div className="bg-white p-3 rounded-lg border border-gray-200">
+                                                <div className="bg-slate-50/80 dark:bg-gray-800/50 p-3 rounded-lg border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
                                                     <p className="text-[10px] text-gray-500 font-bold uppercase">
                                                         Monthly Rate
                                                     </p>
@@ -588,9 +588,9 @@ export default function StallMap({ stalls: initialStalls }: StallMapsProps) {
                                         </div>
                                     </div>
 
-                                    <div className="px-5 py-3 bg-gray-100 border-t border-gray-200 text-[10px] text-gray-500 flex justify-between">
+                                    <div className="px-5 py-3 bg-slate-200/50 dark:bg-gray-800/50 border-t border-slate-200/50 dark:border-gray-700/50 text-[10px] text-gray-500 flex justify-between transition-colors duration-300">
                                         <span>SYSTEM ID: {stall.id}</span>
-                                        <span className="bg-gray-200 px-1.5 py-0.5 rounded uppercase">
+                                        <span className="bg-slate-300/50 dark:bg-gray-700/50 px-1.5 py-0.5 rounded uppercase transition-colors duration-300">
                                             {stall.gym_id}
                                         </span>
                                     </div>
