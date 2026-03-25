@@ -1,10 +1,10 @@
 import type { Payment } from './payment_types';
 
 // Format currency
-export const formatCurrency = (amount: number) => {
+export const formatCurrency = (amount: number, currency: string = 'PHP') => {
     return new Intl.NumberFormat('en-PH', {
         style: 'currency',
-        currency: 'PHP',
+        currency: currency,
     }).format(amount);
 };
 
@@ -34,28 +34,38 @@ export const getStatusBadge = (status: string) => {
     }
 };
 
-// Get type badge styling
-export const getPaymentTypeBadge = (type: string) => {
-    const variants = {
-        rental: 'bg-blue-50 text-blue-700 border-blue-200',
-        water_billing: 'bg-cyan-50 text-cyan-700 border-cyan-200',
-    };
-    return variants[type as keyof typeof variants] || variants.rental;
-};
-
-// Handle view receipt
-export const handleViewReceipt = (payment: Payment) => {
-    if (payment.receiptUrl) {
-        window.open(payment.receiptUrl, '_blank');
-    }
-};
-
 // Handle download receipt
 export const handleDownloadReceipt = (payment: Payment) => {
+    console.log('handleDownloadReceipt called with:', payment);
     if (payment.receiptUrl) {
+        console.log('Downloading receipt URL:', payment.receiptUrl);
         const link = document.createElement('a');
         link.href = payment.receiptUrl;
         link.download = `receipt-${payment.referenceNumber}.pdf`;
+        document.body.appendChild(link);
         link.click();
+        document.body.removeChild(link);
+    } else {
+        console.log('No receipt URL available');
+    }
+};
+
+// Get payment status display
+export const getPaymentStatusDisplay = (status: string) => {
+    switch (status) {
+        case 'completed':
+            return 'Completed';
+        case 'pending':
+            return 'Pending';
+        case 'failed':
+            return 'Failed';
+        case 'refunded':
+            return 'Refunded';
+        case 'Partial':
+            return 'Partial';
+        case 'overdue':
+            return 'Overdue';
+        default:
+            return status;
     }
 };

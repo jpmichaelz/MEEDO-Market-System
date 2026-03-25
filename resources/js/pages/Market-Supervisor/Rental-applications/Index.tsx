@@ -82,6 +82,7 @@ export default function RentalApplicationsIndex() {
         alphabeticalSort: '' as '' | 'asc' | 'desc',
         dateSort: '' as '' | 'asc' | 'desc',
         applicationStatus: '',
+        establishment: '',
     });
 
     const handleFilterChange = (key: string, value: string) => {
@@ -110,6 +111,13 @@ export default function RentalApplicationsIndex() {
         if (filters.applicationStatus) {
             filtered = filtered.filter(
                 (app) => app.application_status === filters.applicationStatus,
+            );
+        }
+
+        // Establishment filter
+        if (filters.establishment) {
+            filtered = filtered.filter(
+                (app) => app.stall?.establishment === filters.establishment,
             );
         }
 

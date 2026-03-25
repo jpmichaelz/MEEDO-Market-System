@@ -1,19 +1,28 @@
 import { Head, Link } from '@inertiajs/react';
 import {
     AlertCircle,
+    Building,
     Calendar,
     DollarSign,
     FileText,
     MapPin,
     Plus,
     Receipt,
+    RefreshCw,
+    SquareArrowOutUpRight,
     Store,
     Upload,
     User,
 } from 'lucide-react';
 
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
+
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem, PageProps } from '@/types';
+
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Dashboard', href: '/vendor/dashboard' },
+];
 
 interface VendorDashboardProps extends PageProps {
     auth: {
@@ -43,10 +52,51 @@ interface VendorDashboardProps extends PageProps {
     };
 }
 
-const breadcrumbs: BreadcrumbItem[] = [
+const recentActivities = [
     {
-        title: 'Dashboard',
-        href: '/vendor/dashboard',
+        id: 1,
+        type: 'Payment',
+        title: 'Payment received',
+        description: 'Monthly rental payment',
+        time: '2 hours ago',
+        icon: DollarSign,
+        color: 'text-emerald-600',
+    },
+    {
+        id: 2,
+        type: 'Document',
+        title: 'Document uploaded',
+        description: 'Business permit renewed',
+        time: '3 hours ago',
+        icon: FileText,
+        color: 'text-blue-600',
+    },
+    {
+        id: 3,
+        type: 'Stall',
+        title: 'Stall inspection completed',
+        description: 'Routine inspection passed',
+        time: '5 hours ago',
+        icon: Building,
+        color: 'text-purple-600',
+    },
+    {
+        id: 4,
+        type: 'Account',
+        title: 'Profile updated',
+        description: 'Contact information updated',
+        time: '6 hours ago',
+        icon: User,
+        color: 'text-blue-600',
+    },
+    {
+        id: 5,
+        type: 'Payment',
+        title: 'Payment due soon',
+        description: 'Next rental payment in 3 days',
+        time: '1 day ago',
+        icon: AlertCircle,
+        color: 'text-amber-600',
     },
 ];
 
@@ -56,9 +106,20 @@ export default function VendorDashboard({ auth }: VendorDashboardProps) {
     const isApproved = vendor?.approval_status === 'approved';
     const isActive = vendor?.account_status === 'active';
 
+    // Update stall utilization data for vendor's stall
+    const stallStatusData = activeRental
+        ? [
+              { name: 'Occupied', value: 1 },
+              { name: 'Vacant', value: 0 },
+          ]
+        : [
+              { name: 'Occupied', value: 0 },
+              { name: 'Vacant', value: 1 },
+          ];
+
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
-            <Head title="Vendor Dashboard" />
+            <Head title="Dashboard" />
 
             <div className="p-4 md:p-6 bg-slate-100 dark:bg-gray-900 space-y-6 transition-colors duration-300">
                 {/* Status Alert */}
@@ -99,66 +160,118 @@ export default function VendorDashboard({ auth }: VendorDashboardProps) {
                 )}
 
                 {/* METRICS - 4 COLUMNS */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {/* Card 1 - Vendor Info */}
-                    <div className="bg-gradient-to-br from-blue-400 to-blue-500 p-4 rounded-lg text-white flex justify-between">
-                        <div>
-                            <p className="text-xs">Vendor Name</p>
-                            <p className="text-lg font-bold">
-                                {vendor?.first_name} {vendor?.last_name}
-                            </p>
-                            <p className="text-xs">
-                                {vendor?.account_status || 'Unknown'}
-                            </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    {/* Card 1: Vendor Info */}
+                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-all duration-200 hover:border-blue-300 hover:from-blue-100 hover:to-blue-200">
+                        <div className="flex items-start space-x-3">
+                            <div className="p-2 bg-blue-500 rounded-lg shadow-sm">
+                                <User className="w-4 h-4 text-white" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <p className="text-xs font-medium text-blue-700 uppercase tracking-wide">
+                                    Vendor Name
+                                </p>
+                                <p className="text-xl font-bold text-blue-900 mt-0.5">
+                                    {vendor?.first_name} {vendor?.last_name}
+                                </p>
+                                <p className="text-xs text-blue-600 mt-0.5">
+                                    {vendor?.account_status || 'Active'}
+                                </p>
+                            </div>
                         </div>
-                        <User className="w-8 h-8" />
                     </div>
 
-                    {/* Card 2 - Stall Status */}
-                    <div className="bg-gradient-to-br from-emerald-400 to-emerald-500 p-4 rounded-lg text-white flex justify-between">
-                        <div>
-                            <p className="text-xs">Stall Number</p>
-                            <p className="text-xl font-bold">
-                                {activeRental?.stall_number || 'None'}
-                            </p>
-                            <p className="text-xs">
-                                {activeRental ? 'Active' : 'No Stall'}
-                            </p>
+                    {/* Card 2: Stall Status */}
+                    <div className="bg-gradient-to-br from-sky-50 to-sky-100 border border-sky-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-all duration-200 hover:border-sky-300 hover:from-sky-100 hover:to-sky-200">
+                        {activeRental && (
+                            <Link
+                                href="/vendor/stall-details"
+                                className="float-right p-1.5 rounded-md bg-white/80 text-sky-600 hover:bg-white transition-colors backdrop-blur-sm"
+                            >
+                                <SquareArrowOutUpRight className="w-3.5 h-3.5" />
+                            </Link>
+                        )}
+                        <div className="flex items-start space-x-3">
+                            <div className="p-2 bg-sky-500 rounded-lg shadow-sm">
+                                <Store className="w-4 h-4 text-white" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <p className="text-xs font-medium text-sky-700 uppercase tracking-wide">
+                                    Stall Number
+                                </p>
+                                <p className="text-xl font-bold text-sky-900 mt-0.5">
+                                    {activeRental?.stall_number || 'None'}
+                                </p>
+                                <p className="text-xs text-sky-600 mt-0.5">
+                                    {activeRental ? 'Active' : 'No Stall'}
+                                </p>
+                            </div>
                         </div>
-                        <Store className="w-8 h-8" />
                     </div>
 
-                    {/* Card 3 - Monthly Rent */}
-                    <div className="bg-gradient-to-br from-purple-400 to-purple-500 p-4 rounded-lg text-white flex justify-between">
-                        <div>
-                            <p className="text-xs">Monthly Rent</p>
-                            <p className="text-xl font-bold">
-                                ₱{activeRental?.monthly_rent || '0'}
-                            </p>
-                            <p className="text-xs">Rental Rate</p>
+                    {/* Card 3: Monthly Rent */}
+                    <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 border border-indigo-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-all duration-200 hover:border-indigo-300 hover:from-indigo-100 hover:to-indigo-200">
+                        {activeRental && (
+                            <Link
+                                href="/vendor/payment-history"
+                                className="float-right p-1.5 rounded-md bg-white/80 text-indigo-600 hover:bg-white transition-colors backdrop-blur-sm"
+                            >
+                                <SquareArrowOutUpRight className="w-3.5 h-3.5" />
+                            </Link>
+                        )}
+                        <div className="flex items-start space-x-3">
+                            <div className="p-2 bg-indigo-500 rounded-lg shadow-sm">
+                                <DollarSign className="w-4 h-4 text-white" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <p className="text-xs font-medium text-indigo-700 uppercase tracking-wide">
+                                    Monthly Rent
+                                </p>
+                                <p className="text-xl font-bold text-indigo-900 mt-0.5">
+                                    ₱{activeRental?.monthly_rent || '0'}
+                                </p>
+                                <p className="text-xs text-indigo-600 mt-0.5">
+                                    Rental Rate
+                                </p>
+                            </div>
                         </div>
-                        <DollarSign className="w-8 h-8" />
                     </div>
 
-                    {/* Card 4 - Rental Status */}
-                    <div className="bg-gradient-to-br from-amber-400 to-amber-500 p-4 rounded-lg text-white flex justify-between">
-                        <div>
-                            <p className="text-xs">Rental Status</p>
-                            <p className="text-lg font-bold">
-                                {activeRental
-                                    ? new Date(
-                                          activeRental.end_date,
-                                      ).toLocaleDateString('en-US', {
-                                          month: 'short',
-                                          day: 'numeric',
-                                      })
-                                    : 'N/A'}
-                            </p>
-                            <p className="text-xs">
-                                {activeRental ? 'End Date' : 'No Active Rental'}
-                            </p>
+                    {/* Card 4: Rental Status */}
+                    <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 border border-emerald-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-all duration-200 hover:border-emerald-300 hover:from-emerald-100 hover:to-emerald-200">
+                        {activeRental && (
+                            <Link
+                                href="/vendor/stall-details"
+                                className="float-right p-1.5 rounded-md bg-white/80 text-emerald-600 hover:bg-white transition-colors backdrop-blur-sm"
+                            >
+                                <SquareArrowOutUpRight className="w-3.5 h-3.5" />
+                            </Link>
+                        )}
+                        <div className="flex items-start space-x-3">
+                            <div className="p-2 bg-emerald-500 rounded-lg shadow-sm">
+                                <Calendar className="w-4 h-4 text-white" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <p className="text-xs font-medium text-emerald-700 uppercase tracking-wide">
+                                    Rental Status
+                                </p>
+                                <p className="text-xl font-bold text-emerald-900 mt-0.5">
+                                    {activeRental
+                                        ? new Date(
+                                              activeRental.end_date,
+                                          ).toLocaleDateString('en-US', {
+                                              month: 'short',
+                                              day: 'numeric',
+                                          })
+                                        : 'N/A'}
+                                </p>
+                                <p className="text-xs text-emerald-600 mt-0.5">
+                                    {activeRental
+                                        ? 'End Date'
+                                        : 'No Active Rental'}
+                                </p>
+                            </div>
                         </div>
-                        <Calendar className="w-8 h-8" />
                     </div>
                 </div>
 
@@ -284,7 +397,7 @@ export default function VendorDashboard({ auth }: VendorDashboardProps) {
                                             : 'bg-gray-100 text-gray-800'
                                     }`}
                                 >
-                                    {vendor?.account_status || 'Unknown'}
+                                    {vendor?.account_status || 'Active'}
                                 </span>
                             </div>
 
@@ -403,25 +516,104 @@ export default function VendorDashboard({ auth }: VendorDashboardProps) {
                     </div>
                 )}
 
-                {/* NO RENTAL STATE */}
-                {!activeRental && isApproved && (
-                    <div className="bg-white p-8 rounded-lg shadow-sm text-center">
-                        <Store className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-                        <h3 className="text-lg font-medium text-gray-900 mb-2">
-                            No Active Stall Rental
-                        </h3>
-                        <p className="text-gray-500 mb-6">
-                            Apply for a stall rental to start your business
-                        </p>
-                        <Link
-                            href="/vendor/rental-application"
-                            className="inline-flex items-center px-6 py-3 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 transition-colors"
-                        >
-                            <Plus className="w-5 h-5 mr-2" />
-                            Apply for Stall
-                        </Link>
+                {/* STALL STATUS CHART - FULL WIDTH */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    {/* Stall Status Chart */}
+                    <div className="bg-slate-50/80 dark:bg-gray-800/80 p-4 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
+                        <div className="flex items-center justify-between mb-4">
+                            <h2 className="font-semibold text-gray-900">
+                                Stall Status
+                            </h2>
+                            <button
+                                onClick={() => window.location.reload()}
+                                className="p-1.5 rounded-md bg-white/80 text-gray-600 hover:bg-white hover:text-gray-900 transition-colors backdrop-blur-sm"
+                                title="Refresh data"
+                            >
+                                <RefreshCw className="w-3.5 h-3.5" />
+                            </button>
+                        </div>
+                        <ResponsiveContainer width="100%" height={200}>
+                            <PieChart>
+                                <Pie
+                                    data={stallStatusData}
+                                    cx="50%"
+                                    cy="50%"
+                                    innerRadius={60}
+                                    outerRadius={80}
+                                    paddingAngle={5}
+                                    dataKey="value"
+                                >
+                                    {stallStatusData.map((entry, index) => (
+                                        <Cell
+                                            key={`cell-${index}`}
+                                            fill={
+                                                entry.name === 'Occupied'
+                                                    ? '#3b82f6'
+                                                    : '#e5e7eb'
+                                            }
+                                        />
+                                    ))}
+                                </Pie>
+                                <Tooltip />
+                            </PieChart>
+                        </ResponsiveContainer>
+                        <div className="flex justify-center gap-6 mt-4">
+                            <div className="flex items-center gap-2">
+                                <div className="w-3 h-3 bg-blue-500 rounded"></div>
+                                <span className="text-sm text-gray-700">
+                                    Occupied
+                                </span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <div className="w-3 h-3 bg-gray-200 rounded"></div>
+                                <span className="text-sm text-gray-700">
+                                    Vacant
+                                </span>
+                            </div>
+                        </div>
                     </div>
-                )}
+
+                    {/* Recent Activity */}
+                    <div className="bg-slate-50/80 dark:bg-gray-800/80 p-4 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
+                        <div className="flex items-center justify-between mb-4">
+                            <h2 className="font-semibold text-gray-900">
+                                Recent Activity
+                            </h2>
+                            <button
+                                onClick={() => window.location.reload()}
+                                className="p-1.5 rounded-md bg-white/80 text-gray-600 hover:bg-white hover:text-gray-900 transition-colors backdrop-blur-sm"
+                                title="Refresh data"
+                            >
+                                <RefreshCw className="w-3.5 h-3.5" />
+                            </button>
+                        </div>
+                        <div className="space-y-3">
+                            {recentActivities.map((activity) => (
+                                <div
+                                    key={activity.id}
+                                    className="flex items-start gap-3 p-3 bg-white/50 dark:bg-gray-900/50 rounded-lg border border-gray-100 dark:border-gray-700/50 transition-colors duration-200"
+                                >
+                                    <div
+                                        className={`p-2 rounded-lg border border-gray-200/30 dark:border-gray-700/30 transition-colors duration-300 ${activity.color}`}
+                                    >
+                                        <activity.icon className="h-4 w-4" />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <p className="font-medium text-gray-900 text-sm">
+                                            {activity.title}
+                                        </p>
+                                        <p className="text-xs text-gray-500">
+                                            {activity.description}
+                                        </p>
+                                        <p className="text-xs text-gray-400 mt-1">
+                                            {activity.time}
+                                        </p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
             </div>
         </AppSidebarLayout>
     );

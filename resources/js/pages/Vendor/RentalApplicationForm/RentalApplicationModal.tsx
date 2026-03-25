@@ -392,7 +392,7 @@ export default function RentalApplicationModal({
     return (
         <Dialog open={isOpen} onOpenChange={handleClose}>
             <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
-                <DialogHeader className="border-b-2 border-blue-500 py-2">
+                <DialogHeader className="border-b-2 border-blue-500">
                     <DialogTitle className="text-xl text-center sm:text-2xl font-bold text-blue-600 ">
                         Stall Rental Application
                     </DialogTitle>
@@ -402,13 +402,13 @@ export default function RentalApplicationModal({
                     </DialogDescription>
                 </DialogHeader>
 
-                <div className="mt-4">
+                <div className="">
                     <HorizontalStepper
                         currentStep={isSubmitted ? 5 : currentStep}
                         isSubmitted={isSubmitted}
                     />
 
-                    <form onSubmit={handleSubmit} className="mt-6">
+                    <form onSubmit={handleSubmit} className="mt-2">
                         <div className="bg-white rounded-lg border">
                             <RentalApplicationDetails
                                 currentStep={currentStep}
@@ -418,7 +418,7 @@ export default function RentalApplicationModal({
                             />
                         </div>
 
-                        <div className="flex justify-between items-center mt-6 pt-4 border-t">
+                        <div className="flex justify-between items-center mt-4 pt-4 border-t">
                             <div>
                                 {currentStep > 1 && (
                                     <Button
@@ -427,6 +427,7 @@ export default function RentalApplicationModal({
                                         onClick={prevStep}
                                         disabled={isSubmitting}
                                         size="sm"
+                                        className="text-sm"
                                     >
                                         Previous
                                     </Button>
@@ -440,7 +441,7 @@ export default function RentalApplicationModal({
                                         disabled={
                                             !isStepValid() || isSubmitting
                                         }
-                                        className="bg-blue-600 hover:bg-blue-700 min-w-[110px]"
+                                        className="bg-blue-600 hover:bg-blue-700 min-w-[110px] cursor-pointer"
                                         size="sm"
                                     >
                                         Next

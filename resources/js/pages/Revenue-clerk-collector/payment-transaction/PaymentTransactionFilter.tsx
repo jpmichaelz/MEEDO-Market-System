@@ -4,7 +4,7 @@ import AlphabeticalSortFilter from '@/components/Filters/AlphabeticalSortFilter'
 import DateSortFilter from '@/components/Filters/DateSortFilter';
 import SearchBarFilter from '@/components/Filters/SearchBarFilter';
 import StatusFilter from '@/components/Filters/StatusFilter';
-import type { PaymentFilters } from './payment_types';
+import type { PaymentFilters, SortDirection } from './payment_types';
 
 interface PaymentTransactionFilterProps {
     filters: PaymentFilters;
@@ -16,24 +16,26 @@ export default function PaymentTransactionFilter({
     onFilterChange,
 }: PaymentTransactionFilterProps) {
     return (
-        <div className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3 sm:py-4 transition-colors duration-300">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+        <div className="w-full border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 py-4 transition-colors duration-300">
+            <div className="flex flex-col sm:flex-row gap-4 items-center">
                 <SearchBarFilter
                     value={filters.search}
                     onChange={(value) => onFilterChange('search', value)}
-                    placeholder="Search vendors by name or email..."
-                    className="w-full"
+                    placeholder="Search by reference, vendor, email, stall number (e.g., GYM-8),"
+                    className="flex-1 min-w-[300px]"
                 />
                 <AlphabeticalSortFilter
                     value={filters.alphabeticalSort}
-                    onChange={(value) =>
+                    onChange={(value: SortDirection) =>
                         onFilterChange('alphabeticalSort', value)
                     }
                     className="cursor-pointer"
                 />
                 <DateSortFilter
                     value={filters.dateSort}
-                    onChange={(value) => onFilterChange('dateSort', value)}
+                    onChange={(value: SortDirection) =>
+                        onFilterChange('dateSort', value)
+                    }
                     label="Created"
                     className="cursor-pointer"
                 />
@@ -46,7 +48,13 @@ export default function PaymentTransactionFilter({
                             value: 'paid',
                             label: 'Paid',
                             icon: <CheckCircle className="w-4 h-4" />,
-                            color: 'green',
+                            color: 'blue',
+                        },
+                        {
+                            value: 'unpaid',
+                            label: 'Unpaid',
+                            icon: <XCircle className="w-4 h-4" />,
+                            color: 'gray',
                         },
                         {
                             value: 'overdue',

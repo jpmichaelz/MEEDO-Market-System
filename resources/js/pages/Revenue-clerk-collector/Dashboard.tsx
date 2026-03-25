@@ -109,7 +109,7 @@ export default function RevenueDashboard({
                 {/* METRICS - 4 COLUMNS */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     {/* Card 1: Total Revenue */}
-                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-all duration-200 hover:border-blue-300 hover:from-blue-100 hover:to-blue-200">
+                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-4 shadow-lg hover:shadow-xl hover:scale-105 hover:-translate-y-1 transition-all duration-300 ease-out hover:from-blue-100 hover:to-blue-200 cursor-pointer">
                         <button
                             onClick={handleExportCSV}
                             className="float-right p-1.5 rounded-md bg-white/80 text-blue-600 hover:bg-white transition-colors backdrop-blur-sm"
@@ -135,25 +135,25 @@ export default function RevenueDashboard({
                     </div>
 
                     {/* Card 2: Paid Payments */}
-                    <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 border border-emerald-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-all duration-200 hover:border-emerald-300 hover:from-emerald-100 hover:to-emerald-200">
+                    <div className="bg-gradient-to-br from-amber-50 to-amber-100 rounded-lg p-4 shadow-lg hover:shadow-xl hover:scale-105 hover:-translate-y-1 transition-all duration-300 ease-out hover:from-amber-100 hover:to-amber-200 cursor-pointer">
                         <Link
                             href={route('rcc.payment-transaction.index')}
-                            className="float-right p-1.5 rounded-md bg-white/80 text-emerald-600 hover:bg-white transition-colors backdrop-blur-sm"
+                            className="float-right p-1.5 rounded-md bg-white/80 text-amber-600 hover:bg-white transition-colors backdrop-blur-sm"
                         >
                             <SquareArrowOutUpRight className="w-3.5 h-3.5" />
                         </Link>
                         <div className="flex items-start space-x-3">
-                            <div className="p-2 bg-emerald-500 rounded-lg shadow-sm">
+                            <div className="p-2 bg-amber-500 rounded-lg shadow-sm">
                                 <CheckCircle className="w-4 h-4 text-white" />
                             </div>
                             <div className="flex-1 min-w-0">
-                                <p className="text-xs font-medium text-emerald-700 uppercase tracking-wide">
+                                <p className="text-xs font-medium text-amber-700 uppercase tracking-wide">
                                     Paid
                                 </p>
-                                <p className="text-xl font-bold text-emerald-900 mt-0.5">
+                                <p className="text-xl font-bold text-amber-900 mt-0.5">
                                     {stats.paidPayments}
                                 </p>
-                                <p className="text-xs text-emerald-600 mt-0.5">
+                                <p className="text-xs text-amber-600 mt-0.5">
                                     Payments
                                 </p>
                             </div>
@@ -161,7 +161,7 @@ export default function RevenueDashboard({
                     </div>
 
                     {/* Card 3: Partial Payments */}
-                    <div className="bg-gradient-to-br from-amber-50 to-amber-100 border border-amber-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-all duration-200 hover:border-amber-300 hover:from-amber-100 hover:to-amber-200">
+                    <div className="bg-gradient-to-br from-amber-50 to-amber-100 rounded-lg p-4 shadow-lg hover:shadow-xl hover:scale-105 hover:-translate-y-1 transition-all duration-300 ease-out hover:from-amber-100 hover:to-amber-200 cursor-pointer">
                         <Link
                             href={route('rcc.payments-history.index')}
                             className="float-right p-1.5 rounded-md bg-white/80 text-amber-600 hover:bg-white transition-colors backdrop-blur-sm"
@@ -187,27 +187,27 @@ export default function RevenueDashboard({
                     </div>
 
                     {/* Card 4: Overdue */}
-                    <div className="bg-gradient-to-br from-red-50 to-red-100 border border-red-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-all duration-200 hover:border-red-300 hover:from-red-100 hover:to-red-200">
+                    <div className="bg-gradient-to-br from-red-100 to-red-200 rounded-lg p-4 shadow-lg hover:shadow-xl hover:scale-105 hover:-translate-y-1 transition-all duration-300 ease-out hover:from-red-200 hover:to-red-300 cursor-pointer">
                         <Link
                             href={route('rcc.payments-history.index', {
                                 status: 'overdue',
                             })}
-                            className="float-right p-1.5 rounded-md bg-white/80 text-red-600 hover:bg-white transition-colors backdrop-blur-sm"
+                            className="float-right p-1.5 rounded-md bg-white/80 text-red-700 hover:bg-white transition-colors backdrop-blur-sm"
                         >
                             <SquareArrowOutUpRight className="w-3.5 h-3.5" />
                         </Link>
                         <div className="flex items-start space-x-3">
-                            <div className="p-2 bg-red-500 rounded-lg shadow-sm">
+                            <div className="p-2 bg-red-600 rounded-lg shadow-sm">
                                 <AlertTriangle className="w-4 h-4 text-white" />
                             </div>
                             <div className="flex-1 min-w-0">
-                                <p className="text-xs font-medium text-red-700 uppercase tracking-wide">
+                                <p className="text-xs font-medium text-red-800 uppercase tracking-wide">
                                     Overdue
                                 </p>
                                 <p className="text-xl font-bold text-red-900 mt-0.5">
                                     {stats.overduePayments}
                                 </p>
-                                <p className="text-xs text-red-600 mt-0.5">
+                                <p className="text-xs text-red-700 mt-0.5">
                                     Need attention
                                 </p>
                             </div>
@@ -218,7 +218,7 @@ export default function RevenueDashboard({
                 {/* CHARTS ROW */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                     {/* Recent Transactions - WIDER */}
-                    <div className="lg:col-span-2 bg-slate-50/80 dark:bg-gray-800/80 p-4 rounded-lg shadow-sm border border-slate-100/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
+                    <div className="lg:col-span-2 bg-slate-50/80 dark:bg-gray-800/80 p-4 rounded-lg shadow-lg border border-slate-100/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
                         <div className="flex justify-between items-center mb-4">
                             <h2 className="font-semibold text-gray-900">
                                 Recent Transactions
@@ -283,7 +283,7 @@ export default function RevenueDashboard({
                                 filteredTransactions.map((transaction) => (
                                     <div
                                         key={transaction.id}
-                                        className="bg-white dark:bg-gray-800 rounded-lg p-2 border border-gray-200 dark:border-gray-700 hover:shadow-md transition-all duration-200"
+                                        className="bg-white dark:bg-gray-800 rounded-lg p-2 hover:shadow-lg hover:scale-[1.02] hover:-translate-y-0.5 transition-all duration-300 ease-out cursor-pointer"
                                     >
                                         <div className="flex items-center justify-between">
                                             <div className="flex-1">
@@ -373,7 +373,7 @@ export default function RevenueDashboard({
                     </div>
 
                     {/* Payment Distribution */}
-                    <div className="bg-slate-50/80 dark:bg-gray-800/80 p-4 rounded-xl shadow-sm border border-slate-100/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
+                    <div className="bg-slate-50/80 dark:bg-gray-800/80 p-4 rounded-xl shadow-lg backdrop-blur-sm transition-colors duration-300">
                         <h2 className="font-semibold mb-3 text-gray-900">
                             Payment Distribution
                         </h2>
@@ -391,16 +391,16 @@ export default function RevenueDashboard({
                                         >
                                             <stop
                                                 offset="0%"
-                                                stopColor="#10b981"
+                                                stopColor="#3b82f6"
                                             />
                                             <stop
                                                 offset="100%"
-                                                stopColor="#059669"
+                                                stopColor="#2563eb"
                                             />
                                         </linearGradient>
 
                                         <linearGradient
-                                            id="partialBlue"
+                                            id="partialAmber"
                                             x1="0"
                                             y1="0"
                                             x2="0"
@@ -425,11 +425,11 @@ export default function RevenueDashboard({
                                         >
                                             <stop
                                                 offset="0%"
-                                                stopColor="#ef4444"
+                                                stopColor="#f87171"
                                             />
                                             <stop
                                                 offset="100%"
-                                                stopColor="#dc2626"
+                                                stopColor="#ef4444"
                                             />
                                         </linearGradient>
                                     </defs>
@@ -452,7 +452,7 @@ export default function RevenueDashboard({
                                                         index === 0
                                                             ? 'url(#paidBlue)'
                                                             : index === 1
-                                                              ? 'url(#partialBlue)'
+                                                              ? 'url(#partialAmber)'
                                                               : 'url(#overdueRed)'
                                                     }
                                                     className="hover:opacity-80 transition"
@@ -491,26 +491,29 @@ export default function RevenueDashboard({
                             </div>
                         </div>
 
-                        {/* SIMPLE LEGEND */}
-                        <div className="flex justify-center gap-6 mt-4">
+                        {/* ENHANCED LEGEND */}
+                        <div className="flex flex-wrap justify-center gap-4 mt-6">
                             {paymentDistributionData.map((item, index) => (
                                 <div
                                     key={item.name}
                                     className="flex items-center gap-2"
                                 >
                                     <div
-                                        className="w-3 h-3 rounded-full"
+                                        className="w-3 h-3 rounded-full shadow-sm"
                                         style={{
                                             background:
                                                 index === 0
-                                                    ? 'linear-gradient(135deg,#10b981,#059669)'
+                                                    ? 'linear-gradient(135deg,#3b82f6,#2563eb)'
                                                     : index === 1
                                                       ? 'linear-gradient(135deg,#f59e0b,#d97706)'
-                                                      : 'linear-gradient(135deg,#ef4444,#dc2626)',
+                                                      : 'linear-gradient(135deg,#f87171,#ef4444)',
                                         }}
                                     />
-                                    <span className="text-sm text-gray-700">
-                                        {item.name} ({item.value})
+                                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                        {item.name}
+                                    </span>
+                                    <span className="text-sm font-bold text-gray-900 dark:text-white">
+                                        ({item.value})
                                     </span>
                                 </div>
                             ))}

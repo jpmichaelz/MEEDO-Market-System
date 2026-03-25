@@ -10,18 +10,16 @@ class PaymentTransactionController extends Controller
 {
     public function index()
     {
-        $startOfMonth = Carbon::now()->startOfMonth()->toDateString();
-        $endOfMonth = Carbon::now()->endOfMonth()->toDateString();
-
+        // Get all rental records (not just current month) for consistent totals
         $users = User::with([
             'vendor.stallRentals.stall.section',
-            'vendor.stallRentals.rentalPayments' => function ($query) use ($startOfMonth, $endOfMonth) {
-                $query->whereBetween('payment_date', [$startOfMonth, $endOfMonth])
-                      ->with('recordedBy');
+            'vendor.stallRentals.rentalPayments' => function ($query) {
+                $query->with('recordedBy');
             }
         ])->get();
 
         $report = [];
+        $totalCompletedAmount = 0; // Track actual payments received
 
         foreach ($users as $user) {
             if (!$user->vendor) continue;
@@ -37,6 +35,11 @@ class PaymentTransactionController extends Controller
                 $paymentStatus = $totalPaid == 0
                     ? 'pending'
                     : ($totalPaid < $totalAmount ? 'partial' : 'completed');
+
+                // Add to total completed if status is completed (actual money received)
+                if ($paymentStatus === 'completed') {
+                    $totalCompletedAmount += $totalPaid; // Use actual paid amount, not rental amount
+                }
 
                 // Latest payment info
                 $latestPayment = $rental->rentalPayments->sortByDesc('payment_date')->first();
@@ -81,7 +84,8 @@ class PaymentTransactionController extends Controller
         }
 
         return inertia('Revenue-clerk-collector/payment-transaction/Index', [
-            'payments' => $report
+            'payments' => $report,
+            'totalCompleted' => $totalCompletedAmount // Pass the actual total
         ]);
     }
 }

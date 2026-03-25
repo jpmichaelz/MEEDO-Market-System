@@ -56,6 +56,7 @@ class PaymentsHistoryController extends Controller
                 'dueDate' => $dueDate,
                 'description' => 'Monthly rental payment',
                 'stallNumber' => $stall->stall_number,
+                'establishment' => $stall->establishment,
                 'receiptUrl' => $payment->payment_date ? "/receipts/{$referenceNumber}.pdf" : null,
                 'createdAt' => $payment->created_at ? $payment->created_at->toISOString() : now()->toISOString(),
                 'recordedBy' => $payment->recordedBy ? [

@@ -2,6 +2,7 @@ import { AlertCircle, CheckCircle, Clock, FileText } from 'lucide-react';
 
 import AlphabeticalSortFilter from '@/components/Filters/AlphabeticalSortFilter';
 import DateSortFilter from '@/components/Filters/DateSortFilter';
+import EstablishmentFilter from '@/components/Filters/EstablishmentFilter';
 import SearchBarFilter from '@/components/Filters/SearchBarFilter';
 import StatusFilter from '@/components/Filters/StatusFilter';
 
@@ -11,6 +12,7 @@ interface RentalApplicationFilterProps {
         alphabeticalSort: '' | 'asc' | 'desc';
         dateSort: '' | 'asc' | 'desc';
         applicationStatus: string;
+        establishment: string;
     };
     onFilterChange: (key: string, value: string) => void;
 }
@@ -74,6 +76,11 @@ export default function RentalApplicationFilter({
                         },
                     ]}
                     emptyLabel="Status"
+                />
+                <EstablishmentFilter
+                    value={filters.establishment}
+                    className="cursor-pointer"
+                    onChange={(value) => onFilterChange('establishment', value)}
                 />
             </div>
         </div>

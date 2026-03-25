@@ -1,6 +1,8 @@
 // type.ts
 // Payment types matching the RevenueClerkCollectorController backend structure
 
+export type SortDirection = '' | 'asc' | 'desc';
+
 export interface Payment {
     id: number;
     referenceNumber: string;
@@ -10,17 +12,17 @@ export interface Payment {
     vendorContact?: string;
     vendorAccountStatus?: string;
     vendorApprovalStatus?: string;
-    paymentType: 'rental' | 'water_billing';
+    paymentType: 'rental';
     amount: number;
     balance?: number;
-    paymentMethod: 'cash' | 'gcash' | 'bank_transfer' | 'check';
-    status: 'completed' | 'partial' | 'pending';
+    paymentMethod: 'cash';
+    status: 'pending' | 'completed' | 'partial' | 'overdue';
     paymentDate: string | null;
     description?: string;
     stallNumber?: string;
     stallRentalRate?: number;
     stallStatus?: string;
-    stallEstablishment?: string;
+    establishment?: string;
     sectionName?: string;
     sectionDescription?: string;
     rentalStatus?: string;
@@ -38,8 +40,8 @@ export interface Payment {
 
 export type PaymentFilters = {
     search: string;
-    alphabeticalSort: '' | 'asc' | 'desc';
-    dateSort: '' | 'asc' | 'desc';
+    alphabeticalSort: SortDirection;
+    dateSort: SortDirection;
     paymentStatus: string;
 };
 

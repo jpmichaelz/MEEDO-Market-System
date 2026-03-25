@@ -1,4 +1,4 @@
-import { Head, usePage } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
@@ -6,6 +6,14 @@ import type { BreadcrumbItem } from '@/types';
 import type { Payment, PaymentFilters } from './payment_types';
 import PaymentTransactionFilter from './PaymentTransactionFilter';
 import PaymentTransactionList from './PaymentTransactionList';
+
+// Format currency
+const formatCurrency = (amount: number, currency: string = 'PHP') => {
+    return new Intl.NumberFormat('en-PH', {
+        style: 'currency',
+        currency: currency,
+    }).format(amount);
+};
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -19,11 +27,12 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 export default function PaymentTransactionIndex() {
-    const page = usePage<{ payments: Payment[] }>();
+    const page = usePage<{ payments: Payment[]; totalCompleted: number }>();
     const initialPayments = useMemo(
         () => page.props.payments || [],
         [page.props.payments],
     );
+    const totalCompleted = page.props.totalCompleted || 0;
 
     const [filters, setFilters] = useState<PaymentFilters>({
         search: '',
@@ -44,7 +53,12 @@ export default function PaymentTransactionIndex() {
         const vendorName = payment.vendorName.toLowerCase();
         const vendorEmail = payment.vendorEmail.toLowerCase();
         const stallNumber = (payment.stallNumber || '').toLowerCase();
-        const establishment = (payment.establishment || '').toLowerCase();
+        const establishment =
+            'establishment' in payment
+                ? (
+                      payment as Payment & { establishment?: string }
+                  ).establishment?.toLowerCase() || ''
+                : '';
 
         return (
             vendorName.includes(searchLower) ||
@@ -100,35 +114,37 @@ export default function PaymentTransactionIndex() {
 
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
-            <Head title="Payment Transactions" />
-            <div className="min-h-screen bg-slate-50 dark:bg-[#0F111A] text-slate-900 dark:text-white p-4 md:p-8 transition-colors duration-300">
-                <div className="mx-auto max-w-7xl space-y-6">
+            <div className="p-2 md:p-4 bg-slate-100 dark:bg-gray-900 space-y-6 transition-colors duration-300">
+                <div className="mx-auto max-w-7xl space-y-4">
                     {/* Main unified container – everything list-related */}
-                    <div className="rounded-2xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-2xl overflow-hidden transition-colors duration-300">
-                        {/* Header section - Tinted Glassmorphism (emerald money theme) */}
-                        <div className="relative border-b border-emerald-500/10 dark:border-emerald-500/20 bg-emerald-50/40 dark:bg-emerald-900/10 px-6 py-4 backdrop-blur-xl transition-colors duration-300">
-                            {/* The 'Sheen' - makes it look like polished glass */}
-                            <div className="absolute inset-0 bg-gradient-to-b from-white/40 dark:from-white/5 to-transparent pointer-events-none" />
-
-                            <div className="relative flex items-center justify-between gap-4">
-                                {/* Title + Subtext */}
-                                <div className="flex flex-col">
-                                    <div className="flex items-center gap-3">
-                                        <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white transition-colors duration-300">
-                                            Payment Transactions
-                                        </h1>
-                                        <span className="rounded-md bg-emerald-600/10 dark:bg-emerald-500/20 border border-emerald-600/20 dark:border-emerald-500/30 px-2 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-400 transition-colors duration-300">
-                                            {sortedPayments.length} Total
-                                        </span>
-                                    </div>
-                                    <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mt-0.5 transition-colors duration-300">
+                    <div className="rounded-2xl bg-white/90 dark:bg-gray-800/90 p-4 shadow-xl border border-white/20 dark:border-gray-700/30 backdrop-blur-xl transition-all duration-300">
+                        {/* Full-width header inside container */}
+                        <div className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 border border-blue-200 dark:border-blue-700/30 rounded-xl p-6 mb-6">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <h1 className="text-2xl font-bold text-blue-900 dark:text-blue-100">
+                                        Payment Transactions
+                                    </h1>
+                                    <p className="text-sm text-blue-700 dark:text-blue-300 mt-1">
                                         Track, verify, and reconcile vendor
                                         payments securely.
                                     </p>
                                 </div>
+                                <div className="flex items-center gap-4">
+                                    <div className="text-right">
+                                        <p className="text-xs text-green-600 dark:text-green-400">
+                                            Total Completed
+                                        </p>
+                                        <p className="text-sm font-bold text-green-700 dark:text-green-300">
+                                            {formatCurrency(totalCompleted)}
+                                        </p>
+                                    </div>
+                                    <span className="px-3 py-1 bg-blue-600 text-white rounded-full text-sm font-medium shadow-lg">
+                                        {sortedPayments.length} Total
+                                    </span>
+                                </div>
                             </div>
                         </div>
-
                         <PaymentTransactionFilter
                             filters={filters}
                             onFilterChange={updateFilter}

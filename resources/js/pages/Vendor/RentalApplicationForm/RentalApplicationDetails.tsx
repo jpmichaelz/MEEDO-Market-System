@@ -76,7 +76,7 @@ export default function RentalApplicationDetails({
     return (
         <>
             {currentStep === 1 && (
-                <div className="p-1.5 sm:p-4">
+                <div className="sm:p-4 shadow-lg bg-white/50 backdrop-blur-sm">
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 sm:gap-4">
                         {/* Column 1 */}
                         <div className="space-y-1.5 sm:space-y-3.5">

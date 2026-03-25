@@ -1,5 +1,7 @@
-import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
+
+import EstablishmentFilter from '@/components/Filters/EstablishmentFilter';
+import { Input } from '@/components/ui/input';
 import type { PaymentFilters } from './payment_types';
 
 interface PaymentsHistoryFiltersProps {
@@ -12,13 +14,13 @@ export default function PaymentsHistoryFilters({
     onFilterChange,
 }: PaymentsHistoryFiltersProps) {
     return (
-        <div className="border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-6 py-4 transition-colors duration-300">
+        <div className="w-full border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 py-4 transition-colors duration-300">
             <div className="flex flex-col sm:flex-row gap-4">
                 {/* Search Bar */}
                 <div className="relative flex-1 max-w-md">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                     <Input
-                        placeholder="Search by reference, vendor name, or email..."
+                        placeholder="Search by reference, vendor, email, stall number (e.g., GYM-8), or establishment..."
                         value={filters.search}
                         onChange={(e) =>
                             onFilterChange('search', e.target.value)
@@ -54,6 +56,12 @@ export default function PaymentsHistoryFilters({
                     <option value="rental">Rental</option>
                     <option value="water_billing">Water Billing</option>
                 </select>
+
+                {/* Establishment Filter */}
+                <EstablishmentFilter
+                    value={filters.establishment || ''}
+                    onChange={(value) => onFilterChange('establishment', value)}
+                />
             </div>
         </div>
     );

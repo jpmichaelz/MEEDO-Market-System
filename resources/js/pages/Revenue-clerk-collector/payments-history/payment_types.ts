@@ -5,11 +5,12 @@ export interface Payment {
     vendorId: string;
     vendorName: string;
     vendorEmail: string;
-    paymentType: 'rental' | 'water_billing';
+    paymentType: 'rental';
     amount: number;
     paymentMethod: string;
-    status: 'completed' | 'pending' | 'failed' | 'refunded';
+    status: 'completed' | 'Partial' | 'overdue';
     paymentDate: string;
+    establishment: string;
     description: string;
     stallNumber?: string;
     dueDate?: string;
@@ -21,6 +22,7 @@ export type PaymentFilters = {
     search: string;
     statusFilter: string;
     typeFilter: string;
+    establishment: string;
 };
 
 export type PaymentStatusBadgeVariant =

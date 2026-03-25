@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import {
+    Area,
     AreaChart,
     CartesianGrid,
     Cell,
@@ -387,6 +388,16 @@ export default function PaymentReports() {
                                             tickFormatter={(v) =>
                                                 `₱${(v / 1000).toFixed(0)}k`
                                             }
+                                        />
+                                        <Tooltip
+                                            formatter={(value: number) => [
+                                                `₱${value.toLocaleString()}`,
+                                                'Revenue',
+                                            ]}
+                                        />
+                                        <Area
+                                            type="monotone"
+                                            dataKey="revenue"
                                             stroke="#3b82f6"
                                             strokeWidth={2}
                                             fill="url(#revenueBlue)"
