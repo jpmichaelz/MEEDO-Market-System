@@ -1,6 +1,6 @@
 import { Form, Head, Link } from '@inertiajs/react';
 
-import { ArrowLeftFromLine, Lock, User } from 'lucide-react';
+import { ArrowLeftFromLine, Eye, EyeOff, Lock, User } from 'lucide-react';
 
 import InputError from '@/components/input-error';
 import TextLink from '@/components/text-link';
@@ -13,6 +13,7 @@ import SystemLogo from '@/pages/Landing-Page/SystemLogo';
 import { home, register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
+import { useState } from 'react';
 
 type Props = {
     status?: string;
@@ -25,6 +26,7 @@ export default function Login({
     canResetPassword,
     canRegister,
 }: Props) {
+    const [showPassword, setShowPassword] = useState(false);
     return (
         <>
             <Head title="Log in" />
@@ -136,32 +138,37 @@ export default function Login({
                                                 </div>
 
                                                 <div className="grid gap-2">
-                                                    <div className="flex items-center text-gray-700">
-                                                        <Label htmlFor="password">
-                                                            Password
-                                                        </Label>
-                                                        {canResetPassword && (
-                                                            <TextLink
-                                                                href={request()}
-                                                                className="ml-auto text-sm text-black font-medium"
-                                                                tabIndex={5}
-                                                            >
-                                                                Forgot password?
-                                                            </TextLink>
-                                                        )}
-                                                    </div>
                                                     <div className="relative">
                                                         <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
                                                         <Input
                                                             id="password"
-                                                            type="password"
+                                                            type={
+                                                                showPassword
+                                                                    ? 'text'
+                                                                    : 'password'
+                                                            }
                                                             name="password"
                                                             required
                                                             tabIndex={2}
                                                             autoComplete="current-password"
                                                             placeholder="Password"
-                                                            className="pl-10 text-black"
+                                                            className="pl-10 pr-10 text-black"
                                                         />
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                setShowPassword(
+                                                                    !showPassword,
+                                                                )
+                                                            }
+                                                            className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
+                                                        >
+                                                            {showPassword ? (
+                                                                <EyeOff className="h-4 w-4 cursor-pointer" />
+                                                            ) : (
+                                                                <Eye className="h-4 w-4 cursor-pointer" />
+                                                            )}
+                                                        </button>
                                                     </div>
                                                     <InputError
                                                         message={
@@ -170,15 +177,27 @@ export default function Login({
                                                     />
                                                 </div>
 
-                                                <div className="flex items-center space-x-3 text-gray-800">
-                                                    <Checkbox
-                                                        id="remember"
-                                                        name="remember"
-                                                        tabIndex={3}
-                                                    />
-                                                    <Label htmlFor="remember">
-                                                        Remember me
-                                                    </Label>
+                                                <div className="flex items-center justify-between text-gray-700">
+                                                    <div className="flex items-center space-x-3 text-gray-800">
+                                                        <Checkbox
+                                                            id="remember"
+                                                            name="remember"
+                                                            tabIndex={3}
+                                                            className="border-black data-[state=checked]:bg-blue-500 data-[state=checked]:border-blue-200 cursor-pointer"
+                                                        />
+                                                        <Label htmlFor="remember">
+                                                            Remember me
+                                                        </Label>
+                                                    </div>
+                                                    {canResetPassword && (
+                                                        <TextLink
+                                                            href={request()}
+                                                            className="text-sm text-black font-medium"
+                                                            tabIndex={5}
+                                                        >
+                                                            Forgot password?
+                                                        </TextLink>
+                                                    )}
                                                 </div>
 
                                                 <Button
@@ -211,10 +230,10 @@ export default function Login({
                                                     <div className="flex flex-col items-center gap-4">
                                                         <Spinner className="h-16 w-16 text-blue-500" />
                                                         <div className="text-center space-y-1">
-                                                            <p className="text-white font-semibold text-lg">
+                                                            <p className="text-white font-semibold text-2xl">
                                                                 Signing in...
                                                             </p>
-                                                            <p className="text-white/80 text-sm">
+                                                            <p className="text-white/90 text-md">
                                                                 Please wait
                                                                 while we
                                                                 authenticate
