@@ -51,14 +51,6 @@ export default function ViewModal({
                                 </p>
                             </div>
                         </div>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={onClose}
-                            className="h-7 px-3 text-xs"
-                        >
-                            Close
-                        </Button>
                     </DialogHeader>
 
                     {/* Scrollable Content */}
@@ -72,42 +64,33 @@ export default function ViewModal({
                                         Vendor Information
                                     </h3>
                                 </div>
-                                <div className="grid grid-cols-2 gap-4 text-xs">
-                                    <div>
-                                        <span className="text-slate-500 dark:text-slate-400">
-                                            Name:
-                                        </span>
-                                        <p className="font-medium text-slate-800 dark:text-white mt-0.5">
-                                            {payment?.vendorName}
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <span className="text-slate-500 dark:text-slate-400">
-                                            Email:
-                                        </span>
-                                        <p className="font-medium text-slate-800 dark:text-white mt-0.5 flex items-center gap-1">
-                                            <Mail className="h-3 w-3" />
-                                            {payment?.vendorEmail}
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <span className="text-slate-500 dark:text-slate-400">
-                                            Reference:
-                                        </span>
-                                        <p className="font-medium text-slate-800 dark:text-white mt-0.5">
-                                            {payment?.referenceNumber}
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <span className="text-slate-500 dark:text-slate-400">
-                                            Payment Type:
-                                        </span>
-                                        <p className="font-medium text-slate-800 dark:text-white mt-0.5">
-                                            {payment?.paymentType === 'rental'
+                                <div className="grid grid-cols-3 gap-3">
+                                    <DetailRow
+                                        label="Name"
+                                        value={payment?.vendorName}
+                                        icon={<User className="h-3 w-3" />}
+                                    />
+                                    <DetailRow
+                                        label="Email"
+                                        value={payment?.vendorEmail}
+                                        icon={<Mail className="h-3 w-3" />}
+                                    />
+                                    <DetailRow
+                                        label="Reference"
+                                        value={payment?.referenceNumber}
+                                        icon={<FileText className="h-3 w-3" />}
+                                    />
+                                    <DetailRow
+                                        label="Payment Type"
+                                        value={
+                                            payment?.paymentType === 'rental'
                                                 ? 'Rental'
-                                                : 'Water Billing'}
-                                        </p>
-                                    </div>
+                                                : 'Water Billing'
+                                        }
+                                        icon={
+                                            <PhilippinePeso className="h-3 w-3" />
+                                        }
+                                    />
                                 </div>
                             </div>
 
@@ -119,23 +102,19 @@ export default function ViewModal({
                                         Stall Information
                                     </h3>
                                 </div>
-                                <div className="grid grid-cols-2 gap-4 text-xs">
-                                    <div>
-                                        <span className="text-slate-500 dark:text-slate-400">
-                                            Stall Number:
-                                        </span>
-                                        <p className="font-medium text-slate-800 dark:text-white mt-0.5">
-                                            {payment?.stallNumber || '-'}
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <span className="text-slate-500 dark:text-slate-400">
-                                            Establishment:
-                                        </span>
-                                        <p className="font-medium text-slate-800 dark:text-white mt-0.5">
-                                            {payment?.establishment || '-'}
-                                        </p>
-                                    </div>
+                                <div className="grid grid-cols-3 gap-3">
+                                    <DetailRow
+                                        label="Stall Number"
+                                        value={payment?.stallNumber || '-'}
+                                        icon={<FileText className="h-3 w-3" />}
+                                    />
+                                    <DetailRow
+                                        label="Establishment"
+                                        value={
+                                            payment?.stallEstablishment || '-'
+                                        }
+                                        icon={<FileText className="h-3 w-3" />}
+                                    />
                                 </div>
                             </div>
 
@@ -147,60 +126,49 @@ export default function ViewModal({
                                         Payment Information
                                     </h3>
                                 </div>
-                                <div className="grid grid-cols-2 gap-4 text-xs">
-                                    <div>
-                                        <span className="text-slate-500 dark:text-slate-400">
-                                            Payment Amount:
-                                        </span>
-                                        <p className="font-medium text-slate-800 dark:text-white mt-0.5 flex items-center gap-1">
+                                <div className="grid grid-cols-3 gap-3">
+                                    <DetailRow
+                                        label="Payment Amount"
+                                        value={formatCurrency(
+                                            payment?.amount,
+                                            'PHP',
+                                        )}
+                                        icon={
                                             <PhilippinePeso className="h-3 w-3" />
-                                            {formatCurrency(
-                                                payment?.amount,
-                                                'PHP',
-                                            )}
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <span className="text-slate-500 dark:text-slate-400">
-                                            Payment Method:
-                                        </span>
-                                        <p className="font-medium text-slate-800 dark:text-white mt-0.5">
-                                            {payment?.paymentMethod || 'N/A'}
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <span className="text-slate-500 dark:text-slate-400">
-                                            Payment Date:
-                                        </span>
-                                        <p className="font-medium text-slate-800 dark:text-white mt-0.5 flex items-center gap-1">
-                                            <Calendar className="h-3 w-3" />
-                                            {payment?.paymentDate || 'N/A'}
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <span className="text-slate-500 dark:text-slate-400">
-                                            Payment Status:
-                                        </span>
-                                        <p className="font-medium text-slate-800 dark:text-white mt-0.5 flex items-center gap-1">
-                                            {payment?.status === 'completed' ? (
-                                                <>
-                                                    <CheckCircle className="h-3 w-3 text-emerald-500" />
-                                                    Full Paid
-                                                </>
+                                        }
+                                    />
+                                    <DetailRow
+                                        label="Payment Method"
+                                        value={payment?.paymentMethod || 'N/A'}
+                                        icon={
+                                            <PhilippinePeso className="h-3 w-3" />
+                                        }
+                                    />
+                                    <DetailRow
+                                        label="Payment Date"
+                                        value={payment?.paymentDate || 'N/A'}
+                                        icon={<Calendar className="h-3 w-3" />}
+                                    />
+                                    <DetailRow
+                                        label="Payment Status"
+                                        value={
+                                            payment?.status === 'completed'
+                                                ? 'Full Paid'
+                                                : payment?.status === 'partial'
+                                                  ? 'Partial Pay'
+                                                  : 'Pending'
+                                        }
+                                        icon={
+                                            payment?.status === 'completed' ? (
+                                                <CheckCircle className="h-3 w-3 text-emerald-500" />
                                             ) : payment?.status ===
                                               'partial' ? (
-                                                <>
-                                                    <Clock className="h-3 w-3 text-amber-500" />
-                                                    Partial Pay
-                                                </>
+                                                <Clock className="h-3 w-3 text-amber-500" />
                                             ) : (
-                                                <>
-                                                    <Clock className="h-3 w-3 text-red-500" />
-                                                    Pending
-                                                </>
-                                            )}
-                                        </p>
-                                    </div>
+                                                <Clock className="h-3 w-3 text-red-500" />
+                                            )
+                                        }
+                                    />
                                 </div>
                             </div>
 
@@ -220,8 +188,46 @@ export default function ViewModal({
                             )}
                         </div>
                     </div>
+
+                    {/* Footer */}
+                    <div className="px-4 py-3 bg-gradient-to-r from-slate-50 to-white dark:from-slate-900 dark:to-slate-800 border-t border-slate-200 dark:border-slate-700 flex-shrink-0">
+                        <div className="flex justify-end">
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={onClose}
+                                className="h-8 px-4 text-xs"
+                            >
+                                Close
+                            </Button>
+                        </div>
+                    </div>
                 </DialogContent>
             </Dialog>
         </>
+    );
+}
+
+function DetailRow({
+    label,
+    value,
+    icon,
+}: {
+    label: string;
+    value?: string;
+    icon: React.ReactNode;
+}) {
+    if (!label) return <div />; // placeholder for empty cells
+
+    return (
+        <div className="border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 p-2 rounded-md hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+            <div className="flex items-center gap-1.5 text-[9.5px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
+                {icon}
+                {label}
+            </div>
+            <div className="text-[11.5px] font-medium text-slate-800 dark:text-slate-200 leading-tight truncate">
+                {value || '—'}
+            </div>
+        </div>
     );
 }

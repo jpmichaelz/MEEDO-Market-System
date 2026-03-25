@@ -34,6 +34,7 @@ use App\Http\Controllers\MarketSupervisor\StallMappingController;
 // === REVENUE CLERK COLLECTOR ===
 use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\PaymentTransactionController;
 use App\Http\Controllers\RevenueClerkCollectorController\PaymentsHistory\PaymentsHistoryController;
+use App\Http\Controllers\RevenueClerkCollectorController\Dashboard\DashboardController as RCCDashboardController;
 
 // === SHARED ===
 use App\Http\Controllers\NotificationController;
@@ -280,9 +281,7 @@ Route::get('/test-payment-controller', [PaymentTransactionController::class, 'in
 // For Revenue Clerk Collector Routing
 Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name('rcc.')->group(function () {
 
-    Route::get('/dashboard', function () {
-        return Inertia::render('Revenue-clerk-collector/Dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', [RCCDashboardController::class, 'index'])->name('dashboard');
 
     // Payment Transaction Routes for RCC
     Route::get('/payment-transaction', [PaymentTransactionController::class, 'index'])->name('payment-transaction.index');

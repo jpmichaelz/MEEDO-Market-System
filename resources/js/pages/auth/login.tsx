@@ -1,5 +1,7 @@
 import { Form, Head, Link } from '@inertiajs/react';
 
+import { ArrowLeftFromLine, Lock, User } from 'lucide-react';
+
 import InputError from '@/components/input-error';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
@@ -11,7 +13,6 @@ import SystemLogo from '@/pages/Landing-Page/SystemLogo';
 import { home, register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
-import { ArrowLeftFromLine, Lock, User } from 'lucide-react';
 
 type Props = {
     status?: string;
@@ -48,7 +49,7 @@ export default function Login({
 
                 <div className="relative w-full max-w-4xl scale-[0.9]">
                     {/* Two-column layout */}
-                    <div className="shadow- flex flex-col gap-6 rounded-2xl border border-gray-400 bg-white p-6 lg:flex-row">
+                    <div className="shadow- flex flex-col gap-6 rounded-2xl border border-gray-400 bg-white p-6 lg:flex-row relative">
                         {/* Back button in top left of container */}
                         <Link
                             href={home()}
@@ -201,6 +202,25 @@ export default function Login({
                                                     >
                                                         Sign up
                                                     </TextLink>
+                                                </div>
+                                            )}
+
+                                            {/* Processing overlay */}
+                                            {processing && (
+                                                <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-[1px]">
+                                                    <div className="flex flex-col items-center gap-4">
+                                                        <Spinner className="h-16 w-16 text-blue-500" />
+                                                        <div className="text-center space-y-1">
+                                                            <p className="text-white font-semibold text-lg">
+                                                                Signing in...
+                                                            </p>
+                                                            <p className="text-white/80 text-sm">
+                                                                Please wait
+                                                                while we
+                                                                authenticate
+                                                            </p>
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             )}
                                         </>
