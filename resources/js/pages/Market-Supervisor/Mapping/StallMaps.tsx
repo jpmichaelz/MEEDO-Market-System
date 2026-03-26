@@ -11,7 +11,7 @@ import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 
 // ── Constants ────────────────────────────────────────────────────────────────
 const MODAL_WIDTH = 320;
-const MODAL_HEIGHT = 340;
+const MODAL_HEIGHT = 280;
 const MODAL_OFFSET = 12;
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -103,7 +103,7 @@ function ZoomControls({ scale }: { scale: number }) {
             <div className="absolute top-4 right-4 z-30 flex flex-col bg-slate-50/80 dark:bg-gray-800/80 rounded-lg shadow-md border border-slate-200/50 dark:border-gray-700/50 overflow-hidden backdrop-blur-sm transition-colors duration-300">
                 <button
                     onClick={() => zoomIn()}
-                    className="p-2.5 hover:bg-slate-200/50 dark:hover:bg-gray-700/50 transition-colors border-b border-slate-200/50 dark:border-gray-700/50 transition-colors duration-200"
+                    className="p-2 hover:bg-slate-200/50 dark:hover:bg-gray-700/50 transition-colors border-b border-slate-200/50 dark:border-gray-700/50 transition-colors duration-200"
                     title="Zoom in"
                 >
                     <svg
@@ -122,7 +122,7 @@ function ZoomControls({ scale }: { scale: number }) {
                 </button>
                 <button
                     onClick={() => zoomOut()}
-                    className="p-2.5 hover:bg-slate-200/50 dark:hover:bg-gray-700/50 transition-colors border-b border-slate-200/50 dark:border-gray-700/50 transition-colors duration-200"
+                    className="p-2 hover:bg-slate-200/50 dark:hover:bg-gray-700/50 transition-colors border-b border-slate-200/50 dark:border-gray-700/50 transition-colors duration-200"
                     title="Zoom out"
                 >
                     <svg
@@ -284,13 +284,14 @@ export default function StallMap({ stalls: initialStalls }: StallMapsProps) {
 
                 if (objectRect && mapRect) {
                     // ── Modal position (container-local, for the absolute-positioned modal) ──
+                    // Align modal with the top of the map marker (stall top)
                     setModalPos({
-                        x: objectRect.left + stallRect.right - mapRect.left,
-                        y:
-                            objectRect.top +
-                            stallRect.top -
-                            mapRect.top +
-                            stallRect.height / 2,
+                        x:
+                            objectRect.left +
+                            stallRect.left +
+                            stallRect.width / 2 -
+                            mapRect.left,
+                        y: objectRect.top + stallRect.top - mapRect.top,
                     });
 
                     // ── Marker position (SVG-content-local, for the TransformComponent overlay) ──
@@ -340,10 +341,10 @@ export default function StallMap({ stalls: initialStalls }: StallMapsProps) {
         >
             <Head title="Stall Mapping" />
 
-            <div className="p-6 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
+            <div className="p-3 md:p-4 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
                 <div className="bg-slate-50/80 dark:bg-gray-800/80 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 overflow-hidden backdrop-blur-sm transition-colors duration-300">
-                    <div className="p-4 border-b border-slate-200/50 dark:border-gray-700/50 transition-colors duration-300">
-                        <h1 className="text-2xl font-semibold text-gray-900">
+                    <div className="p-2 border-b border-blue-200/50 dark:border-blue-500/20 transition-colors duration-300">
+                        <h1 className="text-xl font-semibold text-gray-900 dark:text-white">
                             Public Gymnasium Floor Plan
                         </h1>
                         <p className="text-sm text-gray-600 mt-1">
@@ -354,7 +355,7 @@ export default function StallMap({ stalls: initialStalls }: StallMapsProps) {
 
                     {/* ── Map container ── */}
                     <div
-                        className="h-[70vh] bg-slate-200/50 dark:bg-gray-800/50 relative overflow-hidden transition-colors duration-300"
+                        className="h-[80vh] bg-slate-200/50 dark:bg-gray-800/50 relative overflow-hidden transition-colors duration-300"
                         ref={mapRef}
                     >
                         <TransformWrapper
@@ -382,7 +383,7 @@ export default function StallMap({ stalls: initialStalls }: StallMapsProps) {
                                                 className="w-3 h-3 rounded"
                                                 style={{
                                                     background: color,
-                                                    border: `1px solid ${border}`,
+                                                    border: `2px solid ${border}`,
                                                 }}
                                             />
                                             <span className="text-[10px] font-semibold text-gray-600 uppercase tracking-tight">
@@ -396,7 +397,7 @@ export default function StallMap({ stalls: initialStalls }: StallMapsProps) {
                                 <TransformComponent
                                     wrapperStyle={{
                                         width: '100%',
-                                        height: '70vh',
+                                        height: '100%',
                                     }}
                                     contentStyle={{
                                         width: '100%',
@@ -451,8 +452,8 @@ export default function StallMap({ stalls: initialStalls }: StallMapsProps) {
                             <div
                                 className={`
                                     absolute z-50
-                                    bg-gray-50/95 backdrop-blur-sm
-                                    rounded-2xl shadow-2xl border-2 border-blue-400/50
+                                    bg-gray-50/95 dark:bg-gray-800/95 backdrop-blur-sm
+                                    rounded-xl shadow-2xl border-2 border-blue-400/50
                                     flex flex-col
                                     transform transition-all duration-200 ease-out
                                     ${
@@ -464,48 +465,80 @@ export default function StallMap({ stalls: initialStalls }: StallMapsProps) {
                                 style={{
                                     left: computedModalStyle.left,
                                     top: computedModalStyle.top,
-                                    width: MODAL_WIDTH,
-                                    maxHeight: MODAL_HEIGHT,
+                                    width: 280,
+                                    maxHeight: 260,
                                     overflow: 'hidden',
                                 }}
                                 onClick={(e) => e.stopPropagation()}
                             >
                                 <div className="flex flex-col h-full">
-                                    <div className="flex-1 overflow-y-auto p-2">
-                                        <div className="grid grid-cols-2 gap-2">
-                                            <div className="bg-slate-50/80 dark:bg-gray-800/50 p-3 rounded-lg border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
-                                                <p className="text-[10px] text-gray-500 font-bold uppercase">
-                                                    Stall
-                                                </p>
-                                                <p className="text-sm font-semibold text-gray-900">
-                                                    {stall.stall_number}
-                                                </p>
-                                            </div>
-
-                                            <div className="bg-slate-50/80 dark:bg-gray-800/50 p-3 rounded-lg border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
-                                                <p className="text-[10px] text-gray-500 font-bold uppercase">
-                                                    Establishment
-                                                </p>
-                                                <p className="text-sm font-semibold text-gray-900">
+                                    <div className="flex items-center justify-between p-3 border-b border-gray-200 dark:border-gray-700">
+                                        <div className="flex items-center gap-2">
+                                            <div
+                                                className="w-2 h-2 rounded-full"
+                                                style={{
+                                                    background: getStallColors(
+                                                        stall.status,
+                                                        occupiedStalls.includes(
+                                                            stall.id.toString(),
+                                                        ),
+                                                    ).fill,
+                                                    border: `2px solid ${
+                                                        getStallColors(
+                                                            stall.status,
+                                                            occupiedStalls.includes(
+                                                                stall.id.toString(),
+                                                            ),
+                                                        ).stroke
+                                                    }`,
+                                                }}
+                                            />
+                                            <div>
+                                                <h3 className="font-bold text-sm text-gray-900 dark:text-white">
+                                                    Stall {stall.stall_number}
+                                                </h3>
+                                                <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                                                     {stall.establishment.replace(
                                                         '_',
                                                         ' ',
                                                     )}
                                                 </p>
                                             </div>
+                                        </div>
+                                        <button
+                                            onClick={clearSelection}
+                                            className="p-1 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                                        >
+                                            <svg
+                                                className="w-3 h-3 text-gray-500"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                viewBox="0 0 24 24"
+                                            >
+                                                <path
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    strokeWidth={2}
+                                                    d="M6 18L18 6M6 6l12 12"
+                                                />
+                                            </svg>
+                                        </button>
+                                    </div>
 
-                                            <div className="bg-slate-50/80 dark:bg-gray-800/50 p-3 rounded-lg border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
-                                                <p className="text-[10px] text-gray-500 font-bold uppercase">
+                                    <div className="flex-1 overflow-y-auto p-3 space-y-3">
+                                        <div className="grid grid-cols-2 gap-2">
+                                            <div className="bg-slate-50/80 dark:bg-gray-800/50 p-2 rounded border border-slate-200/50 dark:border-gray-700/50">
+                                                <p className="text-[9px] text-gray-500 font-bold uppercase">
                                                     Status
                                                 </p>
                                                 <span
-                                                    className={`inline-flex px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${
+                                                    className={`inline-flex px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${
                                                         stall.status ===
                                                         'available'
                                                             ? 'bg-green-100 text-green-700'
                                                             : stall.status ===
                                                                 'occupied'
-                                                              ? 'bg-red-100   text-red-700'
+                                                              ? 'bg-red-100 text-red-700'
                                                               : stall.status ===
                                                                   'reserved'
                                                                 ? 'bg-amber-100 text-amber-700'
@@ -516,33 +549,31 @@ export default function StallMap({ stalls: initialStalls }: StallMapsProps) {
                                                 </span>
                                             </div>
 
-                                            {stall.rental_rate && (
-                                                <div className="bg-slate-50/80 dark:bg-gray-800/50 p-3 rounded-lg border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
-                                                    <p className="text-[10px] text-gray-500 font-bold uppercase">
-                                                        Monthly Rate
-                                                    </p>
-                                                    <p className="text-sm font-bold text-gray-900">
-                                                        ₱
-                                                        {Number(
-                                                            stall.rental_rate,
-                                                        ).toLocaleString()}
-                                                    </p>
-                                                </div>
-                                            )}
-
-                                            {stall.vendor && (
-                                                <div className="col-span-2 bg-white p-3 rounded-lg border border-gray-200">
-                                                    <p className="text-[10px] text-gray-500 font-bold uppercase">
-                                                        Assigned Vendor
-                                                    </p>
-                                                    <p className="text-sm font-semibold text-gray-900">
-                                                        {stall.vendor}
-                                                    </p>
-                                                </div>
-                                            )}
+                                            <div className="bg-slate-50/80 dark:bg-gray-800/50 p-2 rounded border border-slate-200/50 dark:border-gray-700/50">
+                                                <p className="text-[9px] text-gray-500 font-bold uppercase">
+                                                    Rate
+                                                </p>
+                                                <p className="text-sm font-bold text-gray-900">
+                                                    ₱
+                                                    {Number(
+                                                        stall.rental_rate,
+                                                    ).toLocaleString()}
+                                                </p>
+                                            </div>
                                         </div>
 
-                                        <div className="flex flex-col gap-2 pt-2">
+                                        {stall.vendor && (
+                                            <div className="bg-white p-2 rounded border border-gray-200">
+                                                <p className="text-[9px] text-gray-500 font-bold uppercase">
+                                                    Vendor
+                                                </p>
+                                                <p className="text-sm font-semibold text-gray-900">
+                                                    {stall.vendor}
+                                                </p>
+                                            </div>
+                                        )}
+
+                                        <div className="grid grid-cols-2 gap-1.5">
                                             {stall.vendor &&
                                                 stall.vendor_user_id && (
                                                     <button
@@ -559,9 +590,9 @@ export default function StallMap({ stalls: initialStalls }: StallMapsProps) {
                                                                 },
                                                             )
                                                         }
-                                                        className="w-full px-4 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-sm font-semibold"
+                                                        className="w-full px-2 py-1.5 bg-blue-600 text-white rounded hover:bg-blue-700 transition text-xs font-semibold"
                                                     >
-                                                        View Vendor Details
+                                                        View Vendor
                                                     </button>
                                                 )}
                                             {stall.status === 'occupied' &&
@@ -580,7 +611,7 @@ export default function StallMap({ stalls: initialStalls }: StallMapsProps) {
                                                                 },
                                                             )
                                                         }
-                                                        className="w-full px-4 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition text-sm font-semibold"
+                                                        className="w-full px-2 py-1.5 bg-green-600 text-white rounded hover:bg-green-700 transition text-xs font-semibold"
                                                     >
                                                         Payment History
                                                     </button>
@@ -588,9 +619,9 @@ export default function StallMap({ stalls: initialStalls }: StallMapsProps) {
                                         </div>
                                     </div>
 
-                                    <div className="px-5 py-3 bg-slate-200/50 dark:bg-gray-800/50 border-t border-slate-200/50 dark:border-gray-700/50 text-[10px] text-gray-500 flex justify-between transition-colors duration-300">
-                                        <span>SYSTEM ID: {stall.id}</span>
-                                        <span className="bg-slate-300/50 dark:bg-gray-700/50 px-1.5 py-0.5 rounded uppercase transition-colors duration-300">
+                                    <div className="px-3 py-2 bg-slate-200/50 dark:bg-gray-800/50 border-t border-slate-200/50 dark:border-gray-700/50 text-[9px] text-gray-500 flex justify-between">
+                                        <span>ID: {stall.id}</span>
+                                        <span className="bg-slate-300/50 dark:bg-gray-700/50 px-1 py-0.5 rounded">
                                             {stall.gym_id}
                                         </span>
                                     </div>

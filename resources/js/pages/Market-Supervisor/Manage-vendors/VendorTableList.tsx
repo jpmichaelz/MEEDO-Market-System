@@ -37,7 +37,8 @@ export default function VendorTableList({
 
     return (
         <div className="rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm overflow-hidden">
-            <div className="overflow-x-auto">
+            {/* Desktop Table View */}
+            <div className="hidden lg:block overflow-x-auto">
                 <Table className="w-full min-w-[850px]">
                     <TableHeader className="bg-slate-50/50 dark:bg-slate-900/50">
                         <TableRow className="hover:bg-transparent">
@@ -209,6 +210,145 @@ export default function VendorTableList({
                         ))}
                     </TableBody>
                 </Table>
+            </div>
+
+            {/* Mobile Card View */}
+            <div className="lg:hidden p-4 space-y-4">
+                {vendors.map((vendor) => (
+                    <div
+                        key={vendor.user_id}
+                        className="border border-slate-200 dark:border-slate-700 rounded-lg p-4 bg-white dark:bg-slate-900 space-y-3"
+                    >
+                        {/* Header with ID, Name, and Actions */}
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                                <span className="text-xs font-mono text-muted-foreground">
+                                    #{vendor.user_id}
+                                </span>
+                                <div className="flex items-center gap-2">
+                                    <Avatar className="h-8 w-8 border border-slate-200 dark:border-slate-800">
+                                        <AvatarFallback className="bg-blue-50 text-blue-700 text-xs font-bold dark:bg-blue-900/30 dark:text-blue-300">
+                                            {getInitials(
+                                                vendor.vendor?.first_name ??
+                                                    vendor.first_name ??
+                                                    '',
+                                                vendor.vendor?.last_name ??
+                                                    vendor.last_name ??
+                                                    '',
+                                            )}
+                                        </AvatarFallback>
+                                    </Avatar>
+                                    <div>
+                                        <div className="font-semibold text-sm text-slate-900 dark:text-slate-100">
+                                            {vendor.vendor?.first_name ??
+                                                vendor.first_name ??
+                                                ''}{' '}
+                                            {vendor.vendor?.last_name ??
+                                                vendor.last_name ??
+                                                ''}
+                                        </div>
+                                        <div className="text-xs text-muted-foreground">
+                                            {vendor.vendor?.email ||
+                                                vendor.email ||
+                                                'N/A'}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="flex gap-1">
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-8 w-8 text-blue-500 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-950"
+                                    onClick={() => handleViewVendor(vendor)}
+                                >
+                                    <Eye className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-8 w-8 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950"
+                                    onClick={(e) =>
+                                        handleDeleteVendor(vendor, e)
+                                    }
+                                >
+                                    <Trash2 className="h-4 w-4" />
+                                </Button>
+                            </div>
+                        </div>
+
+                        {/* Contact and Stall Info */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                            <div>
+                                <span className="text-xs font-medium text-muted-foreground block mb-1">
+                                    Contact
+                                </span>
+                                <span className="text-slate-900 dark:text-slate-100">
+                                    {vendor.contact_number || 'N/A'}
+                                </span>
+                            </div>
+                            <div>
+                                <span className="text-xs font-medium text-muted-foreground block mb-1">
+                                    Stall
+                                </span>
+                                {vendor.stall_number ? (
+                                    <div>
+                                        <div className="font-medium text-slate-900 dark:text-slate-100">
+                                            {vendor.stall_number}
+                                        </div>
+                                        <div className="text-xs text-muted-foreground">
+                                            {vendor.establishment}
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <span className="text-muted-foreground">
+                                        Not yet applied
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Status and Approval */}
+                        <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-700">
+                            <div className="flex items-center gap-4">
+                                <div>
+                                    <span className="text-xs font-medium text-muted-foreground block mb-1">
+                                        Account
+                                    </span>
+                                    {vendor.vendor?.account_status ===
+                                    'active' ? (
+                                        <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                                            Active
+                                        </span>
+                                    ) : (
+                                        <span className="text-xs text-muted-foreground">
+                                            Inactive
+                                        </span>
+                                    )}
+                                </div>
+                                <div>
+                                    <span className="text-xs font-medium text-muted-foreground block mb-1">
+                                        Approval
+                                    </span>
+                                    <Switch
+                                        checked={
+                                            vendor.vendor?.approval_status ===
+                                            'approved'
+                                        }
+                                        onCheckedChange={(checked: boolean) =>
+                                            handleToggleApproval(
+                                                vendor,
+                                                checked,
+                                            )
+                                        }
+                                        size="sm"
+                                        className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-amber-500 scale-75"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                ))}
             </div>
         </div>
     );

@@ -53,12 +53,7 @@ export default function PaymentHistoryModal({
                                         #{selectedPayment?.id}
                                     </span>
                                     <span className="flex items-center gap-1">
-                                        <FileText size={10} />{' '}
-                                        {selectedPayment?.paymentType ===
-                                        'rental'
-                                            ? 'Rental'
-                                            : 'Water Bill'}{' '}
-                                        Payment
+                                        <FileText size={10} /> Rental Payment
                                     </span>
                                 </div>
                             </div>
@@ -129,10 +124,7 @@ export default function PaymentHistoryModal({
                                             Payment Type
                                         </p>
                                         <p className="font-semibold text-gray-800 text-sm mt-1">
-                                            {selectedPayment?.paymentType ===
-                                            'rental'
-                                                ? 'Rental Payment'
-                                                : 'Water Bill'}
+                                            Rental Payment
                                         </p>
                                     </div>
                                 </div>
@@ -281,19 +273,6 @@ export default function PaymentHistoryModal({
                                             ],
                                         },
                                         {
-                                            date: '2025-12-15',
-                                            amount: 180,
-                                            status: 'paid',
-                                            type: 'Water Bill',
-                                            subPayments: [
-                                                {
-                                                    date: '2025-12-10',
-                                                    amount: 90,
-                                                    status: 'partial',
-                                                },
-                                            ],
-                                        },
-                                        {
                                             date: '2025-11-15',
                                             amount: 2500,
                                             status: 'paid',
@@ -315,19 +294,6 @@ export default function PaymentHistoryModal({
                                                 {
                                                     date: '2025-10-10',
                                                     amount: 1000,
-                                                    status: 'partial',
-                                                },
-                                            ],
-                                        },
-                                        {
-                                            date: '2025-09-15',
-                                            amount: 200,
-                                            status: 'paid',
-                                            type: 'Water Bill',
-                                            subPayments: [
-                                                {
-                                                    date: '2025-09-10',
-                                                    amount: 100,
                                                     status: 'partial',
                                                 },
                                             ],

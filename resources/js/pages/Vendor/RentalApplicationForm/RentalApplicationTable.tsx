@@ -92,7 +92,8 @@ export default function RentalApplicationTable({
     };
     return (
         <>
-            <div className="rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm">
+            {/* Desktop Table View */}
+            <div className="hidden lg:block rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm">
                 <div className="overflow-x-auto">
                     <Table className="w-full">
                         <TableHeader className="bg-slate-50/50 dark:bg-slate-900/50">
@@ -260,6 +261,135 @@ export default function RentalApplicationTable({
                         </TableBody>
                     </Table>
                 </div>
+            </div>
+
+            {/* Mobile Card View */}
+            <div className="lg:hidden space-y-4">
+                {applications.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-12 opacity-60">
+                        <div className="bg-slate-100 dark:bg-slate-800 p-4 rounded-full mb-3">
+                            <FileText className="h-8 w-8 text-slate-400" />
+                        </div>
+                        <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                            No applications found
+                        </p>
+                        <p className="text-xs text-muted-foreground text-center">
+                            {searchTerm || statusFilter !== 'all'
+                                ? 'Try adjusting your filters'
+                                : "You haven't submitted any rental applications yet"}
+                        </p>
+                    </div>
+                ) : (
+                    applications.map((application) => (
+                        <div
+                            key={application.id}
+                            className="border border-slate-200 dark:border-slate-700 rounded-lg p-4 bg-white dark:bg-slate-900 space-y-3"
+                        >
+                            {/* Header with Application Number and Status */}
+                            <div className="flex items-start justify-between gap-3">
+                                <div className="flex-1 min-w-0">
+                                    <div className="flex items-center gap-2 mb-1">
+                                        <span className="text-xs font-mono text-muted-foreground">
+                                            #{application.applicationNumber}
+                                        </span>
+                                        {getPaymentStatusBadge(
+                                            application.paymentStatus,
+                                        )}
+                                    </div>
+                                    <div className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate">
+                                        {application.stallNumber}
+                                    </div>
+                                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                        <MapPin className="h-3 w-3" />
+                                        <span className="truncate">
+                                            {application.stallLocation}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div className="flex flex-col items-end gap-2">
+                                    {getStatusBadge(application.status)}
+                                    <div className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-1">
+                                        <Calendar className="h-3 w-3" />
+                                        {application.applicationDate}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Details Grid */}
+                            <div className="grid grid-cols-2 gap-3 text-sm">
+                                <div>
+                                    <span className="text-xs font-medium text-muted-foreground block mb-1">
+                                        Monthly Rent
+                                    </span>
+                                    <span className="font-semibold text-slate-900 dark:text-slate-100">
+                                        ₱
+                                        {application.monthlyRent.toLocaleString()}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span className="text-xs font-medium text-muted-foreground block mb-1">
+                                        Submitted By
+                                    </span>
+                                    <div className="flex items-center gap-2">
+                                        <Avatar className="h-6 w-6 border border-slate-200 dark:border-slate-800">
+                                            <AvatarFallback className="bg-blue-50 text-blue-700 text-[8px] font-bold dark:bg-blue-900/30 dark:text-blue-300">
+                                                {getInitials(
+                                                    application.submittedBy,
+                                                )}
+                                            </AvatarFallback>
+                                        </Avatar>
+                                        <span className="text-slate-900 dark:text-slate-100 truncate">
+                                            {application.submittedBy}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Actions */}
+                            <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-700">
+                                <div className="text-xs text-muted-foreground">
+                                    ID: #{application.id}
+                                </div>
+                                <div className="flex gap-1">
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="h-8 w-8 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950"
+                                        onClick={() =>
+                                            onViewDetails(application)
+                                        }
+                                    >
+                                        <Eye className="h-4 w-4" />
+                                    </Button>
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="h-8 w-8 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-950"
+                                    >
+                                        <Download className="h-4 w-4" />
+                                    </Button>
+                                    {showApprovalToggle && (
+                                        <Switch
+                                            checked={
+                                                application.status ===
+                                                'approved'
+                                            }
+                                            onCheckedChange={(
+                                                checked: boolean,
+                                            ) =>
+                                                onToggleApproval?.(
+                                                    application,
+                                                    checked,
+                                                )
+                                            }
+                                            className="data-[state=checked]:bg-emerald-500 scale-75"
+                                        />
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    ))
+                )}
             </div>
         </>
     );

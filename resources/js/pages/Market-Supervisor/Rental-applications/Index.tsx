@@ -64,8 +64,6 @@ export default function RentalApplicationsIndex() {
         [page.props.initialApplications],
     );
 
-    console.log('Initial applications loaded:', initialApplications);
-
     const [applications, setApplications] =
         useState<RentalApplication[]>(initialApplications);
     const [isViewModalOpen, setIsViewModalOpen] = useState(false);
@@ -161,12 +159,45 @@ export default function RentalApplicationsIndex() {
             checked: checked,
         });
 
+        // Send notification to vendor when application is approved
+        if (checked && application.application_status !== 'approved') {
+            console.log('Sending notification to vendor:', {
+                application_id: application.application_id,
+                vendor_id: application.vendor_id,
+                type: 'application_approved',
+                title: 'Application Approved!',
+                message: `Your rental application for stall ${application.stall?.stall_number || 'N/A'} has been approved!`,
+            });
+
+            router.post(
+                route('notifications.send-vendor-notification'),
+                {
+                    application_id: application.application_id,
+                    vendor_id: application.vendor_id,
+                    type: 'application_approved',
+                    title: 'Application Approved!',
+                    message: `Your rental application for stall ${application.stall?.stall_number || 'N/A'} has been approved!`,
+                },
+                {
+                    onSuccess: () => {
+                        console.log('Notification sent successfully');
+                    },
+                    onError: (errors) => {
+                        console.error('Notification error:', errors);
+                    },
+                },
+            );
+        }
+
         router.patch(
             route(
                 'market-supervisor.rental-applications.update',
                 application.application_id,
             ),
-            { application_status: newStatus },
+            {
+                application_id: application.application_id,
+                application_status: newStatus,
+            },
             {
                 onSuccess: () => {
                     toast.success(
@@ -179,6 +210,7 @@ export default function RentalApplicationsIndex() {
                                 : app,
                         ),
                     );
+                    console.log('Application updated successfully');
                 },
                 onError: (errors) => {
                     console.error('Update failed:', errors);
@@ -191,24 +223,23 @@ export default function RentalApplicationsIndex() {
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Rental Applications" />
-            <div className="min-h-screen overflow-x-hidden bg-slate-50 dark:bg-[#0F111A] text-slate-900 dark:text-white p-4 md:p-8 transition-colors duration-300">
-                <div className="mx-auto max-w-7xl space-y-6">
-                    <div className="rounded-2xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-2xl overflow-hidden transition-colors duration-300">
+            <div className="min-h-screen overflow-x-hidden bg-slate-50 dark:bg-[#0F111A] text-slate-900 dark:text-white p-2 md:p-3 transition-colors duration-300">
+                <div className="mx-auto max-w-7xl space-y-2">
+                    <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-lg dark:shadow-2xl overflow-hidden transition-colors duration-300">
                         {/* Header Section */}
-                        <div className="relative border-b border-blue-500/10 dark:border-blue-500/20 bg-blue-50/40 dark:bg-blue-900/10 px-6 py-4 backdrop-blur-xl transition-colors duration-300">
-                            <div className="absolute inset-0 bg-gradient-to-b from-white/40 dark:from-white/5 to-transparent pointer-events-none" />
+                        <div className="relative border-b border-blue-500/20 dark:border-blue-400/30 bg-blue-50/40 dark:bg-blue-900/10 px-4 py-3 backdrop-blur-xl transition-colors duration-300">
                             <div className="relative flex items-center justify-between gap-4">
                                 <div className="flex flex-col">
                                     <div className="flex items-center gap-3">
-                                        <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+                                        <h1 className="text-lg font-bold tracking-tight text-blue-900 dark:text-blue-100">
                                             Rental Applications
                                         </h1>
-                                        <span className="rounded-md bg-blue-600/10 dark:bg-blue-500/20 border border-blue-600/20 dark:border-blue-500/30 px-2 py-0.5 text-xs font-bold text-blue-700 dark:text-blue-400">
+                                        <span className="rounded-md bg-blue-600/20 dark:bg-blue-400/30 border border-blue-600/30 dark:border-blue-400/40 px-2 py-0.5 text-xs font-bold text-blue-800 dark:text-blue-300">
                                             {filteredApplications.length}{' '}
                                             Applications
                                         </span>
                                     </div>
-                                    <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mt-0.5">
+                                    <p className="text-sm text-blue-700/80 dark:text-blue-300/80 font-medium mt-0.5">
                                         Review and approve stall rental
                                         applications from vendors.
                                     </p>

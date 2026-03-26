@@ -128,27 +128,24 @@ export default function ManagePayments() {
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Manage Payments" />
 
-            <div className="min-h-screen bg-slate-50 dark:bg-[#0F111A] text-slate-900 dark:text-white p-4 md:p-8 transition-colors duration-300">
-                <div className="mx-auto max-w-7xl space-y-6">
+            <div className="min-h-screen bg-slate-50 dark:bg-[#0F111A] text-slate-900 dark:text-white p-2 md:p-3 transition-colors duration-300">
+                <div className="mx-auto max-w-7xl space-y-2">
                     {/* Main unified container – everything list-related */}
-                    <div className="rounded-2xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-2xl overflow-hidden transition-colors duration-300">
+                    <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-lg dark:shadow-2xl overflow-hidden transition-colors duration-300">
                         {/* Header section - Tinted Glassmorphism (emerald money theme) */}
-                        <div className="relative border-b border-emerald-500/10 dark:border-emerald-500/20 bg-emerald-50/40 dark:bg-emerald-900/10 px-6 py-4 backdrop-blur-xl transition-colors duration-300">
-                            {/* The 'Sheen' - makes it look like polished glass */}
-                            <div className="absolute inset-0 bg-gradient-to-b from-white/40 dark:from-white/5 to-transparent pointer-events-none" />
-
+                        <div className="relative border-b border-blue-500/20 dark:border-blue-400/30 bg-blue-50/40 dark:bg-blue-900/10 px-4 py-3 backdrop-blur-xl transition-colors duration-300">
                             <div className="relative flex items-center justify-between gap-4">
                                 {/* Title + Subtext */}
                                 <div className="flex flex-col">
                                     <div className="flex items-center gap-3">
-                                        <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white transition-colors duration-300">
+                                        <h1 className="text-lg font-bold tracking-tight text-blue-900 dark:text-blue-100 transition-colors duration-300">
                                             Payment Management
                                         </h1>
-                                        <span className="rounded-md bg-emerald-600/10 dark:bg-emerald-500/20 border border-emerald-600/20 dark:border-emerald-500/30 px-2 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-400 transition-colors duration-300">
+                                        <span className="rounded-md bg-blue-600/20 dark:bg-blue-400/30 border border-blue-600/30 dark:border-blue-400/40 px-2 py-0.5 text-xs font-bold text-blue-800 dark:text-blue-300 transition-colors duration-300">
                                             {sortedPayments.length} Total
                                         </span>
                                     </div>
-                                    <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mt-0.5 transition-colors duration-300">
+                                    <p className="text-sm text-blue-700/80 dark:text-blue-300/80 font-medium mt-0.5 transition-colors duration-300">
                                         Track, verify, and reconcile vendor
                                         payments securely.
                                     </p>

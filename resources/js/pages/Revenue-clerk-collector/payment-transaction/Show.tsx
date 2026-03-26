@@ -145,9 +145,7 @@ export default function PaymentTransactionShow() {
                                             Payment Type:
                                         </span>
                                         <span className="ml-2 text-sm font-medium text-gray-900">
-                                            {payment.paymentType === 'rental'
-                                                ? 'Rental Payment'
-                                                : 'Water Billing'}
+                                            Rental Payment
                                         </span>
                                     </div>
                                     <div>

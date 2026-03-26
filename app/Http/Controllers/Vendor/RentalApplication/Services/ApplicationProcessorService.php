@@ -40,7 +40,6 @@ class ApplicationProcessorService
                 'stall_number' => $stallNumber, // Use the generated stall number
                 'rental_rate' => $monthlyRent,
                 'status' => 'reserved',
-                'water_meter_id' => null,
                 'establishment' => 'public_gymnasium',
             ]);
         } else {

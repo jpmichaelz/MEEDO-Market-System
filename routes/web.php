@@ -38,6 +38,7 @@ use App\Http\Controllers\RevenueClerkCollectorController\Dashboard\DashboardCont
 
 // === SHARED ===
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ActivityLogController;
 
 Route::get('/', function () {
     return Inertia::render('welcome', [
@@ -56,9 +57,22 @@ Route::get('api/stalls/occupied', [StallMappingController::class, 'getOccupiedSt
 // Notification Routes
 Route::middleware(['auth'])->prefix('notifications')->name('notifications.')->group(function () {
     Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::get('/page', function () {
+        return Inertia::render('Notifications/Index');
+    })->name('page');
     Route::get('/unread-count', [NotificationController::class, 'unreadCount'])->name('unread-count');
-    Route::patch('/{notificationId}/read', [NotificationController::class, 'markAsRead'])->name('mark-read');
-    Route::patch('/mark-all-read', [NotificationController::class, 'markAllAsRead'])->name('mark-all-read');
+    Route::patch('/{id}/read', [NotificationController::class, 'markAsRead'])->name('mark-read');
+    Route::patch('/{id}', [NotificationController::class, 'delete'])->name('delete');
+    Route::post('/test', [NotificationController::class, 'createTest'])->name('test');
+    Route::post('/send-vendor-notification', [NotificationController::class, 'sendVendorNotification'])->name('send-vendor-notification');
+});
+
+// Activity Log Routes
+Route::middleware(['auth'])->prefix('activity-logs')->name('activity-logs.')->group(function () {
+    Route::get('/', [ActivityLogController::class, 'index'])->name('index');
+    Route::get('/recent', [ActivityLogController::class, 'recent'])->name('recent');
+    Route::get('/export', [ActivityLogController::class, 'export'])->name('export');
+    Route::post('/clear', [ActivityLogController::class, 'clear'])->name('clear');
 });
 
 // For Head Routing
@@ -99,26 +113,6 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
     Route::patch('vendors/{id}/approve', [UpdateApprovalController::class, 'update'])->name('vendors.approve');
     Route::patch('vendors/{id}/reject', [VendorController::class, 'rejectLetterOfIntent'])->name('vendors.reject');
     
-    // Debug route
-    Route::get('debug-vendors', function() {
-        $vendors = \App\Models\User::with(['vendor', 'vendor.letterOfIntent.reviewer'])->where('role', 'vendor')->get();
-        return response()->json([
-            'count' => $vendors->count(),
-            'vendors' => $vendors->take(3)->map(function($vendor) {
-                return [
-                    'user_id' => $vendor->user_id,
-                    'first_name' => $vendor->first_name,
-                    'last_name' => $vendor->last_name,
-                    'email' => $vendor->email,
-                    'vendor_info' => $vendor->vendor ? [
-                        'vendor_id' => $vendor->vendor->vendor_id,
-                        'approval_status' => $vendor->vendor->approval_status,
-                        'account_status' => $vendor->vendor->account_status,
-                    ] : null
-                ];
-            })
-        ]);
-    });
     
     // Vendor Details
     Route::get('vendors/{id}/edit', [VendorDetailsController::class, 'edit'])->name('vendors.edit');
@@ -153,21 +147,6 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
 
 });
 
-// Test route outside auth middleware to test controller directly
-Route::post('test-rental-application', [StoreRentalApplicationController::class, '__invoke'])->name('test.rental-application.store');
-
-// Simple test route to verify server is receiving requests
-Route::post('ping-test', function() {
-    Log::info('🏓 PING TEST ROUTE CALLED!');
-    Log::info('Request data: ' . json_encode(request()->all()));
-    return response()->json(['message' => 'Server received request!', 'timestamp' => now()]);
-})->name('ping.test');
-
-// Simple GET test route (no CSRF needed)
-Route::get('ping-test-get', function() {
-    Log::info('🏓 GET PING TEST ROUTE CALLED!');
-    return response()->json(['message' => 'GET test works!', 'timestamp' => now()]);
-})->name('ping.test.get');
 
 // For Vendor Routing
 Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->group(function () {
@@ -192,35 +171,6 @@ Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->g
     Route::get('rental-application', ShowRentalApplicationController::class)->name('rental-application.index');
     Route::post('rental-application', StoreRentalApplicationController::class)->name('rental-application.store');
     
-    // Simple test route for rental application
-    Route::post('rental-application/test', function() {
-        Log::info('🧪 RENTAL APPLICATION TEST ROUTE CALLED');
-        Log::info('Request data: ' . json_encode(request()->all()));
-        
-        return response()->json([
-            'message' => 'Test route working!',
-            'data' => request()->all(),
-            'timestamp' => now()
-        ]);
-    })->name('rental-application.test');
-    
-    // Debug route for testing rental application
-    Route::get('rental-application/debug', function() {
-        return response()->json([
-            'message' => 'Debug route working',
-            'authenticated' => Auth::check(),
-            'user' => Auth::user(),
-            'vendor' => Auth::user() ? \App\Models\Vendor::where('user_id', Auth::user()->user_id)->first() : null,
-            'available_stalls' => \App\Models\Stall::where('status', 'available')->count(),
-            'your_rental_apps' => Auth::user() ? \App\Models\StallRental::where('vendor_id', Auth::user()->vendor?->vendor_id)->count() : 0,
-        ]);
-    })->name('rental-application.debug');
-    
-    // Test route without auth middleware
-    Route::post('rental-application/test', function() {
-        Log::info('🧪 TEST ROUTE CALLED WITHOUT AUTH');
-        return response()->json(['message' => 'Test route works!']);
-    })->name('rental-application.test');
 
     // Payment History and routing
     Route::get('payment-history', [PaymentHistoryController::class, 'index'])->name('payment-history.index');
@@ -228,55 +178,8 @@ Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->g
     // My Stall Routing
     Route::get('mystall', [MyStallController::class, 'index'])->name('mystall.index');
     
-    // Debug route for MyStall
-    Route::get('mystall/debug', function() {
-        $user = Auth::user();
-        if (!$user) {
-            return response()->json(['error' => 'No authenticated user']);
-        }
-        
-        $vendor = Vendor::where('user_id', $user->user_id)->first();
-        if (!$vendor) {
-            return response()->json(['error' => 'No vendor found for user', 'user_id' => $user->user_id]);
-        }
-        
-        $allRentals = $vendor->stallRentals()
-            ->with('stall.section')
-            ->get();
-            
-        $stallsData = [];
-        foreach ($allRentals as $rental) {
-            if ($rental && $rental->stall) {
-                $stallsData[] = [
-                    'rental_id' => $rental->rental_id,
-                    'stall_id' => $rental->stall_id,
-                    'stall_number' => $rental->stall->stall_number ?? null,
-                    'status' => $rental->stall->status ?? null,
-                    'rental_status' => $rental->rental_status,
-                    'start_date' => $rental->start_date,
-                    'end_date' => $rental->end_date,
-                    'is_active' => $rental->rental_status === 'active' && $rental->end_date >= now(),
-                ];
-            }
-        }
-            
-        return response()->json([
-            'user_id' => $user->user_id,
-            'vendor_id' => $vendor->vendor_id,
-            'total_rentals' => $allRentals->count(),
-            'stalls' => $stallsData
-        ]);
-    })->name('mystall.debug');
 });
 
-// Test route without auth middleware (outside vendor group)
-Route::post('vendor/rental-application/test', function() {
-    Log::info('🧪 TEST ROUTE CALLED WITHOUT AUTH');
-    return response()->json(['message' => 'Test route works!']);
-})->name('rental-application.test');
-
-// Test route for payment controller
-Route::get('/test-payment-controller', [PaymentTransactionController::class, 'index']);
 
 // For Revenue Clerk Collector Routing
 Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name('rcc.')->group(function () {

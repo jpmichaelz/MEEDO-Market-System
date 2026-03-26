@@ -26,8 +26,8 @@ export function VendorDetails({
 }: VendorDetailsProps) {
     return (
         <div className="flex flex-col overflow-y-auto">
-            {/* Single compact grid – no section headers */}
-            <div className="grid grid-cols-3 gap-2 text-[20px]">
+            {/* Responsive grid - 3 columns on desktop, 2 on tablet, 1 on mobile */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-[20px]">
                 <DetailRow
                     label="Application ID"
                     value={`#${application?.application_id}`}
@@ -98,7 +98,7 @@ export function VendorDetails({
                                 : 'bg-amber-50/70 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
                     }`}
                 >
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                         <div className="flex items-center gap-2">
                             <FileCheck size={18} />
                             <span className="font-semibold text-sm">
@@ -118,14 +118,14 @@ export function VendorDetails({
                     </div>
 
                     {application?.reviewed_at && (
-                        <div className="mt-2.5 pt-2.5 border-t text-[10px] grid grid-cols-2 gap-2">
+                        <div className="mt-2.5 pt-2.5 border-t text-[10px] grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <div>
                                 Reviewed by:{' '}
                                 <span className="font-medium">
                                     ID #{application.reviewed_by}
                                 </span>
                             </div>
-                            <div className="text-right">
+                            <div className="text-right sm:text-left">
                                 Date:{' '}
                                 <span className="font-medium">
                                     {new Date(

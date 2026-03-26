@@ -5,14 +5,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import {
-    CreditCard,
-    DollarSign,
-    Droplets,
-    FileText,
-    Home,
-    User,
-} from 'lucide-react';
+import { CreditCard, DollarSign, FileText, Home, User } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import Select from 'react-select';
 
@@ -51,22 +44,16 @@ interface PaymentTransactionModalProps {
 interface PaymentData {
     vendorId: string;
     vendorName: string;
-    paymentType: 'rental' | 'water_billing';
+    paymentType: 'rental';
     referenceNumber: string;
     amount: string;
     paymentMethod: 'cash' | 'gcash' | 'bank_transfer' | 'check';
     paymentDate: string;
-    description: string;
-    rentalPeriod?: {
+    notes?: string;
+    rentalDetails?: {
+        stallNumber: string;
         startDate: string;
         endDate: string;
-        stallNumber: string;
-    };
-    waterBillingDetails?: {
-        billingPeriod: string;
-        previousReading: string;
-        currentReading: string;
-        consumption: string;
     };
 }
 
@@ -91,7 +78,7 @@ export default function PaymentTransactionModal({
         amount: '',
         paymentMethod: 'cash',
         paymentDate: new Date().toISOString().split('T')[0],
-        description: '',
+        notes: '',
     });
 
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -187,24 +174,6 @@ export default function PaymentTransactionModal({
         }));
     };
 
-    const calculateWaterConsumption = () => {
-        if (
-            formData.paymentType === 'water_billing' &&
-            formData.waterBillingDetails
-        ) {
-            const prev =
-                parseFloat(formData.waterBillingDetails.previousReading) || 0;
-            const curr =
-                parseFloat(formData.waterBillingDetails.currentReading) || 0;
-            const consumption = Math.max(0, curr - prev).toString();
-            handleNestedInputChange(
-                'waterBillingDetails',
-                'consumption',
-                consumption,
-            );
-        }
-    };
-
     const validateForm = () => {
         const newErrors: Record<string, string> = {};
 
@@ -217,22 +186,13 @@ export default function PaymentTransactionModal({
         if (!formData.amount || parseFloat(formData.amount) <= 0)
             newErrors.amount = 'Valid amount is required';
 
-        if (formData.paymentType === 'rental') {
-            if (!formData.rentalPeriod?.stallNumber)
+        if (formData.rentalDetails) {
+            if (!formData.rentalDetails.stallNumber)
                 newErrors.stallNumber = 'Stall number is required';
-            if (!formData.rentalPeriod?.startDate)
+            if (!formData.rentalDetails.startDate)
                 newErrors.startDate = 'Start date is required';
-            if (!formData.rentalPeriod?.endDate)
+            if (!formData.rentalDetails.endDate)
                 newErrors.endDate = 'End date is required';
-        }
-
-        if (formData.paymentType === 'water_billing') {
-            if (!formData.waterBillingDetails?.billingPeriod)
-                newErrors.billingPeriod = 'Billing period is required';
-            if (!formData.waterBillingDetails?.previousReading)
-                newErrors.previousReading = 'Previous reading is required';
-            if (!formData.waterBillingDetails?.currentReading)
-                newErrors.currentReading = 'Current reading is required';
         }
 
         setErrors(newErrors);
@@ -256,7 +216,7 @@ export default function PaymentTransactionModal({
             amount: '',
             paymentMethod: 'cash',
             paymentDate: new Date().toISOString().split('T')[0],
-            description: '',
+            notes: '',
         });
         setErrors({});
         onClose();
@@ -266,45 +226,52 @@ export default function PaymentTransactionModal({
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
-                <DialogHeader className="bg-blue-50 dark:bg-gray-800 -mx-6 -mt-6 px-6 pt-6 pb-4">
-                    <div className="flex items-center gap-3 pb-2">
+            <DialogContent className="max-w-2xl w-[95vw] max-h-[90vh] overflow-y-auto mx-4">
+                <DialogHeader className="bg-blue-50 dark:bg-gray-800 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-4 sm:px-6 pt-4 sm:pt-6 pb-3 sm:pb-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3 pb-2">
                         <div className="p-2 bg-blue-100 dark:bg-blue-900/20 rounded-lg">
-                            <CreditCard className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                            <CreditCard className="w-5 h-5 sm:w-5 sm:h-5 text-blue-600 dark:text-blue-400" />
                         </div>
-                        <div>
-                            <DialogTitle className="text-lg font-semibold">
+                        <div className="text-center sm:text-left">
+                            <DialogTitle className="text-lg sm:text-xl font-semibold">
                                 Process Payment Transaction
                             </DialogTitle>
-                            <p className="text-sm text-gray-500 dark:text-gray-400">
+                            <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
                                 Record a new payment transaction
                             </p>
                         </div>
                     </div>
                 </DialogHeader>
 
-                <form onSubmit={handleSubmit} className="space-y-4">
+                <form
+                    onSubmit={handleSubmit}
+                    className="space-y-3 sm:space-y-4 px-1"
+                >
                     {/* Vendor Information */}
-                    <div className="space-y-3">
+                    <div className="space-y-2 sm:space-y-3">
                         <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
                             <User className="w-4 h-4" />
                             Vendor Information
                         </h3>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                             <DetailRow
                                 label="Vendor Name"
                                 value={formData.vendorName || 'Select a vendor'}
-                                icon={<User className="w-3 h-3" />}
+                                icon={
+                                    <User className="w-3 h-3 sm:w-4 sm:h-4" />
+                                }
                             />
                             <DetailRow
                                 label="Vendor ID"
                                 value={formData.vendorId || 'Auto-populated'}
-                                icon={<User className="w-3 h-3" />}
+                                icon={
+                                    <User className="w-3 h-3 sm:w-4 sm:h-4" />
+                                }
                             />
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                                     Search & Select Vendor
                                 </label>
                                 <Select
@@ -319,7 +286,7 @@ export default function PaymentTransactionModal({
                                             ? 'Type at least 2 characters to search'
                                             : 'No vendors found'
                                     }
-                                    className="react-select-container"
+                                    className="react-select-container text-sm"
                                     classNamePrefix="react-select"
                                 />
                                 {errors.vendorName && (
@@ -332,14 +299,14 @@ export default function PaymentTransactionModal({
                     </div>
 
                     {/* Payment Type */}
-                    <div className="space-y-3">
+                    <div className="space-y-2 sm:space-y-3">
                         <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
                             <FileText className="w-4 h-4" />
                             Payment Type
                         </h3>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                             <label
-                                className={`relative flex items-center p-3 border-2 rounded-lg cursor-pointer transition-colors ${
+                                className={`relative flex items-center p-3 sm:p-4 border-2 rounded-lg cursor-pointer transition-colors ${
                                     formData.paymentType === 'rental'
                                         ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
                                         : 'border-gray-300 dark:border-gray-600'
@@ -353,57 +320,19 @@ export default function PaymentTransactionModal({
                                     onChange={(e) =>
                                         handleInputChange(
                                             'paymentType',
-                                            e.target.value as
-                                                | 'rental'
-                                                | 'water_billing',
+                                            e.target.value as 'rental',
                                         )
                                     }
                                     className="sr-only"
                                 />
-                                <div className="flex items-center space-x-3">
+                                <div className="flex items-center space-x-2 sm:space-x-3">
                                     <Home className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                                     <div>
-                                        <div className="text-sm font-medium">
+                                        <div className="text-sm sm:text-base font-medium">
                                             Rental Payment
                                         </div>
                                         <div className="text-xs text-gray-500 dark:text-gray-400">
                                             Stall rental fees
-                                        </div>
-                                    </div>
-                                </div>
-                            </label>
-                            <label
-                                className={`relative flex items-center p-3 border-2 rounded-lg cursor-pointer transition-colors ${
-                                    formData.paymentType === 'water_billing'
-                                        ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
-                                        : 'border-gray-300 dark:border-gray-600'
-                                }`}
-                            >
-                                <input
-                                    type="radio"
-                                    name="paymentType"
-                                    value="water_billing"
-                                    checked={
-                                        formData.paymentType === 'water_billing'
-                                    }
-                                    onChange={(e) =>
-                                        handleInputChange(
-                                            'paymentType',
-                                            e.target.value as
-                                                | 'rental'
-                                                | 'water_billing',
-                                        )
-                                    }
-                                    className="sr-only"
-                                />
-                                <div className="flex items-center space-x-3">
-                                    <Droplets className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                                    <div>
-                                        <div className="text-sm font-medium">
-                                            Water Billing
-                                        </div>
-                                        <div className="text-xs text-gray-500 dark:text-gray-400">
-                                            Water utility payments
                                         </div>
                                     </div>
                                 </div>
@@ -413,11 +342,11 @@ export default function PaymentTransactionModal({
 
                     {/* Conditional Details */}
                     {formData.paymentType === 'rental' && (
-                        <div className="space-y-2 p-3 bg-gray-50 dark:bg-[#0F111A] rounded-lg">
+                        <div className="space-y-2 sm:space-y-3 p-3 sm:p-4 bg-gray-50 dark:bg-[#0F111A] rounded-lg">
                             <h4 className="text-sm font-medium text-gray-900 dark:text-white">
                                 Rental Details
                             </h4>
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
                                 <div>
                                     <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                                         Stall Number
@@ -425,12 +354,12 @@ export default function PaymentTransactionModal({
                                     <input
                                         type="text"
                                         value={
-                                            formData.rentalPeriod
+                                            formData.rentalDetails
                                                 ?.stallNumber || ''
                                         }
                                         onChange={(e) =>
                                             handleNestedInputChange(
-                                                'rentalPeriod',
+                                                'rentalDetails',
                                                 'stallNumber',
                                                 e.target.value,
                                             )
@@ -455,12 +384,12 @@ export default function PaymentTransactionModal({
                                     <input
                                         type="date"
                                         value={
-                                            formData.rentalPeriod?.startDate ||
+                                            formData.rentalDetails?.startDate ||
                                             ''
                                         }
                                         onChange={(e) =>
                                             handleNestedInputChange(
-                                                'rentalPeriod',
+                                                'rentalDetails',
                                                 'startDate',
                                                 e.target.value,
                                             )
@@ -484,11 +413,12 @@ export default function PaymentTransactionModal({
                                     <input
                                         type="date"
                                         value={
-                                            formData.rentalPeriod?.endDate || ''
+                                            formData.rentalDetails?.endDate ||
+                                            ''
                                         }
                                         onChange={(e) =>
                                             handleNestedInputChange(
-                                                'rentalPeriod',
+                                                'rentalDetails',
                                                 'endDate',
                                                 e.target.value,
                                             )
@@ -509,137 +439,13 @@ export default function PaymentTransactionModal({
                         </div>
                     )}
 
-                    {formData.paymentType === 'water_billing' && (
-                        <div className="space-y-2 p-3 bg-gray-50 dark:bg-[#0F111A] rounded-lg">
-                            <h4 className="text-sm font-medium text-gray-900 dark:text-white">
-                                Water Billing Details
-                            </h4>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                <div>
-                                    <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                        Billing Period
-                                    </label>
-                                    <input
-                                        type="month"
-                                        value={
-                                            formData.waterBillingDetails
-                                                ?.billingPeriod || ''
-                                        }
-                                        onChange={(e) =>
-                                            handleNestedInputChange(
-                                                'waterBillingDetails',
-                                                'billingPeriod',
-                                                e.target.value,
-                                            )
-                                        }
-                                        className={`w-full px-3 py-2 text-sm border rounded-lg bg-white dark:bg-[#161B26] text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                                            errors.billingPeriod
-                                                ? 'border-red-500'
-                                                : 'border-gray-300 dark:border-gray-600'
-                                        }`}
-                                    />
-                                    {errors.billingPeriod && (
-                                        <p className="text-xs text-red-500 mt-1">
-                                            {errors.billingPeriod}
-                                        </p>
-                                    )}
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                        Previous Reading (m³)
-                                    </label>
-                                    <input
-                                        type="number"
-                                        step="0.01"
-                                        value={
-                                            formData.waterBillingDetails
-                                                ?.previousReading || ''
-                                        }
-                                        onChange={(e) => {
-                                            handleNestedInputChange(
-                                                'waterBillingDetails',
-                                                'previousReading',
-                                                e.target.value,
-                                            );
-                                            setTimeout(
-                                                calculateWaterConsumption,
-                                                100,
-                                            );
-                                        }}
-                                        className={`w-full px-3 py-2 text-sm border rounded-lg bg-white dark:bg-[#161B26] text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                                            errors.previousReading
-                                                ? 'border-red-500'
-                                                : 'border-gray-300 dark:border-gray-600'
-                                        }`}
-                                        placeholder="0.00"
-                                    />
-                                    {errors.previousReading && (
-                                        <p className="text-xs text-red-500 mt-1">
-                                            {errors.previousReading}
-                                        </p>
-                                    )}
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                        Current Reading (m³)
-                                    </label>
-                                    <input
-                                        type="number"
-                                        step="0.01"
-                                        value={
-                                            formData.waterBillingDetails
-                                                ?.currentReading || ''
-                                        }
-                                        onChange={(e) => {
-                                            handleNestedInputChange(
-                                                'waterBillingDetails',
-                                                'currentReading',
-                                                e.target.value,
-                                            );
-                                            setTimeout(
-                                                calculateWaterConsumption,
-                                                100,
-                                            );
-                                        }}
-                                        className={`w-full px-3 py-2 text-sm border rounded-lg bg-white dark:bg-[#161B26] text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                                            errors.currentReading
-                                                ? 'border-red-500'
-                                                : 'border-gray-300 dark:border-gray-600'
-                                        }`}
-                                        placeholder="0.00"
-                                    />
-                                    {errors.currentReading && (
-                                        <p className="text-xs text-red-500 mt-1">
-                                            {errors.currentReading}
-                                        </p>
-                                    )}
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                        Consumption (m³)
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={
-                                            formData.waterBillingDetails
-                                                ?.consumption || ''
-                                        }
-                                        readOnly
-                                        className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white"
-                                        placeholder="Auto-calculated"
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    )}
-
                     {/* Payment Details */}
-                    <div className="space-y-3">
+                    <div className="space-y-2 sm:space-y-3">
                         <h3 className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
                             <DollarSign className="w-4 h-4" />
                             Payment Details
                         </h3>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                             <div>
                                 <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                                     Reference Number
@@ -694,7 +500,7 @@ export default function PaymentTransactionModal({
                                 )}
                             </div>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                             <div>
                                 <label className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                                     Payment Method
@@ -728,12 +534,9 @@ export default function PaymentTransactionModal({
                                 Description/Notes
                             </label>
                             <textarea
-                                value={formData.description}
+                                value={formData.notes}
                                 onChange={(e) =>
-                                    handleInputChange(
-                                        'description',
-                                        e.target.value,
-                                    )
+                                    handleInputChange('notes', e.target.value)
                                 }
                                 rows={3}
                                 className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-[#0F111A] text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -743,15 +546,19 @@ export default function PaymentTransactionModal({
                     </div>
 
                     {/* Form Actions */}
-                    <div className="flex justify-end gap-3 pt-4 border-t border-gray-200 dark:border-gray-700">
+                    <div className="flex flex-col sm:flex-row justify-between gap-2 sm:gap-3 pt-3 sm:pt-4 border-t border-gray-200 dark:border-gray-700">
                         <Button
                             type="button"
                             variant="outline"
                             onClick={handleClose}
+                            className="w-full sm:w-auto order-2 sm:order-1"
                         >
                             Cancel
                         </Button>
-                        <Button type="submit">
+                        <Button
+                            type="submit"
+                            className="w-full sm:w-auto order-1 sm:order-2"
+                        >
                             <CreditCard className="w-4 h-4 mr-2" />
                             Process Payment
                         </Button>

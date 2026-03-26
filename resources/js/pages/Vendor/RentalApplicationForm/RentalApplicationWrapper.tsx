@@ -11,6 +11,11 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
+import type { BreadcrumbItem } from '@/types';
+
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Rental Application', href: '/vendor/rental-application' },
+];
 
 import HorizontalStepper from './HorizontalStepper';
 import RentalApplicationDetails from './RentalApplicationDetails';
@@ -21,7 +26,6 @@ interface Stall {
     stall_number: string;
     rental_rate: string;
     status: 'available' | 'occupied';
-    water_meter_id: number | null;
     establishment: string;
     created_at: string;
     updated_at: string;
@@ -161,7 +165,7 @@ export default function RentalApplicationWrapper({
     };
 
     return (
-        <AppSidebarLayout>
+        <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Stall Rental Application" />
             <div className="min-h-screen bg-gray-50 py-4 sm:py-8 lg:py-10 flex flex-col items-center">
                 <HorizontalStepper currentStep={currentStep} />

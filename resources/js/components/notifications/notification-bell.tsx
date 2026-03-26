@@ -1,6 +1,7 @@
+import { useRealTimeNotifications } from '@/hooks/useRealTimeNotifications';
 import { usePage } from '@inertiajs/react';
 import { Bell } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -17,28 +18,65 @@ interface NotificationBellProps {
     className?: string;
 }
 
-// Helper function to get notification count based on user role
-const getNotificationCount = (userRole?: string) => {
-    switch (userRole) {
-        case 'vendor':
-            return 2; // Application status + payment reminder
-        case 'market_supervisor':
-            return 2; // New applications + payments
-        case 'head':
-            return 2; // New user + system maintenance
-        case 'revenue_clerk_collector':
-            return 2; // Payment alerts + reports
-        default:
-            return 0;
-    }
-};
-
 export default function NotificationBell({ className }: NotificationBellProps) {
     const [isOpen, setIsOpen] = useState(false);
+    const [unreadCount, setUnreadCount] = useState(0);
     const { auth } = usePage<SharedData>().props;
-    const userRole = auth?.user?.role;
 
-    const notificationCount = getNotificationCount(userRole);
+    // Enable real-time notifications
+    useRealTimeNotifications({
+        enabled: !!auth?.user,
+        pollingInterval: 30000,
+        showToastOnNew: true,
+    });
+
+    useEffect(() => {
+        if (!auth?.user) return;
+
+        const fetchAndUpdateCount = async () => {
+            try {
+                const response = await fetch('/notifications/unread-count', {
+                    headers: {
+                        Accept: 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                });
+                const data = await response.json();
+                setUnreadCount(data.unread_count || 0);
+            } catch (error) {
+                console.error('Failed to fetch unread count:', error);
+            }
+        };
+
+        fetchAndUpdateCount();
+        const interval = setInterval(fetchAndUpdateCount, 30000);
+        return () => clearInterval(interval);
+    }, [auth?.user]);
+
+    // Refresh count when dropdown is closed (in case notifications were marked as read)
+    useEffect(() => {
+        if (!isOpen && auth?.user) {
+            const fetchAndUpdateCount = async () => {
+                try {
+                    const response = await fetch(
+                        '/notifications/unread-count',
+                        {
+                            headers: {
+                                Accept: 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest',
+                            },
+                        },
+                    );
+                    const data = await response.json();
+                    setUnreadCount(data.unread_count || 0);
+                } catch (error) {
+                    console.error('Failed to fetch unread count:', error);
+                }
+            };
+
+            fetchAndUpdateCount();
+        }
+    }, [isOpen, auth?.user]);
 
     return (
         <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
@@ -56,15 +94,22 @@ export default function NotificationBell({ className }: NotificationBellProps) {
                     <Bell
                         className={cn(
                             'h-9 w-9 transition-transform duration-300',
-                            notificationCount > 0 && 'animate-bell-ring',
+                            unreadCount > 0 && 'animate-bell-ring',
                         )}
                     />
 
                     {/* Modernized Floating Badge */}
-                    {notificationCount > 0 && (
+                    {unreadCount > 0 && (
                         <span className="absolute top-1.5 right-1.5 flex h-2.5 w-2.5">
                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
                             <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500 ring-2 ring-white dark:ring-slate-900"></span>
+                        </span>
+                    )}
+
+                    {/* Count badge for higher numbers */}
+                    {unreadCount > 1 && (
+                        <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-white dark:ring-slate-900">
+                            {unreadCount > 9 ? '9+' : unreadCount}
                         </span>
                     )}
                 </Button>

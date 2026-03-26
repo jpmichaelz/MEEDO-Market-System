@@ -114,24 +114,24 @@ export default function PaymentTransactionIndex() {
 
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
-            <div className="p-2 md:p-4 bg-slate-100 dark:bg-gray-900 space-y-6 transition-colors duration-300">
-                <div className="mx-auto max-w-7xl space-y-4">
+            <div className="p-2 sm:p-3 md:p-4 bg-slate-100 dark:bg-gray-900 space-y-4 sm:space-y-6 transition-colors duration-300">
+                <div className="mx-auto max-w-7xl space-y-3 sm:space-y-4">
                     {/* Main unified container – everything list-related */}
-                    <div className="rounded-2xl bg-white/90 dark:bg-gray-800/90 p-4 shadow-xl border border-white/20 dark:border-gray-700/30 backdrop-blur-xl transition-all duration-300">
+                    <div className="rounded-xl sm:rounded-2xl bg-white/90 dark:bg-gray-800/90 p-3 sm:p-4 shadow-lg sm:shadow-xl border border-white/20 dark:border-gray-700/30 backdrop-blur-xl transition-all duration-300">
                         {/* Full-width header inside container */}
-                        <div className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 border border-blue-200 dark:border-blue-700/30 rounded-xl p-6 mb-6">
-                            <div className="flex items-center justify-between">
+                        <div className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 border border-blue-200 dark:border-blue-700/30 rounded-xl p-4 sm:p-6 mb-4 sm:mb-6">
+                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                                 <div>
-                                    <h1 className="text-2xl font-bold text-blue-900 dark:text-blue-100">
+                                    <h1 className="text-xl sm:text-2xl font-bold text-blue-900 dark:text-blue-100">
                                         Payment Transactions
                                     </h1>
-                                    <p className="text-sm text-blue-700 dark:text-blue-300 mt-1">
+                                    <p className="text-xs sm:text-sm text-blue-700 dark:text-blue-300 mt-1">
                                         Track, verify, and reconcile vendor
                                         payments securely.
                                     </p>
                                 </div>
-                                <div className="flex items-center gap-4">
-                                    <div className="text-right">
+                                <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+                                    <div className="text-left sm:text-right">
                                         <p className="text-xs text-green-600 dark:text-green-400">
                                             Total Completed
                                         </p>
@@ -139,8 +139,8 @@ export default function PaymentTransactionIndex() {
                                             {formatCurrency(totalCompleted)}
                                         </p>
                                     </div>
-                                    <span className="px-3 py-1 bg-blue-600 text-white rounded-full text-sm font-medium shadow-lg">
-                                        {sortedPayments.length} Total
+                                    <span className="px-3 py-1 bg-blue-600 text-white rounded-full text-xs sm:text-sm font-medium shadow-lg w-fit sm:w-auto text-center">
+                                        {sortedPayments.length} Transactions
                                     </span>
                                 </div>
                             </div>

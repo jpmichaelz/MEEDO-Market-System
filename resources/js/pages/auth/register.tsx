@@ -27,7 +27,7 @@ export default function Register() {
     return (
         <>
             <Head title="Register" />
-            <div className="fixed inset-0 flex items-center justify-center overflow-hidden px-4 py-2">
+            <div className="fixed inset-0 flex items-center justify-center overflow-hidden px-2 py-4 sm:px-4 sm:py-6">
                 {/* Background: Smooth Dark-to-Light Blue Gradient with Visible Cube Pattern */}
                 <div className="fixed inset-0 bg-[#0f172a] overflow-hidden">
                     {/* 1. Base Dark-to-Light Gradient */}
@@ -46,35 +46,35 @@ export default function Register() {
                     <div className="absolute top-0 right-0 h-[600px] w-[600px] rounded-full bg-blue-500/20 blur-[150px]" />
                 </div>
 
-                <div className="relative w-full max-w-2xl scale-[0.8] transform origin-center">
+                <div className="relative w-full max-w-2xl scale-[0.75] sm:scale-[0.8] transform origin-center">
                     {/* Single column layout */}
-                    <div className="flex flex-col gap-4 rounded-2xl border border-blue-100 bg-white p-6 ring-1 ring-blue-50">
+                    <div className="flex flex-col gap-3 sm:gap-4 rounded-2xl border border-blue-100 bg-white p-4 sm:p-6 ring-1 ring-blue-50">
                         {/* Back button in top left of container */}
                         <Link
                             href={home()}
-                            className="absolute top-6 left-6 z-10"
+                            className="absolute top-4 left-4 z-10 sm:top-6 sm:left-6"
                         >
-                            <Button className="bg-blue-600 text-white hover:bg-blue-700">
-                                <ArrowLeftFromLine className="mr-2 h-3 w-3" />
-                                Back
+                            <Button className="bg-blue-600 text-white hover:bg-blue-700 px-3 py-2 sm:px-4">
+                                <ArrowLeftFromLine className="mr-1 h-3 w-3 sm:mr-2" />
+                                <span className="hidden sm:inline">Back</span>
                             </Button>
                         </Link>
                         {/* Logo and branding */}
-                        <div className="flex flex-col items-center gap-4">
+                        <div className="flex flex-col items-center gap-3 sm:gap-4">
                             <Link
                                 href={home()}
                                 className="flex flex-col items-center gap-2 text-center font-semibold text-slate-900"
                             >
-                                <div className="scale-150 transform">
+                                <div className="scale-125 sm:scale-150 transform">
                                     <SystemLogo />
                                 </div>
                             </Link>
 
-                            <div className="space-y-2 text-center">
-                                <h1 className="text-2xl font-bold text-blue-900">
+                            <div className="space-y-1 sm:space-y-2 text-center">
+                                <h1 className="text-xl sm:text-2xl font-bold text-blue-900">
                                     Create Account
                                 </h1>
-                                <p className="mx-auto max-w-xs text-sm text-slate-600">
+                                <p className="mx-auto max-w-[280px] sm:max-w-xs text-xs sm:text-sm text-slate-600">
                                     Join the MEEDO Market System and start
                                     managing your market operations.
                                 </p>
@@ -82,7 +82,7 @@ export default function Register() {
                         </div>
 
                         {/* Register form with two-column inputs */}
-                        <div className="space-y-4">
+                        <div className="space-y-3 sm:space-y-4">
                             <Form
                                 {...store.form()}
                                 resetOnSuccess={[
@@ -90,16 +90,16 @@ export default function Register() {
                                     'password_confirmation',
                                 ]}
                                 disableWhileProcessing
-                                className="flex flex-col gap-6"
+                                className="flex flex-col gap-4 sm:gap-6"
                             >
                                 {({ processing, errors }) => (
                                     <>
-                                        <div className="grid gap-6 md:grid-cols-2">
+                                        <div className="grid gap-4 sm:gap-6 grid-cols-1 md:grid-cols-2">
                                             {/* Username */}
                                             <div className="grid gap-2">
                                                 <Label
                                                     htmlFor="username"
-                                                    className="text-gray-700"
+                                                    className="text-gray-700 text-sm"
                                                 >
                                                     Username
                                                 </Label>
@@ -114,7 +114,7 @@ export default function Register() {
                                                         tabIndex={1}
                                                         autoComplete="username"
                                                         placeholder="Choose a username"
-                                                        className="pl-10"
+                                                        className="pl-10 h-10 text-sm"
                                                     />
                                                 </div>
                                                 <InputError
@@ -127,7 +127,7 @@ export default function Register() {
                                             <div className="grid gap-2">
                                                 <Label
                                                     htmlFor="first_name"
-                                                    className="text-gray-700"
+                                                    className="text-gray-700 text-sm"
                                                 >
                                                     First Name
                                                 </Label>
@@ -141,7 +141,7 @@ export default function Register() {
                                                         tabIndex={1}
                                                         autoComplete="first_name"
                                                         placeholder="First Name"
-                                                        className="pl-10"
+                                                        className="pl-10 h-10 text-sm"
                                                     />
                                                 </div>
                                                 <InputError
@@ -154,7 +154,7 @@ export default function Register() {
                                             <div className="grid gap-2">
                                                 <Label
                                                     htmlFor="last_name"
-                                                    className="text-gray-700"
+                                                    className="text-gray-700 text-sm"
                                                 >
                                                     Last Name
                                                 </Label>
@@ -168,7 +168,7 @@ export default function Register() {
                                                         tabIndex={1}
                                                         autoComplete="last_name"
                                                         placeholder="Last Name"
-                                                        className="pl-10"
+                                                        className="pl-10 h-10 text-sm"
                                                     />
                                                 </div>
                                                 <InputError
@@ -181,7 +181,7 @@ export default function Register() {
                                             <div className="grid gap-2">
                                                 <Label
                                                     htmlFor="email"
-                                                    className="text-gray-700"
+                                                    className="text-gray-700 text-sm"
                                                 >
                                                     Email
                                                 </Label>
@@ -195,7 +195,7 @@ export default function Register() {
                                                         tabIndex={2}
                                                         autoComplete="email"
                                                         placeholder="email@example.com"
-                                                        className="pl-10"
+                                                        className="pl-10 h-10 text-sm"
                                                     />
                                                 </div>
                                                 <InputError
@@ -207,7 +207,7 @@ export default function Register() {
                                             <div className="grid gap-2">
                                                 <Label
                                                     htmlFor="address"
-                                                    className="text-gray-700"
+                                                    className="text-gray-700 text-sm"
                                                 >
                                                     Address
                                                 </Label>
@@ -221,7 +221,7 @@ export default function Register() {
                                                         tabIndex={2}
                                                         autoComplete="address"
                                                         placeholder="address"
-                                                        className="pl-10"
+                                                        className="pl-10 h-10 text-sm"
                                                     />
                                                 </div>
                                                 <InputError
@@ -233,7 +233,7 @@ export default function Register() {
                                             <div className="grid gap-2">
                                                 <Label
                                                     htmlFor="password"
-                                                    className="text-gray-700"
+                                                    className="text-gray-700 text-sm"
                                                 >
                                                     Password
                                                 </Label>
@@ -251,7 +251,7 @@ export default function Register() {
                                                         tabIndex={3}
                                                         autoComplete="new-password"
                                                         placeholder="Password"
-                                                        className="pl-10 pr-10"
+                                                        className="pl-10 pr-10 h-10 text-sm"
                                                     />
                                                     <button
                                                         type="button"
@@ -279,7 +279,7 @@ export default function Register() {
                                             <div className="grid gap-2">
                                                 <Label
                                                     htmlFor="password_confirmation"
-                                                    className="text-gray-700"
+                                                    className="text-gray-700 text-sm"
                                                 >
                                                     Confirm password
                                                 </Label>
@@ -297,7 +297,7 @@ export default function Register() {
                                                         tabIndex={4}
                                                         autoComplete="new-password"
                                                         placeholder="Confirm password"
-                                                        className="pl-10 pr-10"
+                                                        className="pl-10 pr-10 h-10 text-sm"
                                                     />
                                                     <button
                                                         type="button"
@@ -324,10 +324,10 @@ export default function Register() {
                                             </div>
 
                                             {/* Submit Button */}
-                                            <div className="md:col-span-2">
+                                            <div className="col-span-1 md:col-span-2">
                                                 <Button
                                                     type="submit"
-                                                    className="mt-2 w-full rounded-2 bg-blue-600 text-white hover:bg-blue-700"
+                                                    className="mt-2 w-full rounded-2 bg-blue-600 text-white hover:bg-blue-700 h-11 text-sm"
                                                     tabIndex={5}
                                                     disabled={processing}
                                                 >
@@ -338,7 +338,7 @@ export default function Register() {
                                         </div>
 
                                         {/* Footer Link */}
-                                        <div className="text-center text-sm text-slate-500">
+                                        <div className="text-center text-xs sm:text-sm text-slate-500 pt-2">
                                             Already have an account?{' '}
                                             <TextLink
                                                 href={login()}

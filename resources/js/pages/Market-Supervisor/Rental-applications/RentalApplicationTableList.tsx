@@ -57,6 +57,7 @@ interface RentalApplicationTableListProps {
         application: RentalApplication,
         checked: boolean,
     ) => void;
+    router: any;
 }
 
 export default function RentalApplicationTableList({
@@ -64,6 +65,7 @@ export default function RentalApplicationTableList({
     loading = false,
     handleViewApplication,
     handleToggleApproval,
+    router,
 }: RentalApplicationTableListProps) {
     const getInitials = (first: string, last: string) => {
         const firstInitial = first?.[0] || '';

@@ -23,6 +23,8 @@ export type PaymentFilters = {
     statusFilter: string;
     typeFilter: string;
     establishment: string;
+    dateSort: string;
+    alphabeticalSort: string;
 };
 
 export type PaymentStatusBadgeVariant =

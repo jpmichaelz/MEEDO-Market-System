@@ -45,7 +45,7 @@ export default function PaymentTransactionList({
         setProcessPaymentModalOpen(true);
     };
 
-    const handleProcessPaymentSubmit = async (data: any) => {
+    const handleProcessPaymentSubmit = async (data: unknown) => {
         try {
             // TODO: Implement API call to process payment
             console.log('Processing payment:', data);
@@ -63,178 +63,333 @@ export default function PaymentTransactionList({
 
     return (
         <>
-            <div className="rounded-b-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg overflow-hidden">
-                <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
-                    <Table className="w-full">
-                        <TableHeader className="bg-gray-50 dark:bg-gray-900/50 sticky top-0 z-10">
-                            <TableRow className="hover:bg-transparent">
-                                <TableHead className="min-w-[180px] text-xs font-semibold text-gray-700 dark:text-gray-300 py-3 px-4">
-                                    Vendor Name
-                                </TableHead>
-                                <TableHead className="min-w-[100px] text-xs font-semibold text-gray-700 dark:text-gray-300 py-3 px-4">
-                                    Stall
-                                </TableHead>
-                                <TableHead className="min-w-[150px] text-xs font-semibold text-gray-700 dark:text-gray-300 py-3 px-4">
-                                    Establishment
-                                </TableHead>
-                                <TableHead className="min-w-[120px] text-xs font-semibold text-gray-700 dark:text-gray-300 text-center py-3 px-4">
-                                    Amount
-                                </TableHead>
-                                <TableHead className="min-w-[100px] text-xs font-semibold text-gray-700 dark:text-gray-300 text-center py-3 px-4">
-                                    Status
-                                </TableHead>
-                                <TableHead className="text-center pr-4 min-w-[120px] text-xs font-semibold text-gray-700 dark:text-gray-300 py-3 px-4">
-                                    Actions
-                                </TableHead>
-                            </TableRow>
-                        </TableHeader>
+            {/* Mobile Card View - Shows on small screens */}
+            <div className="lg:hidden space-y-3">
+                {loading ? (
+                    <div className="flex flex-col items-center justify-center py-8 opacity-60">
+                        <div className="bg-gray-100 dark:bg-gray-800 p-4 rounded-full mb-3">
+                            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 dark:border-blue-400"></div>
+                        </div>
+                        <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                            Loading...
+                        </p>
+                    </div>
+                ) : payments.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-8 opacity-60">
+                        <div className="bg-gray-100 dark:bg-gray-800 p-4 rounded-full mb-3">
+                            <div className="text-gray-400 dark:text-gray-600 text-2xl">
+                                💳
+                            </div>
+                        </div>
+                        <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                            No payments found
+                        </p>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                            Try adjusting your search or filters.
+                        </p>
+                    </div>
+                ) : (
+                    payments.map((payment) => (
+                        <div
+                            key={payment.id}
+                            className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 shadow-sm hover:shadow-md transition-shadow duration-200"
+                        >
+                            {/* Header with vendor info */}
+                            <div className="flex items-start justify-between mb-3">
+                                <div className="flex items-center gap-3 min-w-0 flex-1">
+                                    <Avatar className="h-10 w-10 border border-gray-200 dark:border-gray-700">
+                                        <AvatarFallback className="bg-blue-50 text-blue-700 text-sm font-bold dark:bg-blue-900/30 dark:text-blue-300">
+                                            {payment.vendorName[0] || ''}
+                                            {payment.vendorName.split(
+                                                ' ',
+                                            )[1]?.[0] || ''}
+                                        </AvatarFallback>
+                                    </Avatar>
+                                    <div className="min-w-0 flex-1">
+                                        <h3 className="font-semibold text-sm text-gray-900 dark:text-gray-100 truncate">
+                                            {payment.vendorName}
+                                        </h3>
+                                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                                            {payment.vendorEmail}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="flex flex-col items-end gap-1">
+                                    <span
+                                        className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                                            payment.status === 'completed'
+                                                ? 'bg-green-100 text-green-800 dark:text-green-400'
+                                                : payment.status === 'partial'
+                                                  ? 'bg-orange-100 text-orange-800 dark:text-orange-400'
+                                                  : 'bg-red-100 text-red-800 dark:text-red-400'
+                                        }`}
+                                    >
+                                        {payment.status === 'completed'
+                                            ? 'Paid'
+                                            : payment.status === 'partial'
+                                              ? 'Partial'
+                                              : 'Pending'}
+                                    </span>
+                                </div>
+                            </div>
 
-                        <TableBody>
-                            {loading ? (
-                                <TableRow>
-                                    <TableCell
-                                        colSpan={6}
-                                        className="h-32 text-center"
+                            {/* Payment details */}
+                            <div className="grid grid-cols-2 gap-3 mb-3">
+                                <div>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+                                        Stall
+                                    </p>
+                                    <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                                        {payment.stallNumber || 'N/A'}
+                                    </p>
+                                </div>
+                                <div>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+                                        Establishment
+                                    </p>
+                                    <p className="text-sm text-gray-600 dark:text-gray-400 truncate">
+                                        {payment.establishment || 'Main Market'}
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Amount and actions */}
+                            <div className="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-700">
+                                <div className="flex items-center gap-2">
+                                    <PhilippinePeso className="h-4 w-4 text-gray-400" />
+                                    <span className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                                        {formatCurrency(payment.amount, 'PHP')}
+                                    </span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        className="h-8 px-3 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 transition-colors"
+                                        onClick={() =>
+                                            handleProcessPayment(payment)
+                                        }
                                     >
-                                        <div className="flex flex-col items-center justify-center py-8 opacity-60">
-                                            <div className="bg-gray-100 dark:bg-gray-800 p-4 rounded-full mb-3">
-                                                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 dark:border-blue-400"></div>
-                                            </div>
-                                            <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                                                Loading...
-                                            </p>
-                                        </div>
-                                    </TableCell>
+                                        <PhilippinePesoIcon className="h-4 w-4 mr-1" />
+                                        Process
+                                    </Button>
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        className="h-8 px-3 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-950 transition-colors"
+                                        onClick={() =>
+                                            setSelectedPayment(payment)
+                                        }
+                                    >
+                                        <Eye className="h-4 w-4 mr-1" />
+                                        View
+                                    </Button>
+                                </div>
+                            </div>
+                        </div>
+                    ))
+                )}
+            </div>
+
+            {/* Desktop Table View - Hidden on mobile */}
+            <div className="hidden lg:block">
+                <div className="rounded-b-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg overflow-hidden">
+                    <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
+                        <Table className="w-full min-w-[600px]">
+                            <TableHeader className="bg-gray-50 dark:bg-gray-900/50 sticky top-0 z-10">
+                                <TableRow className="hover:bg-transparent">
+                                    <TableHead className="min-w-[150px] xs:min-w-[180px] text-xs font-semibold text-gray-700 dark:text-gray-300 py-2 sm:py-3 px-2 sm:px-4">
+                                        <span className="hidden xs:inline">
+                                            Vendor Name
+                                        </span>
+                                        <span className="xs:hidden">
+                                            Vendor
+                                        </span>
+                                    </TableHead>
+                                    <TableHead className="min-w-[80px] xs:min-w-[100px] text-xs font-semibold text-gray-700 dark:text-gray-300 py-2 sm:py-3 px-2 sm:px-4">
+                                        Stall
+                                    </TableHead>
+                                    <TableHead className="min-w-[120px] xs:min-w-[150px] text-xs font-semibold text-gray-700 dark:text-gray-300 py-2 sm:py-3 px-2 sm:px-4">
+                                        <span className="hidden sm:inline">
+                                            Establishment
+                                        </span>
+                                        <span className="sm:hidden">
+                                            Estab.
+                                        </span>
+                                    </TableHead>
+                                    <TableHead className="min-w-[100px] xs:min-w-[120px] text-xs font-semibold text-gray-700 dark:text-gray-300 text-center py-2 sm:py-3 px-2 sm:px-4">
+                                        Amount
+                                    </TableHead>
+                                    <TableHead className="min-w-[80px] xs:min-w-[100px] text-xs font-semibold text-gray-700 dark:text-gray-300 text-center py-2 sm:py-3 px-2 sm:px-4">
+                                        Status
+                                    </TableHead>
+                                    <TableHead className="text-center pr-2 sm:pr-4 min-w-[100px] xs:min-w-[120px] text-xs font-semibold text-gray-700 dark:text-gray-300 py-2 sm:py-3 px-2 sm:px-4">
+                                        <span className="hidden xs:inline">
+                                            Actions
+                                        </span>
+                                        <span className="xs:hidden">Acts</span>
+                                    </TableHead>
                                 </TableRow>
-                            ) : payments.length === 0 ? (
-                                <TableRow>
-                                    <TableCell
-                                        colSpan={6}
-                                        className="h-32 text-center"
-                                    >
-                                        <div className="flex flex-col items-center justify-center py-8 opacity-60">
-                                            <div className="bg-gray-100 dark:bg-gray-800 p-4 rounded-full mb-3">
-                                                <div className="text-gray-400 dark:text-gray-600 text-2xl">
-                                                    💳
+                            </TableHeader>
+
+                            <TableBody>
+                                {loading ? (
+                                    <TableRow>
+                                        <TableCell
+                                            colSpan={6}
+                                            className="h-32 text-center"
+                                        >
+                                            <div className="flex flex-col items-center justify-center py-6 sm:py-8 opacity-60">
+                                                <div className="bg-gray-100 dark:bg-gray-800 p-3 sm:p-4 rounded-full mb-2 sm:mb-3">
+                                                    <div className="animate-spin rounded-full h-5 w-5 sm:h-6 sm:w-6 border-b-2 border-blue-600 dark:border-blue-400"></div>
                                                 </div>
-                                            </div>
-                                            <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                                                No payments found
-                                            </p>
-                                            <p className="text-sm text-gray-500 dark:text-gray-400">
-                                                Try adjusting your search or
-                                                filters.
-                                            </p>
-                                        </div>
-                                    </TableCell>
-                                </TableRow>
-                            ) : (
-                                payments.map((payment) => (
-                                    <TableRow
-                                        key={payment.id}
-                                        className="group transition-colors duration-200 hover:bg-gray-50 dark:hover:bg-gray-700/50 cursor-pointer"
-                                    >
-                                        <TableCell className="py-3 px-4">
-                                            <div className="flex items-center gap-3">
-                                                <Avatar className="h-8 w-8 border border-gray-200 dark:border-gray-700">
-                                                    <AvatarFallback className="bg-blue-50 text-blue-700 text-xs font-bold dark:bg-blue-900/30 dark:text-blue-300">
-                                                        {payment
-                                                            .vendorName[0] ||
-                                                            ''}
-                                                        {payment.vendorName.split(
-                                                            ' ',
-                                                        )[1]?.[0] || ''}
-                                                    </AvatarFallback>
-                                                </Avatar>
-                                                <span className="font-semibold text-sm text-gray-900 dark:text-gray-100">
-                                                    {payment.vendorName}
-                                                </span>
-                                            </div>
-                                        </TableCell>
-                                        <TableCell className="py-3 px-4">
-                                            <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                                                {payment.stallNumber}
-                                            </span>
-                                        </TableCell>
-                                        <TableCell className="py-3 px-4">
-                                            <span className="text-sm text-gray-600 dark:text-gray-400">
-                                                {payment.stallEstablishment}
-                                            </span>
-                                        </TableCell>
-                                        <TableCell className="py-3 px-4 text-center">
-                                            <div className="flex items-center justify-center gap-2">
-                                                <PhilippinePeso className="h-4 w-4 text-gray-400" />
-                                                <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                                                    {formatCurrency(
-                                                        payment.amount,
-                                                        'PHP',
-                                                    )}
-                                                </span>
-                                            </div>
-                                        </TableCell>
-                                        <TableCell className="py-3 px-4 text-center">
-                                            <div className="flex items-center justify-center gap-2">
-                                                {payment.status ===
-                                                'completed' ? (
-                                                    <>
-                                                        <CheckCircle className="h-4 w-4 text-blue-500" />
-                                                        <span className="text-sm font-medium text-blue-600">
-                                                            Full Paid
-                                                        </span>
-                                                    </>
-                                                ) : payment.status ===
-                                                  'partial' ? (
-                                                    <>
-                                                        <Clock className="h-4 w-4 text-yellow-500" />
-                                                        <span className="text-sm font-medium text-yellow-600">
-                                                            Partial Pay
-                                                        </span>
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <Clock className="h-4 w-4 text-red-500" />
-                                                        <span className="text-sm font-medium text-red-600">
-                                                            Pending
-                                                        </span>
-                                                    </>
-                                                )}
-                                            </div>
-                                        </TableCell>
-                                        <TableCell className="py-3 px-4 text-center pr-4">
-                                            <div className="flex items-center justify-center gap-2">
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    className="h-8 w-8 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 cursor-pointer transition-colors"
-                                                    onClick={() =>
-                                                        handleProcessPayment(
-                                                            payment,
-                                                        )
-                                                    }
-                                                    title="Process Payment"
-                                                >
-                                                    <PhilippinePesoIcon className="h-4 w-4 text-blue-600" />
-                                                </Button>
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    className="h-8 w-8 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-950 cursor-pointer transition-colors"
-                                                    onClick={() =>
-                                                        setSelectedPayment(
-                                                            payment,
-                                                        )
-                                                    }
-                                                    title="View Details"
-                                                >
-                                                    <Eye className="h-4 w-4 text-green-600" />
-                                                </Button>
+                                                <p className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100">
+                                                    Loading...
+                                                </p>
                                             </div>
                                         </TableCell>
                                     </TableRow>
-                                ))
-                            )}
-                        </TableBody>
-                    </Table>
+                                ) : payments.length === 0 ? (
+                                    <TableRow>
+                                        <TableCell
+                                            colSpan={6}
+                                            className="h-32 text-center"
+                                        >
+                                            <div className="flex flex-col items-center justify-center py-6 sm:py-8 opacity-60">
+                                                <div className="bg-gray-100 dark:bg-gray-800 p-3 sm:p-4 rounded-full mb-2 sm:mb-3">
+                                                    <div className="text-gray-400 dark:text-gray-600 text-xl sm:text-2xl">
+                                                        💳
+                                                    </div>
+                                                </div>
+                                                <p className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100">
+                                                    No payments found
+                                                </p>
+                                                <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+                                                    Try adjusting your search or
+                                                    filters.
+                                                </p>
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                ) : (
+                                    payments.map((payment) => (
+                                        <TableRow
+                                            key={payment.id}
+                                            className="group transition-colors duration-200 hover:bg-gray-50 dark:hover:bg-gray-700/50 cursor-pointer"
+                                        >
+                                            <TableCell className="py-2 sm:py-3 px-2 sm:px-4">
+                                                <div className="flex items-center gap-2 sm:gap-3">
+                                                    <Avatar className="h-6 w-6 sm:h-8 sm:w-8 border border-gray-200 dark:border-gray-700">
+                                                        <AvatarFallback className="bg-blue-50 text-blue-700 text-[10px] sm:text-xs font-bold dark:bg-blue-900/30 dark:text-blue-300">
+                                                            {payment
+                                                                .vendorName[0] ||
+                                                                ''}
+                                                            {payment.vendorName.split(
+                                                                ' ',
+                                                            )[1]?.[0] || ''}
+                                                        </AvatarFallback>
+                                                    </Avatar>
+                                                    <span className="font-semibold text-xs sm:text-sm text-gray-900 dark:text-gray-100 truncate">
+                                                        {payment.vendorName}
+                                                    </span>
+                                                </div>
+                                            </TableCell>
+                                            <TableCell className="py-2 sm:py-3 px-2 sm:px-4">
+                                                <span className="text-xs sm:text-sm font-medium text-gray-900 dark:text-gray-100">
+                                                    {payment.stallNumber}
+                                                </span>
+                                            </TableCell>
+                                            <TableCell className="py-2 sm:py-3 px-2 sm:px-4">
+                                                <span className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 truncate block max-w-[100px] xs:max-w-none">
+                                                    {payment.establishment ||
+                                                        'Main Market'}
+                                                </span>
+                                            </TableCell>
+                                            <TableCell className="py-2 sm:py-3 px-2 sm:px-4 text-center">
+                                                <div className="flex items-center justify-center gap-1 sm:gap-2">
+                                                    <PhilippinePeso className="h-3 w-3 sm:h-4 sm:w-4 text-gray-400" />
+                                                    <span className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100">
+                                                        {formatCurrency(
+                                                            payment.amount,
+                                                            'PHP',
+                                                        )}
+                                                    </span>
+                                                </div>
+                                            </TableCell>
+                                            <TableCell className="py-2 sm:py-3 px-2 sm:px-4 text-center">
+                                                <div className="flex flex-col sm:flex-row sm:items-center justify-center gap-1 sm:gap-2">
+                                                    {payment.status ===
+                                                    'completed' ? (
+                                                        <>
+                                                            <CheckCircle className="h-3 w-3 sm:h-4 sm:w-4 text-blue-500" />
+                                                            <span className="text-xs sm:text-sm font-medium text-blue-600">
+                                                                <span className="hidden sm:inline">
+                                                                    Full Paid
+                                                                </span>
+                                                                <span className="sm:inline">
+                                                                    Paid
+                                                                </span>
+                                                            </span>
+                                                        </>
+                                                    ) : payment.status ===
+                                                      'partial' ? (
+                                                        <>
+                                                            <Clock className="h-3 w-3 sm:h-4 sm:w-4 text-yellow-500" />
+                                                            <span className="text-xs sm:text-sm font-medium text-yellow-600">
+                                                                <span className="hidden sm:inline">
+                                                                    Partial Pay
+                                                                </span>
+                                                                <span className="sm:inline">
+                                                                    Partial
+                                                                </span>
+                                                            </span>
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <Clock className="h-3 w-3 sm:h-4 sm:w-4 text-red-500" />
+                                                            <span className="text-xs sm:text-sm font-medium text-red-600">
+                                                                Pending
+                                                            </span>
+                                                        </>
+                                                    )}
+                                                </div>
+                                            </TableCell>
+                                            <TableCell className="py-2 sm:py-3 px-2 sm:px-4 text-center pr-2 sm:pr-4">
+                                                <div className="flex items-center justify-center gap-1 sm:gap-2">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="h-6 w-6 sm:h-8 sm:w-8 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 cursor-pointer transition-colors"
+                                                        onClick={() =>
+                                                            handleProcessPayment(
+                                                                payment,
+                                                            )
+                                                        }
+                                                        title="Process Payment"
+                                                    >
+                                                        <PhilippinePesoIcon className="h-3 w-3 sm:h-4 sm:w-4 text-blue-600" />
+                                                    </Button>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="h-6 w-6 sm:h-8 sm:w-8 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-950 cursor-pointer transition-colors"
+                                                        onClick={() =>
+                                                            setSelectedPayment(
+                                                                payment,
+                                                            )
+                                                        }
+                                                        title="View Details"
+                                                    >
+                                                        <Eye className="h-3 w-3 sm:h-4 sm:w-4 text-green-600" />
+                                                    </Button>
+                                                </div>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))
+                                )}
+                            </TableBody>
+                        </Table>
+                    </div>
                 </div>
             </div>
 

@@ -1,10 +1,3 @@
-import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
 import {
     AlertTriangle,
     Calendar,
@@ -16,6 +9,14 @@ import {
     Phone,
     User,
 } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import type { Payment } from './payment_types';
 import { formatCurrency, getPaymentStatusDisplay } from './utils';
 
@@ -38,7 +39,7 @@ export default function ViewModal({
                 <DialogContent className="!w-[60vw] !max-w-[1200px] !h-[95vh] p-0 overflow-hidden border-none shadow-2xl bg-white dark:bg-slate-950 flex flex-col">
                     <DialogHeader className="px-4 py-2.5 bg-gradient-to-r from-slate-50 to-white dark:from-slate-900 dark:to-slate-800 border-b border-slate-200 dark:border-slate-700 flex-shrink-0 flex items-center justify-between">
                         <div className="flex items-center gap-2.5">
-                            <div className="h-8 w-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-md flex items-center justify-center shadow-sm">
+                            <div className="h-8 w-8 bg-blue-500 rounded-md flex items-center justify-center shadow-sm">
                                 <PhilippinePeso
                                     size={14}
                                     className="text-white"
@@ -53,12 +54,7 @@ export default function ViewModal({
                                         #{selectedPayment?.id}
                                     </span>
                                     <span className="flex items-center gap-1">
-                                        <FileText size={10} />{' '}
-                                        {selectedPayment?.payment_type ===
-                                        'rental'
-                                            ? 'Rental'
-                                            : 'Water Bill'}{' '}
-                                        Payment
+                                        <FileText size={10} /> Rental Payment
                                     </span>
                                 </div>
                             </div>
@@ -87,10 +83,13 @@ export default function ViewModal({
                                         </p>
                                         <p className="font-semibold text-gray-800 text-sm mt-1">
                                             {
-                                                selectedPayment?.vendor
+                                                selectedPayment?.rental?.vendor
                                                     ?.first_name
                                             }{' '}
-                                            {selectedPayment?.vendor?.last_name}
+                                            {
+                                                selectedPayment?.rental?.vendor
+                                                    ?.last_name
+                                            }
                                         </p>
                                     </div>
                                 </div>
@@ -103,7 +102,7 @@ export default function ViewModal({
                                             Reference Number
                                         </p>
                                         <p className="font-semibold text-gray-800 text-sm mt-1">
-                                            #{selectedPayment?.reference_number}
+                                            #{selectedPayment?.id}
                                         </p>
                                     </div>
                                 </div>
@@ -134,10 +133,7 @@ export default function ViewModal({
                                             Payment Type
                                         </p>
                                         <p className="font-semibold text-gray-800 text-sm mt-1">
-                                            {selectedPayment?.payment_type ===
-                                            'rental'
-                                                ? 'Rental Payment'
-                                                : 'Water Bill'}
+                                            Rental Payment
                                         </p>
                                     </div>
                                 </div>
@@ -158,10 +154,11 @@ export default function ViewModal({
 
                                 {/* Status */}
                                 <div className="flex items-start gap-3 p-3 rounded-lg bg-green-50">
-                                    {selectedPayment?.status === 'completed' ? (
+                                    {selectedPayment?.rental?.payment_status ===
+                                    'completed' ? (
                                         <CheckCircle className="w-4 h-4 text-green-600 mt-1" />
-                                    ) : selectedPayment?.status ===
-                                      'pending' ? (
+                                    ) : selectedPayment?.rental
+                                          ?.payment_status === 'pending' ? (
                                         <Clock className="w-4 h-4 text-amber-600 mt-1" />
                                     ) : (
                                         <AlertTriangle className="w-4 h-4 text-red-600 mt-1" />
@@ -173,7 +170,8 @@ export default function ViewModal({
                                         <p className="font-semibold text-gray-800 text-sm mt-1">
                                             {selectedPayment &&
                                                 getPaymentStatusDisplay(
-                                                    selectedPayment.status,
+                                                    selectedPayment.rental
+                                                        .payment_status,
                                                 )}
                                         </p>
                                     </div>
@@ -187,7 +185,7 @@ export default function ViewModal({
                                             Contact Number
                                         </p>
                                         <p className="font-semibold text-gray-800 text-sm mt-1">
-                                            {selectedPayment?.vendor
+                                            {selectedPayment?.rental?.vendor
                                                 ?.contact_number || '—'}
                                         </p>
                                     </div>
@@ -201,8 +199,8 @@ export default function ViewModal({
                                             Email Address
                                         </p>
                                         <p className="font-semibold text-gray-800 text-sm mt-1">
-                                            {selectedPayment?.vendor?.email ||
-                                                '—'}
+                                            {selectedPayment?.rental?.vendor
+                                                ?.email || '—'}
                                         </p>
                                     </div>
                                 </div>
@@ -218,8 +216,39 @@ export default function ViewModal({
                                             {selectedPayment?.created_at
                                                 ? new Date(
                                                       selectedPayment.created_at,
-                                                  ).toLocaleDateString()
-                                                : '—'}
+                                                  ).toLocaleDateString(
+                                                      'en-US',
+                                                      {
+                                                          year: 'numeric',
+                                                          month: 'short',
+                                                          day: 'numeric',
+                                                      },
+                                                  )
+                                                : selectedPayment?.payment_date
+                                                  ? new Date(
+                                                        selectedPayment.payment_date,
+                                                    ).toLocaleDateString(
+                                                        'en-US',
+                                                        {
+                                                            year: 'numeric',
+                                                            month: 'short',
+                                                            day: 'numeric',
+                                                        },
+                                                    )
+                                                  : selectedPayment?.rental
+                                                          ?.start_date
+                                                    ? new Date(
+                                                          selectedPayment.rental
+                                                              .start_date,
+                                                      ).toLocaleDateString(
+                                                          'en-US',
+                                                          {
+                                                              year: 'numeric',
+                                                              month: 'short',
+                                                              day: 'numeric',
+                                                          },
+                                                      )
+                                                    : 'No date available'}
                                         </p>
                                     </div>
                                 </div>
@@ -287,19 +316,6 @@ export default function ViewModal({
                                             ],
                                         },
                                         {
-                                            date: '2025-12-15',
-                                            amount: 180,
-                                            status: 'paid',
-                                            type: 'Water Bill',
-                                            subPayments: [
-                                                {
-                                                    date: '2025-12-10',
-                                                    amount: 90,
-                                                    status: 'partial',
-                                                },
-                                            ],
-                                        },
-                                        {
                                             date: '2025-11-15',
                                             amount: 2500,
                                             status: 'paid',
@@ -321,19 +337,6 @@ export default function ViewModal({
                                                 {
                                                     date: '2025-10-10',
                                                     amount: 1000,
-                                                    status: 'partial',
-                                                },
-                                            ],
-                                        },
-                                        {
-                                            date: '2025-09-15',
-                                            amount: 200,
-                                            status: 'paid',
-                                            type: 'Water Bill',
-                                            subPayments: [
-                                                {
-                                                    date: '2025-09-10',
-                                                    amount: 100,
                                                     status: 'partial',
                                                 },
                                             ],
@@ -463,7 +466,7 @@ export default function ViewModal({
                                         Payment Description
                                     </p>
                                     <p className="text-[10px] text-gray-800">
-                                        {selectedPayment?.description ||
+                                        {selectedPayment?.rental?.notes ||
                                             'No description available'}
                                     </p>
                                 </div>

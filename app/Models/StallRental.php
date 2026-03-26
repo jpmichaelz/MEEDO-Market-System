@@ -17,6 +17,8 @@ class StallRental extends Model
         'end_date',
         'rental_status',
         'monthly_rent',
+        'total_amount',
+        'payment_status',
         'notes',
     ];
 
@@ -39,11 +41,6 @@ class StallRental extends Model
     public function rentalPayments()
     {
         return $this->hasMany(RentalPayment::class, 'rental_id', 'rental_id');
-    }
-
-    public function waterBilling()
-    {
-        return $this->hasMany(WaterBilling::class, 'rental_id', 'rental_id');
     }
 
     public function getActiveStatusAttribute()

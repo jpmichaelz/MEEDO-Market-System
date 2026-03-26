@@ -105,18 +105,14 @@ export default function SearchBarFilter<T>({
     }, [items, value, debouncedSearch, onFilteredItems]);
 
     return (
-        <div className={`border-b bg-gray-50/80 px-4 py-3 ${className}`}>
-            <div className="flex flex-col sm:flex-row gap-2">
-                <div className="relative flex-1 min-w-0">
-                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                    <Input
-                        placeholder={placeholder}
-                        className="pl-10 h-9 bg-white border-gray-200 focus:border-blue-400 focus:ring-blue-400/20 text-sm"
-                        value={localValue}
-                        onChange={(e) => handleInputChange(e.target.value)}
-                    />
-                </div>
-            </div>
+        <div className={`relative flex-1 min-w-0 ${className}`}>
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400 z-10" />
+            <Input
+                placeholder={placeholder}
+                className="pl-10 h-9 sm:h-10 bg-white border-gray-200 focus:border-blue-400 focus:ring-blue-400/20 text-sm w-full"
+                value={localValue}
+                onChange={(e) => handleInputChange(e.target.value)}
+            />
         </div>
     );
 }

@@ -2,23 +2,68 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\NotificationService;
+use App\Models\Vendor;
+use App\Notifications\SystemAlertNotification;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 
 class NotificationController extends Controller
 {
+    public function __construct(
+        private NotificationService $notificationService
+    ) {}
+
     /**
      * Get role-based notifications for the authenticated user
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
         $user = Auth::user();
-        $notifications = $this->getNotificationsByRole($user->role);
+        
+        $filters = [
+            'type' => $request->get('type'),
+            'read' => $request->get('read'),
+            'date_from' => $request->get('date_from'),
+            'date_to' => $request->get('date_to'),
+        ];
+
+        // Remove null filters
+        $filters = array_filter($filters, fn($value) => $value !== null);
+
+        $limit = min($request->get('limit', 20), 50); // Max 50 notifications
+        $dbNotifications = $this->notificationService->getUserNotifications($user, $limit, $filters);
+        
+        // Transform database notifications for frontend
+        $transformedDbNotifications = $dbNotifications->map(function ($notification) {
+            $data = $notification->data;
+            
+            return [
+                'id' => $notification->id,
+                'type' => $notification->type,
+                'title' => $data['title'] ?? 'Notification',
+                'message' => $data['message'] ?? 'You have a new notification.',
+                'icon' => $data['icon'] ?? 'bell',
+                'url' => $data['url'] ?? null,
+                'priority' => $data['priority'] ?? 'normal',
+                'read' => !is_null($notification->read_at),
+                'time' => $notification->created_at->diffForHumans(),
+                'created_at' => $notification->created_at->toISOString(),
+            ];
+        });
+
+        // Get role-based static notifications (for demo/backward compatibility)
+        $staticNotifications = $this->getStaticNotificationsByRole($user->role);
+        
+        // Merge and return
+        $allNotifications = array_merge($transformedDbNotifications->toArray(), $staticNotifications);
         
         return response()->json([
-            'notifications' => $notifications,
-            'unread_count' => $this->getUnreadCount($user->role),
+            'notifications' => $allNotifications,
+            'unread_count' => $this->notificationService->getUnreadCount($user),
+            'total' => count($allNotifications),
         ]);
     }
 
@@ -30,92 +75,85 @@ class NotificationController extends Controller
         $user = Auth::user();
         
         return response()->json([
-            'count' => $this->getUnreadCount($user->role),
+            'unread_count' => $this->notificationService->getUnreadCount($user),
         ]);
     }
 
-    // Ready-made notification messages for each role
+    // Ready-made notification messages using NotificationService
     public function notifyVendorApproved($vendorName): void
     {
-        $this->addNotification('vendor', [
-            'id' => time() . rand(1000, 9999),
+        $this->notificationService->sendSystemAlert([
             'title' => 'Letter of Intent Approved!',
             'message' => "Congratulations {$vendorName}! Your letter of intent has been approved. You can now access the market system.",
-            'time' => 'Just now',
-            'type' => 'success',
-            'read' => false,
+            'icon' => 'check-circle',
+            'priority' => 'high',
+            'target_roles' => ['vendor'],
         ]);
     }
 
     public function notifyVendorRejected($vendorName, $reason = null): void
     {
-        $this->addNotification('vendor', [
-            'id' => time() . rand(1000, 9999),
+        $this->notificationService->sendSystemAlert([
             'title' => 'Letter of Intent Rejected',
             'message' => "Hi {$vendorName}, your letter of intent was not approved." . ($reason ? " Reason: {$reason}" : " You may upload a new letter of intent for review."),
-            'time' => 'Just now',
-            'type' => 'error',
-            'read' => false,
+            'icon' => 'x-circle',
+            'priority' => 'high',
+            'target_roles' => ['vendor'],
         ]);
     }
 
     public function notifyVendorPaymentDue($vendorName, $amount): void
     {
-        $this->addNotification('vendor', [
-            'id' => time() . rand(1000, 9999),
+        $this->notificationService->sendSystemAlert([
             'title' => 'Payment Reminder',
             'message' => "Hi {$vendorName}, your monthly rental payment of ₱{$amount} is due in 3 days. Please pay on time to avoid late fees.",
-            'time' => 'Just now',
-            'type' => 'payment',
-            'read' => false,
+            'icon' => 'credit-card',
+            'priority' => 'normal',
+            'target_roles' => ['vendor'],
         ]);
     }
 
     public function notifySupervisorNewVendor($vendorName): void
     {
-        $this->addNotification('market_supervisor', [
-            'id' => time() . rand(1000, 9999),
+        $this->notificationService->sendSystemAlert([
             'title' => 'New Vendor Application',
             'message' => "{$vendorName} has submitted a rental application for a food stall.",
-            'time' => 'Just now',
-            'type' => 'new',
-            'read' => false,
+            'icon' => 'user-plus',
+            'priority' => 'normal',
+            'target_roles' => ['market_supervisor'],
         ]);
     }
 
     public function notifySupervisorPaymentReceived($vendorName): void
     {
-        $this->addNotification('market_supervisor', [
-            'id' => time() . rand(1000, 9999),
+        $this->notificationService->sendSystemAlert([
             'title' => 'Payment Received',
             'message' => "Monthly rental payment received from {$vendorName}.",
-            'time' => 'Just now',
-            'type' => 'payment',
-            'read' => false,
+            'icon' => 'check-circle',
+            'priority' => 'low',
+            'target_roles' => ['market_supervisor'],
         ]);
     }
 
     public function notifyHeadNewUser($userName): void
     {
-        $this->addNotification('head', [
-            'id' => time() . rand(1000, 9999),
+        $this->notificationService->sendSystemAlert([
             'title' => 'New User Registration',
             'message' => "A new market supervisor ({$userName}) has registered and is pending approval.",
-            'time' => 'Just now',
-            'type' => 'new',
-            'read' => false,
+            'icon' => 'user-plus',
+            'priority' => 'normal',
+            'target_roles' => ['head'],
         ]);
     }
 
     public function notifyRevenueClerkPaymentPending(): void
     {
-        $this->addNotification('revenue_clerk_collector', [
-            'id' => time() . rand(1000, 9999),
+        $this->notificationService->sendSystemAlert([
             'title' => 'Payment Processing Alert',
             'message' => "5 payments are pending processing for this month.",
-            'time' => 'Just now',
-            'type' => 'payment',
-            'read' => false,
+            'icon' => 'alert-triangle',
+            'priority' => 'high',
+            'target_roles' => ['revenue_clerk_collector'],
         ]);
     }
 
@@ -139,31 +177,16 @@ class NotificationController extends Controller
     }
 
     /**
-     * Get notifications based on user role
+     * Get static notifications based on user role (for demo/backward compatibility)
      */
-    private function getNotificationsByRole(string|\App\Enums\UserRole $role): array
+    private function getStaticNotificationsByRole(string|\App\Enums\UserRole $role): array
     {
-        $user = Auth::user();
-        if (!$user) return [];
-
-        // Fetch real database notifications for this user
-        $dbNotifications = $user->notifications()->take(20)->get()->map(function ($notification) {
-            return [
-                'id' => $notification->id,
-                'title' => $notification->data['title'] ?? 'Notification',
-                'message' => $notification->data['message'] ?? '',
-                'time' => $notification->created_at->diffForHumans(),
-                'type' => $notification->data['type'] ?? 'system',
-                'read' => !is_null($notification->read_at),
-            ];
-        })->toArray();
-
         // Convert enum to string if needed
         $roleValue = $role instanceof \App\Enums\UserRole ? $role->value : $role;
 
         switch ($roleValue) {
             case 'vendor':
-                $staticNotifications = [
+                return [
                     [
                         'id' => uniqid(),
                         'title' => 'Payment Reminder',
@@ -181,10 +204,9 @@ class NotificationController extends Controller
                         'read' => true,
                     ]
                 ];
-                return array_merge($dbNotifications, $staticNotifications);
 
             case 'market_supervisor':
-                $staticNotifications = [
+                return [
                     [
                         'id' => uniqid(),
                         'title' => 'System Update',
@@ -194,10 +216,9 @@ class NotificationController extends Controller
                         'read' => true,
                     ]
                 ];
-                return array_merge($dbNotifications, $staticNotifications);
 
             case 'head':
-                $staticNotifications = [
+                return [
                     [
                         'id' => uniqid(),
                         'title' => 'System Maintenance',
@@ -207,10 +228,9 @@ class NotificationController extends Controller
                         'read' => false,
                     ]
                 ];
-                return array_merge($dbNotifications, $staticNotifications);
 
             case 'revenue_clerk_collector':
-                $staticNotifications = [
+                return [
                     [
                         'id' => uniqid(),
                         'title' => 'Payment Processing Alert',
@@ -220,46 +240,178 @@ class NotificationController extends Controller
                         'read' => false,
                     ]
                 ];
-                return array_merge($dbNotifications, $staticNotifications);
 
             default:
-                return $dbNotifications;
+                return [];
         }
-    }
-
-    /**
-     * Get unread count based on user role
-     */
-    private function getUnreadCount(string|\App\Enums\UserRole $role): int
-    {
-        $user = Auth::user();
-        return $user ? $user->unreadNotifications()->count() : 0;
     }
 
     /**
      * Mark notification as read
      */
-    public function markAsRead($notificationId): JsonResponse
+    public function markAsRead(Request $request, string $id): JsonResponse
     {
-        $user = Auth::user();
-        if ($user) {
-            $notification = $user->notifications()->find($notificationId);
-            if ($notification) {
-                $notification->markAsRead();
-            }
+        $success = $this->notificationService->markAsRead($id);
+        
+        if (!$success) {
+            return response()->json([
+                'message' => 'Notification not found or already read',
+            ], 404);
         }
-        return response()->json(['success' => true]);
+
+        return response()->json([
+            'message' => 'Notification marked as read',
+            'unread_count' => $this->notificationService->getUnreadCount(Auth::user()),
+        ]);
     }
 
     /**
-     * Mark all notifications as read
+     * Mark all notifications as read for the authenticated user
      */
     public function markAllAsRead(): JsonResponse
     {
         $user = Auth::user();
-        if ($user) {
-            $user->unreadNotifications->markAsRead();
+        $markedCount = $this->notificationService->markAllAsRead($user);
+
+        return response()->json([
+            'message' => 'All notifications marked as read',
+            'marked_count' => $markedCount,
+            'unread_count' => 0,
+        ]);
+    }
+
+    /**
+     * Delete a notification
+     */
+    public function delete(Request $request, string $id): JsonResponse
+    {
+        $user = Auth::user();
+        $notification = $user->notifications()->where('id', $id)->first();
+
+        if (!$notification) {
+            return response()->json([
+                'message' => 'Notification not found',
+            ], 404);
         }
-        return response()->json(['success' => true]);
+
+        $notification->delete();
+
+        return response()->json([
+            'message' => 'Notification deleted',
+            'unread_count' => $this->notificationService->getUnreadCount($user),
+        ]);
+    }
+
+    /**
+     * Create a test notification (for development/testing)
+     */
+    public function createTest(Request $request): JsonResponse
+    {
+        $request->validate([
+            'type' => 'required|string|in:OrderCreated,ReservationUpdated,SystemAlert',
+            'title' => 'required|string|max:255',
+            'message' => 'required|string|max:500',
+        ]);
+
+        $user = Auth::user();
+        
+        $notificationData = [
+            'title' => $request->get('title'),
+            'message' => $request->get('message'),
+            'icon' => $request->get('icon', 'bell'),
+            'url' => $request->get('url'),
+            'priority' => $request->get('priority', 'normal'),
+        ];
+
+        switch ($request->get('type')) {
+            case 'OrderCreated':
+                $this->notificationService->sendOrderCreated(array_merge($notificationData, [
+                    'order_number' => 'TEST-' . time(),
+                    'customer_name' => $user->username,
+                ]));
+                break;
+            case 'ReservationUpdated':
+                $this->notificationService->sendReservationUpdated(array_merge($notificationData, [
+                    'stall_number' => 'T-99',
+                    'status' => 'updated',
+                    'vendor_name' => $user->username,
+                ]));
+                break;
+            case 'SystemAlert':
+                $this->notificationService->sendSystemAlert(array_merge($notificationData, [
+                    'target_roles' => [$user->role],
+                ]));
+                break;
+        }
+
+        return response()->json([
+            'message' => 'Test notification created',
+        ]);
+    }
+
+    /**
+     * Send notification to specific vendor.
+     */
+    public function sendVendorNotification(Request $request)
+    {
+        $validated = $request->validate([
+            'application_id' => 'required|integer',
+            'vendor_id' => 'required|integer',
+            'type' => 'required|string',
+            'title' => 'required|string|max:255',
+            'message' => 'required|string|max:500',
+        ]);
+
+        try {
+            // Get vendor user
+            $vendor = Vendor::where('vendor_id', $validated['vendor_id'])->first();
+            if (!$vendor) {
+                \Log::error('Vendor not found', ['vendor_id' => $validated['vendor_id']]);
+                return response()->json(['error' => 'Vendor not found'], 404);
+            }
+
+            // Get the user associated with this vendor
+            $user = $vendor->user;
+            if (!$user) {
+                \Log::error('User not found for vendor', ['vendor_id' => $validated['vendor_id']]);
+                return response()->json(['error' => 'User not found for vendor'], 404);
+            }
+
+            \Log::info('Creating notification for user', [
+                'user_id' => $user->user_id,
+                'vendor_id' => $validated['vendor_id'],
+                'notification_data' => $validated
+            ]);
+
+            // Create notification
+            $notification = new SystemAlertNotification([
+                'title' => $validated['title'],
+                'message' => $validated['message'],
+                'type' => $validated['type'],
+                'icon' => 'check-circle',
+                'priority' => 'high',
+                'url' => "/vendor/rental-applications",
+            ]);
+
+            // Send notification to vendor user
+            $user->notify($notification);
+
+            // Debug: Check if notification was actually saved
+            $savedNotifications = $user->notifications()->latest()->get();
+            \Log::info('Notification save attempt', [
+                'user_id' => $user->user_id,
+                'notification_count' => $savedNotifications->count(),
+                'latest_notification' => $savedNotifications->first()?->data,
+            ]);
+
+            \Log::info('Notification sent successfully', [
+                'user_id' => $user->user_id,
+                'notification_type' => get_class($notification)
+            ]);
+
+            return response()->json(['success' => 'Notification sent to vendor']);
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Failed to send notification'], 500);
+        }
     }
 }

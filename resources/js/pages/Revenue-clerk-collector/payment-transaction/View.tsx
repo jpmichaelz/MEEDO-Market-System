@@ -33,9 +33,9 @@ export default function ViewModal({
         <>
             {/* Payment Details Dialog */}
             <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-                <DialogContent className="!w-[60vw] !max-w-[1200px] !h-[95vh] p-0 overflow-hidden border-none shadow-2xl bg-white dark:bg-slate-950 flex flex-col">
-                    <DialogHeader className="px-4 py-2.5 bg-gradient-to-r from-slate-50 to-white dark:from-slate-900 dark:to-slate-800 border-b border-slate-200 dark:border-slate-700 flex-shrink-0 flex items-center justify-between">
-                        <div className="flex items-center gap-2.5">
+                <DialogContent className="!w-[95vw] !max-w-2xl !h-[90vh] sm:!h-[85vh] p-0 overflow-hidden border-none shadow-2xl bg-white dark:bg-slate-950 flex flex-col mx-auto">
+                    <DialogHeader className="px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-slate-50 to-white dark:from-slate-900 dark:to-slate-800 border-b border-slate-200 dark:border-slate-700 flex-shrink-0 flex items-center justify-between">
+                        <div className="flex items-center gap-2 sm:gap-2.5">
                             <div className="h-8 w-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-md flex items-center justify-center shadow-sm">
                                 <PhilippinePeso
                                     size={14}
@@ -43,10 +43,10 @@ export default function ViewModal({
                                 />
                             </div>
                             <div>
-                                <DialogTitle className="text-lg font-bold text-slate-800 dark:text-white leading-tight">
+                                <DialogTitle className="text-base sm:text-lg font-bold text-slate-800 dark:text-white leading-tight">
                                     Payment Details
                                 </DialogTitle>
-                                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
                                     Complete payment transaction information
                                 </p>
                             </div>
@@ -55,7 +55,7 @@ export default function ViewModal({
 
                     {/* Scrollable Content */}
                     <div className="flex-1 overflow-y-auto">
-                        <div className="p-4 space-y-6">
+                        <div className="p-3 sm:p-4 space-y-4 sm:space-y-6">
                             {/* Vendor Information Section */}
                             <div className="bg-slate-50/50 dark:bg-slate-900/50 rounded-lg p-4 border border-slate-200 dark:border-slate-700">
                                 <div className="flex items-center gap-2 mb-3">
@@ -64,7 +64,7 @@ export default function ViewModal({
                                         Vendor Information
                                     </h3>
                                 </div>
-                                <div className="grid grid-cols-3 gap-3">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
                                     <DetailRow
                                         label="Name"
                                         value={payment?.vendorName}
@@ -82,11 +82,7 @@ export default function ViewModal({
                                     />
                                     <DetailRow
                                         label="Payment Type"
-                                        value={
-                                            payment?.paymentType === 'rental'
-                                                ? 'Rental'
-                                                : 'Water Billing'
-                                        }
+                                        value="Rental"
                                         icon={
                                             <PhilippinePeso className="h-3 w-3" />
                                         }
@@ -102,7 +98,7 @@ export default function ViewModal({
                                         Stall Information
                                     </h3>
                                 </div>
-                                <div className="grid grid-cols-3 gap-3">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
                                     <DetailRow
                                         label="Stall Number"
                                         value={payment?.stallNumber || '-'}
@@ -110,9 +106,7 @@ export default function ViewModal({
                                     />
                                     <DetailRow
                                         label="Establishment"
-                                        value={
-                                            payment?.stallEstablishment || '-'
-                                        }
+                                        value={payment?.establishment || '-'}
                                         icon={<FileText className="h-3 w-3" />}
                                     />
                                 </div>
@@ -126,7 +120,7 @@ export default function ViewModal({
                                         Payment Information
                                     </h3>
                                 </div>
-                                <div className="grid grid-cols-3 gap-3">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
                                     <DetailRow
                                         label="Payment Amount"
                                         value={formatCurrency(

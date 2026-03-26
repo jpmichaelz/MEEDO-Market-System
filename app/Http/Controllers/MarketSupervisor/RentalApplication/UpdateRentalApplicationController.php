@@ -58,7 +58,7 @@ class UpdateRentalApplicationController extends Controller
         
         // If the application was approved, create a stall rental
         if ($validated['application_status'] === 'approved') {
-            // Create a new stall rental record in the database
+            // Create a new stall rental record in database
             StallRental::create([
                 'vendor_id' => $rentalApplication->vendor_id,     // Who is renting
                 'stall_id' => $rentalApplication->stall_id,       // Which stall
@@ -66,6 +66,7 @@ class UpdateRentalApplicationController extends Controller
                 'end_date' => $validated['end_date'] ?? now()->addMonth(), // When rental ends
                 'rental_status' => 'active',                      // Status is active
                 'monthly_rent' => $rentalApplication->stall->rental_rate, // Monthly cost
+                'total_amount' => $rentalApplication->stall->rental_rate, // Total amount (same as monthly for now)
             ]);
 
             // Change the reserved stall's status to occupied

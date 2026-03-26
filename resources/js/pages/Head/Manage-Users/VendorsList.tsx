@@ -164,23 +164,30 @@ export default function ManageUsers() {
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Manage Users" />
 
-            <div className="p-4 lg:p-6">
+            <div className="p-4 sm:p-6">
                 <div className="mx-auto max-w-7xl space-y-4">
                     {/* Main unified container – everything list-related */}
                     <div className="rounded-xl border bg-white shadow-sm overflow-hidden">
                         {/* Header section inside card */}
-                        <div className="border-b bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-4">
-                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div className="border-b bg-gradient-to-r from-blue-600 to-blue-700 px-4 sm:px-6 py-4">
+                            <div className="flex flex-col gap-3">
                                 <h1 className="text-xl font-semibold tracking-tight text-white">
                                     Users
                                 </h1>
-                                <Button
-                                    className="gap-2 shadow-sm bg-white text-blue-700 hover:bg-blue-50 border-blue-200 transition-colors"
-                                    onClick={() => setIsCreateModalOpen(true)}
-                                >
-                                    <Plus size={16} />
-                                    Add User
-                                </Button>
+                                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                                    <div className="text-sm text-blue-100">
+                                        Manage system users and their roles
+                                    </div>
+                                    <Button
+                                        className="gap-2 shadow-sm bg-white text-blue-700 hover:bg-blue-50 border-blue-200 transition-colors w-full sm:w-auto"
+                                        onClick={() =>
+                                            setIsCreateModalOpen(true)
+                                        }
+                                    >
+                                        <Plus size={16} />
+                                        Add User
+                                    </Button>
+                                </div>
 
                                 <CreateUserModal
                                     open={isCreateModalOpen}

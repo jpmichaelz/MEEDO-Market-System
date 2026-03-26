@@ -3,6 +3,7 @@
 namespace App\Http\Responses;
 
 use App\Enums\UserRole;
+use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
 
@@ -12,6 +13,11 @@ class LoginResponse implements LoginResponseContract
     {
         $user = auth()->user();
         \Illuminate\Support\Facades\Log::info('CUSTOM LOGIN RESPONSE FIRED | User: ' . $user?->id . ' | Raw Role: ' . json_encode($user?->role) . ' | Role Value: ' . ($user?->role?->value ?? 'NULL'));
+
+        // Log the login activity
+        if ($user) {
+            ActivityLogger::login($user);
+        }
 
         $role = $user?->role?->value ?? 'default';
 

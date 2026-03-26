@@ -308,35 +308,37 @@ export default function RentalApplicationHistory({
                     {/* Main unified container – everything list-related */}
                     <div className="rounded-2xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-2xl overflow-hidden transition-colors duration-300">
                         {/* Header section - Tinted Glassmorphism */}
-                        <div className="relative border-b border-blue-500/10 dark:border-blue-500/20 bg-blue-50/40 dark:bg-blue-900/10 px-3 py-2 backdrop-blur-xl transition-colors duration-300">
+                        <div className="relative border-b border-blue-500/10 dark:border-blue-500/20 bg-blue-50/40 dark:bg-blue-900/10 px-3 py-3 sm:px-4 sm:py-4 backdrop-blur-xl transition-colors duration-300">
                             {/* The 'Sheen' - makes it look like polished glass */}
                             <div className="absolute inset-0 bg-gradient-to-b from-white/40 dark:from-white/5 to-transparent pointer-events-none" />
 
-                            <div className="relative flex items-center justify-between gap-4">
-                                {/* Title + Subtext */}
-                                <div className="flex flex-col">
-                                    <div className="flex items-center gap-3">
-                                        <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white transition-colors duration-300">
-                                            Rental Application History
-                                        </h1>
-                                        <span className="rounded-md bg-blue-600/10 dark:bg-blue-500/20 border border-blue-600/20 dark:border-blue-500/30 px-2 py-0.5 text-xs font-bold text-blue-700 dark:text-blue-400 transition-colors duration-300">
-                                            {applicationsList.length} Total
-                                        </span>
+                            <div className="relative flex flex-col gap-3">
+                                {/* Title and Stats */}
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <div className="flex flex-col">
+                                        <div className="flex items-center gap-3">
+                                            <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white transition-colors duration-300">
+                                                Rental Application History
+                                            </h1>
+                                            <span className="rounded-md bg-blue-600/10 dark:bg-blue-500/20 border border-blue-600/20 dark:border-blue-500/30 px-2 py-0.5 text-xs font-bold text-blue-700 dark:text-blue-400 transition-colors duration-300">
+                                                {applicationsList.length} Total
+                                            </span>
+                                        </div>
+                                        <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mt-0.5 transition-colors duration-300">
+                                            View and manage your rental
+                                            application submissions.
+                                        </p>
                                     </div>
-                                    <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mt-0.5 transition-colors duration-300">
-                                        View and manage your rental application
-                                        submissions.
-                                    </p>
-                                </div>
-                                {/* Action Button */}
-                                <div className="flex items-center gap-2">
-                                    <RentalApplicationButton
-                                        vendorData={vendorData}
-                                        stalls={stalls}
-                                        buttonText="Rental Application"
-                                        variant="default"
-                                        className="flex items-center gap-2 bg-blue-500 hover:bg-blue-600 duration-200 cursor-pointer"
-                                    />
+                                    {/* Action Button */}
+                                    <div className="flex items-center gap-2">
+                                        <RentalApplicationButton
+                                            vendorData={vendorData}
+                                            stalls={stalls}
+                                            buttonText="Rental Application"
+                                            variant="default"
+                                            className="flex items-center gap-2 bg-blue-500 hover:bg-blue-600 duration-200 cursor-pointer w-full sm:w-auto"
+                                        />
+                                    </div>
                                 </div>
                             </div>
                         </div>

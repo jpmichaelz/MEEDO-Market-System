@@ -1,6 +1,6 @@
 import { Form, Head, Link } from '@inertiajs/react';
-
 import { ArrowLeftFromLine, Eye, EyeOff, Lock, User } from 'lucide-react';
+import { useState } from 'react';
 
 import InputError from '@/components/input-error';
 import TextLink from '@/components/text-link';
@@ -13,7 +13,6 @@ import SystemLogo from '@/pages/Landing-Page/SystemLogo';
 import { home, register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
-import { useState } from 'react';
 
 type Props = {
     status?: string;
@@ -30,7 +29,7 @@ export default function Login({
     return (
         <>
             <Head title="Log in" />
-            <div className="relative flex min-h-svh items-center justify-center overflow-hidden px-4 py-6">
+            <div className="relative flex min-h-svh items-center justify-center overflow-hidden px-2 py-4 sm:px-4 sm:py-6">
                 {/* Background: Visible Pattern + Smooth Gradient */}
                 <div className="absolute inset-0 bg-[#0f172a] overflow-hidden">
                     {/* 1. Gradient: Navy (Bottom) to Royal Blue (Top) */}
@@ -49,42 +48,42 @@ export default function Login({
                     <div className="absolute top-0 right-0 h-[600px] w-[600px] rounded-full bg-blue-500/20 blur-[150px]" />
                 </div>
 
-                <div className="relative w-full max-w-4xl scale-[0.9]">
+                <div className="relative w-full max-w-4xl scale-[0.85] sm:scale-[0.9]">
                     {/* Two-column layout */}
-                    <div className="shadow- flex flex-col gap-6 rounded-2xl border border-gray-400 bg-white p-6 lg:flex-row relative">
+                    <div className="shadow- flex flex-col gap-4 sm:gap-6 rounded-2xl border border-gray-400 bg-white p-4 sm:p-6 lg:flex-row relative">
                         {/* Back button in top left of container */}
                         <Link
                             href={home()}
-                            className="absolute top-6 left-6 z-10"
+                            className="absolute top-4 left-4 z-10 sm:top-6 sm:left-6"
                         >
-                            <Button className="bg-blue-900 text-white hover:bg-blue-800">
-                                <ArrowLeftFromLine className="mr-2 h-4 w-4" />
-                                Back
+                            <Button className="bg-blue-900 text-white hover:bg-blue-800 px-3 py-2 sm:px-4">
+                                <ArrowLeftFromLine className="mr-1 h-4 w-4 sm:mr-2" />
+                                <span className="hidden sm:inline">Back</span>
                             </Button>
                         </Link>
                         {/* Left column - Logo and branding */}
-                        <div className="relative flex flex-1 flex-col items-center justify-center gap-4 rounded-l-2xl p-8 text-blue-800 bg-gradient-to-br from-gray-50 via-gray-100 to-gray-200 overflow-hidden">
+                        <div className="relative flex flex-1 flex-col items-center justify-center gap-3 sm:gap-4 rounded-l-2xl p-4 sm:p-6 lg:p-8 text-blue-800 bg-gradient-to-br from-gray-50 via-gray-100 to-gray-200 overflow-hidden lg:rounded-l-2xl rounded-2xl">
                             {/* Background decorative elements */}
                             <div className="absolute inset-0">
-                                <div className="absolute top-0 left-0 w-32 h-32 bg-white/50 rounded-full blur-xl" />
-                                <div className="absolute bottom-0 right-0 w-48 h-48 bg-gray-300/50 rounded-full blur-2xl" />
-                                <div className="absolute top-1/2 left-1/4 w-24 h-24 bg-gray-200/50 rounded-full blur-lg" />
+                                <div className="absolute top-0 left-0 w-24 h-24 sm:w-32 sm:h-32 bg-white/50 rounded-full blur-xl" />
+                                <div className="absolute bottom-0 right-0 w-36 h-36 sm:w-48 sm:h-48 bg-gray-300/50 rounded-full blur-2xl" />
+                                <div className="absolute top-1/2 left-1/4 w-20 h-20 sm:w-24 sm:h-24 bg-gray-200/50 rounded-full blur-lg" />
                             </div>
 
                             <Link
                                 href={home()}
                                 className="relative z-10 flex flex-col items-center gap-2 text-center font-semibold"
                             >
-                                <div className="scale-150 text-center transform">
+                                <div className="scale-125 sm:scale-150 text-center transform">
                                     <SystemLogo />
                                 </div>
                             </Link>
 
-                            <div className="relative z-10 space-y-2 text-center">
-                                <h1 className="text-xl font-bold">
+                            <div className="relative z-10 space-y-1 sm:space-y-2 text-center">
+                                <h1 className="text-lg sm:text-xl font-bold">
                                     Welcome Back
                                 </h1>
-                                <p className="mx-auto max-w-xs text-sm text-gray-600">
+                                <p className="mx-auto max-w-[280px] sm:max-w-xs text-xs sm:text-sm text-gray-600">
                                     Sign in to your account to access the MEEDO
                                     Market System.
                                 </p>
@@ -92,10 +91,10 @@ export default function Login({
                         </div>
 
                         {/* Right column - Login form */}
-                        <div className="flex flex-1 flex-col justify-center pl-6">
-                            <div className="space-y-4">
+                        <div className="flex flex-1 flex-col justify-center pl-0 lg:pl-6 pt-4 lg:pt-0">
+                            <div className="space-y-3 sm:space-y-4">
                                 <div className="space-y-1">
-                                    <h2 className="text-xl font-semibold text-slate-900">
+                                    <h2 className="text-lg sm:text-xl font-semibold text-slate-900">
                                         Log in to your account
                                     </h2>
                                     <p className="text-xs text-slate-500">
@@ -111,9 +110,12 @@ export default function Login({
                                 >
                                     {({ processing, errors }) => (
                                         <>
-                                            <div className="grid gap-6">
+                                            <div className="grid gap-4 sm:gap-6">
                                                 <div className="grid gap-2 text-gray-700">
-                                                    <Label htmlFor="username">
+                                                    <Label
+                                                        htmlFor="username"
+                                                        className="text-sm"
+                                                    >
                                                         Username
                                                     </Label>
                                                     <div className="relative">
@@ -127,7 +129,7 @@ export default function Login({
                                                             tabIndex={1}
                                                             autoComplete="username"
                                                             placeholder="Enter your username"
-                                                            className="pl-10"
+                                                            className="pl-10 h-10 text-sm"
                                                         />
                                                     </div>
                                                     <InputError
@@ -152,7 +154,7 @@ export default function Login({
                                                             tabIndex={2}
                                                             autoComplete="current-password"
                                                             placeholder="Password"
-                                                            className="pl-10 pr-10 text-black"
+                                                            className="pl-10 pr-10 text-black h-10 text-sm"
                                                         />
                                                         <button
                                                             type="button"
@@ -177,7 +179,7 @@ export default function Login({
                                                     />
                                                 </div>
 
-                                                <div className="flex items-center justify-between text-gray-700">
+                                                <div className="flex items-center justify-between text-gray-700 flex-col sm:flex-row gap-3 sm:gap-0">
                                                     <div className="flex items-center space-x-3 text-gray-800">
                                                         <Checkbox
                                                             id="remember"
@@ -185,7 +187,10 @@ export default function Login({
                                                             tabIndex={3}
                                                             className="border-black data-[state=checked]:bg-blue-500 data-[state=checked]:border-blue-200 cursor-pointer"
                                                         />
-                                                        <Label htmlFor="remember">
+                                                        <Label
+                                                            htmlFor="remember"
+                                                            className="text-sm"
+                                                        >
                                                             Remember me
                                                         </Label>
                                                     </div>
@@ -202,7 +207,7 @@ export default function Login({
 
                                                 <Button
                                                     type="submit"
-                                                    className="mt-4 w-full rounded-full bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
+                                                    className="mt-2 sm:mt-4 w-full rounded-full bg-blue-600 text-white hover:bg-blue-700 cursor-pointer h-11 text-sm"
                                                     tabIndex={4}
                                                     disabled={processing}
                                                 >
@@ -212,7 +217,7 @@ export default function Login({
                                             </div>
 
                                             {canRegister && (
-                                                <div className="text-center text-sm text-slate-500">
+                                                <div className="text-center text-xs sm:text-sm text-slate-500 pt-2">
                                                     Don't have an account?{' '}
                                                     <TextLink
                                                         href={register()}
@@ -226,14 +231,14 @@ export default function Login({
 
                                             {/* Processing overlay */}
                                             {processing && (
-                                                <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-[1px]">
+                                                <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-[1px] rounded-2xl">
                                                     <div className="flex flex-col items-center gap-4">
                                                         <Spinner className="h-16 w-16 text-blue-500" />
                                                         <div className="text-center space-y-1">
-                                                            <p className="text-white font-semibold text-2xl">
+                                                            <p className="text-white font-semibold text-xl sm:text-2xl">
                                                                 Signing in...
                                                             </p>
-                                                            <p className="text-white/90 text-md">
+                                                            <p className="text-white/90 text-sm sm:text-md">
                                                                 Please wait
                                                                 while we
                                                                 authenticate

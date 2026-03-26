@@ -8,6 +8,17 @@ use App\Models\User;
 
 class PaymentTransactionController extends Controller
 {
+    private function formatEstablishment(?string $establishment): string
+    {
+        return match($establishment) {
+            'public_market' => 'Public Market',
+            'public_gymnasium' => 'Public Gymnasium',
+            'lambago_cafe' => 'Lambago Cafe',
+            'bus_terminal' => 'Bus Terminal',
+            default => 'Main Market',
+        };
+    }
+
     public function index()
     {
         // Get all rental records (not just current month) for consistent totals
@@ -65,7 +76,7 @@ class PaymentTransactionController extends Controller
                     'stallNumber' => $rental->stall->stall_number ?? '-',
                     'stallRentalRate' => (float)($rental->stall->rental_rate ?? 0),
                     'stallStatus' => $rental->stall->status ?? 'available',
-                    'stallEstablishment' => $rental->stall->establishment ?? 'Main Market',
+                    'establishment' => $this->formatEstablishment($rental->stall->establishment),
                     'sectionName' => $rental->stall->section->section_name ?? 'General',
                     'sectionDescription' => $rental->stall->section->description ?? null,
                     'rentalStatus' => $rental->rental_status ?? 'active',

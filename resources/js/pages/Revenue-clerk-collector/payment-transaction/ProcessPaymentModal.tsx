@@ -133,17 +133,17 @@ export default function ProcessPaymentModal({
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
-                <DialogHeader className="bg-emerald-50 dark:bg-gray-800 -mx-6 -mt-6 px-6 pt-6 pb-4">
-                    <div className="flex items-center gap-3 pb-2">
+            <DialogContent className="max-h-[90vh] overflow-y-auto w-full p-4 mx-auto max-w-[calc(100vw-2rem)] sm:max-w-lg lg:max-w-2xl">
+                <DialogHeader className="bg-emerald-50 dark:bg-gray-800 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-4 sm:px-6 pt-4 sm:pt-6 pb-4">
+                    <div className="flex items-center gap-2 sm:gap-3 pb-2">
                         <div className="p-2 bg-emerald-100 dark:bg-emerald-900/20 rounded-lg">
                             <CreditCard className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                         </div>
                         <div>
-                            <DialogTitle className="text-lg font-semibold">
+                            <DialogTitle className="text-base sm:text-lg font-semibold">
                                 Process Payment
                             </DialogTitle>
-                            <p className="text-sm text-gray-500 dark:text-gray-400">
+                            <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
                                 Record payment for {payment.vendorName}
                             </p>
                         </div>
@@ -151,14 +151,14 @@ export default function ProcessPaymentModal({
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
-                    <div className="grid grid-cols-2 gap-5">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
                         {/* Left Column - Payment Info */}
                         <div className="space-y-4">
                             <div className="bg-gray-50 dark:bg-gray-800 rounded-lg">
                                 <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">
                                     Payment Details
                                 </h4>
-                                <div className="grid grid-cols-2 gap-3 text-sm">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 text-sm">
                                     <DetailRow
                                         label="Vendor"
                                         value={payment.vendorName}
@@ -167,18 +167,24 @@ export default function ProcessPaymentModal({
                                     <DetailRow
                                         label="Stall"
                                         value={payment.stallNumber || 'N/A'}
-                                        icon={<CreditCard className="w-3 h-3" />}
+                                        icon={
+                                            <CreditCard className="w-3 h-3" />
+                                        }
                                     />
                                     <DetailRow
                                         label="Amount Due"
                                         value={`₱${payment.amount.toLocaleString()}`}
-                                        icon={<DollarSign className="w-3 h-3" />}
+                                        icon={
+                                            <DollarSign className="w-3 h-3" />
+                                        }
                                     />
                                     {payment.balance && payment.balance > 0 && (
                                         <DetailRow
                                             label="Balance"
                                             value={`₱${payment.balance.toLocaleString()}`}
-                                            icon={<DollarSign className="w-3 h-3" />}
+                                            icon={
+                                                <DollarSign className="w-3 h-3" />
+                                            }
                                         />
                                     )}
                                 </div>
@@ -192,15 +198,28 @@ export default function ProcessPaymentModal({
                                     type="number"
                                     step="0.01"
                                     value={formData.amount}
-                                    onChange={(e) => handleInputChange('amount', e.target.value)}
+                                    onChange={(e) =>
+                                        handleInputChange(
+                                            'amount',
+                                            e.target.value,
+                                        )
+                                    }
                                     className={`w-full px-3 py-2 text-sm border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent ${
-                                        errors.amount ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'
+                                        errors.amount
+                                            ? 'border-red-500'
+                                            : 'border-gray-300 dark:border-gray-600'
                                     }`}
                                     placeholder="0.00"
-                                    max={payment.balance && payment.balance > 0 ? payment.balance : payment.amount}
+                                    max={
+                                        payment.balance && payment.balance > 0
+                                            ? payment.balance
+                                            : payment.amount
+                                    }
                                 />
                                 {errors.amount && (
-                                    <p className="text-xs text-red-500 mt-1">{errors.amount}</p>
+                                    <p className="text-xs text-red-500 mt-1">
+                                        {errors.amount}
+                                    </p>
                                 )}
                             </div>
                         </div>
@@ -214,13 +233,22 @@ export default function ProcessPaymentModal({
                                 <input
                                     type="date"
                                     value={formData.paymentDate}
-                                    onChange={(e) => handleInputChange('paymentDate', e.target.value)}
+                                    onChange={(e) =>
+                                        handleInputChange(
+                                            'paymentDate',
+                                            e.target.value,
+                                        )
+                                    }
                                     className={`w-full px-3 py-2 text-sm border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent ${
-                                        errors.paymentDate ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'
+                                        errors.paymentDate
+                                            ? 'border-red-500'
+                                            : 'border-gray-300 dark:border-gray-600'
                                     }`}
                                 />
                                 {errors.paymentDate && (
-                                    <p className="text-xs text-red-500 mt-1">{errors.paymentDate}</p>
+                                    <p className="text-xs text-red-500 mt-1">
+                                        {errors.paymentDate}
+                                    </p>
                                 )}
                             </div>
 
@@ -230,19 +258,30 @@ export default function ProcessPaymentModal({
                                 </label>
                                 <select
                                     value={formData.paymentMethod}
-                                    onChange={(e) => handleInputChange('paymentMethod', e.target.value)}
+                                    onChange={(e) =>
+                                        handleInputChange(
+                                            'paymentMethod',
+                                            e.target.value,
+                                        )
+                                    }
                                     className={`w-full px-3 py-2 text-sm border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent ${
-                                        errors.paymentMethod ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'
+                                        errors.paymentMethod
+                                            ? 'border-red-500'
+                                            : 'border-gray-300 dark:border-gray-600'
                                     }`}
                                 >
                                     <option value="">Select method</option>
                                     <option value="cash">Cash</option>
                                     <option value="gcash">GCash</option>
-                                    <option value="bank_transfer">Bank Transfer</option>
+                                    <option value="bank_transfer">
+                                        Bank Transfer
+                                    </option>
                                     <option value="check">Check</option>
                                 </select>
                                 {errors.paymentMethod && (
-                                    <p className="text-xs text-red-500 mt-1">{errors.paymentMethod}</p>
+                                    <p className="text-xs text-red-500 mt-1">
+                                        {errors.paymentMethod}
+                                    </p>
                                 )}
                             </div>
 
@@ -252,7 +291,12 @@ export default function ProcessPaymentModal({
                                 </label>
                                 <textarea
                                     value={formData.notes}
-                                    onChange={(e) => handleInputChange('notes', e.target.value)}
+                                    onChange={(e) =>
+                                        handleInputChange(
+                                            'notes',
+                                            e.target.value,
+                                        )
+                                    }
                                     rows={3}
                                     className="w-full px-3 py-2 text-sm border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent border-gray-300 dark:border-gray-600"
                                     placeholder="Add notes..."
@@ -262,19 +306,20 @@ export default function ProcessPaymentModal({
                     </div>
 
                     {/* Actions */}
-                    <div className="flex gap-3 pt-4 border-t border-gray-200 dark:border-gray-600">
+                    <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 pt-4 border-t border-gray-200 dark:border-gray-600">
                         <Button
                             type="button"
                             variant="outline"
                             onClick={handleClose}
                             disabled={loading}
+                            className="w-full sm:w-auto"
                         >
                             Cancel
                         </Button>
                         <Button
                             type="submit"
                             disabled={loading}
-                            className="bg-emerald-600 hover:bg-emerald-700"
+                            className="bg-emerald-600 hover:bg-emerald-700 w-full sm:w-auto"
                         >
                             {loading ? 'Processing...' : 'Process Payment'}
                         </Button>

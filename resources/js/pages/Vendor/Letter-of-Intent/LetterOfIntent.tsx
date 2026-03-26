@@ -1,12 +1,21 @@
-import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
-import { status, upload } from '@/routes/vendor/letter-of-intent';
 import { Head } from '@inertiajs/react';
 import axios from 'axios';
 import { FileText } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
+
+import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
+import { status, upload } from '@/routes/vendor/letter-of-intent';
+import type { BreadcrumbItem } from '@/types';
 import DigitalFileGenerator from './DigitalFileGenerator';
 import LoiImageUploader from './LoiImageUploader';
+
+const breadcrumbs: BreadcrumbItem[] = [
+    {
+        title: 'Letter of Intent',
+        href: '/vendor/LetterOfIntent/letter-of-intent',
+    },
+];
 
 interface LetterOfIntentData {
     loi_id: number;
@@ -137,7 +146,7 @@ export default function LetterOfIntentStatic() {
     };
 
     return (
-        <AppSidebarLayout>
+        <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Letter of Intent" />
 
             <div className="h-full bg-slate-100 dark:bg-gray-900 flex flex-col overflow-hidden transition-colors duration-300">

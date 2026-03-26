@@ -1,7 +1,19 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import { Head } from '@inertiajs/react';
+
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
+import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
+import type { BreadcrumbItem } from '@/types';
 import RentalApplicationButton from './RentalApplicationForm/RentalApplicationButton';
+
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Dashboard', href: '/vendor/dashboard' },
+];
 
 // Mock data - replace with actual data from your backend
 const mockStalls = [
@@ -26,7 +38,7 @@ const mockVendorData = {
 
 export default function DashboardWithModal() {
     return (
-        <AppSidebarLayout>
+        <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Vendor Dashboard" />
             <div className="min-h-screen bg-gray-50 py-4 sm:py-8 lg:py-10">
                 <div className="w-full px-4 sm:px-6 lg:px-8">
@@ -37,7 +49,8 @@ export default function DashboardWithModal() {
                                 Vendor Dashboard
                             </h1>
                             <p className="text-gray-500 mt-1">
-                                Manage your rental applications and stall information
+                                Manage your rental applications and stall
+                                information
                             </p>
                         </div>
 
@@ -45,7 +58,9 @@ export default function DashboardWithModal() {
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
                             <Card>
                                 <CardHeader>
-                                    <CardTitle className="text-lg">New Application</CardTitle>
+                                    <CardTitle className="text-lg">
+                                        New Application
+                                    </CardTitle>
                                     <CardDescription>
                                         Apply for a new stall rental
                                     </CardDescription>
@@ -63,9 +78,18 @@ export default function DashboardWithModal() {
 
                             <Card>
                                 <CardHeader>
-                                    <CardTitle className="text-lg">Available Stalls</CardTitle>
+                                    <CardTitle className="text-lg">
+                                        Available Stalls
+                                    </CardTitle>
                                     <CardDescription>
-                                        {mockStalls.filter(stall => stall.status === 'available').length} stalls available
+                                        {
+                                            mockStalls.filter(
+                                                (stall) =>
+                                                    stall.status ===
+                                                    'available',
+                                            ).length
+                                        }{' '}
+                                        stalls available
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent>
@@ -79,7 +103,9 @@ export default function DashboardWithModal() {
 
                             <Card>
                                 <CardHeader>
-                                    <CardTitle className="text-lg">Recent Activity</CardTitle>
+                                    <CardTitle className="text-lg">
+                                        Recent Activity
+                                    </CardTitle>
                                     <CardDescription>
                                         Your recent rental applications
                                     </CardDescription>
@@ -97,9 +123,12 @@ export default function DashboardWithModal() {
                             <div className="lg:col-span-2">
                                 <Card>
                                     <CardHeader>
-                                        <CardTitle>Rental Application History</CardTitle>
+                                        <CardTitle>
+                                            Rental Application History
+                                        </CardTitle>
                                         <CardDescription>
-                                            View and manage your rental applications
+                                            View and manage your rental
+                                            applications
                                         </CardDescription>
                                     </CardHeader>
                                     <CardContent>
@@ -125,16 +154,28 @@ export default function DashboardWithModal() {
                                     </CardHeader>
                                     <CardContent className="space-y-3">
                                         <div className="flex items-center justify-between">
-                                            <span className="text-sm">Profile Settings</span>
-                                            <span className="text-xs text-gray-500">→</span>
+                                            <span className="text-sm">
+                                                Profile Settings
+                                            </span>
+                                            <span className="text-xs text-gray-500">
+                                                →
+                                            </span>
                                         </div>
                                         <div className="flex items-center justify-between">
-                                            <span className="text-sm">Payment History</span>
-                                            <span className="text-xs text-gray-500">→</span>
+                                            <span className="text-sm">
+                                                Payment History
+                                            </span>
+                                            <span className="text-xs text-gray-500">
+                                                →
+                                            </span>
                                         </div>
                                         <div className="flex items-center justify-between">
-                                            <span className="text-sm">Documents</span>
-                                            <span className="text-xs text-gray-500">→</span>
+                                            <span className="text-sm">
+                                                Documents
+                                            </span>
+                                            <span className="text-xs text-gray-500">
+                                                →
+                                            </span>
                                         </div>
                                     </CardContent>
                                 </Card>

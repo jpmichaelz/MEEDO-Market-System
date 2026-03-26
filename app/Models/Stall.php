@@ -16,7 +16,6 @@ class Stall extends Model
         'stall_number',
         'rental_rate',
         'status',
-        'water_meter_id',
         'establishment',
     ];
 

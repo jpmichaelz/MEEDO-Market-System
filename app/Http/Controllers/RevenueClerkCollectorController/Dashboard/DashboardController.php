@@ -55,7 +55,7 @@ class DashboardController extends Controller
                 ];
             });
 
-        return inertia('Revenue-clerk-collector/dashboard', [
+        return inertia('Revenue-clerk-collector/Dashboard', [
             'stats' => [
                 'totalRevenue' => $totalRevenue,
                 'paidPayments' => $paidPayments,
