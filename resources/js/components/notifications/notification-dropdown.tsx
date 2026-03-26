@@ -1,5 +1,5 @@
-import { DropdownMenuContent } from '@/components/ui/dropdown-menu';
 import { useEffect, useState } from 'react';
+import { DropdownMenuContent } from '@/components/ui/dropdown-menu';
 
 interface Notification {
     id: string;

@@ -1,11 +1,11 @@
+import { Link, usePage } from '@inertiajs/react';
+import { ArrowDown, LogIn, MenuIcon, UserPlus, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { dashboard, home, login, mission, register, vision } from '@/routes';
 import { dashboard as headDashboard } from '@/routes/head';
 import { dashboard as msDashboard } from '@/routes/market-supervisor';
 import { dashboard as rccDashboard } from '@/routes/rcc';
 import { dashboard as vendorDashboard } from '@/routes/vendor';
-import { Link, usePage } from '@inertiajs/react';
-import { ArrowDown, LogIn, MenuIcon, UserPlus, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
 
 import SystemLogo from './SystemLogo';
 

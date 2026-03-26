@@ -1,5 +1,5 @@
-import { Button } from '@/components/ui/button';
 import { CheckCircle, Clock } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 // Import shared type
 type ApprovalStatus = '' | 'pending' | 'approved' | 'rejected';

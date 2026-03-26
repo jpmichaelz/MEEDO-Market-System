@@ -80,6 +80,11 @@ Route::middleware(['auth', 'role:head'])->prefix('head')->name('head.')->group(f
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
+    // Caching Demo Route
+    Route::get('/caching-demo', function () {
+        return Inertia::render('Head/CachingDemo');
+    })->name('caching-demo');
+
     // Manage user Controller and routing
     Route::get('/manage-users', ViewUsersController::class)->name('manage-users');
     Route::get('/users/{id}', ShowUserController::class)->name('users.show');

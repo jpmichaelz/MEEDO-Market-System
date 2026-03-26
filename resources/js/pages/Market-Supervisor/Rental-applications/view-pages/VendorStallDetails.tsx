@@ -1,4 +1,3 @@
-import { Badge } from '@/components/ui/badge';
 import {
     FileCheck,
     Hash,
@@ -10,6 +9,7 @@ import {
 } from 'lucide-react';
 
 import React from 'react';
+import { Badge } from '@/components/ui/badge';
 
 import type { RentalApplicationProps } from '../types';
 import { ESTABLISHMENT_LABELS, STATUS_LABELS } from '../types';

@@ -1,3 +1,6 @@
+import { CreditCard, DollarSign, FileText, Home, User } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import Select from 'react-select';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -5,9 +8,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { CreditCard, DollarSign, FileText, Home, User } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import Select from 'react-select';
 
 function DetailRow({
     label,

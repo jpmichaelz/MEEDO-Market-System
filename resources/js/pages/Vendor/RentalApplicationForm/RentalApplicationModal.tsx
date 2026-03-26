@@ -1,3 +1,9 @@
+import { router, usePage } from '@inertiajs/react';
+import axios from 'axios';
+import { CheckCircle2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
+import { route } from 'ziggy-js';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -7,12 +13,6 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import rentalApplication from '@/routes/vendor/rental-application';
-import { router, usePage } from '@inertiajs/react';
-import axios from 'axios';
-import { CheckCircle2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
-import { route } from 'ziggy-js';
 import HorizontalStepper from './HorizontalStepper';
 import RentalApplicationDetails from './RentalApplicationDetails';
 

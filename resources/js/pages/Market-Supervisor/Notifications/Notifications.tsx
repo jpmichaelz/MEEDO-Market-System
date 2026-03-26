@@ -1,6 +1,3 @@
-import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
-import { index, markRead } from '@/routes/notifications';
-import type { BreadcrumbItem } from '@/types';
 import {
     AlertCircle,
     Bell,
@@ -9,6 +6,9 @@ import {
     OctagonAlert,
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
+import { index, markRead } from '@/routes/notifications';
+import type { BreadcrumbItem } from '@/types';
 
 interface Notification {
     id: string;

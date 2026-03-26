@@ -1,6 +1,6 @@
-import { home, login } from '@/routes';
 import { Link } from '@inertiajs/react';
 import { MailIcon, MapPin, Phone } from 'lucide-react';
+import { home, login } from '@/routes';
 import SystemLogo from './SystemLogo';
 
 export default function Footer() {

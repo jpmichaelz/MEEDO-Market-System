@@ -1,10 +1,3 @@
-import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
 import {
     AlertTriangle,
     Calendar,
@@ -16,6 +9,13 @@ import {
     Phone,
     User,
 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import type { Payment } from './payment_types';
 import { formatCurrency, getPaymentStatusDisplay } from './utils';
 

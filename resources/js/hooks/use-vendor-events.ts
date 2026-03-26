@@ -1,6 +1,6 @@
 import { useEffect, useCallback } from 'react';
-import { useNotifications } from './use-notifications';
 import { show } from '@/routes/market-supervisor/manage-vendors';
+import { useNotifications } from './use-notifications';
 
 interface VendorEvent {
     type: 'image_uploaded' | 'letter_submitted' | 'vendor_registered';

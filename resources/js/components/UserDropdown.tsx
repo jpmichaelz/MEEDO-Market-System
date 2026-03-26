@@ -1,4 +1,6 @@
 // components/UserDropdown.tsx
+import { Link } from '@inertiajs/react';
+import { LogOut, Settings, UserCircle2 } from 'lucide-react';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -11,8 +13,6 @@ import { dashboard as headDashboard } from '@/routes/head';
 import { dashboard as msDashboard } from '@/routes/market-supervisor';
 import { dashboard as rccDashboard } from '@/routes/rcc';
 import { dashboard as vendorDashboard } from '@/routes/vendor';
-import { Link } from '@inertiajs/react';
-import { LogOut, Settings, UserCircle2 } from 'lucide-react';
 
 interface AuthUser {
     user_id: number;

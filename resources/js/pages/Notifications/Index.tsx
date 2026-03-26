@@ -1,3 +1,6 @@
+import { Head, Link, usePage } from '@inertiajs/react';
+import { Bell, CheckCircle2, Filter, RefreshCw, Trash2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,9 +14,6 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import type { SharedData } from '@/types';
-import { Head, Link, usePage } from '@inertiajs/react';
-import { Bell, CheckCircle2, Filter, RefreshCw, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
 
 interface Notification {
     id: string;

@@ -1,5 +1,5 @@
-import { register } from '@/routes';
 import { Link } from '@inertiajs/react';
+import { register } from '@/routes';
 import { Button } from '../../components/ui/button';
 
 export default function CallToAction() {

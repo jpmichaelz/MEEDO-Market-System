@@ -6,14 +6,7 @@ import type { BreadcrumbItem } from '@/types';
 import type { Payment, PaymentFilters } from './payment_types';
 import PaymentTransactionFilter from './PaymentTransactionFilter';
 import PaymentTransactionList from './PaymentTransactionList';
-
-// Format currency
-const formatCurrency = (amount: number, currency: string = 'PHP') => {
-    return new Intl.NumberFormat('en-PH', {
-        style: 'currency',
-        currency: currency,
-    }).format(amount);
-};
+import { formatCurrency } from './utils';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {

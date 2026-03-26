@@ -1,3 +1,6 @@
+import { Link } from '@inertiajs/react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import {
     SidebarGroup,
     SidebarGroupLabel,
@@ -11,9 +14,6 @@ import {
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import type { NavItem } from '@/types';
-import { Link } from '@inertiajs/react';
-import { ChevronDown, ChevronRight } from 'lucide-react';
-import { useEffect, useState } from 'react';
 
 export function NavMain({ items = [] }: { items: NavItem[] }) {
     const { isCurrentUrl } = useCurrentUrl();

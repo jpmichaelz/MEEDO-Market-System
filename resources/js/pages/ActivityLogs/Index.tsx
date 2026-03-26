@@ -1,3 +1,6 @@
+import { Head, Link, usePage } from '@inertiajs/react';
+import { Activity, Download, Filter, Search, Trash2, User } from 'lucide-react';
+import React, { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -25,9 +28,6 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import AuthenticatedLayout from '@/layouts/AuthenticatedLayout';
-import { Head, Link, usePage } from '@inertiajs/react';
-import { Activity, Download, Filter, Search, Trash2, User } from 'lucide-react';
-import React, { useState } from 'react';
 
 interface LogEntry {
     id: number;

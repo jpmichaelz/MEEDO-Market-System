@@ -1,3 +1,5 @@
+import { CreditCard, DollarSign, User } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -5,8 +7,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { CreditCard, DollarSign, User } from 'lucide-react';
-import { useEffect, useState } from 'react';
 import type { Payment } from './payment_types';
 
 function DetailRow({

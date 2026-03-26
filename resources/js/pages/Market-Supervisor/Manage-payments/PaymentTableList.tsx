@@ -1,3 +1,5 @@
+import { CheckCircle, Clock, Eye, PhilippinePeso } from 'lucide-react';
+import { useState } from 'react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -8,8 +10,6 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { CheckCircle, Clock, Eye, PhilippinePeso } from 'lucide-react';
-import { useState } from 'react';
 import type { Payment } from './payment_types';
 import { formatCurrency } from './utils';
 import ViewModal from './View';

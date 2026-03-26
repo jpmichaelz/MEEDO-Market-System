@@ -1,3 +1,4 @@
+import { Download, Eye, Receipt } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -8,7 +9,6 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Download, Eye, Receipt } from 'lucide-react';
 import type { Payment } from './payment_types';
 import {
     formatCurrency,

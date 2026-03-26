@@ -1,4 +1,3 @@
-import { useRealTimeNotifications } from '@/hooks/useRealTimeNotifications';
 import { usePage } from '@inertiajs/react';
 import { Bell } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -8,6 +7,7 @@ import {
     DropdownMenu,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useRealTimeNotifications } from '@/hooks/useRealTimeNotifications';
 import { cn } from '@/lib/utils';
 import type { SharedData } from '@/types';
 

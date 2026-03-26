@@ -851,22 +851,23 @@ export default function StallMap({ stalls: initialStalls }: StallMapsProps) {
                                     );
                                 })()}
                         </div>
-                                                                onClick={() => {
-                                                                    router.visit(
-                                                                        route(
-                                                                            'market-supervisor.manage-vendors.index',
-                                                                        ),
-                                                                        {
-                                                                            data: {
-                                                                                viewVendorId:
-                                                                                    stall.vendor_user_id,
-                                                                            },
+                                                        <button
+                                                            onClick={() => {
+                                                                router.visit(
+                                                                    route(
+                                                                        'market-supervisor.manage-vendors.index',
+                                                                    ),
+                                                                    {
+                                                                        data: {
+                                                                            viewVendorId:
+                                                                                stall.vendor_user_id,
                                                                         },
-                                                                    );
-                                                                }}
-                                                                className="flex-1 px-2 py-1.5 bg-blue-600 text-white rounded text-xs font-medium hover:bg-blue-700 transition-colors"
-                                                            >
-                                                                Details
+                                                                    },
+                                                                );
+                                                            }}
+                                                            className="flex-1 px-2 py-1.5 bg-blue-600 text-white rounded text-xs font-medium hover:bg-blue-700 transition-colors"
+                                                        >
+                                                            Details
                                                             </button>
                                                         )}
 

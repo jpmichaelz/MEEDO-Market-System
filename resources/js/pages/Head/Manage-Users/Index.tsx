@@ -1,4 +1,3 @@
-import { manageUsers } from '@/routes/head';
 import { Head, router, usePage } from '@inertiajs/react';
 import { UserPlus } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -8,6 +7,7 @@ import Swal from 'sweetalert2';
 
 import { Button } from '@/components/ui/button';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
+import { manageUsers } from '@/routes/head';
 import type { BreadcrumbItem } from '@/types';
 import { CreateUserModal } from './Create';
 import { EditUserModal } from './Edit';

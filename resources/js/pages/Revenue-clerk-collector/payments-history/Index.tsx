@@ -1,7 +1,7 @@
-import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
-import type { BreadcrumbItem } from '@/types';
 import { Head, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
+import type { BreadcrumbItem } from '@/types';
 import type { Payment, PaymentFilters } from './payment_types';
 import PaymentHistoryModal from './PaymentHistoryModal';
 import PaymentsHistoryFilters from './PaymentsHistoryFilters';

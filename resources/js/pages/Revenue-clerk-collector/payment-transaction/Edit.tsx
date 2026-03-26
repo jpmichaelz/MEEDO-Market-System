@@ -1,6 +1,6 @@
+import { Head, Link, usePage } from '@inertiajs/react';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
-import { Head, Link, usePage } from '@inertiajs/react';
 import PaymentTransactionModal from './PaymentTransactionModal';
 
 interface PageProps {

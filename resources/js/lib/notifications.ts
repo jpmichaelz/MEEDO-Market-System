@@ -1,5 +1,5 @@
-import manageVendors from '@/routes/market-supervisor/index';
 import { toast } from 'sonner';
+import manageVendors from '@/routes/market-supervisor/index';
 
 export type NotificationType = 'success' | 'error' | 'info' | 'warning' | 'loading';
 

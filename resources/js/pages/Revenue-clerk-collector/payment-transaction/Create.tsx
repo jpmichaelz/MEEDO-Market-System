@@ -1,6 +1,6 @@
+import { Head, Link } from '@inertiajs/react';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
-import { Head, Link } from '@inertiajs/react';
 import PaymentTransactionModal from './PaymentTransactionModal';
 
 const breadcrumbs: BreadcrumbItem[] = [

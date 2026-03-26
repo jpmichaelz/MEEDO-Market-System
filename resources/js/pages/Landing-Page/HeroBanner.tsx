@@ -1,9 +1,9 @@
-import { Button } from '@/components/ui/button';
-import { login } from '@/routes';
 import { Link } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { Cursor, useTypewriter } from 'react-simple-typewriter';
+import { Button } from '@/components/ui/button';
+import { login } from '@/routes';
 
 export default function HeroBanner() {
     const [text] = useTypewriter({

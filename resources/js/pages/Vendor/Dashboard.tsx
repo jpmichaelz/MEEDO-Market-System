@@ -12,10 +12,10 @@ import {
     User,
 } from 'lucide-react';
 
+import { route } from 'ziggy-js';
 import CompactRecentActivities from '@/components/CompactRecentActivities';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
-import { route } from 'ziggy-js';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/vendor/dashboard' },
