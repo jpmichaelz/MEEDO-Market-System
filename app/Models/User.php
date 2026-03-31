@@ -32,7 +32,7 @@ class User extends Authenticatable
         'username',
         'password',
         'role',
-        'approval_status',
+        'email_verified_at',
     ];
 
     /**

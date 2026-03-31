@@ -13,28 +13,18 @@ return new class extends Migration
     {
         Schema::create('letter_of_intent', function (Blueprint $table) {
             $table->id('loi_id');
-            
-            // Link to Vendor
-            $table->foreignId('vendor_id')
-                ->constrained('vendors', 'vendor_id')
-                ->onDelete('cascade');
-
-            // File Details for Inertia File Uploads
+            $table->unsignedBigInteger('vendor_id');
             $table->string('file_path');
             $table->string('file_name');
             $table->integer('file_size');
-            
-            // Workflow Status
-            $table->enum('approval_status', ['pending', 'approved', 'rejected'])->default('pending');
-
-            // Link to Staff (The Reviewer)
-            $table->foreignId('reviewed_by')
-                ->nullable()
-                ->constrained('staff', 'staff_id')
-                ->onDelete('set null');
-
+            $table->unsignedBigInteger('reviewed_by')->nullable();
             $table->timestamp('review_date')->nullable();
             $table->timestamps();
+
+            $table->foreign('vendor_id')->references('vendor_id')->on('vendors')->onDelete('cascade');
+            $table->foreign('reviewed_by')->references('staff_id')->on('staff')->onDelete('set null');
+            $table->index('vendor_id');
+            $table->index('reviewed_by');
         });
     }
 

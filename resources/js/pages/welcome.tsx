@@ -1,4 +1,5 @@
 import { Head } from '@inertiajs/react';
+
 import About from '@/pages/Landing-Page/About';
 import CallToAction from '@/pages/Landing-Page/CallToAction';
 import FeaturedSection from '@/pages/Landing-Page/FeatureSection';
@@ -9,7 +10,7 @@ import Services from '@/pages/Landing-Page/Services';
 
 const LandingPage = () => {
     return (
-        <div className="min-h-screen bg-white font-sans text-slate-900 selection:bg-blue-100 selection:text-blue-900">
+        <div className="min-h-screen bg-white font-sans text-slate-900 selection:bg-blue-100 selection:text-blue-900 overflow-x-hidden">
             <Head title="MEEDO"></Head>
 
             {/* Header Section */}

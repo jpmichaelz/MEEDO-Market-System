@@ -1,9 +1,6 @@
-import { Link } from '@inertiajs/react';
 import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
 import { Cursor, useTypewriter } from 'react-simple-typewriter';
-import { Button } from '@/components/ui/button';
-import { login } from '@/routes';
+import InstallShortcutButton from '@/components/InstallShortcutButton';
 
 export default function HeroBanner() {
     const [text] = useTypewriter({
@@ -53,22 +50,7 @@ export default function HeroBanner() {
                         compliance for local vendors. Experience a transparent,
                         efficient, and digital marketplace ecosystem.
                     </p>
-                    <div className="flex flex-col gap-4 sm:flex-row">
-                        <Link href={login().url}>
-                            <Button className="h-12 cursor-pointer rounded-full bg-blue-900 px-8 text-base font-semibold text-white shadow-lg transition-transform hover:scale-105 hover:bg-blue-800">
-                                Apply for a Stall
-                                <ArrowRight className="ml-2 h-5 w-5" />
-                            </Button>
-                        </Link>
-                        <Link href="/stalls">
-                            <Button
-                                variant="outline"
-                                className="h-12 rounded-full border-white/20 bg-white/5 px-8 text-base font-semibold text-white backdrop-blur-sm transition-colors hover:border-white/40 hover:bg-white/10"
-                            >
-                                View Map
-                            </Button>
-                        </Link>
-                    </div>
+                    <InstallShortcutButton className="h-12 px-12 text-lg font-semibold shadow-xl shadow-blue-500/25 hover:shadow-2xl hover:shadow-blue-500/30 transform hover:scale-105 transition-all duration-300" />
                 </motion.div>
             </div>
         </section>

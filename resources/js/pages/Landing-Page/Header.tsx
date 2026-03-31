@@ -1,6 +1,8 @@
 import { Link, usePage } from '@inertiajs/react';
 import { ArrowDown, LogIn, MenuIcon, UserPlus, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+
+import InstallShortcutButton from '@/components/InstallShortcutButton';
 import { dashboard, home, login, mission, register, vision } from '@/routes';
 import { dashboard as headDashboard } from '@/routes/head';
 import { dashboard as msDashboard } from '@/routes/market-supervisor';
@@ -85,7 +87,7 @@ export default function Header() {
                     >
                         {/* We use 'items-start' here to override the external 
             visual centering without touching the file itself */}
-                        <SystemLogo />
+                        <SystemLogo scrolled={scrolled} />
                     </div>
                 </Link>
 
@@ -134,7 +136,7 @@ export default function Header() {
                             {/* Login - Secondary */}
                             <Link
                                 href={login().url}
-                                className={`inline-flex items-center rounded-lg border border-slate-300 bg-white font-medium text-slate-700 transition-all duration-300 hover:border-blue-500 hover:text-blue-600 hover:shadow-sm ${
+                                className={`inline-flex items-center whitespace-nowrap rounded-lg border border-slate-300 bg-white font-medium text-slate-700 transition-all duration-300 hover:border-blue-500 hover:text-blue-600 hover:shadow-sm ${
                                     scrolled
                                         ? 'px-3 py-1.5 text-xs'
                                         : 'px-4 py-2 text-sm'
@@ -151,7 +153,7 @@ export default function Header() {
                             {/* Register - Primary CTA */}
                             <Link
                                 href={register().url}
-                                className={`inline-flex items-center rounded-lg bg-blue-600 font-medium text-white shadow-sm transition-all duration-300 hover:bg-blue-700 hover:shadow-md ${
+                                className={`inline-flex items-center whitespace-nowrap rounded-lg bg-blue-600 font-medium text-white shadow-sm transition-all duration-300 hover:bg-blue-700 hover:shadow-md ${
                                     scrolled
                                         ? 'px-3 py-1.5 text-xs'
                                         : 'px-4 py-2 text-sm'
@@ -231,6 +233,9 @@ export default function Header() {
                         )}
                         {!auth.user && (
                             <>
+                                {/* PWA Install Button - Mobile Only */}
+                                <InstallShortcutButton className="inline-flex items-center rounded-lg font-medium shadow-sm transition-all duration-300 hover:shadow-md px-4 py-2 text-sm w-full justify-center" />
+
                                 {/* Login - Secondary */}
                                 <Link
                                     href={login().url}

@@ -1,5 +1,4 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import type { ReactNode } from 'react';
 
 /**
@@ -73,9 +72,9 @@ export function QueryProvider({ children }: QueryProviderProps) {
         <QueryClientProvider client={queryClientInstance}>
             {children}
             {/* Tanstack DevTools Icon only shows in development but hidden or removed in production - dev only */}
-            {import.meta.env.DEV && (
+            {/* {import.meta.env.DEV && (
                 <ReactQueryDevtools initialIsOpen={false} position="bottom" />
-            )}
+            )} */}
         </QueryClientProvider>
     );
 }

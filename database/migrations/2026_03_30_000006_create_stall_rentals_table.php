@@ -13,19 +13,18 @@ return new class extends Migration
     {
         Schema::create('stall_rentals', function (Blueprint $table) {
             $table->id('rental_id');
-            $table->foreignId('vendor_id')->constrained('vendors', 'vendor_id')->onDelete('cascade');
-            $table->foreignId('stall_id')->constrained('stalls', 'stall_id')->onDelete('cascade');
-            $table->foreignId('loi_id')->constrained('letter_of_intent', 'loi_id')->onDelete('cascade');
+            $table->unsignedBigInteger('vendor_id');
+            $table->unsignedBigInteger('stall_id');
             $table->date('start_date');
             $table->date('end_date');
             $table->enum('rental_status', ['active', 'expired', 'terminated', 'pending'])->default('pending');
-            $table->decimal('monthly_rent', 12, 2)->default(0);
+            $table->decimal('monthly_rent', 12, 2)->default('0.00');
             $table->text('notes')->nullable();
+            $table->decimal('total_amount', 12, 2);
+            $table->enum('payment_status', ['unpaid', 'partial', 'paid'])->default('unpaid');
             $table->timestamps();
-            
-            // Indexes for performance
-            $table->index(['vendor_id', 'rental_status']);
-            $table->index(['stall_id', 'rental_status']);
+
+            $table->foreign('vendor_id')->references('vendor_id')->on('vendors')->onDelete('cascade');
         });
     }
 

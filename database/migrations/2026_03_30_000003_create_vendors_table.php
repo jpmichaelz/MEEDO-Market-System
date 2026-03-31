@@ -14,20 +14,25 @@ return new class extends Migration
         Schema::create('vendors', function (Blueprint $table) {
             $table->id('vendor_id');
             $table->unsignedBigInteger('user_id');
-
+            $table->string('email');
+            $table->string('first_name')->nullable();
+            $table->string('last_name')->nullable();
+            $table->unsignedBigInteger('supervisor_id')->nullable();
             $table->string('address')->nullable();
-            $table->integer('age')->nullable();
+            $table->date('birthdate')->nullable();
             $table->enum('sex', ['male', 'female'])->nullable();
             $table->string('residence')->nullable();
             $table->string('civil_status')->nullable();
             $table->string('occupation')->nullable();
             $table->decimal('annual_gross_income', 12, 2)->nullable();
-            $table->string('contact')->nullable();
+            $table->string('contact_number')->nullable();
             $table->string('account_status')->default('active');
-
+            $table->string('approval_status')->default('pending');
+            $table->text('rejection_reason')->nullable();
             $table->timestamps();
 
-            $table->foreign('user_id')->references('user_id')->on('users')->onDelete('cascade');
+            $table->foreign('user_id')->references('user_id')->on('users')->onDelete('cascade')->onUpdate('cascade');
+            $table->foreign('supervisor_id')->references('user_id')->on('users')->onDelete('set null')->onUpdate('cascade');
         });
     }
 

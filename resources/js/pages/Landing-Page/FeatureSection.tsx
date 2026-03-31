@@ -187,7 +187,7 @@ export default function FeatureStall() {
                         </Swiper>
 
                         {/* Custom Navigation Arrows */}
-                        <button className="swiper-button-prev-custom absolute top-1/2 left-0 z-10 -translate-x-12 -translate-y-1/2 rounded-full bg-white p-3 shadow-lg transition-all hover:scale-110 hover:bg-slate-100">
+                        <button className="swiper-button-prev-custom absolute top-1/2 left-2 z-10 -translate-y-1/2 rounded-full bg-white p-3 shadow-lg transition-all hover:scale-110 hover:bg-slate-100 md:-translate-x-12">
                             <svg
                                 className="h-6 w-6 text-slate-700"
                                 fill="none"
@@ -202,7 +202,7 @@ export default function FeatureStall() {
                                 />
                             </svg>
                         </button>
-                        <button className="swiper-button-next-custom absolute top-1/2 right-0 z-10 translate-x-12 -translate-y-1/2 rounded-full bg-white p-3 shadow-lg transition-all hover:scale-110 hover:bg-slate-100">
+                        <button className="swiper-button-next-custom absolute top-1/2 right-2 z-10 -translate-y-1/2 rounded-full bg-white p-3 shadow-lg transition-all hover:scale-110 hover:bg-slate-100 md:translate-x-12">
                             <svg
                                 className="h-6 w-6 text-slate-700"
                                 fill="none"

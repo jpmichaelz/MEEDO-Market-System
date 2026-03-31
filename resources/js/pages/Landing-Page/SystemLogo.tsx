@@ -1,22 +1,19 @@
-export default function SystemLogo() {
-    return (
-        <div className="flex flex-col items-center justify-center leading-tight">
-            {/* Top Row: MEED + Logo */}
-            <div className="flex items-center mb-2">
-                <span className="text-2xl font-bold text-blue-600 tracking-wide">
-                    MEED
-                </span>
-                <img
-                    src="/Images/MEEDOLogo.png"
-                    alt="MEED Logo"
-                    className="h-8 w-8 object-contain"
-                />
-            </div>
+interface SystemLogoProps {
+    scrolled?: boolean;
+}
 
-            {/* Subtitle - Removed whitespace-nowrap and added text-center */}
-            <span className="text-[10px] text-gray-500 text-center max-w-[300px] text-nowrap">
-                Municipal Economic Enterprise Development Office
-            </span>
-        </div>
+export default function SystemLogo({ scrolled = false }: SystemLogoProps) {
+    return (
+        <>
+            <img
+                src="/icons/MeedoLogoWithName2.png"
+                alt="MEEDO Logo"
+                className={`transition-all duration-300 object-contain ${
+                    scrolled
+                        ? 'w-auto h-auto max-w-[100px] max-h-[100px] sm:max-w-[120px] sm:max-h-[120px] md:max-w-[128px] md:max-h-[128px] lg:max-w-[140px] lg:max-h-[140px]'
+                        : 'w-auto h-auto max-w-[100px] max-h-[100px] sm:max-w-[120px] sm:max-h-[120px] md:max-w-[150px] md:max-h-[150px] lg:max-w-[172px] lg:max-h-[170px]'
+                }`}
+            />
+        </>
     );
 }

@@ -1,255 +1,61 @@
 # MEEDO Market System Demo Script
 
-## Introduction (2 minutes)
+## Landing Page
 
-"Welcome to the MEEDO Market System! This is a complete market stall management platform that helps manage vendors, stall rentals, payments, and everything needed to run a market efficiently."
-
----
-
-## 1. Landing Page Tour (1 minute)
-
-"First, let's look at our public website:"
-
-- **Home Page**: Clean, professional design with system overview
-- **About Section**: Shows our mission and vision for market management
-- **Services**: Explains what the system offers to vendors and market operators
-- **Login Button**: This is where users enter the system
+"This is our landing page. This is where public users first interact with the system interface and can log in to access their dashboard."
 
 ---
 
-## 2. Login Process (30 seconds)
+## Head Role
 
-"Let me show you how users log in:"
+"This is the Head dashboard. Here, the user can see systems overview and key metrics and also the recent activities."
 
-- Enter username and password
-- System uses secure authentication with two-factor option
-- Each user type sees different features based on their role
+"This is the Manage Users page. In this page, the user can view all staff and vendors accounts and create new supervisors or clerks. And also can search and filter users."
 
----
-
-## 3. Vendor Dashboard (2 minutes)
-
-"Vendors are our customers who rent stalls. Here's what they can do:"
-
-### Vendor Pages & Functions:
-
-**Vendor Dashboard Page**:
-
-- Shows their current rental status and pending applications
-- Displays notifications about their account
-- Quick links to important actions
-
-**Stall Details Page**:
-
-- Browse all available stalls with photos and pricing
-- Filter by establishment type (Terminal, Public Market, Public Gymnasium)
-- See stall size, location, and rental rates
-
-**Rental Application Page**:
-
-- Fill out application form with personal and business details
-- Select preferred stall and rental period
-- Upload required documents
-
-**Letter of Intent Page**:
-
-- Upload official Letter of Intent document
-- Preview uploaded documents
-- Track document review status
-
-**Payment History Page**:
-
-- View all past and current payments
-- See upcoming due dates
-- Download payment receipts
-
-**Profile Settings Page**:
-
-- Update personal information, contact details
-- Change password and security settings
-- Manage notification preferences
-
-"Vendors can apply for stalls, track their applications, make payments, and manage their account all in one place."
+"This is the Reports and Analytics page. This is where the user can generate administrative reports and view system usage data."
 
 ---
 
-## 4. Market Supervisor Dashboard (3 minutes)
+## Market Supervisor Role
 
-"Market Supervisors manage daily operations. They have the most features:"
+"This is the Market Supervisor dashboard. Here, the user can see overview of vendors, applications, payments and the recent activities."
 
-### Supervisor Pages & Functions:
+"This is the Manage Vendors page. In this page, the user can approve or reject letter of intent submitted by vendor and view vendor details and can be also search and filtered for quick access."
 
-**Market Supervisor Dashboard Page**:
+"This is the Rental Applications page. Here, the user can review and approve all stall rental applications and can be search and filtered for quick access."
 
-- Overview of all vendors, applications, and payments
-- Quick stats on pending applications and overdue payments
-- Recent activity feed
+"This is the Stall Mapping page. This is where the user can view interactive stall maps and can view, and monitor stalls with indicator of green for available, red for occupied and orange for reserved."
 
-**Manage Vendors Page**:
+"This is the Manage Payments page. In this page, the user can view all payments and generate payment reports."
 
-- View all vendor applications in a table format
-- Filter vendors by status (pending, approved, rejected)
-- Approve or reject new vendors with reasons
-- Edit vendor information and contact details
-- View complete vendor profiles and history
+"This is the Vendor Compliance page. This is where the user can monitor vendor compliance and track their scores, if low then they can issue penalty and send warning notive."
 
-**Stall Mapping Page**:
+"This is the Notification page. This is where the user can view all notification updates."
 
-- Interactive visual map of all stalls
-- Color-coded stalls (green=available, red=occupied, yellow=maintenance)
-- Click on stalls to see details and current occupant
-- Real-time status updates
+"This is the Report Analytics page. This is where the user can view generate vendor, payment, and compliance reports."
 
-**Rental Applications Page**:
-
-- List of all stall rental applications
-- Review application details and vendor information
-- Approve or reject applications with comments
-- Track application status history
-
-**Manage Payments Page**:
-
-- View all payments across all vendors
-- Filter by payment status (pending, completed, overdue)
-- See overdue accounts with highlighted dates
-- Generate payment reports by date range
-
-**Vendor Compliance Page**:
-
-- Monitor vendor compliance status
-- Track required documents and expirations
-- View violation reports and warnings
-
-"Supervisors handle the day-to-day management of vendors, stalls, and payments. They approve new vendors, manage rentals, and ensure everything runs smoothly."
+"This is the Payment History page. This is where the user can view all vendors payment transactions and search by vendor or date range."
 
 ---
 
-## 5. Head/Admin Dashboard (2 minutes)
+## Revenue Clerk Collector Role
 
-"The Head user manages the entire system and users:"
+"This is the Revenue Clerk dashboard. Here, the user can see payment collections overview and revenue totals."
 
-### Head Pages & Functions:
+"This is the Payment Transaction page. In this page, the user can view and process new payments"
 
-**Head Dashboard Page**:
-
-- System-wide overview of all activities
-- Total users, vendors, stalls, and revenue statistics
-- Recent system activity and alerts
-
-**Manage Users Page**:
-
-- View all users in the system organized by role
-- Create new staff accounts (Supervisors, Revenue Clerks)
-- Edit existing user accounts and permissions
-- Delete user accounts with confirmation
-- Filter users by role (Market Supervisors, Revenue Clerks)
-- View user activity and login history
-
-**User Creation Page**:
-
-- Add new Market Supervisor accounts
-- Add new Revenue Clerk Collector accounts
-- Set initial passwords and permissions
-- Assign user roles and access levels
-
-**Reports Page**:
-
-- Generate administrative reports
-- View system usage statistics
-- Export data for external analysis
-- User activity and performance reports
-
-"The Head user has full control over the system - they manage all other users and can see everything happening across the market."
+"This is the Payment History page. Here, the user can view all processed payments and search by vendor or date."
 
 ---
 
-## 6. Revenue Clerk Collector Dashboard (2 minutes)
+## Vendor Role
 
-"Revenue Clerks handle the money side of things:"
+"This is the Vendor dashboard. Here, the user can see the overview of the page with quick actions to go the that specific page."
 
-### Clerk Pages & Functions:
+"This is the My Stall page. In this page, the user can view their assigned stall details and rental information."
 
-**Revenue Clerk Dashboard Page**:
+"This is the Letter of Intent page. Here, the user can generate ready print documents and upload letter of intent and track document status."
 
-- Overview of payments and collections for today/week/month
-- Total revenue collected and pending amounts
-- Recent payment transactions and cash flow
+"This is the Rental Application page. In this page the use can view all the rental applications and also this is where the user can apply for new stalls. For now, this is the floor plan being shown because the other maps or floor plans for the public market, bus terminal, and Lambagu Café are not yet implemented and are still currently being worked on."
 
-**Payment Transaction Page**:
-
-- Process new payments from vendors
-- Record payment details (amount, method, date)
-- Update payment status from pending to completed
-- Add payment notes and receipts
-
-**Create Payment Page**:
-
-- Add new payment records for vendors
-- Select vendor and rental period
-- Enter payment amount and method (cash, check, electronic)
-- Generate payment receipts automatically
-
-**Payment Reports Page**:
-
-- Generate financial reports by date range
-- View revenue trends and collections summary
-- Export payment data to Excel/PDF
-- Track overdue payments and follow-ups
-
-**Payment History Page**:
-
-- View all processed payments
-- Search payments by vendor or date
-- See payment status and method details
-- Access payment receipts and records
-
-"Clerks focus specifically on payments and financial records, ensuring all money is properly tracked and recorded."
-
----
-
-## 7. Key System Features (1 minute)
-
-"Let me highlight some powerful features:"
-
-### What Makes This Special:
-
-- **Real-time Updates**: Everyone sees changes immediately
-- **Visual Stall Maps**: See stall availability at a glance
-- **Automated Notifications**: Users get alerts for important updates
-- **Document Management**: Upload and store important papers
-- **Payment Tracking**: Never miss a payment with automated reminders
-- **Role-based Access**: Each user sees only what they need
-- **Mobile Friendly**: Works on phones and tablets
-
----
-
-## 8. Workflow Example (1 minute)
-
-"Here's how it works in practice:"
-
-1. **Vendor** applies for a stall rental
-2. **Supervisor** reviews and approves the application
-3. **Vendor** gets notified and makes first payment
-4. **Clerk** records the payment
-5. **Vendor** gets access to their stall
-6. **Supervisor** updates stall status to "occupied"
-7. **Head** can see all activity in reports
-
----
-
-## Closing (30 seconds)
-
-"The MEEDO Market System makes market management simple and efficient. It connects vendors, supervisors, and administrators in one easy-to-use platform. Everything is automated, tracked, and organized - saving time and reducing errors."
-
----
-
-## Demo Tips:
-
-- Speak slowly and clearly
-- Point out the clean, modern interface
-- Emphasize how it saves time and reduces paperwork
-- Show how different users see different screens
-- Highlight the real-time updates
-- Mention it works on mobile devices
-
-## Total Demo Time: ~15 minutes
+"This is the Payment History page. In this page, the user can view all payments transactions and can be filtered or search foe quick access."

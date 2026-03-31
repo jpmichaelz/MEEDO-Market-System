@@ -15,22 +15,19 @@ return new class extends Migration
             $table->id('application_id');
             $table->unsignedBigInteger('vendor_id');
             $table->unsignedBigInteger('stall_id');
-            $table->enum('application_status', ['draft', 'submitted', 'under_review', 'approved', 'rejected'])->default('submitted');
+            $table->enum('application_status', ['draft', 'under_review', 'approved', 'pending'])->default('pending');
             $table->timestamp('submitted_at')->useCurrent();
             $table->timestamp('reviewed_at')->nullable();
             $table->unsignedBigInteger('reviewed_by')->nullable();
             $table->text('rejection_reason')->nullable();
             $table->text('notes')->nullable();
-            
-            $table->foreign('vendor_id')->references('vendor_id')->on('vendors');
+            $table->timestamps();
+
+            $table->foreign('vendor_id')->references('vendor_id')->on('vendors')->onDelete('cascade');
             $table->foreign('stall_id')->references('stall_id')->on('stalls');
             $table->foreign('reviewed_by')->references('user_id')->on('users');
-            
             $table->index(['vendor_id', 'application_status']);
             $table->index(['stall_id', 'application_status']);
-            $table->index(['reviewed_by']);
-            
-            $table->timestamps();
         });
     }
 

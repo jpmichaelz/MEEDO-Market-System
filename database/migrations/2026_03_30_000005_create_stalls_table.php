@@ -13,16 +13,17 @@ return new class extends Migration
     {
         Schema::create('stalls', function (Blueprint $table) {
             $table->id('stall_id');
-            $table->foreignId('section_id')->constrained('sections', 'section_id')->onDelete('cascade');
-            $table->string('stall_number', 200)->unique();
-            $table->decimal('rental_rate', 12, 2)->default(0);
+            $table->unsignedBigInteger('section_id');
+            $table->string('stall_number', 200);
+            $table->decimal('rental_rate', 12, 2)->default('0.00');
             $table->enum('status', ['available', 'occupied', 'maintenance', 'reserved'])->default('available');
-            $table->string('water_meter_id', 50)->nullable(); // Water meter identifier
+            $table->string('water_meter_id', 50)->nullable();
+            $table->enum('establishment', ['public_market', 'public_gymnasium', 'lambago_cafe', 'bus_terminal']);
             $table->timestamps();
-            
-            // Indexes
-            $table->index(['status']);
-            $table->index(['section_id']);
+
+            $table->foreign('section_id')->references('section_id')->on('sections')->onDelete('cascade');
+            $table->unique('stall_number');
+            $table->index('status');
         });
     }
 

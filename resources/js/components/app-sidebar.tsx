@@ -9,7 +9,7 @@ import {
     SidebarContent,
     SidebarHeader,
 } from '@/components/ui/sidebar';
-import SystemLogo from '@/pages/Landing-Page/SystemLogo';
+import SystemLogoWhite from '@/pages/Landing-Page/SystemLogoWhite';
 import { home } from '@/routes';
 import PaymentHistory from '@/routes/vendor/payment-history';
 import rentalApplication from '@/routes/vendor/rental-application';
@@ -99,7 +99,7 @@ export function AppSidebar() {
                 {/* Logo - Only show on mobile when sidebar is open */}
                 <div className="flex-shrink-0 py-2 md:hidden">
                     <Link href={home().url}>
-                        <SystemLogo />
+                        <SystemLogoWhite />
                     </Link>
                 </div>
             </SidebarHeader>

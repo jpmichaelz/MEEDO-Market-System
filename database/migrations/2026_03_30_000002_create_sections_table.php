@@ -11,8 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-       Schema::table('staff', function (Blueprint $table) {
-            $table->string('position')->default('market_supervisor')->change();
+        Schema::create('sections', function (Blueprint $table) {
+            $table->id('section_id');
+            $table->string('section_name', 100);
+            $table->string('description')->nullable();
+            $table->timestamps();
+
+            $table->unique('section_name');
         });
     }
 
@@ -21,8 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('staff', function (Blueprint $table) {
-            //
-        });
+        Schema::dropIfExists('sections');
     }
 };

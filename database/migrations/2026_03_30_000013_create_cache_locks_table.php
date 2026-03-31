@@ -11,8 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('stalls', function (Blueprint $table) {
-            $table->dropColumn('water_meter_id');
+        Schema::create('cache_locks', function (Blueprint $table) {
+            $table->string('key')->primary();
+            $table->string('owner');
+            $table->integer('expiration');
+
+            $table->index('expiration');
         });
     }
 
@@ -21,8 +25,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('stalls', function (Blueprint $table) {
-            $table->string('water_meter_id', 50)->nullable();
-        });
+        Schema::dropIfExists('cache_locks');
     }
 };

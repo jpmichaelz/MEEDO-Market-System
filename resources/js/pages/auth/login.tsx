@@ -9,10 +9,10 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import SystemLogo from '@/pages/Landing-Page/SystemLogo';
 import { home, register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
+import SystemLogoWhite from '../Landing-Page/SystemLogoWhite';
 
 type Props = {
     status?: string;
@@ -50,7 +50,7 @@ export default function Login({
 
                 <div className="relative w-full max-w-4xl scale-[0.85] sm:scale-[0.9]">
                     {/* Two-column layout */}
-                    <div className="shadow- flex flex-col gap-4 sm:gap-6 rounded-2xl border border-gray-400 bg-white p-4 sm:p-6 lg:flex-row relative">
+                    <div className="shadow-2xl shadow-blue-900/50 flex flex-col gap-4 sm:gap-6 rounded-2xl border border-gray-400 bg-white p-4 sm:p-6 lg:flex-row relative">
                         {/* Back button in top left of container */}
                         <Link
                             href={home()}
@@ -62,32 +62,26 @@ export default function Login({
                             </Button>
                         </Link>
                         {/* Left column - Logo and branding */}
-                        <div className="relative flex flex-1 flex-col items-center justify-center gap-3 sm:gap-4 rounded-l-2xl p-4 sm:p-6 lg:p-8 text-blue-800 bg-gradient-to-br from-gray-50 via-gray-100 to-gray-200 overflow-hidden lg:rounded-l-2xl rounded-2xl">
+                        <div className="relative flex flex-1 flex-col items-center justify-center gap-3 sm:gap-4 rounded-l-2xl p-4 sm:p-6 lg:p-8 text-white bg-gradient-to-br from-blue-600 via-blue-500 to-blue-400 overflow-hidden lg:rounded-l-2xl rounded-2xl">
                             {/* Background decorative elements */}
                             <div className="absolute inset-0">
-                                <div className="absolute top-0 left-0 w-24 h-24 sm:w-32 sm:h-32 bg-white/50 rounded-full blur-xl" />
-                                <div className="absolute bottom-0 right-0 w-36 h-36 sm:w-48 sm:h-48 bg-gray-300/50 rounded-full blur-2xl" />
-                                <div className="absolute top-1/2 left-1/4 w-20 h-20 sm:w-24 sm:h-24 bg-gray-200/50 rounded-full blur-lg" />
+                                <div className="absolute top-0 left-0 w-24 h-24 sm:w-32 sm:h-32 bg-white/20 rounded-full blur-xl" />
+                                <div className="absolute bottom-0 right-0 w-36 h-36 sm:w-48 sm:h-48 bg-blue-300/30 rounded-full blur-2xl" />
+                                <div className="absolute top-1/2 left-1/4 w-20 h-20 sm:w-24 sm:h-24 bg-blue-200/25 rounded-full blur-lg" />
                             </div>
 
                             <Link
                                 href={home()}
                                 className="relative z-10 flex flex-col items-center gap-2 text-center font-semibold"
                             >
-                                <div className="scale-125 sm:scale-150 text-center transform">
-                                    <SystemLogo />
+                                <div className="scale-150 sm:scale-175 lg:scale-200 text-center transform mb-4">
+                                    <SystemLogoWhite />
                                 </div>
-                            </Link>
-
-                            <div className="relative z-10 space-y-1 sm:space-y-2 text-center">
-                                <h1 className="text-lg sm:text-xl font-bold">
-                                    Welcome Back
-                                </h1>
-                                <p className="mx-auto max-w-[280px] sm:max-w-xs text-xs sm:text-sm text-gray-600">
+                                <h2 className="mx-auto mt-6 max-w-[280px] sm:max-w-xs text-sm sm:text-base text-white/90">
                                     Sign in to your account to access the MEEDO
                                     Market System.
-                                </p>
-                            </div>
+                                </h2>
+                            </Link>
                         </div>
 
                         {/* Right column - Login form */}
