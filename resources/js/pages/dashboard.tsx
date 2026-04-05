@@ -1,3 +1,8 @@
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import AppLayout from '@/layouts/app-layout';
+import { dashboard } from '@/routes';
+import type { BreadcrumbItem } from '@/types';
 import { Head } from '@inertiajs/react';
 import {
     CheckCircle,
@@ -13,11 +18,6 @@ import {
     UsersRound,
     XCircle,
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import AppLayout from '@/layouts/app-layout';
-import { dashboard } from '@/routes';
-import type { BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -32,38 +32,38 @@ export default function Dashboard() {
             <Head title="Dashboard" />
             <div className="flex h-full flex-1 flex-col gap-6 overflow-x-auto rounded-xl">
                 {/* Quick Actions */}
-                <div className="rounded-xl border-0 bg-white p-6 shadow-sm">
+                <div className="rounded-xl border-0 bg-card p-6 shadow-sm">
                     <h3 className="mb-4 text-lg font-semibold text-gray-900">
                         Quick Actions
                     </h3>
                     <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-                        <button className="flex flex-col items-center gap-2 rounded-lg p-4 text-center transition-colors hover:bg-purple-50 hover:text-purple-700">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-purple-100">
-                                <MapPinned className="h-6 w-6 text-purple-600" />
+                        <button className="flex flex-col items-center gap-2 rounded-lg p-4 text-center transition-all duration-200 hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:scale-105">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                                <MapPinned className="h-6 w-6" />
                             </div>
                             <span className="text-sm font-medium">
                                 View Market Map
                             </span>
                         </button>
-                        <button className="flex flex-col items-center gap-2 rounded-lg p-4 text-center transition-colors hover:bg-blue-50 hover:text-blue-700">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-blue-100">
-                                <UsersRound className="h-6 w-6 text-blue-600" />
+                        <button className="flex flex-col items-center gap-2 rounded-lg p-4 text-center transition-all duration-200 hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:scale-105">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                                <UsersRound className="h-6 w-6" />
                             </div>
                             <span className="text-sm font-medium">
                                 View Vendors
                             </span>
                         </button>
-                        <button className="flex flex-col items-center gap-2 rounded-lg p-4 text-center transition-colors hover:bg-green-50 hover:text-green-700">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-green-100">
-                                <FileText className="h-6 w-6 text-green-600" />
+                        <button className="flex flex-col items-center gap-2 rounded-lg p-4 text-center transition-all duration-200 hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:scale-105">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                                <FileText className="h-6 w-6" />
                             </div>
                             <span className="text-sm font-medium">
                                 Generate Report
                             </span>
                         </button>
-                        <button className="flex flex-col items-center gap-2 rounded-lg p-4 text-center transition-colors hover:bg-gray-50 hover:text-gray-700">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-gray-100">
-                                <ClipboardList className="h-6 w-6 text-gray-600" />
+                        <button className="flex flex-col items-center gap-2 rounded-lg p-4 text-center transition-all duration-200 hover:bg-accent hover:text-accent-foreground hover:shadow-md hover:scale-105">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                                <ClipboardList className="h-6 w-6" />
                             </div>
                             <span className="text-sm font-medium">
                                 View Payment Records
@@ -74,7 +74,7 @@ export default function Dashboard() {
 
                 {/* Summary Cards */}
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-                    <Card className="border-0 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md">
+                    <Card className="border-0 bg-card shadow-sm transition-all duration-200 hover:shadow-md">
                         <CardContent className="p-6">
                             <div className="flex items-center justify-between">
                                 <div>
@@ -88,14 +88,14 @@ export default function Dashboard() {
                                         +12% from last month
                                     </p>
                                 </div>
-                                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-blue-100">
-                                    <Store className="h-6 w-6 text-blue-600" />
+                                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                                    <Store className="h-6 w-6" />
                                 </div>
                             </div>
                         </CardContent>
                     </Card>
 
-                    <Card className="border-0 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md">
+                    <Card className="border-0 bg-card shadow-sm transition-all duration-200 hover:shadow-md">
                         <CardContent className="p-6">
                             <div className="flex items-center justify-between">
                                 <div>
@@ -109,14 +109,14 @@ export default function Dashboard() {
                                         +8% from last week
                                     </p>
                                 </div>
-                                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-green-100">
-                                    <Users className="h-6 w-6 text-green-600" />
+                                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                                    <Users className="h-6 w-6" />
                                 </div>
                             </div>
                         </CardContent>
                     </Card>
 
-                    <Card className="border-0 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md">
+                    <Card className="border-0 bg-card shadow-sm transition-all duration-200 hover:shadow-md">
                         <CardContent className="p-6">
                             <div className="flex items-center justify-between">
                                 <div>
@@ -130,14 +130,14 @@ export default function Dashboard() {
                                         +5% from last month
                                     </p>
                                 </div>
-                                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-purple-100">
-                                    <Home className="h-6 w-6 text-purple-600" />
+                                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                                    <Home className="h-6 w-6" />
                                 </div>
                             </div>
                         </CardContent>
                     </Card>
 
-                    <Card className="border-0 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md">
+                    <Card className="border-0 bg-card shadow-sm transition-all duration-200 hover:shadow-md">
                         <CardContent className="p-6">
                             <div className="flex items-center justify-between">
                                 <div>
@@ -151,8 +151,8 @@ export default function Dashboard() {
                                         +18% from last month
                                     </p>
                                 </div>
-                                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-yellow-100">
-                                    <DollarSign className="h-6 w-6 text-yellow-600" />
+                                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                                    <DollarSign className="h-6 w-6" />
                                 </div>
                             </div>
                         </CardContent>
@@ -161,7 +161,7 @@ export default function Dashboard() {
 
                 {/* Applications Overview */}
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                    <Card className="border-0 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md lg:col-span-2">
+                    <Card className="border-0 bg-card shadow-sm transition-all duration-200 hover:shadow-md lg:col-span-2">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
                                 <TrendingUp className="h-5 w-5" />
@@ -207,7 +207,7 @@ export default function Dashboard() {
                     </Card>
 
                     <div className="space-y-4">
-                        <Card className="border-0 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md">
+                        <Card className="border-0 bg-card shadow-sm transition-all duration-200 hover:shadow-md">
                             <CardHeader>
                                 <CardTitle className="text-lg">
                                     Application Status
@@ -248,7 +248,7 @@ export default function Dashboard() {
 
                 {/* Latest Applications and Payment Overview */}
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                    <Card className="border-0 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md">
+                    <Card className="border-0 bg-card shadow-sm transition-all duration-200 hover:shadow-md">
                         <CardHeader>
                             <CardTitle>Latest Applications</CardTitle>
                         </CardHeader>
@@ -334,7 +334,7 @@ export default function Dashboard() {
                         </CardContent>
                     </Card>
 
-                    <Card className="border-0 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md">
+                    <Card className="border-0 bg-card shadow-sm transition-all duration-200 hover:shadow-md">
                         <CardHeader>
                             <CardTitle>Payment Overview</CardTitle>
                         </CardHeader>

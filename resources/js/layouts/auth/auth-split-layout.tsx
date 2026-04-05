@@ -1,70 +1,65 @@
-import { Link, usePage } from '@inertiajs/react';
-import AppLogoIcon from '@/components/app-logo-icon';
+import { Button } from '@/components/ui/button';
 import { home } from '@/routes';
-import type { AuthLayoutProps, SharedData } from '@/types';
+import type { AuthLayoutProps } from '@/types';
+import { Link } from '@inertiajs/react';
+import { ArrowLeftFromLine } from 'lucide-react';
 
-export default function AuthSplitLayout({
-    children,
-    title,
-    description,
-}: AuthLayoutProps) {
-    const { name } = usePage<SharedData>().props;
-
+export default function AuthSplitLayout({ children, title }: AuthLayoutProps) {
     return (
-        <div className="relative grid min-h-svh bg-slate-50 lg:grid-cols-2">
-            {/* Left panel */}
-            <div className="relative hidden items-center justify-start bg-slate-50 lg:flex">
-                {/* Soft background accent */}
-                <div className="absolute inset-0 bg-gradient-to-br from-blue-50 via-white to-indigo-50" />
-
-                {/* SVG Illustration */}
-                <img
-                    src="/Images/LoginPageImg.png"
-                    alt="Login illustration"
-                    className="relative z-10 h-full w-auto object-cover"
-                />
-
-                {/* Optional branding text */}
-                <div className="absolute bottom-12 left-12 right-12 z-10">
-                    <h2 className="text-2xl font-semibold text-slate-900">
-                        Collaborate smarter
-                    </h2>
-                    <p className="mt-2 max-w-sm text-sm text-slate-600">
-                        Secure access to your business tools and conversations.
-                    </p>
-                </div>
-            </div>
-
-            {/* Right panel */}
-            <div className="flex items-center justify-center px-4 py-10 lg:px-8 lg:py-0">
-                <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white/95 p-8 shadow-lg shadow-slate-200/80 backdrop-blur scale-90 md:scale-80">
-                    <div className="flex flex-col space-y-8">
-                        {/* Logo (all screens) */}
-                        <Link
-                            href={home()}
-                            className="flex items-center justify-center"
-                        >
-                            <AppLogoIcon className="mr-2 size-8 fill-current text-blue-600" />
-                            <span className="text-lg font-semibold text-slate-900">
-                                {name}
-                            </span>
-                        </Link>
-
-                        {/* Title & description */}
-                        <div className="flex flex-col items-start gap-1 text-left sm:items-center sm:text-center">
-                            <h1 className="text-xl font-semibold text-slate-900">
-                                {title}
-                            </h1>
-                            <p className="text-sm text-balance text-muted-foreground">
-                                {description}
-                            </p>
-                        </div>
-
-                        {/* Form */}
-                        {children}
+        <main className="flex min-h-screen flex-col lg:flex-row overflow-hidden">
+            {/* Left Panel - Soft Gray with Form */}
+            <section className="w-full lg:w-3/5 bg-background flex items-center justify-center px-4 py-4">
+                <div className="w-full max-w-xl">
+                    <Link
+                        href={home()}
+                        className="absolute top-4 left-6 z-10 sm:top-4 sm:left-4"
+                    >
+                        <Button className="bg-blue-900 text-white hover:bg-blue-800 px-3 py-2 sm:px-4">
+                            <ArrowLeftFromLine className="mr-1 h-4 w-4 sm:mr-2" />
+                            <span className="hidden sm:inline">Back</span>
+                        </Button>
+                    </Link>
+                    <div className="text-center mb-4 -mt-4 flex flex-col items-center">
+                        <img
+                            src="/Images/Logo.png"
+                            alt="Meedo Logo"
+                            className="relative max-w-32 mb-4"
+                        />
+                        <p className="text-gray-600 text-lg sm:text-xl font-bold">
+                            {title || 'Create your account to get started'}
+                        </p>
                     </div>
+                    <div className="space-y-0">{children}</div>
                 </div>
-            </div>
-        </div>
+            </section>
+
+            {/* Right Panel - Cubes Background */}
+            <section className="w-full lg:w-3/5 relative overflow-hidden flex items-center justify-center">
+                {/* Background: Visible Pattern + Smooth Gradient */}
+                <div className="absolute inset-0 bg-[#0f172a]">
+                    {/* 1. Gradient: Navy (Bottom) to Royal Blue (Top) */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-[#1e3a8a] to-[#2563eb]" />
+
+                    {/* 2. Increased Opacity: Makes the pattern stand out clearly */}
+                    <div
+                        className="absolute inset-0 opacity-[0.4]"
+                        style={{
+                            backgroundImage: `url('/images/cubes.png')`,
+                            backgroundRepeat: 'repeat',
+                        }}
+                    />
+
+                    {/* 3. Soft Glow for a modern, premium feel */}
+                    <div className="absolute top-0 right-0 h-[600px] w-[600px] rounded-full bg-blue-500/20 blur-[150px]" />
+                </div>
+
+                {/* Register Image */}
+                <img
+                    src="/Images/MeedoRegisterNoLogo.png"
+                    alt="MEEDO Register"
+                    className="relative z-10 w-3/4 h-auto p-4 max-w-[90%]"
+                />
+            </section>
+        </main>
     );
 }

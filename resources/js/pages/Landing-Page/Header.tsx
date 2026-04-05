@@ -70,7 +70,7 @@ export default function Header() {
 
     return (
         <header
-            className={`fixed top-0 z-50 w-full border-b border-gray-200 bg-white/90 backdrop-blur-md transition-all duration-300 ${scrolled ? 'h-14 shadow-sm md:h-16' : 'h-16 md:h-20'}`}
+            className={`fixed top-0 z-50 w-full border-b border-gray-200 bg-background/90 backdrop-blur-md transition-all duration-300 ${scrolled ? 'h-14 shadow-sm md:h-16' : 'h-16 md:h-20'}`}
         >
             <div
                 className={`mx-auto flex max-w-7xl items-center justify-between px-4 transition-all duration-300 md:px-8 lg:px-12 ${scrolled ? 'h-14 md:h-16' : 'h-16 md:h-20'}`}
@@ -102,7 +102,7 @@ export default function Header() {
                             About
                             <ArrowDown className="h-3 w-3 transition-transform group-hover:rotate-180" />
                         </span>
-                        <div className="absolute top-full left-0 hidden w-48 rounded-xl bg-white pt-2 shadow-lg ring-1 ring-black/5 group-hover:block">
+                        <div className="absolute top-full left-0 hidden w-48 rounded-xl bg-card pt-2 shadow-lg ring-1 ring-black/5 group-hover:block">
                             {navLinks.map((link) => (
                                 <Link
                                     key={link.name}
@@ -136,7 +136,7 @@ export default function Header() {
                             {/* Login - Secondary */}
                             <Link
                                 href={login().url}
-                                className={`inline-flex items-center whitespace-nowrap rounded-lg border border-slate-300 bg-white font-medium text-slate-700 transition-all duration-300 hover:border-blue-500 hover:text-blue-600 hover:shadow-sm ${
+                                className={`inline-flex items-center whitespace-nowrap rounded-lg border border-slate-300 bg-card font-medium text-slate-700 transition-all duration-300 hover:border-blue-500 hover:text-blue-600 hover:shadow-sm ${
                                     scrolled
                                         ? 'px-3 py-1.5 text-xs'
                                         : 'px-4 py-2 text-sm'
@@ -196,7 +196,7 @@ export default function Header() {
 
             {/* Mobile Menu */}
             {isOpen && (
-                <div className="border-t bg-white px-4 pb-6 md:hidden">
+                <div className="border-t bg-card px-4 pb-6 md:hidden">
                     <div className="pt-4 text-xs font-bold text-blue-600 uppercase">
                         About
                     </div>

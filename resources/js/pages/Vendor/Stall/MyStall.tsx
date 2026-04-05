@@ -41,12 +41,12 @@ function DetailRow({
     icon: React.ReactNode;
 }) {
     return (
-        <div className="border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] p-3 rounded-xl">
+        <div className="border border-slate-200 dark:border-white/5 bg-card dark:bg-[#161B26] p-3 rounded-xl">
             <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
                 {icon}
                 {label}
             </div>
-            <div className="text-sm font-semibold text-slate-900 dark:text-white leading-snug truncate">
+        <div className="text-sm font-semibold text-slate-900 dark:text-white leading-snug truncate
                 {value || '—'}
             </div>
         </div>
@@ -86,8 +86,8 @@ export default function MyStall() {
 
             <div className="min-h-screen bg-slate-50 dark:bg-[#0F111A] text-slate-900 dark:text-white p-3 md:p-5 transition-colors duration-300">
                 <div className="max-w-6xl mx-auto space-y-4">
-                    <div className="rounded-2xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-2xl overflow-hidden transition-colors duration-300">
-                        <div className="border-b border-slate-200 dark:border-white/5 px-4 py-3 bg-slate-50/70 dark:bg-white/5">
+                    <div className="rounded-2xl border border-slate-200 dark:border-white/5 bg-card dark:bg-[#161B26] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-2xl overflow-hidden transition-colors duration-300">
+                        <div className="border-b border-slate-200 dark:border-white/5 px-4 py-3 bg-secondary/70 dark:bg-white/5">
                             <div className="flex items-start justify-between gap-3">
                                 <div>
                                     <div className="flex items-center gap-2">
@@ -127,7 +127,7 @@ export default function MyStall() {
                                             {stalls.map((stall) => (
                                                 <div
                                                     key={stall.stall_id}
-                                                    className="border border-slate-200 dark:border-white/5 rounded-xl p-4 bg-slate-50/50 dark:bg-white/5"
+                                                    className="border border-slate-200 dark:border-white/5 rounded-xl p-4 bg-secondary/50 dark:bg-white/5"
                                                 >
                                                     <div className="flex items-start justify-between mb-3">
                                                         <div className="flex items-center gap-2">
@@ -239,7 +239,7 @@ export default function MyStall() {
                                             ))}
                                         </div>
                                     ) : (
-                                        <div className="rounded-xl border border-dashed border-slate-300 dark:border-white/10 bg-slate-50/60 dark:bg-white/5 px-4 py-3 text-sm text-slate-600 dark:text-slate-300">
+                                        <div className="rounded-xl border border-dashed border-slate-300 dark:border-white/10 bg-secondary/60 dark:bg-white/5 px-4 py-3 text-sm text-slate-600 dark:text-slate-300">
                                             No stall details found yet. Once
                                             your rental application is approved
                                             and a stall is assigned, it will
@@ -248,7 +248,7 @@ export default function MyStall() {
                                     )}
                                 </div>
                             ) : (
-                                <div className="rounded-xl border border-dashed border-slate-300 dark:border-white/10 bg-slate-50/60 dark:bg-white/5 px-4 py-3 text-sm text-slate-600 dark:text-slate-300">
+                                <div className="rounded-xl border border-dashed border-slate-300 dark:border-white/10 bg-secondary/60 dark:bg-white/5 px-4 py-3 text-sm text-slate-600 dark:text-slate-300">
                                     No stall details found yet. Once your rental
                                     application is approved and a stall is
                                     assigned, it will appear here.

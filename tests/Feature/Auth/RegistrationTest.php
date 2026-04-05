@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\User;
+use App\Models\Vendor;
+
 test('registration screen can be rendered', function () {
     $response = $this->get(route('register'));
 
@@ -8,12 +11,75 @@ test('registration screen can be rendered', function () {
 
 test('new users can register', function () {
     $response = $this->post(route('register.store'), [
-        'name' => 'Test User',
+        'username' => 'testuser',
         'email' => 'test@example.com',
+        'first_name' => 'Test',
+        'last_name' => 'User',
+        'address' => 'Barangay Test, Test City, Test Province, Region X',
+        'contact_number' => '09123456789',
         'password' => 'password',
         'password_confirmation' => 'password',
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+
+    // Verify user was created in users table
+    $user = User::where('username', 'testuser')->first();
+    expect($user)->not->toBeNull()
+        ->and($user->role->value)->toBe('vendor');
+
+    // Verify vendor was created in vendors table
+    $vendor = Vendor::where('user_id', $user->user_id)->first();
+    expect($vendor)->not->toBeNull()
+        ->and($vendor->email)->toBe('test@example.com')
+        ->and($vendor->first_name)->toBe('Test')
+        ->and($vendor->last_name)->toBe('User')
+        ->and($vendor->address)->toBe('Barangay Test, Test City, Test Province, Region X')
+        ->and($vendor->contact_number)->toBe('09123456789')
+        ->and($vendor->approval_status)->toBe('pending');
+});
+
+test('registration requires all mandatory fields', function () {
+    $response = $this->post(route('register.store'), []);
+
+    $response->assertSessionHasErrors([
+        'username',
+        'email',
+        'first_name',
+        'last_name',
+        'password',
+        'contact_number',
+    ]);
+});
+
+test('registration requires a unique username', function () {
+    User::factory()->create(['username' => 'existinguser']);
+
+    $response = $this->post(route('register.store'), [
+        'username' => 'existinguser',
+        'email' => 'new@example.com',
+        'first_name' => 'New',
+        'last_name' => 'User',
+        'address' => 'Test Address',
+        'contact_number' => '09123456789',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ]);
+
+    $response->assertSessionHasErrors('username');
+});
+
+test('registration requires password confirmation to match', function () {
+    $response = $this->post(route('register.store'), [
+        'username' => 'testuser',
+        'email' => 'test@example.com',
+        'first_name' => 'Test',
+        'last_name' => 'User',
+        'address' => 'Test Address',
+        'contact_number' => '09123456789',
+        'password' => 'password',
+        'password_confirmation' => 'different-password',
+    ]);
+
+    $response->assertSessionHasErrors('password');
 });

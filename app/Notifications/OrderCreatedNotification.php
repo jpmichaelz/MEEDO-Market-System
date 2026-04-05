@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Enums\UserRole;
 use App\Models\User;
 
 class OrderCreatedNotification extends BaseNotification
@@ -13,14 +14,14 @@ class OrderCreatedNotification extends BaseNotification
 
     protected function getTitle(): string
     {
-        return "New Order Created";
+        return 'New Order Created';
     }
 
     protected function getMessage(): string
     {
         $orderNumber = $this->data['order_number'] ?? 'Unknown';
         $customerName = $this->data['customer_name'] ?? 'Customer';
-        
+
         return "Order #{$orderNumber} has been created by {$customerName}.";
     }
 

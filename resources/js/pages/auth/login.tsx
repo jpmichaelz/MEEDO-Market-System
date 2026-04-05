@@ -62,14 +62,7 @@ export default function Login({
                             </Button>
                         </Link>
                         {/* Left column - Logo and branding */}
-                        <div className="relative flex flex-1 flex-col items-center justify-center gap-3 sm:gap-4 rounded-l-2xl p-4 sm:p-6 lg:p-8 text-white bg-gradient-to-br from-blue-600 via-blue-500 to-blue-400 overflow-hidden lg:rounded-l-2xl rounded-2xl">
-                            {/* Background decorative elements */}
-                            <div className="absolute inset-0">
-                                <div className="absolute top-0 left-0 w-24 h-24 sm:w-32 sm:h-32 bg-white/20 rounded-full blur-xl" />
-                                <div className="absolute bottom-0 right-0 w-36 h-36 sm:w-48 sm:h-48 bg-blue-300/30 rounded-full blur-2xl" />
-                                <div className="absolute top-1/2 left-1/4 w-20 h-20 sm:w-24 sm:h-24 bg-blue-200/25 rounded-full blur-lg" />
-                            </div>
-
+                        <div className="relative flex flex-1 flex-col items-center justify-center gap-3 sm:gap-4 rounded-l-2xl p-4 sm:p-6 lg:p-8 text-white bg-gradient-to-br from-[#1e3a8a] to-[#2563eb] overflow-hidden lg:rounded-l-2xl rounded-2xl">
                             <Link
                                 href={home()}
                                 className="relative z-10 flex flex-col items-center gap-2 text-center font-semibold"
@@ -173,7 +166,7 @@ export default function Login({
                                                     />
                                                 </div>
 
-                                                <div className="flex items-center justify-between text-gray-700 flex-col sm:flex-row gap-3 sm:gap-0">
+                                                <div className="flex items-center justify-between text-gray-700 flex-row sm:flex-row gap-3 sm:gap-4">
                                                     <div className="flex items-center space-x-3 text-gray-800">
                                                         <Checkbox
                                                             id="remember"
@@ -215,7 +208,7 @@ export default function Login({
                                                     Don't have an account?{' '}
                                                     <TextLink
                                                         href={register()}
-                                                        className="text-black font-medium"
+                                                        className="text-black font-medium hover:text-blue-600"
                                                         tabIndex={5}
                                                     >
                                                         Sign up

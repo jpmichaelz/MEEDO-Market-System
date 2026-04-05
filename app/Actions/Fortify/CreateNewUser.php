@@ -4,6 +4,7 @@ namespace App\Actions\Fortify;
 
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
+use App\Enums\UserRole;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Support\Facades\DB;
@@ -25,15 +26,16 @@ class CreateNewUser implements CreatesNewUsers
             'username' => ['required', 'string', 'max:255', 'unique:users'],
             'email' => ['required', 'string', 'email', 'max:255'],
             ...$this->profileRules(),
+            'contact_number' => ['required', 'string', 'max:255'],
             'password' => $this->passwordRules(),
         ])->validate();
 
         return DB::transaction(function () use ($input) {
 
             $user = User::create([
-                'username'   => $input['username'],
-                'password'   => $input['password'],
-                'role'       => 'vendor', // VERY IMPORTANT
+                'username' => $input['username'],
+                'password' => $input['password'],
+                'role' => UserRole::VENDOR, // Use the proper enum
             ]);
 
             Vendor::create([
@@ -43,6 +45,7 @@ class CreateNewUser implements CreatesNewUsers
                 'last_name' => $input['last_name'],
                 'address' => $input['address'],
                 'approval_status' => 'pending',
+                'contact_number' => $input['contact_number'],
             ]);
 
             return $user;
