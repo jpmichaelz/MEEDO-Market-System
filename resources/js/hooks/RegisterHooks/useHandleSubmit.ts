@@ -10,20 +10,20 @@ interface UseHandleSubmitProps {
     completeAddress: () => string;
 }
 
-export function useHandleSubmit({ 
-    phone, 
-    setPhoneError, 
-    setSubmitAttempted, 
-    formData, 
-    completeAddress 
+export function useHandleSubmit({
+    phone,
+    setPhoneError,
+    setSubmitAttempted,
+    formData,
+    completeAddress
 }: UseHandleSubmitProps) {
     const [processing, setProcessing] = useState(false);
 
     const handleSubmit = useCallback((e: React.FormEvent) => {
         e.preventDefault(); // Prevent the <Form> component from also submitting
         setSubmitAttempted(true);
-        const cleanPhone = phone.replace(/-/g, ''); 
-        
+        const cleanPhone = phone.replace(/-/g, '');
+
         if (cleanPhone.length < 11) {
             setPhoneError('Must be 11 digits starting with 09');
             return;
@@ -32,9 +32,9 @@ export function useHandleSubmit({
             setPhoneError('Must start with 09');
             return;
         }
-        
+
         setPhoneError('');
-        
+
         // Combine all form data and submit
         setProcessing(true);
         router.post('/register', {
@@ -46,7 +46,7 @@ export function useHandleSubmit({
             onSuccess: () => {
                 // Show success toast
                 toast.success('Account created successfully! Welcome to MEEDO Market System.');
-                
+
                 // Redirect to vendor dashboard
                 router.visit('/vendor/dashboard');
             },

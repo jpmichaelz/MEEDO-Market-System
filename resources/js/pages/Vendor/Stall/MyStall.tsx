@@ -46,7 +46,7 @@ function DetailRow({
                 {icon}
                 {label}
             </div>
-        <div className="text-sm font-semibold text-slate-900 dark:text-white leading-snug truncate
+            <div className="text-sm font-semibold text-slate-900 dark:text-white leading-snug truncate">
                 {value || '—'}
             </div>
         </div>

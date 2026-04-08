@@ -1,15 +1,14 @@
-import { router, usePage } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { toast } from 'sonner';
-import type { SweetAlertResult } from 'sweetalert2';
-import Swal from 'sweetalert2';
 import { route } from 'ziggy-js';
 
+import { useDeleteVendor } from '@/hooks/SupervisorHooks/useDeleteVendor';
+import { useToggleApproval } from '@/hooks/SupervisorHooks/useToggleApproval';
+import { useViewVendor } from '@/hooks/SupervisorHooks/useViewVendor';
 import { useNotifications } from '@/hooks/use-notifications';
 
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import marketSupervisorRoutes from '@/routes/market-supervisor';
-import { approve, destroy } from '@/routes/market-supervisor/vendors';
 
 import type { vendor } from './type';
 
@@ -30,17 +29,6 @@ export default function ManageVendors() {
         () => page.props.initialVendors?.data || [],
         [page.props.initialVendors],
     );
-
-    const { notifyVendorApproved, notifyVendorRejected, showWarning } =
-        useNotifications();
-
-    // Helper function to get vendor full name
-    const getVendorName = (vendor: vendor) => {
-        return vendor.vendor
-            ? `${vendor.vendor.first_name || ''} ${vendor.vendor.last_name || ''}`.trim() ||
-                  'Vendor'
-            : 'Vendor';
-    };
 
     // Extract query parameters for initial state
     const urlParams = new URLSearchParams(page.url.split('?')[1] || '');
@@ -63,6 +51,16 @@ export default function ManageVendors() {
     const loading = false; // Client-side filtering is instant
     const [isViewModalOpen, setIsViewModalOpen] = useState(false);
     const [viewingVendor, setViewingVendor] = useState<vendor | null>(null);
+
+    const { notifyVendorApproved, notifyVendorRejected } = useNotifications();
+
+    // Initialize hooks
+    const { handleDeleteVendor } = useDeleteVendor();
+    const { handleToggleApproval: toggleApproval } = useToggleApproval();
+    const {
+        handleViewVendor: handleViewVendorHook,
+        handleCloseViewModal: handleCloseViewModalHook,
+    } = useViewVendor();
 
     // Auto-open vendor modal when navigating from stall map with viewVendorId
     useEffect(() => {
@@ -175,144 +173,28 @@ export default function ManageVendors() {
         setFilters((prev) => ({ ...prev, [key]: value }));
     };
 
-    const handleViewVendor = async (vendor: vendor) => {
-        // Get the most up-to-date vendor data from the vendors array
-        const currentVendor = vendors.find((v) => v.user_id === vendor.user_id);
-        if (currentVendor) {
-            setViewingVendor(currentVendor);
-            setIsViewModalOpen(true);
-        } else {
-            // Fallback to basic vendor data if fetch fails
-            setViewingVendor(vendor);
-            setIsViewModalOpen(true);
-        }
+    const handleViewVendor = (vendor: vendor) => {
+        handleViewVendorHook(
+            vendor,
+            vendors,
+            setViewingVendor,
+            setIsViewModalOpen,
+        );
     };
 
     const handleCloseViewModal = (open: boolean) => {
-        setIsViewModalOpen(open);
-        if (!open) setViewingVendor(null);
-    };
-
-    const handleDeleteVendor = async (
-        vendor: vendor,
-        event?: React.MouseEvent,
-    ) => {
-        // Prevent any default behavior
-        if (event) {
-            event.preventDefault();
-            event.stopPropagation();
-        }
-
-        // Show modern confirmation dialog with SweetAlert2
-        Swal.fire({
-            title: 'Are you sure?',
-            text: `You are about to delete ${getVendorName(vendor)}. This action cannot be undone.`,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#dc2626', // red-600
-            cancelButtonColor: '#6b7280', // gray-500
-            confirmButtonText: 'Yes, delete it!',
-        }).then((result: SweetAlertResult) => {
-            if (result.isConfirmed) {
-                router.delete(destroy({ id: vendor.user_id }).url, {
-                    preserveScroll: true,
-                    onSuccess: () => {
-                        // Show modern success message with Sonner
-                        toast.success('Vendor deleted successfully');
-                    },
-                    onError: (errors) => {
-                        toast.error('Failed to delete vendor');
-                        console.error(errors);
-                    },
-                });
-            }
-        });
+        setIsViewModalOpen(handleCloseViewModalHook(open, setViewingVendor));
     };
 
     const handleToggleApproval = (vendor: vendor, checked: boolean) => {
-        console.log(
-            'Toggling approval for vendor:',
-            vendor.user_id,
-            'to:',
-            checked ? 'approved' : 'pending',
-        );
-        console.log('Current vendor status:', vendor.vendor?.approval_status);
-        console.log('Switch checked value:', checked);
-        console.log(
-            'Sending approval_status:',
-            checked ? 'approved' : 'pending',
-        );
-
-        router.patch(
-            approve({ id: vendor.user_id }).url,
-            { approval_status: checked ? 'approved' : 'pending' },
-            {
-                onSuccess: (page) => {
-                    console.log('Approval update successful:', page);
-
-                    // Update local state
-                    setAllVendors((prev) =>
-                        prev.map((v) =>
-                            v.user_id === vendor.user_id
-                                ? {
-                                      ...v,
-                                      vendor: {
-                                          ...v.vendor!,
-                                          approval_status: checked
-                                              ? 'approved'
-                                              : 'pending',
-                                      },
-                                  }
-                                : v,
-                        ),
-                    );
-
-                    // Update the viewing vendor if the modal is open
-                    if (
-                        viewingVendor &&
-                        viewingVendor.user_id === vendor.user_id
-                    ) {
-                        setViewingVendor((prev) =>
-                            prev
-                                ? {
-                                      ...prev,
-                                      vendor: {
-                                          ...prev.vendor!,
-                                          approval_status: checked
-                                              ? 'approved'
-                                              : 'pending',
-                                      },
-                                  }
-                                : null,
-                        );
-                    }
-
-                    // Show notification based on approval action
-                    if (checked) {
-                        notifyVendorApproved(getVendorName(vendor), {
-                            description: 'Vendor can now access the system',
-                        });
-                    } else {
-                        notifyVendorRejected(
-                            getVendorName(vendor),
-                            'Approval has been revoked',
-                            {
-                                description:
-                                    'Vendor access has been temporarily suspended',
-                            },
-                        );
-                    }
-                },
-                onError: (errors) => {
-                    console.error('Failed to update approval status:', errors);
-                    showWarning(
-                        `Failed to update approval status for ${getVendorName(vendor)}`,
-                    );
-                },
-                onFinish: () => {
-                    console.log('Approval request finished');
-                },
-            },
+        toggleApproval(
+            vendor,
+            checked,
+            setAllVendors,
+            setViewingVendor,
+            viewingVendor,
+            notifyVendorApproved,
+            notifyVendorRejected,
         );
     };
 

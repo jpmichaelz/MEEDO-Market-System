@@ -1,0 +1,108 @@
+import { router } from "@inertiajs/react";
+import type { vendor } from "@/pages/Market-Supervisor/Manage-vendors/type";
+import { approve } from "@/routes/market-supervisor/vendors";
+
+// Helper function to get vendor full name
+const getVendorName = (vendor: vendor) => {
+    return vendor.vendor
+        ? `${vendor.vendor.first_name || ''} ${vendor.vendor.last_name || ''}`.trim() ||
+              'Vendor'
+        : `${vendor.first_name || ''} ${vendor.last_name || ''}`.trim() || 'Vendor';
+};
+
+export const useToggleApproval = () => {
+    const handleToggleApproval = (
+        vendor: vendor,
+        checked: boolean,
+        setAllVendors: React.Dispatch<React.SetStateAction<vendor[]>>,
+        setViewingVendor: React.Dispatch<React.SetStateAction<vendor | null>>,
+        viewingVendor: vendor | null,
+        notifyVendorApproved: (name: string, options?: Record<string, unknown>) => void,
+        notifyVendorRejected: (name: string, message: string, options?: Record<string, unknown>) => void
+    ) => {
+        console.log(
+            'Toggling approval for vendor:',
+            vendor.user_id,
+            'to:',
+            checked ? 'approved' : 'pending',
+        );
+        console.log('Current vendor status:', vendor.vendor?.approval_status);
+        console.log('Switch checked value:', checked);
+        console.log(
+            'Sending approval_status:',
+            checked ? 'approved' : 'pending',
+        );
+
+        router.patch(
+            approve({ id: vendor.user_id }).url,
+            { approval_status: checked ? 'approved' : 'pending' },
+            {
+                onSuccess: (page) => {
+                    console.log('Approval update successful:', page);
+
+                    // Update local state
+                    setAllVendors((prev) =>
+                        prev.map((v) =>
+                            v.user_id === vendor.user_id
+                                ? {
+                                      ...v,
+                                      vendor: {
+                                          ...v.vendor!,
+                                          approval_status: checked
+                                              ? 'approved'
+                                              : 'pending',
+                                      },
+                                  }
+                                : v,
+                        ),
+                    );
+
+                    // Update the viewing vendor if the modal is open
+                    if (
+                        viewingVendor &&
+                        viewingVendor.user_id === vendor.user_id
+                    ) {
+                        setViewingVendor((prev) =>
+                            prev
+                                ? {
+                                      ...prev,
+                                      vendor: {
+                                          ...prev.vendor!,
+                                          approval_status: checked
+                                              ? 'approved'
+                                              : 'pending',
+                                      },
+                                  }
+                                : null,
+                        );
+                    }
+
+                    // Show notification based on approval action
+                    if (checked) {
+                        notifyVendorApproved(getVendorName(vendor), {
+                            description: 'Vendor can now access the system',
+                        });
+                    } else {
+                        notifyVendorRejected(
+                            getVendorName(vendor),
+                            'Approval has been revoked',
+                            {
+                                description:
+                                    'Vendor access has been temporarily suspended',
+                            },
+                        );
+                    }
+                },
+                onError: (errors) => {
+                    console.error('Failed to update approval status:', errors);
+                    // You could add error notification here
+                },
+                onFinish: () => {
+                    console.log('Approval request finished');
+                },
+            },
+        );
+    };
+
+    return { handleToggleApproval };
+};

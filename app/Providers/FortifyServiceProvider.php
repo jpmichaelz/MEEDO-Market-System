@@ -92,5 +92,11 @@ class FortifyServiceProvider extends ServiceProvider
 
             return Limit::perMinute(5)->by($throttleKey);
         });
+
+        RateLimiter::for('registration', function (Request $request) {
+            return Limit::perMinutes(5, 3)->by($request->ip())->response(function () {
+                return response('Too many registration attempts. Please try again in 5 minutes.', 429);
+            });
+        });
     }
 }

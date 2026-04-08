@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useDebounceValidation } from './useDebounceValidation';
 
 interface FormValidationData {
     first_name: string;
@@ -27,49 +28,61 @@ export function useStepValidation(): UseStepValidationReturn {
         password_confirmation: ''
     });
 
-    const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+    // Define validation rules
+    const validationRules = {
+        first_name: (value: string) => {
+            if (!value.trim()) return 'First name is required';
+            return null;
+        },
+        last_name: (value: string) => {
+            if (!value.trim()) return 'Last name is required';
+            return null;
+        },
+        email: (value: string) => {
+            if (!value.trim()) return 'Email is required';
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return 'Invalid email format';
+            return null;
+        },
+        username: (value: string) => {
+            if (!value.trim()) return 'Username is required';
+            if (value.length < 3) return 'Username must be at least 3 characters';
+            return null;
+        },
+        password: (value: string) => {
+            if (!value) return 'Password is required';
+            if (value.length < 8) return 'Password must be at least 8 characters';
+            return null;
+        },
+        password_confirmation: (value: string) => {
+            if (!value) return 'Password confirmation is required';
+            if (value !== formData.password) return 'Passwords do not match';
+            return null;
+        }
+    };
+
+    // Use our custom debounce validation hook
+    const { errors, validateField, clearAllErrors } = useDebounceValidation(validationRules);
 
     const handleInputChange = (field: string, value: string) => {
         setFormData(prev => ({
             ...prev,
             [field]: value
         }));
+
+        // Trigger debounced validation
+        validateField(field, value);
     };
 
     const validateStep1 = () => {
-        const errors: Record<string, string> = {};
+        // Validate all fields immediately (no debounce)
+        const fields = ['first_name', 'last_name', 'email', 'username', 'password', 'password_confirmation'];
         
-        if (!formData.first_name.trim()) {
-            errors.first_name = 'First name is required';
-        }
-        
-        if (!formData.last_name.trim()) {
-            errors.last_name = 'Last name is required';
-        }
-        
-        if (!formData.email.trim()) {
-            errors.email = 'Email is required';
-        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-            errors.email = 'Invalid email format';
-        }
-        
-        if (!formData.username.trim()) {
-            errors.username = 'Username is required';
-        }
-        
-        if (!formData.password) {
-            errors.password = 'Password is required';
-        } else if (formData.password.length < 8) {
-            errors.password = 'Password must be at least 8 characters';
-        }
-        
-        if (!formData.password_confirmation) {
-            errors.password_confirmation = 'Password confirmation is required';
-        } else if (formData.password !== formData.password_confirmation) {
-            errors.password_confirmation = 'Passwords do not match';
-        }
-        
-        setFormErrors(errors);
+        fields.forEach(field => {
+            const value = formData[field as keyof FormValidationData];
+            validateField(field, value);
+        });
+
+        // Check if there are any errors
         return Object.keys(errors).length === 0;
     };
 
@@ -82,12 +95,12 @@ export function useStepValidation(): UseStepValidationReturn {
             password: '',
             password_confirmation: ''
         });
-        setFormErrors({});
+        clearAllErrors();
     };
 
     return {
         formData,
-        formErrors,
+        formErrors: errors,
         handleInputChange,
         validateStep1,
         resetForm
