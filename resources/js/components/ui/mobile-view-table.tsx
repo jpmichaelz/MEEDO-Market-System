@@ -1,0 +1,245 @@
+import React from 'react';
+
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Switch } from '@/components/ui/switch';
+
+// Generic interfaces for the mobile table component
+export interface MobileTableField<T = Record<string, unknown>> {
+    key: string;
+    label: string;
+    render?: (value: unknown, item: T) => React.ReactNode;
+    className?: string;
+}
+
+export interface MobileTableAction<T = Record<string, unknown>> {
+    key: string;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    onClick: (item: T, event?: React.MouseEvent) => void;
+    variant?: 'ghost' | 'destructive' | 'default';
+    className?: string;
+}
+
+export interface MobileTableStatus<T = Record<string, unknown>> {
+    key: string;
+    label: string;
+    type?: 'text' | 'switch' | 'badge';
+    onToggle?: (item: T, checked: boolean) => void;
+    renderValue?: (value: unknown, item: T) => React.ReactNode;
+}
+
+export interface MobileViewTableProps<T = Record<string, unknown>> {
+    data: T[];
+    selectedItems: Set<string | number>;
+    onSelectionChange: (selectedItems: Set<string | number>) => void;
+    getId: (item: T) => string | number;
+    getInitials: (firstName: string, lastName: string) => string;
+    fields: MobileTableField<T>[];
+    actions: MobileTableAction<T>[];
+    statusFields?: MobileTableStatus<T>[];
+    bulkActionsComponent?: React.ComponentType<{
+        selectedRows: T[];
+        onClearSelection: () => void;
+    }>;
+    getItemName: (item: T) => string;
+    getItemSubtitle?: (item: T) => string;
+    className?: string;
+}
+
+export function MobileViewTable<T extends Record<string, unknown>>({
+    data,
+    selectedItems,
+    onSelectionChange,
+    getId,
+    getInitials,
+    fields,
+    actions,
+    statusFields = [],
+    bulkActionsComponent: BulkActionsComponent,
+    getItemName,
+    getItemSubtitle,
+    className = '',
+}: MobileViewTableProps<T>) {
+
+    const renderFieldValue = (field: MobileTableField<T>, item: T) => {
+        const value = (item as Record<string, unknown>)[field.key];
+        if (field.render) {
+            return field.render(value, item);
+        }
+        return String(value || 'N/A');
+    };
+
+    return (
+        <div className={`lg:hidden ${className}`}>
+            {/* Mobile Bulk Actions */}
+            {selectedItems.size > 0 && BulkActionsComponent && (
+                <div className="mb-4 flex items-center gap-3 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 p-4 rounded-xl border border-blue-200/50 dark:border-blue-700/30 shadow-sm">
+                    <div className="flex items-center gap-2">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500 text-white text-sm font-semibold">
+                            {selectedItems.size}
+                        </div>
+                        <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
+                            {selectedItems.size} {selectedItems.size === 1 ? 'item' : 'items'} selected
+                        </span>
+                    </div>
+                    <div className="flex-1" />
+                    <BulkActionsComponent
+                        selectedRows={data.filter(item => selectedItems.has(getId(item)))}
+                        onClearSelection={() => onSelectionChange(new Set())}
+                    />
+                </div>
+            )}
+
+            {/* Mobile Select All */}
+            <div className="mb-4 flex items-center gap-2 px-4">
+                <Checkbox
+                    checked={selectedItems.size === data.length && data.length > 0}
+                    onCheckedChange={(checked) => {
+                        if (checked) {
+                            onSelectionChange(new Set(data.map(getId)));
+                        } else {
+                            onSelectionChange(new Set());
+                        }
+                    }}
+                    aria-label="Select all items"
+                    className="w-4 h-4"
+                />
+                <span className="text-sm font-medium">Select All</span>
+            </div>
+
+            <div className="p-4 space-y-4">
+                {data.map((item) => {
+                    const id = getId(item);
+                    const isSelected = selectedItems.has(id);
+                    const itemName = getItemName(item);
+                    const itemSubtitle = getItemSubtitle?.(item);
+
+                    return (
+                        <div
+                            key={id}
+                            className={`group border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-4 shadow-sm transition-all duration-200
+                            ${
+                                isSelected
+                                    ? 'ring-2 ring-indigo-500/30 bg-indigo-50/40 dark:bg-indigo-900/20'
+                                    : 'bg-white dark:bg-slate-900 hover:shadow-md hover:border-slate-300 dark:hover:border-slate-600'
+                            }`}
+                        >
+                            {/* Header with Checkbox, ID, Name, and Actions */}
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                    <Checkbox
+                                        checked={isSelected}
+                                        onCheckedChange={(checked) => {
+                                            const newSelected = new Set(selectedItems);
+                                            if (checked) {
+                                                newSelected.add(id);
+                                            } else {
+                                                newSelected.delete(id);
+                                            }
+                                            onSelectionChange(newSelected);
+                                        }}
+                                        aria-label={`Select item ${id}`}
+                                        className="w-4 h-4"
+                                    />
+                                    <span className="text-xs font-mono text-muted-foreground">
+                                        #{id}
+                                    </span>
+                                    <div className="flex items-center gap-2">
+                                        <Avatar className="h-8 w-8 border border-white shadow-sm ring-1 ring-slate-200 dark:ring-slate-700 dark:border-slate-900 transition-all duration-200 group-hover:scale-105">
+                                            <AvatarFallback className="bg-gradient-to-br from-blue-500 to-indigo-500 text-white text-xs font-semibold">
+                                                    {getInitials(
+                                                        String((item as Record<string, unknown>).vendor?.first_name || (item as Record<string, unknown>).first_name || ''),
+                                                        String((item as Record<string, unknown>).vendor?.last_name || (item as Record<string, unknown>).last_name || '')
+                                                    )}
+                                            </AvatarFallback>
+                                        </Avatar>
+                                        <div>
+                                            <div className="font-semibold text-sm text-slate-900 dark:text-slate-100">
+                                                {itemName}
+                                            </div>
+                                            {itemSubtitle && (
+                                                <div className="text-xs text-muted-foreground">
+                                                    {itemSubtitle}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="flex gap-1">
+                                    {actions.map((action) => {
+                                        const Icon = action.icon;
+                                        return (
+                                            <Button
+                                                key={action.key}
+                                                variant={action.variant || 'ghost'}
+                                                size="icon"
+                                                className={`h-8 w-8 ${action.className || ''}`}
+                                                onClick={(e) => action.onClick(item, e)}
+                                            >
+                                                <Icon className="h-4 w-4" />
+                                            </Button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+
+                            {/* Fields */}
+                            {fields.length > 0 && (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                                    {fields.map((field) => (
+                                        <div key={field.key} className={field.className}>
+                                            <span className="text-xs font-medium text-muted-foreground block mb-1">
+                                                {field.label}
+                                            </span>
+                                            <span className="text-slate-900 dark:text-slate-100">
+                                                {renderFieldValue(field, item)}
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            {/* Status Fields */}
+                            {statusFields.length > 0 && (
+                                <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-700">
+                                    <div className="flex items-center gap-4">
+                                        {statusFields.map((statusField) => {
+                                        const value = (item as Record<string, unknown>)[statusField.key];
+                                        return (
+                                                <div key={statusField.key}>
+                                                    <span className="text-xs font-medium text-muted-foreground block mb-1">
+                                                        {statusField.label}
+                                                    </span>
+                                                    {statusField.type === 'switch' ? (
+                                                        <Switch
+                                                            checked={!!value}
+                                                            onCheckedChange={(checked: boolean) => {
+                                                                if (statusField.onToggle) {
+                                                                    statusField.onToggle(item, checked);
+                                                                }
+                                                            }}
+                                                            size="sm"
+                                                            className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-amber-500 scale-75"
+                                                        />
+                                                    ) : statusField.renderValue ? (
+                                                        statusField.renderValue(value, item)
+                                                    ) : (
+                                                        <span className="text-xs font-medium text-slate-900 dark:text-slate-100">
+                                                        {String(value ?? 'N/A')}
+                                                    </span>
+                                                    )}
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    );
+                })}
+            </div>
+        </div>
+    );
+}

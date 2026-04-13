@@ -13,6 +13,7 @@ import {
     ShieldCheck,
     Store,
     User,
+    X,
 } from 'lucide-react';
 
 import React, { useState } from 'react';
@@ -26,6 +27,10 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 
+import { Switch } from '@/components/ui/switch';
+import ReasonRejection from './Dialogs/ReasonRejection';
+import { ApprovalHandler } from './Handler/ApprovalHandler';
+import { RejectHandler } from './Handler/RejectHandler';
 import type { vendor } from './type';
 
 interface ViewVendorModalProps {
@@ -47,10 +52,34 @@ export function ViewVendorModal({
 }: ViewVendorModalProps) {
     const [currentPage, setCurrentPage] = useState(1);
     const [imageZoomOpen, setImageZoomOpen] = useState(false);
+    const [isProcessing, setIsProcessing] = useState(false);
+    const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
 
     const resetPageOnClose = (newOpen: boolean) => {
         onOpenChange(newOpen);
         if (!newOpen) setCurrentPage(1);
+    };
+
+    const handleApprove = () => {
+        if (!vendor) return;
+
+        ApprovalHandler.approveLetter(vendor, setIsProcessing, () =>
+            window.location.reload(),
+        );
+    };
+
+    const handleReject = () => {
+        RejectHandler.handleReject(() => setRejectDialogOpen(true));
+    };
+
+    const handleRejectLetter = (vendorData: vendor, reason: string) => {
+        RejectHandler.rejectLetter(
+            vendorData,
+            reason,
+            setIsProcessing,
+            () => setRejectDialogOpen(false),
+            () => window.location.reload(),
+        );
     };
 
     return (
@@ -466,25 +495,108 @@ export function ViewVendorModal({
                                                     )}
                                             </div>
 
-                                            {/* Download Button */}
-                                            <div className="pt-2 border-t border-slate-300 dark:border-slate-600">
-                                                <Button
-                                                    variant="outline"
-                                                    size="sm"
-                                                    className="h-12 text-sm px-3 bg-blue-600 hover:bg-blue-700 text-white border-none w-full  cursor-pointer"
-                                                    disabled={
-                                                        !vendor?.vendor
-                                                            ?.letter_of_intent
-                                                            ?.file_path
-                                                    }
-                                                >
-                                                    <Download
-                                                        size={15}
-                                                        className="mr-1.5"
-                                                    />{' '}
-                                                    Download Document
-                                                </Button>
-                                            </div>
+                                            {vendor?.vendor?.letter_of_intent
+                                                ?.file_path && (
+                                                <div className="pt-3 border-t border-slate-200 dark:border-white/10">
+                                                    <div className="grid grid-cols-2 gap-3">
+                                                        {/* Approval */}
+                                                        <div
+                                                            className={`flex items-center justify-between px-4 py-2.5 rounded-xl border transition-all duration-300 hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] ${
+                                                                vendor?.vendor
+                                                                    ?.approval_status ===
+                                                                'approved'
+                                                                    ? 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 hover:border-emerald-300 dark:hover:border-emerald-700'
+                                                                    : 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/30 hover:border-amber-300 dark:hover:border-amber-700'
+                                                            }`}
+                                                        >
+                                                            <div className="flex items-center gap-2">
+                                                                <span className="text-xs text-slate-500 dark:text-slate-400">
+                                                                    Status:
+                                                                </span>
+                                                                <span className="text-sm font-semibold text-slate-800 dark:text-white">
+                                                                    {vendor
+                                                                        ?.vendor
+                                                                        ?.approval_status ===
+                                                                    'approved'
+                                                                        ? 'Approved'
+                                                                        : 'Pending'}
+                                                                </span>
+                                                            </div>
+
+                                                            <Switch
+                                                                checked={
+                                                                    vendor
+                                                                        ?.vendor
+                                                                        ?.approval_status ===
+                                                                    'approved'
+                                                                }
+                                                                onCheckedChange={(
+                                                                    checked,
+                                                                ) => {
+                                                                    if (checked)
+                                                                        handleApprove();
+                                                                }}
+                                                                disabled={
+                                                                    isProcessing ||
+                                                                    vendor
+                                                                        ?.vendor
+                                                                        ?.approval_status ===
+                                                                        'approved'
+                                                                }
+                                                                className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-amber-400 scale-85 cursor-pointer"
+                                                            />
+                                                        </div>
+
+                                                        {/* Reject */}
+                                                        {vendor?.vendor
+                                                            ?.approval_status !==
+                                                            'rejected' && (
+                                                            <Button
+                                                                variant="outline"
+                                                                size="sm"
+                                                                onClick={
+                                                                    handleReject
+                                                                }
+                                                                disabled={
+                                                                    isProcessing
+                                                                }
+                                                                className="h-[42px] rounded-xl px-4 flex items-center justify-center gap-2 text-sm font-semibold bg-red-500 hover:bg-red-600 text-white border border-red-500/50 shadow-sm hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all duration-300"
+                                                            >
+                                                                <X size={15} />
+                                                                Reject
+                                                            </Button>
+                                                        )}
+                                                    </div>
+
+                                                    {/* Download Button - Below */}
+                                                    <div className="pt-3">
+                                                        <Button
+                                                            variant="outline"
+                                                            size="sm"
+                                                            onClick={() => {
+                                                                if (
+                                                                    vendor
+                                                                        ?.vendor
+                                                                        ?.letter_of_intent
+                                                                        ?.file_path
+                                                                ) {
+                                                                    window.open(
+                                                                        `/storage/${vendor.vendor.letter_of_intent.file_path}`,
+                                                                        '_blank',
+                                                                        'noopener,noreferrer',
+                                                                    );
+                                                                }
+                                                            }}
+                                                            className="w-full h-12 rounded-xl px-4 flex items-center justify-center gap-2 text-sm font-semibold bg-blue-500/90 hover:bg-blue-600 text-white border border-blue-500/50 shadow-sm hover:shadow-md transition-all duration-300 backdrop-blur"
+                                                        >
+                                                            <Download
+                                                                size={15}
+                                                            />
+                                                            Download Document
+                                                        </Button>
+                                                    </div>
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                 </div>
@@ -534,6 +646,14 @@ export function ViewVendorModal({
                     )}
                 </DialogContent>
             </Dialog>
+
+            {/* Rejection Dialog */}
+            <ReasonRejection
+                open={rejectDialogOpen}
+                onOpenChange={setRejectDialogOpen}
+                vendor={vendor}
+                handleRejectLetter={handleRejectLetter}
+            />
         </>
     );
 }

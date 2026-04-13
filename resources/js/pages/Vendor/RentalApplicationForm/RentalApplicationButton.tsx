@@ -1,26 +1,8 @@
+import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
 import RentalApplicationModal from './RentalApplicationModal';
-
-interface Stall {
-    id: string;
-    name: string;
-    status: 'available' | 'occupied';
-}
-
-interface RentalApplicationData {
-    name: string;
-    address: string;
-    birthdate: string;
-    sex: string;
-    residence: string;
-    civilStatus: string;
-    occupation: string;
-    annualGrossIncome: string;
-    contact: string;
-    selectedStall: string;
-}
+import type { RentalApplicationData, Stall } from './types';
 
 interface RentalApplicationButtonProps {
     vendorData?: RentalApplicationData;

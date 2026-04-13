@@ -18,6 +18,9 @@ class DeleteVendorController extends Controller
         $auth = Auth::user();
 
         if ($auth->role !== UserRole::SUPERVISOR) {
+            if (request()->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'Unauthorized action.'], 403);
+            }
             abort(403, 'Unauthorized action.');
         }
 
@@ -31,6 +34,16 @@ class DeleteVendorController extends Controller
         // Delete user record
         $vendor->delete();
 
+        // Return JSON response for AJAX requests
+        if (request()->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Vendor deleted successfully',
+                'vendor_id' => $id
+            ]);
+        }
+
+        // Return redirect for regular requests
         return back()->with('success', 'Vendor deleted successfully');
     }
 }

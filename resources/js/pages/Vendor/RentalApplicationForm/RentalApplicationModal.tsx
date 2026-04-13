@@ -1,9 +1,3 @@
-import { router, usePage } from '@inertiajs/react';
-import axios from 'axios';
-import { CheckCircle2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
-import { route } from 'ziggy-js';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -13,58 +7,28 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import rentalApplication from '@/routes/vendor/rental-application';
+import { router, usePage } from '@inertiajs/react';
+import axios from 'axios';
+import { CheckCircle2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
+import { route } from 'ziggy-js';
 import HorizontalStepper from './HorizontalStepper';
 import RentalApplicationDetails from './RentalApplicationDetails';
-
-interface PageProps {
-    auth: {
-        user: {
-            user_id: number;
-            username: string;
-            role: string;
-            email: string;
-            vendor?: {
-                vendor_id: number;
-                first_name: string;
-                last_name: string;
-                email: string;
-                contact_number: string;
-                account_status: string;
-                approval_status: string;
-            };
-        };
-    };
-    [key: string]: unknown;
-}
-
-interface Stall {
-    id: string;
-    name: string;
-    status: 'available' | 'occupied';
-    stall_number: string;
-    establishment: 'terminal' | 'public_market' | 'public_gymnasium';
-    rental_rate: number;
-}
-
-interface RentalApplicationData {
-    name: string;
-    address: string;
-    birthdate: string;
-    sex: string;
-    residence: string;
-    civilStatus: string;
-    occupation: string;
-    annualGrossIncome: string;
-    contact_number: string;
-    selectedStall: string;
-}
-
-interface RentalApplicationModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    vendorData?: RentalApplicationData;
-    stalls: Stall[];
-}
+import type {
+    PageProps,
+    RentalApplicationData,
+    RentalApplicationModalProps,
+} from './types';
+import {
+    createInitialFormData,
+    getInitialStep,
+    prepareSubmissionData,
+    refreshSession,
+    resetFormData,
+    saveFormProgress,
+    validateStep,
+} from './utils';
 
 export default function RentalApplicationModal({
     isOpen,
@@ -73,63 +37,25 @@ export default function RentalApplicationModal({
     stalls,
 }: RentalApplicationModalProps) {
     const page = usePage<PageProps>();
-    const [currentStep, setCurrentStep] = useState(() => {
-        const savedStep = localStorage.getItem('rental_form_step');
-        if (savedStep) return parseInt(savedStep, 10);
-        return 1;
-    });
+    const [currentStep, setCurrentStep] = useState(() => getInitialStep());
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
-    const [isProcessing, setIsProcessing] = useState(false);
 
-    const [formData, setFormData] = useState<RentalApplicationData>(() => {
-        const savedData = localStorage.getItem('rental_form_data');
-        if (savedData) return JSON.parse(savedData);
+    const [formData, setFormData] = useState<RentalApplicationData>(() =>
+        createInitialFormData(vendorData),
+    );
 
-        return {
-            name: vendorData?.name || '',
-            address: vendorData?.address || '',
-            birthdate: vendorData?.birthdate || '',
-            sex: vendorData?.sex || '',
-            residence: vendorData?.residence || '',
-            civilStatus: vendorData?.civilStatus || '',
-            occupation: vendorData?.occupation || '',
-            annualGrossIncome: vendorData?.annualGrossIncome || '',
-            contact_number: vendorData?.contact_number || '',
-            selectedStall: vendorData?.selectedStall || '',
-        };
-    });
-
-    // Save progress to local storage whenever step or form data changes
     useEffect(() => {
-        if (!isSubmitted) {
-            localStorage.setItem('rental_form_step', currentStep.toString());
-            localStorage.setItem('rental_form_data', JSON.stringify(formData));
-        }
+        saveFormProgress(currentStep, formData, isSubmitted);
     }, [currentStep, formData, isSubmitted]);
 
-    // Reset form when modal closes
     useEffect(() => {
-        if (!isOpen) {
-            // Don't reset if submitted successfully, let them see the success state
-            if (!isSubmitted) {
-                setTimeout(() => {
-                    setCurrentStep(1);
-                    setFormData({
-                        name: vendorData?.name || '',
-                        address: vendorData?.address || '',
-                        birthdate: vendorData?.birthdate || '',
-                        sex: vendorData?.sex || '',
-                        residence: vendorData?.residence || '',
-                        civilStatus: vendorData?.civilStatus || '',
-                        occupation: vendorData?.occupation || '',
-                        annualGrossIncome: vendorData?.annualGrossIncome || '',
-                        contact_number: vendorData?.contact_number || '',
-                        selectedStall: vendorData?.selectedStall || '',
-                    });
-                }, 0);
-            }
+        if (!isOpen && !isSubmitted) {
+            setTimeout(() => {
+                setCurrentStep(1);
+                setFormData(resetFormData(vendorData));
+            }, 0);
         }
     }, [isOpen, isSubmitted, vendorData]);
 
@@ -142,26 +68,7 @@ export default function RentalApplicationModal({
     };
 
     const isStepValid = () => {
-        if (currentStep === 1) {
-            return !!(
-                formData.name?.trim() &&
-                formData.address?.trim() &&
-                formData.birthdate &&
-                formData.birthdate.trim() &&
-                formData.sex?.trim() &&
-                ['male', 'female'].includes(formData.sex.toLowerCase()) &&
-                formData.residence?.trim() &&
-                formData.civilStatus?.trim() &&
-                formData.occupation?.trim() &&
-                formData.annualGrossIncome &&
-                !isNaN(Number(formData.annualGrossIncome)) &&
-                formData.contact_number?.trim()
-            );
-        }
-        if (currentStep === 2) {
-            return !!formData.selectedStall?.trim();
-        }
-        return true;
+        return validateStep(currentStep, formData);
     };
 
     const handleInputChange = (
@@ -187,99 +94,33 @@ export default function RentalApplicationModal({
 
         setIsSubmitting(true);
 
-        // Debug: Log form data before submission
-        console.log('Form data being submitted:', formData);
-        console.log('Current step:', currentStep);
-        console.log('Is step valid?', isStepValid());
-        console.log('All form fields:', {
-            name: formData.name,
-            address: formData.address,
-            birthdate: formData.birthdate,
-            sex: formData.sex,
-            residence: formData.residence,
-            civilStatus: formData.civilStatus,
-            occupation: formData.occupation,
-            annualGrossIncome: formData.annualGrossIncome,
-            contact_number: formData.contact_number,
-            selectedStall: formData.selectedStall,
-        });
-
-        // Move to processing step
         setCurrentStep(4);
-        setIsProcessing(true);
 
-        // Simulate 2-second processing delay
         await new Promise((resolve) => setTimeout(resolve, 2000));
 
-        // Submit the form using fetch with proper authentication
-        const submissionData = {
-            name: formData.name?.trim() || '',
-            address: formData.address?.trim() || '',
-            birthdate: formData.birthdate || '', // expect YYYY-MM-DD
-            sex: formData.sex || '',
-            residence: formData.residence?.trim() || '',
-            civilStatus: formData.civilStatus || '',
-            occupation: formData.occupation?.trim() || '',
-            annualGrossIncome: formData.annualGrossIncome
-                ? Number(formData.annualGrossIncome.replace(/[^0-9.]/g, ''))
-                : null,
-            contact_number: formData.contact_number?.trim() || '',
-            selectedStall: formData.selectedStall?.trim() || '',
-        };
+        const submissionData = prepareSubmissionData(formData);
 
-        console.log('🚀 ABOUT TO SUBMIT WITH DATA:', submissionData);
-        console.log('🚀 SUBMISSION URL:', rentalApplication.store().url);
-
-        // Refresh session before submission to ensure it's still valid
-        try {
-            const refreshResponse = await fetch(
-                '/vendor/rental-application/debug',
-                {
-                    method: 'GET',
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest',
-                    },
-                    credentials: 'same-origin',
-                },
-            );
-
-            if (!refreshResponse.ok) {
-                throw new Error('Session refresh failed');
-            }
-
-            const refreshData = await refreshResponse.json();
-            console.log('🔄 Session refreshed:', refreshData.authenticated);
-
-            if (!refreshData.authenticated) {
-                throw new Error('Session expired during refresh');
-            }
-        } catch (refreshError) {
-            console.error('❌ Session refresh failed:', refreshError);
+        const isSessionValid = await refreshSession();
+        if (!isSessionValid) {
             toast.error('Session Expired', {
                 description:
                     'Your session has expired. Please refresh the page and log in again.',
                 duration: 6000,
             });
-            setIsProcessing(false);
             setIsSubmitting(false);
             setCurrentStep(3);
             return;
         }
 
-        // Use axios with proper headers to automatically handle CSRF token
-        console.log('🚀 Starting axios request...');
         axios
             .post(rentalApplication.store().url, submissionData, {
                 headers: {
                     Accept: 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest', // Important for Laravel to detect AJAX
+                    'X-Requested-With': 'XMLHttpRequest',
                 },
-                withCredentials: true, // Important for cookies/session
+                withCredentials: true,
             })
-            .then((response) => {
-                console.log('✅ REQUEST SUCCESSFUL', response.data);
-                console.log('✅ About to set isSubmitted to true');
-                setIsProcessing(false);
+            .then(() => {
                 setIsSubmitted(true);
                 toast.success('Application Submitted Successfully!', {
                     description:
@@ -288,8 +129,6 @@ export default function RentalApplicationModal({
                 });
             })
             .catch((error) => {
-                console.error('❌ REQUEST FAILED:', error);
-                setIsProcessing(false);
                 setIsSubmitting(false);
                 setCurrentStep(3);
 
@@ -314,9 +153,7 @@ export default function RentalApplicationModal({
                 });
             })
             .finally(() => {
-                console.log('🏁 REQUEST FINISHED');
                 setIsSubmitting(false);
-                setIsProcessing(false);
             });
     };
 

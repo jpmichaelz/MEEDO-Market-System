@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 import { route } from 'ziggy-js';
 
 import { useDeleteVendor } from '@/hooks/SupervisorHooks/useDeleteVendor';
@@ -52,10 +53,28 @@ export default function ManageVendors() {
     const [isViewModalOpen, setIsViewModalOpen] = useState(false);
     const [viewingVendor, setViewingVendor] = useState<vendor | null>(null);
 
-    const { notifyVendorApproved, notifyVendorRejected } = useNotifications();
+    // Function to refresh vendors data from server
+    const refreshVendors = useCallback(async () => {
+        try {
+            const response = await fetch(
+                route('market-supervisor.manage-vendors.index'),
+                {
+                    headers: { Accept: 'application/json' },
+                },
+            );
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const data = await response.json();
+            setAllVendors(data.vendors || []);
+            setVendors(data.vendors || []);
+        } catch (error) {
+            console.error('Failed to refresh vendors:', error);
+            toast.error('Failed to refresh vendor list');
+        }
+    }, []);
 
-    // Initialize hooks
-    const { handleDeleteVendor } = useDeleteVendor();
+    // Initialize all hooks first to maintain consistent order
+    const { notifyVendorApproved, notifyVendorRejected } = useNotifications();
+    const { handleDeleteVendor } = useDeleteVendor(refreshVendors);
     const { handleToggleApproval: toggleApproval } = useToggleApproval();
     const {
         handleViewVendor: handleViewVendorHook,
@@ -236,6 +255,7 @@ export default function ManageVendors() {
                             handleViewVendor={handleViewVendor}
                             handleDeleteVendor={handleDeleteVendor}
                             handleToggleApproval={handleToggleApproval}
+                            onUpdateVendors={refreshVendors}
                         />
                     </div>
                 </div>

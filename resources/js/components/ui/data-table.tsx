@@ -117,33 +117,65 @@ export function DataTable<TData, TValue>({
   return (
     <div className="w-full space-y-4">
       {hasSelection && BulkActions && (
-        <div className="flex items-center gap-2 bg-muted/50 p-3 rounded-md border">
-          <span className="text-sm font-medium">
-            {selectedRowCount} {selectedRowCount === 1 ? "item" : "items"} selected
-          </span>
-          <div className="flex-1" />
-          <BulkActions
-            selectedRows={table.getFilteredSelectedRowModel().rows.map(row => row.original)}
-            onClearSelection={() => table.resetRowSelection()}
-          />
+        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 p-3 sm:p-4 border border-blue-200/50 dark:border-blue-700/30 shadow-sm">
+          {/* Mobile: Column layout, Desktop: Row layout */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+            {/* Selection count - always first */}
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500 text-white text-sm font-semibold flex-shrink-0">
+                {selectedRowCount}
+              </div>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
+                  {selectedRowCount} {selectedRowCount === 1 ? "item" : "items"} selected
+                </span>
+                <span className="text-xs text-slate-600 dark:text-slate-400 sm:hidden">
+                  of {table.getFilteredRowModel().rows.length} total
+                </span>
+              </div>
+            </div>
+            
+            {/* Mobile: Bulk actions below, Desktop: on the right */}
+            <div className="flex-1 sm:hidden" />
+            <div className="w-full sm:w-auto sm:flex-1" />
+            
+            <div className="w-full sm:w-auto">
+              <BulkActions
+                selectedRows={table.getFilteredSelectedRowModel().rows.map(row => row.original)}
+                onClearSelection={() => table.resetRowSelection()}
+              />
+            </div>
+          </div>
         </div>
       )}
 
-      <div className="rounded-md border">
+      <div className="border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id}>
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
-                  </TableHead>
-                ))}
+              <TableRow key={headerGroup.id} className="bg-slate-50/50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700">
+                {headerGroup.headers.map((header) => {
+                    const headerText = typeof header.column.columnDef.header === 'string' 
+                      ? header.column.columnDef.header 
+                      : header.column.columnDef.header?.toString?.() || '';
+                    const isVendorColumn = headerText === 'Vendor';
+                    
+                    return (
+                      <TableHead 
+                        key={header.id} 
+                        className={`font-semibold text-slate-700 dark:text-slate-300 ${
+                          isVendorColumn ? 'text-left' : 'text-center'
+                        }`}
+                      >
+                        {header.isPlaceholder
+                          ? null
+                          : flexRender(
+                              header.column.columnDef.header,
+                              header.getContext()
+                            )}
+                      </TableHead>
+                    );
+                  })}
               </TableRow>
             ))}
           </TableHeader>
@@ -162,12 +194,30 @@ export function DataTable<TData, TValue>({
                 <TableRow
                   key={row.id}
                   data-state={row.getIsSelected() && "selected"}
+                  className={row.getIsSelected() 
+                    ? "bg-gradient-to-r from-blue-50 via-blue-50/80 to-indigo-50 dark:from-blue-900/30 dark:via-blue-900/20 dark:to-indigo-900/30 border-l-4 border-l-blue-500 shadow-[inset_0_0_0_1px_rgb(59_130_246_0.1)] dark:shadow-[inset_0_0_0_1px_rgb(59_130_246_0.2)] hover:from-blue-100 hover:via-blue-100/80 hover:to-indigo-100 dark:hover:from-blue-900/40 dark:hover:via-blue-900/30 dark:hover:to-indigo-900/40"
+                    : "hover:bg-slate-50 dark:hover:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800"
+                  }
                 >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </TableCell>
-                  ))}
+                  {row.getVisibleCells().map((cell) => {
+                    const headerText = typeof cell.column.columnDef.header === 'string' 
+                      ? cell.column.columnDef.header 
+                      : cell.column.columnDef.header?.toString?.() || '';
+                    const isVendorColumn = headerText === 'Vendor';
+                    const alignmentClass = isVendorColumn ? 'text-left' : 'text-center';
+                    
+                    return (
+                      <TableCell 
+                        key={cell.id}
+                        className={`${row.getIsSelected() 
+                          ? "text-slate-800 dark:text-slate-200 font-medium"
+                          : "text-slate-700 dark:text-slate-300"
+                        } ${alignmentClass}`}
+                      >
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </TableCell>
+                    );
+                  })}
                 </TableRow>
               ))
             ) : (
@@ -185,14 +235,18 @@ export function DataTable<TData, TValue>({
       </div>
 
       {/* Pagination Footer - Shows page controls and row selection info */}
-      <div className="flex items-center justify-between px-2 py-4">
-        <div className="flex-1 text-sm text-muted-foreground">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 px-2 py-4">
+        {/* Selection info - Mobile: top, Desktop: left */}
+        <div className="text-sm text-muted-foreground text-center sm:text-left">
           {table.getFilteredSelectedRowModel().rows.length} of{" "}
           {table.getFilteredRowModel().rows.length} row(s) selected.
         </div>
-        <div className="flex items-center space-x-6 lg:space-x-8">
+        
+        {/* Pagination controls - Mobile: centered column, Desktop: right row */}
+        <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 lg:gap-8">
+          {/* Rows per page selector */}
           <div className="flex items-center space-x-2">
-            <p className="text-sm font-medium">Rows per page</p>
+            <p className="text-sm font-medium whitespace-nowrap">Rows per page</p>
             <select
               value={table.getState().pagination.pageSize}
               onChange={(e) => {
@@ -207,10 +261,14 @@ export function DataTable<TData, TValue>({
               ))}
             </select>
           </div>
+          
+          {/* Page info */}
           <div className="flex w-[100px] items-center justify-center text-sm font-medium">
             Page {table.getState().pagination.pageIndex + 1} of{" "}
             {table.getPageCount()}
           </div>
+          
+          {/* Navigation buttons */}
           <div className="flex items-center space-x-2">
             <Button
               variant="outline"

@@ -1,4 +1,5 @@
-import { router } from '@inertiajs/react';
+import axios from 'axios';
+import type { AxiosError } from 'axios';
 import { useCallback } from 'react';
 import { toast } from 'sonner';
 import Swal from 'sweetalert2';
@@ -60,13 +61,38 @@ export const useBulkDelete = ({ onUpdateVendors }: UseBulkDeleteProps = {}) => {
                         // Process batch concurrently
                         const batchPromises = batch.map(async (vendorId) => {
                             try {
-                                await router.delete(destroy({ id: vendorId }).url, {
-                                    preserveScroll: true,
+                                const response = await axios.delete(destroy({ id: vendorId }).url, {
+                                    headers: {
+                                        'Accept': 'application/json',
+                                        'Content-Type': 'application/json',
+                                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                                        'X-Requested-With': 'XMLHttpRequest',
+                                    },
+                                    timeout: 10000, // 10 second timeout
                                 });
-                                return { success: true, vendorId };
-                            } catch (error) {
+                                
+                                // Check if the response indicates success
+                                if (response.data?.success) {
+                                    return { success: true, vendorId };
+                                } else {
+                                    return { success: false, vendorId, error: response.data?.message || 'Delete operation failed' };
+                                }
+                            } catch (error: unknown) {
                                 console.error(`Failed to delete vendor ${vendorId}:`, error);
-                                return { success: false, vendorId, error };
+                                
+                                let errorMessage = 'Unknown error occurred';
+                                if (error && typeof error === 'object') {
+                                    const axiosError = error as AxiosError;
+                                    const responseData = axiosError.response?.data as { message?: string };
+                                    errorMessage = responseData?.message || 
+                                                  axiosError.response?.statusText || 
+                                                  axiosError.message || 
+                                                  'Unknown error occurred';
+                                } else if (error && typeof error === 'string') {
+                                    errorMessage = error;
+                                }
+                                
+                                return { success: false, vendorId, error: errorMessage };
                             }
                         });
 
@@ -108,7 +134,7 @@ export const useBulkDelete = ({ onUpdateVendors }: UseBulkDeleteProps = {}) => {
                     // Clear selection after all deletions are attempted
                     onClearSelection();
 
-                    // Trigger vendors update if callback provided
+                    // Trigger vendors update if callback provided for real-time updates
                     if (onUpdateVendors) {
                         onUpdateVendors();
                     }

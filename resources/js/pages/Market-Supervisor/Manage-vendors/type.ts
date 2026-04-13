@@ -1,4 +1,4 @@
-export interface vendor {
+export interface vendor extends Record<string, unknown> {
     user_id: number;
     first_name: string;
     last_name: string;
@@ -42,6 +42,7 @@ export interface vendor {
         approval_status?: string;
         rejection_reason?: string;
         letter_of_intent?: {
+            loi_id?: number;
             file_path?: string;
             reviewed_by?: number;
             review_date?: string;

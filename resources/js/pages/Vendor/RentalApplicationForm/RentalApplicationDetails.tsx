@@ -8,31 +8,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import StallMap from './StallMap';
-
-interface Stall {
-    id: string;
-    name: string;
-    status: 'available' | 'occupied';
-    stall_number: string;
-    establishment: 'terminal' | 'public_market' | 'public_gymnasium';
-    rental_rate: number;
-    x?: number;
-    y?: number;
-    occupied?: boolean;
-}
-
-interface RentalApplicationData {
-    name: string;
-    address: string;
-    birthdate: string;
-    sex: string;
-    residence: string;
-    civilStatus: string;
-    occupation: string;
-    annualGrossIncome: string;
-    contact_number: string;
-    selectedStall: string;
-}
+import type { RentalApplicationData, Stall } from './types';
 
 interface Props {
     currentStep: number;
@@ -326,6 +302,8 @@ export default function RentalApplicationDetails({
                                 name: stall.name || `Stall ${stall.id}`,
                                 status: stall.status,
                                 stall_number: stall.stall_number || stall.id,
+                                establishment: stall.establishment,
+                                rental_rate: stall.rental_rate,
                                 x: 0,
                                 y: 0,
                                 occupied: stall.status === 'occupied',

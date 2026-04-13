@@ -5,11 +5,20 @@ import type { SweetAlertResult } from 'sweetalert2';
 import Swal from 'sweetalert2';
 
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { DataTable } from '@/components/ui/data-table';
+import {
+    MobileViewTable,
+    type MobileTableAction,
+    type MobileTableField,
+    type MobileTableStatus,
+} from '@/components/ui/mobile-view-table';
 import { Switch } from '@/components/ui/switch';
+import { useLoiUploaded } from '@/hooks/SupervisorHooks/useLoiUploaded';
 import { VendorBulkActions } from './BulkActions';
+import { IsApprovedDialog } from './Dialogs/IsApprovedDialog';
 import type { vendor } from './type';
 
 interface VendorTableListProps {
@@ -42,13 +51,23 @@ const BulkActionsComponent = React.memo(
 );
 BulkActionsComponent.displayName = 'BulkActionsComponent';
 
-export default function VendorTableList({
+const VendorTableList: React.FC<VendorTableListProps> = ({
     vendors,
     loading,
     handleDeleteVendor,
     handleViewVendor,
     handleToggleApproval,
-}: VendorTableListProps) {
+}: VendorTableListProps) => {
+    // LOI validation hook
+    const { handleApprovalWithLoiCheck, getVendorName } = useLoiUploaded();
+
+    // State for Letter of Intent validation dialog
+    const [isApprovalDialogOpen, setIsApprovalDialogOpen] =
+        React.useState(false);
+    const [pendingVendor, setPendingVendor] = React.useState<vendor | null>(
+        null,
+    );
+
     // Update the ref whenever handleToggleApproval changes
     React.useEffect(() => {
         handleToggleApprovalRef = handleToggleApproval;
@@ -56,6 +75,29 @@ export default function VendorTableList({
             handleToggleApprovalRef = null;
         };
     }, [handleToggleApproval]);
+
+    // Show LOI validation dialog
+    const showLoiDialog = (vendor: vendor) => {
+        setPendingVendor(vendor);
+        setIsApprovalDialogOpen(true);
+    };
+
+    // Proceed with normal approval flow (SweetAlert confirmation)
+    const proceedWithApproval = (vendor: vendor, checked: boolean) => {
+        Swal.fire({
+            title: checked ? 'Approve Vendor?' : 'Revoke Approval?',
+            text: `Are you sure you want to ${checked ? 'approve' : 'revoke approval for'} this vendor?`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: checked ? '#10b981' : '#f59e0b',
+            cancelButtonColor: '#6b7280',
+            confirmButtonText: checked ? 'Yes, approve' : 'Yes, revoke',
+        }).then((result: SweetAlertResult) => {
+            if (result.isConfirmed) {
+                handleToggleApproval(vendor, checked);
+            }
+        });
+    };
 
     const getInitials = (first: string, last: string) => {
         const firstInitial = first?.[0] || '';
@@ -67,34 +109,94 @@ export default function VendorTableList({
         console.log('Selected vendors:', selectedRows);
     };
 
-    // Mobile selection state
+    // Mobile selection state - managed by MobileViewTable component
     const [mobileSelectedVendors, setMobileSelectedVendors] = React.useState<
-        Set<number>
+        Set<string | number>
     >(new Set());
 
-    const handleMobileSelectVendor = (vendorId: number, checked: boolean) => {
-        setMobileSelectedVendors((prev) => {
-            const newSet = new Set(prev);
-            if (checked) {
-                newSet.add(vendorId);
-            } else {
-                newSet.delete(vendorId);
-            }
-            return newSet;
-        });
-    };
+    // Define mobile table fields
+    const mobileFields: MobileTableField<vendor>[] = [
+        {
+            key: 'contact_number',
+            label: 'Contact',
+            render: (value) => String(value || 'N/A'),
+        },
+        {
+            key: 'stall_number',
+            label: 'Stall',
+            render: (value, vendor) => {
+                if (vendor.stall_number) {
+                    return (
+                        <div>
+                            <div className="font-medium">
+                                {vendor.stall_number}
+                            </div>
+                            <div className="text-xs text-muted-foreground">
+                                {vendor.establishment}
+                            </div>
+                        </div>
+                    );
+                }
+                return 'Not yet applied';
+            },
+        },
+    ];
 
-    const handleMobileSelectAll = (checked: boolean) => {
-        if (checked) {
-            setMobileSelectedVendors(new Set(vendors.map((v) => v.user_id)));
-        } else {
-            setMobileSelectedVendors(new Set());
-        }
-    };
+    // Define mobile table actions
+    const mobileActions: MobileTableAction<vendor>[] = [
+        {
+            key: 'view',
+            label: 'View',
+            icon: Eye,
+            onClick: (vendor) => handleViewVendor(vendor),
+            className:
+                'text-blue-500 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-950',
+        },
+        {
+            key: 'delete',
+            label: 'Delete',
+            icon: Trash2,
+            onClick: (vendor, e) => handleDeleteVendor(vendor, e),
+            variant: 'ghost',
+            className: 'text-red-500 hover:text-red-700',
+        },
+    ];
 
-    const getMobileSelectedVendors = () => {
-        return vendors.filter((v) => mobileSelectedVendors.has(v.user_id));
-    };
+    // Define mobile table status fields
+    const mobileStatusFields: MobileTableStatus<vendor>[] = [
+        {
+            key: 'account_status',
+            label: 'Account',
+            type: 'badge',
+            renderValue: (value, vendor) => {
+                const isActive = vendor.vendor?.account_status === 'active';
+                return (
+                    <span
+                        className={`text-xs font-medium ${
+                            isActive
+                                ? 'text-emerald-600 dark:text-emerald-400'
+                                : 'text-muted-foreground'
+                        }`}
+                    >
+                        {isActive ? 'Active' : 'Inactive'}
+                    </span>
+                );
+            },
+        },
+        {
+            key: 'approval_status',
+            label: 'Approval',
+            type: 'switch',
+            onToggle: (vendor, checked) => {
+                handleApprovalWithLoiCheck(
+                    vendor,
+                    checked,
+                    showLoiDialog,
+                    proceedWithApproval,
+                );
+            },
+        },
+    ];
 
     const columns: ColumnDef<vendor>[] = [
         {
@@ -111,6 +213,7 @@ export default function VendorTableList({
                             table.toggleAllPageRowsSelected(!!value)
                         }
                         aria-label="Select all"
+                        className="w-4 h-4"
                     />
                 </div>
             ),
@@ -120,6 +223,7 @@ export default function VendorTableList({
                         checked={row.getIsSelected()}
                         onCheckedChange={(value) => row.toggleSelected(!!value)}
                         aria-label="Select row"
+                        className="w-4 h-4"
                     />
                 </div>
             ),
@@ -130,7 +234,7 @@ export default function VendorTableList({
             accessorKey: 'user_id',
             header: 'ID',
             cell: ({ row }) => (
-                <div className="font-mono text-[12px] text-muted-foreground">
+                <div className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[11px] font-medium text-slate-600 dark:text-slate-400">
                     #{row.getValue('user_id')}
                 </div>
             ),
@@ -141,25 +245,40 @@ export default function VendorTableList({
             cell: ({ row }) => {
                 const vendor = row.original;
                 return (
-                    <div className="flex items-center gap-2">
-                        <Avatar className="h-6 w-6 border border-slate-200 dark:border-slate-800">
-                            <AvatarFallback className="bg-blue-50 text-blue-700 text-[9px] font-bold dark:bg-blue-900/30 dark:text-blue-300">
-                                {getInitials(
-                                    vendor.vendor?.first_name ??
-                                        vendor.first_name ??
-                                        '',
-                                    vendor.vendor?.last_name ??
-                                        vendor.last_name ??
-                                        '',
-                                )}
-                            </AvatarFallback>
-                        </Avatar>
-                        <span className="font-semibold text-sm text-slate-900 dark:text-slate-100">
-                            {vendor.vendor?.first_name ??
-                                vendor.first_name ??
-                                ''}{' '}
-                            {vendor.vendor?.last_name ?? vendor.last_name ?? ''}
-                        </span>
+                    <div className="flex items-center gap-3 group">
+                        <div className="relative">
+                            <Avatar className="h-8 w-8 border border-white shadow-sm ring-1 ring-slate-200 dark:ring-slate-700 dark:border-slate-900 transition-all duration-200 group-hover:scale-105">
+                                <AvatarFallback className="bg-gradient-to-br from-blue-500 to-indigo-500 text-white text-xs font-semibold">
+                                    {getInitials(
+                                        vendor.vendor?.first_name ??
+                                            vendor.first_name ??
+                                            '',
+                                        vendor.vendor?.last_name ??
+                                            vendor.last_name ??
+                                            '',
+                                    )}
+                                </AvatarFallback>
+                            </Avatar>
+
+                            {/* Optional status dot */}
+                            <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900"></span>
+                        </div>
+
+                        <div className="flex flex-col leading-tight">
+                            <span className="font-medium text-sm text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 transition-colors">
+                                {vendor.vendor?.first_name ??
+                                    vendor.first_name ??
+                                    ''}{' '}
+                                {vendor.vendor?.last_name ??
+                                    vendor.last_name ??
+                                    ''}
+                            </span>
+
+                            {/* Optional subtext */}
+                            <span className="text-xs text-slate-500 dark:text-slate-400">
+                                Vendor
+                            </span>
+                        </div>
                     </div>
                 );
             },
@@ -168,7 +287,7 @@ export default function VendorTableList({
             accessorKey: 'contact_number',
             header: 'Contact',
             cell: ({ row }) => (
-                <span className="text-sm text-muted-foreground truncate block max-w-[130px]">
+                <span className="text-sm text-slate-600 dark:text-slate-400 truncate block max-w-[140px] hover:text-indigo-600 transition-colors cursor-pointer">
                     {row.getValue('contact_number') || 'N/A'}
                 </span>
             ),
@@ -178,18 +297,22 @@ export default function VendorTableList({
             header: 'Stall',
             cell: ({ row }) => {
                 const vendor = row.original;
+
                 return vendor.stall_number ? (
-                    <div className="text-sm">
-                        <div className="font-medium text-slate-900 dark:text-slate-100 truncate block max-w-[130px]">
+                    <div className="flex flex-col gap-[3px]">
+                        {/* Stall Number Tag */}
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-600 dark:bg-indigo-900/20 dark:text-indigo-400 w-fit">
                             {vendor.stall_number}
-                        </div>
-                        <div className="text-muted-foreground truncate block max-w-[130px]">
+                        </span>
+
+                        {/* Establishment */}
+                        <span className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[140px]">
                             {vendor.establishment}
-                        </div>
+                        </span>
                     </div>
                 ) : (
-                    <span className="text-sm text-muted-foreground truncate block max-w-[130px]">
-                        Not yet applied
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400">
+                        Not applied
                     </span>
                 );
             },
@@ -199,18 +322,29 @@ export default function VendorTableList({
             header: 'Account',
             cell: ({ row }) => {
                 const vendor = row.original;
+                const isActive = vendor.vendor?.account_status === 'active';
+
                 return (
-                    <span
-                        className={`text-[12px] font-medium ${
-                            vendor.vendor?.account_status === 'active'
-                                ? 'text-emerald-600 dark:text-emerald-400'
-                                : 'text-muted-foreground'
-                        }`}
+                    <Badge
+                        variant="outline"
+                        className={`
+    px-3 py-1 rounded-full text-xs font-medium border transition-all duration-200
+    ${
+        isActive
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800'
+            : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100 dark:bg-slate-800/40 dark:text-slate-400 dark:border-slate-700'
+    }
+  `}
                     >
-                        {vendor.vendor?.account_status === 'active'
-                            ? 'Active'
-                            : 'Inactive'}
-                    </span>
+                        <span className="flex items-center gap-1.5">
+                            <span
+                                className={`w-1.5 h-1.5 rounded-full ${
+                                    isActive ? 'bg-emerald-500' : 'bg-slate-400'
+                                }`}
+                            />
+                            {isActive ? 'Active' : 'Inactive'}
+                        </span>
+                    </Badge>
                 );
             },
         },
@@ -219,33 +353,38 @@ export default function VendorTableList({
             header: 'Approval',
             cell: ({ row }) => {
                 const vendor = row.original;
+                const isApproved =
+                    vendor.vendor?.approval_status === 'approved';
+
                 return (
-                    <Switch
-                        checked={vendor.vendor?.approval_status === 'approved'}
-                        onCheckedChange={(checked: boolean) => {
-                            Swal.fire({
-                                title: checked
-                                    ? 'Approve Vendor?'
-                                    : 'Revoke Approval?',
-                                text: `Are you sure you want to ${checked ? 'approve' : 'revoke approval for'} this vendor?`,
-                                icon: 'question',
-                                showCancelButton: true,
-                                confirmButtonColor: checked
-                                    ? '#10b981'
-                                    : '#f59e0b', // green for approve, orange for revoke
-                                cancelButtonColor: '#6b7280', // gray-500
-                                confirmButtonText: checked
-                                    ? 'Yes, approve'
-                                    : 'Yes, revoke',
-                            }).then((result: SweetAlertResult) => {
-                                if (result.isConfirmed) {
-                                    handleToggleApproval(vendor, checked);
-                                }
-                            });
-                        }}
-                        size="default"
-                        className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-amber-500 scale-90 cursor-pointer"
-                    />
+                    <div className="flex items-center justify-center">
+                        <div className="flex items-center gap-2 px-2.5 py-1 rounded-full border bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 transition">
+                            {/* Switch */}
+                            <Switch
+                                checked={isApproved}
+                                onCheckedChange={(checked: boolean) => {
+                                    handleApprovalWithLoiCheck(
+                                        vendor,
+                                        checked,
+                                        showLoiDialog,
+                                        proceedWithApproval,
+                                    );
+                                }}
+                                className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-amber-400 scale-90 cursor-pointer"
+                            />
+
+                            {/* Label */}
+                            <span
+                                className={`text-xs font-medium transition-colors ${
+                                    isApproved
+                                        ? 'text-emerald-600 dark:text-emerald-400'
+                                        : 'text-amber-600 dark:text-amber-400'
+                                }`}
+                            >
+                                {isApproved ? 'Approved' : 'Pending'}
+                            </span>
+                        </div>
+                    </div>
                 );
             },
         },
@@ -254,23 +393,27 @@ export default function VendorTableList({
             header: 'Actions',
             cell: ({ row }) => {
                 const vendor = row.original;
+
                 return (
-                    <div className="flex justify-center items-center gap-1">
+                    <div className="flex justify-center items-center gap-1 opacity-70 group-hover:opacity-100 transition">
+                        {/* View */}
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="h-6 w-6 text-blue-500 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-950 cursor-pointer"
+                            className="h-8 w-8 rounded-md text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-all duration-200 cursor-pointer active:scale-95 focus-visible:ring-2 focus-visible:ring-indigo-500"
                             onClick={() => handleViewVendor(vendor)}
                         >
-                            <Eye className="h-3 w-3" />
+                            <Eye className="h-4 w-4" />
                         </Button>
+
+                        {/* Delete */}
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="h-6 w-6 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950 cursor-pointer"
+                            className="h-8 w-8 rounded-md text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all duration-200 cursor-pointer active:scale-95 focus-visible:ring-2 focus-visible:ring-red-500"
                             onClick={(e) => handleDeleteVendor(vendor, e)}
                         >
-                            <Trash2 className="h-3 w-3" />
+                            <Trash2 className="h-4 w-4" />
                         </Button>
                     </div>
                 );
@@ -294,218 +437,38 @@ export default function VendorTableList({
             </div>
 
             {/* Mobile Card View */}
-            <div className="lg:hidden">
-                {/* Mobile Bulk Actions */}
-                {mobileSelectedVendors.size > 0 && (
-                    <div className="mb-4 flex items-center gap-2 bg-muted/50 p-3 rounded-md border">
-                        <span className="text-sm font-medium">
-                            {mobileSelectedVendors.size}{' '}
-                            {mobileSelectedVendors.size === 1
-                                ? 'item'
-                                : 'items'}{' '}
-                            selected
-                        </span>
-                        <div className="flex-1" />
-                        <BulkActionsComponent
-                            selectedRows={getMobileSelectedVendors()}
-                            onClearSelection={() =>
-                                setMobileSelectedVendors(new Set())
-                            }
-                        />
-                    </div>
-                )}
+            <MobileViewTable<vendor>
+                data={vendors}
+                selectedItems={mobileSelectedVendors}
+                onSelectionChange={setMobileSelectedVendors}
+                getId={(vendor) => vendor.user_id.toString()}
+                getInitials={(firstName, lastName) => {
+                    const first = firstName || '';
+                    const last = lastName || '';
+                    return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();
+                }}
+                fields={mobileFields as MobileTableField<vendor>[]}
+                actions={mobileActions as MobileTableAction<vendor>[]}
+                statusFields={mobileStatusFields as MobileTableStatus<vendor>[]}
+                bulkActionsComponent={BulkActionsComponent}
+                getItemName={(vendor) =>
+                    `${vendor.vendor?.first_name ?? vendor.first_name ?? ''} ${vendor.vendor?.last_name ?? vendor.last_name ?? ''}`
+                }
+                getItemSubtitle={(vendor) =>
+                    vendor.stall_number
+                        ? `Stall ${vendor.stall_number}`
+                        : 'No stall assigned'
+                }
+            />
 
-                {/* Mobile Select All */}
-                <div className="mb-4 flex items-center gap-2 px-4">
-                    <Checkbox
-                        checked={
-                            mobileSelectedVendors.size === vendors.length &&
-                            vendors.length > 0
-                        }
-                        onCheckedChange={handleMobileSelectAll}
-                        aria-label="Select all vendors"
-                    />
-                    <span className="text-sm font-medium">Select All</span>
-                </div>
-
-                <div className="p-4 space-y-4">
-                    {vendors.map((vendor) => (
-                        <div
-                            key={vendor.user_id}
-                            className="border border-slate-200 dark:border-slate-700 rounded-lg p-4 bg-white dark:bg-slate-900 space-y-3"
-                        >
-                            {/* Header with Checkbox, ID, Name, and Actions */}
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-3">
-                                    <Checkbox
-                                        checked={mobileSelectedVendors.has(
-                                            vendor.user_id,
-                                        )}
-                                        onCheckedChange={(checked) =>
-                                            handleMobileSelectVendor(
-                                                vendor.user_id,
-                                                !!checked,
-                                            )
-                                        }
-                                        aria-label={`Select vendor ${vendor.user_id}`}
-                                    />
-                                    <span className="text-xs font-mono text-muted-foreground">
-                                        #{vendor.user_id}
-                                    </span>
-                                    <div className="flex items-center gap-2">
-                                        <Avatar className="h-8 w-8 border border-slate-200 dark:border-slate-800">
-                                            <AvatarFallback className="bg-blue-50 text-blue-700 text-xs font-bold dark:bg-blue-900/30 dark:text-blue-300">
-                                                {getInitials(
-                                                    vendor.vendor?.first_name ??
-                                                        vendor.first_name ??
-                                                        '',
-                                                    vendor.vendor?.last_name ??
-                                                        vendor.last_name ??
-                                                        '',
-                                                )}
-                                            </AvatarFallback>
-                                        </Avatar>
-                                        <div>
-                                            <div className="font-semibold text-sm text-slate-900 dark:text-slate-100">
-                                                {vendor.vendor?.first_name ??
-                                                    vendor.first_name ??
-                                                    ''}{' '}
-                                                {vendor.vendor?.last_name ??
-                                                    vendor.last_name ??
-                                                    ''}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="flex gap-1">
-                                    <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        className="h-8 w-8 text-blue-500 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-950"
-                                        onClick={() => handleViewVendor(vendor)}
-                                    >
-                                        <Eye className="h-4 w-4" />
-                                    </Button>
-                                    <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        className="h-8 w-8 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950"
-                                        onClick={(e) =>
-                                            handleDeleteVendor(vendor, e)
-                                        }
-                                    >
-                                        <Trash2 className="h-4 w-4" />
-                                    </Button>
-                                </div>
-                            </div>
-
-                            {/* Contact and Stall Info */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                                <div>
-                                    <span className="text-xs font-medium text-muted-foreground block mb-1">
-                                        Contact
-                                    </span>
-                                    <span className="text-slate-900 dark:text-slate-100">
-                                        {vendor.contact_number || 'N/A'}
-                                    </span>
-                                </div>
-                                <div>
-                                    <span className="text-xs font-medium text-muted-foreground block mb-1">
-                                        Stall
-                                    </span>
-                                    {vendor.stall_number ? (
-                                        <div>
-                                            <div className="font-medium text-slate-900 dark:text-slate-100">
-                                                {vendor.stall_number}
-                                            </div>
-                                            <div className="text-xs text-muted-foreground">
-                                                {vendor.establishment}
-                                            </div>
-                                        </div>
-                                    ) : (
-                                        <span className="text-muted-foreground">
-                                            Not yet applied
-                                        </span>
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* Status and Approval */}
-                            <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-700">
-                                <div className="flex items-center gap-4">
-                                    <div>
-                                        <span className="text-xs font-medium text-muted-foreground block mb-1">
-                                            Account
-                                        </span>
-                                        <span
-                                            className={`text-xs font-medium ${
-                                                vendor.vendor
-                                                    ?.account_status ===
-                                                'active'
-                                                    ? 'text-emerald-600 dark:text-emerald-400'
-                                                    : 'text-muted-foreground'
-                                            }`}
-                                        >
-                                            {vendor.vendor?.account_status ===
-                                            'active'
-                                                ? 'Active'
-                                                : 'Inactive'}
-                                        </span>
-                                    </div>
-                                    <div>
-                                        <span className="text-xs font-medium text-muted-foreground block mb-1">
-                                            Approval
-                                        </span>
-                                        <Switch
-                                            checked={
-                                                vendor.vendor
-                                                    ?.approval_status ===
-                                                'approved'
-                                            }
-                                            onCheckedChange={(
-                                                checked: boolean,
-                                            ) => {
-                                                // Show confirmation dialog before toggling
-                                                Swal.fire({
-                                                    title: checked
-                                                        ? 'Approve Vendor?'
-                                                        : 'Revoke Approval?',
-                                                    text: `Are you sure you want to ${checked ? 'approve' : 'revoke approval for'} this vendor?`,
-                                                    icon: 'question',
-                                                    showCancelButton: true,
-                                                    confirmButtonColor: checked
-                                                        ? '#10b981'
-                                                        : '#f59e0b', // green for approve, orange for revoke
-                                                    cancelButtonColor:
-                                                        '#6b7280', // gray-500
-                                                    confirmButtonText: checked
-                                                        ? 'Yes, approve'
-                                                        : 'Yes, revoke',
-                                                }).then(
-                                                    (
-                                                        result: SweetAlertResult,
-                                                    ) => {
-                                                        if (
-                                                            result.isConfirmed
-                                                        ) {
-                                                            handleToggleApproval(
-                                                                vendor,
-                                                                checked,
-                                                            );
-                                                        }
-                                                    },
-                                                );
-                                            }}
-                                            size="sm"
-                                            className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-amber-500 scale-75"
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </div>
+            {/* Letter of Intent Validation Dialog */}
+            <IsApprovedDialog
+                open={isApprovalDialogOpen}
+                onOpenChange={setIsApprovalDialogOpen}
+                vendorName={pendingVendor ? getVendorName(pendingVendor) : ''}
+            />
         </div>
     );
-}
+};
+
+export default VendorTableList;

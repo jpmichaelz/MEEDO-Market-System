@@ -2,19 +2,24 @@
 <html lang="en">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-    <title>Letter of Intent</title>
+    <title>APPLICATION TO LEASE MARKET STALL</title>
     <style>
-        /* PDF-safe Styles */
         @page {
-            margin: 2.54cm; /* Standard 1-inch margins for printing */
+            margin: 1.5cm;
         }
         body {
-            font-family: 'Times New Roman', serif; /* Formal font */
+            font-family: 'Times New Roman', serif;
             font-size: 12pt;
-            line-height: 1.6;
+            line-height: 1.5;
             color: #000;
             margin: 0;
             padding: 0;
+        }
+        .header {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-transform: uppercase;
         }
         .date-section {
             text-align: right;
@@ -22,67 +27,146 @@
         }
         .recipient-section {
             margin-bottom: 30px;
+            text-align: left;
         }
-        .subject-section {
-            text-align: center;
-            font-weight: bold;
-            text-decoration: underline;
+        .salutation {
+            margin-bottom: 20px;
+        }
+        .application-text {
             margin-bottom: 30px;
-            text-transform: uppercase;
         }
-        .content-section {
-            text-align: left; /* Changed from justify */
-            white-space: pre-line; 
-            margin-top: 20px;
+        .form-section {
+            margin-bottom: 20px;
         }
-        .signature-section {
+        .form-row {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        .form-label {
+            min-width: 200px;
+            font-weight: normal;
+        }
+        .form-line {
+            border-bottom: 1px solid #000;
+            min-width: 400px;
+            height: 20px;
+            margin-left: 10px;
+        }
+        .signature-block {
             margin-top: 60px;
+            text-align: right;
         }
-        .sig-line {
+        .signature-line {
             border-top: 1px solid #000;
-            width: 250px;
-            margin-top: 50px;
-            margin-bottom: 5px;
+            width: 300px;
+            margin: 0 0 5px auto;
         }
-        .footer-note {
-            font-size: 10pt;
-            color: #666;
-            margin-top: 100px;
-            text-align: center;
-            font-style: italic;
+        .contact-info {
+            margin-top: 10px;
+        }
+        .status-section {
+            margin-top: 40px;
+        }
+        .status-row {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        .status-label {
+            min-width: 250px;
+            font-weight: normal;
+        }
+        .status-line {
+            border-bottom: 1px solid #000;
+            min-width: 250px;
+            height: 20px;
+            margin-left: 10px;
         }
     </style>
 </head>
 <body>
 
+    <div class="header">
+        APPLICATION TO LEASE MARKET STALL
+    </div>
+
     <div class="date-section">
-        {{ $date ?? \Carbon\Carbon::now()->format('F d, Y') }}
+        Date {{ $date ?? \Carbon\Carbon::now()->format('F d, Y') }}
     </div>
 
     <div class="recipient-section">
-        <strong>TO:</strong><br>
-        {{ $recipient ?? 'Market Administrator' }}<br>
-        {{ $address ?? 'Balingasag Public Market, Balingasag, Misamis Oriental' }}
+        THE MUNICIPAL ECONOMIC ENTERPRISE OFFICER<br>
+        Municipality of Balingasag<br>
+        Province of Misamis Oriental
     </div>
 
-    <div class="subject-section">
-        RE: LETTER OF INTENT SA PAG-ABANG OG STALL
+    <div class="salutation">
+        Sir:
     </div>
 
-    <div class="content-section">
-        {!! $body !!}
+    <div class="application-text">
+        I hereby apply to lease Stall/Space No. {{ $stallNumber ?? '__________' }} at the {{ $section ?? '__________' }} section of the public market.
     </div>
 
-    <div class="signature-section">
-        Mapasalamaton,<br><br>
-        
-        <div class="sig-line"></div>
-        <strong>(Signature over Printed Name)</strong><br>
-        <em>Vendor Representative</em>
+    <div class="form-section">
+        <div class="form-row">
+            <span class="form-label">Name</span>
+            <span class="form-line">{{ $applicantName ?? '____________________________________' }}</span>
+        </div>
+        <div class="form-row">
+            <span class="form-label">Address</span>
+            <span class="form-line">{{ $address ?? '____________________________________' }}</span>
+        </div>
+        <div class="form-row">
+            <span class="form-label">Age</span>
+            <span class="form-line">{{ $age ?? '____________________________________' }}</span>
+        </div>
+        <div class="form-row">
+            <span class="form-label">Sex</span>
+            <span class="form-line">{{ $sex ?? '____________________________________' }}</span>
+        </div>
+        <div class="form-row">
+            <span class="form-label">Residence</span>
+            <span class="form-line">{{ $residence ?? '____________________________________' }}</span>
+        </div>
+        <div class="form-row">
+            <span class="form-label">Civil Status</span>
+            <span class="form-line">{{ $civilStatus ?? '____________________________________' }}</span>
+        </div>
+        <div class="form-row">
+            <span class="form-label">Occupation</span>
+            <span class="form-line">{{ $occupation ?? '____________________________________' }}</span>
+        </div>
+        <div class="form-row">
+            <span class="form-label">Annual Gross Income:</span>
+            <span class="form-line">{{ $annualIncome ?? '____________________________________' }}</span>
+        </div>
     </div>
 
-    <div class="footer-note">
-        This document was digitally generated via the Vendor Portal.
+    <div class="signature-block">
+        Very respectfully,
+        <br><br>
+        <div class="signature-line"></div>
+        Name & Signature of Applicant
+        <div class="contact-info">
+            Contact # {{ $contactNumber ?? '_____________' }}
+        </div>
+    </div>
+
+    <div class="status-section">
+        <div class="status-row">
+            <span class="status-label">Section:</span>
+            <span class="status-line">{{ $marketSection ?? '' }}</span>
+        </div>
+        <div class="status-row">
+            <span class="status-label">Market Rental Status:</span>
+            <span class="status-line">{{ $rentalStatus ?? '' }}</span>
+        </div>
+        <div class="status-row">
+            <span class="status-label">MTO Business Permit Status:</span>
+            <span class="status-line">{{ $permitStatus ?? '' }}</span>
+        </div>
     </div>
 
 </body>

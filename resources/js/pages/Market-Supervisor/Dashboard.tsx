@@ -1,8 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import {
     Building,
-    Clock,
-    RefreshCw,
+    DollarSign,
     SquareArrowOutUpRight,
     Users,
 } from 'lucide-react';
@@ -47,6 +46,8 @@ export default function SupervisorDashboard({
     pendingApplications,
 }: SupervisorDashboardProps) {
     const [filter, setFilter] = useState<'all' | 'loi' | 'rental'>('all');
+    const [selectedEstablishment, setSelectedEstablishment] =
+        useState<string>('all');
 
     // Update stall utilization data with dynamic stats
     const stallUtilizationData = [
@@ -64,37 +65,30 @@ export default function SupervisorDashboard({
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard" />
 
-            <div className="p-2 md:p-3 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
+            <div className="p-2 py-4 md:p-3 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
                 <div className="mx-auto max-w-7xl">
                     <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-lg dark:shadow-2xl overflow-hidden transition-colors duration-300">
-                        {/* Page Header */}
-                        <div className="p-4 border-b border-slate-200/50 dark:border-gray-700/50">
-                            <h1 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                                <RefreshCw className="w-6 h-6 text-blue-600" />
-                                Dashboard
-                            </h1>
-                            <p className="text-gray-600 mt-1 text-sm">
-                                Market Supervisor Overview
-                            </p>
-                        </div>
-
                         <div className="p-6 space-y-6">
                             {/* METRICS - 4 COLUMNS */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                                 {/* Card 1: Total Vendors */}
-                                <div className="bg-blue-100 border border-blue-300/50 rounded-lg p-3 shadow-sm hover:shadow-md transition-all duration-200 hover:border-blue-400/60 hover:bg-blue-200">
+                                <div className="relative bg-blue-100 border border-blue-300/50 rounded-lg p-3 shadow-sm hover:shadow-xl hover:scale-102 transition-all duration-300 ease-out hover:border-blue-400/60 hover:bg-blue-200 overflow-hidden group">
+                                    {/* Accent Bar */}
+                                    <div className="absolute top-0 left-0 w-full h-1 bg-blue-600"></div>
+
+                                    {/* Background Icon */}
+                                    <Users className="absolute top-6 -right-2 w-20 h-20 text-blue-500 opacity-10 transition-all duration-300 group-hover:scale-110 group-hover:opacity-20" />
+
                                     <Link
                                         href={route(
                                             'market-supervisor.manage-vendors.index',
                                         )}
-                                        className="float-right p-1 rounded-md bg-white/80 text-blue-700 hover:bg-white transition-colors backdrop-blur-sm"
+                                        className="relative z-10 float-right p-1 rounded-sm bg-white/80 text-blue-700 hover:bg-white hover:scale-110 transition-all duration-300 backdrop-blur-sm group-hover:shadow-md"
                                     >
-                                        <SquareArrowOutUpRight className="w-3 h-3" />
+                                        <SquareArrowOutUpRight className="w-4 h-4" />
                                     </Link>
-                                    <div className="flex items-start space-x-2">
-                                        <div className="p-1.5 bg-blue-600 rounded-lg shadow-sm">
-                                            <Users className="w-3.5 h-3.5 text-white" />
-                                        </div>
+
+                                    <div className="relative z-10 flex items-start space-x-2 mt-1">
                                         <div className="flex-1 min-w-0">
                                             <p className="text-xs font-medium text-blue-800 uppercase tracking-wide">
                                                 Total Vendors
@@ -110,86 +104,94 @@ export default function SupervisorDashboard({
                                 </div>
 
                                 {/* Card 2: Total Stalls */}
-                                <div className="bg-blue-100/70 border border-blue-300/50 rounded-lg p-3 shadow-sm hover:shadow-md transition-all duration-200 hover:border-blue-400/60 hover:bg-bl  ue-200/80">
+                                <div className="relative bg-amber-100/70 border border-amber-300/50 rounded-lg p-3 shadow-sm hover:shadow-xl hover:scale-102 transition-all duration-300 ease-out hover:border-amber-400/60 hover:bg-amber-200/80 overflow-hidden group">
+                                    {/* Accent Bar */}
+                                    <div className="absolute top-0 left-0 w-full h-1 bg-amber-600"></div>
+
+                                    {/* Background Icon */}
+                                    <Building className="absolute top-6 -right-2 w-20 h-20 text-amber-500 opacity-10 transition-all duration-300 group-hover:scale-110 group-hover:opacity-20" />
+
                                     <Link
                                         href={route(
                                             'market-supervisor.stall-mapping',
                                         )}
-                                        className="float-right p-1 rounded-md bg-white/80 text-blue-700 hover:bg-white transition-colors backdrop-blur-sm"
+                                        className="relative z-10 float-right p-1 rounded-sm bg-white/80 text-amber-700 hover:bg-white hover:scale-110 transition-all duration-300 backdrop-blur-sm group-hover:shadow-md"
                                     >
-                                        <SquareArrowOutUpRight className="w-3 h-3" />
+                                        <SquareArrowOutUpRight className="w-4 h-4" />
                                     </Link>
-                                    <div className="flex items-start space-x-2">
-                                        <div className="p-1.5 bg-blue-600 rounded-lg shadow-sm">
-                                            <Building className="w-3.5 h-3.5 text-white" />
-                                        </div>
+
+                                    <div className="relative z-10 flex items-start space-x-2 mt-1">
                                         <div className="flex-1 min-w-0">
-                                            <p className="text-xs font-medium text-blue-800 uppercase tracking-wide">
+                                            <p className="text-xs font-medium text-amber-800 uppercase tracking-wide">
                                                 Total Stalls
                                             </p>
-                                            <p className="text-lg font-bold text-blue-900 mt-0.5">
+                                            <p className="text-lg font-bold text-amber-900 mt-0.5">
                                                 {stats.occupied +
                                                     stats.available}
                                             </p>
-                                            <p className="text-xs text-blue-700 mt-0.5">
+                                            <p className="text-xs text-amber-700 mt-0.5">
                                                 Total capacity
                                             </p>
                                         </div>
                                     </div>
                                 </div>
 
-                                {/* Card 3: Occupied */}
-                                <div className="bg-blue-100/60 border border-blue-300/50 rounded-lg p-3 shadow-sm hover:shadow-md transition-all duration-200 hover:border-blue-400/60 hover:bg-blue-200/70">
+                                {/* Card 3: Revenue */}
+                                <div className="relative bg-green-100/60 border border-green-300/50 rounded-lg p-3 shadow-sm hover:shadow-xl hover:scale-102 transition-all duration-300 ease-out hover:border-green-400/60 hover:bg-green-200/70 overflow-hidden group">
+                                    {/* Accent Bar */}
+                                    <div className="absolute top-0 left-0 w-full h-1 bg-green-600"></div>
+
+                                    {/* Background Icon */}
+                                    <DollarSign className="absolute top-6 -right-2 w-20 h-20 text-green-500 opacity-10 transition-all duration-300 group-hover:scale-110 group-hover:opacity-20" />
+
                                     <Link
                                         href={route(
                                             'market-supervisor.payment-reports.index',
                                         )}
-                                        className="float-right p-1 rounded-md bg-white/80 text-blue-700 hover:bg-white transition-colors backdrop-blur-sm"
+                                        className="relative z-10 float-right p-1 rounded-sm bg-white/80 text-green-700 hover:bg-white hover:scale-110 transition-all duration-300 backdrop-blur-sm group-hover:shadow-md"
                                     >
-                                        <SquareArrowOutUpRight className="w-3 h-3" />
+                                        <SquareArrowOutUpRight className="w-4 h-4" />
                                     </Link>
-                                    <div className="flex items-start space-x-2">
-                                        <div className="p-1.5 bg-blue-600 rounded-lg shadow-sm">
-                                            <Clock className="w-3.5 h-3.5 text-white" />
-                                        </div>
-                                        <div className="flex-1 min-w-0">
-                                            <p className="text-xs font-medium text-blue-800 uppercase tracking-wide">
-                                                Occupied
-                                            </p>
-                                            <p className="text-lg font-bold text-blue-900 mt-0.5">
-                                                {stats.occupied}
-                                            </p>
-                                            <p className="text-xs text-blue-700 mt-0.5">
-                                                Currently active
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
 
-                                {/* Card 4: Vacant */}
-                                <div className="bg-blue-100/50 border border-blue-300/50 rounded-lg p-3 shadow-sm hover:shadow-md transition-all duration-200 hover:border-blue-400/60 hover:bg-blue-200/60">
-                                    <Link
-                                        href={route(
-                                            'market-supervisor.rental-applications.index',
-                                        )}
-                                        className="float-right p-1 rounded-md bg-white/80 text-blue-700 hover:bg-white transition-colors backdrop-blur-sm"
-                                    >
-                                        <SquareArrowOutUpRight className="w-3 h-3" />
-                                    </Link>
-                                    <div className="flex items-start space-x-2">
-                                        <div className="p-1.5 bg-blue-600 rounded-lg shadow-sm">
-                                            <RefreshCw className="w-3.5 h-3.5 text-white" />
-                                        </div>
+                                    <div className="relative z-10 flex items-start space-x-2 mt-1">
                                         <div className="flex-1 min-w-0">
-                                            <p className="text-xs font-medium text-blue-800 uppercase tracking-wide">
-                                                Vacant
+                                            <p className="text-xs font-medium text-green-800 uppercase tracking-wide">
+                                                Revenue
                                             </p>
-                                            <p className="text-lg font-bold text-blue-900 mt-0.5">
-                                                {stats.available}
+                                            <p className="text-lg font-bold text-green-900 mt-0.5">
+                                                $
+                                                {stats.revenue.toLocaleString()}
                                             </p>
-                                            <p className="text-xs text-blue-700 mt-0.5">
-                                                Available for rent
-                                            </p>
+
+                                            <div className="mt-2">
+                                                <select
+                                                    value={
+                                                        selectedEstablishment
+                                                    }
+                                                    onChange={(e) =>
+                                                        setSelectedEstablishment(
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                    className="w-full text-xs px-2 py-1 rounded border border-green-300/50 bg-white/80 text-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                                >
+                                                    <option value="all">
+                                                        All Establishments
+                                                    </option>
+                                                    <option value="building-a">
+                                                        Building A
+                                                    </option>
+                                                    <option value="building-b">
+                                                        Building B
+                                                    </option>
+                                                    <option value="building-c">
+                                                        Building C
+                                                    </option>
+                                                    <option value="food-court">
+                                                        Food Court
+                                                    </option>
+                                                </select>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>

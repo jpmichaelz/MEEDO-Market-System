@@ -145,46 +145,63 @@ export default function LetterOfIntentStatic() {
         }
     };
 
+    const handleResubmit = () => {
+        // Clear current LOI to allow resubmission
+        setCurrentLoi(null);
+        setVendorApprovalStatus('pending');
+        setFileName(null);
+        setSelectedFile(null);
+        toast.info('You can now upload a new document.');
+    };
+
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Letter of Intent" />
 
             <div className="h-full bg-slate-100 dark:bg-gray-900 flex flex-col overflow-hidden transition-colors duration-300">
-                <header className="bg-slate-50/80 dark:bg-gray-800/80 border-b border-slate-200/50 dark:border-gray-700/50 px-6 py-4 flex items-center justify-between shrink-0 backdrop-blur-sm transition-colors duration-300">
-                    <div className="flex items-center gap-2">
-                        <div className="p-2 bg-indigo-50/80 dark:bg-indigo-900/20 rounded-lg border border-indigo-200/30 dark:border-indigo-800/30 transition-colors duration-300">
-                            <FileText size={20} className="text-indigo-600" />
+                <div className="overflow-y-auto p-2 md:p-2 lg:p-4">
+                    <div className="max-w-5xl mx-auto bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-slate-200/50 dark:border-gray-700/50 transition-colors duration-300">
+                        <header className="bg-blue-700 px-6 py-4 flex items-center justify-between shrink-0 transition-colors duration-300 rounded-t-2xl">
+                            <div className="flex items-center gap-2">
+                                <div className="p-2 bg-white/20 rounded-lg border border-white/10 transition-colors duration-300">
+                                    <FileText
+                                        size={20}
+                                        className="text-white"
+                                    />
+                                </div>
+
+                                <div>
+                                    <h2 className="text-sm font-semibold text-white leading-none">
+                                        Letter of Intent
+                                    </h2>
+
+                                    <p className="text-xs text-indigo-100 mt-1">
+                                        Application Documents / LOI Submission
+                                    </p>
+                                </div>
+                            </div>
+                        </header>
+
+                        <div className="p-6 lg:p-8">
+                            <div className="grid grid-cols-1 lg:grid-cols-[0.85fr_1.15fr] gap-6">
+                                {/* Digital File Generator */}
+                                <DigitalFileGenerator />
+
+                                {/* Image Uploader */}
+                                <LoiImageUploader
+                                    fileInputRef={fileInputRef}
+                                    fileName={fileName}
+                                    selectedFile={selectedFile}
+                                    isUploading={isUploading}
+                                    onFileChange={handleFileChange}
+                                    onFileUpload={handleFileUpload}
+                                    onResubmit={handleResubmit}
+                                    currentLoi={currentLoi}
+                                    isLoading={isLoading}
+                                    vendorApprovalStatus={vendorApprovalStatus}
+                                />
+                            </div>
                         </div>
-
-                        <div>
-                            <h2 className="text-sm font-semibold text-gray-900 leading-none">
-                                Letter of Intent
-                            </h2>
-
-                            <p className="text-xs text-gray-500 mt-1">
-                                Application Documents / LOI Submission
-                            </p>
-                        </div>
-                    </div>
-                </header>
-
-                <div className="flex-1 overflow-y-auto p-6 lg:p-10">
-                    <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-[0.85fr_1.15fr] gap-6">
-                        {/* Digital File Generator */}
-                        <DigitalFileGenerator />
-
-                        {/* Image Uploader */}
-                        <LoiImageUploader
-                            fileInputRef={fileInputRef}
-                            fileName={fileName}
-                            selectedFile={selectedFile}
-                            isUploading={isUploading}
-                            onFileChange={handleFileChange}
-                            onFileUpload={handleFileUpload}
-                            currentLoi={currentLoi}
-                            isLoading={isLoading}
-                            vendorApprovalStatus={vendorApprovalStatus}
-                        />
                     </div>
                 </div>
             </div>

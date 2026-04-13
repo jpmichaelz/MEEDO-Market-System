@@ -57,13 +57,16 @@ class VendorController extends Controller
             END ' . $request->sort);
         }
 
-        // Check if this is a filtered API request from our React component
+        // Check if this is an API request from our React component
         $isApiRequest = $request->header('X-Requested-With') === 'XMLHttpRequest' &&
             $request->header('Accept') === 'application/json';
         $hasFilters = $request->hasAny(['search', 'sort', 'approval_status']);
 
-        if ($hasFilters && $isApiRequest) {
-            return response()->json($query->paginate(10));
+        if ($isApiRequest) {
+            $vendors = $query->get();
+            return response()->json([
+                'vendors' => $vendors
+            ]);
         }
 
         // For regular page requests, return the Inertia page with initial data
@@ -98,46 +101,78 @@ class VendorController extends Controller
         $auth = Auth::user();
 
         if ($auth->role !== UserRole::SUPERVISOR) {
-            abort(403, 'Unauthorized action.');
+            return response()->json(['error' => 'Unauthorized action.'], 403);
         }
 
-        $request->validate([
-            'rejection_reason' => 'nullable|string|max:1000',
-        ]);
+        try {
+            $request->validate([
+                'loi_id' => 'required|integer|exists:letter_of_intents,loi_id',
+                'rejection_reason' => 'nullable|string|max:1000',
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'errors' => $e->errors()
+            ], 422);
+        }
 
         $vendor = User::with(['vendor', 'vendor.letterOfIntent'])
             ->where('role', UserRole::VENDOR)
             ->findOrFail($id);
 
+        // Verify that the loi_id belongs to this vendor
+        if (!$vendor->vendor || !$vendor->vendor->letterOfIntent || $vendor->vendor->letterOfIntent->loi_id != $request->loi_id) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Letter of Intent not found for this vendor'
+            ], 404);
+        }
+
         // Use database transaction to ensure data consistency
-        DB::transaction(function () use ($vendor, $request, $auth) {
-            // Update vendor status and rejection reason
-            if ($vendor->vendor) {
-                $vendor->vendor->update([
-                    'approval_status' => 'rejected',
-                    'rejection_reason' => $request->rejection_reason,
+        try {
+            DB::transaction(function () use ($vendor, $request, $auth) {
+                // Update vendor status and rejection reason
+                if ($vendor->vendor) {
+                    $vendor->vendor->update([
+                        'approval_status' => 'rejected',
+                        'rejection_reason' => $request->rejection_reason,
+                    ]);
+                }
+
+                // Delete the letter of intent record to allow re-upload
+                if ($vendor->vendor && $vendor->vendor->letterOfIntent) {
+                    $vendor->vendor->letterOfIntent()->delete();
+                }
+
+                // Send database notification to vendor about rejection
+                $vendorName = $vendor->vendor->first_name . ' ' . $vendor->vendor->last_name;
+                $rejectionReason = $request->rejection_reason ?: 'Your letter of intent was not approved. Please review requirements and submit a new one.';
+                
+                $vendor->notify(new \App\Notifications\VendorRejectedAlert($vendorName, $rejectionReason));
+                
+                \Log::info('Vendor rejection database notification sent', [
+                    'vendor_id' => $vendor->user_id, 
+                    'vendor_name' => $vendorName,
+                    'rejection_reason' => $rejectionReason
                 ]);
-            }
+            });
 
-            // Delete the letter of intent record to allow re-upload
-            if ($vendor->vendor && $vendor->vendor->letterOfIntent) {
-                $vendor->vendor->letterOfIntent()->delete();
-            }
-
-            // Send database notification to vendor about rejection
-            $vendorName = $vendor->vendor->first_name . ' ' . $vendor->vendor->last_name;
-            $rejectionReason = $request->rejection_reason ?: 'Your letter of intent was not approved. Please review requirements and submit a new one.';
-            
-            $vendor->notify(new \App\Notifications\VendorRejectedAlert($vendorName, $rejectionReason));
-            
-            \Log::info('Vendor rejection database notification sent', [
-                'vendor_id' => $vendor->user_id, 
-                'vendor_name' => $vendorName,
-                'rejection_reason' => $rejectionReason
+            // Return JSON response for API compatibility
+            return response()->json([
+                'success' => true,
+                'message' => 'Letter of intent rejected successfully'
             ]);
-        });
-
-        // Return Inertia-compatible redirect instead of raw JSON
-        return back()->with('success', 'Letter of intent rejected successfully');
+        } catch (\Exception $e) {
+            \Log::error('Error rejecting letter of intent: ' . $e->getMessage(), [
+                'vendor_id' => $id,
+                'loi_id' => $request->loi_id,
+                'trace' => $e->getTraceAsString()
+            ]);
+            
+            return response()->json([
+                'success' => false,
+                'error' => 'Failed to reject letter of intent. Please try again.'
+            ], 500);
+        }
     }
 }

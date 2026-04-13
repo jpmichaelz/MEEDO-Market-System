@@ -1,20 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-
-interface Stall {
-    id: string;
-    status: string;
-    x: number;
-    y: number;
-    occupied: boolean;
-    name: string;
-    label: string;
-    category: string;
-    rating: number;
-    reviews: number;
-    hours: string;
-    vendor: string;
-    price: string;
-}
+import type { Stall } from './types';
 
 interface StallMapProps {
     stalls: Stall[];
@@ -38,7 +23,6 @@ export default function StallMap({
     const availableStalls = stalls.filter(
         (stall) => stall.status === 'available',
     );
-    console.log('Available stalls:', availableStalls);
 
     // ─── SVG Load Handler ───────────────────────────────────────
     const handleSvgLoad = (e: React.SyntheticEvent<HTMLObjectElement>) => {
@@ -74,10 +58,7 @@ export default function StallMap({
                     );
 
                     if (isAvailable) {
-                        console.log('Stall selected:', stallId);
                         onStallSelect(stallId);
-                    } else {
-                        console.log('Stall not available:', stallId);
                     }
                 }
             }
@@ -141,8 +122,6 @@ export default function StallMap({
                 }
             }
         });
-
-        console.log('SVG Interactivity initialized');
     };
 
     // Update highlights when selectedStall changes

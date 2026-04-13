@@ -4,6 +4,7 @@ import {
     Eye,
     FileText,
     Loader2,
+    RefreshCw,
     UploadCloud,
     XCircle,
 } from 'lucide-react';
@@ -25,6 +26,7 @@ interface LoiImageUploaderProps {
     isUploading: boolean;
     onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
     onFileUpload: () => void;
+    onResubmit?: () => void;
     currentLoi: LetterOfIntentData | null;
     isLoading: boolean;
     vendorApprovalStatus: 'pending' | 'approved' | 'rejected';
@@ -60,6 +62,7 @@ export default function LoiImageUploader({
     isUploading,
     onFileChange,
     onFileUpload,
+    onResubmit,
     currentLoi,
     isLoading,
     vendorApprovalStatus,
@@ -125,19 +128,32 @@ export default function LoiImageUploader({
                         </div>
                     )}
 
-                    <button
-                        type="button"
-                        onClick={handleViewUploaded}
-                        disabled={!currentLoi.image_url}
-                        className={`mt-3 inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-all ${
-                            currentLoi.image_url
-                                ? 'border-blue-600 bg-blue-600 text-white hover:bg-blue-700 hover:border-blue-700 cursor-pointer'
-                                : 'border-gray-200 bg-gray-100 cursor-not-allowed opacity-60'
-                        }`}
-                    >
-                        <Eye size={14} />
-                        View uploaded file
-                    </button>
+                    <div className="flex gap-2 mt-3">
+                        <button
+                            type="button"
+                            onClick={handleViewUploaded}
+                            disabled={!currentLoi.image_url}
+                            className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-all ${
+                                currentLoi.image_url
+                                    ? 'border-blue-600 bg-blue-600 text-white hover:bg-blue-700 hover:border-blue-700 cursor-pointer'
+                                    : 'border-gray-200 bg-gray-100 cursor-not-allowed opacity-60'
+                            }`}
+                        >
+                            <Eye size={14} />
+                            View uploaded file
+                        </button>
+
+                        {vendorApprovalStatus === 'rejected' && onResubmit && (
+                            <button
+                                type="button"
+                                onClick={onResubmit}
+                                className="inline-flex items-center gap-2 rounded-lg border border-orange-600 bg-orange-600 px-3 py-2 text-xs font-semibold text-white hover:bg-orange-700 hover:border-orange-700 transition-all cursor-pointer"
+                            >
+                                <RefreshCw size={14} />
+                                Resubmit Document
+                            </button>
+                        )}
+                    </div>
                 </div>
             </div>
         );

@@ -1,4 +1,5 @@
-import { router } from "@inertiajs/react";
+import axios from 'axios';
+import { useCallback } from 'react';
 import { toast } from "sonner";
 import Swal from "sweetalert2";
 import type { SweetAlertResult } from "sweetalert2";
@@ -13,8 +14,8 @@ const getVendorName = (vendor: vendor) => {
         : `${vendor.first_name || ''} ${vendor.last_name || ''}`.trim() || 'Vendor';
 };
 
-export const useDeleteVendor = () => {
-    const handleDeleteVendor = async (
+export const useDeleteVendor = (refreshVendors: () => void) => {
+    const handleDeleteVendor = useCallback(async (
         vendor: vendor,
         event?: React.MouseEvent,
     ) => {
@@ -33,22 +34,44 @@ export const useDeleteVendor = () => {
             confirmButtonColor: '#dc2626', // red-600
             cancelButtonColor: '#6b7280', // gray-500
             confirmButtonText: 'Yes, delete it!',
-        }).then((result: SweetAlertResult) => {
+        }).then(async (result: SweetAlertResult) => {
             if (result.isConfirmed) {
-                router.delete(destroy({ id: vendor.user_id }).url, {
-                    preserveScroll: true,
-                    onSuccess: () => {
-                        // Show modern success message with Sonner
+                try {
+                    const response = await axios.delete(destroy({ id: vendor.user_id }).url, {
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                        timeout: 10000,
+                    });
+
+                    if (response.data?.success) {
                         toast.success('Vendor deleted successfully');
-                    },
-                    onError: (errors) => {
-                        toast.error('Failed to delete vendor');
-                        console.error(errors);
-                    },
-                });
+                        // Trigger vendors update for real-time updates
+                        refreshVendors();
+                    } else {
+                        toast.error(response.data?.message || 'Failed to delete vendor');
+                    }
+                } catch (error: unknown) {
+                    console.error('Failed to delete vendor:', error);
+                    let errorMessage = 'Failed to delete vendor';
+                    if (error && typeof error === 'object') {
+                        const axiosError = error as { response?: { data?: { message?: string }, statusText?: string }, message?: string };
+                        const responseData = axiosError.response?.data as { message?: string };
+                        errorMessage = responseData?.message || 
+                                      axiosError.response?.statusText || 
+                                      axiosError.message || 
+                                      'Failed to delete vendor';
+                    } else if (error && typeof error === 'string') {
+                        errorMessage = error;
+                    }
+                    toast.error(errorMessage);
+                }
             }
         });
-    };
+    }, [refreshVendors]);
 
     return { handleDeleteVendor };
 };

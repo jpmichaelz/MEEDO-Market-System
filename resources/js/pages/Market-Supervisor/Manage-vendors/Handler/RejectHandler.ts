@@ -1,0 +1,59 @@
+import axios from 'axios';
+import { toast } from 'sonner';
+
+import type { vendor } from '../type';
+
+export class RejectHandler {
+    static handleReject(onDialogOpen: () => void): void {
+        onDialogOpen();
+    }
+
+    static async rejectLetter(
+        vendorData: vendor,
+        reason: string,
+        onProcessingChange: (isProcessing: boolean) => void,
+        onDialogClose: () => void,
+        onSuccess?: () => void
+    ): Promise<void> {
+        if (!vendorData?.vendor?.letter_of_intent?.loi_id) return;
+
+        onProcessingChange(true);
+        try {
+            const response = await axios.patch(
+                `/market-supervisor/vendors/${vendorData.user_id}/reject`,
+                {
+                    loi_id: vendorData.vendor.letter_of_intent.loi_id,
+                    rejection_reason: reason,
+                },
+            );
+
+            if (response.data.success) {
+                toast.success('Letter of Intent rejected successfully!');
+                onDialogClose();
+                onSuccess?.();
+            }
+        } catch (error: unknown) {
+            console.error('Rejection error:', error);
+            
+            // Type guard for axios error
+            if (error && typeof error === 'object' && 'response' in error) {
+                const axiosError = error as { response?: { data?: { error?: string; errors?: Record<string, string[]> } } };
+                
+                // Show specific error message if available
+                if (axiosError.response?.data?.error) {
+                    toast.error(axiosError.response.data.error);
+                } else if (axiosError.response?.data?.errors) {
+                    // Handle validation errors
+                    const validationErrors = Object.values(axiosError.response.data.errors).flat();
+                    toast.error(String(validationErrors[0] || 'Validation failed'));
+                } else {
+                    toast.error('Failed to reject document. Please try again.');
+                }
+            } else {
+                toast.error('Failed to reject document. Please try again.');
+            }
+        } finally {
+            onProcessingChange(false);
+        }
+    }
+}

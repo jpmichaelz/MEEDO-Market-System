@@ -9,10 +9,10 @@ import {
     SquareArrowOutUpRight,
     Store,
     Upload,
-    User,
 } from 'lucide-react';
 
 import { route } from 'ziggy-js';
+
 import CompactRecentActivities from '@/components/CompactRecentActivities';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
@@ -57,10 +57,12 @@ export default function VendorDashboard({ auth }: VendorDashboardProps) {
     const hasLetterOfIntent = vendor?.letter_of_intent !== null;
 
     // Calculate metrics
-    const rentalApplications = 1; // Will be dynamic when we have the relationship
+    const pendingApplications = isApproved && !activeRental ? 1 : 0; // Rental application pending
+    const rentalApplications = pendingApplications; // Will be dynamic when we have the relationship
     const activeStalls = activeRental ? 1 : 0;
-    const monthlyRent = activeRental?.monthly_rent || 0;
-    const rentalStatus = activeRental?.rental_status || 'No Active Rental';
+    const totalPaid = activeRental?.monthly_rent
+        ? activeRental.monthly_rent * 6
+        : 0; // Example: 6 months of payments
 
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
@@ -109,82 +111,70 @@ export default function VendorDashboard({ auth }: VendorDashboardProps) {
                             </div>
                         )}
 
-                        {/* METRICS - 4 COLUMNS */}
-                        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
-                            {/* Card 1: Vendor Info */}
-                            <div className="bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 rounded-lg p-3 sm:p-4 shadow-sm hover:shadow-md transition-all duration-200 hover:border-blue-300 hover:from-blue-100 hover:to-blue-200">
-                                <div className="flex items-start space-x-2 sm:space-x-3">
-                                    <div className="p-1.5 sm:p-2 bg-blue-500 rounded-lg shadow-sm">
-                                        <User className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
-                                    </div>
+                        {/* METRICS - 3 COLUMNS */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                            {/* Card 1: Rental Applications */}
+                            <div className="relative bg-blue-100 border border-blue-300/50 rounded-lg p-3 shadow-sm hover:shadow-xl hover:scale-102 transition-all duration-300 ease-out hover:border-blue-400/60 hover:bg-blue-200 overflow-hidden group">
+                                {/* Accent Bar */}
+                                <div className="absolute top-0 left-0 w-full h-1 bg-blue-600"></div>
+
+                                {/* Background Icon */}
+                                <FileText className="absolute top-6 -right-2 w-20 h-20 text-blue-500 opacity-10 transition-all duration-300 group-hover:scale-110 group-hover:opacity-20" />
+
+                                <Link
+                                    href={
+                                        isApproved
+                                            ? '/vendor/rental-application'
+                                            : '/vendor/LetterOfIntent/letter-of-intent'
+                                    }
+                                    className="relative z-10 float-right p-1 rounded-sm bg-white/80 text-blue-700 hover:bg-white hover:scale-110 transition-all duration-300 backdrop-blur-sm group-hover:shadow-md"
+                                >
+                                    <SquareArrowOutUpRight className="w-4 h-4" />
+                                </Link>
+
+                                <div className="relative z-10 flex items-start space-x-2 mt-1">
                                     <div className="flex-1 min-w-0">
-                                        <p className="text-[10px] sm:text-xs font-medium text-blue-700 uppercase tracking-wide">
-                                            Vendor Name
+                                        <p className="text-xs font-medium text-blue-800 uppercase tracking-wide">
+                                            Applications
                                         </p>
-                                        <p className="text-lg sm:text-xl font-bold text-blue-900 mt-0.5 truncate">
-                                            {vendor?.first_name}{' '}
-                                            {vendor?.last_name}
+                                        <p className="text-lg font-bold text-blue-900 mt-0.5">
+                                            {rentalApplications}
                                         </p>
-                                        <p className="text-[10px] sm:text-xs text-blue-600 mt-0.5">
-                                            {vendor?.account_status || 'Active'}
+                                        <p className="text-xs text-blue-700 mt-0.5">
+                                            {isApproved
+                                                ? 'Rental apps'
+                                                : 'LOI pending'}
                                         </p>
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Card 2: Stall Status */}
-                            <div className="bg-gradient-to-br from-sky-50 to-sky-100 border border-sky-200 rounded-lg p-3 sm:p-4 shadow-sm hover:shadow-md transition-all duration-200 hover:border-sky-300 hover:from-sky-100 hover:to-sky-200">
-                                {activeRental && (
-                                    <Link
-                                        href="/vendor/stall-details"
-                                        className="float-right p-1 sm:p-1.5 rounded-md bg-white/80 text-sky-600 hover:bg-white transition-colors backdrop-blur-sm"
-                                    >
-                                        <SquareArrowOutUpRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                                    </Link>
-                                )}
-                                <div className="flex items-start space-x-2 sm:space-x-3">
-                                    <div className="p-1.5 sm:p-2 bg-sky-500 rounded-lg shadow-sm">
-                                        <Store className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <p className="text-[10px] sm:text-xs font-medium text-sky-700 uppercase tracking-wide">
-                                            Stall Number
-                                        </p>
-                                        <p className="text-lg sm:text-xl font-bold text-sky-900 mt-0.5 truncate">
-                                            {activeRental?.stall_number ||
-                                                'None'}
-                                        </p>
-                                        <p className="text-[10px] sm:text-xs text-sky-600 mt-0.5">
-                                            {activeRental
-                                                ? 'Active'
-                                                : 'No Stall'}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
+                            {/* Card 2: Active Stalls */}
+                            <div className="relative bg-purple-100/70 border border-purple-300/50 rounded-lg p-3 shadow-sm hover:shadow-xl hover:scale-102 transition-all duration-300 ease-out hover:border-purple-400/60 hover:bg-purple-200/80 overflow-hidden group">
+                                {/* Accent Bar */}
+                                <div className="absolute top-0 left-0 w-full h-1 bg-purple-600"></div>
 
-                            {/* Card 3: Active Stalls */}
-                            <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 border border-emerald-200 rounded-lg p-3 sm:p-4 shadow-sm hover:shadow-md transition-all duration-200 hover:border-emerald-300 hover:from-emerald-100 hover:to-emerald-200">
+                                {/* Background Icon */}
+                                <Store className="absolute top-6 -right-2 w-20 h-20 text-purple-500 opacity-10 transition-all duration-300 group-hover:scale-110 group-hover:opacity-20" />
+
                                 {activeRental && (
                                     <Link
                                         href="/vendor/stall-details"
-                                        className="float-right p-1 sm:p-1.5 rounded-md bg-white/80 text-emerald-600 hover:bg-white transition-colors backdrop-blur-sm"
+                                        className="relative z-10 float-right p-1 rounded-sm bg-white/80 text-purple-700 hover:bg-white hover:scale-110 transition-all duration-300 backdrop-blur-sm group-hover:shadow-md"
                                     >
-                                        <SquareArrowOutUpRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                                        <SquareArrowOutUpRight className="w-4 h-4" />
                                     </Link>
                                 )}
-                                <div className="flex items-start space-x-2 sm:space-x-3">
-                                    <div className="p-1.5 sm:p-2 bg-emerald-500 rounded-lg shadow-sm">
-                                        <Store className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
-                                    </div>
+
+                                <div className="relative z-10 flex items-start space-x-2 mt-1">
                                     <div className="flex-1 min-w-0">
-                                        <p className="text-[10px] sm:text-xs font-medium text-emerald-700 uppercase tracking-wide">
+                                        <p className="text-xs font-medium text-purple-800 uppercase tracking-wide">
                                             Active Stalls
                                         </p>
-                                        <p className="text-lg sm:text-xl font-bold text-emerald-900 mt-0.5">
+                                        <p className="text-lg font-bold text-purple-900 mt-0.5">
                                             {activeStalls}
                                         </p>
-                                        <p className="text-[10px] sm:text-xs text-emerald-600 mt-0.5 truncate">
+                                        <p className="text-xs text-purple-700 mt-0.5 truncate">
                                             {activeRental
                                                 ? `Stall ${activeRental.stall_number}`
                                                 : 'No active stall'}
@@ -193,21 +183,35 @@ export default function VendorDashboard({ auth }: VendorDashboardProps) {
                                 </div>
                             </div>
 
-                            {/* Card 4: Monthly Rent */}
-                            <div className="bg-gradient-to-br from-amber-50 to-amber-100 border border-amber-200 rounded-lg p-3 sm:p-4 shadow-sm hover:shadow-md transition-all duration-200 hover:border-amber-300 hover:from-amber-100 hover:to-amber-200">
-                                <div className="flex items-start space-x-2 sm:space-x-3">
-                                    <div className="p-1.5 sm:p-2 bg-amber-500 rounded-lg shadow-sm">
-                                        <DollarSign className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
-                                    </div>
+                            {/* Card 3: Total Paid */}
+                            <div className="relative bg-gradient-to-br from-green-50 to-green-100 border border-green-400/60 rounded-lg p-3 shadow-sm hover:shadow-xl hover:scale-102 transition-all duration-300 ease-out hover:border-green-500/70 hover:from-green-100 hover:to-green-200 overflow-hidden group">
+                                {/* Accent Bar */}
+                                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-green-600 to-green-700"></div>
+
+                                {/* Background Icon */}
+                                <DollarSign className="absolute top-6 -right-2 w-20 h-20 text-green-600 opacity-15 transition-all duration-300 group-hover:scale-110 group-hover:opacity-25" />
+
+                                <Link
+                                    href={route('vendor.payment-history.index')}
+                                    className="relative z-10 float-right p-1 rounded-sm bg-white/90 text-green-800 hover:bg-green-50 hover:scale-110 transition-all duration-300 backdrop-blur-sm group-hover:shadow-md group-hover:text-green-900"
+                                >
+                                    <SquareArrowOutUpRight className="w-4 h-4" />
+                                </Link>
+
+                                <div className="relative z-10 flex items-start space-x-2 mt-1">
                                     <div className="flex-1 min-w-0">
-                                        <p className="text-[10px] sm:text-xs font-medium text-amber-700 uppercase tracking-wide">
-                                            Monthly Rent
+                                        <p className="text-xs font-bold text-green-900 uppercase tracking-wide">
+                                            Total Paid
                                         </p>
-                                        <p className="text-lg sm:text-xl font-bold text-amber-900 mt-0.5 truncate">
-                                            ₱{monthlyRent.toLocaleString()}
+                                        <p className="text-lg font-black text-green-950 mt-0.5">
+                                            {totalPaid > 0
+                                                ? `+${totalPaid.toLocaleString()}`
+                                                : '0'}
                                         </p>
-                                        <p className="text-[10px] sm:text-xs text-amber-600 mt-0.5">
-                                            {rentalStatus}
+                                        <p className="text-xs font-medium text-green-800 mt-0.5">
+                                            {totalPaid > 0
+                                                ? 'Last 6 months'
+                                                : 'No payments'}
                                         </p>
                                     </div>
                                 </div>

@@ -64,26 +64,23 @@ export default function DigitalFileGenerator() {
         <>
             {/* LEFT SIDE: DIGITAL GENERATOR */}
             <div className="flex flex-col space-y-6">
-                <div className="bg-slate-50/80 dark:bg-gray-800/80 rounded-2xl shadow-sm border border-slate-200/50 dark:border-gray-700/50 overflow-hidden backdrop-blur-sm transition-colors duration-300">
-                    <div className="bg-indigo-600 p-4 text-white">
-                        <div className="flex items-center gap-3">
-                            <div className="p-2 bg-white/20 dark:bg-white/10 rounded-lg border border-white/10 dark:border-white/5 transition-colors duration-300">
-                                <FileText size={24} />
-                            </div>
-
+                <div className="bg-red-50/80 dark:bg-red-900/80 rounded-2xl shadow-sm border border-red-300/50 dark:border-red-700/50 overflow-hidden backdrop-blur-sm transition-colors duration-300 border-2">
+                    <div className="bg-red-50 p-4 text-gray-900 border-b border-red-200">
+                        <div className="flex items-center">
                             <div>
-                                <h3 className="text-lg font-bold italic">
+                                <h3 className="text-lg font-bold italic text-center">
                                     LOI Digital Generator
                                 </h3>
 
-                                <p className="text-indigo-100 text-xs">
+                                <p className="text-gray-600 text-xs text-center">
                                     Generate and print your LOI instantly.
                                 </p>
                             </div>
                         </div>
                     </div>
 
-                    <div className="p-4 space-y-4">
+                    <div className="p-4 space-y-4 relative overflow-hidden">
+                        <FileText className="absolute right-8 top-1/2 -translate-y-1/2 w-48 h-48 text-red-300/25 -z-10" />
                         <div className="grid grid-cols-1 gap-5">
                             {/* Recipient Name */}
 
@@ -96,7 +93,7 @@ export default function DigitalFileGenerator() {
                                     type="text"
                                     placeholder="e.g. Mayor Juan Dela Cruz"
                                     value={data.recipient}
-                                    className="w-full mt-1 text-sm border border-slate-300 dark:border-gray-600 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-900 transition-all shadow-sm"
+                                    className="w-full mt-1 text-sm border border-slate-300 dark:border-gray-600 rounded-xl p-2.5 focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-white dark:bg-gray-800 transition-all shadow-sm"
                                     onChange={(e) =>
                                         setData('recipient', e.target.value)
                                     }
@@ -114,7 +111,7 @@ export default function DigitalFileGenerator() {
                                     type="text"
                                     placeholder="e.g. City Hall, Balingasag, Misamis Oriental"
                                     value={data.address}
-                                    className="w-full mt-1 text-sm border border-slate-300 dark:border-gray-600 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-900 transition-all shadow-sm"
+                                    className="w-full mt-1 text-sm border border-slate-300 dark:border-gray-600 rounded-xl p-2.5 focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-white dark:bg-gray-800 transition-all shadow-sm"
                                     onChange={(e) =>
                                         setData('address', e.target.value)
                                     }
@@ -129,7 +126,7 @@ export default function DigitalFileGenerator() {
                                 </label>
 
                                 <select
-                                    className="w-full mt-1 text-sm border border-slate-300 dark:border-gray-600 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-900 transition-all shadow-sm"
+                                    className="w-full mt-1 text-sm border border-slate-300 dark:border-gray-600 rounded-xl p-2.5 focus:ring-1 focus:ring-red-500 focus:border-red-500 bg-white dark:bg-gray-800 transition-all shadow-sm"
                                     value={data.stallLocation}
                                     onChange={(e) =>
                                         setData('stallLocation', e.target.value)
@@ -147,43 +144,46 @@ export default function DigitalFileGenerator() {
                                         Bus Terminal
                                     </option>
 
-                                    <option value="Kilid sa Gym stalls">
-                                        Kilid sa Gym stalls
+                                    <option value="Public Gymnasium">
+                                        Public Gymnasium
                                     </option>
                                 </select>
                             </div>
 
-                            {/* Section */}
+                            {/* Section - Only show for Public Market */}
 
-                            <div>
-                                <label className="text-[10px] font-bold text-gray-500 uppercase tracking-widest ml-1">
-                                    Section
-                                </label>
+                            {data.stallLocation ===
+                                'Balingasag Public Market' && (
+                                <div>
+                                    <label className="text-[10px] font-bold text-gray-500 uppercase tracking-widest ml-1">
+                                        Section
+                                    </label>
 
-                                <select
-                                    className="w-full mt-1 text-sm border border-slate-300 dark:border-gray-600 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-gray-900 transition-all shadow-sm"
-                                    value={data.section}
-                                    onChange={(e) =>
-                                        setData('section', e.target.value)
-                                    }
-                                >
-                                    <option value="">
-                                        -- Select Section --
-                                    </option>
+                                    <select
+                                        className="w-full mt-1 text-sm border border-slate-300 dark:border-gray-600 rounded-xl p-2.5 focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-white dark:bg-gray-800 transition-all shadow-sm"
+                                        value={data.section}
+                                        onChange={(e) =>
+                                            setData('section', e.target.value)
+                                        }
+                                    >
+                                        <option value="">
+                                            -- Select Section --
+                                        </option>
 
-                                    <option value="Vegetables">
-                                        Vegetables
-                                    </option>
+                                        <option value="Vegetables">
+                                            Vegetables
+                                        </option>
 
-                                    <option value="Meat Shops">
-                                        Meat Shops
-                                    </option>
+                                        <option value="Meat Shops">
+                                            Meat Shops
+                                        </option>
 
-                                    <option value="Snacks">Snacks</option>
+                                        <option value="Snacks">Snacks</option>
 
-                                    <option value="Drinks">Drinks</option>
-                                </select>
-                            </div>
+                                        <option value="Drinks">Drinks</option>
+                                    </select>
+                                </div>
+                            )}
                         </div>
 
                         {/* Generate & Print Button */}
@@ -196,14 +196,18 @@ export default function DigitalFileGenerator() {
                                     !data.recipient ||
                                     !data.address ||
                                     !data.stallLocation ||
-                                    !data.section ||
+                                    (data.stallLocation ===
+                                        'Balingasag Public Market' &&
+                                        !data.section) ||
                                     isPrinting
                                 }
-                                className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold transition-all shadow-lg group ${
+                                className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold border-1 border-red-300 transition-all shadow-lg group ${
                                     !data.recipient ||
                                     !data.address ||
                                     !data.stallLocation ||
-                                    !data.section ||
+                                    (data.stallLocation ===
+                                        'Balingasag Public Market' &&
+                                        !data.section) ||
                                     isPrinting
                                         ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
                                         : 'bg-indigo-600 text-white hover:bg-indigo-700 active:scale-[0.98] shadow-indigo-100'
@@ -227,7 +231,7 @@ export default function DigitalFileGenerator() {
                             </button>
                         </div>
 
-                        <div className="flex items-center justify-center gap-2 text-[11px] text-gray-400 italic bg-slate-100/50 dark:bg-gray-800/50 p-2 rounded-lg border border-slate-200/30 dark:border-gray-700/30 transition-colors duration-300">
+                        <div className="flex items-center justify-center gap-2 text-[11px] text-gray-400 italic bg-slate-100/50 dark:bg-gray-800/50 p-2 rounded-lg border border-slate-200 dark:border-gray-700/30 transition-colors duration-300">
                             <span className="flex items-center gap-1">
                                 <InfoIcon size={14} /> Directly opens the print
                                 dialog window.
