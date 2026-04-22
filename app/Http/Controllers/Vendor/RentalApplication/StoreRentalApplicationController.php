@@ -6,12 +6,14 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use App\Http\Requests\StoreRentalApplicationRequest;
+use App\Http\Requests\ValidateStallAvailabilityRequest;
 use App\Models\Vendor;
 use App\Models\Stall;
 use App\Models\RentalApplication;
 use App\Models\StallRental;
 use Carbon\Carbon;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\DB;
 
 class StoreRentalApplicationController extends Controller
 {
@@ -24,130 +26,130 @@ class StoreRentalApplicationController extends Controller
         Log::info('User: ' . (Auth::user() ? Auth::user()->username : 'Not authenticated'));
         Log::info('Request data: ' . json_encode($request->all()));
         
-        try {
-            // Get authenticated user
-            $user = Auth::user();
-            if (!$user) {
-                Log::error('❌ User not authenticated');
-                return response()->json([
-                    'success' => false,
-                    'message' => 'User not authenticated',
-                ], 401);
-            }
-
-            // Get vendor
-            $vendor = Vendor::where('user_id', $user->user_id)->first();
-            if (!$vendor) {
-                Log::error('❌ Vendor profile not found for user: ' . $user->user_id);
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Vendor profile not found',
-                ], 404);
-            }
-
-            Log::info('✅ Found vendor: ' . $vendor->vendor_id . ' for user: ' . $user->username);
-
-            // Get stall - use the same logic as StallManagementService
-            $stallId = $request->selectedStall;
-            Log::info('🔍 Looking for stall: ' . $stallId);
-            
-            // Debug: Show all available stalls
-            $availableStalls = Stall::where('status', 'available')->get();
-            Log::info('📋 Available stalls: ' . $availableStalls->map(function($stall) {
-                return $stall->stall_id . ' (' . $stall->stall_number . ')';
-            })->implode(', '));
-            
-            // First try to find by stall_id (for direct ID matches)
-            $stall = Stall::find($stallId);
-            if ($stall) {
-                Log::info('✅ Found by stall_id: ' . $stall->stall_id . ' (' . $stall->stall_number . ')');
-            }
-            
-            // If not found, try by stall_number (for gym stalls like "7" -> "GYM-7")
-            if (!$stall) {
-                $stallNumber = 'GYM-' . $stallId;
-                $stall = Stall::where('stall_number', $stallNumber)->first();
-                Log::info('🔍 Trying stall number: ' . $stallNumber);
-                if ($stall) {
-                    Log::info('✅ Found by stall_number: ' . $stall->stall_id . ' (' . $stall->stall_number . ')');
+        // Use database transaction to prevent race conditions
+        return DB::transaction(function () use ($request) {
+            try {
+                // Get authenticated user
+                $user = Auth::user();
+                if (!$user) {
+                    Log::error('❌ User not authenticated');
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'User not authenticated',
+                    ], 401);
                 }
-            }
-            
-            // If still not found, try exact stall_number match
-            if (!$stall) {
-                $stall = Stall::where('stall_number', $stallId)->first();
-                Log::info('🔍 Trying exact stall number: ' . $stallId);
-                if ($stall) {
-                    Log::info('✅ Found by exact stall_number: ' . $stall->stall_id . ' (' . $stall->stall_number . ')');
+
+                // Get vendor
+                $vendor = Vendor::where('user_id', $user->user_id)->first();
+                if (!$vendor) {
+                    Log::error('❌ Vendor profile not found for user: ' . $user->user_id);
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Vendor profile not found',
+                    ], 404);
                 }
-            }
-            
-            if (!$stall || $stall->status !== 'available') {
-                Log::error('❌ Stall not available: ' . $stallId);
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Stall not available or already occupied',
-                    'stall_id' => $stallId,
-                ], 400);
-            }
 
-            Log::info('✅ Found stall: ' . $stall->stall_id . ' (' . $stall->stall_number . ') - Status: ' . $stall->status . ' - Establishment: ' . $stall->establishment);
+                Log::info('✅ Found vendor: ' . $vendor->vendor_id . ' for user: ' . $user->username);
 
-            // Update vendor profile with personal details from rental application
-            $vendor->update([
-                'address' => $request->address,
-                'birthdate' => $request->birthdate,
-                'sex' => $request->sex,
-                'residence' => $request->residence,
-                'civil_status' => $request->civilStatus,
-                'occupation' => $request->occupation,
-                'annual_gross_income' => $request->annualGrossIncome,
-                'contact_number' => $request->contact_number,
-            ]);
-            
-            Log::info('✅ Vendor profile updated with personal details');
+                // Get stall - use the same logic as StallManagementService
+                $stallId = $request->selectedStall;
+                Log::info('🔍 Looking for stall: ' . $stallId);
+                
+                // First try to find by stall_id (for direct ID matches)
+                $stall = Stall::find($stallId);
+                if ($stall) {
+                    Log::info('✅ Found by stall_id: ' . $stall->stall_id . ' (' . $stall->stall_number . ')');
+                }
+                
+                // If not found, try by stall_number (for gym stalls like "7" -> "GYM-7")
+                if (!$stall) {
+                    $stallNumber = 'GYM-' . $stallId;
+                    $stall = Stall::where('stall_number', $stallNumber)->first();
+                    Log::info('🔍 Trying stall number: ' . $stallNumber);
+                    if ($stall) {
+                        Log::info('✅ Found by stall_number: ' . $stall->stall_id . ' (' . $stall->stall_number . ')');
+                    }
+                }
+                
+                // If still not found, try exact stall_number match
+                if (!$stall) {
+                    $stall = Stall::where('stall_number', $stallId)->first();
+                    Log::info('🔍 Trying exact stall number: ' . $stallId);
+                    if ($stall) {
+                        Log::info('✅ Found by exact stall_number: ' . $stall->stall_id . ' (' . $stall->stall_number . ')');
+                    }
+                }
 
-            // Create rental application with all form details
-            $application = RentalApplication::create([
-                'vendor_id' => $vendor->vendor_id,
-                'stall_id' => $stall->stall_id,
-                'application_status' => 'pending',
-                'submitted_at' => now(),
-                'notes' => json_encode([
-                    'name' => $request->name,
+                // Double-check stall availability with database lock
+                $lockedStall = Stall::lockForUpdate()->find($stall->stall_id);
+                if (!$lockedStall || $lockedStall->status !== 'available') {
+                    Log::error('❌ Stall not available (double-check): ' . $stallId . ' - Status: ' . $lockedStall?->status);
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Stall is no longer available. Another vendor may have just rented it. Please select a different stall.',
+                        'stall_id' => $stallId,
+                        'current_status' => $lockedStall?->status,
+                    ], 409); // 409 Conflict
+                }
+
+                Log::info('✅ Found stall: ' . $lockedStall->stall_id . ' (' . $lockedStall->stall_number . ') - Status: ' . $lockedStall->status . ' - Establishment: ' . $lockedStall->establishment);
+
+                // Update vendor profile with personal details from rental application
+                $vendor->update([
                     'address' => $request->address,
                     'birthdate' => $request->birthdate,
                     'sex' => $request->sex,
                     'residence' => $request->residence,
-                    'civilStatus' => $request->civilStatus,
+                    'civil_status' => $request->civilStatus,
                     'occupation' => $request->occupation,
-                    'annualGrossIncome' => $request->annualGrossIncome,
+                    'annual_gross_income' => $request->annualGrossIncome,
                     'contact_number' => $request->contact_number,
-                    'submitted_by' => $user->username,
-                    'submitted_at' => now()->toDateTimeString()
-                ]),
-            ]);
+                ]);
+                
+                Log::info('✅ Vendor profile updated with personal details');
 
-            Log::info('✅✅✅ RENTAL APPLICATION CREATED: ' . $application->application_id . ' ✅✅✅');
+                // Create rental application with all form details
+                $application = RentalApplication::create([
+                    'vendor_id' => $vendor->vendor_id,
+                    'stall_id' => $lockedStall->stall_id,
+                    'application_status' => 'pending',
+                    'submitted_at' => now(),
+                    'notes' => json_encode([
+                        'name' => $request->name,
+                        'address' => $request->address,
+                        'birthdate' => $request->birthdate,
+                        'sex' => $request->sex,
+                        'residence' => $request->residence,
+                        'civilStatus' => $request->civilStatus,
+                        'occupation' => $request->occupation,
+                        'annualGrossIncome' => $request->annualGrossIncome,
+                        'contact_number' => $request->contact_number,
+                        'submitted_by' => $user->username,
+                        'submitted_at' => now()->toDateTimeString()
+                    ]),
+                ]);
 
-            // Update stall status
-            $stall->update(['status' => 'reserved']);
-            Log::info('✅ Stall status updated to reserved');
+                Log::info('✅✅✅ RENTAL APPLICATION CREATED: ' . $application->application_id . ' ✅✅✅');
 
-            // Return JSON response for modal
-            return response()->json([
-                'success' => true,
-                'message' => 'Application submitted successfully!',
-                'application_id' => $application->application_id,
-                'stall_number' => $stall->stall_number,
-            ]);
+                // Update stall status to reserved
+                $lockedStall->update(['status' => 'reserved']);
+                Log::info('✅ Stall status updated to reserved');
 
-        } catch (\Exception $e) {
-            Log::error('❌❌❌ RENTAL APPLICATION FAILED: ' . $e->getMessage());
-            return response()->json([
-                'success' => false,
-                'message' => 'Submission failed: ' . $e->getMessage(),
-            ], 400);
-        }
+                // Return JSON response for modal
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Application submitted successfully!',
+                    'application_id' => $application->application_id,
+                    'stall_number' => $lockedStall->stall_number,
+                ]);
+
+            } catch (\Exception $e) {
+                Log::error('❌❌❌ RENTAL APPLICATION FAILED: ' . $e->getMessage());
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Submission failed: ' . $e->getMessage(),
+                ], 400);
+            }
+        });
     }
 }

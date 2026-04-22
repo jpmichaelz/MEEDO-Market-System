@@ -1,7 +1,8 @@
+import { SidebarProvider } from '@/components/ui/sidebar';
+import { useSidebarState } from '@/hooks/use-sidebar-state';
+import type { SharedData } from '@/types';
 import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
-import { SidebarProvider } from '@/components/ui/sidebar';
-import type { SharedData } from '@/types';
 
 type Props = {
     children: ReactNode;
@@ -10,6 +11,15 @@ type Props = {
 
 export function AppShell({ children, variant = 'header' }: Props) {
     const isOpen = usePage<SharedData>().props.sidebarOpen;
+    const { shouldCollapse } = useSidebarState();
+
+    // Debug logging - remove this after debugging
+    console.log('AppShell debug:', {
+        isOpen,
+        shouldCollapse,
+        variant,
+        finalDefaultOpen: shouldCollapse ? false : isOpen,
+    });
 
     if (variant === 'header') {
         return (
@@ -17,5 +27,10 @@ export function AppShell({ children, variant = 'header' }: Props) {
         );
     }
 
-    return <SidebarProvider defaultOpen={isOpen}>{children}</SidebarProvider>;
+    // Auto-collapse sidebar on Maps page, otherwise use default state
+    const defaultOpen = shouldCollapse ? false : isOpen;
+
+    return (
+        <SidebarProvider defaultOpen={defaultOpen}>{children}</SidebarProvider>
+    );
 }

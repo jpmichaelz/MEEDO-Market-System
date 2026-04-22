@@ -1,4 +1,5 @@
 import { Head } from '@inertiajs/react';
+import { MapPin, User } from 'lucide-react';
 import { useState } from 'react';
 
 import RegisterAccount from '@/components/auth/RegistrationComponents/RegisterAccount';
@@ -7,7 +8,6 @@ import TextLink from '@/components/text-link';
 import { useRegisterForm } from '@/hooks/RegisterHooks/useRegisterForm';
 import AuthSplitLayout from '@/layouts/auth/auth-split-layout';
 import { login } from '@/routes';
-import { MapPin, User } from 'lucide-react';
 
 export default function Register() {
     const [serverErrors, setServerErrors] = useState<Record<string, string>>(

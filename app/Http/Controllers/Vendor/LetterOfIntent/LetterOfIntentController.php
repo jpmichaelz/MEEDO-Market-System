@@ -19,16 +19,7 @@ class LetterOfIntentController extends Controller
      */
     public function index()
     {
-        //
         return Inertia::render('Vendor/Letter-of-Intent/LetterOfIntent');
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
     }
 
     /**
@@ -38,38 +29,6 @@ class LetterOfIntentController extends Controller
     {
         // Delegate to upload method for consistency
         return $this->upload($request);
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
     }
 
     public function getStatus(Request $request)
@@ -126,21 +85,29 @@ class LetterOfIntentController extends Controller
 
             // Check if vendor already has an LOI submission
             $existingLoi = LetterOfIntent::where('vendor_id', $vendorId)->first();
-            if ($existingLoi && $existingLoi->approval_status !== 'rejected') {
+            $vendor = Auth::user()->vendor;
+            
+            if ($existingLoi && $vendor->approval_status !== 'rejected') {
                 return response()->json([
                     'success' => false,
                     'message' => 'You have already submitted a Letter of Intent. Please wait for approval.'
                 ], 422);
             }
 
-            // If there's a rejected LOI, delete it before uploading new one
-            if ($existingLoi && $existingLoi->approval_status === 'rejected') {
+            // If there's a rejected LOI or vendor is rejected, delete the old LOI and reset vendor status
+            if ($existingLoi && $vendor->approval_status === 'rejected') {
                 // Delete the old file
                 if (Storage::disk('public')->exists($existingLoi->file_path)) {
                     Storage::disk('public')->delete($existingLoi->file_path);
                 }
                 // Delete the old record
                 $existingLoi->delete();
+                
+                // Reset vendor approval status to allow new submission
+                $vendor->update([
+                    'approval_status' => 'pending',
+                    'rejection_reason' => null,
+                ]);
             }
 
             // Store file in storage/app/public/letter-of-intent

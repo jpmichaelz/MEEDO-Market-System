@@ -18,6 +18,7 @@ use App\Http\Controllers\Vendor\RentalApplication\ShowRentalApplicationControlle
 use App\Http\Controllers\Vendor\RentalApplication\StoreRentalApplicationController;
 use App\Http\Controllers\Vendor\VendorPaymentController\PaymentHistoryController;
 use App\Http\Controllers\Vendor\MyStall\MyStallController;
+use App\Http\Controllers\Vendor\StallMapController;
 
 // === MARKET SUPERVISOR ===
 use App\Http\Controllers\MarketSupervisor\DashboardController as MarketSupervisorDashboardController;

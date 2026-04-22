@@ -1,6 +1,6 @@
-import InstallShortcutButton from '@/components/InstallShortcutButton';
 import { motion } from 'framer-motion';
 import { Cursor, useTypewriter } from 'react-simple-typewriter';
+import InstallShortcutButton from '@/components/InstallShortcutButton';
 
 export default function HeroBanner() {
     const [text] = useTypewriter({

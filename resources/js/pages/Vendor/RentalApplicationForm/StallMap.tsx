@@ -1,4 +1,6 @@
+import axios from 'axios';
 import { useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import type { Stall } from './types';
 
 interface StallMapProps {
@@ -17,12 +19,61 @@ export default function StallMap({
     const [isDragging, setIsDragging] = useState(false);
     const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
     const [hasDragged, setHasDragged] = useState(false);
+    const [checkingStall, setCheckingStall] = useState<string | null>(null);
     const mapRef = useRef<HTMLDivElement>(null);
 
     // Filter available stalls (no need to assign coordinates for overlay)
     const availableStalls = stalls.filter(
         (stall) => stall.status === 'available',
     );
+
+    // ─── Real-time Stall Availability Check ─────────────────────
+    const checkStallAvailability = async (
+        stallId: string,
+    ): Promise<boolean> => {
+        try {
+            setCheckingStall(stallId);
+
+            // Find the actual stall record to get the correct ID
+            const stallRecord = stalls.find(
+                (s) =>
+                    s.id === stallId ||
+                    s.name?.includes(stallId) ||
+                    s.stall_number === `GYM-${stallId}` ||
+                    s.stall_number === stallId,
+            );
+
+            if (!stallRecord) {
+                return false;
+            }
+
+            const response = await axios.get(
+                `/api/stalls/${stallRecord.id}/availability`,
+            );
+
+            if (response.data.success && response.data.available) {
+                return true;
+            } else {
+                toast.error('Stall No Longer Available', {
+                    description:
+                        response.data.message ||
+                        'This stall has been taken by another vendor.',
+                    duration: 5000,
+                });
+                return false;
+            }
+        } catch (error: unknown) {
+            console.error('Error checking stall availability:', error);
+            toast.error('Connection Error', {
+                description:
+                    'Unable to verify stall availability. Please try again.',
+                duration: 5000,
+            });
+            return false;
+        } finally {
+            setCheckingStall(null);
+        }
+    };
 
     // ─── SVG Load Handler ───────────────────────────────────────
     const handleSvgLoad = (e: React.SyntheticEvent<HTMLObjectElement>) => {
@@ -34,8 +85,9 @@ export default function StallMap({
         }
 
         // Guard against multiple listeners if handleSvgLoad is called multiple times
-        if ((svgDoc as any)._stallMapInitialized) return;
-        (svgDoc as any)._stallMapInitialized = true;
+        const initializedDoc = svgDoc as { _stallMapInitialized?: boolean };
+        if (initializedDoc._stallMapInitialized) return;
+        initializedDoc._stallMapInitialized = true;
 
         // Add a global click listener to the SVG document
         svgDoc.addEventListener('click', (event) => {
@@ -58,7 +110,14 @@ export default function StallMap({
                     );
 
                     if (isAvailable) {
-                        onStallSelect(stallId);
+                        // Perform real-time availability check before selecting
+                        checkStallAvailability(stallId).then(
+                            (reallyAvailable) => {
+                                if (reallyAvailable) {
+                                    onStallSelect(stallId);
+                                }
+                            },
+                        );
                     }
                 }
             }
@@ -70,6 +129,7 @@ export default function StallMap({
             const dataCellId = element.getAttribute('data-cell-id');
             const stallId = dataCellId?.replace('gym_', '');
             const isSelected = stallId === selectedStall;
+            const isChecking = checkingStall === stallId;
 
             // Check if this stall is available
             const isAvailable = availableStalls.some(
@@ -87,14 +147,18 @@ export default function StallMap({
             const isReserved = stall && stall.status === 'reserved';
             const isOccupied = stall && stall.status === 'occupied';
 
-            (element as HTMLElement).style.cursor = isAvailable
-                ? 'pointer'
-                : 'not-allowed';
+            (element as HTMLElement).style.cursor =
+                isAvailable && !isChecking ? 'pointer' : 'not-allowed';
 
             // Visual feedback for interaction
             const rect = element.querySelector('rect');
             if (rect) {
-                if (isSelected) {
+                if (isChecking) {
+                    rect.style.fill = '#3b82f6'; // Blue for checking
+                    rect.style.stroke = '#1d4ed8'; // Darker blue stroke
+                    rect.style.strokeWidth = '3';
+                    rect.style.opacity = '0.8';
+                } else if (isSelected) {
                     rect.style.fill = '#dc2626'; // Bright red for selected
                     rect.style.stroke = '#991b1b'; // Darker red stroke
                     rect.style.strokeWidth = '5';
@@ -124,7 +188,7 @@ export default function StallMap({
         });
     };
 
-    // Update highlights when selectedStall changes
+    // Update highlights when selectedStall or checkingStall changes
     useEffect(() => {
         const svgObject = mapRef.current?.querySelector('object');
         const svgDoc = svgObject?.contentDocument;
@@ -135,6 +199,7 @@ export default function StallMap({
             const dataCellId = element.getAttribute('data-cell-id');
             const stallId = dataCellId?.replace('gym_', '');
             const isSelected = stallId === selectedStall;
+            const isChecking = checkingStall === stallId;
 
             // Check stall status for proper coloring
             const isAvailable = availableStalls.some(
@@ -152,7 +217,12 @@ export default function StallMap({
 
             const rect = element.querySelector('rect');
             if (rect) {
-                if (isSelected) {
+                if (isChecking) {
+                    rect.style.setProperty('fill', '#3b82f6', 'important'); // Blue for checking
+                    rect.style.setProperty('stroke', '#1d4ed8', 'important');
+                    rect.style.strokeWidth = '3';
+                    rect.style.opacity = '0.8';
+                } else if (isSelected) {
                     rect.style.setProperty('fill', '#dc2626', 'important'); // Bright red for selected
                     rect.style.setProperty('stroke', '#991b1b', 'important');
                     rect.style.strokeWidth = '5';
@@ -180,7 +250,7 @@ export default function StallMap({
                 }
             }
         });
-    }, [selectedStall, availableStalls, stalls]);
+    }, [selectedStall, checkingStall, availableStalls, stalls]);
 
     // ─── Drag handling ───────────────────────────────────────
     const handleMouseDown = (e: React.MouseEvent) => {
@@ -348,17 +418,35 @@ export default function StallMap({
                 </div>
 
                 {/* Map Legend */}
-                <div className="absolute top-16 left-4 z-30 bg-white rounded-lg shadow-md border border-gray-200 p-2.5 flex flex-col gap-2 min-w-[100px]">
+                <div className="absolute top-16 left-4 z-30 bg-white rounded-lg shadow-md border border-gray-200 p-2.5 flex flex-col gap-2 min-w-[120px]">
                     <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 rounded bg-[#00b500] border border-[#065f46]"></div>
+                        <div className="w-3 h-3 rounded bg-[#22c55e] border border-[#16a34a]"></div>
                         <span className="text-[10px] font-semibold text-gray-600 uppercase tracking-tight">
-                            Vacant
+                            Available
+                        </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <div className="w-3 h-3 rounded bg-[#3b82f6] border border-[#1d4ed8]"></div>
+                        <span className="text-[10px] font-semibold text-gray-600 uppercase tracking-tight">
+                            Checking
                         </span>
                     </div>
                     <div className="flex items-center gap-2">
                         <div className="w-3 h-3 rounded bg-[#ef4444] border border-[#b91c1c]"></div>
                         <span className="text-[10px] font-semibold text-gray-600 uppercase tracking-tight">
                             Selected
+                        </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <div className="w-3 h-3 rounded bg-[#f59e0b] border border-[#d97706]"></div>
+                        <span className="text-[10px] font-semibold text-gray-600 uppercase tracking-tight">
+                            Reserved
+                        </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <div className="w-3 h-3 rounded bg-[#dc2626] border border-[#991b1b]"></div>
+                        <span className="text-[10px] font-semibold text-gray-600 uppercase tracking-tight">
+                            Occupied
                         </span>
                     </div>
                 </div>

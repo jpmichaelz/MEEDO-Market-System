@@ -320,7 +320,7 @@ class ComprehensiveTestDataSeeder extends Seeder
                 'monthly_rent' => $stall->rental_rate,
                 'total_amount' => $stall->rental_rate * 1.2, // With utilities
                 'payment_status' => 'paid',
-                'notes' => 'Monthly rental with water and electricity included',
+                'notes' => 'Monthly rental with utilities included',
             ]);
 
             // Update stall status

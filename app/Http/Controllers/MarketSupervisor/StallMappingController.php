@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\MarketSupervisor;
 
 use App\Http\Controllers\Controller;
-use App\Models\Stall;
+use App\Models\Establishment;
 use App\Models\RentalApplication;
+use App\Models\Stall;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -13,73 +14,169 @@ class StallMappingController extends Controller
 {
     public function index()
     {
-        // Get all stalls from public_gymnasium establishment with rental info
-        $stalls = Stall::where('establishment', 'public_gymnasium')
+        // Get all stalls that have an svg_cell_id assigned, with rental info
+        $stalls = Stall::whereNotNull('svg_cell_id')
             ->with(['rentalApplications.vendor'])
             ->get()
             ->map(function ($stall) {
-                // Determine stall status based on rental application information
-                $status = 'available';
-                $vendor = null;
-                $vendorUserId = null;
-                
-                // Check for rental applications for this stall
-                $rentalApplication = $stall->rentalApplications->first();
-                if ($rentalApplication) {
-                    if ($rentalApplication->application_status === 'approved') {
-                        $status = 'occupied';
-                        $vendor = $rentalApplication->vendor ? $rentalApplication->vendor->first_name . ' ' . $rentalApplication->vendor->last_name : 'Unknown Vendor';
-                        $vendorUserId = $rentalApplication->vendor?->user_id;
-                    } elseif ($rentalApplication->application_status === 'pending') {
-                        $status = 'reserved';
-                        $vendor = $rentalApplication->vendor ? $rentalApplication->vendor->first_name . ' ' . $rentalApplication->vendor->last_name : 'Unknown Vendor';
-                        $vendorUserId = $rentalApplication->vendor?->user_id;
-                    }
-                } elseif ($stall->status === 'maintenance') {
-                    $status = 'maintenance';
-                }
-
-                return [
-                    'id' => $stall->stall_id,
-                    'stall_number' => $stall->stall_number,
-                    'status' => $status,
-                    'vendor' => $vendor,
-                    'vendor_user_id' => $vendorUserId,
-                    'rental_rate' => $stall->rental_rate,
-                    'establishment' => $stall->establishment,
-                    // Map stall_number to gym_id format for SVG compatibility
-                    'gym_id' => 'gym_' . ltrim(str_replace('GYM-', '', $stall->stall_number), '0'),
-                ];
+                return $this->formatStallData($stall);
             });
+
+        // Get all establishments for the filter
+        $establishments = Establishment::all()->pluck('name');
 
         return Inertia::render('Market-Supervisor/Mapping/StallMaps', [
             'stalls' => $stalls,
+            'establishments' => $establishments,
         ]);
     }
 
     public function getOccupiedStalls()
     {
-        // API endpoint to get occupied stalls
-        $occupiedStalls = Stall::where('establishment', 'public_gymnasium')
+        $occupiedStalls = Stall::whereNotNull('svg_cell_id')
             ->with(['rentalApplications.vendor'])
             ->get()
             ->filter(function ($stall) {
-                // Check for approved rental applications
                 $rentalApplication = $stall->rentalApplications->first();
+
                 return $rentalApplication && $rentalApplication->application_status === 'approved';
             })
             ->map(function ($stall) {
                 $rentalApplication = $stall->rentalApplications->first();
+
                 return [
                     'id' => $stall->stall_id,
                     'stall_number' => $stall->stall_number,
-                    'gym_id' => 'gym_' . ltrim(str_replace('GYM-', '', $stall->stall_number), '0'),
-                    'vendor' => $rentalApplication && $rentalApplication->vendor ? $rentalApplication->vendor->first_name . ' ' . $rentalApplication->vendor->last_name : null,
+                    'svg_cell_id' => $stall->svg_cell_id,
+                    'vendor' => $rentalApplication && $rentalApplication->vendor
+                        ? $rentalApplication->vendor->first_name.' '.$rentalApplication->vendor->last_name
+                        : null,
                 ];
             })
-            ->values(); // Reset array keys
+            ->values();
 
         return response()->json($occupiedStalls);
+    }
+
+    /**
+     * Get stall by svg_cell_id and establishment.
+     */
+    public function getStallBySvgCellId(string $svgCellId, Request $request)
+    {
+        $establishment = $request->query('establishment');
+
+        $query = Stall::where('svg_cell_id', $svgCellId)
+            ->with(['rentalApplications.vendor']);
+
+        if ($establishment) {
+            $query->where('establishment', $establishment);
+        }
+
+        $stall = $query->first();
+
+        if (! $stall) {
+            return response()->json(null, 404);
+        }
+
+        return response()->json($this->formatStallData($stall));
+    }
+
+    
+    /**
+     * Update an existing stall.
+     */
+    public function updateStall(Request $request, Stall $stall)
+    {
+        $validated = $request->validate([
+            'stall_number' => 'required|string|max:200',
+            'status' => 'required|in:available,occupied,reserved,maintenance',
+            'rental_rate' => 'required|numeric|min:0',
+            'establishment' => 'required|in:public_market,public_gymnasium,bus_terminal,lambago_cafe_barangay_6,lambago_cafe_barangay_3',
+            'section_id' => 'required_if:establishment,public_market|nullable|exists:sections,section_id',
+        ]);
+
+        try {
+            $establishment = Establishment::where('name', $validated['establishment'])->first();
+
+            $stall->update([
+                'stall_number' => $validated['stall_number'],
+                'status' => $validated['status'],
+                'rental_rate' => $validated['rental_rate'],
+                'establishment' => $validated['establishment'],
+                'establishment_id' => $establishment?->id,
+                'section_id' => $validated['section_id'] ?? $this->getDefaultSectionId($validated['establishment']),
+            ]);
+
+            $stall->load('rentalApplications.vendor');
+
+            return response()->json($this->formatStallData($stall));
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Failed to update stall: '.$e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Bulk update multiple stalls.
+     */
+    public function bulkUpdateStalls(Request $request)
+    {
+        $validated = $request->validate([
+            'stall_ids' => 'required|array|min:1',
+            'stall_ids.*' => 'required|string',
+            'updates' => 'required|array',
+            'updates.rental_rate' => 'nullable|numeric|min:0',
+            'updates.status' => 'required|in:available,occupied,maintenance',
+            'updates.establishment' => 'required|in:public_market,public_gymnasium,bus_terminal,lambago_cafe_barangay_6,lambago_cafe_barangay_3',
+        ]);
+
+        try {
+            $updatedStalls = collect();
+
+            foreach ($validated['stall_ids'] as $svgCellId) {
+                $stall = Stall::where('svg_cell_id', $svgCellId)->first();
+                
+                if (!$stall) {
+                    continue; // Skip if stall doesn't exist
+                }
+
+                $updateData = [];
+
+                // Only update rental_rate if it's provided (not null/undefined)
+                if (isset($validated['updates']['rental_rate']) && $validated['updates']['rental_rate'] !== null) {
+                    $updateData['rental_rate'] = $validated['updates']['rental_rate'];
+                }
+
+                // Always update status and establishment
+                $updateData['status'] = $validated['updates']['status'];
+                $updateData['establishment'] = $validated['updates']['establishment'];
+
+                // Get establishment for ID
+                $establishment = Establishment::where('name', $validated['updates']['establishment'])->first();
+                $updateData['establishment_id'] = $establishment?->id;
+
+                // Set default section based on establishment
+                $updateData['section_id'] = $this->getDefaultSectionId($validated['updates']['establishment']);
+
+                $stall->update($updateData);
+                $stall->load('rentalApplications.vendor');
+                
+                $updatedStalls->push($this->formatStallData($stall));
+            }
+
+            if ($updatedStalls->isEmpty()) {
+                return response()->json([
+                    'message' => 'No valid stalls found to update',
+                ], 404);
+            }
+
+            return response()->json($updatedStalls->toArray());
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Failed to bulk update stalls: '.$e->getMessage(),
+            ], 500);
+        }
     }
 
     /**
@@ -89,33 +186,29 @@ class StallMappingController extends Controller
     {
         $vendor = Vendor::where('user_id', $userId)->first();
 
-        if (!$vendor) {
+        if (! $vendor) {
             return response()->json(null);
         }
 
-        // Get the latest rental application for this vendor
         $rentalApp = RentalApplication::where('vendor_id', $vendor->vendor_id)
             ->where('application_status', 'approved')
             ->first();
 
-        if (!$rentalApp) {
+        if (! $rentalApp) {
             return response()->json(null);
         }
 
-        // Get the stall rental
         $stallRental = \App\Models\StallRental::where('vendor_id', $vendor->vendor_id)->first();
 
-        if (!$stallRental) {
+        if (! $stallRental) {
             return response()->json(null);
         }
 
-        // Get the latest payment
         $payment = \App\Models\RentalPayment::where('rental_id', $stallRental->rental_id)
             ->orderByDesc('created_at')
             ->first();
 
-        if (!$payment) {
-            // Return a synthetic "pending" payment if no payment records exist yet
+        if (! $payment) {
             return response()->json([
                 'id' => 0,
                 'reference_number' => 'N/A',
@@ -154,5 +247,136 @@ class StallMappingController extends Controller
             'paid_at' => $payment->payment_date,
             'created_at' => $payment->created_at,
         ]);
+    }
+
+    /**
+     * Get default section ID for establishment.
+     */
+    private function getDefaultSectionId(string $establishment): int
+    {
+        $sectionMap = [
+            'public_market' => 1,    // Meat Section
+            'public_gymnasium' => 4, // Gymnasium
+            'bus_terminal' => 1,     // Meat Section
+            'lambago_cafe' => 1,     // Meat Section
+        ];
+
+        return $sectionMap[$establishment] ?? 1;
+    }
+
+    /**
+     * Format stall data for API responses.
+     *
+     * @return array<string, mixed>
+     */
+    private function formatStallData(Stall $stall): array
+    {
+        $status = 'available';
+        $vendor = null;
+        $vendorUserId = null;
+
+        $rentalApplication = $stall->rentalApplications->first();
+        if ($rentalApplication) {
+            if ($rentalApplication->application_status === 'approved') {
+                $status = 'occupied';
+                $vendor = $rentalApplication->vendor
+                    ? $this->formatVendorData($rentalApplication->vendor)
+                    : null;
+                $vendorUserId = $rentalApplication->vendor?->user_id;
+            } elseif ($rentalApplication->application_status === 'pending') {
+                $status = 'reserved';
+                $vendor = $rentalApplication->vendor
+                    ? $this->formatVendorData($rentalApplication->vendor)
+                    : null;
+                $vendorUserId = $rentalApplication->vendor?->user_id;
+            }
+        } elseif ($stall->status === 'maintenance') {
+            $status = 'maintenance';
+        }
+
+        $allowedStatuses = ['available', 'occupied', 'reserved', 'maintenance'];
+        if (! in_array($status, $allowedStatuses)) {
+            $status = 'available';
+        }
+
+        return [
+            'id' => $stall->stall_id,
+            'stall_number' => $stall->stall_number,
+            'status' => $status,
+            'vendor' => $vendor,
+            'vendor_user_id' => $vendorUserId,
+            'rental_rate' => $stall->rental_rate,
+            'establishment' => $stall->establishment,
+            'svg_cell_id' => $stall->svg_cell_id,
+            'section_id' => $stall->section_id,
+        ];
+    }
+
+    /**
+     * Check stall availability in real-time.
+     */
+    public function checkStallAvailability($stallId)
+    {
+        try {
+            $stall = Stall::find($stallId);
+            
+            if (!$stall) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Stall not found',
+                    'available' => false,
+                ], 404);
+            }
+
+            // Double-check availability with database lock to prevent race conditions
+            $stall = Stall::lockForUpdate()->find($stallId);
+            
+            $isAvailable = $stall->status === 'available';
+            
+            return response()->json([
+                'success' => true,
+                'available' => $isAvailable,
+                'status' => $stall->status,
+                'stall_number' => $stall->stall_number,
+                'rental_rate' => $stall->rental_rate,
+                'establishment' => $stall->establishment,
+                'message' => $isAvailable 
+                    ? 'Stall is available for renting' 
+                    : 'This stall is not available for renting. Status: ' . $stall->status,
+            ]);
+            
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error checking stall availability',
+                'available' => false,
+            ], 500);
+        }
+    }
+
+    /**
+     * Format vendor data for API responses.
+     *
+     * @return array<string, mixed>
+     */
+    private function formatVendorData(Vendor $vendor): array
+    {
+        // Get rental information for this vendor
+        $stallRental = \App\Models\StallRental::where('vendor_id', $vendor->vendor_id)
+            ->where('rental_status', 'active')
+            ->first();
+
+        return [
+            'name' => $vendor->first_name . ' ' . $vendor->last_name,
+            'first_name' => $vendor->first_name,
+            'last_name' => $vendor->last_name,
+            'business_name' => $vendor->business_name ?? 'N/A',
+            'contact' => $vendor->contact_number ?? 'N/A',
+            'email' => $vendor->email ?? 'N/A',
+            'address' => $vendor->address ?? 'N/A',
+            'rental_start_date' => $stallRental?->start_date?->format('Y-m-d'),
+            'rental_end_date' => $stallRental?->end_date?->format('Y-m-d'),
+            'monthly_rent' => $stallRental?->monthly_rent ?? 0,
+        ];
     }
 }

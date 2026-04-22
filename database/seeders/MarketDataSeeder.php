@@ -17,7 +17,6 @@ class MarketDataSeeder extends Seeder
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
         
         // Clear existing data
-        DB::table('water_billing')->truncate();
         DB::table('rental_payments')->truncate();
         DB::table('stall_rentals')->truncate();
         DB::table('stalls')->truncate();
@@ -56,7 +55,6 @@ class MarketDataSeeder extends Seeder
                     'stall_number' => $this->generateStallNumber($sectionId, $i),
                     'rental_rate' => $this->getRentalRate($sectionId),
                     'status' => $i <= 40 ? 'occupied' : 'available', // First 40 stalls are occupied
-                    'water_meter_id' => 'WM-' . str_pad($stallCounter, 4, '0', STR_PAD_LEFT),
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);

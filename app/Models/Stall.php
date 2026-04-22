@@ -11,12 +11,20 @@ class Stall extends Model
     
     protected $table = 'stalls';
     protected $primaryKey = 'stall_id';
+
+    public function getRouteKeyName(): string
+    {
+        return 'stall_id';
+    }
+
     protected $fillable = [
         'section_id',
         'stall_number',
         'rental_rate',
         'status',
         'establishment',
+        'establishment_id',
+        'svg_cell_id',
     ];
 
     protected $casts = [
@@ -26,6 +34,11 @@ class Stall extends Model
     public function section()
     {
         return $this->belongsTo(Section::class, 'section_id', 'section_id');
+    }
+
+    public function establishment()
+    {
+        return $this->belongsTo(Establishment::class, 'establishment_id');
     }
 
     public function stallRentals()

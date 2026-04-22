@@ -36,9 +36,9 @@ class DashboardController extends Controller
 
         // Get vendors with pending LOI status (limit 4)
         $pendingLois = \App\Models\Vendor::with(['user', 'letterOfIntent'])
-            ->where('approval_status', 'pending')  // Vendors pending LOI approval
             ->whereHas('letterOfIntent', function($query) {
-                $query->whereNull('reviewed_by');  // LOI hasn't been reviewed yet
+                $query->whereNull('reviewed_by')  // LOI hasn't been reviewed yet
+                      ->whereNull('review_date');  // Also ensure review_date is null
             })
             ->orderBy('created_at', 'desc')
             ->limit(4)
@@ -47,7 +47,7 @@ class DashboardController extends Controller
                 return [
                     'application_id' => $vendor->vendor_id,
                     'application_type' => 'loi',
-                    'application_status' => $vendor->approval_status,
+                    'application_status' => 'pending',
                     'submitted_at' => $vendor->created_at->format('M d, Y'),
                     'vendor_name' => $vendor->first_name . ' ' . $vendor->last_name,
                     'stall_number' => 'N/A',

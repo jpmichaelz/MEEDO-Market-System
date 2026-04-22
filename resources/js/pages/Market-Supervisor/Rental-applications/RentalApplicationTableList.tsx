@@ -1,10 +1,10 @@
+import type { ColumnDef } from '@tanstack/react-table';
 import { Eye, FileCheck } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
 import { DataTable } from '@/components/ui/data-table';
-import type { ColumnDef } from '@tanstack/react-table';
+import { Switch } from '@/components/ui/switch';
 import { formatFilipinoTime } from '../Manage-vendors/Utils';
 
 interface RentalApplication {

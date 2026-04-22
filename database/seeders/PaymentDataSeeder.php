@@ -42,15 +42,11 @@ class PaymentDataSeeder extends Seeder
 
                 // 2. Create Rental Payments for this rental
                 $this->createRentalPayments($rentalId, $stall->rental_rate);
-
-                // 3. Create Water Billing for this rental
-                $this->createWaterBilling($rentalId, $stall->stall_id);
             }
         }
 
         $this->command->info('✅ Created ' . DB::table('stall_rentals')->count() . ' stall rentals');
         $this->command->info('✅ Created ' . DB::table('rental_payments')->count() . ' rental payments');
-        $this->command->info('✅ Created ' . DB::table('water_billing')->count() . ' water billing records');
     }
 
     private function createRentalPayments($rentalId, $monthlyRent): void
@@ -88,51 +84,4 @@ class PaymentDataSeeder extends Seeder
         }
     }
 
-    private function createWaterBilling($rentalId, $stallId): void
-    {
-        $waterRates = [109.46, 115.00, 120.50]; // Different water rates
-        $statuses = ['paid', 'pending', 'overdue'];
-        $paymentMethods = ['GCash', 'Bank Transfer', 'Cash'];
-        
-        // Create water billing for the last 3 months
-        for ($i = 2; $i >= 0; $i--) {
-            $periodStart = Carbon::now()->subMonths($i)->startOfMonth();
-            $periodEnd = Carbon::now()->subMonths($i)->endOfMonth();
-            
-            // Generate realistic water readings
-            $previousReading = rand(1000, 5000);
-            $presentReading = $previousReading + rand(5, 25); // 5-25 units usage
-            $usage = $presentReading - $previousReading;
-            $rate = $waterRates[array_rand($waterRates)];
-            $totalBilling = $usage * $rate;
-            
-            $status = $statuses[array_rand($statuses)];
-            
-            $paymentDate = null;
-            $paymentMethod = null;
-            
-            if ($status === 'paid') {
-                $paymentDate = $periodEnd->copy()->addDays(rand(1, 15));
-                $paymentMethod = $paymentMethods[array_rand($paymentMethods)];
-            }
-
-            DB::table('water_billing')->insert([
-                'rental_id' => $rentalId,
-                'stall_id' => $stallId,
-                'previous_reading' => $previousReading,
-                'present_reading' => $presentReading,
-                'usage' => $usage,
-                'rate' => $rate,
-                'total_billing' => $totalBilling,
-                'billing_period_start' => $periodStart,
-                'billing_period_end' => $periodEnd,
-                'payment_date' => $paymentDate,
-                'status' => $status,
-                'payment_method' => $paymentMethod,
-                'recorded_by' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-        }
-    }
 }

@@ -34,7 +34,6 @@ class GymStallsSeeder extends Seeder
                     'stall_number' => $row . $col,
                     'rental_rate' => 1000.00, // Standard gym stall rate
                     'status' => 'available', // All gym stalls start as available
-                    'water_meter_id' => null, // Gym stalls don't have water meters
                     'establishment' => 'public_gymnasium',
                     'created_at' => now(),
                     'updated_at' => now(),

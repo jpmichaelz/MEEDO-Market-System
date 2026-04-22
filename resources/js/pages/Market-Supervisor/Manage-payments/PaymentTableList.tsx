@@ -1,9 +1,9 @@
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
-import { DataTable } from '@/components/ui/data-table';
 import type { ColumnDef } from '@tanstack/react-table';
 import { CheckCircle, Clock, Eye, PhilippinePeso } from 'lucide-react';
 import { useState } from 'react';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { DataTable } from '@/components/ui/data-table';
 import type { Payment } from './payment_types';
 import { formatCurrency } from './utils';
 import ViewModal from './View';
