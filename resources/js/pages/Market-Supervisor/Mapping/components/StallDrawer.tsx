@@ -21,36 +21,85 @@ export default function StallDrawer({
     const isOccupied = stall.status === 'occupied';
     const vendorDetails = stall.vendor_details;
 
+    // StallDrawer is always in view mode (not edit mode)
+    // Edit mode is handled by DrawerForm component
+    const headerTheme = {
+        background:
+            'bg-gradient-to-r from-green-100 to-green-200 dark:from-green-900 dark:to-green-800',
+        title: 'text-green-700',
+        subtitle: 'text-green-800/80',
+    };
+
     return (
         <div className="flex flex-col h-full animate-slideIn">
             {/* Header */}
-            <div className="flex items-center justify-between p-4 border-b border-green-200 dark:border-green-800 bg-gradient-to-r from-green-600 to-green-700 dark:from-green-800 dark:to-green-900 shadow-sm animate-fadeInDown">
+            <div
+                className={`flex items-center justify-between p-4 border-b shadow-sm animate-fadeInDown transition-all duration-300 ${headerTheme.background}`}
+            >
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-white/20 dark:bg-white/10 backdrop-blur-sm rounded-lg flex items-center justify-center border border-white/30 dark:border-white/20">
-                        <div
-                            className="w-5 h-5 rounded-full transition-all duration-300"
-                            style={{
-                                background: getStallColors(stall.status).fill,
-                                border: `2px solid ${getStallColors(stall.status).stroke}`,
-                            }}
-                        />
+                    {/* Status Icon */}
+                    <div
+                        className="w-5 h-5 rounded-full transition-all duration-300 animate-pulse relative"
+                        style={{
+                            background: getStallColors(stall.status).fill,
+                            border: `2px solid ${getStallColors(stall.status).stroke}`,
+                        }}
+                    >
+                        {stall?.id && (
+                            <span className="absolute inset-0 rounded-full bg-white/20 animate-ping"></span>
+                        )}
                     </div>
+
+                    {/* Title + Info */}
                     <div>
-                        <h2 className="text-lg font-bold text-white">
-                            Stall {stall.stall_number}
+                        <h2
+                            className={`text-lg font-bold ${headerTheme.title} flex items-center gap-2`}
+                        >
+                            {stall?.id
+                                ? `Stall ${stall.stall_number}`
+                                : 'New Stall'}
+
+                            {/* Status Badge */}
+                            <span
+                                className={`text-xs bg-blue-500 font-semibold px-2 py-1 rounded-full shadow-sm
+                    ${
+                        !stall?.id
+                            ? 'bg-gray-400 text-white'
+                            : stall.status === 'occupied'
+                              ? 'bg-red-500 text-white'
+                              : stall.status === 'reserved'
+                                ? 'bg-yellow-500 text-white'
+                                : 'bg-green-500 text-white'
+                    }`}
+                            >
+                                {!stall?.id
+                                    ? 'Not Assigned'
+                                    : stall.status === 'occupied'
+                                      ? 'Occupied'
+                                      : stall.status === 'reserved'
+                                        ? 'Reserved'
+                                        : 'Available'}
+                            </span>
                         </h2>
-                        <p className="text-sm text-gray-200 dark:text-gray-300 uppercase tracking-wider">
-                            {stall.establishment.replace('_', ' ')}
+
+                        <p
+                            className={`text-sm ${headerTheme.subtitle} uppercase tracking-wider`}
+                        >
+                            {stall?.id
+                                ? stall.establishment.replace('_', ' ')
+                                : 'No establishment assigned'}
                         </p>
                     </div>
                 </div>
+
+                {/* Close Button */}
                 <button
                     onClick={onClose}
-                    className="p-2 rounded-lg bg-white/10 hover:bg-white/20 dark:bg-white/5 dark:hover:bg-white/10 transition-all duration-200 backdrop-blur-sm border border-white/20"
+                    className="p-2 rounded-lg hover:bg-white text-gray-700 hover:text-gray-900 hover:shadow-xl transition-all duration-200 cursor-pointer"
                     aria-label="Close drawer"
                 >
                     <svg
-                        className="w-5 h-5 text-white/80 hover:text-white"
+                        className="w-5 h-5"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"

@@ -1,6 +1,5 @@
 import type { StallFormData } from '../Handler/StallActionsHandler';
-import type { Stall, StallColors } from '../types';
-import { STATUS_COLORS } from '../types';
+import type { Stall } from '../types';
 
 interface DrawerFormProps {
     stall: Stall | null;
@@ -34,12 +33,85 @@ export default function DrawerForm({
     onFormChange,
     onSubmit,
 }: DrawerFormProps) {
-    const getStallColors = (status: string, isOccupied: boolean): StallColors =>
-        STATUS_COLORS[isOccupied ? 'occupied' : status] ??
-        STATUS_COLORS.available;
+    // Helper function to get stall status label and styling
+    const getStallStatusLabel = () => {
+        // If stall doesn't exist (no ID), it's not assigned yet
+        if (!stall) {
+            return {
+                label: 'Not Assigned',
+                colorClass: 'bg-gray-500 text-white',
+                bgClass:
+                    'from-gray-100 to-gray-200 dark:from-gray-900 dark:to-gray-800',
+                borderClass: 'border-gray-300 dark:border-gray-800',
+                titleClass: 'text-gray-900 dark:text-white',
+                subtitleClass: 'text-gray-700 dark:text-gray-300',
+            };
+        }
+
+        // Stall exists - show dynamic status
+        const isOccupied = occupiedStalls.includes(stall?.svg_cell_id || '');
+        const status = isOccupied ? 'occupied' : formData.status;
+
+        switch (status) {
+            case 'occupied':
+                return {
+                    label: 'Occupied',
+                    colorClass: 'bg-red-500 text-white',
+                    bgClass:
+                        'from-red-100 to-red-200 dark:from-red-900 dark:to-red-800',
+                    borderClass: 'border-red-300 dark:border-red-800',
+                    titleClass: 'text-red-900 dark:text-white',
+                    subtitleClass: 'text-red-700 dark:text-red-300',
+                };
+            case 'reserved':
+                return {
+                    label: 'Reserved',
+                    colorClass: 'bg-yellow-500 text-white',
+                    bgClass:
+                        'from-yellow-100 to-yellow-200 dark:from-yellow-900 dark:to-yellow-800',
+                    borderClass: 'border-yellow-300 dark:border-yellow-800',
+                    titleClass: 'text-yellow-900 dark:text-white',
+                    subtitleClass: 'text-yellow-700 dark:text-yellow-300',
+                };
+            case 'available':
+            default:
+                return {
+                    label: 'Available',
+                    colorClass: 'bg-green-500 text-white',
+                    bgClass:
+                        'from-green-100 to-green-200 dark:from-green-900 dark:to-green-800',
+                    borderClass: 'border-green-300 dark:border-green-800',
+                    titleClass: 'text-green-900 dark:text-white',
+                    subtitleClass: 'text-green-700 dark:text-green-300',
+                };
+        }
+    };
+
+    // Helper function to get header theme based on edit mode
+    const getHeaderThemeClasses = (editMode: boolean) => {
+        if (editMode) {
+            return {
+                background:
+                    'bg-gradient-to-r from-blue-100 to-blue-200 dark:from-blue-900 dark:to-blue-800',
+                title: 'text-blue-700',
+                subtitle: 'text-blue-800/80',
+                borderClass: 'border-blue-300 dark:border-blue-800',
+            };
+        }
+        // For create/assign mode, use the stall status theme
+        const stallStatus = getStallStatusLabel();
+        return {
+            background: `bg-gradient-to-r ${stallStatus.bgClass}`,
+            title: stallStatus.titleClass,
+            subtitle: stallStatus.subtitleClass,
+            borderClass: stallStatus.borderClass,
+        };
+    };
 
     const isOccupied = occupiedStalls.includes(stall?.svg_cell_id || '');
     const isEditMode = !!stall;
+    const stallStatus = getStallStatusLabel();
+    const headerTheme = getHeaderThemeClasses(isEditMode);
 
     // Form validation
     const isFormValid =
@@ -53,37 +125,86 @@ export default function DrawerForm({
     return (
         <div className="flex flex-col h-full animate-slideIn">
             {/* Header */}
-            <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700 animate-fadeInDown">
+            <div
+                className={`flex items-center justify-between p-4 border-b ${headerTheme.borderClass} ${headerTheme.background} animate-fadeInDown transition-all duration-300`}
+            >
                 <div className="flex items-center gap-3">
-                    <div
-                        className="w-4 h-4 rounded-full"
-                        style={{
-                            background: getStallColors(
-                                formData.status,
-                                isOccupied,
-                            ).fill,
-                            border: `2px solid ${getStallColors(formData.status, isOccupied).stroke}`,
-                        }}
-                    />
+                    {/* Status Indicator */}
+                    <div className="relative">
+                        <div
+                            className="w-4 h-4 rounded-full animate-pulse"
+                            style={{
+                                background: !stall
+                                    ? '#6b7280' // gray for not assigned
+                                    : isOccupied
+                                      ? '#dc2626' // red for occupied
+                                      : formData.status === 'reserved'
+                                        ? '#f59e0b' // yellow for reserved
+                                        : '#22c55e', // green for available
+                                border: `2px solid ${
+                                    !stall
+                                        ? '#374151' // gray border
+                                        : isOccupied
+                                          ? '#991b1b' // red border
+                                          : formData.status === 'reserved'
+                                            ? '#d97706' // yellow border
+                                            : '#16a34a' // green border
+                                }`,
+                            }}
+                        />
+                        <span
+                            className={`absolute inset-0 rounded-full opacity-30 animate-ping ${
+                                !stall
+                                    ? 'bg-gray-400'
+                                    : isOccupied
+                                      ? 'bg-red-400'
+                                      : formData.status === 'reserved'
+                                        ? 'bg-yellow-400'
+                                        : 'bg-green-400'
+                            }`}
+                        />
+                    </div>
+
+                    {/* Title + Subtitle */}
                     <div>
-                        <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-                            {isEditMode ? 'Edit Stall' : 'Assign Stall'}{' '}
-                            {formData.stall_number || ''}
+                        <h2
+                            className={`text-lg font-bold ${headerTheme.title}`}
+                        >
+                            {!stall
+                                ? 'Stall Not Assigned Yet'
+                                : isEditMode
+                                  ? 'Edit Stall'
+                                  : 'Assign Stall'}
                         </h2>
-                        <p className="text-sm uppercase tracking-wider text-gray-500 dark:text-gray-400">
+
+                        <p
+                            className={`text-sm uppercase tracking-wider ${headerTheme.subtitle}`}
+                        >
                             {formData.establishment
                                 ? formData.establishment.replace(/_/g, ' ')
-                                : 'Select establishment'}
+                                : currentEstablishment !== 'all'
+                                  ? currentEstablishment.replace(/_/g, ' ')
+                                  : 'Select establishment'}
                         </p>
                     </div>
                 </div>
+
+                {/* Close Button */}
                 <button
                     onClick={onClose}
-                    className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                    className={`p-2 rounded-lg transition-colors ${
+                        !stall
+                            ? 'hover:bg-gray-300 dark:hover:bg-gray-700'
+                            : isOccupied
+                              ? 'hover:bg-red-300 dark:hover:bg-red-700'
+                              : formData.status === 'reserved'
+                                ? 'hover:bg-yellow-300 dark:hover:bg-yellow-700'
+                                : 'hover:bg-green-300 dark:hover:bg-green-700'
+                    }`}
                     aria-label="Close drawer"
                 >
                     <svg
-                        className="w-5 h-5 text-gray-500 dark:text-gray-400"
+                        className={`w-5 h-5 ${stallStatus.subtitleClass}`}
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -100,8 +221,8 @@ export default function DrawerForm({
 
             {/* Content */}
             <div
-                className="flex-1 overflow-y-auto p-4 space-y-6 animate-fadeIn"
-                style={{ animationDelay: '0.1s' }}
+                className={`flex-1 overflow-y-auto p-4 space-y-6 ${!isEditMode ? 'animate-fadeIn' : ''}`}
+                style={{ animationDelay: !isEditMode ? '0.1s' : undefined }}
             >
                 {/* Loading state */}
                 {isFetchingStall && (
@@ -318,32 +439,27 @@ export default function DrawerForm({
             </div>
 
             {/* Footer */}
-            <div className="border-t border-gray-200 dark:border-gray-700 p-4">
-                <div className="flex items-center justify-between">
-                    <div className="text-sm text-gray-500 dark:text-gray-400">
-                        {stall ? `ID: ${stall.id}` : 'New Stall'}
-                    </div>
-                    <div className="flex gap-3">
-                        <button
-                            onClick={onClose}
-                            className="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition text-sm font-semibold"
-                        >
-                            Cancel
-                        </button>
-                        <button
-                            onClick={onSubmit}
-                            disabled={
-                                !isFormValid || isSubmitting || isFetchingStall
-                            }
-                            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                            {isSubmitting
-                                ? 'Saving...'
-                                : isEditMode
-                                  ? 'Update'
-                                  : 'Assign'}
-                        </button>
-                    </div>
+            <div className="border-t border-gray-200 dark:border-gray-700 p-4 bg-gray-50 dark:bg-gray-800">
+                <div className="flex gap-3">
+                    <button
+                        onClick={onClose}
+                        className="flex-1 px-8 py-2 bg-gray-500 text-white rounded-xl hover:bg-gray-600 transition-all duration-200 text-base font-semibold shadow-md hover:shadow-lg transform hover:scale-103 hover:cursor-pointer"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        onClick={onSubmit}
+                        disabled={
+                            !isFormValid || isSubmitting || isFetchingStall
+                        }
+                        className="flex-1 px-8 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all duration-200 text-base font-semibold shadow-md hover:shadow-lg transform hover:scale-103 hover:cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 disabled:transform-none disabled:shadow-none"
+                    >
+                        {isSubmitting
+                            ? 'Saving...'
+                            : isEditMode
+                              ? 'Update'
+                              : 'Assign'}
+                    </button>
                 </div>
             </div>
         </div>

@@ -12,15 +12,21 @@ export interface StallFormData {
 }
 
 export const useVisualHandler = () => {
-    // Get SVG path for stall status
-    const getStallStatusPath = (status: string, isOccupied: boolean): string =>
-        getStallStatusSvg(status, isOccupied);
+    // Get SVG path for stall status - memoized
+    const getStallStatusPath = useCallback((status: string, isOccupied: boolean): string =>
+        getStallStatusSvg(status, isOccupied), []);
 
-    const applyStallStyling = (el: Element, svgPath: string) => {
+    // Apply stall styling - memoized with optimization to prevent unnecessary DOM changes
+    const applyStallStyling = useCallback((el: Element, svgPath: string) => {
         const rect = el as SVGRectElement;
         
-        // Create an image element to overlay on the rect
+        // Check if the same image is already applied to avoid unnecessary DOM manipulation
         const existingImage = rect.parentElement?.querySelector('image.stall-status-image');
+        if (existingImage && existingImage.getAttribute('href') === svgPath) {
+            return; // Skip if same image is already applied
+        }
+        
+        // Remove existing image if different
         if (existingImage) {
             existingImage.remove();
         }
@@ -45,7 +51,7 @@ export const useVisualHandler = () => {
         rect.style.fill = 'transparent';
         rect.style.stroke = '#374151';
         rect.style.strokeWidth = '1';
-    };
+    }, []);
 
     return {
         getStallStatusPath,

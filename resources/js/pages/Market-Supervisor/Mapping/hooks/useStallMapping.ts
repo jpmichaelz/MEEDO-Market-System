@@ -185,8 +185,8 @@ export const useStallMapping = ({ initialStalls, currentEstablishment }: UseStal
         fetchOccupiedStalls();
     }, []);
 
-    // Re-color stalls when occupied list changes
-    useEffect(() => {
+    // Memoize the stall styling logic to prevent unnecessary re-renders
+    const updateStallVisuals = useCallback(() => {
         svgElementsRef.current.forEach((el, id) => {
             const rect = el.querySelector('rect');
             if (!rect) return;
@@ -195,10 +195,15 @@ export const useStallMapping = ({ initialStalls, currentEstablishment }: UseStal
                 applyStallStyling(rect, getStallStatusPath(stallData.status ?? 'available', occupiedSet.has(id)));
             }
         });
-    }, [occupiedSet, stallMap, getStallStatusPath, applyStallStyling]);
+    }, [occupiedSet, stallMap, applyStallStyling, getStallStatusPath]);
 
-    // Apply visual feedback for selected stalls in bulk edit mode
+    // Re-color stalls when occupied list changes
     useEffect(() => {
+        updateStallVisuals();
+    }, [updateStallVisuals]);
+
+    // Memoize bulk edit visual updates
+    const updateBulkEditVisuals = useCallback(() => {
         svgElementsRef.current.forEach((el, id) => {
             const rect = el.querySelector('rect');
             if (!rect) return;
@@ -224,7 +229,12 @@ export const useStallMapping = ({ initialStalls, currentEstablishment }: UseStal
                 }
             }
         });
-    }, [isBulkEditModeRef, selectedStalls, stallMap, occupiedSet, getStallStatusPath, applyStallStyling]);
+    }, [selectedStalls, stallMap, occupiedSet, applyStallStyling, getStallStatusPath, isBulkEditModeRef]);
+
+    // Apply visual feedback for selected stalls in bulk edit mode
+    useEffect(() => {
+        updateBulkEditVisuals();
+    }, [updateBulkEditVisuals]);
 
     // Handle form submission
     const handleFormSubmit = useCallback(async () => {
