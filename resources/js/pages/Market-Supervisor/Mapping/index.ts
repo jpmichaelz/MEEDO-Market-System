@@ -1,14 +1,9 @@
-// Market Supervisor Mapping Components Index
-// Exports all mapping-related components, hooks, and types for easy importing
-
 // Types
 export type {
     Stall,
     MarkerPosition,
     StallColors,
-    ModalPosition,
     ContainerSize,
-    LegendItem,
     ZoomControlsProps,
     StallModalProps,
     MapMarkerProps,
@@ -20,7 +15,6 @@ export {
     MODAL_HEIGHT,
     MODAL_OFFSET,
     STATUS_COLORS,
-    LEGEND,
     ESTABLISHMENT_MAPS,
 } from './types';
 
@@ -34,4 +28,6 @@ export { default as LambagoCafeFP } from './LambagoCafeFP';
 export { default as MapMarker } from './components/MapMarker';
 export { default as ZoomControls } from './components/ZoomControls';
 export { default as MapLegend } from './components/MapLegend';
-export { default as StallModal } from './components/StallModal';
+export { default as Header } from './components/Header';
+export { default as EstablishmentFilter } from './components/EstablishmentFilter';
+export { default as MapContainer } from './components/MapContainer';

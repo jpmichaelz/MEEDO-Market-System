@@ -8,7 +8,7 @@
 
 use App\Http\Controllers\MarketSupervisor\StallMappingController;
 use App\Http\Controllers\MarketSupervisor\Stall\CreateStallController;
-use App\Http\Controllers\Vendor\StallMapController;
+use App\Http\Controllers\Vendor\RentalApplication\GetEstablishmentController;
 use Illuminate\Support\Facades\Route;
 
 // Stall Management API Routes
@@ -18,5 +18,8 @@ Route::get('/stalls/{stall}/availability', [StallMappingController::class, 'chec
 Route::post('/stalls', CreateStallController::class);
 Route::put('/stalls/{stall}', [StallMappingController::class, 'updateStall']);
 Route::put('/stalls/bulk-update', [StallMappingController::class, 'bulkUpdateStalls'])->name('stalls.bulk-update');
+
+// Vendor Api Routes
+Route::get('/vendor/establishments', [GetEstablishmentController::class, 'getEstablishment']);
 
 // Add your API routes here

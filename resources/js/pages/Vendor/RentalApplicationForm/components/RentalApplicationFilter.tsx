@@ -98,9 +98,8 @@ export default function RentalApplicationFilter({
         setIsFilterOpen(false);
     };
 
-    const hasActiveFilters = 
-        (statusFilter && statusFilter !== 'all') ||
-        dateSortFilter !== '';
+    const hasActiveFilters =
+        (statusFilter && statusFilter !== 'all') || dateSortFilter !== '';
 
     return (
         <div className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 px-2 sm:px-3 py-2 sm:py-3 transition-colors duration-300">
@@ -118,7 +117,10 @@ export default function RentalApplicationFilter({
                 </div>
 
                 {/* Filter Dropdown - Two columns on mobile */}
-                <DropdownMenu open={isFilterOpen} onOpenChange={setIsFilterOpen}>
+                <DropdownMenu
+                    open={isFilterOpen}
+                    onOpenChange={setIsFilterOpen}
+                >
                     <DropdownMenuTrigger asChild>
                         <Button
                             variant="outline"

@@ -20,11 +20,11 @@ export interface PageProps {
 }
 
 export interface Stall {
-    id: string;
+    id: number;
     name: string;
     status: 'available' | 'occupied' | 'reserved';
     stall_number: string;
-    establishment: 'terminal' | 'public_market' | 'public_gymnasium';
+    establishment: 'public_market' | 'public_gymnasium' | 'bus_terminal' | 'lambago_cafe_barangay_6' | 'lambago_cafe_barangay_3';
     rental_rate: number;
     x?: number;
     y?: number;
@@ -70,3 +70,56 @@ export interface SubmissionData {
     contact_number: string;
     selectedStall: string;
 }
+
+export interface Application {
+    id: string;
+    applicationNumber: string;
+    stallId: string;
+    stallNumber: string;
+    stallLocation: string;
+    applicationDate: string;
+    status: 'pending' | 'approved' | 'rejected' | 'under_review';
+    paymentStatus?: 'full_pay' | 'partial_pay';
+    monthlyRent: number;
+    submittedBy: string;
+    reviewedBy?: string;
+    reviewDate?: string;
+    notes?: string;
+}
+
+export interface Filters {
+    search: string;
+    statusFilter: string;
+    dateSortFilter: '' | 'asc' | 'desc';
+}
+
+export const STALL_STATUS = {
+    under_maintenance: '/FloorPlanMaps/StallImages/Under_Maintenance_Stall.svg',
+    occupied: '/FloorPlanMaps/StallImages/Occupied_Stall.svg',
+    missed_payments: '/FloorPlanMaps/StallImages/Missed_Payments_Stall.svg',
+    available: '/FloorPlanMaps/StallImages/Vacant_Stall.svg',
+} as const;
+
+// Helper function to get SVG path based on status
+export const getStallStatusSvg = (status: string, isOccupied: boolean): string => {
+    if (isOccupied) {
+        return STALL_STATUS.occupied;
+    }
+    
+    switch (status) {
+        case 'maintenance':
+            return STALL_STATUS.under_maintenance;
+        case 'occupied':
+            return STALL_STATUS.occupied;
+        case 'missed_payments':
+            return STALL_STATUS.missed_payments;
+        case 'available':
+        default:
+            return STALL_STATUS.available;
+    }
+};
+
+export const ESTABLISHMENT_MAPS = {
+    public_gymnasium: '/FloorPlanMaps/Public_Gymnasium_Floor_Plan.svg',
+    lambago_cafe_barangay_6: '/FloorPlanMaps/Lambago_Cafe_BG6.svg',
+} as const;

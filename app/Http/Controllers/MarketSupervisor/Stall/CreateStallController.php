@@ -5,23 +5,17 @@ namespace App\Http\Controllers\MarketSupervisor\Stall;
 use App\Http\Controllers\Controller;
 use App\Models\Establishment;
 use App\Models\Stall;
-use Illuminate\Http\Request;
+use App\Http\Requests\MarketSupervisorRequest\StoreStallRequest;
 
 class CreateStallController extends Controller
 {
     /**
      * Create a new stall.
      */
-    public function __invoke(Request $request)
+    public function __invoke(StoreStallRequest $request)
     {
-        $validated = $request->validate([
-            'stall_number' => 'required|string|max:200|unique:stalls,stall_number',
-            'status' => 'required|in:available,occupied,reserved,maintenance',
-            'rental_rate' => 'required|numeric|min:0',
-            'establishment' => 'required|in:public_market,public_gymnasium,bus_terminal,lambago_cafe_barangay_6,lambago_cafe_barangay_3',
-            'svg_cell_id' => 'required|string|max:255',
-            'section_id' => 'required_if:establishment,public_market|nullable|exists:sections,section_id',
-        ]);
+
+        $validated = $request->validated();
 
         // Check uniqueness of svg_cell_id + establishment
         $exists = Stall::where('svg_cell_id', $validated['svg_cell_id'])
@@ -58,16 +52,9 @@ class CreateStallController extends Controller
     /**
      * Get default section ID for establishment.
      */
-    private function getDefaultSectionId(string $establishment): int
+    private function getAllEstablishments()
     {
-        $sectionMap = [
-            'public_market' => 1,    // Meat Section
-            'public_gymnasium' => 4, // Gymnasium
-            'bus_terminal' => 1,     // Meat Section
-            'lambago_cafe' => 1,     // Meat Section
-        ];
-
-        return $sectionMap[$establishment] ?? 1;
+       return Establishment::pluck('name');
     }
 
     /**
@@ -115,6 +102,7 @@ class CreateStallController extends Controller
             'establishment' => $stall->establishment,
             'svg_cell_id' => $stall->svg_cell_id,
             'section_id' => $stall->section_id,
+            'establishments' => $this->getAllEstablishments(),
         ];
     }
 }
