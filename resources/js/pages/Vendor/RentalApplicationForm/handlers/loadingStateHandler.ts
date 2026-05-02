@@ -1,0 +1,322 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { Stall } from '../types';
+
+export interface LoadingStateHandlerProps {
+    onDataLoadStart?: () => void;
+    onDataLoadComplete?: () => void;
+    onSvgLoadStart?: () => void;
+    onSvgLoadComplete?: () => void;
+    onSvgProcessingStart?: () => void;
+    onSvgProcessingComplete?: () => void;
+}
+
+export interface LoadingState {
+    isLoading: boolean;
+    isSvgLoaded: boolean;
+    isSvgProcessed: boolean;
+    isFullyLoaded: boolean;
+    error: string | null;
+}
+
+export interface LoadingStateActions {
+    startDataLoading: () => void;
+    completeDataLoading: () => void;
+    startSvgLoading: () => void;
+    completeSvgLoading: () => void;
+    startSvgProcessing: () => void;
+    completeSvgProcessing: () => void;
+    setError: (error: string | null) => void;
+    clearError: () => void;
+    resetLoadingStates: () => void;
+}
+
+/**
+ * Custom hook to manage all loading states for the rental application form
+ * Handles data fetching, SVG loading, and SVG processing states
+ */
+export function useLoadingStateHandler(props: LoadingStateHandlerProps = {}): LoadingState & LoadingStateActions {
+    // Destructure props to avoid useCallback dependency issues
+    const {
+        onDataLoadStart,
+        onDataLoadComplete,
+        onSvgLoadStart,
+        onSvgLoadComplete,
+        onSvgProcessingStart,
+        onSvgProcessingComplete,
+    } = props;
+
+    // Individual loading states
+    const [isLoading, setIsLoading] = useState(false);
+    const [isSvgLoaded, setIsSvgLoaded] = useState(false);
+    const [isSvgProcessed, setIsSvgProcessed] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    // Global loading timeout to prevent infinite loading
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            // Check if SVG is actually rendered before forcing completion
+            const svgObject = document.querySelector('object[data*="Public_Gymnasium_Floor_Plan.svg"]') as HTMLObjectElement;
+            const svgDoc = svgObject?.contentDocument;
+            const hasElements = svgDoc?.querySelectorAll('[data-cell-id]').length || 0;
+            
+            // Only force completion if SVG is rendered and has elements, or if no SVG is found
+            if (svgDoc && hasElements > 0) {
+                setIsSvgLoaded(true);
+                setIsSvgProcessed(true);
+            } else if (!svgDoc) {
+                // If SVG document is not accessible, force completion anyway
+                setIsSvgLoaded(true);
+                setIsSvgProcessed(true);
+            }
+            // If SVG exists but has no elements, wait for normal processing
+        }, 3000); // 3 second global timeout
+        
+        return () => clearTimeout(timeout);
+    }, []); // Empty dependency array - run only once
+
+    // Combined loading state - waits for all processes to complete
+    const isFullyLoaded = useMemo(() => {
+        return !isLoading && isSvgLoaded && isSvgProcessed;
+    }, [isLoading, isSvgLoaded, isSvgProcessed]);
+
+    // Data loading actions
+    const startDataLoading = useCallback(() => {
+        setIsLoading(true);
+        setError(null);
+        onDataLoadStart?.();
+    }, [onDataLoadStart]);
+
+    const completeDataLoading = useCallback(() => {
+        setIsLoading(false);
+        onDataLoadComplete?.();
+    }, [onDataLoadComplete]);
+
+    // SVG loading actions
+    const startSvgLoading = useCallback(() => {
+        setIsSvgLoaded(false);
+        onSvgLoadStart?.();
+    }, [onSvgLoadStart]);
+
+    const completeSvgLoading = useCallback(() => {
+        setIsSvgLoaded(true);
+        onSvgLoadComplete?.();
+    }, [onSvgLoadComplete]);
+
+    // SVG processing actions
+    const startSvgProcessing = useCallback(() => {
+        setIsSvgProcessed(false);
+        onSvgProcessingStart?.();
+    }, [onSvgProcessingStart]);
+
+    const completeSvgProcessing = useCallback(() => {
+        setIsSvgProcessed(true);
+        onSvgProcessingComplete?.();
+    }, [onSvgProcessingComplete]);
+
+    // Error handling
+    const setErrorState = useCallback((newError: string | null) => {
+        setError(newError);
+    }, []);
+
+    const clearError = useCallback(() => {
+        setError(null);
+    }, []);
+
+    // Reset all loading states
+    const resetLoadingStates = useCallback(() => {
+        setIsLoading(false);
+        setIsSvgLoaded(false);
+        setIsSvgProcessed(false);
+        setError(null);
+    }, []);
+
+    return {
+        // State
+        isLoading,
+        isSvgLoaded,
+        isSvgProcessed,
+        isFullyLoaded,
+        error,
+        
+        // Actions
+        startDataLoading,
+        completeDataLoading,
+        startSvgLoading,
+        completeSvgLoading,
+        startSvgProcessing,
+        completeSvgProcessing,
+        setError: setErrorState,
+        clearError,
+        resetLoadingStates,
+    };
+}
+
+/**
+ * Enhanced SVG load handler that integrates with loading state management
+ * Tracks SVG element processing and completion
+ */
+export interface SvgLoadHandlerProps {
+    svgElementsRef: React.RefObject<Map<string, Element> | null>;
+    stallMap: Map<string, Stall>;
+    occupiedSet: Set<string>;
+    applyStallStyling: (el: Element, svgPath: string) => void;
+    getStallStatusSvg: (status: string, isOccupied: boolean) => string;
+    completeSvgLoading: () => void;
+    completeSvgProcessing: () => void;
+    onClickHandler: (event: MouseEvent, svgCellId: string, cellElement: Element) => void;
+}
+
+export function useSvgLoadHandler({
+    svgElementsRef,
+    stallMap,
+    occupiedSet,
+    applyStallStyling,
+    getStallStatusSvg,
+    completeSvgLoading,
+    completeSvgProcessing,
+    onClickHandler
+}: SvgLoadHandlerProps) {
+    
+    const handleSvgLoad = useCallback(
+        (e: React.SyntheticEvent<HTMLObjectElement>) => {
+            const svgDoc = (e.target as HTMLObjectElement).contentDocument;
+            if (!svgDoc) {
+                return;
+            }
+
+            // Mark SVG as loaded
+            completeSvgLoading();
+
+            // Wait for SVG to be fully rendered
+            setTimeout(() => {
+                // Add click listener to SVG document
+                svgDoc.addEventListener('click', async (event: MouseEvent) => {
+                    event.stopPropagation();
+
+                    // Find the closest element with a data-cell-id
+                    const target = event.target as SVGElement;
+                    const cellElement = target.closest('[data-cell-id]');
+
+                    if (!cellElement) {
+                        return;
+                    }
+
+                    // Only respond to elements that contain a <rect> (stall shapes)
+                    const rect = cellElement.querySelector('rect');
+                    if (!rect) {
+                        return;
+                    }
+
+                    const svgCellId = cellElement.getAttribute('data-cell-id');
+                    if (!svgCellId) return;
+
+                    // Delegate click handling to the provided handler
+                    onClickHandler(event, svgCellId, cellElement);
+                });
+
+                // Process and cache all clickable stall elements
+                svgElementsRef.current?.clear();
+                let processedCount = 0;
+                const totalElements = svgDoc.querySelectorAll('[data-cell-id]').length;
+                
+                svgDoc.querySelectorAll('[data-cell-id]').forEach((el) => {
+                    const id = el.getAttribute('data-cell-id');
+                    if (!id) return;
+
+                    // Only cache elements that have a rect child (stall shapes)
+                    const rect = el.querySelector('rect');
+                    if (!rect) return;
+
+                    svgElementsRef.current?.set(id, el);
+                    (el as HTMLElement).style.cursor = 'pointer';
+
+                    // If this SVG element is linked to a stall, apply styling
+                    const stallData = stallMap.get(id);
+                    if (stallData) {
+                        const statusImagePath = getStallStatusSvg(stallData.status, occupiedSet.has(id));
+                        applyStallStyling(rect, statusImagePath);
+                    }
+                    
+                    processedCount++;
+                    
+                    // Mark as processed when all elements are handled
+                    if (processedCount === totalElements) {
+                        completeSvgProcessing();
+                    }
+                });
+                
+                // If no elements found, mark as processed anyway
+                if (totalElements === 0) {
+                    completeSvgProcessing();
+                }
+
+                // Add a timeout fallback to prevent infinite loading
+                setTimeout(() => {
+                    // Check if processing is still incomplete after 2 seconds
+                    const currentProcessed = svgElementsRef.current?.size || 0;
+                    if (currentProcessed < totalElements || totalElements === 0) {
+                        completeSvgProcessing();
+                    }
+                }, 2000); // 2 second timeout
+            }, 100); // Small delay to ensure SVG is fully rendered
+        },
+        [
+            svgElementsRef,
+            stallMap,
+            occupiedSet,
+            applyStallStyling,
+            getStallStatusSvg,
+            completeSvgLoading,
+            completeSvgProcessing,
+            onClickHandler,
+        ]
+    );
+
+    return {
+        handleSvgLoad,
+    };
+}
+
+/**
+ * Data fetching handler that integrates with loading state management
+ */
+export interface DataFetchHandlerProps {
+    startDataLoading: () => void;
+    completeDataLoading: () => void;
+    setError: (error: string | null) => void;
+}
+
+export function useDataFetchHandler({
+    startDataLoading,
+    completeDataLoading,
+    setError
+}: DataFetchHandlerProps) {
+    
+    const fetchOccupiedStalls = useCallback(async () => {
+        try {
+            startDataLoading();
+            setError(null);
+            
+            const response = await fetch('/api/stalls/occupied');
+            if (!response.ok) {
+                throw new Error('Failed to fetch occupied stalls');
+            }
+            
+            const data = await response.json();
+            const ids = (Object.values(data) as { svg_cell_id: string }[]).map((s) => s.svg_cell_id);
+            
+            return ids;
+        } catch (err) {
+            const errorMessage = err instanceof Error ? err.message : 'Unknown error occurred';
+            setError(errorMessage);
+            console.error('Error fetching occupied stalls:', err);
+            throw err;
+        } finally {
+            completeDataLoading();
+        }
+    }, [startDataLoading, completeDataLoading, setError]);
+
+    return {
+        fetchOccupiedStalls,
+    };
+}

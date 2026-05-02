@@ -20,7 +20,6 @@ export function useRentalApplicationForm(vendorData?: RentalApplicationData) {
     const nextStep = () => {
         if (currentStep < 4) setCurrentStep(currentStep + 1);
     };
-
     const prevStep = () => {
         if (currentStep > 1) setCurrentStep(currentStep - 1);
     };
@@ -31,6 +30,10 @@ export function useRentalApplicationForm(vendorData?: RentalApplicationData) {
 
     const handleInputChange = (field: keyof RentalApplicationData, value: string) => {
         setFormData((prev) => ({ ...prev, [field]: value }));
+    };
+
+    const handleMapInteraction = () => {
+        setFormData((prev) => ({ ...prev, hasInteractedWithMap: true }));
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -78,6 +81,7 @@ export function useRentalApplicationForm(vendorData?: RentalApplicationData) {
         prevStep,
         isStepValid,
         handleInputChange,
+        handleMapInteraction,
         handleSubmit,
         resetForm,
     };

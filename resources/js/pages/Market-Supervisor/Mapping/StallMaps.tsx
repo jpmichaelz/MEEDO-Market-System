@@ -114,57 +114,54 @@ export default function StallMap({
                         setIsBulkEditModalOpen={setIsBulkEditModalOpen}
                     />
 
-                    {/* Map Container */}
-                    <div className="p-4">
-                        <MapContainer
-                            mapRef={mapRef}
-                            currentMap={currentMap}
-                            currentScale={currentScale}
-                            setCurrentScale={setCurrentScale}
-                            handleSvgLoad={handleSvgLoad}
-                            markerPos={markerPos}
-                            selectedStall={selectedStall}
-                        />
+                    {/* Map Container with Loading and Error States */}
+                    <div className="p-4 relative min-h-[400px]">
+                        {isLoading ? (
+                            <div className="flex items-center justify-center h-[400px] bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
+                                <div className="text-center">
+                                    <div className="animate-spin rounded-full h-10 w-10 border-3 border-blue-600 border-t-transparent mx-auto mb-3"></div>
+                                    <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">
+                                        Loading stall data...
+                                    </p>
+                                </div>
+                            </div>
+                        ) : error ? (
+                            <div className="flex items-center justify-center h-[400px] bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
+                                <div className="text-center max-w-sm mx-4">
+                                    <div className="text-red-600 mb-3">
+                                        <svg
+                                            className="w-10 h-10 mx-auto"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            viewBox="0 0 24 24"
+                                        >
+                                            <path
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                strokeWidth={2}
+                                                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                            />
+                                        </svg>
+                                    </div>
+                                    <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">
+                                        {error}
+                                    </p>
+                                </div>
+                            </div>
+                        ) : (
+                            <MapContainer
+                                mapRef={mapRef}
+                                currentMap={currentMap}
+                                currentScale={currentScale}
+                                setCurrentScale={setCurrentScale}
+                                handleSvgLoad={handleSvgLoad}
+                                markerPos={markerPos}
+                                selectedStall={selectedStall}
+                            />
+                        )}
                     </div>
                 </div>
             </div>
-
-            {/* Loading and error states */}
-            {isLoading && (
-                <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm">
-                    <div className="text-center p-6 bg-white dark:bg-gray-800 rounded-xl shadow-lg">
-                        <div className="animate-spin rounded-full h-10 w-10 border-3 border-blue-600 border-t-transparent mx-auto mb-3"></div>
-                        <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">
-                            Loading stall data...
-                        </p>
-                    </div>
-                </div>
-            )}
-
-            {error && (
-                <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm">
-                    <div className="text-center p-6 bg-white dark:bg-gray-800 rounded-xl shadow-lg max-w-sm mx-4">
-                        <div className="text-red-600 mb-3">
-                            <svg
-                                className="w-10 h-10 mx-auto"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                                />
-                            </svg>
-                        </div>
-                        <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">
-                            {error}
-                        </p>
-                    </div>
-                </div>
-            )}
 
             {/* Stall Drawer */}
             <Drawer isOpen={isDrawerOpen} onClose={clearSelection}>

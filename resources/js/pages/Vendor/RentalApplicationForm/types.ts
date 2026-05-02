@@ -36,6 +36,7 @@ export interface Stall {
     hours?: string;
     vendor?: string;
     price?: string;
+    svg_cell_id?: string;
 }
 
 export interface RentalApplicationData {
@@ -49,6 +50,7 @@ export interface RentalApplicationData {
     annualGrossIncome: string;
     contact_number: string;
     selectedStall: string;
+    hasInteractedWithMap: boolean;
 }
 
 export interface RentalApplicationModalProps {
@@ -98,6 +100,7 @@ export const STALL_STATUS = {
     occupied: '/FloorPlanMaps/StallImages/Occupied_Stall.svg',
     missed_payments: '/FloorPlanMaps/StallImages/Missed_Payments_Stall.svg',
     available: '/FloorPlanMaps/StallImages/Vacant_Stall.svg',
+    stall_selected: '/FloorPlanMaps/StallImages/selected_stall.svg',
 } as const;
 
 // Helper function to get SVG path based on status
@@ -123,3 +126,16 @@ export const ESTABLISHMENT_MAPS = {
     public_gymnasium: '/FloorPlanMaps/Public_Gymnasium_Floor_Plan.svg',
     lambago_cafe_barangay_6: '/FloorPlanMaps/Lambago_Cafe_BG6.svg',
 } as const;
+
+export interface StallColors {
+    fill: string;
+    stroke: string;
+    opacity: string;
+}
+
+export const STATUS_COLORS: Record<string, StallColors> = {
+    occupied: { fill: '#dc2626', stroke: '#991b1b', opacity: '0.7' },
+    reserved: { fill: '#f59e0b', stroke: '#d97706', opacity: '0.8' },
+    maintenance: { fill: '#6b7280', stroke: '#374151', opacity: '0.5' },
+    available: { fill: '#22c55e', stroke: '#16a34a', opacity: '1' },
+};

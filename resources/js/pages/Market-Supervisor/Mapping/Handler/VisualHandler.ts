@@ -143,10 +143,8 @@ export const useSvgInteractionHandler = (
                     });
                 }
 
-                console.log('SVG stall clicked:', svgCellId);
                 setSelectedStall(svgCellId);
                 setIsDrawerOpen(true);
-                console.log('Drawer should be opening now');
 
                 // Use cached stall data first, no API call needed for initial display
                 const stallData = stallMap.get(svgCellId);

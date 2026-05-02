@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Contracts\Validation\Validator;
 
 class StoreRentalApplicationRequest extends FormRequest
 {
@@ -39,7 +40,7 @@ class StoreRentalApplicationRequest extends FormRequest
         ];
     }
 
-    protected function failedValidation(\Illuminate\Contracts\Validation\Validator $validator)
+    protected function failedValidation(Validator $validator)
     {
         Log::error('🚨 VALIDATION FAILED', [
             'errors' => $validator->errors()->all(),

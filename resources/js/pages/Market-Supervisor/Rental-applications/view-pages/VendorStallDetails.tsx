@@ -7,8 +7,8 @@ import {
     Store,
     User,
 } from 'lucide-react';
-
 import React from 'react';
+
 import { Badge } from '@/components/ui/badge';
 
 import type { RentalApplicationProps } from '../types';
@@ -25,153 +25,184 @@ export function VendorStallDetails({
     return (
         <div className="flex flex-col overflow-y-auto">
             {/* Stall Information */}
-            <div className="grid grid-cols-3 gap-2 text-[11px] mb-4">
-                <DetailRow
-                    label="Stall ID"
-                    value={`#${application?.stall?.stall_id}`}
-                    icon={<Hash size={13} />}
-                />
-                <DetailRow
-                    label="Stall Number"
-                    value={application?.stall?.stall_number || 'N/A'}
-                    icon={<Store size={13} />}
-                />
-                <DetailRow
-                    label="Establishment"
-                    value={
-                        ESTABLISHMENT_LABELS[
-                            application?.stall?.establishment || ''
-                        ]
-                    }
-                    icon={<MapPin size={13} />}
-                />
-                <DetailRow
-                    label="Rental Rate"
-                    value={
-                        application?.stall?.rental_rate
-                            ? `₱${Number(application.stall.rental_rate).toLocaleString()}`
-                            : '—'
-                    }
-                    icon={<PhilippinePeso size={13} />}
-                />
-                <DetailRow
-                    label="Stall Status"
-                    value={application?.stall?.status || 'N/A'}
-                    icon={<Store size={13} />}
-                />
-                <DetailRow
-                    label="Application ID"
-                    value={`#${application?.application_id}`}
-                    icon={<Hash size={13} />}
-                />
-                <DetailRow
-                    label="Vendor ID"
-                    value={`#${application?.vendor?.vendor_id}`}
-                    icon={<Hash size={13} />}
-                />
-                <DetailRow
-                    label="Full Name"
-                    value={`${application?.vendor?.first_name || ''} ${application?.vendor?.last_name || ''}`}
-                    icon={<User size={13} />}
-                />
-                <DetailRow
-                    label="Contact Number"
-                    value={application?.vendor?.contact_number || '—'}
-                    icon={<Phone size={13} />}
-                />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px] mb-4">
+                {/* Stall Details Section */}
+                <div className="space-y-3">
+                    <div className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2 uppercase tracking-wide">
+                        Stall Information
+                    </div>
+                    <DetailRow
+                        label="Stall ID"
+                        value={`#${application?.stall?.stall_id}`}
+                        icon={<Hash size={13} />}
+                    />
+                    <DetailRow
+                        label="Stall Number"
+                        value={application?.stall?.stall_number || 'N/A'}
+                        icon={<Store size={13} />}
+                    />
+                    <DetailRow
+                        label="Establishment"
+                        value={
+                            ESTABLISHMENT_LABELS[
+                                application?.stall?.establishment || ''
+                            ]
+                        }
+                        icon={<MapPin size={13} />}
+                    />
+                    <DetailRow
+                        label="Rental Rate"
+                        value={
+                            application?.stall?.rental_rate
+                                ? `₱${Number(application.stall.rental_rate).toLocaleString()}`
+                                : '—'
+                        }
+                        icon={<PhilippinePeso size={13} />}
+                    />
+                    <DetailRow
+                        label="Stall Status"
+                        value={application?.stall?.status || 'N/A'}
+                        icon={<Store size={13} />}
+                    />
+                </div>
+
+                {/* Vendor Details Section */}
+                <div className="space-y-3">
+                    <div className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2 uppercase tracking-wide">
+                        Vendor Information
+                    </div>
+                    <DetailRow
+                        label="Application ID"
+                        value={`#${application?.application_id}`}
+                        icon={<Hash size={13} />}
+                    />
+                    <DetailRow
+                        label="Vendor ID"
+                        value={`#${application?.vendor?.vendor_id}`}
+                        icon={<Hash size={13} />}
+                    />
+                    <DetailRow
+                        label="Full Name"
+                        value={`${application?.vendor?.first_name || ''} ${application?.vendor?.last_name || ''}`}
+                        icon={<User size={13} />}
+                    />
+                    <DetailRow
+                        label="Contact Number"
+                        value={application?.vendor?.contact_number || '—'}
+                        icon={<Phone size={13} />}
+                    />
+                </div>
             </div>
             {/* Rental Status Block */}
             <div className="mb-4">
-                <div
-                    className={`p-4 rounded-lg border ${
-                        application?.application_status === 'approved'
-                            ? 'bg-green-100 border-green-300 dark:bg-green-950/30 dark:border-green-700'
-                            : application?.application_status === 'under_review'
-                              ? 'bg-blue-50 border-blue-200 dark:bg-blue-950/30 dark:border-blue-900'
-                              : application?.application_status === 'rejected'
-                                ? 'bg-red-50/70 border-red-200 dark:bg-red-950/20 dark:border-red-800'
-                                : 'bg-amber-50/70 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
-                    }`}
-                >
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                            <FileCheck size={18} />
-                            <span className="font-semibold text-sm">
-                                Rental Application Status
-                            </span>
-                        </div>
-                        <Badge
-                            variant="outline"
-                            className={`text-xs px-2.5 py-0.5 font-bold uppercase ${getStatusColor(application?.application_status || 'pending')}`}
-                        >
-                            {
-                                STATUS_LABELS[
-                                    application?.application_status || 'pending'
-                                ]
-                            }
-                        </Badge>
-                    </div>
+                <div className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-3 uppercase tracking-wide">
+                    Application Status & Timeline
+                </div>
 
-                    <div className="mt-2.5 pt-2.5 border-t text-[10px] grid grid-cols-2 gap-2">
-                        <div>
-                            Submitted by:{' '}
-                            <span className="font-medium">
-                                {application?.vendor.first_name}{' '}
-                                {application?.vendor.last_name}
-                            </span>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    {/* Status Information */}
+                    <div className="space-y-3">
+                        <div
+                            className={`p-4 rounded-lg border ${
+                                application?.application_status === 'approved'
+                                    ? 'bg-green-100 border-green-300 dark:bg-green-950/30 dark:border-green-700'
+                                    : application?.application_status ===
+                                        'under_review'
+                                      ? 'bg-blue-50 border-blue-200 dark:bg-blue-950/30 dark:border-blue-900'
+                                      : application?.application_status ===
+                                          'rejected'
+                                        ? 'bg-red-50/70 border-red-200 dark:bg-red-950/20 dark:border-red-800'
+                                        : 'bg-amber-50/70 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
+                            }`}
+                        >
+                            <div className="flex items-center justify-between mb-3">
+                                <div className="flex items-center gap-2">
+                                    <FileCheck size={16} />
+                                    <span className="font-semibold text-sm">
+                                        Status
+                                    </span>
+                                </div>
+                                <Badge
+                                    variant="outline"
+                                    className={`text-xs px-2.5 py-0.5 font-bold uppercase ${getStatusColor(application?.application_status || 'pending')}`}
+                                >
+                                    {
+                                        STATUS_LABELS[
+                                            application?.application_status ||
+                                                'pending'
+                                        ]
+                                    }
+                                </Badge>
+                            </div>
                         </div>
-                        <div className="text-right">
-                            Date:{' '}
-                            <span className="font-medium">
-                                {application?.submitted_at
+
+                        <DetailRow
+                            label="Submitted By"
+                            value={`${application?.vendor?.first_name || ''} ${application?.vendor?.last_name || ''}`}
+                            icon={<User size={13} />}
+                        />
+                        <DetailRow
+                            label="Submitted Date"
+                            value={
+                                application?.submitted_at
                                     ? new Date(
                                           application.submitted_at,
                                       ).toLocaleDateString()
-                                    : '—'}
-                            </span>
-                        </div>
+                                    : '—'
+                            }
+                            icon={<FileCheck size={13} />}
+                        />
                     </div>
 
-                    {application?.reviewed_at && (
-                        <div className="mt-2.5 pt-2.5 border-t text-[10px] grid grid-cols-2 gap-2">
-                            <div>
-                                Reviewed by:{' '}
-                                <span className="font-medium">
-                                    ID #{application.reviewed_by}
-                                </span>
-                            </div>
-                            <div className="text-right">
-                                Date:{' '}
-                                <span className="font-medium">
-                                    {new Date(
-                                        application.reviewed_at,
-                                    ).toLocaleDateString()}
-                                </span>
-                            </div>
-                        </div>
-                    )}
+                    {/* Review Information */}
+                    <div className="space-y-3">
+                        {application?.reviewed_at && (
+                            <>
+                                <DetailRow
+                                    label="Reviewed By"
+                                    value={`ID #${application.reviewed_by}`}
+                                    icon={<Hash size={13} />}
+                                />
+                                <DetailRow
+                                    label="Reviewed Date"
+                                    value={
+                                        application.reviewed_at
+                                            ? new Date(
+                                                  application.reviewed_at,
+                                              ).toLocaleDateString()
+                                            : '—'
+                                    }
+                                    icon={<FileCheck size={13} />}
+                                />
+                            </>
+                        )}
 
-                    {application?.rejection_reason && (
-                        <div className="mt-2.5 pt-2 border-t">
-                            <div className="text-[10px] font-medium text-red-700 mb-1">
-                                Rejection Reason
-                            </div>
-                            <p className="text-[11px] bg-red-50/50 p-2 rounded border">
-                                {application.rejection_reason}
-                            </p>
-                        </div>
-                    )}
+                        {application?.rejection_reason && (
+                            <DetailRow
+                                label="Rejection Reason"
+                                value={application.rejection_reason}
+                                icon={<FileCheck size={13} />}
+                            />
+                        )}
+                    </div>
 
-                    {application?.notes && (
-                        <div className="mt-2.5 pt-2 border-t">
-                            <div className="text-[10px] font-medium mb-1">
-                                Notes
-                            </div>
-                            <p className="text-[11px] bg-slate-50/50 p-2 rounded border">
-                                {application.notes}
-                            </p>
-                        </div>
-                    )}
+                    {/* Additional Information */}
+                    <div className="space-y-3">
+                        {application?.notes && (
+                            <DetailRow
+                                label="Notes"
+                                value={application.notes}
+                                icon={<FileCheck size={13} />}
+                            />
+                        )}
+
+                        {/* Placeholder for future additional details */}
+                        {!application?.notes &&
+                            !application?.rejection_reason &&
+                            !application?.reviewed_at && (
+                                <DetailRow label="" value="" icon={<div />} />
+                            )}
+                    </div>
                 </div>
             </div>
         </div>

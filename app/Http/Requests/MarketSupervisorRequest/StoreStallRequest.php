@@ -3,6 +3,7 @@
 namespace App\Http\Requests\MarketSupervisorRequest;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Enums\UserRole;
 
 class StoreStallRequest extends FormRequest
 {
@@ -11,7 +12,7 @@ class StoreStallRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return auth()->user() && auth()->user()->role === 'market_supervisor';
+        return auth()->user() && auth()->user()->role === UserRole::SUPERVISOR;
     }
 
     /**

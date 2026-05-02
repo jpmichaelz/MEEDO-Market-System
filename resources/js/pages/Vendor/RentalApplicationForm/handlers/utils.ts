@@ -15,6 +15,7 @@ export const createInitialFormData = (vendorData?: RentalApplicationData): Renta
         annualGrossIncome: vendorData?.annualGrossIncome || '',
         contact_number: vendorData?.contact_number || '',
         selectedStall: vendorData?.selectedStall || '',
+        hasInteractedWithMap: false,
     };
 };
 
@@ -49,7 +50,7 @@ export const validateStep = (step: number, formData: RentalApplicationData): boo
         );
     }
     if (step === 2) {
-        return !!formData.selectedStall?.trim();
+        return !!(formData.selectedStall?.trim() && formData.hasInteractedWithMap);
     }
     return true;
 };
@@ -83,6 +84,7 @@ export const resetFormData = (vendorData?: RentalApplicationData): RentalApplica
         annualGrossIncome: vendorData?.annualGrossIncome || '',
         contact_number: vendorData?.contact_number || '',
         selectedStall: vendorData?.selectedStall || '',
+        hasInteractedWithMap: false,
     };
 };
 

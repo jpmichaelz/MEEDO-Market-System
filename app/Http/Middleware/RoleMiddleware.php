@@ -23,7 +23,7 @@ class RoleMiddleware
 
         $user = Auth::user();
 
-        if ($role !== null && $user->role?->value !== $role) {
+        if ($role !== null && (!$user->role || $user->role->value !== $role)) {
             abort(403, 'Unauthorized: You do not have the required role.');
         }
 

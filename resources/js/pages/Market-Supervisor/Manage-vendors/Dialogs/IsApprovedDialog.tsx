@@ -1,5 +1,3 @@
-import { AlertCircle, FileText, Upload } from 'lucide-react';
-import React from 'react';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -9,6 +7,8 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { AlertCircle, FileText, Upload } from 'lucide-react';
+import React from 'react';
 
 interface IsApprovedDialogProps {
     open: boolean;

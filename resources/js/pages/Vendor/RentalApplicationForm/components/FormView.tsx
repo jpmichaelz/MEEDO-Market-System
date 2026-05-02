@@ -31,13 +31,13 @@ interface FormViewProps {
             field: keyof RentalApplicationData,
             value: string,
         ) => void;
+        handleMapInteraction: () => void;
         handleSubmit: (e: React.FormEvent) => void;
         resetForm: () => void;
     };
 }
 
 export default function FormView({
-    vendorData,
     stalls,
     onBackToList,
     formState,
@@ -51,6 +51,7 @@ export default function FormView({
         prevStep,
         isStepValid,
         handleInputChange,
+        handleMapInteraction,
         handleSubmit,
         resetForm,
     } = formState;
@@ -169,6 +170,7 @@ export default function FormView({
                                     vendorData={formData}
                                     onInputChange={handleInputChange}
                                     stalls={stalls}
+                                    onMapInteraction={handleMapInteraction}
                                 />
                             </div>
 

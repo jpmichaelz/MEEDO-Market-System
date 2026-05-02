@@ -52,6 +52,20 @@ class CreateStallController extends Controller
     /**
      * Get default section ID for establishment.
      */
+    private function getDefaultSectionId(string $establishment): ?int
+    {
+        if ($establishment === 'public_market') {
+            // Get the first available section for public market
+            $section = \App\Models\Section::first();
+            return $section?->section_id;
+        }
+        
+        return null; // Other establishments don't require sections
+    }
+
+    /**
+     * Get all establishments.
+     */
     private function getAllEstablishments()
     {
        return Establishment::pluck('name');

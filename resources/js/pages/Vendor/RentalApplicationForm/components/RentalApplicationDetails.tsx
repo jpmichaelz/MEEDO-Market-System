@@ -10,6 +10,7 @@ interface RentalApplicationDetailsProps {
     vendorData?: RentalApplicationData;
     onInputChange?: (field: keyof RentalApplicationData, value: string) => void;
     stalls: Stall[];
+    onMapInteraction?: () => void;
 }
 
 // Main Component
@@ -18,6 +19,7 @@ export default function RentalApplicationDetails({
     vendorData,
     onInputChange,
     stalls,
+    onMapInteraction,
 }: RentalApplicationDetailsProps) {
     const handleChange = (
         field: keyof RentalApplicationData,
@@ -43,6 +45,7 @@ export default function RentalApplicationDetails({
                         onStallSelect={(stallId) =>
                             handleChange('selectedStall', stallId)
                         }
+                        onMapInteraction={onMapInteraction}
                     />
                 );
             case 3:

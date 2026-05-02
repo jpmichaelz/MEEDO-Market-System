@@ -13,6 +13,7 @@ export const transformStallData = (stalls: Stall[]) => {
         stall_number: stall.stall_number || stall.id.toString(),
         establishment: stall.establishment,
         rental_rate: stall.rental_rate,
+        svg_cell_id: stall.svg_cell_id, // Add this field
         x: 0,
         y: 0,
         occupied: stall.status === 'occupied',

@@ -6,13 +6,22 @@ import {
     useControls,
 } from 'react-zoom-pan-pinch';
 import { useMapHandlers } from '../../handlers/useMapHandlers';
-
+import type { Stall } from '../../types';
+import { LoadingAndErrorState } from '../LoadingState';
 import EstablishmentFilter from '../map/EstablishmentFilter';
 import MapLegend from '../map/MapLegend';
 import MapMarker from '../map/MapMarker';
 import ZoomControls from '../map/ZoomControls';
+import VendorDrawer from '../VendorDrawer';
+import VendorStallDrawer from '../VendorStallDrawer';
 import { transformStallData } from './common/utils';
-import type { Stall, StallSelectionStepProps } from './types';
+
+interface StallSelectionStepProps {
+    stalls: Stall[];
+    selectedStall: string | undefined;
+    onStallSelect: (stallId: string) => void;
+    onMapInteraction?: () => void;
+}
 
 interface MapContentProps {
     stalls: Stall[] | null;
@@ -93,6 +102,7 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
     stalls,
     selectedStall,
     onStallSelect,
+    onMapInteraction,
 }) => {
     const [selectedEstablishment, setSelectedEstablishment] =
         useState<string>('all');
@@ -104,7 +114,7 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
             return stalls;
         }
         return stalls.filter(
-            (stall) => stall.establishment === selectedEstablishment,
+            (stall: Stall) => stall.establishment === selectedEstablishment,
         );
     }, [stalls, selectedEstablishment]);
 
@@ -121,52 +131,32 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
             });
     }, []);
 
-    const { markerPos, handleSvgLoad, isLoading, error, checkingStall } =
-        useMapHandlers({
-            stalls: transformedStalls,
-            selectedStall,
-            onStallSelect,
-        });
+    const {
+        markerPos,
+        handleSvgLoad,
+        isFullyLoaded,
+        error,
+        checkingStall,
+        isDrawerOpen,
+        selectedStallData,
+        clearSelection,
+        updateStallSelectionVisuals,
+        getSelectedStallId,
+    } = useMapHandlers({
+        stalls: transformedStalls,
+        onStallSelect: (stallId) => {
+            onStallSelect(stallId);
+            onMapInteraction?.();
+        },
+    });
 
     return (
-        <div className="h-[calc(100vh-280px)] min-h-[400px] max-h-[800px] bg-gray-100 relative">
-            {/* Loading and error states */}
-            {isLoading && (
-                <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/90 backdrop-blur-sm">
-                    <div className="text-center p-6 bg-white rounded-xl shadow-lg">
-                        <div className="animate-spin rounded-full h-10 w-10 border-3 border-blue-600 border-t-transparent mx-auto mb-3"></div>
-                        <p className="text-sm text-gray-600 font-medium">
-                            Loading stall data...
-                        </p>
-                    </div>
-                </div>
-            )}
-
-            {error && (
-                <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/90 backdrop-blur-sm">
-                    <div className="text-center p-6 bg-white rounded-xl shadow-lg max-w-sm mx-4">
-                        <div className="text-red-600 mb-3">
-                            <svg
-                                className="w-10 h-10 mx-auto"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                                />
-                            </svg>
-                        </div>
-                        <p className="text-sm text-gray-600 font-medium">
-                            {error}
-                        </p>
-                    </div>
-                </div>
-            )}
-
+        <LoadingAndErrorState
+            isLoading={!isFullyLoaded}
+            error={error}
+            loadingMessage="Loading stall data..."
+            className="h-[calc(100vh-280px)] min-h-[400px] max-h-[800px] bg-gray-100"
+        >
             {/* Layout Container */}
             <div className="flex h-full overflow-hidden">
                 {/* Legend Header */}
@@ -198,12 +188,26 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
                             onStallSelect={onStallSelect}
                             markerPos={markerPos}
                             handleSvgLoad={handleSvgLoad}
-                            checkingStall={checkingStall}
+                            checkingStall={!!checkingStall}
                         />
                     </TransformWrapper>
                 </div>
             </div>
-        </div>
+
+            {/* Vendor Stall Drawer */}
+            <VendorDrawer isOpen={isDrawerOpen} onClose={clearSelection}>
+                {selectedStallData && (
+                    <VendorStallDrawer
+                        stall={selectedStallData}
+                        currentEstablishment={selectedEstablishment}
+                        onStallSelect={onStallSelect}
+                        onUpdateStallVisuals={updateStallSelectionVisuals}
+                        getSelectedStallId={getSelectedStallId}
+                        onClose={clearSelection}
+                    />
+                )}
+            </VendorDrawer>
+        </LoadingAndErrorState>
     );
 };
 
