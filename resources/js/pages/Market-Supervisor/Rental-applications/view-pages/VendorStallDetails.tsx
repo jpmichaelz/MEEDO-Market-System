@@ -8,8 +8,8 @@ import {
     User,
 } from 'lucide-react';
 
-import React from 'react';
 import { Badge } from '@/components/ui/badge';
+import React from 'react';
 
 import type { RentalApplicationProps } from '../types';
 import { ESTABLISHMENT_LABELS, STATUS_LABELS } from '../types';
