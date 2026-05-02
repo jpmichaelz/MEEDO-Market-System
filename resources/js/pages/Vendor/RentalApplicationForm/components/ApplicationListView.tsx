@@ -1,0 +1,146 @@
+import { Plus } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+
+import type { Application, Filters, Stall } from '../types';
+import ApplicationStats from './ApplicationStats';
+import RentalApplicationFilter from './RentalApplicationFilter';
+import RentalApplicationTable from './RentalApplicationTable';
+
+interface ApplicationListViewProps {
+    applications: Application[];
+    filters: Filters;
+    setFilters: (filters: Filters) => void;
+    onNewApplication: () => void;
+    stalls: Stall[];
+}
+
+// Status badge utility
+const getStatusBadge = (status: string) => {
+    const statusConfig = {
+        pending: { variant: 'secondary' as const, label: 'Pending' },
+        approved: { variant: 'default' as const, label: 'Approved' },
+        rejected: { variant: 'destructive' as const, label: 'Rejected' },
+        under_review: { variant: 'outline' as const, label: 'Under Review' },
+    };
+
+    const config =
+        statusConfig[status as keyof typeof statusConfig] ||
+        statusConfig.pending;
+
+    return (
+        <span
+            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                config.variant === 'secondary'
+                    ? 'bg-yellow-100 text-yellow-800'
+                    : config.variant === 'default'
+                      ? 'bg-green-100 text-green-800'
+                      : config.variant === 'destructive'
+                        ? 'bg-red-100 text-red-800'
+                        : 'bg-blue-100 text-blue-800'
+            }`}
+        >
+            {config.label}
+        </span>
+    );
+};
+
+// Export utility
+const exportToCSV = (applications: Application[]) => {
+    const csvContent = [
+        'Application Number,Stall Number,Location,Application Date,Status,Monthly Rent,Submitted By',
+        ...applications.map(
+            (app) =>
+                `${app.applicationNumber},${app.stallNumber},${app.stallLocation},${app.applicationDate},${app.status},${app.monthlyRent},${app.submittedBy}`,
+        ),
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'rental-applications.csv';
+    a.click();
+    window.URL.revokeObjectURL(url);
+};
+
+export default function ApplicationListView({
+    applications,
+    filters,
+    setFilters,
+    onNewApplication,
+    stalls,
+}: ApplicationListViewProps) {
+    const filteredApplications = applications.filter((app) => {
+        if (filters.search) {
+            const searchLower = filters.search.toLowerCase();
+            return (
+                app.applicationNumber?.toLowerCase().includes(searchLower) ||
+                app.stallNumber?.toLowerCase().includes(searchLower) ||
+                app.stallLocation?.toLowerCase().includes(searchLower) ||
+                app.submittedBy?.toLowerCase().includes(searchLower)
+            );
+        }
+        if (filters.statusFilter) {
+            return app.status === filters.statusFilter;
+        }
+        return true;
+    });
+
+    return (
+        <>
+            {/* Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
+                        Rental Applications
+                    </h1>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                        View and manage your rental application submissions.
+                    </p>
+                </div>
+                <div className="flex items-center gap-2">
+                    <Button
+                        onClick={onNewApplication}
+                        className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700"
+                    >
+                        <Plus className="w-4 h-4" />
+                        New Application
+                    </Button>
+                </div>
+            </div>
+
+            {/* Stats */}
+            <ApplicationStats applications={applications} />
+
+            {/* Filters */}
+            <RentalApplicationFilter
+                searchTerm={filters.search}
+                setSearchTerm={(value) =>
+                    setFilters((prev) => ({ ...prev, search: value }))
+                }
+                statusFilter={filters.statusFilter}
+                setStatusFilter={(value) =>
+                    setFilters((prev) => ({ ...prev, statusFilter: value }))
+                }
+                dateSortFilter={filters.dateSortFilter}
+                setDateSortFilter={(value) =>
+                    setFilters((prev) => ({ ...prev, dateSortFilter: value }))
+                }
+                onExportCSV={() => exportToCSV(applications)}
+                onExportPDF={() => window.print()}
+            />
+
+            {/* Table */}
+            <div className="overflow-hidden">
+                <RentalApplicationTable
+                    applications={filteredApplications}
+                    searchTerm={filters.search}
+                    statusFilter={filters.statusFilter}
+                    onViewDetails={() => {}}
+                    getStatusBadge={getStatusBadge}
+                />
+            </div>
+        </>
+    );
+}

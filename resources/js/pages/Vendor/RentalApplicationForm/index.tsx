@@ -1,0 +1,79 @@
+import { Head, usePage } from '@inertiajs/react';
+import { useState } from 'react';
+
+import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
+import type { BreadcrumbItem } from '@/types';
+
+import ApplicationListView from './components/ApplicationListView';
+import FormView from './components/FormView';
+import { useRentalApplicationForm } from './handlers/formHandler';
+
+import type {
+    Application,
+    Filters,
+    PageProps,
+    RentalApplicationData,
+    Stall,
+} from './types';
+
+// Constants
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Rental Applications', href: '/vendor/rental-application' },
+];
+
+interface RentalApplicationPageProps {
+    vendorData?: RentalApplicationData;
+    stalls: Stall[];
+    applications?: Application[];
+}
+
+// Main component
+export default function RentalApplicationPage({
+    vendorData,
+    stalls,
+    applications = [],
+}: RentalApplicationPageProps) {
+    usePage<PageProps>();
+
+    const [showForm, setShowForm] = useState(false);
+    const [filters, setFilters] = useState<Filters>({
+        search: '',
+        statusFilter: '',
+        dateSortFilter: '' as '' | 'asc' | 'desc',
+    });
+
+    const formState = useRentalApplicationForm(vendorData);
+
+    // Show form view
+    if (showForm) {
+        return (
+            <FormView
+                vendorData={vendorData}
+                stalls={stalls}
+                onBackToList={() => setShowForm(false)}
+                formState={formState}
+            />
+        );
+    }
+
+    // Default view - show application list
+    return (
+        <AppSidebarLayout breadcrumbs={breadcrumbs}>
+            <Head title="Rental Applications" />
+
+            <div className="p-3 sm:p-4 md:p-6 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
+                <div className="max-w-7xl mx-auto">
+                    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 p-4 sm:p-6 space-y-4 sm:space-y-6 transition-colors duration-300">
+                        <ApplicationListView
+                            applications={applications}
+                            filters={filters}
+                            setFilters={setFilters}
+                            onNewApplication={() => setShowForm(true)}
+                            stalls={stalls}
+                        />
+                    </div>
+                </div>
+            </div>
+        </AppSidebarLayout>
+    );
+}

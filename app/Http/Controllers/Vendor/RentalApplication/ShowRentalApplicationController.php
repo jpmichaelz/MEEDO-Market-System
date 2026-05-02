@@ -79,7 +79,7 @@ class ShowRentalApplicationController extends Controller
                 ]);
         }
 
-        return Inertia::render('Vendor/RentalApplicationForm/RentalApplicationHistory', [
+        return Inertia::render('Vendor/RentalApplicationForm/index', [
             'vendorData' => $vendorData,
             'stalls' => $stalls,
             'applications' => $applications,

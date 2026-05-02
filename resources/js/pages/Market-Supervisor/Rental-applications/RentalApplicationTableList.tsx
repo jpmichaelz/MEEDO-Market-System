@@ -1,13 +1,15 @@
-import type { ColumnDef } from '@tanstack/react-table';
-import { Eye, FileCheck } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/ui/data-table';
 import { Switch } from '@/components/ui/switch';
+import type { ColumnDef } from '@tanstack/react-table';
+import { Eye } from 'lucide-react';
 import { formatFilipinoTime } from '../Manage-vendors/Utils';
+import { ApproveConfirmationDialog } from './Dialog/ApproveConfirmation';
+import { useApproveConfirmation } from './Handler/ApproveConfirmation';
 
-interface RentalApplication {
+export interface RentalApplication {
     application_id: number;
     vendor_id: number;
     stall_id: number;
@@ -54,8 +56,10 @@ interface RentalApplicationTableListProps {
 }
 
 // Bulk Actions Component
-function RentalApplicationBulkActions({ selectedRows, onClearSelection }: { 
-    selectedRows: RentalApplication[]; 
+function RentalApplicationBulkActions({
+    selectedRows,
+}: {
+    selectedRows: RentalApplication[];
     onClearSelection: () => void;
 }) {
     const handleBulkApprove = () => {
@@ -95,8 +99,19 @@ export default function RentalApplicationTableList({
     loading = false,
     handleViewApplication,
     handleToggleApproval,
-    router,
 }: RentalApplicationTableListProps) {
+    // Approval confirmation hook
+    const {
+        isDialogOpen,
+        pendingApplication,
+        isApproving,
+        setIsDialogOpen,
+        showConfirmationDialog,
+        handleDialogConfirm,
+    } = useApproveConfirmation({
+        onToggleApproval: handleToggleApproval,
+    });
+
     const getInitials = (first: string, last: string) => {
         const firstInitial = first?.[0] || '';
         const lastInitial = last?.[0] || '';
@@ -139,10 +154,12 @@ export default function RentalApplicationTableList({
                         </Avatar>
                         <div className="flex flex-col">
                             <span className="font-semibold text-sm text-slate-900 dark:text-slate-100 tracking-tight">
-                                {app.vendor?.first_name || ''} {app.vendor?.last_name || ''}
+                                {app.vendor?.first_name || ''}{' '}
+                                {app.vendor?.last_name || ''}
                             </span>
                             <span className="text-[10px] text-muted-foreground">
-                                {app.vendor?.contact_number || app.vendor?.email}
+                                {app.vendor?.contact_number ||
+                                    app.vendor?.email}
                             </span>
                         </div>
                     </div>
@@ -172,16 +189,20 @@ export default function RentalApplicationTableList({
                             className={`w-2 h-2 rounded-full ${
                                 app.stall?.establishment === 'terminal'
                                     ? 'bg-blue-500'
-                                    : app.stall?.establishment === 'public_market'
+                                    : app.stall?.establishment ===
+                                        'public_market'
                                       ? 'bg-green-500'
-                                      : app.stall?.establishment === 'public_gymnasium'
+                                      : app.stall?.establishment ===
+                                          'public_gymnasium'
                                         ? 'bg-purple-500'
                                         : 'bg-gray-400'
                             }`}
                         />
                         <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
                             {app.stall?.establishment
-                                ? getEstablishmentDisplay(app.stall?.establishment)
+                                ? getEstablishmentDisplay(
+                                      app.stall?.establishment,
+                                  )
                                 : 'N/A'}
                         </span>
                     </div>
@@ -218,7 +239,9 @@ export default function RentalApplicationTableList({
                     <div className="flex items-center justify-center">
                         <Switch
                             checked={app.application_status === 'approved'}
-                            onCheckedChange={(checked: boolean) => handleToggleApproval(app, checked)}
+                            onCheckedChange={(checked: boolean) =>
+                                showConfirmationDialog(app, checked)
+                            }
                             className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-amber-500 cursor-pointer"
                             disabled={app.application_status === 'under_review'}
                         />
@@ -258,13 +281,24 @@ export default function RentalApplicationTableList({
     ];
 
     return (
-        <DataTable
-            columns={columns}
-            data={applications}
-            loading={loading}
-            bulkActions={RentalApplicationBulkActions}
-            enableRowSelection={true}
-            emptyMessage="No rental applications found"
-        />
+        <>
+            <DataTable
+                columns={columns}
+                data={applications}
+                loading={loading}
+                bulkActions={RentalApplicationBulkActions}
+                enableRowSelection={true}
+                emptyMessage="No rental applications found"
+            />
+
+            {/* Approval Confirmation Dialog */}
+            <ApproveConfirmationDialog
+                open={isDialogOpen}
+                onOpenChange={setIsDialogOpen}
+                application={pendingApplication}
+                onConfirm={handleDialogConfirm}
+                isApproving={isApproving}
+            />
+        </>
     );
 }

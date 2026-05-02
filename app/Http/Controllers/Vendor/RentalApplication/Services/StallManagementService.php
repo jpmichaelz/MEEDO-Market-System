@@ -7,12 +7,11 @@ use App\Models\Stall;
 class StallManagementService
 {
     /**
-     * Get available stalls for rental application.
+     * Get all stalls with status for rental application (copied from Market Supervisor logic).
      */
     public function getAvailableStalls(): array
     {
-        return Stall::where('status', 'available')
-            ->get()
+        $stalls = Stall::get()
             ->map(function ($stall) {
                 return [
                     'id' => $stall->stall_id,
@@ -21,9 +20,13 @@ class StallManagementService
                     'stall_number' => $stall->stall_number,
                     'establishment' => $stall->establishment,
                     'rental_rate' => $stall->rental_rate,
+                    'svg_cell_id' => $stall->svg_cell_id,
+                    'available' => $stall->status === 'available',
                 ];
             })
             ->toArray();
+        
+        return $stalls;
     }
 
     /**

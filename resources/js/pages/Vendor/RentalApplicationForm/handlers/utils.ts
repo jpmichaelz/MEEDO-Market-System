@@ -1,4 +1,4 @@
-import type { RentalApplicationData, SubmissionData } from './types';
+import type { RentalApplicationData, SubmissionData } from '../types';
 
 export const createInitialFormData = (vendorData?: RentalApplicationData): RentalApplicationData => {
     const savedData = localStorage.getItem('rental_form_data');
@@ -15,6 +15,7 @@ export const createInitialFormData = (vendorData?: RentalApplicationData): Renta
         annualGrossIncome: vendorData?.annualGrossIncome || '',
         contact_number: vendorData?.contact_number || '',
         selectedStall: vendorData?.selectedStall || '',
+        hasInteractedWithMap: false,
     };
 };
 
@@ -49,7 +50,7 @@ export const validateStep = (step: number, formData: RentalApplicationData): boo
         );
     }
     if (step === 2) {
-        return !!formData.selectedStall?.trim();
+        return !!(formData.selectedStall?.trim() && formData.hasInteractedWithMap);
     }
     return true;
 };
@@ -83,26 +84,7 @@ export const resetFormData = (vendorData?: RentalApplicationData): RentalApplica
         annualGrossIncome: vendorData?.annualGrossIncome || '',
         contact_number: vendorData?.contact_number || '',
         selectedStall: vendorData?.selectedStall || '',
+        hasInteractedWithMap: false,
     };
 };
 
-export const refreshSession = async (): Promise<boolean> => {
-    try {
-        const refreshResponse = await fetch('/vendor/rental-application/debug', {
-            method: 'GET',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-            },
-            credentials: 'same-origin',
-        });
-
-        if (!refreshResponse.ok) {
-            throw new Error('Session refresh failed');
-        }
-
-        const refreshData = await refreshResponse.json();
-        return refreshData.authenticated;
-    } catch {
-        return false;
-    }
-};

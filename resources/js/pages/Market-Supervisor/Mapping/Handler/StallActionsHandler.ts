@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { useCallback } from 'react';
 
 import type { Stall } from '../types';
@@ -55,16 +56,17 @@ export const useStallActionsHandler = (
 
     const saveStallData = useCallback(
         async (data: StallFormData, svgCellId: string): Promise<Stall> => {
-            try {
-                setIsSubmitting(true);
-                setSubmitError(null);
-                setSubmitSuccess(false);
+            setIsSubmitting(true);
+            setSubmitError(null);
+            setSubmitSuccess(false);
 
-                const existingStall = stallMap.get(svgCellId);
-                const isUpdate = !!existingStall;
+            const existingStall = stallMap.get(svgCellId);
+            const isUpdate = !!existingStall;
+
+            try {
 
                 const url = isUpdate ? `/api/stalls/${existingStall.id}` : '/api/stalls';
-                const method = isUpdate ? 'PUT' : 'POST';
+                const method = isUpdate ? 'put' : 'post';
 
                 const payload = {
                     ...data,
@@ -72,26 +74,34 @@ export const useStallActionsHandler = (
                     ...(isUpdate && { stall_id: existingStall.id }),
                 };
 
-                const response = await fetch(url, {
+                const response = await axios({
+                    url,
                     method,
                     headers: {
                         'Content-Type': 'application/json',
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                        'Accept': 'application/json',
                     },
-                    body: JSON.stringify(payload),
+                    withCredentials: true,
+                    data: payload,
                 });
 
-                if (!response.ok) {
-                    const errorData = await response.json().catch(() => ({}));
-                    throw new Error(errorData.message || `Failed to ${isUpdate ? 'update' : 'create'} stall`);
-                }
-
-                const savedStall = await response.json();
+                const savedStall = response.data;
                 setSubmitSuccess(true);
                 return savedStall;
-            } catch (err) {
+            } catch (err: unknown) {
                 console.error('Error saving stall data:', err);
-                setSubmitError(err instanceof Error ? err.message : 'Failed to save stall data');
+
+                let message = `Failed to ${isUpdate ? 'update' : 'create'} stall`;
+                
+                if (err && typeof err === 'object' && 'response' in err) {
+                    const axiosError = err as { response?: { data?: { message?: string } } };
+                    message = axiosError.response?.data?.message || message;
+                } else if (err instanceof Error) {
+                    message = err.message || message;
+                }
+
+                setSubmitError(message);
                 throw err;
             } finally {
                 setIsSubmitting(false);

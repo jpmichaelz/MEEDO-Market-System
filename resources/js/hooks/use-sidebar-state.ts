@@ -8,7 +8,7 @@ interface PageProps {
 
 /**
  * Hook to determine if sidebar should be collapsed based on current page
- * Returns true if sidebar should be collapsed (e.g., on Maps page)
+ * Returns true if sidebar should be collapsed (e.g., on Maps page or Vendor Stall Selection)
  */
 export function useSidebarState() {
     const page = usePage<PageProps>();
@@ -19,50 +19,63 @@ export function useSidebarState() {
         const url = page.props.url || '';
         const currentUrl = page.url;
         
-        // Debug logging - remove this after debugging
-        console.log('useSidebarState debug:', {
-            componentName,
-            url,
-            currentUrl,
-            allProps: page.props,
-            pageUrl: page.url
-        });
-        
-        // Check if we're on the Maps page using multiple methods
+        // Check if we're on pages that should collapse the sidebar
         const checks = [
             // Method 1: Component name check
             componentName && (
+                // Market Supervisor Components
                 componentName.includes('Market-Supervisor/Mapping/StallMaps') ||
                 componentName.includes('Market-Supervisor/Mapping') ||
+                
+                // Vendor Stall Selection Components (NEW)
+                componentName.includes('Vendor/RentalApplicationForm/RentalApplicationForm') ||
+                componentName.includes('Vendor/RentalApplicationForm/components/Steps/StallSelectionStep') ||
+                componentName.includes('Vendor/RentalApplicationForm/components/StallMap') ||
+                componentName.includes('Vendor/RentalApplicationForm/components/Steps/SelectedStallDisplay') ||
+                
+                // Generic Components (catch-all)
                 componentName.toLowerCase().includes('mapping') ||
                 componentName.toLowerCase().includes('map')
             ),
             
-            // Method 2: URL props check
-            url && (url.includes('/mapping') || url.includes('/map')),
+            // Method 2: URL props check - include vendor rental application route
+            url && (
+                url.includes('/mapping') || 
+                url.includes('/map') ||
+                url.includes('/vendor/rental-application')
+            ),
             
-            // Method 3: Page URL check (usePage().url)
-            currentUrl && (currentUrl.includes('/mapping') || currentUrl.includes('/map') || currentUrl.includes('/stall-mapping')),
+            // Method 3: Page URL check - include vendor rental application route
+            currentUrl && (
+                currentUrl.includes('/mapping') || 
+                currentUrl.includes('/map') || 
+                currentUrl.includes('/stall-mapping') ||
+                currentUrl.includes('/vendor/rental-application')
+            ),
             
-            // Method 4: Check if any prop contains mapping-related strings
+            // Method 4: Check if any prop contains mapping-related strings or rental application
             Object.keys(page.props).some(key => {
                 const value = page.props[key];
                 return typeof value === 'string' && (
                     value.includes('mapping') || 
                     value.includes('StallMaps') ||
-                    value.includes('stall-mapping')
+                    value.includes('stall-mapping') ||
+                    value.includes('rental-application')
                 );
             })
         ];
         
-        const isMapsPage = checks.some(check => check === true);
-        console.log('All checks:', checks, 'Final result:', isMapsPage);
+        const shouldCollapseSidebar = checks.some(check => check === true);
         
-        return isMapsPage;
+        return shouldCollapseSidebar;
     }, [page.props, page.url]);
     
     return {
         shouldCollapse,
-        isMapsPage: shouldCollapse
+        isMapsPage: shouldCollapse,
+        isVendorStallSelection: shouldCollapse && (
+            page.url?.includes('/vendor/rental-application') ||
+            page.props.component?.includes('Vendor/RentalApplicationForm')
+        )
     };
 }

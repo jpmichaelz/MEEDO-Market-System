@@ -7,8 +7,6 @@ interface DrawerProps {
 }
 
 export default function Drawer({ isOpen, onClose, children }: DrawerProps) {
-    console.log('Drawer render - isOpen:', isOpen);
-
     useEffect(() => {
         if (isOpen) {
             // Prevent background scrolling when drawer is open

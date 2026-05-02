@@ -36,7 +36,7 @@ class RentalApplicationController extends Controller
         $vendorData = $this->vendorProfileService->formatVendorData($vendor);
         $stalls = $this->stallManagementService->getAvailableStalls();
 
-        return Inertia::render('Vendor/RentalApplicationForm/RentalApplicationForm', [
+        return Inertia::render('Vendor/RentalApplicationForm/index', [
             'vendorData' => $vendorData,
             'stalls' => $stalls,
         ]);

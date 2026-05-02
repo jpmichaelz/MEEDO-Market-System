@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Archive, FileCheck, FileText, LayoutGrid } from 'lucide-react';
+import { FileCheck, LayoutGrid } from 'lucide-react';
 
 import { NavMain } from '@/components/nav-main';
 import type { MenuItem } from '@/components/sidebar/menuConfig';
@@ -76,19 +76,6 @@ export function AppSidebar() {
             icon: child.icon,
         })),
     }));
-
-    const footerNavItems: NavItem[] = [
-        {
-            title: 'Archive',
-            href: '/archive',
-            icon: Archive,
-        },
-        {
-            title: 'Logs',
-            href: '/logs',
-            icon: FileText,
-        },
-    ];
 
     return (
         <Sidebar

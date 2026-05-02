@@ -47,6 +47,17 @@ Route::get('/', function () {
     ]);
 })->name('home');
 
+// User authentication check endpoint
+Route::get('/user', function () {
+    if (auth()->check()) {
+        return response()->json([
+            'user' => auth()->user(),
+            'authenticated' => true
+        ]);
+    }
+    return response()->json(['authenticated' => false], 401);
+})->middleware('auth');
+
 // General Dashboard Route
 Route::get('/dashboard', function () {
     return Inertia::render('dashboard');
