@@ -2,7 +2,12 @@ import type { RentalApplicationData, SubmissionData } from '../types';
 
 export const createInitialFormData = (vendorData?: RentalApplicationData): RentalApplicationData => {
     const savedData = localStorage.getItem('rental_form_data');
-    if (savedData) return JSON.parse(savedData);
+    if (savedData) {
+        const parsedData = JSON.parse(savedData);
+        // Clear any pre-selected stall to prevent auto-selection
+        parsedData.selectedStall = '';
+        return parsedData;
+    }
 
     return {
         name: vendorData?.name || '',
@@ -14,21 +19,36 @@ export const createInitialFormData = (vendorData?: RentalApplicationData): Renta
         occupation: vendorData?.occupation || '',
         annualGrossIncome: vendorData?.annualGrossIncome || '',
         contact_number: vendorData?.contact_number || '',
-        selectedStall: vendorData?.selectedStall || '',
+        selectedStall: '', // Always start with no selection to prevent auto-selection
         hasInteractedWithMap: false,
     };
 };
 
 export const getInitialStep = (): number => {
     const savedStep = localStorage.getItem('rental_form_step');
-    if (savedStep) return parseInt(savedStep, 10);
+    const savedData = localStorage.getItem('rental_form_data');
+    
+    // Only restore the saved step if there's actual form data to restore
+    // This prevents jumping to step 4 when starting a new application
+    if (savedStep && savedData) {
+        const step = parseInt(savedStep, 10);
+        // Don't restore step 4 (processing/submit) as it should only be reached via explicit submission
+        return step === 4 ? 1 : step;
+    }
     return 1;
 };
 
 export const saveFormProgress = (step: number, data: RentalApplicationData, isSubmitted: boolean): void => {
     if (!isSubmitted) {
-        localStorage.setItem('rental_form_step', step.toString());
+        // Don't save step 4 to localStorage as it should only be reached via explicit submission
+        // This prevents the step from being restored incorrectly in new sessions
+        const stepToSave = step === 4 ? 3 : step;
+        localStorage.setItem('rental_form_step', stepToSave.toString());
         localStorage.setItem('rental_form_data', JSON.stringify(data));
+    } else {
+        // Clear localStorage when form is submitted to prevent step persistence
+        localStorage.removeItem('rental_form_step');
+        localStorage.removeItem('rental_form_data');
     }
 };
 
@@ -50,7 +70,14 @@ export const validateStep = (step: number, formData: RentalApplicationData): boo
         );
     }
     if (step === 2) {
-        return !!(formData.selectedStall?.trim() && formData.hasInteractedWithMap);
+        const isValid = !!(formData.selectedStall?.trim() && formData.hasInteractedWithMap);
+        console.log('Step 2 validation:', {
+            selectedStall: formData.selectedStall,
+            hasInteractedWithMap: formData.hasInteractedWithMap,
+            selectedStallTrimmed: formData.selectedStall?.trim(),
+            isValid
+        });
+        return isValid;
     }
     return true;
 };
@@ -73,6 +100,10 @@ export const prepareSubmissionData = (formData: RentalApplicationData): Submissi
 };
 
 export const resetFormData = (vendorData?: RentalApplicationData): RentalApplicationData => {
+    // Clear localStorage to ensure fresh start for new applications
+    localStorage.removeItem('rental_form_step');
+    localStorage.removeItem('rental_form_data');
+    
     return {
         name: vendorData?.name || '',
         address: vendorData?.address || '',
@@ -83,7 +114,7 @@ export const resetFormData = (vendorData?: RentalApplicationData): RentalApplica
         occupation: vendorData?.occupation || '',
         annualGrossIncome: vendorData?.annualGrossIncome || '',
         contact_number: vendorData?.contact_number || '',
-        selectedStall: vendorData?.selectedStall || '',
+        selectedStall: '', // Always clear selection on reset
         hasInteractedWithMap: false,
     };
 };

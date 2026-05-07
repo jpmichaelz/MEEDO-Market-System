@@ -12,17 +12,23 @@ export default function VendorDrawer({
     children,
 }: VendorDrawerProps) {
     useEffect(() => {
+        console.log('VendorDrawer useEffect, isOpen:', isOpen);
+
         if (isOpen) {
-            // Prevent background scrolling when drawer is open
-            document.body.style.overflow = 'hidden';
+            document.body.style.setProperty('overflow', 'hidden', 'important');
+            document.documentElement.style.setProperty(
+                'overflow',
+                'hidden',
+                'important',
+            );
         } else {
-            // Restore scrolling when drawer is closed
-            document.body.style.overflow = '';
+            document.body.style.removeProperty('overflow');
+            document.documentElement.style.removeProperty('overflow');
         }
 
-        // Cleanup on unmount
         return () => {
-            document.body.style.overflow = '';
+            document.body.style.removeProperty('overflow');
+            document.documentElement.style.removeProperty('overflow');
         };
     }, [isOpen]);
 

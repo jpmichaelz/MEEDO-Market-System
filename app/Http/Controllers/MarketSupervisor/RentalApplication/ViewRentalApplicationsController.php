@@ -34,6 +34,10 @@ class ViewRentalApplicationsController extends Controller
                 'application_id' => $app->application_id,
                 'application_status' => $app->application_status,
                 'submitted_at' => $app->submitted_at,
+                'reviewed_at' => $app->reviewed_at,
+                'reviewed_by' => $app->reviewed_by,
+                'rejection_reason' => $app->rejection_reason,
+                'notes' => $app->notes,
                 'vendor' => [
                     'vendor_id' => $app->vendor->vendor_id,
                     'user_id' => $app->vendor->user_id,

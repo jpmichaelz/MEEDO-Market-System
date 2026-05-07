@@ -1,10 +1,11 @@
+import type { ColumnDef } from '@tanstack/react-table';
+import { Eye, X } from 'lucide-react';
+
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/ui/data-table';
 import { Switch } from '@/components/ui/switch';
-import type { ColumnDef } from '@tanstack/react-table';
-import { Eye } from 'lucide-react';
 import { formatFilipinoTime } from '../Manage-vendors/Utils';
 import { ApproveConfirmationDialog } from './Dialog/ApproveConfirmation';
 import { useApproveConfirmation } from './Handler/ApproveConfirmation';
@@ -13,7 +14,12 @@ export interface RentalApplication {
     application_id: number;
     vendor_id: number;
     stall_id: number;
-    application_status: 'draft' | 'under_review' | 'approved' | 'pending';
+    application_status:
+        | 'draft'
+        | 'under_review'
+        | 'approved'
+        | 'pending'
+        | 'rejected';
     submitted_at: string;
     reviewed_at?: string;
     reviewed_by?: number;
@@ -52,7 +58,7 @@ interface RentalApplicationTableListProps {
         application: RentalApplication,
         checked: boolean,
     ) => void;
-    router: any;
+    handleRejectApplication: (application: RentalApplication) => void;
 }
 
 // Bulk Actions Component
@@ -99,6 +105,7 @@ export default function RentalApplicationTableList({
     loading = false,
     handleViewApplication,
     handleToggleApproval,
+    handleRejectApplication,
 }: RentalApplicationTableListProps) {
     // Approval confirmation hook
     const {
@@ -219,9 +226,11 @@ export default function RentalApplicationTableList({
                         className={`text-[10px] font-bold ${
                             app.application_status === 'approved'
                                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-900'
-                                : app.application_status === 'under_review'
-                                  ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/30 dark:text-blue-400 dark:border-blue-900'
-                                  : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900'
+                                : app.application_status === 'rejected'
+                                  ? 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-400 dark:border-red-900'
+                                  : app.application_status === 'under_review'
+                                    ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/30 dark:text-blue-400 dark:border-blue-900'
+                                    : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900'
                         }`}
                         variant="outline"
                     >
@@ -237,14 +246,33 @@ export default function RentalApplicationTableList({
                 const app = row.original;
                 return (
                     <div className="flex items-center justify-center">
-                        <Switch
-                            checked={app.application_status === 'approved'}
-                            onCheckedChange={(checked: boolean) =>
-                                showConfirmationDialog(app, checked)
-                            }
-                            className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-amber-500 cursor-pointer"
-                            disabled={app.application_status === 'under_review'}
-                        />
+                        <div className="relative group">
+                            <Switch
+                                checked={app.application_status === 'approved'}
+                                onCheckedChange={(checked: boolean) =>
+                                    showConfirmationDialog(app, checked)
+                                }
+                                className={`
+                                    data-[state=checked]:bg-emerald-500 
+                                    data-[state=unchecked]:bg-amber-500 
+                                    cursor-pointer
+                                    ${
+                                        app.application_status === 'rejected'
+                                            ? 'data-[state=unchecked]:bg-red-500 opacity-60 cursor-not-allowed'
+                                            : ''
+                                    }
+                                `}
+                                disabled={
+                                    app.application_status === 'under_review' ||
+                                    app.application_status === 'rejected'
+                                }
+                            />
+                            {app.application_status === 'rejected' && (
+                                <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-xs rounded px-2 py-1 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10">
+                                    Rejected - Cannot approve
+                                </div>
+                            )}
+                        </div>
                     </div>
                 );
             },
@@ -274,6 +302,22 @@ export default function RentalApplicationTableList({
                             <Eye className="h-3.5 w-3.5" />
                             View Details
                         </Button>
+                        {app.application_status !== 'rejected' &&
+                            app.application_status !== 'approved' && (
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-8 gap-1.5 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950 text-xs"
+                                    onClick={() => handleRejectApplication(app)}
+                                    disabled={
+                                        app.application_status ===
+                                        'under_review'
+                                    }
+                                >
+                                    <X className="h-3.5 w-3.5" />
+                                    Reject
+                                </Button>
+                            )}
                     </div>
                 );
             },

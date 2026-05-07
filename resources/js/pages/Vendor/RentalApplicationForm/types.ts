@@ -22,7 +22,7 @@ export interface PageProps {
 export interface Stall {
     id: number;
     name: string;
-    status: 'available' | 'occupied' | 'reserved';
+    status: 'available' | 'occupied' | 'reserved' | 'maintenance';
     stall_number: string;
     establishment: 'public_market' | 'public_gymnasium' | 'bus_terminal' | 'lambago_cafe_barangay_6' | 'lambago_cafe_barangay_3';
     rental_rate: number;
@@ -101,6 +101,7 @@ export const STALL_STATUS = {
     missed_payments: '/FloorPlanMaps/StallImages/Missed_Payments_Stall.svg',
     available: '/FloorPlanMaps/StallImages/Vacant_Stall.svg',
     stall_selected: '/FloorPlanMaps/StallImages/selected_stall.svg',
+    reserved: '/FloorPlanMaps/StallImages/reserved_stall.svg',
 } as const;
 
 // Helper function to get SVG path based on status
@@ -114,6 +115,8 @@ export const getStallStatusSvg = (status: string, isOccupied: boolean): string =
             return STALL_STATUS.under_maintenance;
         case 'occupied':
             return STALL_STATUS.occupied;
+        case 'reserved':
+            return STALL_STATUS.reserved; // Use occupied styling for reserved stalls
         case 'missed_payments':
             return STALL_STATUS.missed_payments;
         case 'available':
@@ -138,4 +141,5 @@ export const STATUS_COLORS: Record<string, StallColors> = {
     reserved: { fill: '#f59e0b', stroke: '#d97706', opacity: '0.8' },
     maintenance: { fill: '#6b7280', stroke: '#374151', opacity: '0.5' },
     available: { fill: '#22c55e', stroke: '#16a34a', opacity: '1' },
+    selected: { fill: '#3b82f6', stroke: '#1d4ed8', opacity: '1' },
 };

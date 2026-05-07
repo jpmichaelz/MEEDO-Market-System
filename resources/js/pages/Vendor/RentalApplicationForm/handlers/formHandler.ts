@@ -18,7 +18,9 @@ export function useRentalApplicationForm(vendorData?: RentalApplicationData) {
     );
 
     const nextStep = () => {
-        if (currentStep < 4) setCurrentStep(currentStep + 1);
+        if (currentStep < 3) { // Only allow moving from step 1→2 or 2→3
+            setCurrentStep(currentStep + 1);
+        }
     };
     const prevStep = () => {
         if (currentStep > 1) setCurrentStep(currentStep - 1);
@@ -38,30 +40,48 @@ export function useRentalApplicationForm(vendorData?: RentalApplicationData) {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!isStepValid()) return;
-
-        setIsSubmitting(true);
-        setCurrentStep(4);
-
-        // Simulate processing
-        await new Promise((resolve) => setTimeout(resolve, 2000));
-
-        const submissionData = prepareSubmissionData(formData);
-        const isSessionValid = await ApiHandler.refreshSession();
         
-        if (!isSessionValid) {
-            setIsSubmitting(false);
-            setCurrentStep(3);
+        // Only allow submission from step 3 (Review Details)
+        if (currentStep !== 3) {
+            console.error('Submission attempted from invalid step:', currentStep);
+            return;
+        }
+        
+        if (!isStepValid()) {
+            console.error('Form validation failed on step 3');
             return;
         }
 
-        const success = await ApiHandler.submitApplication(submissionData);
-        
-        if (success) {
-            setIsSubmitted(true);
-        } else {
+        setIsSubmitting(true);
+
+        try {
+            // Simulate processing
+            await new Promise((resolve) => setTimeout(resolve, 2000));
+
+            const submissionData = prepareSubmissionData(formData);
+            const isSessionValid = await ApiHandler.refreshSession();
+            
+            if (!isSessionValid) {
+                console.error('Session validation failed');
+                setIsSubmitting(false);
+                return; // Stay on step 3, don't change step
+            }
+
+            const success = await ApiHandler.submitApplication(submissionData);
+            
+            if (success) {
+                // Only move to step 4 AFTER successful submission
+                setCurrentStep(4);
+                setIsSubmitted(true);
+            } else {
+                console.error('API submission failed');
+                setIsSubmitting(false);
+                // Stay on step 3 for retry
+            }
+        } catch (error) {
+            console.error('Submission error:', error);
             setIsSubmitting(false);
-            setCurrentStep(3);
+            // Stay on step 3 for retry
         }
     };
 

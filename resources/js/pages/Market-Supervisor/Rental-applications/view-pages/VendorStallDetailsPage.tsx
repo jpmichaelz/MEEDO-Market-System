@@ -82,7 +82,7 @@ export function VendorStallDetailsPage({
 
                 {/* Main content */}
                 <div className="flex-1 overflow-hidden bg-slate-50/40 dark:bg-transparent p-2">
-                    <div className="h-full flex flex-col overflow-y-auto">
+                    <div className="h-full flex flex-col overflow-y-auto scroll-smooth scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-600 scrollbar-track-transparent">
                         {/* Stall Information Section */}
                         <div className="mb-4">
                             <div className="flex items-center gap-2 mb-3 px-1">

@@ -19,6 +19,30 @@ export const useApproveConfirmation = ({ onToggleApproval }: UseApproveConfirmat
      * @param checked - The desired approval state (true = approve, false = revoke)
      */
     const showConfirmationDialog = (application: RentalApplication, checked: boolean) => {
+        // Prevent approving rejected applications
+        if (application.application_status === 'rejected' && checked) {
+            Swal.fire({
+                title: 'Cannot Approve',
+                html: `
+                    <div class="text-left">
+                        <p class="mb-3">This application has been <strong class="text-red-600">rejected</strong> and cannot be approved.</p>
+                        <div class="bg-amber-50 border border-amber-200 rounded p-3 mb-3">
+                            <p class="text-sm"><strong>Options:</strong></p>
+                            <ul class="text-sm mt-2 ml-4">
+                                <li>• Create a new application for this vendor</li>
+                                <li>• Contact administrator for special approval</li>
+                            </ul>
+                        </div>
+                        <p class="text-xs text-gray-600">Rejection reason: ${application.rejection_reason || 'Not specified'}</p>
+                    </div>
+                `,
+                icon: 'warning',
+                confirmButtonText: 'I Understand',
+                confirmButtonColor: '#6366f1',
+            });
+            return;
+        }
+
         setPendingApplication(application);
         setIsApproving(checked);
         setIsDialogOpen(true);

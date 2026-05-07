@@ -160,10 +160,7 @@ export default function FormView({
                         />
 
                         {/* Form */}
-                        <form
-                            onSubmit={handleSubmit}
-                            className="mt-2 flex flex-col"
-                        >
+                        <div className="mt-2 flex flex-col">
                             <div className="bg-gray-50 dark:bg-gray-900 rounded-lg border flex-1 p-2">
                                 <RentalApplicationDetails
                                     currentStep={currentStep}
@@ -202,7 +199,7 @@ export default function FormView({
                                         </Button>
                                     )}
 
-                                    {currentStep < 3 ? (
+                                    {currentStep === 1 || currentStep === 2 ? (
                                         <Button
                                             type="button"
                                             onClick={nextStep}
@@ -216,7 +213,8 @@ export default function FormView({
                                         </Button>
                                     ) : currentStep === 3 ? (
                                         <Button
-                                            type="submit"
+                                            type="button"
+                                            onClick={handleSubmit}
                                             disabled={
                                                 isSubmitting || !isStepValid()
                                             }
@@ -230,7 +228,7 @@ export default function FormView({
                                     ) : null}
                                 </div>
                             </div>
-                        </form>
+                        </div>
                     </div>
                 </div>
             </div>

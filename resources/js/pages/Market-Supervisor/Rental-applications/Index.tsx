@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { route } from 'ziggy-js';
 
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
+import { RejectApplicationDialog } from './Dialog/RejectApplicationDialog';
 import RentalApplicationFilter from './RentalApplicationFilter';
 import RentalApplicationTableList from './RentalApplicationTableList';
 import { ViewRentalDetailsModal } from './ViewRentalDetailsModal';
@@ -58,6 +59,7 @@ const breadcrumbs = [
 export default function RentalApplicationsIndex() {
     const page = usePage<{
         initialApplications?: { data: RentalApplication[] };
+        auth: { user: { id: number } };
     }>();
     const initialApplications = useMemo(
         () => page.props.initialApplications?.data || [],
@@ -68,6 +70,9 @@ export default function RentalApplicationsIndex() {
         useState<RentalApplication[]>(initialApplications);
     const [isViewModalOpen, setIsViewModalOpen] = useState(false);
     const [viewingApplication, setViewingApplication] =
+        useState<RentalApplication | null>(null);
+    const [isRejectDialogOpen, setIsRejectDialogOpen] = useState(false);
+    const [rejectingApplication, setRejectingApplication] =
         useState<RentalApplication | null>(null);
 
     const handleViewApplication = (application: RentalApplication) => {
@@ -220,6 +225,11 @@ export default function RentalApplicationsIndex() {
         );
     };
 
+    const handleRejectApplication = (application: RentalApplication) => {
+        setRejectingApplication(application);
+        setIsRejectDialogOpen(true);
+    };
+
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Rental Applications" />
@@ -255,6 +265,7 @@ export default function RentalApplicationsIndex() {
                             applications={filteredApplications}
                             handleViewApplication={handleViewApplication}
                             handleToggleApproval={handleToggleApproval}
+                            handleRejectApplication={handleRejectApplication}
                         />
                     </div>
                 </div>
@@ -267,6 +278,36 @@ export default function RentalApplicationsIndex() {
                     if (!open) setViewingApplication(null);
                 }}
                 application={viewingApplication}
+            />
+
+            <RejectApplicationDialog
+                open={isRejectDialogOpen}
+                onOpenChange={(open) => {
+                    setIsRejectDialogOpen(open);
+                    if (!open) setRejectingApplication(null);
+                }}
+                application={rejectingApplication}
+                onSuccess={() => {
+                    // Optimistic update: immediately update the local state
+                    if (rejectingApplication) {
+                        setApplications((prev) =>
+                            prev.map((app) =>
+                                app.application_id ===
+                                rejectingApplication.application_id
+                                    ? {
+                                          ...app,
+                                          application_status:
+                                              'rejected' as const,
+                                          rejection_reason:
+                                              'Updated via rejection',
+                                          reviewed_at: new Date().toISOString(),
+                                          reviewed_by: page.props.auth.user.id,
+                                      }
+                                    : app,
+                            ),
+                        );
+                    }
+                }}
             />
         </AppSidebarLayout>
     );

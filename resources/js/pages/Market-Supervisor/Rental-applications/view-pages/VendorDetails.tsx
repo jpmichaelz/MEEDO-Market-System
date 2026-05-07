@@ -25,7 +25,7 @@ export function VendorDetails({
     getStatusColor,
 }: VendorDetailsProps) {
     return (
-        <div className="flex flex-col overflow-y-auto">
+        <div className="flex flex-col h-full overflow-y-auto pr-2 scroll-smooth scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-600 scrollbar-track-transparent">
             {/* Responsive grid - 3 columns on desktop, 2 on tablet, 1 on mobile */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-[20px]">
                 <DetailRow
@@ -136,27 +136,38 @@ export function VendorDetails({
                         </div>
                     )}
 
-                    {application?.rejection_reason && (
+                    {application?.application_status === 'rejected' && (
                         <div className="mt-2.5 pt-2 border-t">
                             <div className="text-[10px] font-medium text-red-700 mb-1">
                                 Rejection Reason
                             </div>
                             <p className="text-[11px] bg-red-50/50 p-2 rounded border">
-                                {application.rejection_reason}
+                                {application?.rejection_reason ||
+                                    'No rejection reason provided'}
                             </p>
                         </div>
                     )}
 
-                    {application?.notes && (
-                        <div className="mt-2.5 pt-2 border-t">
-                            <div className="text-[10px] font-medium mb-1">
-                                Notes
-                            </div>
-                            <p className="text-[11px] bg-slate-50/50 p-2 rounded border">
-                                {application.notes}
-                            </p>
-                        </div>
-                    )}
+                    {application?.notes &&
+                        (() => {
+                            try {
+                                // Only show notes if it's NOT JSON (i.e., manually added by supervisor)
+                                JSON.parse(application.notes);
+                                return null; // Don't show if it's JSON (vendor form data)
+                            } catch {
+                                // Show if it's plain text (supervisor notes)
+                                return (
+                                    <div className="mt-2.5 pt-2 border-t">
+                                        <div className="text-[10px] font-medium mb-1">
+                                            Notes
+                                        </div>
+                                        <p className="text-[11px] bg-slate-50/50 p-2 rounded border">
+                                            {application.notes}
+                                        </p>
+                                    </div>
+                                );
+                            }
+                        })()}
                 </div>
             </div>
         </div>

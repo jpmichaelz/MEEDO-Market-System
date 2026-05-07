@@ -49,11 +49,23 @@ class UpdateRentalApplicationController extends Controller
         ]);
         
         // Update the rental application with new status and reviewer info
-        $rentalApplication->update([
+        $updateData = [
             'application_status' => $validated['application_status'],
             'reviewed_at' => now(),              // When it was reviewed
             'reviewed_by' => $auth->user_id,     // Who reviewed it
-        ]);
+        ];
+
+        // Add rejection reason if provided
+        if (isset($validated['rejection_reason'])) {
+            $updateData['rejection_reason'] = $validated['rejection_reason'];
+        }
+
+        // Add notes if provided
+        if (isset($validated['notes'])) {
+            $updateData['notes'] = $validated['notes'];
+        }
+
+        $rentalApplication->update($updateData);
 
         
         // If the application was approved, create a stall rental
@@ -74,6 +86,13 @@ class UpdateRentalApplicationController extends Controller
         } elseif ($validated['application_status'] === 'rejected') {
             // If rejected, revert the stall's status to available
             $rentalApplication->stall()->update(['status' => 'available']);
+            
+            // Send notification to vendor about rejection
+            \Log::info('Sending rejection notification to vendor:', [
+                'application_id' => $rentalApplication->application_id,
+                'vendor_id' => $rentalApplication->vendor_id,
+                'rejection_reason' => $validated['rejection_reason'] ?? 'No reason provided',
+            ]);
         }
 
         // Log that we successfully updated everything

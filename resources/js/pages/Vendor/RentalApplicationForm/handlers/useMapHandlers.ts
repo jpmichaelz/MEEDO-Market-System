@@ -3,12 +3,14 @@ import { toast } from 'sonner';
 
 import type { Stall } from '../types';
 import { getStallStatusSvg } from '../types';
+import { useHandleStallClick } from './HandleStallClick';
 import { useLoadingStateHandler, useSvgLoadHandler, useDataFetchHandler } from './loadingStateHandler';
 import { useVendorVisualHandler } from './VendorVisualHandler';
 
 interface UseMapHandlersProps {
     stalls: Stall[];
     onStallSelect: (stallId: string) => void;
+    selectedStall?: string; // Add selected stall from form data
 }
 
 interface MarkerPosition {
@@ -18,7 +20,8 @@ interface MarkerPosition {
 
 export function useMapHandlers({
     stalls,
-    onStallSelect
+    onStallSelect,
+    selectedStall
 }: UseMapHandlersProps) {
     // Essential state
     const [markerPos, setMarkerPos] = useState<MarkerPosition | null>(null);
@@ -29,6 +32,7 @@ export function useMapHandlers({
     // Drawer state for vendor stall information display
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
     const [selectedStallData, setSelectedStallData] = useState<Stall | null>(null);
+    const [isDrawerJustOpened, setIsDrawerJustOpened] = useState(false);
 
     // Add selected stall state for drawer functionality and visual updates
     const [selectedStallId, setSelectedStallId] = useState<string | null>(null);
@@ -116,11 +120,11 @@ export function useMapHandlers({
         setCheckingStall(null);
         setIsDrawerOpen(false);
         setSelectedStallData(null);
-        setSelectedStallId(null);
+        // Don't clear selectedStallId here - let the useEffect handle it based on form data
+        // This maintains visual selection when drawer is closed
         
-        // Reset visual selection
-        updateStallSelectionVisuals(null);
-    }, [updateStallSelectionVisuals, setSelectedStallId]);
+        // Reset visual selection will be handled by the useEffect that syncs with form data
+    }, []);
 
     
     const toggleStallSelection = useCallback((svgCellId: string) => {
@@ -128,52 +132,15 @@ export function useMapHandlers({
         onStallSelect(svgCellId);
     }, [onStallSelect]);
 
-    // Stall click handler
-    const handleStallClick = useCallback((event: MouseEvent, svgCellId: string, cellElement: Element) => {
-        // In vendor mode, only allow selection of available stalls
-        const stallData = stallMap.get(svgCellId);
-        
-        if (!stallData || stallData.status !== 'available') {
-            return; // Don't allow selection of unavailable stalls
-        }
-
-        // Get position for marker
-        const cellRect = cellElement.getBoundingClientRect();
-        const containerRect = (event.target as SVGElement).closest('object')?.getBoundingClientRect();
-        
-        if (containerRect) {
-            setMarkerPos({
-                x: cellRect.left + cellRect.width / 2 - containerRect.left,
-                y: cellRect.top - containerRect.top,
-            });
-        }
-
-        // Handle stall selection
-        if (isBulkEditModeRef.current) {
-            toggleStallSelection(svgCellId);
-        } else {
-            setSelectedStallId(svgCellId);
-            setIsDrawerOpen(true);
-            onStallSelect(svgCellId);
-            
-            // Set stall data for drawer display
-            const stallData = stallMap.get(svgCellId);
-            if (stallData) {
-                setSelectedStallData(stallData);
-            } else {
-                // Create a basic stall object if not found in map
-                setSelectedStallData({
-                    id: parseInt(svgCellId) || 0,
-                    name: `GYM-${svgCellId}`,
-                    stall_number: `GYM-${svgCellId}`,
-                    status: 'available',
-                    rental_rate: 0,
-                    establishment: 'public_gymnasium',
-                    svg_cell_id: svgCellId,
-                });
-            }
-        }
-    }, [stallMap, toggleStallSelection, setIsDrawerOpen, onStallSelect]);
+    // Use the dedicated stall click handler
+    const { handleStallClick } = useHandleStallClick({
+        stallMap,
+        setIsDrawerOpen,
+        setSelectedStallData,
+        setMarkerPos,
+        isBulkEditModeRef,
+        toggleStallSelection,
+    });
 
     // Initialize SVG load handler
     const svgLoadHandler = useSvgLoadHandler({
@@ -237,6 +204,22 @@ export function useMapHandlers({
         }
     }, [stalls]);
 
+    // Synchronize selected stall state with form data
+    useEffect(() => {
+        if (selectedStall) {
+            // Find the SVG cell ID for the selected stall
+            const selectedStallData = stalls.find(stall => stall.stall_number === selectedStall);
+            if (selectedStallData?.svg_cell_id) {
+                setSelectedStallId(selectedStallData.svg_cell_id);
+                updateStallSelectionVisuals(selectedStallData.svg_cell_id);
+            }
+        } else {
+            // Clear selection if no stall is selected in form
+            setSelectedStallId(null);
+            updateStallSelectionVisuals(null);
+        }
+    }, [selectedStall, stalls, updateStallSelectionVisuals]);
+
     // Effects
     useEffect(() => {
         const loadOccupiedStalls = async () => {
@@ -281,6 +264,7 @@ export function useMapHandlers({
         isDrawerOpen,
         selectedStallData,
         selectedStallId,
+        isDrawerJustOpened,
 
         // Refs
         mapRef,
@@ -300,5 +284,6 @@ export function useMapHandlers({
         applySelectedStallStyling,
         resetStallStyling,
         getSelectedStallId,
+        setIsDrawerJustOpened,
     };
 }

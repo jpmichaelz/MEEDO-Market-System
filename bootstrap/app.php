@@ -49,4 +49,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('backup:custom-clean')
             ->dailyAt('03:00')
             ->description('Clean old backups - keep only 4 latest');
+
+        // Clean orphaned stalls every hour
+        $schedule->command('stalls:cleanup-orphaned')
+            ->hourly()
+            ->description('Clean up orphaned stalls and fix inconsistent statuses');
     })->create();

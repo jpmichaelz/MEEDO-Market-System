@@ -141,9 +141,9 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
         selectedStallData,
         clearSelection,
         updateStallSelectionVisuals,
-        getSelectedStallId,
     } = useMapHandlers({
         stalls: transformedStalls,
+        selectedStall: selectedStall, // Pass selected stall from form
         onStallSelect: (stallId) => {
             onStallSelect(stallId);
             onMapInteraction?.();
@@ -200,9 +200,12 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
                     <VendorStallDrawer
                         stall={selectedStallData}
                         currentEstablishment={selectedEstablishment}
-                        onStallSelect={onStallSelect}
+                        onStallSelect={(stallId) => {
+                            onStallSelect(stallId);
+                            onMapInteraction?.();
+                        }}
                         onUpdateStallVisuals={updateStallSelectionVisuals}
-                        getSelectedStallId={getSelectedStallId}
+                        selectedStall={selectedStall}
                         onClose={clearSelection}
                     />
                 )}
