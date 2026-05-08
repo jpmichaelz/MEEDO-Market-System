@@ -1,10 +1,11 @@
 import React from 'react';
-import { LoadingSpinner } from './common/SharedComponents';
+
+import { Spinner } from '@/components/ui/spinner';
 
 const ProcessingStep: React.FC = () => (
     <div className="space-y-6 flex flex-col items-center justify-center py-10 text-center">
         <div className="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mb-4">
-            <LoadingSpinner />
+            <Spinner className="h-8 w-8" />
         </div>
         <div>
             <h2 className="text-2xl font-bold text-gray-900">

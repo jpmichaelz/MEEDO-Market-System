@@ -1,4 +1,6 @@
 import React, { useEffect } from 'react';
+
+import { useScrollbarCompensation } from '@/hooks/use-scrollbar-compensation';
 import type { BulkEditFormData } from '../types';
 
 interface BulkEditDrawerProps {
@@ -29,20 +31,8 @@ export default function BulkEditDrawer({
     onFormChange,
     onSubmit,
 }: BulkEditDrawerProps) {
-    useEffect(() => {
-        if (isOpen) {
-            // Prevent background scrolling when drawer is open
-            document.body.style.overflow = 'hidden';
-        } else {
-            // Restore scrolling when drawer is closed
-            document.body.style.overflow = '';
-        }
-
-        // Cleanup on unmount
-        return () => {
-            document.body.style.overflow = '';
-        };
-    }, [isOpen]);
+    // Use proper scrollbar compensation instead of manual overflow handling
+    useScrollbarCompensation(isOpen);
 
     useEffect(() => {
         const handleEscape = (e: KeyboardEvent) => {

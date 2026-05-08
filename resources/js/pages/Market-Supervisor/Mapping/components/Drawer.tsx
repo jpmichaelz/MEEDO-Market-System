@@ -1,5 +1,7 @@
 import React, { useEffect } from 'react';
 
+import { useScrollbarCompensation } from '@/hooks/use-scrollbar-compensation';
+
 interface DrawerProps {
     isOpen: boolean;
     onClose: () => void;
@@ -7,20 +9,8 @@ interface DrawerProps {
 }
 
 export default function Drawer({ isOpen, onClose, children }: DrawerProps) {
-    useEffect(() => {
-        if (isOpen) {
-            // Prevent background scrolling when drawer is open
-            document.body.style.overflow = 'hidden';
-        } else {
-            // Restore scrolling when drawer is closed
-            document.body.style.overflow = '';
-        }
-
-        // Cleanup on unmount
-        return () => {
-            document.body.style.overflow = '';
-        };
-    }, [isOpen]);
+    // Use proper scrollbar compensation instead of manual overflow handling
+    useScrollbarCompensation(isOpen);
 
     useEffect(() => {
         const handleEscape = (e: KeyboardEvent) => {

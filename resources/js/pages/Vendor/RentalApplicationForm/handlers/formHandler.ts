@@ -70,8 +70,7 @@ export function useRentalApplicationForm(vendorData?: RentalApplicationData) {
             const success = await ApiHandler.submitApplication(submissionData);
             
             if (success) {
-                // Only move to step 4 AFTER successful submission
-                setCurrentStep(4);
+                // Set submitted flag for form state management
                 setIsSubmitted(true);
             } else {
                 console.error('API submission failed');

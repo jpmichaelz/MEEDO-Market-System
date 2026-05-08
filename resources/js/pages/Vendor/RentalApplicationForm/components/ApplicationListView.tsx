@@ -1,9 +1,11 @@
 import { Plus } from 'lucide-react';
+import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 
 import type { Application, Filters, Stall } from '../types';
 import ApplicationStats from './ApplicationStats';
+import DeleteConfirmation from './dialogs/DeleteConfirmation';
 import RentalApplicationFilter from './RentalApplicationFilter';
 import RentalApplicationTable from './RentalApplicationTable';
 
@@ -14,6 +16,11 @@ interface ApplicationListViewProps {
     onNewApplication: () => void;
     stalls: Stall[];
 }
+
+type UnifiedApplication = Omit<Application, 'submittedBy'> & {
+    id: string;
+    submittedBy?: string;
+};
 
 // Status badge utility
 const getStatusBadge = (status: string) => {
@@ -69,8 +76,24 @@ export default function ApplicationListView({
     filters,
     setFilters,
     onNewApplication,
-    stalls,
 }: ApplicationListViewProps) {
+    const [deleteDialog, setDeleteDialog] = useState<{
+        open: boolean;
+        application: UnifiedApplication | null;
+    }>({ open: false, application: null });
+    const handleDeleteApplication = (application: UnifiedApplication) => {
+        setDeleteDialog({ open: true, application });
+    };
+
+    const handleConfirmDelete = () => {
+        if (deleteDialog.application) {
+            console.log('Deleting application:', deleteDialog.application);
+            // Add your actual delete logic here
+            // For example: deleteApplication(deleteDialog.application.id);
+        }
+        setDeleteDialog({ open: false, application: null });
+    };
+
     const filteredApplications = applications.filter((app) => {
         if (filters.search) {
             const searchLower = filters.search.toLowerCase();
@@ -81,7 +104,7 @@ export default function ApplicationListView({
                 app.submittedBy?.toLowerCase().includes(searchLower)
             );
         }
-        if (filters.statusFilter) {
+        if (filters.statusFilter && filters.statusFilter !== 'all') {
             return app.status === filters.statusFilter;
         }
         return true;
@@ -116,16 +139,16 @@ export default function ApplicationListView({
             {/* Filters */}
             <RentalApplicationFilter
                 searchTerm={filters.search}
-                setSearchTerm={(value) =>
-                    setFilters((prev) => ({ ...prev, search: value }))
+                setSearchTerm={(value: string) =>
+                    setFilters({ ...filters, search: value })
                 }
                 statusFilter={filters.statusFilter}
-                setStatusFilter={(value) =>
-                    setFilters((prev) => ({ ...prev, statusFilter: value }))
+                setStatusFilter={(value: string) =>
+                    setFilters({ ...filters, statusFilter: value })
                 }
                 dateSortFilter={filters.dateSortFilter}
-                setDateSortFilter={(value) =>
-                    setFilters((prev) => ({ ...prev, dateSortFilter: value }))
+                setDateSortFilter={(value: '' | 'asc' | 'desc') =>
+                    setFilters({ ...filters, dateSortFilter: value })
                 }
                 onExportCSV={() => exportToCSV(applications)}
                 onExportPDF={() => window.print()}
@@ -139,8 +162,22 @@ export default function ApplicationListView({
                     statusFilter={filters.statusFilter}
                     onViewDetails={() => {}}
                     getStatusBadge={getStatusBadge}
+                    onDeleteApplication={handleDeleteApplication}
                 />
             </div>
+
+            {/* Delete Confirmation Dialog */}
+            <DeleteConfirmation
+                open={deleteDialog.open}
+                onOpenChange={(open) =>
+                    setDeleteDialog({ open, application: null })
+                }
+                onConfirm={handleConfirmDelete}
+                applicationNumber={
+                    deleteDialog.application?.applicationNumber || ''
+                }
+                stallNumber={deleteDialog.application?.stallNumber || ''}
+            />
         </>
     );
 }

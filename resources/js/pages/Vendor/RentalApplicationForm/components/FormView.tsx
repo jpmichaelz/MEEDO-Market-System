@@ -1,5 +1,5 @@
 import { Head } from '@inertiajs/react';
-import { ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useEffect } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -8,6 +8,7 @@ import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
 import { saveFormProgress } from '../handlers/utils';
 import type { RentalApplicationData, Stall } from '../types';
+import ApplicationSuccessMessage from './ApplicationSuccessMessage';
 import HorizontalStepper from './HorizontalStepper';
 import RentalApplicationDetails from './RentalApplicationDetails';
 
@@ -33,7 +34,6 @@ interface FormViewProps {
         ) => void;
         handleMapInteraction: () => void;
         handleSubmit: (e: React.FormEvent) => void;
-        resetForm: () => void;
     };
 }
 
@@ -53,84 +53,18 @@ export default function FormView({
         handleInputChange,
         handleMapInteraction,
         handleSubmit,
-        resetForm,
     } = formState;
 
     useEffect(() => {
         saveFormProgress(currentStep, formData, isSubmitted);
     }, [currentStep, formData, isSubmitted]);
 
-    // Show success content after submission
+    // If submitted, show success state while redirect happens
     if (isSubmitted) {
         return (
             <AppSidebarLayout breadcrumbs={breadcrumbs}>
-                <Head title="Application Submitted" />
-
-                <div className="p-3 sm:p-4 md:p-6 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
-                    <div className="max-w-4xl mx-auto">
-                        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 p-6 sm:p-8">
-                            <div className="text-center py-6">
-                                <div className="flex justify-center mb-6">
-                                    <div className="bg-emerald-50/80 dark:bg-emerald-900/20 w-20 h-20 rounded-full flex items-center justify-center border border-emerald-200/50 dark:border-emerald-800/50 transition-colors duration-300">
-                                        <CheckCircle2 className="w-10 h-10 text-emerald-600" />
-                                    </div>
-                                </div>
-
-                                <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
-                                    Application Submitted Successfully
-                                </h1>
-
-                                <p className="text-gray-600 dark:text-gray-300 mb-8">
-                                    Your rental application has been submitted
-                                    and is now under review.
-                                </p>
-
-                                <div className="bg-amber-50/80 dark:bg-amber-900/20 border border-amber-200/50 dark:border-amber-800/50 rounded-lg p-4 mb-8 text-sm backdrop-blur-sm transition-colors duration-300">
-                                    <div className="flex gap-2.5 items-start justify-center">
-                                        <div className="text-amber-600 mt-0.5 text-lg">
-                                            ⏳
-                                        </div>
-                                        <div className="text-amber-800 text-left">
-                                            <p className="font-semibold">
-                                                Waiting for Market Supervisor
-                                                Approval
-                                            </p>
-                                            <p className="mt-1">
-                                                The Market Supervisor will
-                                                review your application and you
-                                                will be notified once a decision
-                                                has been made. This typically
-                                                takes 3–5 business days.
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="flex justify-center gap-3">
-                                    <Button
-                                        variant="outline"
-                                        onClick={() => {
-                                            resetForm();
-                                            onBackToList();
-                                        }}
-                                        disabled={isSubmitting}
-                                    >
-                                        Back to List
-                                    </Button>
-                                    <Button
-                                        onClick={() =>
-                                            (window.location.href =
-                                                '/vendor/dashboard')
-                                        }
-                                        className="bg-blue-600 hover:bg-blue-700"
-                                    >
-                                        Go to Dashboard
-                                    </Button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <Head title="Application Submitted Successfully!" />
+                <ApplicationSuccessMessage />
             </AppSidebarLayout>
         );
     }

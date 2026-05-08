@@ -8,8 +8,7 @@ import {
     User,
 } from 'lucide-react';
 
-import React from 'react';
-
+import { DetailRow } from '@/components/DetailRow';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -283,29 +282,5 @@ export function VendorStallDetailsPage({
                 </div>
             </DialogContent>
         </Dialog>
-    );
-}
-
-function DetailRow({
-    label,
-    value,
-    icon,
-}: {
-    label: string;
-    value?: string;
-    icon: React.ReactNode;
-}) {
-    if (!label) return <div />; // placeholder for empty cells
-
-    return (
-        <div className="border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 p-3 rounded-md hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
-            <div className="flex items-center gap-1.5 text-[8px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
-                {icon}
-                {label}
-            </div>
-            <div className="text-[13px] font-medium text-slate-800 dark:text-slate-200 leading-tight truncate">
-                {value || '—'}
-            </div>
-        </div>
     );
 }

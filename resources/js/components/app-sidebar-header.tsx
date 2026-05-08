@@ -13,7 +13,10 @@ export function AppSidebarHeader({
     breadcrumbs?: BreadcrumbItemType[];
 }) {
     return (
-        <header className="bg-white dark:bg-[#0f172a] flex h-18 items-center gap-6 border-b-4 border-blue-500 dark:border-blue-500/50 px-4 w-full fixed top-0 left-0 right-0 z-50 transition-colors duration-300">
+        <header
+            data-fixed-compensate="true"
+            className="bg-white dark:bg-[#0f172a] flex h-18 items-center gap-6 border-b-4 border-blue-500 dark:border-blue-500/50 px-4 w-full fixed top-0 left-0 right-0 z-50 transition-colors duration-300"
+        >
             {/* Desktop Sidebar Toggle */}
             <SidebarTrigger className="hidden md:flex cursor-pointer" />
 

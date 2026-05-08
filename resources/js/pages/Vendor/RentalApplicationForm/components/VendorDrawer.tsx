@@ -1,5 +1,7 @@
 import React, { useEffect } from 'react';
 
+import { useScrollbarCompensation } from '@/hooks/use-scrollbar-compensation';
+
 interface VendorDrawerProps {
     isOpen: boolean;
     onClose: () => void;
@@ -11,26 +13,8 @@ export default function VendorDrawer({
     onClose,
     children,
 }: VendorDrawerProps) {
-    useEffect(() => {
-        console.log('VendorDrawer useEffect, isOpen:', isOpen);
-
-        if (isOpen) {
-            document.body.style.setProperty('overflow', 'hidden', 'important');
-            document.documentElement.style.setProperty(
-                'overflow',
-                'hidden',
-                'important',
-            );
-        } else {
-            document.body.style.removeProperty('overflow');
-            document.documentElement.style.removeProperty('overflow');
-        }
-
-        return () => {
-            document.body.style.removeProperty('overflow');
-            document.documentElement.style.removeProperty('overflow');
-        };
-    }, [isOpen]);
+    // Use proper scrollbar compensation instead of manual overflow handling
+    useScrollbarCompensation(isOpen);
 
     useEffect(() => {
         const handleEscape = (e: KeyboardEvent) => {

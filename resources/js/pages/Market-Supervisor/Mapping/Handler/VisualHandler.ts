@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 
 import type { Stall } from '../types';
-import { getStallStatusSvg } from '../types';
+import { getStallStatusSvg, applyStallStyling } from '../types';
 
 export interface StallFormData {
     stall_number: string;
@@ -16,43 +16,7 @@ export const useVisualHandler = () => {
     const getStallStatusPath = useCallback((status: string, isOccupied: boolean): string =>
         getStallStatusSvg(status, isOccupied), []);
 
-    // Apply stall styling - memoized with optimization to prevent unnecessary DOM changes
-    const applyStallStyling = useCallback((el: Element, svgPath: string) => {
-        const rect = el as SVGRectElement;
-        
-        // Check if the same image is already applied to avoid unnecessary DOM manipulation
-        const existingImage = rect.parentElement?.querySelector('image.stall-status-image');
-        if (existingImage && existingImage.getAttribute('href') === svgPath) {
-            return; // Skip if same image is already applied
-        }
-        
-        // Remove existing image if different
-        if (existingImage) {
-            existingImage.remove();
-        }
-        
-        // Get the rect's dimensions and position
-        const rectBBox = rect.getBBox();
-        
-        // Create image element
-        const image = document.createElementNS('http://www.w3.org/2000/svg', 'image');
-        image.setAttribute('href', svgPath);
-        image.setAttribute('x', rectBBox.x.toString());
-        image.setAttribute('y', rectBBox.y.toString());
-        image.setAttribute('width', rectBBox.width.toString());
-        image.setAttribute('height', rectBBox.height.toString());
-        image.setAttribute('class', 'stall-status-image');
-        image.style.pointerEvents = 'none';
-        
-        // Insert the image after the rect
-        rect.parentNode?.insertBefore(image, rect.nextSibling);
-        
-        // Hide the original rect fill
-        rect.style.fill = 'transparent';
-        rect.style.stroke = '#374151';
-        rect.style.strokeWidth = '1';
-    }, []);
-
+    
     return {
         getStallStatusPath,
         applyStallStyling,
@@ -146,7 +110,7 @@ export const useSvgInteractionHandler = (
                 setSelectedStall(svgCellId);
                 setIsDrawerOpen(true);
 
-                // Use cached stall data first, no API call needed for initial display
+                // Use cached stall data first, but also fetch fresh data to ensure consistency
                 const stallData = stallMap.get(svgCellId);
                 setSelectedStallData(stallData || null);
 
@@ -161,6 +125,35 @@ export const useSvgInteractionHandler = (
                         section_id: stallData.section_id,
                     });
                     setIsEditMode(false); // Show view mode first
+                    
+                    // FALLBACK: Fetch fresh data to ensure we have the latest assignment info
+                    // This handles cases where the cache might be stale
+                    const fetchFreshData = async () => {
+                        try {
+                            const url = currentEstablishment === 'all' 
+                                ? `/api/stalls/by-svg-cell/${encodeURIComponent(svgCellId)}`
+                                : `/api/stalls/by-svg-cell/${encodeURIComponent(svgCellId)}?establishment=${encodeURIComponent(currentEstablishment)}`;
+                            const response = await fetch(url);
+                            if (response.ok) {
+                                const freshData = await response.json();
+                                setSelectedStallData(freshData);
+                                // Update the form with fresh data if it differs
+                                if (freshData.vendor !== stallData.vendor || freshData.status !== stallData.status) {
+                                    setFormData({
+                                        stall_number: freshData.stall_number,
+                                        status: freshData.status,
+                                        rental_rate: freshData.rental_rate || 0,
+                                        establishment: freshData.establishment,
+                                        section_id: freshData.section_id,
+                                    });
+                                }
+                            }
+                        } catch (err) {
+                            console.warn('Failed to fetch fresh stall data:', err);
+                            // Continue with cached data if fetch fails
+                        }
+                    };
+                    fetchFreshData();
                 } else {
                     // Create mode - empty form with defaults and auto-assigned section
                     const effectiveEstablishment = currentEstablishment === 'all' ? 'public_gymnasium' : currentEstablishment;

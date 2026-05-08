@@ -9,14 +9,14 @@ export default function ZoomControls({ scale }: ZoomControlsProps) {
 
     return (
         <>
-            <div className="absolute top-4 right-4 z-30 flex flex-col bg-slate-50/80 dark:bg-gray-800/80 rounded-lg shadow-md border border-slate-200/50 dark:border-gray-700/50 overflow-hidden backdrop-blur-sm transition-colors duration-300">
+            <div className="absolute top-3 right-3 z-30 flex flex-col bg-slate-50/80 dark:bg-gray-800/80 rounded-md shadow-md border border-slate-200/50 dark:border-gray-700/50 overflow-hidden backdrop-blur-sm transition-colors duration-300">
                 <button
                     onClick={() => zoomIn()}
-                    className="p-2 hover:bg-slate-200/50 dark:hover:bg-gray-700/50 transition-colors border-b border-slate-200/50 dark:border-gray-700/50 transition-colors duration-200"
+                    className="p-1.5 hover:bg-slate-200/50 dark:hover:bg-gray-700/50 transition-colors border-b border-slate-200/50 dark:border-gray-700/50 transition-colors duration-200"
                     title="Zoom in"
                 >
                     <svg
-                        className="w-5 h-5"
+                        className="w-4 h-4"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -31,11 +31,11 @@ export default function ZoomControls({ scale }: ZoomControlsProps) {
                 </button>
                 <button
                     onClick={() => zoomOut()}
-                    className="p-2 hover:bg-slate-200/50 dark:hover:bg-gray-700/50 transition-colors border-b border-slate-200/50 dark:border-gray-700/50 transition-colors duration-200"
+                    className="p-1.5 hover:bg-slate-200/50 dark:hover:bg-gray-700/50 transition-colors border-b border-slate-200/50 dark:border-gray-700/50 transition-colors duration-200"
                     title="Zoom out"
                 >
                     <svg
-                        className="w-5 h-5"
+                        className="w-4 h-4"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -50,11 +50,11 @@ export default function ZoomControls({ scale }: ZoomControlsProps) {
                 </button>
                 <button
                     onClick={() => resetTransform()}
-                    className="p-2.5 hover:bg-slate-200/50 dark:hover:bg-gray-700/50 transition-colors transition-colors duration-200"
+                    className="p-1.5 hover:bg-slate-200/50 dark:hover:bg-gray-700/50 transition-colors transition-colors duration-200"
                     title="Reset view"
                 >
                     <svg
-                        className="w-5 h-5"
+                        className="w-4 h-4"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -69,7 +69,7 @@ export default function ZoomControls({ scale }: ZoomControlsProps) {
                 </button>
             </div>
 
-            <div className="absolute top-4 left-4 z-30 bg-slate-50/80 dark:bg-gray-800/80 rounded-lg shadow-md border border-slate-200/50 dark:border-gray-700/50 px-3 py-2 text-xs font-medium text-gray-700 backdrop-blur-sm transition-colors duration-300">
+            <div className="absolute top-3 left-3 z-30 bg-slate-50/80 dark:bg-gray-800/80 rounded-md shadow-md border border-slate-200/50 dark:border-gray-700/50 px-2 py-1.5 text-xs font-medium text-gray-700 backdrop-blur-sm transition-colors duration-300">
                 Zoom: {Math.round(scale * 100)}%
             </div>
         </>

@@ -1,6 +1,12 @@
-import { Calendar, Download, Eye, FileText, MapPin } from 'lucide-react';
+import {
+    Calendar,
+    Download,
+    Eye,
+    FileText,
+    MapPin,
+    Trash2,
+} from 'lucide-react';
 
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -23,7 +29,7 @@ interface RentalApplication {
     status: 'pending' | 'approved' | 'rejected' | 'under_review';
     paymentStatus?: 'full_pay' | 'partial_pay';
     monthlyRent: number;
-    submittedBy: string;
+    submittedBy?: string;
     reviewedBy?: string;
     reviewDate?: string;
     notes?: string;
@@ -40,6 +46,7 @@ interface RentalApplicationTableProps {
         checked: boolean,
     ) => void;
     showApprovalToggle?: boolean;
+    onDeleteApplication?: (application: RentalApplication) => void;
 }
 
 export default function RentalApplicationTable({
@@ -50,16 +57,8 @@ export default function RentalApplicationTable({
     getStatusBadge,
     onToggleApproval,
     showApprovalToggle = false,
+    onDeleteApplication,
 }: RentalApplicationTableProps) {
-    const getInitials = (name: string) => {
-        return name
-            .split(' ')
-            .map((part) => part[0])
-            .join('')
-            .toUpperCase()
-            .slice(0, 2);
-    };
-
     // Payment status badge styling
     const getPaymentStatusBadge = (paymentStatus?: string) => {
         if (!paymentStatus) return null;
@@ -93,174 +92,159 @@ export default function RentalApplicationTable({
     return (
         <>
             {/* Desktop Table View */}
-            <div className="hidden lg:block rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm">
-                <div className="overflow-x-auto">
-                    <Table className="w-full">
-                        <TableHeader className="bg-slate-50/50 dark:bg-slate-900/50">
-                            <TableRow className="hover:bg-transparent">
-                                <TableHead className="w-[120px] text-[11px] uppercase tracking-wider font-semibold">
-                                    Application #
-                                </TableHead>
-                                <TableHead className="min-w-[180px] text-[11px] uppercase tracking-wider font-semibold">
-                                    Stall Details
-                                </TableHead>
-                                <TableHead className="w-[100px] text-[11px] uppercase tracking-wider font-semibold">
-                                    Date
-                                </TableHead>
-                                <TableHead className="w-[100px] text-center text-[11px] uppercase tracking-wider font-semibold">
-                                    Status
-                                </TableHead>
-                                <TableHead className="w-[110px] text-[11px] uppercase tracking-wider font-semibold">
-                                    Stall Monthly Rent
-                                </TableHead>
-                                <TableHead className="min-w-[160px] text-[11px] uppercase tracking-wider font-semibold">
-                                    Submitted By
-                                </TableHead>
-                                {showApprovalToggle && (
-                                    <TableHead className="w-[100px] text-center text-[11px] uppercase tracking-wider font-semibold">
-                                        Quick Approve
-                                    </TableHead>
-                                )}
-                                <TableHead className="text-center pr-6 w-[80px] text-[11px] uppercase tracking-wider font-semibold">
-                                    Actions
-                                </TableHead>
-                            </TableRow>
-                        </TableHeader>
+            <div className="hidden lg:block overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm">
+                <Table className="w-full table-fixed">
+                    <TableHeader className="bg-slate-50 dark:bg-slate-900">
+                        <TableRow className="border-b border-slate-200 dark:border-slate-800 hover:bg-transparent">
+                            <TableHead className="w-[140px] px-3 py-2 text-[10px] font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
+                                Application #
+                            </TableHead>
 
-                        <TableBody>
-                            {applications.length === 0 ? (
-                                <TableRow>
-                                    <TableCell
-                                        colSpan={showApprovalToggle ? 9 : 8}
-                                        className="h-48 text-center"
-                                    >
-                                        <div className="flex flex-col items-center justify-center py-10 opacity-60">
-                                            <div className="bg-slate-100 dark:bg-slate-800 p-4 rounded-full mb-3">
-                                                <FileText className="h-8 w-8 text-slate-400" />
-                                            </div>
-                                            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                                                No applications found
-                                            </p>
-                                            <p className="text-xs text-muted-foreground">
-                                                {searchTerm ||
-                                                statusFilter !== 'all'
-                                                    ? 'Try adjusting your filters'
-                                                    : "You haven't submitted any rental applications yet"}
-                                            </p>
+                            <TableHead className="w-[200px] px-3 py-2 text-[10px] font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
+                                Stall Details
+                            </TableHead>
+
+                            <TableHead className="w-[120px] px-3 py-2 text-[10px] font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
+                                Date
+                            </TableHead>
+
+                            <TableHead className="w-[110px] px-3 py-2 text-center text-[10px] font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
+                                Status
+                            </TableHead>
+
+                            <TableHead className="w-[130px] px-3 py-2 text-center text-[10px] font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
+                                Rent
+                            </TableHead>
+
+                            {showApprovalToggle && (
+                                <TableHead className="w-[100px] px-3 py-2 text-center text-[10px] font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
+                                    Approve
+                                </TableHead>
+                            )}
+
+                            <TableHead className="w-[100px] px-3 py-2 text-center text-[10px] font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">
+                                Actions
+                            </TableHead>
+                        </TableRow>
+                    </TableHeader>
+
+                    <TableBody>
+                        {applications.map((application) => (
+                            <TableRow
+                                key={application.id}
+                                className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50/70 dark:hover:bg-slate-900/40 transition-colors"
+                            >
+                                {/* APPLICATION NUMBER */}
+                                <TableCell className="px-3 py-3 align-middle">
+                                    <span className="font-mono text-xs text-slate-600 dark:text-slate-400">
+                                        #{application.applicationNumber}
+                                    </span>
+                                </TableCell>
+
+                                {/* STALL DETAILS */}
+                                <TableCell className="px-3 py-3 align-middle">
+                                    <div className="space-y-0.5">
+                                        <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+                                            {application.stallNumber}
+                                        </h3>
+
+                                        <div className="flex items-center gap-1 text-xs text-slate-500">
+                                            <MapPin className="h-3 w-3" />
+                                            <span>
+                                                {application.stallLocation}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </TableCell>
+
+                                {/* DATE */}
+                                <TableCell className="px-3 py-3 align-middle">
+                                    <div className="flex items-center gap-1 text-xs text-slate-600 dark:text-slate-400">
+                                        <Calendar className="h-3 w-3" />
+                                        <span>
+                                            {application.applicationDate}
+                                        </span>
+                                    </div>
+                                </TableCell>
+
+                                {/* STATUS */}
+                                <TableCell className="px-3 py-3 text-center align-middle">
+                                    {getStatusBadge(application.status)}
+                                </TableCell>
+
+                                {/* RENT */}
+                                <TableCell className="px-3 py-3 text-center align-middle">
+                                    <span className="text-sm font-bold text-slate-900 dark:text-white">
+                                        ₱
+                                        {application.monthlyRent.toLocaleString()}
+                                    </span>
+                                </TableCell>
+
+                                {/* TOGGLE */}
+                                {showApprovalToggle && (
+                                    <TableCell className="px-3 py-3 text-center align-middle">
+                                        <div className="flex justify-center">
+                                            <Switch
+                                                checked={
+                                                    application.status ===
+                                                    'approved'
+                                                }
+                                                onCheckedChange={(
+                                                    checked: boolean,
+                                                ) =>
+                                                    onToggleApproval?.(
+                                                        application,
+                                                        checked,
+                                                    )
+                                                }
+                                                className="data-[state=checked]:bg-emerald-500 scale-75"
+                                            />
                                         </div>
                                     </TableCell>
-                                </TableRow>
-                            ) : (
-                                applications.map((application) => (
-                                    <TableRow
-                                        key={application.id}
-                                        className="group transition-colors hover:bg-slate-50/50 dark:hover:bg-slate-900/40"
-                                    >
-                                        <TableCell className="py-4 font-mono text-[11px] text-muted-foreground">
-                                            #{application.applicationNumber}
-                                        </TableCell>
+                                )}
 
-                                        <TableCell className="py-4">
-                                            <div className="space-y-1">
-                                                <div className="font-semibold text-sm text-slate-900 dark:text-slate-100 tracking-tight">
-                                                    {application.stallNumber}
-                                                </div>
-                                                <div className="text-xs text-muted-foreground hover:text-blue-600 transition-colors cursor-default flex items-center gap-1">
-                                                    <MapPin className="w-3 h-3" />
-                                                    {application.stallLocation}
-                                                </div>
-                                            </div>
-                                        </TableCell>
+                                {/* ACTIONS */}
+                                <TableCell className="px-3 py-3 align-middle">
+                                    <div className="flex items-center justify-center gap-1">
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            className="h-7 w-7 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"
+                                            onClick={() =>
+                                                onViewDetails(application)
+                                            }
+                                        >
+                                            <Eye className="h-3 w-3" />
+                                        </Button>
 
-                                        <TableCell className="py-4">
-                                            <div className="flex flex-col">
-                                                <span className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-1">
-                                                    <Calendar className="w-3 h-3" />
-                                                    {
-                                                        application.applicationDate
-                                                    }
-                                                </span>
-                                            </div>
-                                        </TableCell>
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            className="h-7 w-7 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"
+                                        >
+                                            <Download className="h-3 w-3" />
+                                        </Button>
 
-                                        <TableCell className="py-4 text-center">
-                                            {getStatusBadge(application.status)}
-                                        </TableCell>
-
-                                        <TableCell className="py-4 text-center">
-                                            <span className="font-semibold text-sm text-slate-900 dark:text-slate-100">
-                                                ₱
-                                                {application.monthlyRent.toLocaleString()}
-                                                .00
-                                            </span>
-                                        </TableCell>
-
-                                        <TableCell className="py-4">
-                                            <div className="flex items-center gap-3">
-                                                <Avatar className="h-8 w-8 border border-slate-200 dark:border-slate-800">
-                                                    <AvatarFallback className="bg-blue-50 text-blue-700 text-[10px] font-bold dark:bg-blue-900/30 dark:text-blue-300">
-                                                        {getInitials(
-                                                            application.submittedBy,
-                                                        )}
-                                                    </AvatarFallback>
-                                                </Avatar>
-                                                <span className="text-sm text-slate-900 dark:text-slate-100">
-                                                    {application.submittedBy}
-                                                </span>
-                                            </div>
-                                        </TableCell>
-
-                                        {showApprovalToggle && (
-                                            <TableCell className="py-4 text-center">
-                                                <div className="flex items-center justify-center">
-                                                    <Switch
-                                                        checked={
-                                                            application.status ===
-                                                            'approved'
-                                                        }
-                                                        onCheckedChange={(
-                                                            checked: boolean,
-                                                        ) =>
-                                                            onToggleApproval?.(
-                                                                application,
-                                                                checked,
-                                                            )
-                                                        }
-                                                        className="data-[state=checked]:bg-emerald-500"
-                                                    />
-                                                </div>
-                                            </TableCell>
+                                        {onDeleteApplication && (
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="h-7 w-7 rounded-full hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950"
+                                                onClick={() =>
+                                                    onDeleteApplication(
+                                                        application,
+                                                    )
+                                                }
+                                            >
+                                                <Trash2 className="h-3 w-3" />
+                                            </Button>
                                         )}
-
-                                        <TableCell className="py-4 text-right pr-6">
-                                            <div className="flex items-center justify-end gap-1">
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    className="h-8 w-8 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950"
-                                                    onClick={() =>
-                                                        onViewDetails(
-                                                            application,
-                                                        )
-                                                    }
-                                                >
-                                                    <Eye className="h-4 w-4" />
-                                                </Button>
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    className="h-8 w-8 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-950"
-                                                >
-                                                    <Download className="h-4 w-4" />
-                                                </Button>
-                                            </div>
-                                        </TableCell>
-                                    </TableRow>
-                                ))
-                            )}
-                        </TableBody>
-                    </Table>
-                </div>
+                                    </div>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
             </div>
 
             {/* Mobile Card View */}
@@ -326,23 +310,6 @@ export default function RentalApplicationTable({
                                         {application.monthlyRent.toLocaleString()}
                                     </span>
                                 </div>
-                                <div>
-                                    <span className="text-xs font-medium text-muted-foreground block mb-1">
-                                        Submitted By
-                                    </span>
-                                    <div className="flex items-center gap-2">
-                                        <Avatar className="h-6 w-6 border border-slate-200 dark:border-slate-800">
-                                            <AvatarFallback className="bg-blue-50 text-blue-700 text-[8px] font-bold dark:bg-blue-900/30 dark:text-blue-300">
-                                                {getInitials(
-                                                    application.submittedBy,
-                                                )}
-                                            </AvatarFallback>
-                                        </Avatar>
-                                        <span className="text-slate-900 dark:text-slate-100 truncate">
-                                            {application.submittedBy}
-                                        </span>
-                                    </div>
-                                </div>
                             </div>
 
                             {/* Actions */}
@@ -368,6 +335,18 @@ export default function RentalApplicationTable({
                                     >
                                         <Download className="h-4 w-4" />
                                     </Button>
+                                    {onDeleteApplication && (
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            className="h-8 w-8 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950"
+                                            onClick={() =>
+                                                onDeleteApplication(application)
+                                            }
+                                        >
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                    )}
                                     {showApprovalToggle && (
                                         <Switch
                                             checked={

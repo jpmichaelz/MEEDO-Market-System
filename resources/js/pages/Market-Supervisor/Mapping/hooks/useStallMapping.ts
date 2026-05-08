@@ -55,12 +55,18 @@ export const useStallMapping = ({ initialStalls, currentEstablishment }: UseStal
     const mapRef = useRef<HTMLDivElement>(null);
     const svgElementsRef = useRef<Map<string, Element>>(new Map());
 
-    // Computed values
-    const stallMap = useMemo(() => {
+    // Dynamic stall map state to handle updates
+    const [dynamicStallMap, setDynamicStallMap] = useState<Map<string, Stall>>(() => {
         const map = new Map<string, Stall>();
         initialStalls.forEach((stall) => map.set(stall.svg_cell_id, stall));
         return map;
-    }, [initialStalls]);
+    });
+
+    // Computed values
+    const stallMap = useMemo(() => {
+        // Use dynamic map if it has updates, otherwise use initial data
+        return dynamicStallMap;
+    }, [dynamicStallMap]);
 
     const occupiedSet = useMemo(() => new Set(occupiedStalls), [occupiedStalls]);
 
@@ -244,6 +250,15 @@ export const useStallMapping = ({ initialStalls, currentEstablishment }: UseStal
             const savedStall = await saveStallData(formData, selectedStall);
             setSelectedStallData(savedStall);
 
+            // CRITICAL FIX: Update stallMap to prevent stale cache
+            // This ensures the next click shows updated data
+            const svgCellId = selectedStall;
+            setDynamicStallMap(prevMap => {
+                const updatedMap = new Map(prevMap);
+                updatedMap.set(svgCellId, savedStall);
+                return updatedMap;
+            });
+
             const el = svgElementsRef.current.get(selectedStall);
             if (el) {
                 const rect = el.querySelector('rect');
@@ -252,11 +267,28 @@ export const useStallMapping = ({ initialStalls, currentEstablishment }: UseStal
                 }
             }
 
+            // Refresh occupied stalls list if status changed to/from occupied
+            if (savedStall.status === 'occupied' || formData.status === 'occupied') {
+                const fetchOccupiedStalls = async () => {
+                    try {
+                        const response = await fetch('/api/stalls/occupied');
+                        if (response.ok) {
+                            const data = await response.json();
+                            const ids = (Object.values(data) as { svg_cell_id: string }[]).map((s) => s.svg_cell_id);
+                            setOccupiedStalls(ids);
+                        }
+                    } catch (err) {
+                        console.error('Error refreshing occupied stalls:', err);
+                    }
+                };
+                fetchOccupiedStalls();
+            }
+
             setTimeout(() => setSubmitSuccess(false), 3000);
         } catch {
             // Error handled in saveStallData
         }
-    }, [selectedStall, formData, saveStallData, getStallStatusPath, applyStallStyling]);
+    }, [selectedStall, formData, saveStallData, getStallStatusPath, applyStallStyling, setOccupiedStalls]);
 
     return {
         // State

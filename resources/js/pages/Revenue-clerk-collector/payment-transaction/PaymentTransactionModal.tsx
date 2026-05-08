@@ -1,6 +1,4 @@
-import { CreditCard, DollarSign, FileText, Home, User } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import Select from 'react-select';
+import { DetailRow } from '@/components/DetailRow';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -8,30 +6,9 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-
-function DetailRow({
-    label,
-    value,
-    icon,
-}: {
-    label: string;
-    value?: string;
-    icon: React.ReactNode;
-}) {
-    if (!label) return <div />; // placeholder for empty cells
-
-    return (
-        <div className="border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 p-2 rounded-md hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
-            <div className="flex items-center gap-1.5 text-[9.5px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
-                {icon}
-                {label}
-            </div>
-            <div className="text-[11.5px] font-medium text-slate-800 dark:text-slate-200 leading-tight truncate">
-                {value || '—'}
-            </div>
-        </div>
-    );
-}
+import { CreditCard, DollarSign, FileText, Home, User } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import Select from 'react-select';
 
 interface PaymentTransactionModalProps {
     isOpen: boolean;

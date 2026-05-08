@@ -1,3 +1,4 @@
+import { LoadingAndErrorState } from '@/components/ui/loading';
 import axios from 'axios';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -7,7 +8,6 @@ import {
 } from 'react-zoom-pan-pinch';
 import { useMapHandlers } from '../../handlers/useMapHandlers';
 import type { Stall } from '../../types';
-import { LoadingAndErrorState } from '../LoadingState';
 import EstablishmentFilter from '../map/EstablishmentFilter';
 import MapLegend from '../map/MapLegend';
 import MapMarker from '../map/MapMarker';

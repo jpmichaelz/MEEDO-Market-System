@@ -8,6 +8,7 @@ import {
     Store,
 } from 'lucide-react';
 
+import { DetailRow } from '@/components/DetailRow';
 import { Badge } from '@/components/ui/badge';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import {
@@ -23,28 +24,6 @@ const breadcrumbs = [
         href: '/vendor/my-stall',
     },
 ];
-
-function DetailRow({
-    label,
-    value,
-    icon,
-}: {
-    label: string;
-    value?: string;
-    icon: React.ReactNode;
-}) {
-    return (
-        <div className="border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 p-3 rounded-lg">
-            <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
-                {icon}
-                {label}
-            </div>
-            <div className="text-sm font-semibold text-slate-900 dark:text-white truncate">
-                {value || '—'}
-            </div>
-        </div>
-    );
-}
 
 export default function MyStall() {
     const stalls = useStallsData();
@@ -132,24 +111,30 @@ export default function MyStall() {
                                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                                                 <DetailRow
                                                     label="Stall ID"
-                                                    value={
-                                                        stall.stall_id
-                                                            ? `#${stall.stall_id}`
-                                                            : undefined
-                                                    }
+                                                    value={stall.stall_id?.toString()}
                                                     icon={<Hash size={14} />}
+                                                    size="lg"
                                                 />
 
                                                 <DetailRow
                                                     label="Establishment"
                                                     value={stall.establishment}
                                                     icon={<MapPin size={14} />}
+                                                    size="lg"
                                                 />
 
                                                 <DetailRow
                                                     label="Location"
                                                     value={stall.location}
                                                     icon={<MapPin size={14} />}
+                                                    size="lg"
+                                                />
+
+                                                <DetailRow
+                                                    label="Stall ID"
+                                                    value={stall.stall_id?.toString()}
+                                                    icon={<Hash size={14} />}
+                                                    size="lg"
                                                 />
 
                                                 <DetailRow
@@ -162,6 +147,7 @@ export default function MyStall() {
                                                             size={14}
                                                         />
                                                     }
+                                                    size="lg"
                                                 />
 
                                                 <DetailRow
@@ -169,12 +155,13 @@ export default function MyStall() {
                                                     value={
                                                         stall.start_date ||
                                                         stall.end_date
-                                                            ? `${stall.start_date || '—'} to ${stall.end_date || '—'}`
-                                                            : undefined
+                                                            ? `${stall.start_date} - ${stall.end_date}`
+                                                            : 'Not specified'
                                                     }
                                                     icon={
                                                         <Calendar size={14} />
                                                     }
+                                                    size="lg"
                                                 />
 
                                                 <DetailRow
@@ -192,6 +179,7 @@ export default function MyStall() {
                                                     icon={
                                                         <FileText size={14} />
                                                     }
+                                                    size="lg"
                                                 />
                                             </div>
                                         </div>

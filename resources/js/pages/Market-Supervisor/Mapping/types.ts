@@ -31,11 +31,6 @@ export interface MarkerPosition {
     y: number;
 }
 
-export interface StallColors {
-    fill: string;
-    stroke: string;
-    opacity: string;
-}
 
 
 export interface ContainerSize {
@@ -71,41 +66,13 @@ export const MODAL_WIDTH = 350;
 export const MODAL_HEIGHT = 320;
 export const MODAL_OFFSET = 16;
 
-export const STATUS_COLORS: Record<string, StallColors> = {
-    occupied: { fill: '#dc2626', stroke: '#991b1b', opacity: '0.7' },
-    reserved: { fill: '#f59e0b', stroke: '#d97706', opacity: '0.8' },
-    maintenance: { fill: '#6b7280', stroke: '#374151', opacity: '0.5' },
-    available: { fill: '#22c55e', stroke: '#16a34a', opacity: '1' },
-};
+import { 
+    STALL_STATUS, 
+    getStallStatusSvg, 
+    ESTABLISHMENT_MAPS, 
+    STATUS_COLORS,
+    type StallColors,
+    applyStallStyling
+} from '@/utils/stallStatus';
 
-
-export const ESTABLISHMENT_MAPS = {
-    public_gymnasium: '/FloorPlanMaps/Public_Gymnasium_Floor_Plan.svg',
-    lambago_cafe_barangay_6: '/FloorPlanMaps/Lambago_Cafe_BG6.svg',
-} as const;
-
-export const STALL_STATUS = {
-    under_maintenance: '/FloorPlanMaps/StallImages/Under_Maintenance_Stall.svg',
-    occupied: '/FloorPlanMaps/StallImages/Occupied_Stall.svg',
-    missed_payments: '/FloorPlanMaps/StallImages/Missed_Payments_Stall.svg',
-    available: '/FloorPlanMaps/StallImages/Vacant_Stall.svg',
-} as const;
-
-// Helper function to get SVG path based on status
-export const getStallStatusSvg = (status: string, isOccupied: boolean): string => {
-    if (isOccupied) {
-        return STALL_STATUS.occupied;
-    }
-    
-    switch (status) {
-        case 'maintenance':
-            return STALL_STATUS.under_maintenance;
-        case 'occupied':
-            return STALL_STATUS.occupied;
-        case 'missed_payments':
-            return STALL_STATUS.missed_payments;
-        case 'available':
-        default:
-            return STALL_STATUS.available;
-    }
-};
+export { STALL_STATUS, getStallStatusSvg, ESTABLISHMENT_MAPS, STATUS_COLORS, type StallColors, applyStallStyling };

@@ -16,6 +16,7 @@ use App\Http\Controllers\Head\DeleteUserController;
 use App\Http\Controllers\Vendor\LetterOfIntent\LetterOfIntentController;
 use App\Http\Controllers\Vendor\RentalApplication\ShowRentalApplicationController;
 use App\Http\Controllers\Vendor\RentalApplication\StoreRentalApplicationController;
+use App\Http\Controllers\Vendor\RentalApplication\DeleteRentalApplicationController;
 use App\Http\Controllers\Vendor\VendorPaymentController\PaymentHistoryController;
 use App\Http\Controllers\Vendor\MyStall\MyStallController;
 use App\Http\Controllers\Vendor\StallMapController;
@@ -187,6 +188,7 @@ Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->g
     // Application Form and routing
     Route::get('rental-application', ShowRentalApplicationController::class)->name('rental-application.index');
     Route::post('rental-application', StoreRentalApplicationController::class)->name('rental-application.store');
+    Route::delete('rental-application/{applicationId}', DeleteRentalApplicationController::class)->name('rental-application.destroy');
     
 
     // Payment History and routing

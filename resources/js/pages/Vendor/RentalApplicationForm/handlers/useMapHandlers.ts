@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
+import { useLoadingState } from '@/components/hooks';
 import type { Stall } from '../types';
 import { getStallStatusSvg } from '../types';
 import { useHandleStallClick } from './HandleStallClick';
-import { useLoadingStateHandler, useSvgLoadHandler, useDataFetchHandler } from './loadingStateHandler';
+import { useSvgLoadHandler, useDataFetchHandler } from './loadingStateHandler';
 import { useVendorVisualHandler } from './VendorVisualHandler';
 
 interface UseMapHandlersProps {
@@ -44,7 +45,7 @@ export function useMapHandlers({
     const isBulkEditModeRef = useRef(false);
 
     // Initialize loading state handler
-    const loadingState = useLoadingStateHandler();
+    const loadingState = useLoadingState();
     const { isFullyLoaded, error, startDataLoading, completeDataLoading, completeSvgLoading, completeSvgProcessing, setError } = loadingState;
 
     // Filter available stalls

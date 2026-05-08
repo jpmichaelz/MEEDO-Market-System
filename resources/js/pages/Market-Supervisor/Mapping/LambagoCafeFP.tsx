@@ -173,7 +173,7 @@ export default function LambagoCafeFP({
 
                     {/* Map container */}
                     <div
-                        className="h-[80vh] bg-slate-200/50 dark:bg-gray-800/50 relative overflow-hidden transition-colors duration-300"
+                        className="h-[70vh] bg-slate-200/50 dark:bg-gray-800/50 relative overflow-hidden transition-colors duration-300"
                         ref={mapRef}
                     >
                         {currentMapUrl ? (

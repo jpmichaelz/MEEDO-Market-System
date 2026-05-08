@@ -25,11 +25,11 @@ export default function MapContainer({
 }: MapContainerProps) {
     return (
         <div
-            className="h-[75vh] lg:h-[80vh] bg-gray-100 dark:bg-gray-900 relative overflow-hidden transition-colors duration-300 flex"
+            className="h-[65vh] lg:h-[70vh] bg-gray-100 dark:bg-gray-900 relative overflow-hidden transition-colors duration-300 flex"
             ref={mapRef}
         >
             {/* Legend Sidebar */}
-            <div className="w-56 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700 p-4 overflow-y-auto">
+            <div className="w-48 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700 p-3 overflow-y-auto">
                 <MapLegend />
             </div>
 

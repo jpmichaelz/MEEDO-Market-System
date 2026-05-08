@@ -165,12 +165,6 @@ export default function RentalApplicationFilter({
                                 <div className="px-2 py-1 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                                     Date Sort
                                 </div>
-                                <DropdownMenuItem
-                                    onClick={() => handleDateSortChange('')}
-                                    className={`cursor-pointer ${!dateSortFilter ? 'bg-blue-50 dark:bg-blue-950/20 text-blue-600 dark:text-blue-400' : ''}`}
-                                >
-                                    Default
-                                </DropdownMenuItem>
                                 {dateSortOptions.map((option) => (
                                     <DropdownMenuItem
                                         key={option.value}

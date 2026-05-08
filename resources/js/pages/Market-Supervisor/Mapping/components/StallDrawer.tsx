@@ -20,15 +20,55 @@ export default function StallDrawer({
 
     const isOccupied = stall.status === 'occupied';
     const vendorDetails = stall.vendor_details;
+    const canEditStall = stall.status === 'available';
 
-    // StallDrawer is always in view mode (not edit mode)
-    // Edit mode is handled by DrawerForm component
-    const headerTheme = {
-        background:
-            'bg-gradient-to-r from-green-100 to-green-200 dark:from-green-900 dark:to-green-800',
-        title: 'text-green-700',
-        subtitle: 'text-green-800/80',
+    // Status-specific header themes
+    const getStatusTheme = (status: string) => {
+        switch (status) {
+            case 'available':
+                return {
+                    background:
+                        'bg-gradient-to-r from-green-100 to-emerald-100 dark:from-green-900 dark:to-emerald-800',
+                    title: 'text-green-700 dark:text-green-300',
+                    subtitle: 'text-green-800/80 dark:text-green-200/80',
+                    content: 'bg-green-50 dark:bg-green-900/20',
+                };
+            case 'occupied':
+                return {
+                    background:
+                        'bg-gradient-to-r from-red-100 to-rose-100 dark:from-red-900 dark:to-rose-800',
+                    title: 'text-red-700 dark:text-red-300',
+                    subtitle: 'text-red-800/80 dark:text-red-200/80',
+                    content: 'bg-red-50 dark:bg-red-900/20',
+                };
+            case 'reserved':
+                return {
+                    background:
+                        'bg-gradient-to-r from-amber-100 to-yellow-100 dark:from-amber-900 dark:to-yellow-800',
+                    title: 'text-amber-700 dark:text-amber-300',
+                    subtitle: 'text-amber-800/80 dark:text-amber-200/80',
+                    content: 'bg-amber-50 dark:bg-amber-900/20',
+                };
+            case 'maintenance':
+                return {
+                    background:
+                        'bg-gradient-to-r from-gray-100 to-slate-100 dark:from-gray-900 dark:to-slate-800',
+                    title: 'text-gray-700 dark:text-gray-300',
+                    subtitle: 'text-gray-800/80 dark:text-gray-200/80',
+                    content: 'bg-gray-50 dark:bg-gray-900/20',
+                };
+            default:
+                return {
+                    background:
+                        'bg-gradient-to-r from-gray-100 to-gray-200 dark:from-gray-900 dark:to-gray-800',
+                    title: 'text-gray-700',
+                    subtitle: 'text-gray-800/80',
+                    content: 'bg-gray-50 dark:bg-gray-900/20',
+                };
+        }
     };
+
+    const headerTheme = getStatusTheme(stall.status);
 
     return (
         <div className="flex flex-col h-full animate-slideIn">
@@ -116,7 +156,7 @@ export default function StallDrawer({
 
             {/* Content */}
             <div
-                className="flex-1 overflow-y-auto p-4 space-y-6 animate-fadeIn bg-green-50 dark:bg-green-900/20"
+                className={`flex-1 overflow-y-auto p-4 space-y-6 animate-fadeIn ${headerTheme.content}`}
                 style={{ animationDelay: '0.1s' }}
             >
                 {/* Status Section */}
@@ -306,27 +346,92 @@ export default function StallDrawer({
                         </div>
                     </div>
                 ) : (
-                    /* Available Stall - Show Available Message */
+                    /* Available/Non-occupied Stall - Show Status-specific Message */
                     <div className="space-y-4 animate-fadeIn">
-                        <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-6 text-center">
-                            <svg
-                                className="w-12 h-12 text-green-600 dark:text-green-400 mx-auto mb-3"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
+                        <div
+                            className={`${stall.status === 'available' ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800' : stall.status === 'reserved' ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800' : 'bg-gray-50 dark:bg-gray-900/20 border-gray-200 dark:border-gray-800'} border rounded-lg p-6 text-center`}
+                        >
+                            <div
+                                className={`w-12 h-12 mx-auto mb-3 rounded-full flex items-center justify-center ${
+                                    stall.status === 'available'
+                                        ? 'bg-green-100 text-green-600 dark:bg-green-800 dark:text-green-400'
+                                        : stall.status === 'reserved'
+                                          ? 'bg-amber-100 text-amber-600 dark:bg-amber-800 dark:text-amber-400'
+                                          : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                                }`}
                             >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                                />
-                            </svg>
-                            <p className="text-base font-semibold text-green-800 dark:text-green-200">
-                                No vendor is currently renting this stall.
+                                {stall.status === 'available' && (
+                                    <svg
+                                        className="w-6 h-6"
+                                        fill="currentColor"
+                                        viewBox="0 0 20 20"
+                                    >
+                                        <path
+                                            fillRule="evenodd"
+                                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                            clipRule="evenodd"
+                                        />
+                                    </svg>
+                                )}
+                                {stall.status === 'reserved' && (
+                                    <svg
+                                        className="w-6 h-6"
+                                        fill="currentColor"
+                                        viewBox="0 0 20 20"
+                                    >
+                                        <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+                                        <path
+                                            fillRule="evenodd"
+                                            d="M4 5a2 2 0 012-2 1 1 0 000 2H6a2 2 0 00-2 2v6a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-1a1 1 0 100-2 2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2V5z"
+                                            clipRule="evenodd"
+                                        />
+                                    </svg>
+                                )}
+                                {stall.status === 'maintenance' && (
+                                    <svg
+                                        className="w-6 h-6"
+                                        fill="currentColor"
+                                        viewBox="0 0 20 20"
+                                    >
+                                        <path
+                                            fillRule="evenodd"
+                                            d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z"
+                                            clipRule="evenodd"
+                                        />
+                                    </svg>
+                                )}
+                            </div>
+                            <p
+                                className={`text-base font-semibold ${
+                                    stall.status === 'available'
+                                        ? 'text-green-800 dark:text-green-200'
+                                        : stall.status === 'reserved'
+                                          ? 'text-amber-800 dark:text-amber-200'
+                                          : 'text-gray-800 dark:text-gray-200'
+                                }`}
+                            >
+                                {stall.status === 'available' &&
+                                    'No vendor is currently renting this stall.'}
+                                {stall.status === 'reserved' &&
+                                    'This stall is currently reserved.'}
+                                {stall.status === 'maintenance' &&
+                                    'This stall is under maintenance.'}
                             </p>
-                            <p className="text-sm text-green-600 dark:text-green-400 mt-1">
-                                This stall is available for assignment.
+                            <p
+                                className={`text-sm mt-1 ${
+                                    stall.status === 'available'
+                                        ? 'text-green-600 dark:text-green-400'
+                                        : stall.status === 'reserved'
+                                          ? 'text-amber-600 dark:text-amber-400'
+                                          : 'text-gray-600 dark:text-gray-400'
+                                }`}
+                            >
+                                {stall.status === 'available' &&
+                                    'This stall is available for assignment.'}
+                                {stall.status === 'reserved' &&
+                                    'It may become available soon.'}
+                                {stall.status === 'maintenance' &&
+                                    'Please check back later for availability.'}
                             </p>
                         </div>
                     </div>
@@ -335,26 +440,53 @@ export default function StallDrawer({
 
             {/* Footer */}
             <div className="border-t border-gray-200 dark:border-gray-700 p-4 space-y-3">
-                {/* Edit Stall Button - Always Visible */}
-                <button
-                    onClick={onEditStall}
-                    className="w-full px-4 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition text-sm font-semibold flex items-center justify-center gap-2"
-                >
-                    <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
+                {/* Edit Stall Button - Only show for available stalls */}
+                {canEditStall && (
+                    <button
+                        onClick={onEditStall}
+                        className="w-full px-4 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition text-sm font-semibold flex items-center justify-center gap-2"
                     >
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                        />
-                    </svg>
-                    Edit Stall
-                </button>
+                        <svg
+                            className="w-4 h-4"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                            />
+                        </svg>
+                        Edit Stall
+                    </button>
+                )}
+
+                {/* Show disabled button for non-available stalls */}
+                {!canEditStall && (
+                    <div className="w-full px-4 py-3 bg-gray-400 text-gray-200 rounded-lg cursor-not-allowed opacity-60 text-sm font-semibold flex items-center justify-center gap-2">
+                        <svg
+                            className="w-4 h-4"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                            />
+                        </svg>
+                        Edit Disabled -{' '}
+                        {stall.status === 'occupied'
+                            ? 'Occupied'
+                            : stall.status === 'reserved'
+                              ? 'Reserved'
+                              : 'Under Maintenance'}
+                    </div>
+                )}
 
                 {/* Stall Info */}
                 <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400">

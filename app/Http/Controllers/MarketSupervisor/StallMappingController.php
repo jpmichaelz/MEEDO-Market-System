@@ -14,19 +14,32 @@ class StallMappingController extends Controller
 {
     public function index()
     {
-        // Get all stalls that have an svg_cell_id assigned, with rental info
-        $stalls = Stall::whereNotNull('svg_cell_id')
+        // Get all stalls that have an svg_cell_id assigned
+        $allStalls = Stall::whereNotNull('svg_cell_id')->get();
+        
+        // Get stalls with relationships in separate optimized queries
+        $occupiedStalls = Stall::whereNotNull('svg_cell_id')
+            ->whereIn('status', ['occupied', 'reserved'])
             ->with(['rentalApplications.vendor'])
             ->get()
-            ->map(function ($stall) {
-                return $this->formatStallData($stall);
-            });
+            ->keyBy('stall_id');
+        
+        // Merge data efficiently without N+1 queries
+        $formattedStalls = $allStalls->map(function ($stall) use ($occupiedStalls) {
+            if ($stall->status === 'occupied' || $stall->status === 'reserved') {
+                $stallWithRelations = $occupiedStalls->get($stall->stall_id);
+                if ($stallWithRelations) {
+                    $stall->setRelation('rentalApplications', $stallWithRelations->rentalApplications);
+                }
+            }
+            return $this->formatStallData($stall);
+        });
 
         // Get all establishments for the filter
         $establishments = Establishment::all()->pluck('name');
 
         return Inertia::render('Market-Supervisor/Mapping/StallMaps', [
-            'stalls' => $stalls,
+            'stalls' => $formattedStalls,
             'establishments' => $establishments,
         ]);
     }
@@ -34,13 +47,9 @@ class StallMappingController extends Controller
     public function getOccupiedStalls()
     {
         $occupiedStalls = Stall::whereNotNull('svg_cell_id')
+            ->where('status', 'occupied')  // Direct status check - no joins needed
             ->with(['rentalApplications.vendor'])
             ->get()
-            ->filter(function ($stall) {
-                $rentalApplication = $stall->rentalApplications->first();
-
-                return $rentalApplication && $rentalApplication->application_status === 'approved';
-            })
             ->map(function ($stall) {
                 $rentalApplication = $stall->rentalApplications->first();
 
@@ -87,6 +96,14 @@ class StallMappingController extends Controller
      */
     public function updateStall(Request $request, Stall $stall)
     {
+        // Check if stall is available for editing
+        if ($stall->status !== 'available') {
+            return response()->json([
+                'message' => 'Cannot edit stall. Only available stalls can be edited.',
+                'current_status' => $stall->status,
+            ], 422);
+        }
+
         $validated = $request->validate([
             'stall_number' => 'required|string|max:200',
             'status' => 'required|in:available,occupied,reserved,maintenance',
@@ -133,12 +150,20 @@ class StallMappingController extends Controller
 
         try {
             $updatedStalls = collect();
+            $skippedStalls = collect();
 
             foreach ($validated['stall_ids'] as $svgCellId) {
                 $stall = Stall::where('svg_cell_id', $svgCellId)->first();
                 
                 if (!$stall) {
-                    continue; // Skip if stall doesn't exist
+                    $skippedStalls->push(['svg_cell_id' => $svgCellId, 'reason' => 'Stall not found']);
+                    continue;
+                }
+
+                // Skip non-available stalls for bulk editing
+                if ($stall->status !== 'available') {
+                    $skippedStalls->push(['svg_cell_id' => $svgCellId, 'stall_number' => $stall->stall_number, 'reason' => 'Stall is not available (status: ' . $stall->status . ')']);
+                    continue;
                 }
 
                 $updateData = [];
@@ -165,13 +190,27 @@ class StallMappingController extends Controller
                 $updatedStalls->push($this->formatStallData($stall));
             }
 
-            if ($updatedStalls->isEmpty()) {
+            if ($updatedStalls->isEmpty() && $skippedStalls->isNotEmpty()) {
                 return response()->json([
-                    'message' => 'No valid stalls found to update',
-                ], 404);
+                    'message' => 'No stalls could be updated. All selected stalls are not available for editing.',
+                    'skipped' => $skippedStalls->toArray(),
+                ], 422);
             }
 
-            return response()->json($updatedStalls->toArray());
+            $response = [
+                'updated' => $updatedStalls->toArray(),
+                'updated_count' => $updatedStalls->count(),
+            ];
+
+            if ($skippedStalls->isNotEmpty()) {
+                $response['skipped'] = $skippedStalls->toArray();
+                $response['skipped_count'] = $skippedStalls->count();
+                $response['message'] = "Updated {$updatedStalls->count()} stall(s). {$skippedStalls->count()} stall(s) were skipped because they are not available for editing.";
+            } else {
+                $response['message'] = "Successfully updated {$updatedStalls->count()} stall(s).";
+            }
+
+            return response()->json($response);
         } catch (\Exception $e) {
             return response()->json([
                 'message' => 'Failed to bulk update stalls: '.$e->getMessage(),
@@ -271,38 +310,22 @@ class StallMappingController extends Controller
      */
     private function formatStallData(Stall $stall): array
     {
-        $status = 'available';
+        // Get vendor info if stall is occupied
         $vendor = null;
         $vendorUserId = null;
-
-        $rentalApplication = $stall->rentalApplications->first();
-        if ($rentalApplication) {
-            if ($rentalApplication->application_status === 'approved') {
-                $status = 'occupied';
-                $vendor = $rentalApplication->vendor
-                    ? $this->formatVendorData($rentalApplication->vendor)
-                    : null;
-                $vendorUserId = $rentalApplication->vendor?->user_id;
-            } elseif ($rentalApplication->application_status === 'pending') {
-                $status = 'reserved';
-                $vendor = $rentalApplication->vendor
-                    ? $this->formatVendorData($rentalApplication->vendor)
-                    : null;
-                $vendorUserId = $rentalApplication->vendor?->user_id;
+        
+        if ($stall->status === 'occupied' || $stall->status === 'reserved') {
+            $rentalApplication = $stall->rentalApplications->first();
+            if ($rentalApplication && $rentalApplication->vendor) {
+                $vendor = $this->formatVendorData($rentalApplication->vendor);
+                $vendorUserId = $rentalApplication->vendor->user_id;
             }
-        } elseif ($stall->status === 'maintenance') {
-            $status = 'maintenance';
-        }
-
-        $allowedStatuses = ['available', 'occupied', 'reserved', 'maintenance'];
-        if (! in_array($status, $allowedStatuses)) {
-            $status = 'available';
         }
 
         return [
             'id' => $stall->stall_id,
             'stall_number' => $stall->stall_number,
-            'status' => $status,
+            'status' => $stall->status,
             'vendor' => $vendor,
             'vendor_user_id' => $vendorUserId,
             'rental_rate' => $stall->rental_rate,

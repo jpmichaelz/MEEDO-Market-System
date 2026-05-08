@@ -28,6 +28,12 @@ export class ApiHandler {
                     description: 'Your rental application has been submitted and is now under review.',
                     duration: 5000,
                 });
+                
+                // Auto-redirect to rental application list after a short delay
+                setTimeout(() => {
+                    window.location.href = '/vendor/rental-application';
+                }, 1500);
+                
                 return true;
             }
             return false;

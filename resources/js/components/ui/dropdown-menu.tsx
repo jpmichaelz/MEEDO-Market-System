@@ -2,12 +2,17 @@ import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
 import * as React from "react"
 
+import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock"
 import { cn } from "@/lib/utils"
 
 function DropdownMenu({
+  open,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
-  return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />
+  // Apply custom scroll lock to prevent horizontal shifting
+  useBodyScrollLock(open || false)
+  
+  return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" open={open} {...props} />
 }
 
 function DropdownMenuPortal({

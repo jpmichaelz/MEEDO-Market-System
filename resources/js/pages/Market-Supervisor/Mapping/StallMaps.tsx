@@ -115,22 +115,22 @@ export default function StallMap({
                     />
 
                     {/* Map Container with Loading and Error States */}
-                    <div className="p-4 relative min-h-[400px]">
+                    <div className="p-3 relative min-h-[350px]">
                         {isLoading ? (
-                            <div className="flex items-center justify-center h-[400px] bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
+                            <div className="flex items-center justify-center h-[350px] bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
                                 <div className="text-center">
-                                    <div className="animate-spin rounded-full h-10 w-10 border-3 border-blue-600 border-t-transparent mx-auto mb-3"></div>
-                                    <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">
+                                    <div className="animate-spin rounded-full h-8 w-8 border-3 border-blue-600 border-t-transparent mx-auto mb-2"></div>
+                                    <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
                                         Loading stall data...
                                     </p>
                                 </div>
                             </div>
                         ) : error ? (
-                            <div className="flex items-center justify-center h-[400px] bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
+                            <div className="flex items-center justify-center h-[350px] bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
                                 <div className="text-center max-w-sm mx-4">
                                     <div className="text-red-600 mb-3">
                                         <svg
-                                            className="w-10 h-10 mx-auto"
+                                            className="w-8 h-8 mx-auto"
                                             fill="none"
                                             stroke="currentColor"
                                             viewBox="0 0 24 24"
@@ -143,7 +143,7 @@ export default function StallMap({
                                             />
                                         </svg>
                                     </div>
-                                    <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">
+                                    <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
                                         {error}
                                     </p>
                                 </div>
