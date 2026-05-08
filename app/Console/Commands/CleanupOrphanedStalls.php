@@ -2,9 +2,8 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Stall;
 use App\Models\RentalApplication;
-use App\Models\StallRental;
+use App\Models\Stall;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -100,6 +99,7 @@ class CleanupOrphanedStalls extends Command
         }
 
         $this->info("Stall cleanup completed. Fixed {$fixedCount} stalls.");
+
         return 0;
     }
 }

@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Head\UserManagement;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Enums\UserRole;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -26,17 +26,17 @@ class ViewUsersController extends Controller
 
         // Apply search filter
         if ($request->search) {
-            $query->where(function($q) use ($request) {
-                $q->whereHas('vendor', function($subQ) use ($request) {
-                    $subQ->where('first_name', 'like', '%' . $request->search . '%')
-                         ->orWhere('last_name', 'like', '%' . $request->search . '%')
-                         ->orWhere('email', 'like', '%' . $request->search . '%');
+            $query->where(function ($q) use ($request) {
+                $q->whereHas('vendor', function ($subQ) use ($request) {
+                    $subQ->where('first_name', 'like', '%'.$request->search.'%')
+                        ->orWhere('last_name', 'like', '%'.$request->search.'%')
+                        ->orWhere('email', 'like', '%'.$request->search.'%');
                 })
-                ->orWhereHas('staff', function($subQ) use ($request) {
-                    $subQ->where('first_name', 'like', '%' . $request->search . '%')
-                         ->orWhere('last_name', 'like', '%' . $request->search . '%');
-                })
-                ->orWhere('users.email', 'like', '%' . $request->search . '%');
+                    ->orWhereHas('staff', function ($subQ) use ($request) {
+                        $subQ->where('first_name', 'like', '%'.$request->search.'%')
+                            ->orWhere('last_name', 'like', '%'.$request->search.'%');
+                    })
+                    ->orWhere('users.email', 'like', '%'.$request->search.'%');
             });
         }
 
@@ -46,13 +46,13 @@ class ViewUsersController extends Controller
         }
 
         // Check if this is a filtered API request from our React component
-        $isApiRequest = $request->header('X-Requested-With') === 'XMLHttpRequest' && 
+        $isApiRequest = $request->header('X-Requested-With') === 'XMLHttpRequest' &&
                        $request->header('Accept') === 'application/json';
         $hasFilters = $request->hasAny(['search', 'role', 'supervisor_id']);
-        
+
         if ($hasFilters && $isApiRequest) {
             $users = $query->paginate(10);
-            
+
             // Transform the data to include name and email fields
             $transformedUsers = $users->getCollection()->map(function ($user) {
                 $nameData = [
@@ -60,7 +60,7 @@ class ViewUsersController extends Controller
                     'last_name' => null,
                     'email' => $user->email,
                 ];
-                
+
                 if ($user->vendor) {
                     $nameData['first_name'] = $user->vendor->first_name;
                     $nameData['last_name'] = $user->vendor->last_name;
@@ -71,17 +71,18 @@ class ViewUsersController extends Controller
                     $nameData['first_name'] = $user->staff->first_name;
                     $nameData['last_name'] = $user->staff->last_name;
                 }
-                
+
                 return array_merge($user->toArray(), $nameData);
             });
-            
+
             $users->setCollection($transformedUsers);
+
             return response()->json($users);
         }
 
         // For regular page requests, return the Inertia page with initial data
         $initialUsers = $query->paginate(10);
-        
+
         // Transform the data to include name and email fields
         $transformedInitialUsers = $initialUsers->getCollection()->map(function ($user) {
             $nameData = [
@@ -89,7 +90,7 @@ class ViewUsersController extends Controller
                 'last_name' => null,
                 'email' => $user->email,
             ];
-            
+
             if ($user->vendor) {
                 $nameData['first_name'] = $user->vendor->first_name;
                 $nameData['last_name'] = $user->vendor->last_name;
@@ -100,12 +101,12 @@ class ViewUsersController extends Controller
                 $nameData['first_name'] = $user->staff->first_name;
                 $nameData['last_name'] = $user->staff->last_name;
             }
-            
+
             return array_merge($user->toArray(), $nameData);
         });
-        
+
         $initialUsers->setCollection($transformedInitialUsers);
-        
+
         return Inertia::render('Head/Manage-Users/Index', [
             'initialUsers' => $initialUsers,
         ]);

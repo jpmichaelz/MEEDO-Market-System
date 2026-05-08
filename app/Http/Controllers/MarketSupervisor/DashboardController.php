@@ -3,11 +3,9 @@
 namespace App\Http\Controllers\MarketSupervisor;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Inertia\Inertia;
-use App\Services\Cache\DashboardCacheService;
 use App\Models\RentalApplication;
-use App\Models\LetterOfIntent;
+use App\Services\Cache\DashboardCacheService;
+use Inertia\Inertia;
 
 class DashboardController extends Controller
 {
@@ -28,7 +26,7 @@ class DashboardController extends Controller
                     'application_type' => 'rental',
                     'application_status' => $application->application_status,
                     'submitted_at' => $application->submitted_at->format('M d, Y'),
-                    'vendor_name' => $application->vendor->first_name . ' ' . $application->vendor->last_name,
+                    'vendor_name' => $application->vendor->first_name.' '.$application->vendor->last_name,
                     'stall_number' => $application->stall->stall_number,
                     'stall_establishment' => $application->stall->establishment,
                 ];
@@ -36,9 +34,9 @@ class DashboardController extends Controller
 
         // Get vendors with pending LOI status (limit 4)
         $pendingLois = \App\Models\Vendor::with(['user', 'letterOfIntent'])
-            ->whereHas('letterOfIntent', function($query) {
+            ->whereHas('letterOfIntent', function ($query) {
                 $query->whereNull('reviewed_by')  // LOI hasn't been reviewed yet
-                      ->whereNull('review_date');  // Also ensure review_date is null
+                    ->whereNull('review_date');  // Also ensure review_date is null
             })
             ->orderBy('created_at', 'desc')
             ->limit(4)
@@ -49,7 +47,7 @@ class DashboardController extends Controller
                     'application_type' => 'loi',
                     'application_status' => 'pending',
                     'submitted_at' => $vendor->created_at->format('M d, Y'),
-                    'vendor_name' => $vendor->first_name . ' ' . $vendor->last_name,
+                    'vendor_name' => $vendor->first_name.' '.$vendor->last_name,
                     'stall_number' => 'N/A',
                     'stall_establishment' => 'Letter of Intent',
                 ];
@@ -63,7 +61,7 @@ class DashboardController extends Controller
         // Send to frontend (React)
         return Inertia::render('Market-Supervisor/Dashboard', [
             'stats' => $stats,
-            'pendingApplications' => $allPendingApplications
+            'pendingApplications' => $allPendingApplications,
         ]);
     }
 }

@@ -3,10 +3,9 @@
 namespace App\Http\Controllers\Vendor;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
-use App\Models\User;
 
 class DashboardController extends Controller
 {
@@ -14,7 +13,7 @@ class DashboardController extends Controller
     public function index()
     {
         $user = User::with(['vendor.stallRentals.stall'])->find(Auth::id());
-        
+
         // Get active rental if exists
         $activeRental = null;
         if ($user && $user->vendor) {
@@ -23,7 +22,7 @@ class DashboardController extends Controller
                 ->where('rental_status', 'active')
                 ->where('end_date', '>=', now())
                 ->first();
-            
+
             // Transform active rental for frontend
             if ($activeRental) {
                 $user->vendor->active_rental = [
@@ -36,11 +35,11 @@ class DashboardController extends Controller
                 ];
             }
         }
-        
+
         return Inertia::render('Vendor/Dashboard', [
             'auth' => [
-                'user' => $user
-            ]
+                'user' => $user,
+            ],
         ]);
     }
 }

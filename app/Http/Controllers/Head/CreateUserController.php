@@ -3,11 +3,10 @@
 namespace App\Http\Controllers\Head;
 
 use App\Http\Controllers\Controller;
-use App\Models\Staff;
-use Illuminate\Support\Facades\DB;
 use App\Http\Requests\HeadRequest\StoreSupervisorRequest;
+use App\Models\Staff;
 use App\Models\User;
-use App\Enums\UserRole;
+use Illuminate\Support\Facades\DB;
 
 class CreateUserController extends Controller
 {
@@ -22,19 +21,19 @@ class CreateUserController extends Controller
 
             // 1️ Create the user
             $user = User::create([
-                'username'       => $validated['username'],
-                'password'       => bcrypt($validated['password']),
-                'role'           => $validated['role'],
+                'username' => $validated['username'],
+                'password' => bcrypt($validated['password']),
+                'role' => $validated['role'],
             ]);
 
             // 2️ Create the staff
             Staff::create([
-                'user_id'           => $user->user_id,
-                'first_name'        => $validated['first_name'],
-                'last_name'         => $validated['last_name'],
-                'email'             => $validated['email'],
-                'contact_number'    => $validated['contact_number'],
-                'position'          => $validated['role'] === 'market_supervisor'
+                'user_id' => $user->user_id,
+                'first_name' => $validated['first_name'],
+                'last_name' => $validated['last_name'],
+                'email' => $validated['email'],
+                'contact_number' => $validated['contact_number'],
+                'position' => $validated['role'] === 'market_supervisor'
                                     ? 'Market Supervisor'
                                     : 'Revenue Clerk Collector',
                 'employment_status' => 'active',

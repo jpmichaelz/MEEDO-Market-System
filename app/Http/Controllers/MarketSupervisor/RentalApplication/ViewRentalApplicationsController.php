@@ -2,13 +2,12 @@
 
 namespace App\Http\Controllers\MarketSupervisor\RentalApplication;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\User;
-use App\Models\RentalApplication;
 use App\Enums\UserRole;
-use Inertia\Inertia;
+use App\Http\Controllers\Controller;
+use App\Models\RentalApplication;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
 
 class ViewRentalApplicationsController extends Controller
 {
@@ -62,7 +61,7 @@ class ViewRentalApplicationsController extends Controller
         $applications->setCollection($transformed);
 
         // Check if this is a paginated AJAX request from frontend filtering
-        $isAjaxRequest = $request->header('X-Requested-With') === 'XMLHttpRequest' && 
+        $isAjaxRequest = $request->header('X-Requested-With') === 'XMLHttpRequest' &&
                         $request->has('page');
 
         if ($isAjaxRequest) {

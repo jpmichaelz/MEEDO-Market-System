@@ -10,6 +10,7 @@ class VendorRejectedAlert extends Notification
     use Queueable;
 
     public $vendorName;
+
     public $reason;
 
     /**
@@ -35,9 +36,9 @@ class VendorRejectedAlert extends Notification
     public function toArray(object $notifiable): array
     {
         return [
-            'title'   => 'Letter of Intent Rejected',
+            'title' => 'Letter of Intent Rejected',
             'message' => "Sorry {$this->vendorName}, your letter of intent has been rejected. Reason: {$this->reason}",
-            'type'    => 'error',
+            'type' => 'error',
         ];
     }
 }

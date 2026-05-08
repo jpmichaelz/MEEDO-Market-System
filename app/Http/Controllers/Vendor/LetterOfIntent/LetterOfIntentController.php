@@ -3,14 +3,14 @@
 namespace App\Http\Controllers\Vendor\LetterOfIntent;
 
 use App\Http\Controllers\Controller;
-use App\Models\LetterOfIntent;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Inertia\Inertia;
 use App\Http\Requests\VendorRequest\StoreLoiUploadImageRequest;
-use Illuminate\Support\Facades\Auth;
+use App\Models\LetterOfIntent;
 use App\Models\User;
 use App\Notifications\NewVendorAlert;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
 
 class LetterOfIntentController extends Controller
 {
@@ -35,10 +35,10 @@ class LetterOfIntentController extends Controller
     {
         try {
             // Check if user has vendor relationship
-            if (!Auth::user()->vendor) {
+            if (! Auth::user()->vendor) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Vendor record not found for this user'
+                    'message' => 'Vendor record not found for this user',
                 ], 403);
             }
 
@@ -50,20 +50,20 @@ class LetterOfIntentController extends Controller
                 ->first();
 
             if ($loi) {
-                $loi->image_url = asset('storage/' . $loi->file_path);
+                $loi->image_url = asset('storage/'.$loi->file_path);
             }
 
             return response()->json([
                 'success' => true,
                 'data' => [
                     'loi' => $loi,
-                    'vendor_approval_status' => $vendor->approval_status
-                ]
+                    'vendor_approval_status' => $vendor->approval_status,
+                ],
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to get LOI status: ' . $e->getMessage()
+                'message' => 'Failed to get LOI status: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -74,10 +74,10 @@ class LetterOfIntentController extends Controller
             $file = $request->file('file');
 
             // Check if user has vendor relationship
-            if (!Auth::user()->vendor) {
+            if (! Auth::user()->vendor) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Vendor record not found for this user'
+                    'message' => 'Vendor record not found for this user',
                 ], 403);
             }
 
@@ -86,11 +86,11 @@ class LetterOfIntentController extends Controller
             // Check if vendor already has an LOI submission
             $existingLoi = LetterOfIntent::where('vendor_id', $vendorId)->first();
             $vendor = Auth::user()->vendor;
-            
+
             if ($existingLoi && $vendor->approval_status !== 'rejected') {
                 return response()->json([
                     'success' => false,
-                    'message' => 'You have already submitted a Letter of Intent. Please wait for approval.'
+                    'message' => 'You have already submitted a Letter of Intent. Please wait for approval.',
                 ], 422);
             }
 
@@ -102,7 +102,7 @@ class LetterOfIntentController extends Controller
                 }
                 // Delete the old record
                 $existingLoi->delete();
-                
+
                 // Reset vendor approval status to allow new submission
                 $vendor->update([
                     'approval_status' => 'pending',
@@ -122,22 +122,22 @@ class LetterOfIntentController extends Controller
                 'approval_status' => 'pending',
             ]);
 
-            $letterOfIntent->image_url = asset('storage/' . $letterOfIntent->file_path);
+            $letterOfIntent->image_url = asset('storage/'.$letterOfIntent->file_path);
 
             // Notify all Market Supervisors
-            $vendorName = Auth::user()->first_name . ' ' . Auth::user()->last_name;
+            $vendorName = Auth::user()->first_name.' '.Auth::user()->last_name;
             $supervisors = User::where('role', 'market_supervisor')->get();
             \Illuminate\Support\Facades\Notification::send($supervisors, new NewVendorAlert($vendorName));
 
             return response()->json([
                 'success' => true,
                 'message' => 'File uploaded successfully',
-                'data' => $letterOfIntent
+                'data' => $letterOfIntent,
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to upload file: ' . $e->getMessage()
+                'message' => 'Failed to upload file: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -146,10 +146,10 @@ class LetterOfIntentController extends Controller
     {
         $data = [
             'recipient' => $request->recipient,
-            'address'   => $request->address,
-            'subject'   => $request->subject,
-            'body'      => $request->body,
-            'date'      => now()->format('F d, Y'),
+            'address' => $request->address,
+            'subject' => $request->subject,
+            'body' => $request->body,
+            'date' => now()->format('F d, Y'),
         ];
 
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.loi_template', $data);
@@ -163,10 +163,10 @@ class LetterOfIntentController extends Controller
         // Capture data from the URL query strings
         $data = [
             'recipient' => $request->query('recipient'),
-            'address'   => $request->query('address'),
-            'subject'   => $request->query('subject'),
-            'body'      => $request->query('body'),
-            'date'      => now()->format('F d, Y'),
+            'address' => $request->query('address'),
+            'subject' => $request->query('subject'),
+            'body' => $request->query('body'),
+            'date' => now()->format('F d, Y'),
         ];
 
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.loi_template', $data);

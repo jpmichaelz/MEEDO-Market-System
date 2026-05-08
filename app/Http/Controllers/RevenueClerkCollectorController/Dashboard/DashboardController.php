@@ -3,11 +3,7 @@
 namespace App\Http\Controllers\RevenueClerkCollectorController\Dashboard;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\RentalPayment;
-use App\Models\Vendor;
-use App\Models\Stall;
-use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
@@ -32,22 +28,22 @@ class DashboardController extends Controller
                 $rental = $payment->rental;
                 $vendor = $rental->vendor ?? null;
                 $stall = $rental->stall ?? null;
-                
+
                 // Generate reference number
-                $referenceNumber = 'PAY-' . date('Y') . '-' . str_pad($payment->payment_id, 3, '0', STR_PAD_LEFT);
-                
+                $referenceNumber = 'PAY-'.date('Y').'-'.str_pad($payment->payment_id, 3, '0', STR_PAD_LEFT);
+
                 // Determine transaction status
                 $status = 'paid';
-                if (!$payment->payment_date) {
+                if (! $payment->payment_date) {
                     $status = 'partial';
                 } elseif ($rental && $rental->rental_status === 'terminated') {
                     $status = 'overdue';
                 }
-                
+
                 return [
                     'id' => $payment->payment_id,
                     'reference' => $referenceNumber,
-                    'vendor_name' => $vendor ? $vendor->first_name . ' ' . $vendor->last_name : 'Unknown Vendor',
+                    'vendor_name' => $vendor ? $vendor->first_name.' '.$vendor->last_name : 'Unknown Vendor',
                     'amount' => (float) $payment->amount,
                     'status' => $status,
                     'date' => $payment->created_at ? $payment->created_at->format('M j, Y') : 'Unknown Date',

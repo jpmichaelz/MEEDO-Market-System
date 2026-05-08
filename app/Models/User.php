@@ -3,16 +3,17 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\UserRole;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
-use App\Enums\UserRole;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
+
     protected $primaryKey = 'user_id';
 
     /**
@@ -61,15 +62,18 @@ class User extends Authenticatable
         ];
     }
 
-    public function vendor() {
+    public function vendor()
+    {
         return $this->hasOne(Vendor::class, 'user_id', 'user_id');
     }
 
-    public function staff() {
+    public function staff()
+    {
         return $this->hasOne(Staff::class, 'user_id', 'user_id');
     }
 
-    public function ManageVendors() {
-        return $this->hasMany(Vendor::class, 'supervisor_id','user_id');
+    public function ManageVendors()
+    {
+        return $this->hasMany(Vendor::class, 'supervisor_id', 'user_id');
     }
 }

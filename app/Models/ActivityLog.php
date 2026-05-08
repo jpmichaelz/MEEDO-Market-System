@@ -3,10 +3,10 @@
 namespace App\Models;
 
 use App\Enums\UserRole;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
-use Illuminate\Database\Eloquent\Builder;
 
 class ActivityLog extends Model
 {
@@ -54,21 +54,21 @@ class ActivityLog extends Model
             UserRole::SUPERVISOR => $query->where(function ($q) {
                 // Supervisors can see logs for market-related modules and their own actions
                 $q->where('subject_type', 'like', '%Stall%')
-                  ->orWhere('subject_type', 'like', '%Rental%')
-                  ->orWhere('subject_type', 'like', '%Application%')
-                  ->orWhere('subject_type', 'like', '%Market%')
-                  ->orWhere('user_id', auth()->user()?->user_id)
-                  ->orWhere('action', 'login')  // Also show login actions
-                  ->orWhere('action', 'logout'); // Also show logout actions
+                    ->orWhere('subject_type', 'like', '%Rental%')
+                    ->orWhere('subject_type', 'like', '%Application%')
+                    ->orWhere('subject_type', 'like', '%Market%')
+                    ->orWhere('user_id', auth()->user()?->user_id)
+                    ->orWhere('action', 'login')  // Also show login actions
+                    ->orWhere('action', 'logout'); // Also show logout actions
             }),
             UserRole::REVENUE_CLERK_COLLECTOR => $query->where(function ($q) {
                 // Revenue clerks can see financial logs and their own actions
                 $q->where('subject_type', 'like', '%Payment%')
-                  ->orWhere('subject_type', 'like', '%Revenue%')
-                  ->orWhere('subject_type', 'like', '%Billing%')
-                  ->orWhere('action', 'login')
-                  ->orWhere('action', 'logout')
-                  ->orWhere('user_id', auth()->user()?->user_id);
+                    ->orWhere('subject_type', 'like', '%Revenue%')
+                    ->orWhere('subject_type', 'like', '%Billing%')
+                    ->orWhere('action', 'login')
+                    ->orWhere('action', 'logout')
+                    ->orWhere('user_id', auth()->user()?->user_id);
             }),
             UserRole::VENDOR => $query->where('user_id', $userId ?? auth()->id()), // Vendors see only their logs
             default => $query->where('user_id', $userId ?? auth()->id()),
@@ -107,11 +107,11 @@ class ActivityLog extends Model
         if ($startDate) {
             $query->whereDate('created_at', '>=', $startDate);
         }
-        
+
         if ($endDate) {
             $query->whereDate('created_at', '<=', $endDate);
         }
-        
+
         return $query;
     }
 

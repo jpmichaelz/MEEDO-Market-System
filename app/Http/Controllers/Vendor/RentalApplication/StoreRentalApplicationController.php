@@ -3,17 +3,13 @@
 namespace App\Http\Controllers\Vendor\RentalApplication;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
 use App\Http\Requests\StoreRentalApplicationRequest;
-use App\Http\Requests\ValidateStallAvailabilityRequest;
-use App\Models\Vendor;
-use App\Models\Stall;
 use App\Models\RentalApplication;
-use App\Models\StallRental;
-use Carbon\Carbon;
-use Inertia\Inertia;
+use App\Models\Stall;
+use App\Models\Vendor;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class StoreRentalApplicationController extends Controller
 {
@@ -23,16 +19,17 @@ class StoreRentalApplicationController extends Controller
     public function __invoke(StoreRentalApplicationRequest $request)
     {
         Log::info('🔥🔥🔥 RENTAL APPLICATION CONTROLLER CALLED 🔥🔥🔥');
-        Log::info('User: ' . (Auth::user() ? Auth::user()->username : 'Not authenticated'));
-        Log::info('Request data: ' . json_encode($request->all()));
-        
+        Log::info('User: '.(Auth::user() ? Auth::user()->username : 'Not authenticated'));
+        Log::info('Request data: '.json_encode($request->all()));
+
         // Use database transaction to prevent race conditions
         return DB::transaction(function () use ($request) {
             try {
                 // Get authenticated user
                 $user = Auth::user();
-                if (!$user) {
+                if (! $user) {
                     Log::error('❌ User not authenticated');
+
                     return response()->json([
                         'success' => false,
                         'message' => 'User not authenticated',
@@ -41,49 +38,51 @@ class StoreRentalApplicationController extends Controller
 
                 // Get vendor
                 $vendor = Vendor::where('user_id', $user->user_id)->first();
-                if (!$vendor) {
-                    Log::error('❌ Vendor profile not found for user: ' . $user->user_id);
+                if (! $vendor) {
+                    Log::error('❌ Vendor profile not found for user: '.$user->user_id);
+
                     return response()->json([
                         'success' => false,
                         'message' => 'Vendor profile not found',
                     ], 404);
                 }
 
-                Log::info('✅ Found vendor: ' . $vendor->vendor_id . ' for user: ' . $user->username);
+                Log::info('✅ Found vendor: '.$vendor->vendor_id.' for user: '.$user->username);
 
                 // Get stall - use the same logic as StallManagementService
                 $stallId = $request->selectedStall;
-                Log::info('🔍 Looking for stall: ' . $stallId);
-                
+                Log::info('🔍 Looking for stall: '.$stallId);
+
                 // First try to find by stall_id (for direct ID matches)
                 $stall = Stall::find($stallId);
                 if ($stall) {
-                    Log::info('✅ Found by stall_id: ' . $stall->stall_id . ' (' . $stall->stall_number . ')');
+                    Log::info('✅ Found by stall_id: '.$stall->stall_id.' ('.$stall->stall_number.')');
                 }
-                
+
                 // If not found, try by stall_number (for gym stalls like "7" -> "GYM-7")
-                if (!$stall) {
-                    $stallNumber = 'GYM-' . $stallId;
+                if (! $stall) {
+                    $stallNumber = 'GYM-'.$stallId;
                     $stall = Stall::where('stall_number', $stallNumber)->first();
-                    Log::info('🔍 Trying stall number: ' . $stallNumber);
+                    Log::info('🔍 Trying stall number: '.$stallNumber);
                     if ($stall) {
-                        Log::info('✅ Found by stall_number: ' . $stall->stall_id . ' (' . $stall->stall_number . ')');
+                        Log::info('✅ Found by stall_number: '.$stall->stall_id.' ('.$stall->stall_number.')');
                     }
                 }
-                
+
                 // If still not found, try exact stall_number match
-                if (!$stall) {
+                if (! $stall) {
                     $stall = Stall::where('stall_number', $stallId)->first();
-                    Log::info('🔍 Trying exact stall number: ' . $stallId);
+                    Log::info('🔍 Trying exact stall number: '.$stallId);
                     if ($stall) {
-                        Log::info('✅ Found by exact stall_number: ' . $stall->stall_id . ' (' . $stall->stall_number . ')');
+                        Log::info('✅ Found by exact stall_number: '.$stall->stall_id.' ('.$stall->stall_number.')');
                     }
                 }
 
                 // Double-check stall availability with database lock
                 $lockedStall = Stall::lockForUpdate()->find($stall->stall_id);
-                if (!$lockedStall || $lockedStall->status !== 'available') {
-                    Log::error('❌ Stall not available (double-check): ' . $stallId . ' - Status: ' . $lockedStall?->status);
+                if (! $lockedStall || $lockedStall->status !== 'available') {
+                    Log::error('❌ Stall not available (double-check): '.$stallId.' - Status: '.$lockedStall?->status);
+
                     return response()->json([
                         'success' => false,
                         'message' => 'Stall is no longer available. Another vendor may have just rented it. Please select a different stall.',
@@ -92,7 +91,7 @@ class StoreRentalApplicationController extends Controller
                     ], 409); // 409 Conflict
                 }
 
-                Log::info('✅ Found stall: ' . $lockedStall->stall_id . ' (' . $lockedStall->stall_number . ') - Status: ' . $lockedStall->status . ' - Establishment: ' . $lockedStall->establishment);
+                Log::info('✅ Found stall: '.$lockedStall->stall_id.' ('.$lockedStall->stall_number.') - Status: '.$lockedStall->status.' - Establishment: '.$lockedStall->establishment);
 
                 // Update vendor profile with personal details from rental application
                 $vendor->update([
@@ -105,7 +104,7 @@ class StoreRentalApplicationController extends Controller
                     'annual_gross_income' => $request->annualGrossIncome,
                     'contact_number' => $request->contact_number,
                 ]);
-                
+
                 Log::info('✅ Vendor profile updated with personal details');
 
                 // Create rental application with all form details
@@ -125,11 +124,11 @@ class StoreRentalApplicationController extends Controller
                         'annualGrossIncome' => $request->annualGrossIncome,
                         'contact_number' => $request->contact_number,
                         'submitted_by' => $user->username,
-                        'submitted_at' => now()->toDateTimeString()
+                        'submitted_at' => now()->toDateTimeString(),
                     ]),
                 ]);
 
-                Log::info('✅✅✅ RENTAL APPLICATION CREATED: ' . $application->application_id . ' ✅✅✅');
+                Log::info('✅✅✅ RENTAL APPLICATION CREATED: '.$application->application_id.' ✅✅✅');
 
                 // Update stall status to reserved
                 $lockedStall->update(['status' => 'reserved']);
@@ -144,10 +143,11 @@ class StoreRentalApplicationController extends Controller
                 ]);
 
             } catch (\Exception $e) {
-                Log::error('❌❌❌ RENTAL APPLICATION FAILED: ' . $e->getMessage());
+                Log::error('❌❌❌ RENTAL APPLICATION FAILED: '.$e->getMessage());
+
                 return response()->json([
                     'success' => false,
-                    'message' => 'Submission failed: ' . $e->getMessage(),
+                    'message' => 'Submission failed: '.$e->getMessage(),
                 ], 400);
             }
         });

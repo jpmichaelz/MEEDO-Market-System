@@ -2,18 +2,17 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use App\Models\User;
-use App\Models\Vendor;
-use App\Models\Staff;
-use App\Models\Section;
-use App\Models\Stall;
-use App\Models\StallRental;
+use App\Models\LetterOfIntent;
 use App\Models\RentalApplication;
 use App\Models\RentalPayment;
-use App\Models\LetterOfIntent;
+use App\Models\Section;
+use App\Models\Staff;
+use App\Models\Stall;
+use App\Models\StallRental;
+use App\Models\User;
+use App\Models\Vendor;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class ComprehensiveTestDataSeeder extends Seeder
 {
@@ -24,10 +23,12 @@ class ComprehensiveTestDataSeeder extends Seeder
             $sectionsExist = \DB::select("SHOW TABLES LIKE 'sections'");
             if (empty($sectionsExist)) {
                 $this->command->error('Sections table not found. Please ensure the database is properly set up.');
+
                 return;
             }
         } catch (\Exception $e) {
-            $this->command->error('Database connection error: ' . $e->getMessage());
+            $this->command->error('Database connection error: '.$e->getMessage());
+
             return;
         }
 
@@ -67,7 +68,7 @@ class ComprehensiveTestDataSeeder extends Seeder
                 'first_name' => $supervisor['first_name'],
                 'last_name' => $supervisor['last_name'],
                 'email' => $supervisor['email'],
-                'contact_number' => '09' . rand(100000000, 999999999),
+                'contact_number' => '09'.rand(100000000, 999999999),
                 'position' => 'Market Supervisor',
                 'employment_status' => 'active',
             ]);
@@ -95,7 +96,7 @@ class ComprehensiveTestDataSeeder extends Seeder
                 'first_name' => $clerk['first_name'],
                 'last_name' => $clerk['last_name'],
                 'email' => $clerk['email'],
-                'contact_number' => '09' . rand(100000000, 999999999),
+                'contact_number' => '09'.rand(100000000, 999999999),
                 'position' => 'Revenue Clerk Collector',
                 'employment_status' => 'active',
             ]);
@@ -118,7 +119,7 @@ class ComprehensiveTestDataSeeder extends Seeder
 
             foreach ($stallData as $stall) {
                 $section = Section::where('section_name', $stall['section_name'])->first();
-                if ($section && !Stall::where('stall_number', $stall['stall_number'])->exists()) {
+                if ($section && ! Stall::where('stall_number', $stall['stall_number'])->exists()) {
                     Stall::create([
                         'section_id' => $section->section_id,
                         'stall_number' => $stall['stall_number'],
@@ -259,8 +260,8 @@ class ComprehensiveTestDataSeeder extends Seeder
     private function createLetterOfIntent(Vendor $vendor): void
     {
         LetterOfIntent::firstOrCreate(['vendor_id' => $vendor->vendor_id], [
-            'file_path' => 'letter-of-intent/sample_' . $vendor->vendor_id . '.pdf',
-            'file_name' => 'letter_of_intent_' . $vendor->vendor_id . '.pdf',
+            'file_path' => 'letter-of-intent/sample_'.$vendor->vendor_id.'.pdf',
+            'file_name' => 'letter_of_intent_'.$vendor->vendor_id.'.pdf',
             'file_size' => rand(50000, 500000),
             'reviewed_by' => Staff::where('position', 'Market Supervisor')->inRandomOrder()->first()->staff_id,
             'review_date' => now()->subDays(rand(1, 30)),
@@ -270,7 +271,7 @@ class ComprehensiveTestDataSeeder extends Seeder
     private function createRentalApplications(Vendor $vendor): void
     {
         $stalls = Stall::where('status', 'available')->inRandomOrder()->limit(2)->get();
-        
+
         foreach ($stalls as $stall) {
             RentalApplication::firstOrCreate([
                 'vendor_id' => $vendor->vendor_id,
@@ -281,7 +282,7 @@ class ComprehensiveTestDataSeeder extends Seeder
                 'reviewed_at' => now()->subDays(rand(1, 15)),
                 'reviewed_by' => Staff::where('position', 'Market Supervisor')->inRandomOrder()->first()->user_id,
                 'notes' => json_encode([
-                    'name' => $vendor->first_name . ' ' . $vendor->last_name,
+                    'name' => $vendor->first_name.' '.$vendor->last_name,
                     'address' => $vendor->address,
                     'birthdate' => $vendor->birthdate,
                     'sex' => $vendor->sex,
@@ -308,7 +309,7 @@ class ComprehensiveTestDataSeeder extends Seeder
 
         foreach ($applications as $application) {
             $stall = $application->stall;
-            
+
             // Create Stall Rental
             $rental = StallRental::firstOrCreate([
                 'vendor_id' => $vendor->vendor_id,
@@ -334,12 +335,12 @@ class ComprehensiveTestDataSeeder extends Seeder
     private function createPayments(StallRental $rental): void
     {
         $paymentMethods = ['cash', 'bank_transfer', 'gcash', 'paymaya'];
-        
+
         // Create 2-3 payments per rental
         for ($i = 1; $i <= rand(2, 3); $i++) {
             $paymentDate = $rental->start_date->copy()->addMonths($i - 1);
             $amount = $rental->monthly_rent;
-            
+
             RentalPayment::firstOrCreate([
                 'rental_id' => $rental->rental_id,
                 'payment_date' => $paymentDate,
@@ -347,7 +348,7 @@ class ComprehensiveTestDataSeeder extends Seeder
                 'amount' => $amount,
                 'payment_method' => $paymentMethods[array_rand($paymentMethods)],
                 'recorded_by' => Staff::where('position', 'Revenue Clerk Collector')->inRandomOrder()->first()->user_id,
-                'notes' => 'Payment for ' . $paymentDate->format('F Y') . ' rental',
+                'notes' => 'Payment for '.$paymentDate->format('F Y').' rental',
             ]);
         }
     }

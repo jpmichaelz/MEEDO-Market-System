@@ -14,12 +14,12 @@ return new class extends Migration
         Schema::table('stalls', function (Blueprint $table) {
             // Add establishment_id foreign key
             $table->unsignedBigInteger('establishment_id')->after('section_id')->nullable();
-            
+
             // Add foreign key constraint
             $table->foreign('establishment_id')
-                  ->references('id')
-                  ->on('establishments')
-                  ->onDelete('set null');
+                ->references('id')
+                ->on('establishments')
+                ->onDelete('set null');
         });
     }
 

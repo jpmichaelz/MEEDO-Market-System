@@ -2,12 +2,11 @@
 
 namespace App\Providers;
 
-use App\Observers\ActivityLogObserver;
-use App\Models\User;
 use App\Models\Stall;
 use App\Models\StallRental;
+use App\Models\User;
 use App\Models\Vendor;
-use Illuminate\Foundation\Application;
+use App\Observers\ActivityLogObserver;
 use Illuminate\Support\ServiceProvider;
 
 class ActivityLogServiceProvider extends ServiceProvider

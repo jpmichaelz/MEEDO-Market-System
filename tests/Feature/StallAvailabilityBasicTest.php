@@ -1,10 +1,8 @@
 <?php
 
-use App\Models\User;
-use App\Models\Vendor;
-use App\Models\Stall;
-use App\Models\Section;
 use App\Models\Establishment;
+use App\Models\Section;
+use App\Models\Stall;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -13,7 +11,7 @@ test('stall management service availability check works', function () {
     // Create required dependencies first
     $section = Section::factory()->create();
     $establishment = Establishment::factory()->create();
-    
+
     $stall = Stall::factory()->create([
         'section_id' => $section->section_id,
         'establishment_id' => $establishment->id,
@@ -21,7 +19,7 @@ test('stall management service availability check works', function () {
         'stall_number' => 'GYM-TEST-1',
     ]);
 
-    $service = new \App\Http\Controllers\Vendor\RentalApplication\Services\StallManagementService();
+    $service = new \App\Http\Controllers\Vendor\RentalApplication\Services\StallManagementService;
 
     $result = $service->checkRealTimeAvailability($stall->stall_id);
 
@@ -34,7 +32,7 @@ test('stall management service returns false for occupied stall', function () {
     // Create required dependencies first
     $section = Section::factory()->create();
     $establishment = Establishment::factory()->create();
-    
+
     $stall = Stall::factory()->create([
         'section_id' => $section->section_id,
         'establishment_id' => $establishment->id,
@@ -42,7 +40,7 @@ test('stall management service returns false for occupied stall', function () {
         'stall_number' => 'GYM-TEST-2',
     ]);
 
-    $service = new \App\Http\Controllers\Vendor\RentalApplication\Services\StallManagementService();
+    $service = new \App\Http\Controllers\Vendor\RentalApplication\Services\StallManagementService;
 
     $result = $service->checkRealTimeAvailability($stall->stall_id);
 
@@ -54,7 +52,7 @@ test('api endpoint returns stall availability correctly', function () {
     // Create required dependencies first
     $section = Section::factory()->create();
     $establishment = Establishment::factory()->create();
-    
+
     $stall = Stall::factory()->create([
         'section_id' => $section->section_id,
         'establishment_id' => $establishment->id,
@@ -72,7 +70,7 @@ test('api endpoint returns stall availability correctly', function () {
 });
 
 test('api endpoint returns 404 for non-existent stall', function () {
-    $response = $this->getJson("/api/stalls/99999/availability");
+    $response = $this->getJson('/api/stalls/99999/availability');
 
     $response->assertStatus(404)
         ->assertJsonPath('success', false)

@@ -3,7 +3,6 @@
 namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -50,9 +49,9 @@ class NewVendorAlert extends Notification
     public function toArray(object $notifiable): array
     {
         return [
-            'title'   => 'New Vendor Application',
+            'title' => 'New Vendor Application',
             'message' => "{$this->vendorName} has submitted a rental application for a food stall.",
-            'type'    => 'new',
+            'type' => 'new',
         ];
     }
 }

@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Vendor;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
 class CreateVendorSeeder extends Seeder

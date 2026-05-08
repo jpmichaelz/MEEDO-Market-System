@@ -3,7 +3,6 @@
 namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -50,9 +49,9 @@ class VendorApprovedAlert extends Notification
     public function toArray(object $notifiable): array
     {
         return [
-            'title'   => 'Letter of Intent Approved!',
+            'title' => 'Letter of Intent Approved!',
             'message' => "Congratulations {$this->vendorName}! Your letter of intent has been approved.",
-            'type'    => 'success',
+            'type' => 'success',
         ];
     }
 }

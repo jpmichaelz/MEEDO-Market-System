@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\HeadRequest;
 
-use Illuminate\Foundation\Http\FormRequest;
 use App\Enums\UserRole;
+use Illuminate\Foundation\Http\FormRequest;
 
 class StoreSupervisorRequest extends FormRequest
 {
@@ -30,7 +30,7 @@ class StoreSupervisorRequest extends FormRequest
             'email' => 'required|email|unique:staff,email',
             'contact_number' => 'required|string|max:255',
             'password' => 'required|string|confirmed',
-            'role'           => 'required|in:market_supervisor,revenue_clerk_collector',
+            'role' => 'required|in:market_supervisor,revenue_clerk_collector',
         ];
     }
 }

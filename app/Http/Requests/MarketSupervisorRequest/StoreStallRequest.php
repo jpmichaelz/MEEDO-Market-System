@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\MarketSupervisorRequest;
 
-use Illuminate\Foundation\Http\FormRequest;
 use App\Enums\UserRole;
+use Illuminate\Foundation\Http\FormRequest;
 
 class StoreStallRequest extends FormRequest
 {

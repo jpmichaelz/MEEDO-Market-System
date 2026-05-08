@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\Section;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use App\Models\Section;
 
 class GymnasiumStallsFixedSeeder extends Seeder
 {
@@ -15,8 +15,8 @@ class GymnasiumStallsFixedSeeder extends Seeder
     {
         // Find or create the Gymnasium section
         $section = DB::table('sections')->where('section_name', 'Public Gymnasium')->first();
-        
-        if (!$section) {
+
+        if (! $section) {
             $sectionId = DB::table('sections')->insertGetId([
                 'section_name' => 'Public Gymnasium',
                 'description' => 'Public gymnasium rental stalls',
@@ -30,15 +30,14 @@ class GymnasiumStallsFixedSeeder extends Seeder
         // Create stalls GYM-1 to GYM-100 to cover the map range
         $stalls = [];
         for ($i = 1; $i <= 30; $i++) {
-            $stallNumber = 'GYM-' . $i;
-            
+            $stallNumber = 'GYM-'.$i;
+
             // Check if exists
             $exists = DB::table('stalls')->where('stall_number', $stallNumber)->exists();
-            
-            if (!$exists) {
+
+            if (! $exists) {
                 $stalls[] = [
-                    'section_id' => $sectionId,+
-                    'stall_number' => $stallNumber,
+                    'section_id' => $sectionId, +'stall_number' => $stallNumber,
                     'rental_rate' => 1200.00,
                     'status' => 'available',
                     'establishment' => 'public_gymnasium',
@@ -48,9 +47,9 @@ class GymnasiumStallsFixedSeeder extends Seeder
             }
         }
 
-        if (!empty($stalls)) {
+        if (! empty($stalls)) {
             DB::table('stalls')->insert($stalls);
-            $this->command->info('✅ Created ' . count($stalls) . ' Gymnasium stalls (GYM-1 to GYM-100)');
+            $this->command->info('✅ Created '.count($stalls).' Gymnasium stalls (GYM-1 to GYM-100)');
         } else {
             $this->command->info('ℹ️ Gymnasium stalls already exist.');
         }

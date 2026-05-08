@@ -53,7 +53,7 @@ class NotificationService
     public function sendOrderCreated(array $orderData): void
     {
         $notification = new OrderCreatedNotification($orderData);
-        
+
         // Send to appropriate roles
         $this->sendToRoles($notification, [
             \App\Enums\UserRole::HEAD->value,
@@ -67,7 +67,7 @@ class NotificationService
     public function sendReservationUpdated(array $reservationData): void
     {
         $notification = new ReservationUpdatedNotification($reservationData);
-        
+
         // Send to appropriate roles
         $this->sendToRoles($notification, [
             \App\Enums\UserRole::HEAD->value,
@@ -82,7 +82,7 @@ class NotificationService
     public function sendSystemAlert(array $alertData): void
     {
         $notification = new SystemAlertNotification($alertData);
-        
+
         if (isset($alertData['target_roles'])) {
             $this->sendToRoles($notification, $alertData['target_roles']);
         } elseif (isset($alertData['target_users'])) {
@@ -137,9 +137,10 @@ class NotificationService
     public function markAsRead(string $notificationId): bool
     {
         $notification = \Illuminate\Notifications\DatabaseNotification::find($notificationId);
-        
-        if ($notification && !$notification->read_at) {
+
+        if ($notification && ! $notification->read_at) {
             $notification->markAsRead();
+
             return true;
         }
 
@@ -160,7 +161,7 @@ class NotificationService
     public function cleanupOldNotifications(int $days = 90): int
     {
         $cutoffDate = now()->subDays($days);
-        
+
         return \Illuminate\Notifications\DatabaseNotification::where('created_at', '<', $cutoffDate)
             ->delete();
     }

@@ -2,15 +2,17 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class Section extends Model
 {
     use HasFactory;
-    
+
     protected $table = 'sections';
+
     protected $primaryKey = 'section_id';
+
     protected $fillable = [
         'section_name',
         'description',
@@ -39,6 +41,7 @@ class Section extends Model
     public function getOccupancyRateAttribute()
     {
         $total = $this->total_stalls_count;
+
         return $total > 0 ? round(($this->occupied_stalls_count / $total) * 100, 1) : 0;
     }
 }

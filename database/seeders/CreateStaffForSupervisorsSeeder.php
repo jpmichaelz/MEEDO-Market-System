@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use App\Models\User;
-use App\Models\Staff;
 use App\Enums\UserRole;
+use App\Models\Staff;
+use App\Models\User;
+use Illuminate\Database\Seeder;
 
 class CreateStaffForSupervisorsSeeder extends Seeder
 {
@@ -21,7 +21,7 @@ class CreateStaffForSupervisorsSeeder extends Seeder
 
         foreach ($staffUsersWithoutStaff as $user) {
             // Determine position based on role
-            $position = match($user->role) {
+            $position = match ($user->role) {
                 UserRole::SUPERVISOR => 'Market Supervisor',
                 UserRole::REVENUE_CLERK_COLLECTOR => 'Revenue Clerk Collector',
                 default => 'Staff',
@@ -38,6 +38,6 @@ class CreateStaffForSupervisorsSeeder extends Seeder
             ]);
         }
 
-        $this->command->info('Created staff records for ' . $staffUsersWithoutStaff->count() . ' staff users.');
+        $this->command->info('Created staff records for '.$staffUsersWithoutStaff->count().' staff users.');
     }
 }

@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\MarketSupervisor\VendorManagement;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\User;
 use App\Enums\UserRole;
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class VendorDetailsController extends Controller
@@ -40,11 +40,11 @@ class VendorDetailsController extends Controller
         }
 
         $vendor = User::with('vendor')->where('role', UserRole::VENDOR)->findOrFail($id);
-        
+
         $request->validate([
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $id . ',user_id',
+            'email' => 'required|email|unique:users,email,'.$id.',user_id',
             'contact_number' => 'nullable|string|max:20',
             'stall_name' => 'nullable|string|max:255',
             'stall_number' => 'nullable|string|max:50',

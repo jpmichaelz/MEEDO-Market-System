@@ -17,10 +17,10 @@ class PaymentController extends Controller
         $payments = RentalPayment::with([
             'rental.vendor.user',
             'rental.stall.section',
-            'recordedBy'
+            'recordedBy',
         ])->orderBy('payment_date', 'desc')
-          ->orderBy('created_at', 'desc')
-          ->get();
+            ->orderBy('created_at', 'desc')
+            ->get();
 
         return Inertia::render('Market-Supervisor/Manage-payments/Index', [
             'payments' => $payments->map(function ($payment) {
@@ -52,7 +52,7 @@ class PaymentController extends Controller
                                 'id' => $payment->rental->vendor->user->user_id,
                                 'username' => $payment->rental->vendor->user->username,
                                 'role' => $payment->rental->vendor->user->role,
-                            ]
+                            ],
                         ],
                         'stall' => [
                             'id' => $payment->rental->stall->stall_id,
@@ -64,8 +64,8 @@ class PaymentController extends Controller
                                 'id' => $payment->rental->stall->section->section_id,
                                 'section_name' => $payment->rental->stall->section->section_name,
                                 'description' => $payment->rental->stall->section->description,
-                            ]
-                        ]
+                            ],
+                        ],
                     ],
                     'recorded_by' => $payment->recordedBy ? [
                         'id' => $payment->recordedBy->user_id,
@@ -73,7 +73,7 @@ class PaymentController extends Controller
                         'role' => $payment->recordedBy->role,
                     ] : null,
                 ];
-            })
+            }),
         ]);
     }
 

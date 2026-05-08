@@ -3,27 +3,25 @@
 namespace App\Http\Controllers\Vendor\MyStall;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Inertia\Inertia;
 use App\Models\Vendor;
-use App\Models\StallRental;
 use Illuminate\Support\Facades\Auth;
-
+use Inertia\Inertia;
 
 class MyStallController extends Controller
 {
     //
-    public function index(){
+    public function index()
+    {
 
         $user = Auth::user();
-        
+
         \Log::info('MyStallController called', [
             'authenticated' => $user ? true : false,
             'user_id' => $user?->user_id,
         ]);
 
         $vendor = Vendor::where('user_id', $user->user_id)->first();
-        
+
         \Log::info('Vendor lookup result', [
             'vendor_found' => $vendor ? true : false,
             'vendor_id' => $vendor?->vendor_id,
@@ -36,7 +34,7 @@ class MyStallController extends Controller
             $allRentals = $vendor->stallRentals()
                 ->with('stall.section')
                 ->get();
-                
+
             \Log::info('All rentals lookup', [
                 'total_rentals' => $allRentals->count(),
             ]);
@@ -58,14 +56,14 @@ class MyStallController extends Controller
                     ];
                 }
             }
-            
+
             \Log::info('Stalls data prepared', [
                 'total_stalls' => count($stallsData),
             ]);
         }
 
         return Inertia::render('Vendor/Stall/MyStall', [
-            'stalls' => $stallsData
+            'stalls' => $stallsData,
         ]);
     }
 }

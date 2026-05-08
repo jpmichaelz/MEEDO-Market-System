@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Enums\UserRole;
 use App\Models\ActivityLog;
 use App\Models\User;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -19,7 +19,7 @@ class ActivityLogController extends Controller
     {
         $user = $request->user();
         $userRole = is_string($user->role) ? UserRole::from($user->role) : $user->role;
-        
+
         // Build query with role-based filtering
         $query = ActivityLog::with(['user'])
             ->forUserRole($userRole)
@@ -38,13 +38,13 @@ class ActivityLogController extends Controller
             'logs' => $logs,
             'filters' => $filters,
             'currentFilters' => $request->only([
-                'action', 'subject_type', 'user_id', 'start_date', 'end_date', 'search'
+                'action', 'subject_type', 'user_id', 'start_date', 'end_date', 'search',
             ]),
             'permissions' => [
                 'can_view_all' => $userRole === UserRole::HEAD,
                 'can_export' => in_array($userRole, [UserRole::HEAD, UserRole::SUPERVISOR]),
                 'can_clear_logs' => $userRole === UserRole::HEAD,
-            ]
+            ],
         ]);
     }
 
@@ -55,7 +55,7 @@ class ActivityLogController extends Controller
     {
         $user = $request->user();
         $userRole = is_string($user->role) ? UserRole::from($user->role) : $user->role;
-        
+
         // Debug logging
         \Log::info('Recent activities request', [
             'user_id' => $user->user_id,
@@ -63,37 +63,37 @@ class ActivityLogController extends Controller
             'user_role_type' => gettype($user->role),
             'parsed_role' => $userRole->value,
         ]);
-        
+
         $logs = ActivityLog::with(['user'])
             ->forUserRole($userRole)
             ->latest('created_at')
             ->take(10)
             ->get();
-            
-        \Log::info('Query returned ' . $logs->count() . ' logs');
-        
+
+        \Log::info('Query returned '.$logs->count().' logs');
+
         $logs = $logs->map(function ($log) {
-                // Handle null user relationship
-                $userData = $log->user ? [
-                    'user_id' => $log->user->user_id,
-                    'username' => $log->user->username,
-                ] : [
-                    'user_id' => null,
-                    'username' => 'Unknown',
-                ];
-                
-                return [
-                    'id' => $log->id,
-                    'action' => $log->action,
-                    'formatted_action' => $log->formatted_action,
-                    'description' => $log->description,
-                    'subject_name' => $log->subject_name,
-                    'user' => $userData,
-                    'created_at' => $log->created_at->format('M j, Y g:i A'),
-                    'action_badge_color' => $log->action_badge_color,
-                    'is_critical' => in_array($log->action, ['delete', 'update']),
-                ];
-            });
+            // Handle null user relationship
+            $userData = $log->user ? [
+                'user_id' => $log->user->user_id,
+                'username' => $log->user->username,
+            ] : [
+                'user_id' => null,
+                'username' => 'Unknown',
+            ];
+
+            return [
+                'id' => $log->id,
+                'action' => $log->action,
+                'formatted_action' => $log->formatted_action,
+                'description' => $log->description,
+                'subject_name' => $log->subject_name,
+                'user' => $userData,
+                'created_at' => $log->created_at->format('M j, Y g:i A'),
+                'action_badge_color' => $log->action_badge_color,
+                'is_critical' => in_array($log->action, ['delete', 'update']),
+            ];
+        });
 
         return response()->json($logs);
     }
@@ -105,9 +105,9 @@ class ActivityLogController extends Controller
     {
         $user = $request->user();
         $userRole = is_string($user->role) ? UserRole::from($user->role) : $user->role;
-        
+
         // Check export permissions
-        if (!in_array($userRole, [UserRole::HEAD, UserRole::SUPERVISOR])) {
+        if (! in_array($userRole, [UserRole::HEAD, UserRole::SUPERVISOR])) {
             return response()->json(['error' => 'Unauthorized'], 403);
         }
 
@@ -123,16 +123,16 @@ class ActivityLogController extends Controller
         // Generate CSV content
         $headers = [
             'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="activity_logs_' . now()->format('Y-m-d') . '.csv"',
+            'Content-Disposition' => 'attachment; filename="activity_logs_'.now()->format('Y-m-d').'.csv"',
         ];
 
         $callback = function () use ($logs) {
             $file = fopen('php://output', 'w');
-            
+
             // CSV headers
             fputcsv($file, [
-                'ID', 'User', 'Action', 'Subject Type', 'Subject ID', 
-                'Description', 'User Agent', 'Created At'
+                'ID', 'User', 'Action', 'Subject Type', 'Subject ID',
+                'Description', 'User Agent', 'Created At',
             ]);
 
             // CSV data
@@ -162,7 +162,7 @@ class ActivityLogController extends Controller
     {
         $user = $request->user();
         $userRole = is_string($user->role) ? UserRole::from($user->role) : $user->role;
-        
+
         // Only Head role can clear logs
         if ($userRole !== UserRole::HEAD) {
             return response()->json(['error' => 'Unauthorized'], 403);
@@ -174,7 +174,7 @@ class ActivityLogController extends Controller
         $deletedCount = ActivityLog::where('created_at', '<', $cutoffDate)->delete();
 
         return response()->json([
-            'message' => "Deleted {$deletedCount} activity logs older than {$months} months"
+            'message' => "Deleted {$deletedCount} activity logs older than {$months} months",
         ]);
     }
 
@@ -245,7 +245,7 @@ class ActivityLogController extends Controller
 
         // Get available users (limited based on role)
         $usersQuery = User::query();
-        
+
         if ($userRole === UserRole::VENDOR) {
             $usersQuery->where('user_id', auth()->id());
         }
@@ -257,7 +257,7 @@ class ActivityLogController extends Controller
             ->map(function ($user) {
                 return [
                     'value' => $user->user_id,
-                    'label' => $user->username . ' (' . ucfirst($user->role) . ')',
+                    'label' => $user->username.' ('.ucfirst($user->role).')',
                 ];
             })
             ->toArray();

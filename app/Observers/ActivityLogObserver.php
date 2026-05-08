@@ -52,11 +52,11 @@ class ActivityLogObserver
     private function getCreatedDescription(Model $model): string
     {
         $modelName = class_basename($model);
-        
+
         // Try to get a meaningful identifier
         $identifier = $this->getModelIdentifier($model);
-        
-        return $identifier 
+
+        return $identifier
             ? "Created new {$modelName}: {$identifier}"
             : "Created new {$modelName}";
     }
@@ -69,15 +69,15 @@ class ActivityLogObserver
         $modelName = class_basename($model);
         $identifier = $this->getModelIdentifier($model);
         $changedFields = implode(', ', array_keys($model->getDirty()));
-        
-        $description = $identifier 
+
+        $description = $identifier
             ? "Updated {$modelName}: {$identifier}"
             : "Updated {$modelName}";
-            
+
         if ($changedFields) {
             $description .= " (changed: {$changedFields})";
         }
-        
+
         return $description;
     }
 
@@ -88,8 +88,8 @@ class ActivityLogObserver
     {
         $modelName = class_basename($model);
         $identifier = $this->getModelIdentifier($model);
-        
-        return $identifier 
+
+        return $identifier
             ? "Deleted {$modelName}: {$identifier}"
             : "Deleted {$modelName}";
     }
@@ -101,12 +101,12 @@ class ActivityLogObserver
     {
         // Try common identifier fields in order of preference
         $identifierFields = [
-            'name', 'title', 'username', 'email', 
-            'stall_number', 'application_number', 'reference_number'
+            'name', 'title', 'username', 'email',
+            'stall_number', 'application_number', 'reference_number',
         ];
 
         foreach ($identifierFields as $field) {
-            if (isset($model->$field) && !empty($model->$field)) {
+            if (isset($model->$field) && ! empty($model->$field)) {
                 return (string) $model->$field;
             }
         }

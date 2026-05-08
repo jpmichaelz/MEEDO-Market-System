@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers\MarketSupervisor;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\User;
-use App\Models\RentalApplication;
 use App\Enums\UserRole;
-use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\Controller;
+use App\Models\RentalApplication;
 use App\Models\Staff;
+use App\Models\User;
 use App\Notifications\VendorApprovedAlert;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class UpdateApprovalController extends Controller
 {
@@ -20,7 +20,7 @@ class UpdateApprovalController extends Controller
     {
         \Log::info('=== UPDATE APPROVAL CONTROLLER CALLED ===');
         \Log::info('updateApproval called', ['id' => $id, 'approval_status' => $request->approval_status, 'application_status' => $request->application_status]);
-        
+
         $auth = Auth::user();
 
         if ($auth->role !== UserRole::SUPERVISOR) {
@@ -35,7 +35,7 @@ class UpdateApprovalController extends Controller
 
         // Original vendor approval logic
         $vendor = User::with(['vendor', 'vendor.letterOfIntent'])->where('role', UserRole::VENDOR)->findOrFail($id);
-        
+
         $request->validate([
             'approval_status' => 'required|in:approved,pending',
         ]);
@@ -44,23 +44,23 @@ class UpdateApprovalController extends Controller
             $oldStatus = $vendor->vendor->approval_status;
             $vendor->vendor->approval_status = $request->approval_status;
             $saved = $vendor->vendor->save();
-            
+
             // Update letter of intent with reviewer information if it exists
             if ($vendor->vendor->letterOfIntent) {
                 // Get the staff record for the current user
                 $staff = Staff::where('user_id', $auth->user_id)->first();
-                
+
                 if ($staff) {
                     $vendor->vendor->letterOfIntent->reviewed_by = $staff->staff_id;
                     $vendor->vendor->letterOfIntent->review_date = now();
                     $vendor->vendor->letterOfIntent->save();
-                    
+
                     \Log::info('Letter of intent reviewer information updated', [
                         'vendor_id' => $vendor->user_id,
                         'user_id' => $auth->user_id,
                         'staff_id' => $staff->staff_id,
                         'review_date' => now(),
-                        'reviewer_name' => $auth->first_name . ' ' . $auth->last_name
+                        'reviewer_name' => $auth->first_name.' '.$auth->last_name,
                     ]);
                 } else {
                     \Log::warning('No staff record found for user', ['user_id' => $auth->user_id]);
@@ -69,8 +69,8 @@ class UpdateApprovalController extends Controller
 
             // Send notification to vendor if status changed
             if ($oldStatus !== $request->approval_status) {
-                $vendorName = $vendor->first_name . ' ' . $vendor->last_name;
-                
+                $vendorName = $vendor->first_name.' '.$vendor->last_name;
+
                 if ($request->approval_status === 'approved') {
                     $vendor->notify(new VendorApprovedAlert($vendorName));
                     \Log::info('Vendor approval database notification sent', ['vendor_id' => $vendor->user_id, 'vendor_name' => $vendorName]);
@@ -79,20 +79,20 @@ class UpdateApprovalController extends Controller
                     \Log::info('Vendor pending database notification sent', ['vendor_id' => $vendor->user_id, 'vendor_name' => $vendorName]);
                 }
             }
-            
+
             \Log::info('Approval status update attempt', [
-                'vendor_id' => $vendor->user_id, 
+                'vendor_id' => $vendor->user_id,
                 'new_status' => $request->approval_status,
                 'old_status' => $oldStatus,
                 'saved' => $saved,
                 'vendor_before_save' => $vendor->vendor->getOriginal(),
-                'vendor_after_save' => $vendor->vendor->fresh()
+                'vendor_after_save' => $vendor->vendor->fresh(),
             ]);
-            
-            if (!$saved) {
+
+            if (! $saved) {
                 \Log::error('Failed to save vendor approval status', [
                     'vendor_id' => $vendor->user_id,
-                    'approval_status' => $request->approval_status
+                    'approval_status' => $request->approval_status,
                 ]);
             }
         } else {
@@ -104,7 +104,7 @@ class UpdateApprovalController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Approval status updated successfully',
-                'approval_status' => $vendor->vendor->approval_status
+                'approval_status' => $vendor->vendor->approval_status,
             ]);
         }
 
@@ -118,7 +118,7 @@ class UpdateApprovalController extends Controller
     private function updateRentalApplication(Request $request, $auth)
     {
         \Log::info('Updating rental application status');
-        
+
         $request->validate([
             'application_status' => 'required|in:draft,under_review,approved,pending,rejected',
         ]);
@@ -127,14 +127,15 @@ class UpdateApprovalController extends Controller
         $vendor = User::where('role', UserRole::VENDOR)->findOrFail($request->id);
         $rentalApplication = RentalApplication::where('vendor_id', $vendor->vendor->vendor_id)->first();
 
-        if (!$rentalApplication) {
+        if (! $rentalApplication) {
             \Log::error('Rental application not found', ['vendor_id' => $vendor->vendor->vendor_id]);
             if ($request->header('X-Inertia')) {
                 return back()->with('error', 'Rental application not found');
             }
+
             return response()->json([
                 'success' => false,
-                'message' => 'Rental application not found'
+                'message' => 'Rental application not found',
             ], 404);
         }
 
@@ -149,7 +150,7 @@ class UpdateApprovalController extends Controller
             'vendor_id' => $rentalApplication->vendor_id,
             'old_status' => $oldStatus,
             'new_status' => $request->application_status,
-            'saved' => $saved
+            'saved' => $saved,
         ]);
 
         // For Inertia requests, return back with success message
@@ -165,7 +166,7 @@ class UpdateApprovalController extends Controller
                 'application_id' => $rentalApplication->application_id,
                 'application_status' => $rentalApplication->application_status,
                 'reviewed_at' => $rentalApplication->reviewed_at,
-            ]
+            ],
         ]);
     }
 }

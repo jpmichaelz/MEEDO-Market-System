@@ -38,16 +38,16 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
-            'auth' => [ 
+            'auth' => [
                 'user' => $request->user() ? [
                     'user_id' => $request->user()->user_id,
                     'username' => $request->user()->username,
                     'role' => $request->user()->role,
-                    'first_name' => $request->user()->vendor?->first_name ?? 
+                    'first_name' => $request->user()->vendor?->first_name ??
                                    ($request->user()->staff?->first_name ?? null),
-                    'last_name' => $request->user()->vendor?->last_name ?? 
+                    'last_name' => $request->user()->vendor?->last_name ??
                                   ($request->user()->staff?->last_name ?? null),
-                    'email' => $request->user()->vendor?->email ?? 
+                    'email' => $request->user()->vendor?->email ??
                                ($request->user()->staff?->email ?? null),
                     'vendor' => $request->user()->vendor ? [
                         'address' => $request->user()->vendor->address,

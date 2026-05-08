@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers\MarketSupervisor\VendorManagement;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\User;
 use App\Enums\UserRole;
+use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 
 class DeleteVendorController extends Controller
@@ -39,7 +38,7 @@ class DeleteVendorController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Vendor deleted successfully',
-                'vendor_id' => $id
+                'vendor_id' => $id,
             ]);
         }
 

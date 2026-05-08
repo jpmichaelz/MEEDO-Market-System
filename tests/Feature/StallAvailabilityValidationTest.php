@@ -1,11 +1,8 @@
 <?php
 
+use App\Models\Stall;
 use App\Models\User;
 use App\Models\Vendor;
-use App\Models\Stall;
-use App\Models\RentalApplication;
-use App\Models\Section;
-use App\Models\Establishment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -41,7 +38,7 @@ test('stall availability api returns correct status for occupied stall', functio
 });
 
 test('stall availability api returns 404 for non-existent stall', function () {
-    $response = $this->getJson("/api/stalls/99999/availability");
+    $response = $this->getJson('/api/stalls/99999/availability');
 
     $response->assertStatus(404)
         ->assertJson([
@@ -61,7 +58,7 @@ test('rental application fails for occupied stall with double-check validation',
 
     $response = $this->actingAs($user)->postJson(route('vendor.rental-application.store'), [
         'selectedStall' => $stall->stall_id,
-        'name' => $vendor->first_name . ' ' . $vendor->last_name,
+        'name' => $vendor->first_name.' '.$vendor->last_name,
         'address' => '123 Test St',
         'birthdate' => '1990-01-01',
         'sex' => 'male',
@@ -89,7 +86,7 @@ test('rental application succeeds for available stall', function () {
 
     $response = $this->actingAs($user)->postJson(route('vendor.rental-application.store'), [
         'selectedStall' => $stall->stall_id,
-        'name' => $vendor->first_name . ' ' . $vendor->last_name,
+        'name' => $vendor->first_name.' '.$vendor->last_name,
         'address' => '123 Test St',
         'birthdate' => '1990-01-01',
         'sex' => 'male',
@@ -124,7 +121,7 @@ test('stall management service returns correct availability', function () {
     $availableStall = Stall::factory()->create(['status' => 'available']);
     $occupiedStall = Stall::factory()->create(['status' => 'occupied']);
 
-    $service = new \App\Http\Controllers\Vendor\RentalApplication\Services\StallManagementService();
+    $service = new \App\Http\Controllers\Vendor\RentalApplication\Services\StallManagementService;
 
     $availableResult = $service->checkRealTimeAvailability($availableStall->stall_id);
     expect($availableResult['available'])->toBeTrue();

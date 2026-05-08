@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
 
 class PaymentDataSeeder extends Seeder
 {
@@ -19,6 +19,7 @@ class PaymentDataSeeder extends Seeder
 
         if ($vendors->isEmpty() || $occupiedStalls->isEmpty()) {
             $this->command->error('❌ No vendors or occupied stalls found. Run MarketDataSeeder first!');
+
             return;
         }
 
@@ -27,7 +28,7 @@ class PaymentDataSeeder extends Seeder
         foreach ($vendors as $index => $vendor) {
             if ($index < $occupiedStalls->count()) {
                 $stall = $occupiedStalls[$index];
-                
+
                 $rentalId = DB::table('stall_rentals')->insertGetId([
                     'vendor_id' => $vendor->vendor_id,
                     'stall_id' => $stall->stall_id,
@@ -35,7 +36,7 @@ class PaymentDataSeeder extends Seeder
                     'end_date' => Carbon::now()->addMonths(6)->endOfMonth(),
                     'rental_status' => 'active',
                     'monthly_rent' => $stall->rental_rate,
-                    'notes' => 'Sample rental for ' . $vendor->first_name . ' ' . $vendor->last_name,
+                    'notes' => 'Sample rental for '.$vendor->first_name.' '.$vendor->last_name,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
@@ -45,23 +46,23 @@ class PaymentDataSeeder extends Seeder
             }
         }
 
-        $this->command->info('✅ Created ' . DB::table('stall_rentals')->count() . ' stall rentals');
-        $this->command->info('✅ Created ' . DB::table('rental_payments')->count() . ' rental payments');
+        $this->command->info('✅ Created '.DB::table('stall_rentals')->count().' stall rentals');
+        $this->command->info('✅ Created '.DB::table('rental_payments')->count().' rental payments');
     }
 
     private function createRentalPayments($rentalId, $monthlyRent): void
     {
         $paymentStatuses = ['completed', 'pending', 'overdue'];
         $paymentMethods = ['GCash', 'Bank Transfer', 'Cash', 'PayMaya'];
-        
+
         // Create payments for the last 6 months
         for ($i = 5; $i >= 0; $i--) {
             $dueDate = Carbon::now()->subMonths($i)->endOfMonth();
             $status = $paymentStatuses[array_rand($paymentStatuses)];
-            
+
             $paymentDate = null;
             $paymentMethod = null;
-            
+
             if ($status === 'completed') {
                 $paymentDate = $dueDate->copy()->subDays(rand(1, 10));
                 $paymentMethod = $paymentMethods[array_rand($paymentMethods)];
@@ -83,5 +84,4 @@ class PaymentDataSeeder extends Seeder
             ]);
         }
     }
-
 }

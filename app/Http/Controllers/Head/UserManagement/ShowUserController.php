@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers\Head\UserManagement;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Enums\UserRole;
-use Illuminate\Http\Request;
 
 class ShowUserController extends Controller
 {
@@ -21,6 +20,7 @@ class ShowUserController extends Controller
         }
 
         $user = User::with('vendor', 'staff')->findOrFail($id);
+
         return response()->json($user);
     }
 }

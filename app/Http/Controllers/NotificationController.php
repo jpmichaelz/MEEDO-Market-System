@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\NotificationService;
 use App\Models\Vendor;
 use App\Notifications\SystemAlertNotification;
+use App\Services\NotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,7 +22,7 @@ class NotificationController extends Controller
     public function index(Request $request): JsonResponse
     {
         $user = Auth::user();
-        
+
         $filters = [
             'type' => $request->get('type'),
             'read' => $request->get('read'),
@@ -31,15 +31,15 @@ class NotificationController extends Controller
         ];
 
         // Remove null filters
-        $filters = array_filter($filters, fn($value) => $value !== null);
+        $filters = array_filter($filters, fn ($value) => $value !== null);
 
         $limit = min($request->get('limit', 20), 50); // Max 50 notifications
         $dbNotifications = $this->notificationService->getUserNotifications($user, $limit, $filters);
-        
+
         // Transform database notifications for frontend
         $transformedDbNotifications = $dbNotifications->map(function ($notification) {
             $data = $notification->data;
-            
+
             return [
                 'id' => $notification->id,
                 'type' => $notification->type,
@@ -48,7 +48,7 @@ class NotificationController extends Controller
                 'icon' => $data['icon'] ?? 'bell',
                 'url' => $data['url'] ?? null,
                 'priority' => $data['priority'] ?? 'normal',
-                'read' => !is_null($notification->read_at),
+                'read' => ! is_null($notification->read_at),
                 'time' => $notification->created_at->diffForHumans(),
                 'created_at' => $notification->created_at->toISOString(),
             ];
@@ -56,10 +56,10 @@ class NotificationController extends Controller
 
         // Get role-based static notifications (for demo/backward compatibility)
         $staticNotifications = $this->getStaticNotificationsByRole($user->role);
-        
+
         // Merge and return
         $allNotifications = array_merge($transformedDbNotifications->toArray(), $staticNotifications);
-        
+
         return response()->json([
             'notifications' => $allNotifications,
             'unread_count' => $this->notificationService->getUnreadCount($user),
@@ -73,7 +73,7 @@ class NotificationController extends Controller
     public function unreadCount(): JsonResponse
     {
         $user = Auth::user();
-        
+
         return response()->json([
             'unread_count' => $this->notificationService->getUnreadCount($user),
         ]);
@@ -95,7 +95,7 @@ class NotificationController extends Controller
     {
         $this->notificationService->sendSystemAlert([
             'title' => 'Letter of Intent Rejected',
-            'message' => "Hi {$vendorName}, your letter of intent was not approved." . ($reason ? " Reason: {$reason}" : " You may upload a new letter of intent for review."),
+            'message' => "Hi {$vendorName}, your letter of intent was not approved.".($reason ? " Reason: {$reason}" : ' You may upload a new letter of intent for review.'),
             'icon' => 'x-circle',
             'priority' => 'high',
             'target_roles' => ['vendor'],
@@ -150,7 +150,7 @@ class NotificationController extends Controller
     {
         $this->notificationService->sendSystemAlert([
             'title' => 'Payment Processing Alert',
-            'message' => "5 payments are pending processing for this month.",
+            'message' => '5 payments are pending processing for this month.',
             'icon' => 'alert-triangle',
             'priority' => 'high',
             'target_roles' => ['revenue_clerk_collector'],
@@ -165,13 +165,13 @@ class NotificationController extends Controller
         $roleValue = $role instanceof \App\Enums\UserRole ? $role->value : $role;
         $sessionKey = "notifications_{$roleValue}";
         $notifications = Session::get($sessionKey, []);
-        
+
         // Add new notification at the beginning
         array_unshift($notifications, $notification);
-        
+
         // Keep only the latest 20 notifications
         $notifications = array_slice($notifications, 0, 20);
-        
+
         Session::put($sessionKey, $notifications);
         Session::save();
     }
@@ -202,7 +202,7 @@ class NotificationController extends Controller
                         'time' => 'Yesterday',
                         'type' => 'system',
                         'read' => true,
-                    ]
+                    ],
                 ];
 
             case 'market_supervisor':
@@ -214,7 +214,7 @@ class NotificationController extends Controller
                         'time' => 'Yesterday',
                         'type' => 'system',
                         'read' => true,
-                    ]
+                    ],
                 ];
 
             case 'head':
@@ -226,7 +226,7 @@ class NotificationController extends Controller
                         'time' => '3 hours ago',
                         'type' => 'system',
                         'read' => false,
-                    ]
+                    ],
                 ];
 
             case 'revenue_clerk_collector':
@@ -238,7 +238,7 @@ class NotificationController extends Controller
                         'time' => '1 hour ago',
                         'type' => 'payment',
                         'read' => false,
-                    ]
+                    ],
                 ];
 
             default:
@@ -252,8 +252,8 @@ class NotificationController extends Controller
     public function markAsRead(Request $request, string $id): JsonResponse
     {
         $success = $this->notificationService->markAsRead($id);
-        
-        if (!$success) {
+
+        if (! $success) {
             return response()->json([
                 'message' => 'Notification not found or already read',
             ], 404);
@@ -288,7 +288,7 @@ class NotificationController extends Controller
         $user = Auth::user();
         $notification = $user->notifications()->where('id', $id)->first();
 
-        if (!$notification) {
+        if (! $notification) {
             return response()->json([
                 'message' => 'Notification not found',
             ], 404);
@@ -314,7 +314,7 @@ class NotificationController extends Controller
         ]);
 
         $user = Auth::user();
-        
+
         $notificationData = [
             'title' => $request->get('title'),
             'message' => $request->get('message'),
@@ -326,7 +326,7 @@ class NotificationController extends Controller
         switch ($request->get('type')) {
             case 'OrderCreated':
                 $this->notificationService->sendOrderCreated(array_merge($notificationData, [
-                    'order_number' => 'TEST-' . time(),
+                    'order_number' => 'TEST-'.time(),
                     'customer_name' => $user->username,
                 ]));
                 break;
@@ -365,22 +365,24 @@ class NotificationController extends Controller
         try {
             // Get vendor user
             $vendor = Vendor::where('vendor_id', $validated['vendor_id'])->first();
-            if (!$vendor) {
+            if (! $vendor) {
                 \Log::error('Vendor not found', ['vendor_id' => $validated['vendor_id']]);
+
                 return response()->json(['error' => 'Vendor not found'], 404);
             }
 
             // Get the user associated with this vendor
             $user = $vendor->user;
-            if (!$user) {
+            if (! $user) {
                 \Log::error('User not found for vendor', ['vendor_id' => $validated['vendor_id']]);
+
                 return response()->json(['error' => 'User not found for vendor'], 404);
             }
 
             \Log::info('Creating notification for user', [
                 'user_id' => $user->user_id,
                 'vendor_id' => $validated['vendor_id'],
-                'notification_data' => $validated
+                'notification_data' => $validated,
             ]);
 
             // Create notification
@@ -390,7 +392,7 @@ class NotificationController extends Controller
                 'type' => $validated['type'],
                 'icon' => 'check-circle',
                 'priority' => 'high',
-                'url' => "/vendor/rental-applications",
+                'url' => '/vendor/rental-applications',
             ]);
 
             // Send notification to vendor user
@@ -406,7 +408,7 @@ class NotificationController extends Controller
 
             \Log::info('Notification sent successfully', [
                 'user_id' => $user->user_id,
-                'notification_type' => get_class($notification)
+                'notification_type' => get_class($notification),
             ]);
 
             return response()->json(['success' => 'Notification sent to vendor']);

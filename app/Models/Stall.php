@@ -2,14 +2,15 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class Stall extends Model
 {
     use HasFactory;
-    
+
     protected $table = 'stalls';
+
     protected $primaryKey = 'stall_id';
 
     public function getRouteKeyName(): string

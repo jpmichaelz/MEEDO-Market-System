@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\HeadRequest;
 
-use Illuminate\Foundation\Http\FormRequest;
 use App\Enums\UserRole;
+use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateUserRequest extends FormRequest
 {
@@ -23,11 +23,11 @@ class UpdateUserRequest extends FormRequest
     public function rules(): array
     {
         $user = $this->route('user');
-        
+
         return [
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $user->user_id . ',user_id',
+            'email' => 'required|email|unique:users,email,'.$user->user_id.',user_id',
             'contact_number' => 'required|string|max:255',
             'role' => 'required|in:vendor,market_supervisor,head,accountant_officer',
             'password' => 'nullable|string|confirmed|min:8', // Optional for update

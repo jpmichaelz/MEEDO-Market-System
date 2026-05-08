@@ -2,8 +2,8 @@
 
 namespace App\Services\Cache;
 
-use Illuminate\Support\Facades\Cache;
 use App\Models\Stall;
+use Illuminate\Support\Facades\Cache;
 
 class StallCacheService
 {

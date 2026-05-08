@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 
 class MarketDataSeeder extends Seeder
 {
@@ -15,13 +14,13 @@ class MarketDataSeeder extends Seeder
     {
         // Disable foreign key checks temporarily
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        
+
         // Clear existing data
         DB::table('rental_payments')->truncate();
         DB::table('stall_rentals')->truncate();
         DB::table('stalls')->truncate();
         DB::table('sections')->truncate();
-        
+
         // Re-enable foreign key checks
         DB::statement('SET FOREIGN_KEY_CHECKS=1;');
 
@@ -45,10 +44,10 @@ class MarketDataSeeder extends Seeder
         // 2. Create Stalls (400+ stalls across sections)
         $sectionIds = DB::table('sections')->pluck('section_id');
         $stallCounter = 1;
-        
+
         foreach ($sectionIds as $sectionId) {
             $stallsPerSection = $sectionId == 1 ? 80 : 60; // Meat section has more stalls
-            
+
             for ($i = 1; $i <= $stallsPerSection; $i++) {
                 DB::table('stalls')->insert([
                     'section_id' => $sectionId,
@@ -62,23 +61,24 @@ class MarketDataSeeder extends Seeder
             }
         }
 
-        $this->command->info('✅ Created ' . DB::table('sections')->count() . ' sections');
-        $this->command->info('✅ Created ' . DB::table('stalls')->count() . ' stalls');
+        $this->command->info('✅ Created '.DB::table('sections')->count().' sections');
+        $this->command->info('✅ Created '.DB::table('stalls')->count().' stalls');
     }
 
     private function generateStallNumber($sectionId, $stallNum): string
     {
         $sectionPrefixes = [
             1 => 'MEAT',   // Meat Section
-            2 => 'FISH',   // Fish Section  
+            2 => 'FISH',   // Fish Section
             3 => 'DRY',    // Dried Fish Section
             4 => 'GROC',   // Grocery Section
             5 => 'VEG',    // Vegetable Section
             6 => 'FRUIT',  // Fruit Section
         ];
-        
+
         $prefix = $sectionPrefixes[$sectionId] ?? 'STALL';
-        return $prefix . '-' . str_pad($stallNum, 3, '0', STR_PAD_LEFT);
+
+        return $prefix.'-'.str_pad($stallNum, 3, '0', STR_PAD_LEFT);
     }
 
     private function getRentalRate($sectionId): float
@@ -91,7 +91,7 @@ class MarketDataSeeder extends Seeder
             5 => 1500.00, // Vegetable Section
             6 => 1600.00, // Fruit Section
         ];
-        
+
         return $rates[$sectionId] ?? 2000.00;
     }
 }

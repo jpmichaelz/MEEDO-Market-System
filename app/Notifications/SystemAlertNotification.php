@@ -3,7 +3,6 @@
 namespace App\Notifications;
 
 use App\Models\User;
-use App\Enums\UserRole;
 
 class SystemAlertNotification extends BaseNotification
 {
@@ -14,12 +13,12 @@ class SystemAlertNotification extends BaseNotification
 
     protected function getTitle(): string
     {
-        return $this->data['title'] ?? "System Alert";
+        return $this->data['title'] ?? 'System Alert';
     }
 
     protected function getMessage(): string
     {
-        return $this->data['message'] ?? "A system alert has been generated.";
+        return $this->data['message'] ?? 'A system alert has been generated.';
     }
 
     protected function getIcon(): string
@@ -43,7 +42,7 @@ class SystemAlertNotification extends BaseNotification
         if (isset($this->data['target_roles'])) {
             return in_array($user->role, $this->data['target_roles']);
         }
-        
+
         return true;
     }
 }

@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Vendor\RentalApplication\Services;
 
-use Illuminate\Support\Facades\Auth;
 use App\Models\Vendor;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
 
 class VendorProfileService
 {
@@ -14,16 +14,16 @@ class VendorProfileService
     public function getAuthenticatedVendor(): ?Vendor
     {
         $user = Auth::user();
-        if (!$user) {
+        if (! $user) {
             return null;
         }
-        
+
         // Try the relationship first
         $vendor = $user->vendor;
         if ($vendor) {
             return $vendor;
         }
-        
+
         // Fallback to direct lookup in case relationship isn't loaded
         return Vendor::where('user_id', $user->user_id)->first();
     }
@@ -33,7 +33,7 @@ class VendorProfileService
      */
     public function formatVendorData(?Vendor $vendor): ?array
     {
-        if (!$vendor) {
+        if (! $vendor) {
             return [
                 'name' => '',
                 'address' => '',
@@ -49,7 +49,7 @@ class VendorProfileService
         }
 
         return [
-            'name' => $vendor->first_name . ' ' . $vendor->last_name,
+            'name' => $vendor->first_name.' '.$vendor->last_name,
             'address' => $vendor->address ?? '',
             'birthdate' => $vendor->birthdate ?? '',
             'sex' => $vendor->sex ?? '',
@@ -71,7 +71,7 @@ class VendorProfileService
         if ($vendor->birthdate) {
             return Carbon::parse($vendor->birthdate)->age;
         }
-        
+
         return $vendor->age ?? '';
     }
 
@@ -97,7 +97,7 @@ class VendorProfileService
             'annual_gross_income' => $applicationData['annualGrossIncome'] ?? null,
             'contact_number' => $applicationData['contact_number'] ?? null,
         ];
-        
+
         $vendor->update($updateData);
     }
 }

@@ -10,6 +10,7 @@ class BaseNotification extends Notification
     use Queueable;
 
     protected string $type;
+
     protected array $data;
 
     public function __construct(string $type, array $data = [])

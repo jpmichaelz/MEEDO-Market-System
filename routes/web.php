@@ -1,46 +1,40 @@
 <?php
 
+use App\Http\Controllers\ActivityLogController;
+use App\Http\Controllers\Head\CreateUserController;
+use App\Http\Controllers\Head\DashboardController;
+// === HEAD ===
+use App\Http\Controllers\Head\DeleteUserController;
+use App\Http\Controllers\Head\UpdateUserController;
+use App\Http\Controllers\Head\UserManagement\ShowUserController;
+use App\Http\Controllers\Head\UserManagement\ViewUsersController;
+use App\Http\Controllers\MarketSupervisor\DashboardController as MarketSupervisorDashboardController;
+use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentController;
+// === VENDOR ===
+use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentReportsController;
+use App\Http\Controllers\MarketSupervisor\RentalApplication\UpdateRentalApplicationController;
+use App\Http\Controllers\MarketSupervisor\RentalApplication\ViewRentalApplicationsController;
+use App\Http\Controllers\MarketSupervisor\StallMappingController;
+use App\Http\Controllers\MarketSupervisor\UpdateApprovalController;
+use App\Http\Controllers\MarketSupervisor\VendorManagement\DeleteVendorController;
+// === MARKET SUPERVISOR ===
+use App\Http\Controllers\MarketSupervisor\VendorManagement\VendorController;
+use App\Http\Controllers\MarketSupervisor\VendorManagement\VendorDetailsController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\RevenueClerkCollectorController\Dashboard\DashboardController as RCCDashboardController;
+use App\Http\Controllers\RevenueClerkCollectorController\PaymentsHistory\PaymentsHistoryController;
+use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\PaymentTransactionController;
+use App\Http\Controllers\Vendor\LetterOfIntent\LetterOfIntentController;
+use App\Http\Controllers\Vendor\MyStall\MyStallController;
+use App\Http\Controllers\Vendor\RentalApplication\DeleteRentalApplicationController;
+use App\Http\Controllers\Vendor\RentalApplication\ShowRentalApplicationController;
+// === REVENUE CLERK COLLECTOR ===
+use App\Http\Controllers\Vendor\RentalApplication\StoreRentalApplicationController;
+use App\Http\Controllers\Vendor\VendorPaymentController\PaymentHistoryController;
 use Illuminate\Support\Facades\Route;
+// === SHARED ===
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
-
-// === HEAD ===
-use App\Http\Controllers\Head\DashboardController;
-use App\Http\Controllers\Head\UserManagement\ViewUsersController;
-use App\Http\Controllers\Head\UserManagement\ShowUserController;
-use App\Http\Controllers\Head\CreateUserController;
-use App\Http\Controllers\Head\UpdateUserController;
-use App\Http\Controllers\Head\DeleteUserController;
-
-// === VENDOR ===
-use App\Http\Controllers\Vendor\LetterOfIntent\LetterOfIntentController;
-use App\Http\Controllers\Vendor\RentalApplication\ShowRentalApplicationController;
-use App\Http\Controllers\Vendor\RentalApplication\StoreRentalApplicationController;
-use App\Http\Controllers\Vendor\RentalApplication\DeleteRentalApplicationController;
-use App\Http\Controllers\Vendor\VendorPaymentController\PaymentHistoryController;
-use App\Http\Controllers\Vendor\MyStall\MyStallController;
-use App\Http\Controllers\Vendor\StallMapController;
-
-// === MARKET SUPERVISOR ===
-use App\Http\Controllers\MarketSupervisor\DashboardController as MarketSupervisorDashboardController;
-use App\Http\Controllers\MarketSupervisor\VendorManagement\VendorController;
-use App\Http\Controllers\MarketSupervisor\UpdateApprovalController;
-use App\Http\Controllers\MarketSupervisor\VendorManagement\VendorDetailsController;
-use App\Http\Controllers\MarketSupervisor\VendorManagement\DeleteVendorController;
-use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentController;
-use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentReportsController;
-use App\Http\Controllers\MarketSupervisor\RentalApplication\ViewRentalApplicationsController;
-use App\Http\Controllers\MarketSupervisor\RentalApplication\UpdateRentalApplicationController;
-use App\Http\Controllers\MarketSupervisor\StallMappingController;
-
-// === REVENUE CLERK COLLECTOR ===
-use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\PaymentTransactionController;
-use App\Http\Controllers\RevenueClerkCollectorController\PaymentsHistory\PaymentsHistoryController;
-use App\Http\Controllers\RevenueClerkCollectorController\Dashboard\DashboardController as RCCDashboardController;
-
-// === SHARED ===
-use App\Http\Controllers\NotificationController;
-use App\Http\Controllers\ActivityLogController;
 
 Route::get('/', function () {
     return Inertia::render('welcome', [
@@ -53,9 +47,10 @@ Route::get('/user', function () {
     if (auth()->check()) {
         return response()->json([
             'user' => auth()->user(),
-            'authenticated' => true
+            'authenticated' => true,
         ]);
     }
+
     return response()->json(['authenticated' => false], 401);
 })->middleware('auth');
 
@@ -101,17 +96,17 @@ Route::middleware(['auth', 'role:head'])->prefix('head')->name('head.')->group(f
     // Manage user Controller and routing
     Route::get('/manage-users', ViewUsersController::class)->name('manage-users');
     Route::get('/users/{id}', ShowUserController::class)->name('users.show');
-    
+
     // User Creation
     Route::post('/users', [CreateUserController::class, 'store'])->name('users.store');
-    
+
     // User Updates
     Route::get('/users/{user}/edit', [UpdateUserController::class, 'edit'])->name('users.edit');
     Route::put('/users/{user}', [UpdateUserController::class, 'update'])->name('users.update');
-    
+
     // User Deletion
     Route::delete('/users/{user_id}', [DeleteUserController::class, 'destroy'])->name('users.destroy');
-    
+
     // Reports
     Route::get('/reports', function () {
         return Inertia::render('Head/Reports');
@@ -126,16 +121,15 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
     // Manage Vendors controller and routing
     Route::get('manage-vendors', [VendorController::class, 'index'])->name('manage-vendors.index');
     Route::get('manage-vendors/{id}', [VendorController::class, 'show'])->name('manage-vendors.show');
-    
+
     // Vendor Approval
     Route::patch('vendors/{id}/approve', [UpdateApprovalController::class, 'update'])->name('vendors.approve');
     Route::patch('vendors/{id}/reject', [VendorController::class, 'rejectLetterOfIntent'])->name('vendors.reject');
-    
-    
+
     // Vendor Details
     Route::get('vendors/{id}/edit', [VendorDetailsController::class, 'edit'])->name('vendors.edit');
     Route::patch('vendors/{id}/details', [VendorDetailsController::class, 'update'])->name('vendors.update');
-    
+
     // Delete Vendor
     Route::delete('vendors/{id}', [DeleteVendorController::class, 'destroy'])->name('vendors.destroy');
 
@@ -165,7 +159,6 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
 
 });
 
-
 // For Vendor Routing
 Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->group(function () {
 
@@ -189,16 +182,14 @@ Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->g
     Route::get('rental-application', ShowRentalApplicationController::class)->name('rental-application.index');
     Route::post('rental-application', StoreRentalApplicationController::class)->name('rental-application.store');
     Route::delete('rental-application/{applicationId}', DeleteRentalApplicationController::class)->name('rental-application.destroy');
-    
 
     // Payment History and routing
     Route::get('payment-history', [PaymentHistoryController::class, 'index'])->name('payment-history.index');
 
     // My Stall Routing
     Route::get('mystall', [MyStallController::class, 'index'])->name('mystall.index');
-    
-});
 
+});
 
 // For Revenue Clerk Collector Routing
 Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name('rcc.')->group(function () {
@@ -234,4 +225,4 @@ Route::get('/about', function () {
     return Inertia::render('Landing-Page/About');
 })->name('about');
 
-require __DIR__ . '/settings.php';
+require __DIR__.'/settings.php';

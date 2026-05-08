@@ -25,7 +25,7 @@ class StallManagementService
                 ];
             })
             ->toArray();
-        
+
         return $stalls;
     }
 
@@ -34,8 +34,9 @@ class StallManagementService
      */
     public function getStallRent(string $stallId): float
     {
-        $stallNumber = 'GYM-' . $stallId;
+        $stallNumber = 'GYM-'.$stallId;
         $stall = Stall::where('stall_number', $stallNumber)->first();
+
         return $stall ? (float) $stall->rental_rate : 0;
     }
 
@@ -44,12 +45,14 @@ class StallManagementService
      */
     public function reserveStall(string $stallId): bool
     {
-        $stallNumber = 'GYM-' . $stallId;
+        $stallNumber = 'GYM-'.$stallId;
         $stall = Stall::where('stall_number', $stallNumber)->first();
         if ($stall && $stall->status === 'available') {
             $stall->update(['status' => 'reserved']);
+
             return true;
         }
+
         return false;
     }
 
@@ -61,17 +64,17 @@ class StallManagementService
         try {
             // Try multiple methods to find the stall
             $stall = Stall::find($stallId);
-            
-            if (!$stall) {
-                $stallNumber = 'GYM-' . $stallId;
+
+            if (! $stall) {
+                $stallNumber = 'GYM-'.$stallId;
                 $stall = Stall::where('stall_number', $stallNumber)->first();
             }
-            
-            if (!$stall) {
+
+            if (! $stall) {
                 $stall = Stall::where('stall_number', $stallId)->first();
             }
 
-            if (!$stall) {
+            if (! $stall) {
                 return [
                     'available' => false,
                     'status' => 'not_found',
@@ -82,15 +85,15 @@ class StallManagementService
 
             // Use database lock to prevent race conditions
             $lockedStall = Stall::lockForUpdate()->find($stall->stall_id);
-            
+
             $isAvailable = $lockedStall->status === 'available';
-            
+
             return [
                 'available' => $isAvailable,
                 'status' => $lockedStall->status,
-                'message' => $isAvailable 
-                    ? 'Stall is available for renting' 
-                    : 'This stall is not available for renting. Status: ' . $lockedStall->status,
+                'message' => $isAvailable
+                    ? 'Stall is available for renting'
+                    : 'This stall is not available for renting. Status: '.$lockedStall->status,
                 'stall' => [
                     'id' => $lockedStall->stall_id,
                     'stall_number' => $lockedStall->stall_number,
@@ -99,12 +102,12 @@ class StallManagementService
                     'establishment' => $lockedStall->establishment,
                 ],
             ];
-            
+
         } catch (\Exception $e) {
             return [
                 'available' => false,
                 'status' => 'error',
-                'message' => 'Error checking stall availability: ' . $e->getMessage(),
+                'message' => 'Error checking stall availability: '.$e->getMessage(),
                 'stall' => null,
             ];
         }

@@ -18,13 +18,13 @@ class LogActivity
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
-        
+
         // Only log successful requests (not redirects, errors, etc.)
         if ($response->isSuccessful() && Auth::check()) {
             $user = Auth::user();
             $method = $request->method();
             $route = $request->route();
-            
+
             // Log login/logout actions
             if ($route && in_array($route->getName(), ['login', 'logout'])) {
                 if ($route->getName() === 'login') {
@@ -33,12 +33,12 @@ class LogActivity
                     ActivityLogger::logout($user);
                 }
             }
-            
+
             // Log CRUD operations for specific routes
             if ($route && $this->shouldLogRoute($route->getName(), $method)) {
                 $action = $this->getActionFromMethod($method);
                 $description = $this->getActionDescription($request, $action);
-                
+
                 ActivityLogger::log(
                     action: $action,
                     description: $description,
@@ -46,36 +46,38 @@ class LogActivity
                 );
             }
         }
-        
+
         return $response;
     }
-    
+
     /**
      * Determine if the route should be logged.
      */
     private function shouldLogRoute(?string $routeName, string $method): bool
     {
-        if (!$routeName) return false;
-        
+        if (! $routeName) {
+            return false;
+        }
+
         // Define which route patterns to log
         $loggablePatterns = [
             'stalls.*',
-            'rentals.*', 
+            'rentals.*',
             'applications.*',
             'users.*',
             'payments.*',
             'revenues.*',
         ];
-        
+
         foreach ($loggablePatterns as $pattern) {
             if (fnmatch($pattern, $routeName)) {
                 return in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE']);
             }
         }
-        
+
         return false;
     }
-    
+
     /**
      * Convert HTTP method to action type.
      */
@@ -88,7 +90,7 @@ class LogActivity
             default => 'access',
         };
     }
-    
+
     /**
      * Generate action description.
      */
@@ -96,7 +98,7 @@ class LogActivity
     {
         $route = $request->route();
         $routeName = $route?->getName() ?? 'unknown';
-        
+
         return match ($action) {
             'create' => "Created new resource via {$routeName}",
             'update' => "Updated resource via {$routeName}",

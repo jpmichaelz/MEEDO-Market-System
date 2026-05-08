@@ -1,10 +1,15 @@
 <?php
 
-use App\Models\Stall;
-use App\Models\Section;
 use App\Models\Establishment;
+use App\Models\Section;
+use App\Models\Stall;
+use App\Models\User;
 
 test('can get occupied stalls', function () {
+    // Create authenticated user
+    $user = User::factory()->create(['role' => 'market_supervisor']);
+    $this->actingAs($user);
+
     // Create test data
     $section = Section::factory()->create();
     $stall = Stall::factory()->create([
@@ -20,6 +25,10 @@ test('can get occupied stalls', function () {
 });
 
 test('can get stall by svg_cell_id', function () {
+    // Create authenticated user
+    $user = User::factory()->create(['role' => 'market_supervisor']);
+    $this->actingAs($user);
+
     // Create test data
     $section = Section::factory()->create();
     $stall = Stall::factory()->create([
@@ -47,13 +56,25 @@ test('can get stall by svg_cell_id', function () {
 });
 
 test('returns 404 for non-existent stall', function () {
+    // Create authenticated user
+    $user = User::factory()->create(['role' => 'market_supervisor']);
+    $this->actingAs($user);
+
     $response = $this->get('/api/stalls/by-svg-cell/gym_999?establishment=public_gymnasium');
 
     $response->assertStatus(404);
 });
 
 test('can create new stall', function () {
+    // Create authenticated user
+    $user = User::factory()->create(['role' => 'market_supervisor']);
+    $this->actingAs($user);
+
+    // Disable CSRF middleware for API testing
+    $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
+
     $section = Section::factory()->create();
+    $establishment = Establishment::factory()->create(['name' => 'public_gymnasium']);
 
     $stallData = [
         'stall_number' => 'GYM-002',
@@ -87,6 +108,13 @@ test('can create new stall', function () {
 });
 
 test('can update existing stall', function () {
+    // Create authenticated user
+    $user = User::factory()->create(['role' => 'market_supervisor']);
+    $this->actingAs($user);
+
+    // Disable CSRF middleware for API testing
+    $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
+
     $section = Section::factory()->create();
     $establishment = Establishment::factory()->create(['name' => 'public_gymnasium']);
     $stall = Stall::factory()->create([
@@ -97,6 +125,9 @@ test('can update existing stall', function () {
         'status' => 'available',
         'rental_rate' => 1000.00,
     ]);
+
+    // Refresh model to ensure we have latest data
+    $stall->refresh();
 
     $updateData = [
         'stall_number' => 'GYM-001',
@@ -129,6 +160,13 @@ test('can update existing stall', function () {
 });
 
 test('validates stall creation data', function () {
+    // Create authenticated user
+    $user = User::factory()->create(['role' => 'market_supervisor']);
+    $this->actingAs($user);
+
+    // Disable CSRF middleware for API testing
+    $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
+
     $response = $this->post('/api/stalls', [
         'stall_number' => '',
         'status' => 'invalid_status',

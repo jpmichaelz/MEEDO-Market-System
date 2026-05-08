@@ -23,14 +23,14 @@ class VendorFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'first_name' => fake()->firstName(),
             'last_name' => fake()->lastName(),
-            'address' => fake()->streetAddress() . ', Balingasag, Misamis Oriental',
+            'address' => fake()->streetAddress().', Balingasag, Misamis Oriental',
             'birthdate' => fake()->date('Y-m-d', '-18 years'),
             'sex' => fake()->randomElement(['male', 'female']),
             'residence' => 'Balingasag, Misamis Oriental',
             'civil_status' => fake()->randomElement(['single', 'married', 'widowed', 'separated']),
             'occupation' => fake()->randomElement(['Business Owner', 'Merchant', 'Fish Vendor', 'Farmer', 'Retailer']),
             'annual_gross_income' => fake()->numberBetween(50000, 500000),
-            'contact_number' => '09' . fake()->numerify('#########'),
+            'contact_number' => '09'.fake()->numerify('#########'),
             'account_status' => 'active',
             'approval_status' => 'pending',
             'rejection_reason' => null,
@@ -50,7 +50,7 @@ class VendorFactory extends Factory
     /**
      * Indicate that the vendor is rejected.
      */
-    public function rejected(string $reason = null): static
+    public function rejected(?string $reason = null): static
     {
         return $this->state(fn (array $attributes) => [
             'approval_status' => 'rejected',

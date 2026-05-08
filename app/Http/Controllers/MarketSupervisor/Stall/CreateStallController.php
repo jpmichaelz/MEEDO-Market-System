@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\MarketSupervisor\Stall;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\MarketSupervisorRequest\StoreStallRequest;
 use App\Models\Establishment;
 use App\Models\Stall;
-use App\Http\Requests\MarketSupervisorRequest\StoreStallRequest;
 
 class CreateStallController extends Controller
 {
@@ -57,9 +57,10 @@ class CreateStallController extends Controller
         if ($establishment === 'public_market') {
             // Get the first available section for public market
             $section = \App\Models\Section::first();
+
             return $section?->section_id;
         }
-        
+
         return null; // Other establishments don't require sections
     }
 
@@ -68,7 +69,7 @@ class CreateStallController extends Controller
      */
     private function getAllEstablishments()
     {
-       return Establishment::pluck('name');
+        return Establishment::pluck('name');
     }
 
     /**

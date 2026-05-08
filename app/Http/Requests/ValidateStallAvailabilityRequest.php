@@ -2,9 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 use App\Models\Stall;
+use Illuminate\Foundation\Http\FormRequest;
 
 class ValidateStallAvailabilityRequest extends FormRequest
 {
@@ -30,14 +29,15 @@ class ValidateStallAvailabilityRequest extends FormRequest
                 'exists:stalls,stall_id',
                 function ($attribute, $value, $fail) {
                     $stall = Stall::find($value);
-                    
-                    if (!$stall) {
+
+                    if (! $stall) {
                         $fail('The selected stall does not exist.');
+
                         return;
                     }
 
                     if ($stall->status !== 'available') {
-                        $fail('This stall is not available for renting. Current status: ' . $stall->status);
+                        $fail('This stall is not available for renting. Current status: '.$stall->status);
                     }
                 },
             ],

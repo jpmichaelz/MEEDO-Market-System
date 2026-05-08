@@ -2,14 +2,15 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class StallRental extends Model
 {
     use HasFactory;
-    
+
     protected $primaryKey = 'rental_id';
+
     protected $fillable = [
         'vendor_id',
         'stall_id',
@@ -45,7 +46,7 @@ class StallRental extends Model
 
     public function getActiveStatusAttribute()
     {
-        return $this->rental_status === 'active' && 
+        return $this->rental_status === 'active' &&
                $this->end_date >= now()->startOfDay();
     }
 }

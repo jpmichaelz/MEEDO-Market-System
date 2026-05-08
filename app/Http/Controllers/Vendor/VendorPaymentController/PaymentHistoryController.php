@@ -6,8 +6,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
-use App\Models\RentalPayment;
-use App\Models\StallRental;
 
 class PaymentHistoryController extends Controller
 {
@@ -17,8 +15,8 @@ class PaymentHistoryController extends Controller
     public function index(Request $request)
     {
         $vendor = Auth::user()->vendor;
-        
-        if (!$vendor) {
+
+        if (! $vendor) {
             return redirect()->route('vendor.dashboard')
                 ->with('error', 'Vendor profile not found.');
         }
@@ -59,8 +57,8 @@ class PaymentHistoryController extends Controller
             return [
                 'id' => $payment->rental_id,
                 'type' => 'rental',
-                'reference' => 'SR-' . date('Y', strtotime($payment->start_date)) . '-' . str_pad($payment->rental_id, 3, '0', STR_PAD_LEFT),
-                'description' => 'Stall Rental - ' . $payment->stall_number,
+                'reference' => 'SR-'.date('Y', strtotime($payment->start_date)).'-'.str_pad($payment->rental_id, 3, '0', STR_PAD_LEFT),
+                'description' => 'Stall Rental - '.$payment->stall_number,
                 'amount' => (float) $payment->total_amount,
                 'status' => strtolower(str_replace(' ', '_', $payment->payment_status)),
                 'due_date' => $payment->end_date,
@@ -83,7 +81,7 @@ class PaymentHistoryController extends Controller
                 'partial_count' => $payments->where('status', 'partial')->count(),
                 'total_amount_paid' => $payments->sum('total_paid'),
                 'total_amount_due' => $payments->sum('remaining_balance'),
-            ]
+            ],
         ]);
     }
 }

@@ -2,15 +2,13 @@
 
 namespace App\Http\Controllers\MarketSupervisor\VendorManagement;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\User;
-use App\Models\LetterOfIntent;
 use App\Enums\UserRole;
-use Inertia\Inertia;
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\NotificationController;
+use Inertia\Inertia;
 
 class VendorController extends Controller
 {
@@ -31,16 +29,16 @@ class VendorController extends Controller
             ->leftJoin('stalls', 'stalls.stall_id', '=', 'rental_applications.stall_id')
             ->with(['vendor', 'vendor.letterOfIntent.reviewer'])
             ->where('role', UserRole::VENDOR)
-            ->select('users.*', 'vendors.contact_number', 'vendors.first_name as vendor_first_name', 'vendors.last_name as vendor_last_name', 'vendors.address', 'vendors.birthdate', 'vendors.sex', 'vendors.residence', 'vendors.civil_status', 'vendors.occupation', 'vendors.annual_gross_income', 'vendors.account_status', 'vendors.approval_status', 'vendors.rejection_reason', 
+            ->select('users.*', 'vendors.contact_number', 'vendors.first_name as vendor_first_name', 'vendors.last_name as vendor_last_name', 'vendors.address', 'vendors.birthdate', 'vendors.sex', 'vendors.residence', 'vendors.civil_status', 'vendors.occupation', 'vendors.annual_gross_income', 'vendors.account_status', 'vendors.approval_status', 'vendors.rejection_reason',
                 'stalls.stall_number', 'stalls.establishment', 'rental_applications.application_status as rental_status',
                 DB::raw('TIMESTAMPDIFF(YEAR, vendors.birthdate, CURDATE()) as age'));
 
         // Apply search filter (search in users table and vendors table)
         if ($request->search) {
             $query->where(function ($q) use ($request) {
-                $q->where('vendors.email', 'like', '%' . $request->search . '%')
-                    ->orWhere('vendors.first_name', 'like', '%' . $request->search . '%')
-                    ->orWhere('vendors.last_name', 'like', '%' . $request->search . '%');
+                $q->where('vendors.email', 'like', '%'.$request->search.'%')
+                    ->orWhere('vendors.first_name', 'like', '%'.$request->search.'%')
+                    ->orWhere('vendors.last_name', 'like', '%'.$request->search.'%');
             });
         }
 
@@ -54,7 +52,7 @@ class VendorController extends Controller
             $query->orderByRaw('CASE 
                 WHEN vendors.first_name IS NOT NULL THEN vendors.first_name 
                 ELSE users.username 
-            END ' . $request->sort);
+            END '.$request->sort);
         }
 
         // Check if this is an API request from our React component
@@ -64,8 +62,9 @@ class VendorController extends Controller
 
         if ($isApiRequest) {
             $vendors = $query->get();
+
             return response()->json([
-                'vendors' => $vendors
+                'vendors' => $vendors,
             ]);
         }
 
@@ -112,7 +111,7 @@ class VendorController extends Controller
         } catch (\Illuminate\Validation\ValidationException $e) {
             return response()->json([
                 'success' => false,
-                'errors' => $e->errors()
+                'errors' => $e->errors(),
             ], 422);
         }
 
@@ -121,16 +120,16 @@ class VendorController extends Controller
             ->findOrFail($id);
 
         // Verify that the loi_id belongs to this vendor
-        if (!$vendor->vendor || !$vendor->vendor->letterOfIntent || $vendor->vendor->letterOfIntent->loi_id != $request->loi_id) {
+        if (! $vendor->vendor || ! $vendor->vendor->letterOfIntent || $vendor->vendor->letterOfIntent->loi_id != $request->loi_id) {
             return response()->json([
                 'success' => false,
-                'error' => 'Letter of Intent not found for this vendor'
+                'error' => 'Letter of Intent not found for this vendor',
             ], 404);
         }
 
         // Use database transaction to ensure data consistency
         try {
-            DB::transaction(function () use ($vendor, $request, $auth) {
+            DB::transaction(function () use ($vendor, $request) {
                 // Update vendor status and rejection reason
                 if ($vendor->vendor) {
                     $vendor->vendor->update([
@@ -145,33 +144,33 @@ class VendorController extends Controller
                 }
 
                 // Send database notification to vendor about rejection
-                $vendorName = $vendor->vendor->first_name . ' ' . $vendor->vendor->last_name;
+                $vendorName = $vendor->vendor->first_name.' '.$vendor->vendor->last_name;
                 $rejectionReason = $request->rejection_reason ?: 'Your letter of intent was not approved. Please review requirements and submit a new one.';
-                
+
                 $vendor->notify(new \App\Notifications\VendorRejectedAlert($vendorName, $rejectionReason));
-                
+
                 \Log::info('Vendor rejection database notification sent', [
-                    'vendor_id' => $vendor->user_id, 
+                    'vendor_id' => $vendor->user_id,
                     'vendor_name' => $vendorName,
-                    'rejection_reason' => $rejectionReason
+                    'rejection_reason' => $rejectionReason,
                 ]);
             });
 
             // Return JSON response for API compatibility
             return response()->json([
                 'success' => true,
-                'message' => 'Letter of intent rejected successfully'
+                'message' => 'Letter of intent rejected successfully',
             ]);
         } catch (\Exception $e) {
-            \Log::error('Error rejecting letter of intent: ' . $e->getMessage(), [
+            \Log::error('Error rejecting letter of intent: '.$e->getMessage(), [
                 'vendor_id' => $id,
                 'loi_id' => $request->loi_id,
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
-            
+
             return response()->json([
                 'success' => false,
-                'error' => 'Failed to reject letter of intent. Please try again.'
+                'error' => 'Failed to reject letter of intent. Please try again.',
             ], 500);
         }
     }

@@ -26,7 +26,7 @@ class RentalApplicationObserver
         // Handle status changes
         if ($rentalApplication->isDirty('application_status') && $rentalApplication->stall) {
             $status = $rentalApplication->application_status;
-            
+
             match ($status) {
                 'approved' => $rentalApplication->stall->update(['status' => 'occupied']),
                 'rejected' => $rentalApplication->stall->update(['status' => 'available']),

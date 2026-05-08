@@ -17,13 +17,13 @@ class RoleMiddleware
     // app/Http/Middleware/RoleMiddleware.php
     public function handle(Request $request, Closure $next, ?string $role = null): Response
     {
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             return redirect()->route('login');
         }
 
         $user = Auth::user();
 
-        if ($role !== null && (!$user->role || $user->role->value !== $role)) {
+        if ($role !== null && (! $user->role || $user->role->value !== $role)) {
             abort(403, 'Unauthorized: You do not have the required role.');
         }
 

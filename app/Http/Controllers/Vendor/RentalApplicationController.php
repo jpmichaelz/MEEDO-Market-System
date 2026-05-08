@@ -3,18 +3,18 @@
 namespace App\Http\Controllers\Vendor;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Inertia\Inertia;
-use App\Http\Controllers\Vendor\RentalApplication\Services\VendorProfileService;
-use App\Http\Controllers\Vendor\RentalApplication\Services\StallManagementService;
 use App\Http\Controllers\Vendor\RentalApplication\Services\ApplicationProcessorService;
+use App\Http\Controllers\Vendor\RentalApplication\Services\StallManagementService;
+use App\Http\Controllers\Vendor\RentalApplication\Services\VendorProfileService;
 use App\Http\Requests\StoreRentalApplicationRequest;
+use Inertia\Inertia;
 
 class RentalApplicationController extends Controller
 {
     private VendorProfileService $vendorProfileService;
+
     private StallManagementService $stallManagementService;
+
     private ApplicationProcessorService $applicationProcessorService;
 
     public function __construct(
@@ -49,7 +49,7 @@ class RentalApplicationController extends Controller
     {
         $vendor = $this->vendorProfileService->getAuthenticatedVendor();
 
-        if (!$vendor) {
+        if (! $vendor) {
             return redirect()->back()->with('error', 'Unable to submit application. Please try again.');
         }
 
@@ -60,7 +60,7 @@ class RentalApplicationController extends Controller
         $stallId = $request->validated()['selectedStall'];
         $stallReserved = $this->stallManagementService->reserveStall($stallId);
 
-        if (!$stallReserved) {
+        if (! $stallReserved) {
             return redirect()->back()->with('error', 'Selected stall is no longer available.');
         }
 

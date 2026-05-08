@@ -6,8 +6,8 @@
 |--------------------------------------------------------------------------
 */
 
-use App\Http\Controllers\MarketSupervisor\StallMappingController;
 use App\Http\Controllers\MarketSupervisor\Stall\CreateStallController;
+use App\Http\Controllers\MarketSupervisor\StallMappingController;
 use App\Http\Controllers\Vendor\RentalApplication\GetEstablishmentController;
 use Illuminate\Support\Facades\Route;
 

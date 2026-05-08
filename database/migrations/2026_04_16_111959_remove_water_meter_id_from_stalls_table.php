@@ -24,7 +24,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('stalls', function (Blueprint $table) {
-            if (!Schema::hasColumn('stalls', 'water_meter_id')) {
+            if (! Schema::hasColumn('stalls', 'water_meter_id')) {
                 $table->string('water_meter_id', 50)->nullable();
             }
         });

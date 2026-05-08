@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use App\Services\NotificationService;
-use App\Enums\UserRole;
 use Illuminate\Database\Seeder;
 
 class NotificationDemoSeeder extends Seeder
@@ -14,20 +14,20 @@ class NotificationDemoSeeder extends Seeder
         $notificationService = app(NotificationService::class);
 
         // Get or create users for each role
-        $head = User::where('role', UserRole::HEAD->value)->first() 
+        $head = User::where('role', UserRole::HEAD->value)->first()
             ?? User::factory()->create(['role' => UserRole::HEAD->value, 'username' => 'head_user']);
-            
+
         $supervisor = User::where('role', UserRole::SUPERVISOR->value)->first()
             ?? User::factory()->create(['role' => UserRole::SUPERVISOR->value, 'username' => 'supervisor_user']);
-            
+
         $vendor = User::where('role', UserRole::VENDOR->value)->first()
             ?? User::factory()->create(['role' => UserRole::VENDOR->value, 'username' => 'vendor_user']);
-            
+
         $clerk = User::where('role', UserRole::REVENUE_CLERK_COLLECTOR->value)->first()
             ?? User::factory()->create(['role' => UserRole::REVENUE_CLERK_COLLECTOR->value, 'username' => 'clerk_user']);
 
         // Create sample notifications for each role
-        
+
         // System Alert for all users
         $notificationService->sendSystemAlert([
             'title' => 'System Maintenance Scheduled',
@@ -105,10 +105,10 @@ class NotificationDemoSeeder extends Seeder
 
         $this->command->info('Notification demo data created successfully!');
         $this->command->info('Users created:');
-        $this->command->info('- Head: ' . $head->username);
-        $this->command->info('- Supervisor: ' . $supervisor->username);
-        $this->command->info('- Vendor: ' . $vendor->username);
-        $this->command->info('- Clerk: ' . $clerk->username);
+        $this->command->info('- Head: '.$head->username);
+        $this->command->info('- Supervisor: '.$supervisor->username);
+        $this->command->info('- Vendor: '.$vendor->username);
+        $this->command->info('- Clerk: '.$clerk->username);
         $this->command->info('');
         $this->command->info('Notifications have been created for each role with appropriate permissions.');
     }

@@ -11,12 +11,11 @@ class ActivityLogger
     /**
      * Log an activity to the activity_logs table.
      *
-     * @param string $action The action performed (create, update, delete, login, logout)
-     * @param string|null $subjectType The model/class name affected
-     * @param int|null $subjectId The ID of the affected record
-     * @param string|null $description Optional description of the action
-     * @param User|null $user The user who performed the action (defaults to current user)
-     * @return ActivityLog
+     * @param  string  $action  The action performed (create, update, delete, login, logout)
+     * @param  string|null  $subjectType  The model/class name affected
+     * @param  int|null  $subjectId  The ID of the affected record
+     * @param  string|null  $description  Optional description of the action
+     * @param  User|null  $user  The user who performed the action (defaults to current user)
      */
     public static function log(
         string $action,
@@ -27,10 +26,10 @@ class ActivityLogger
     ): ActivityLog {
         // Use current authenticated user if no user specified
         $user = $user ?? auth()->user();
-        
+
         // Get user agent from current request
         $userAgent = Request::userAgent();
-        
+
         return ActivityLog::create([
             'user_id' => $user?->user_id,
             'action' => $action,
@@ -40,12 +39,9 @@ class ActivityLogger
             'user_agent' => $userAgent,
         ]);
     }
-    
+
     /**
      * Log a login action.
-     *
-     * @param User $user
-     * @return ActivityLog
      */
     public static function login(User $user): ActivityLog
     {
@@ -55,12 +51,9 @@ class ActivityLogger
             user: $user
         );
     }
-    
+
     /**
      * Log a logout action.
-     *
-     * @param User $user
-     * @return ActivityLog
      */
     public static function logout(User $user): ActivityLog
     {
@@ -70,15 +63,14 @@ class ActivityLogger
             user: $user
         );
     }
-    
+
     /**
      * Log a create action for a model.
      *
-     * @param string $modelClass The model class name
-     * @param int $modelId The model ID
-     * @param string|null $description Optional description
-     * @param User|null $user The user who performed the action
-     * @return ActivityLog
+     * @param  string  $modelClass  The model class name
+     * @param  int  $modelId  The model ID
+     * @param  string|null  $description  Optional description
+     * @param  User|null  $user  The user who performed the action
      */
     public static function created(
         string $modelClass,
@@ -88,7 +80,7 @@ class ActivityLogger
     ): ActivityLog {
         $modelName = class_basename($modelClass);
         $description = $description ?? "Created new {$modelName}";
-        
+
         return self::log(
             action: 'create',
             subjectType: $modelClass,
@@ -97,15 +89,14 @@ class ActivityLogger
             user: $user
         );
     }
-    
+
     /**
      * Log an update action for a model.
      *
-     * @param string $modelClass The model class name
-     * @param int $modelId The model ID
-     * @param string|null $description Optional description
-     * @param User|null $user The user who performed the action
-     * @return ActivityLog
+     * @param  string  $modelClass  The model class name
+     * @param  int  $modelId  The model ID
+     * @param  string|null  $description  Optional description
+     * @param  User|null  $user  The user who performed the action
      */
     public static function updated(
         string $modelClass,
@@ -115,7 +106,7 @@ class ActivityLogger
     ): ActivityLog {
         $modelName = class_basename($modelClass);
         $description = $description ?? "Updated {$modelName}";
-        
+
         return self::log(
             action: 'update',
             subjectType: $modelClass,
@@ -124,15 +115,14 @@ class ActivityLogger
             user: $user
         );
     }
-    
+
     /**
      * Log a delete action for a model.
      *
-     * @param string $modelClass The model class name
-     * @param int $modelId The model ID
-     * @param string|null $description Optional description
-     * @param User|null $user The user who performed the action
-     * @return ActivityLog
+     * @param  string  $modelClass  The model class name
+     * @param  int  $modelId  The model ID
+     * @param  string|null  $description  Optional description
+     * @param  User|null  $user  The user who performed the action
      */
     public static function deleted(
         string $modelClass,
@@ -142,7 +132,7 @@ class ActivityLogger
     ): ActivityLog {
         $modelName = class_basename($modelClass);
         $description = $description ?? "Deleted {$modelName}";
-        
+
         return self::log(
             action: 'delete',
             subjectType: $modelClass,
@@ -151,12 +141,11 @@ class ActivityLogger
             user: $user
         );
     }
-    
+
     /**
      * Log a custom action with full control over parameters.
      *
-     * @param array $params Array of parameters including action, description, etc.
-     * @return ActivityLog
+     * @param  array  $params  Array of parameters including action, description, etc.
      */
     public static function custom(array $params): ActivityLog
     {

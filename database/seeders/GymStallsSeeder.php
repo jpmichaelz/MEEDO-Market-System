@@ -31,7 +31,7 @@ class GymStallsSeeder extends Seeder
             for ($col = 1; $col <= 8; $col++) {
                 $gymStalls[] = [
                     'section_id' => $sectionId,
-                    'stall_number' => $row . $col,
+                    'stall_number' => $row.$col,
                     'rental_rate' => 1000.00, // Standard gym stall rate
                     'status' => 'available', // All gym stalls start as available
                     'establishment' => 'public_gymnasium',
@@ -45,6 +45,6 @@ class GymStallsSeeder extends Seeder
         DB::table('stalls')->insert($gymStalls);
 
         $this->command->info('✅ Created Public Gymnasium section');
-        $this->command->info('✅ Created ' . count($gymStalls) . ' Public Gymnasium stalls');
+        $this->command->info('✅ Created '.count($gymStalls).' Public Gymnasium stalls');
     }
 }

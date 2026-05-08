@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class StoreRentalApplicationRequest extends FormRequest
 {
@@ -15,7 +15,8 @@ class StoreRentalApplicationRequest extends FormRequest
     public function authorize(): bool
     {
         Log::info('🔍 StoreRentalApplicationRequest authorize() called');
-        Log::info('User authenticated: ' . (Auth::check() ? 'Yes' : 'No'));
+        Log::info('User authenticated: '.(Auth::check() ? 'Yes' : 'No'));
+
         return true;
     }
 
@@ -44,7 +45,7 @@ class StoreRentalApplicationRequest extends FormRequest
     {
         Log::error('🚨 VALIDATION FAILED', [
             'errors' => $validator->errors()->all(),
-            'request_data' => $this->all()
+            'request_data' => $this->all(),
         ]);
         parent::failedValidation($validator);
     }

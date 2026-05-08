@@ -3,14 +3,13 @@
 namespace App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction;
 
 use App\Http\Controllers\Controller;
-use Carbon\Carbon;
 use App\Models\User;
 
 class PaymentTransactionController extends Controller
 {
     private function formatEstablishment(?string $establishment): string
     {
-        return match($establishment) {
+        return match ($establishment) {
             'public_market' => 'Public Market',
             'public_gymnasium' => 'Public Gymnasium',
             'lambago_cafe' => 'Lambago Cafe',
@@ -26,14 +25,16 @@ class PaymentTransactionController extends Controller
             'vendor.stallRentals.stall.section',
             'vendor.stallRentals.rentalPayments' => function ($query) {
                 $query->with('recordedBy');
-            }
+            },
         ])->get();
 
         $report = [];
         $totalCompletedAmount = 0; // Track actual payments received
 
         foreach ($users as $user) {
-            if (!$user->vendor) continue;
+            if (! $user->vendor) {
+                continue;
+            }
 
             foreach ($user->vendor->stallRentals as $rental) {
                 // ✅ Correct sum column
@@ -41,7 +42,7 @@ class PaymentTransactionController extends Controller
                 // ✅ Use total_amount as the main reference
                 $totalAmount = $rental->total_amount ?? $rental->monthly_rent;
                 $balance = $totalAmount - $totalPaid;
-                
+
                 // ✅ Dynamic payment status
                 $paymentStatus = $totalPaid == 0
                     ? 'pending'
@@ -59,22 +60,22 @@ class PaymentTransactionController extends Controller
 
                 $report[] = [
                     'id' => $rental->rental_id,
-                    'referenceNumber' => 'RNT-' . str_pad($rental->rental_id, 6, '0', STR_PAD_LEFT),
-                    'vendorId' => (string)$user->user_id,
-                    'vendorName' => $user->vendor->first_name . ' ' . $user->vendor->last_name,
+                    'referenceNumber' => 'RNT-'.str_pad($rental->rental_id, 6, '0', STR_PAD_LEFT),
+                    'vendorId' => (string) $user->user_id,
+                    'vendorName' => $user->vendor->first_name.' '.$user->vendor->last_name,
                     'vendorEmail' => $user->vendor->email ?? 'no-email@example.com',
                     'vendorContact' => $user->vendor->contact_number ?? '-',
                     'vendorAccountStatus' => $user->vendor->account_status ?? 'active',
                     'vendorApprovalStatus' => $user->vendor->approval_status ?? 'approved',
                     'paymentType' => 'rental',
-                    'amount' => (float)$totalAmount,
-                    'balance' => (float)$balance,
+                    'amount' => (float) $totalAmount,
+                    'balance' => (float) $balance,
                     'paymentMethod' => $paymentMethod,
                     'status' => $paymentStatus,
                     'paymentDate' => $paymentDate,
                     'description' => 'Monthly rental payment',
                     'stallNumber' => $rental->stall->stall_number ?? '-',
-                    'stallRentalRate' => (float)($rental->stall->rental_rate ?? 0),
+                    'stallRentalRate' => (float) ($rental->stall->rental_rate ?? 0),
                     'stallStatus' => $rental->stall->status ?? 'available',
                     'establishment' => $this->formatEstablishment($rental->stall->establishment),
                     'sectionName' => $rental->stall->section->section_name ?? 'General',
@@ -96,7 +97,7 @@ class PaymentTransactionController extends Controller
 
         return inertia('Revenue-clerk-collector/payment-transaction/Index', [
             'payments' => $report,
-            'totalCompleted' => $totalCompletedAmount // Pass the actual total
+            'totalCompleted' => $totalCompletedAmount, // Pass the actual total
         ]);
     }
 }

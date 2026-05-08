@@ -10,6 +10,7 @@ class LetterOfIntent extends Model
     use HasFactory;
 
     protected $table = 'letter_of_intent';
+
     protected $primaryKey = 'loi_id';
 
     protected $fillable = [
@@ -34,33 +35,32 @@ class LetterOfIntent extends Model
     public function getVendorNameAttribute()
     {
         $user = $this->vendor?->user;
-        if (!$user) {
+        if (! $user) {
             return 'Unknown Vendor';
         }
-        
+
         $firstName = $user->first_name ?? '';
         $lastName = $user->last_name ?? '';
-        
-        return trim($firstName . ' ' . $lastName) ?: 'Unknown Vendor';
+
+        return trim($firstName.' '.$lastName) ?: 'Unknown Vendor';
     }
 
     public function reviewer()
     {
         return $this->belongsTo(Staff::class, 'reviewed_by', 'staff_id');
     }
-    
 
     // Helper to get reviewer name through user relationship
     public function getReviewerNameAttribute()
     {
         $reviewer = $this->reviewer;
-        if(!$reviewer) {
+        if (! $reviewer) {
             return 'Not reviewed yet';
         }
 
         $firstName = $reviewer->first_name ?? '';
         $last_name = $reviewer->last_name ?? '';
 
-        return trim($firstName . ' ' . $last_name) ?: 'Unknown Reviewer';
+        return trim($firstName.' '.$last_name) ?: 'Unknown Reviewer';
     }
 }

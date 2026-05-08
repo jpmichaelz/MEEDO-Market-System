@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\MarketSupervisor\RentalApplication;
 
 // Import needed classes
-use App\Http\Controllers\Controller;
-use App\Models\RentalApplication;
 use App\Enums\UserRole;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\MarketSupervisorRequest\UpdateRentalApplicationRequest;
+use App\Models\RentalApplication;
+use App\Models\StallRental;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Http\Requests\MarketSupervisorRequest\UpdateRentalApplicationRequest;
-use App\Models\StallRental;
 
 class UpdateRentalApplicationController extends Controller
 {
@@ -37,17 +37,17 @@ class UpdateRentalApplicationController extends Controller
 
         // Get the validated data from the form request
         $validated = $request->validated();
-        
+
         // Find the rental application by its ID
         $rentalApplication = RentalApplication::findOrFail($id);
-        
+
         // Log what we're about to do
         \Log::info('Updating rental application', [
             'application_id' => $rentalApplication->application_id,
             'old_status' => $rentalApplication->application_status,
             'new_status' => $validated['application_status'],
         ]);
-        
+
         // Update the rental application with new status and reviewer info
         $updateData = [
             'application_status' => $validated['application_status'],
@@ -67,7 +67,6 @@ class UpdateRentalApplicationController extends Controller
 
         $rentalApplication->update($updateData);
 
-        
         // If the application was approved, create a stall rental
         if ($validated['application_status'] === 'approved') {
             // Create a new stall rental record in database
@@ -86,7 +85,7 @@ class UpdateRentalApplicationController extends Controller
         } elseif ($validated['application_status'] === 'rejected') {
             // If rejected, revert the stall's status to available
             $rentalApplication->stall()->update(['status' => 'available']);
-            
+
             // Send notification to vendor about rejection
             \Log::info('Sending rejection notification to vendor:', [
                 'application_id' => $rentalApplication->application_id,

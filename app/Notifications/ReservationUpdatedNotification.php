@@ -2,8 +2,8 @@
 
 namespace App\Notifications;
 
-use App\Models\User;
 use App\Enums\UserRole;
+use App\Models\User;
 
 class ReservationUpdatedNotification extends BaseNotification
 {
@@ -14,7 +14,7 @@ class ReservationUpdatedNotification extends BaseNotification
 
     protected function getTitle(): string
     {
-        return "Reservation Updated";
+        return 'Reservation Updated';
     }
 
     protected function getMessage(): string
@@ -22,7 +22,7 @@ class ReservationUpdatedNotification extends BaseNotification
         $stallNumber = $this->data['stall_number'] ?? 'Unknown';
         $status = $this->data['status'] ?? 'updated';
         $vendorName = $this->data['vendor_name'] ?? 'Vendor';
-        
+
         return "Reservation for Stall #{$stallNumber} has been {$status} by {$vendorName}.";
     }
 
