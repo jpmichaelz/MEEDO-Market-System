@@ -17,7 +17,7 @@ jobs:
         ports:
           - 3306:3306
         options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -ppassword"
+          --health-cmd="mysqladmin ping -h mysql -uroot -ppassword"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
@@ -41,7 +41,7 @@ jobs:
           path: ~/.composer/cache
           key: composer-${{ hashFiles('**/composer.lock') }}
 
-      # Install PHP dependencies
+      # Install dependencies
       - name: Install Composer Dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
@@ -58,7 +58,7 @@ jobs:
       - name: Build Frontend
         run: npm run build
 
-      # ENV setup (IMPORTANT FIX ORDER)
+      # ENV setup
       - name: Copy .env
         run: cp .env.example .env
 
@@ -67,10 +67,10 @@ jobs:
           php artisan config:clear
           php artisan cache:clear
 
-      - name: Generate App Key
+      - name: Set Application Key
         run: php artisan key:generate
 
-      # Wait for MySQL (RELIABLE VERSION)
+      # Wait for MySQL (safe version)
       - name: Wait for MySQL
         run: |
           for i in {1..30}; do
@@ -79,12 +79,12 @@ jobs:
           done
           exit 1
 
-      # Migrate DB (FIXED ENV)
+      # Migrate DB
       - name: Migrate Database
         env:
           APP_ENV: testing
           DB_CONNECTION: mysql
-          DB_HOST: 127.0.0.1
+          DB_HOST: mysql
           DB_PORT: 3306
           DB_DATABASE: laravel_test
           DB_USERNAME: root
@@ -95,16 +95,16 @@ jobs:
       - name: Run Lint
         run: composer run test:lint
 
-      # Types
+      # Type check
       - name: Run TypeScript Checks
         run: npm run types
 
-      # Tests
+      # Tests (FIXED)
       - name: Run Tests
         env:
           APP_ENV: testing
           DB_CONNECTION: mysql
-          DB_HOST: 127.0.0.1
+          DB_HOST: mysql
           DB_PORT: 3306
           DB_DATABASE: laravel_test
           DB_USERNAME: root
