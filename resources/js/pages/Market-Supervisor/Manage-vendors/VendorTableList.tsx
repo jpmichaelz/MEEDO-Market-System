@@ -27,6 +27,7 @@ interface VendorTableListProps {
     handleDeleteVendor: (vendor: vendor, event?: React.MouseEvent) => void;
     handleViewVendor: (vendor: vendor) => void;
     handleToggleApproval: (vendor: vendor, checked: boolean) => void;
+    onUpdateVendors: () => Promise<void>;
 }
 
 // Global ref to store the handleToggleApproval function
@@ -57,6 +58,7 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
     handleDeleteVendor,
     handleViewVendor,
     handleToggleApproval,
+    onUpdateVendors,
 }: VendorTableListProps) => {
     // LOI validation hook
     const { handleApprovalWithLoiCheck, getVendorName } = useLoiUploaded();

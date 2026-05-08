@@ -181,10 +181,12 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                             href={item.href}
                                             className={cn(
                                                 navigationMenuTriggerStyle(),
-                                                whenCurrentUrl(
-                                                    item.href,
-                                                    activeItemStyles,
-                                                ),
+                                                item.href
+                                                    ? whenCurrentUrl(
+                                                          item.href,
+                                                          activeItemStyles,
+                                                      )
+                                                    : null,
                                                 'h-9 cursor-pointer px-3 text-white hover:bg-blue-700',
                                             )}
                                         >
@@ -193,9 +195,10 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                             )}
                                             {item.title}
                                         </Link>
-                                        {isCurrentUrl(item.href) && (
-                                            <div className="absolute bottom-0 left-0 h-0.5 w-full translate-y-px bg-black dark:bg-white"></div>
-                                        )}
+                                        {item.href &&
+                                            isCurrentUrl(item.href) && (
+                                                <div className="absolute bottom-0 left-0 h-0.5 w-full translate-y-px bg-black dark:bg-white"></div>
+                                            )}
                                     </NavigationMenuItem>
                                 ))}
                             </NavigationMenuList>

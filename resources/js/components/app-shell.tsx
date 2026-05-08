@@ -1,21 +1,26 @@
-import { usePage } from '@inertiajs/react';
-import type { ReactNode } from 'react';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { useSidebarState } from '@/hooks/use-sidebar-state';
 import type { SharedData } from '@/types';
+import { usePage } from '@inertiajs/react';
+import type { ReactNode } from 'react';
 
 type Props = {
     children: ReactNode;
     variant?: 'header' | 'sidebar';
+    className?: string;
 };
 
-export function AppShell({ children, variant = 'header' }: Props) {
+export function AppShell({ children, variant = 'header', className }: Props) {
     const isOpen = usePage<SharedData>().props.sidebarOpen;
     const { shouldCollapse } = useSidebarState();
 
     if (variant === 'header') {
         return (
-            <div className="flex min-h-screen w-full flex-col">{children}</div>
+            <div
+                className={`flex min-h-screen w-full flex-col${className ? ` ${className}` : ''}`}
+            >
+                {children}
+            </div>
         );
     }
 

@@ -1,6 +1,3 @@
-import { Head, Link, usePage } from '@inertiajs/react';
-import { Activity, Download, Filter, Search, Trash2, User } from 'lucide-react';
-import React, { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -27,7 +24,11 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import type { PageProps } from '@/hooks/use-sidebar-state';
 import AuthenticatedLayout from '@/layouts/AuthenticatedLayout';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { Activity, Download, Filter, Search, Trash2, User } from 'lucide-react';
+import React, { useState } from 'react';
 
 interface LogEntry {
     id: number;
@@ -51,7 +52,7 @@ interface FilterOptions {
     users: Array<{ value: number; label: string }>;
 }
 
-interface PageProps {
+interface ActivityLogsPageProps {
     logs: {
         data: LogEntry[];
         current_page: number;
@@ -77,8 +78,13 @@ interface PageProps {
 }
 
 const ActivityLogsIndex: React.FC = () => {
-    const { props } = usePage<PageProps>();
-    const { logs, filters, currentFilters, permissions } = props;
+    const { props } = usePage<PageProps & ActivityLogsPageProps>();
+    const {
+        logs,
+        filters,
+        currentFilters,
+        permissions,
+    }: ActivityLogsPageProps = props;
 
     const [searchTerm, setSearchTerm] = useState(currentFilters.search || '');
     const [selectedAction, setSelectedAction] = useState(

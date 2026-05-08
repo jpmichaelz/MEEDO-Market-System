@@ -15,7 +15,6 @@ import type { Filters, PaginatedUsers, User } from './types';
 import UserFilter from './UserFilter';
 import UserTableList from './UserTableList';
 
-
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Manage Users', href: manageUsers().url },
 ];
@@ -122,7 +121,7 @@ export default function ManageUsers() {
             confirmButtonText: 'Yes, delete it!',
         }).then((result: SweetAlertResult) => {
             if (result.isConfirmed) {
-                router.delete(destroy({ user: user.user_id }).url, {
+                router.delete(destroy({ user_id: user.user_id }).url, {
                     preserveScroll: true,
 
                     onStart: () => {
