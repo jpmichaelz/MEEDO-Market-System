@@ -16,63 +16,71 @@ jobs:
           MYSQL_DATABASE: laravel_test
         ports:
           - 3306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -ppassword"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
 
     steps:
-      # 1. Checkout Repository
+      # Checkout
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      # 2. Setup PHP
+      # PHP Setup
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
           extensions: mbstring, xml, bcmath, curl, zip, pdo_mysql
 
-      # 3. Cache Composer downloads
+      # Composer cache
       - name: Cache Composer
         uses: actions/cache@v4
         with:
           path: ~/.composer/cache
           key: composer-${{ hashFiles('**/composer.lock') }}
-          restore-keys: |
-            composer-
 
-      # 4. Composer install
+      # Install PHP dependencies
       - name: Install Composer Dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
-      # 5. Setup Node with npm cache
+      # Node setup
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: 'npm'
 
-      # 6. npm ci
       - name: Install NPM Dependencies
         run: npm ci
 
-      # 7. Build frontend
       - name: Build Frontend
         run: npm run build
 
-      # 8. Copy .env
+      # ENV setup (IMPORTANT FIX ORDER)
       - name: Copy .env
         run: cp .env.example .env
 
-      # 9. Generate key
+      - name: Configure Laravel
+        run: |
+          php artisan config:clear
+          php artisan cache:clear
+
       - name: Generate App Key
         run: php artisan key:generate
 
-      # 10. Wait for MySQL
+      # Wait for MySQL (RELIABLE VERSION)
       - name: Wait for MySQL
-        run: sleep 15
+        run: |
+          for i in {1..30}; do
+            mysqladmin ping -h 127.0.0.1 -uroot -ppassword && echo "DB Ready" && exit 0
+            sleep 2
+          done
+          exit 1
 
-      # 11. Migrate database
+      # Migrate DB (FIXED ENV)
       - name: Migrate Database
-        run: php artisan migrate --force
         env:
           APP_ENV: testing
           DB_CONNECTION: mysql
@@ -81,18 +89,18 @@ jobs:
           DB_DATABASE: laravel_test
           DB_USERNAME: root
           DB_PASSWORD: password
+        run: php artisan migrate --force
 
-      # 12. Lint
+      # Lint
       - name: Run Lint
         run: composer run test:lint
 
-      # 13. Types
+      # Types
       - name: Run TypeScript Checks
         run: npm run types
 
-      # 14. Tests
+      # Tests
       - name: Run Tests
-        run: php artisan test
         env:
           APP_ENV: testing
           DB_CONNECTION: mysql
@@ -101,3 +109,4 @@ jobs:
           DB_DATABASE: laravel_test
           DB_USERNAME: root
           DB_PASSWORD: password
+        run: php artisan test
