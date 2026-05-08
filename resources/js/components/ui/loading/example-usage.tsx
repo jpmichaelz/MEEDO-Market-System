@@ -24,7 +24,7 @@ const UserList = () => {
   }, [execute]);
 
   if (loading) return <ListSkeleton items={5} />;
-  if (error) return <div>Error: {error.message}</div>;
+  if (error) return <div>Error: {error}</div>;
   if (!users) return null;
 
   return (

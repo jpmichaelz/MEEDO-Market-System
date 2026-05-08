@@ -1,7 +1,8 @@
+import type { PageProps as InertiaPageProps } from '@inertiajs/core';
 import { usePage } from '@inertiajs/react';
 import { useMemo } from 'react';
 
-interface PageProps {
+interface PageProps extends InertiaPageProps {
     component?: string;
     url?: string;
 }

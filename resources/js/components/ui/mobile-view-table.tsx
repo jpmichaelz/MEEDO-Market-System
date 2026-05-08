@@ -150,8 +150,8 @@ export function MobileViewTable<T extends Record<string, unknown>>({
                                         <Avatar className="h-8 w-8 border border-white shadow-sm ring-1 ring-slate-200 dark:ring-slate-700 dark:border-slate-900 transition-all duration-200 group-hover:scale-105">
                                             <AvatarFallback className="bg-gradient-to-br from-blue-500 to-indigo-500 text-white text-xs font-semibold">
                                                     {getInitials(
-                                                        String((item as Record<string, unknown>).vendor?.first_name || (item as Record<string, unknown>).first_name || ''),
-                                                        String((item as Record<string, unknown>).vendor?.last_name || (item as Record<string, unknown>).last_name || '')
+                                                        String(((item as Record<string, unknown>).vendor as Record<string, unknown>)?.first_name || (item as Record<string, unknown>).first_name || ''),
+                                                        String(((item as Record<string, unknown>).vendor as Record<string, unknown>)?.last_name || (item as Record<string, unknown>).last_name || '')
                                                     )}
                                             </AvatarFallback>
                                         </Avatar>
