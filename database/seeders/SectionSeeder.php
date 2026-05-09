@@ -9,7 +9,7 @@ class SectionSeeder extends Seeder
 {
     /**
      * Run the database seeds.
-     * 
+     *
      * Creates realistic market sections with proper descriptions.
      * Each section is designed to accommodate different types of vendors
      * and has appropriate rental rate categories.
@@ -22,7 +22,7 @@ class SectionSeeder extends Seeder
                 'description' => 'Fresh meat, poultry, and processed meat products',
             ],
             [
-                'section_name' => 'Fish Section', 
+                'section_name' => 'Fish Section',
                 'description' => 'Fresh and processed seafood products',
             ],
             [

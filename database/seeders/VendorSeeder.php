@@ -12,7 +12,7 @@ class VendorSeeder extends Seeder
 {
     /**
      * Run the database seeds.
-     * 
+     *
      * Creates realistic vendor records with complete data integrity.
      * Each vendor has:
      * - User account with vendor role
@@ -31,6 +31,7 @@ class VendorSeeder extends Seeder
 
         if ($supervisors->isEmpty()) {
             $this->command->error('❌ No active market supervisors found. Run UserSeeder first!');
+
             return;
         }
 

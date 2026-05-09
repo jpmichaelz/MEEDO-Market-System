@@ -11,14 +11,14 @@ class UserSeeder extends Seeder
 {
     /**
      * Run the database seeds.
-     * 
+     *
      * Creates users for all roles defined in the migration schema:
      * - head: Head administrators
-     * - market_supervisor: Market supervisors 
+     * - market_supervisor: Market supervisors
      * - revenue_clerk_collector: Revenue clerks
      * - accountant_officer: Accountants
      * - vendor: Vendors (created in VendorSeeder)
-     * 
+     *
      * Each user gets a corresponding staff record with proper relationships.
      */
     public function run(): void
@@ -49,7 +49,6 @@ class UserSeeder extends Seeder
             'employment_status' => 'active',
         ]);
 
-        
         $this->command->info('✅ Created users and staff records:');
         $this->command->info('   - 1 Head Administrator');
     }
@@ -59,6 +58,6 @@ class UserSeeder extends Seeder
      */
     private function generatePhoneNumber(): string
     {
-        return '09' . rand(100000000, 999999999);
+        return '09'.rand(100000000, 999999999);
     }
 }

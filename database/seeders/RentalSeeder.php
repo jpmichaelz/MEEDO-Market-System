@@ -13,13 +13,13 @@ class RentalSeeder extends Seeder
 {
     /**
      * Run the database seeds.
-     * 
+     *
      * Creates realistic rental workflow data:
      * 1. Letters of Intent for vendors
      * 2. Rental Applications with various statuses
      * 3. Stall Rentals for approved applications
      * 4. Payment records for active rentals
-     * 
+     *
      * All data respects foreign key constraints and follows
      * the exact schema defined in migrations.
      */
@@ -38,11 +38,13 @@ class RentalSeeder extends Seeder
 
         if ($vendors->isEmpty()) {
             $this->command->error('❌ No vendors found. Run VendorSeeder first!');
+
             return;
         }
 
         if ($availableStalls->isEmpty()) {
             $this->command->error('❌ No available stalls found. Run StallSeeder first!');
+
             return;
         }
 
@@ -67,7 +69,7 @@ class RentalSeeder extends Seeder
                 // If application is approved, create rental and payments
                 if ($application && $application->application_status === 'approved') {
                     $rental = $this->createStallRental($vendor, $stall, $rentalStatuses);
-                    
+
                     if ($rental && $rental->rental_status === 'active') {
                         $this->createRentalPayments($rental, $clerks, $paymentMethods);
                     }
@@ -102,7 +104,7 @@ class RentalSeeder extends Seeder
     private function createRentalApplication($vendor, $stall, $supervisors, $applicationStatuses): ?RentalApplication
     {
         $status = $applicationStatuses[array_rand($applicationStatuses)];
-        
+
         // Weight the status distribution (70% approved, 20% pending, 10% others)
         $rand = rand(1, 100);
         if ($rand <= 70) {
@@ -123,7 +125,7 @@ class RentalSeeder extends Seeder
             'reviewed_by' => in_array($status, ['approved', 'rejected']) ? $supervisors->random()->user_id : null,
             'rejection_reason' => $status === 'rejected' ? 'Application does not meet requirements' : null,
             'notes' => json_encode([
-                'vendor_name' => $vendor->first_name . ' ' . $vendor->last_name,
+                'vendor_name' => $vendor->first_name.' '.$vendor->last_name,
                 'vendor_address' => $vendor->address,
                 'vendor_contact' => $vendor->contact_number,
                 'stall_number' => $stall->stall_number,
@@ -134,12 +136,12 @@ class RentalSeeder extends Seeder
 
         // Update stall status based on application
         if ($application) {
-            $newStatus = match($application->application_status) {
+            $newStatus = match ($application->application_status) {
                 'approved' => 'reserved',
                 'pending', 'under_review' => 'reserved',
                 default => 'available',
             };
-            
+
             DB::table('stalls')
                 ->where('stall_id', $stall->stall_id)
                 ->update(['status' => $newStatus]);
@@ -154,7 +156,7 @@ class RentalSeeder extends Seeder
     private function createStallRental($vendor, $stall, $rentalStatuses): ?StallRental
     {
         $status = $rentalStatuses[array_rand($rentalStatuses)];
-        
+
         // Weight the status distribution (80% active, 15% expired, 5% terminated)
         $rand = rand(1, 100);
         if ($rand <= 80) {
@@ -166,7 +168,7 @@ class RentalSeeder extends Seeder
         }
 
         $startDate = now()->subDays(rand(10, 60));
-        $endDate = match($status) {
+        $endDate = match ($status) {
             'active' => now()->addDays(rand(30, 90)),
             'expired' => $startDate->copy()->addDays(rand(30, 60))->subDays(1),
             'terminated' => $startDate->copy()->addDays(rand(10, 30))->subDays(1),
@@ -183,18 +185,18 @@ class RentalSeeder extends Seeder
             'monthly_rent' => $stall->rental_rate,
             'total_amount' => $stall->rental_rate * 1.2, // With utilities
             'payment_status' => $status === 'active' ? 'paid' : ($status === 'expired' ? 'paid' : 'unpaid'),
-            'notes' => 'Monthly rental with utilities included. Status: ' . $status,
+            'notes' => 'Monthly rental with utilities included. Status: '.$status,
         ]);
 
         // Update stall status
         if ($rental) {
-            $newStatus = match($rental->rental_status) {
+            $newStatus = match ($rental->rental_status) {
                 'active' => 'occupied',
                 'expired' => 'available',
                 'terminated' => 'available',
                 default => 'available',
             };
-            
+
             DB::table('stalls')
                 ->where('stall_id', $stall->stall_id)
                 ->update(['status' => $newStatus]);
@@ -210,10 +212,10 @@ class RentalSeeder extends Seeder
     {
         // Create 2-6 months of payment history
         $paymentCount = rand(2, 6);
-        
+
         for ($i = 1; $i <= $paymentCount; $i++) {
             $paymentDate = $rental->start_date->copy()->addMonths($i - 1);
-            
+
             // Skip future dates
             if ($paymentDate->isFuture()) {
                 continue;
@@ -226,7 +228,7 @@ class RentalSeeder extends Seeder
                 'amount' => $rental->monthly_rent,
                 'payment_method' => $paymentMethods[array_rand($paymentMethods)],
                 'recorded_by' => $clerks->random()->user_id,
-                'notes' => 'Payment for ' . $paymentDate->format('F Y') . ' rental - Stall ' . $rental->stall->stall_number,
+                'notes' => 'Payment for '.$paymentDate->format('F Y').' rental - Stall '.$rental->stall->stall_number,
             ]);
         }
     }

@@ -9,7 +9,7 @@ class EstablishmentSeeder extends Seeder
 {
     /**
      * Run the database seeds.
-     * 
+     *
      * Creates establishment records matching the migration schema enum values.
      * These are the exact values defined in the establishments table migration.
      */

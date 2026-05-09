@@ -9,10 +9,10 @@ class StallSeeder extends Seeder
 {
     /**
      * Run the database seeds.
-     * 
+     *
      * Creates realistic stalls across different sections and establishments.
      * Each establishment has appropriate stall types and rental rates.
-     * 
+     *
      * Distribution:
      * - Public Market: 120 stalls (20 per section)
      * - Public Gymnasium: 40 stalls
@@ -24,7 +24,7 @@ class StallSeeder extends Seeder
     {
         $sections = DB::table('sections')->get();
         $establishments = DB::table('establishments')->get();
-        
+
         $establishmentMap = [];
         foreach ($establishments as $establishment) {
             $establishmentMap[$establishment->name] = $establishment->id;
@@ -52,7 +52,7 @@ class StallSeeder extends Seeder
             $stallData[] = [
                 'section_id' => null, // Gymnasium doesn't use sections
                 'establishment_id' => $establishmentMap['public_gymnasium'],
-                'stall_number' => 'GYM-' . str_pad($i, 3, '0', STR_PAD_LEFT),
+                'stall_number' => 'GYM-'.str_pad($i, 3, '0', STR_PAD_LEFT),
                 'rental_rate' => 1200.00,
                 'status' => $this->getStallStatus($i),
                 'establishment' => 'public_gymnasium',
@@ -65,7 +65,7 @@ class StallSeeder extends Seeder
             $stallData[] = [
                 'section_id' => null,
                 'establishment_id' => $establishmentMap['bus_terminal'],
-                'stall_number' => 'BT-' . str_pad($i, 3, '0', STR_PAD_LEFT),
+                'stall_number' => 'BT-'.str_pad($i, 3, '0', STR_PAD_LEFT),
                 'rental_rate' => 800.00,
                 'status' => $this->getStallStatus($i),
                 'establishment' => 'bus_terminal',
@@ -78,7 +78,7 @@ class StallSeeder extends Seeder
             $stallData[] = [
                 'section_id' => null,
                 'establishment_id' => $establishmentMap['lambago_cafe_barangay_6'],
-                'stall_number' => 'LC6-' . str_pad($i, 2, '0', STR_PAD_LEFT),
+                'stall_number' => 'LC6-'.str_pad($i, 2, '0', STR_PAD_LEFT),
                 'rental_rate' => 600.00,
                 'status' => $this->getStallStatus($i, 15),
                 'establishment' => 'lambago_cafe_barangay_6',
@@ -91,7 +91,7 @@ class StallSeeder extends Seeder
             $stallData[] = [
                 'section_id' => null,
                 'establishment_id' => $establishmentMap['lambago_cafe_barangay_3'],
-                'stall_number' => 'LC3-' . str_pad($i, 2, '0', STR_PAD_LEFT),
+                'stall_number' => 'LC3-'.str_pad($i, 2, '0', STR_PAD_LEFT),
                 'rental_rate' => 600.00,
                 'status' => $this->getStallStatus($i, 15),
                 'establishment' => 'lambago_cafe_barangay_3',
@@ -130,7 +130,8 @@ class StallSeeder extends Seeder
         ];
 
         $prefix = $prefixes[$sectionName] ?? 'STL';
-        return $prefix . '-' . str_pad($number, 3, '0', STR_PAD_LEFT);
+
+        return $prefix.'-'.str_pad($number, 3, '0', STR_PAD_LEFT);
     }
 
     /**
@@ -157,7 +158,7 @@ class StallSeeder extends Seeder
     private function getStallStatus(int $position, int $total = 20): string
     {
         $percentage = ($position / $total) * 100;
-        
+
         if ($percentage <= 60) {
             return 'available';
         } elseif ($percentage <= 90) {
