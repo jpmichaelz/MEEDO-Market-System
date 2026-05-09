@@ -9,7 +9,6 @@ import {
     Search,
 } from 'lucide-react';
 
-import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -17,12 +16,15 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useState } from 'react';
 
 interface PaymentHistoryFilterProps {
     searchTerm: string;
     setSearchTerm: (value: string) => void;
     statusFilter: string;
     setStatusFilter: (value: string) => void;
+    paymentTypeFilter: string;
+    setPaymentTypeFilter: (value: string) => void;
     dateSortFilter: '' | 'asc' | 'desc';
     setDateSortFilter: (value: '' | 'asc' | 'desc') => void;
     onExportCSV: () => void;
@@ -62,6 +64,8 @@ export default function PaymentHistoryFilter({
     setSearchTerm,
     statusFilter,
     setStatusFilter,
+    paymentTypeFilter,
+    setPaymentTypeFilter,
     dateSortFilter,
     setDateSortFilter,
     onExportCSV,
@@ -81,11 +85,13 @@ export default function PaymentHistoryFilter({
 
     const resetFilters = () => {
         setStatusFilter('');
+        setPaymentTypeFilter('');
         setDateSortFilter('');
         setIsFilterOpen(false);
     };
 
-    const hasActiveFilters = statusFilter || dateSortFilter;
+    const hasActiveFilters =
+        statusFilter || paymentTypeFilter || dateSortFilter;
 
     return (
         <div className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 px-2 sm:px-3 py-2 sm:py-3 transition-colors duration-300">

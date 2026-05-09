@@ -1,6 +1,6 @@
-import { Head, Link, usePage } from '@inertiajs/react';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
+import { Head, Link, usePage } from '@inertiajs/react';
 import PaymentTransactionModal from './PaymentTransactionModal';
 
 interface PageProps {
@@ -23,7 +23,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 export default function PaymentTransactionEdit() {
-    const { id } = usePage().props as PageProps;
+    const { id } = usePage().props as unknown as PageProps;
 
     // Mock payment data - in real app, this would come from API
     const payment = {
@@ -31,13 +31,13 @@ export default function PaymentTransactionEdit() {
         referenceNumber: 'PAY-2024-001',
         vendorId: 'V023',
         vendorName: 'John Smith',
-        paymentType: 'rental',
-        amount: 5000,
-        paymentMethod: 'cash',
+        paymentType: 'rental' as const,
+        amount: '5000',
+        paymentMethod: 'cash' as const,
         status: 'completed',
         paymentDate: '2024-06-15',
         description: 'Monthly rental payment',
-        rentalPeriod: {
+        rentalDetails: {
             stallNumber: 'B-15',
             startDate: '2024-06-01',
             endDate: '2024-06-30',

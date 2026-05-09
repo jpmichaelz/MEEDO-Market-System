@@ -1,6 +1,6 @@
-import { Head, Link, usePage } from '@inertiajs/react';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
+import { Head, Link, usePage } from '@inertiajs/react';
 
 interface PageProps {
     id: string;
@@ -22,7 +22,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 export default function PaymentTransactionShow() {
-    const { id } = usePage().props as PageProps;
+    const { id } = usePage().props as unknown as PageProps;
 
     // Mock payment data - in real app, this would come from API
     const payment = {
