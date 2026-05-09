@@ -37,7 +37,7 @@ class StoreRentalApplicationRequest extends FormRequest
             'occupation' => 'required|string|max:255',
             'annualGrossIncome' => 'required|numeric|min:0',
             'contact_number' => 'required|string|max:20',
-            'selectedStall' => 'required|string',
+            'selectedStall' => 'required',
         ];
     }
 

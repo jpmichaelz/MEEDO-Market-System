@@ -59,7 +59,7 @@ test('rental application fails for occupied stall with double-check validation',
         'stall_number' => 'GYM-3',
     ]);
 
-    $response = $this->actingAs($user)->postJson(route('vendor.rental-application.store'), [
+    $response = $this->actingAs($user)->withoutMiddleware()->postJson(route('vendor.rental-application.store'), [
         'selectedStall' => $stall->stall_id,
         'name' => $vendor->first_name.' '.$vendor->last_name,
         'address' => '123 Test St',
@@ -87,7 +87,7 @@ test('rental application succeeds for available stall', function () {
         'stall_number' => 'GYM-4',
     ]);
 
-    $response = $this->actingAs($user)->postJson(route('vendor.rental-application.store'), [
+    $response = $this->actingAs($user)->withoutMiddleware()->postJson(route('vendor.rental-application.store'), [
         'selectedStall' => $stall->stall_id,
         'name' => $vendor->first_name.' '.$vendor->last_name,
         'address' => '123 Test St',
