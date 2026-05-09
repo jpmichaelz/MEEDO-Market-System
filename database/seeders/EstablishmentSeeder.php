@@ -9,6 +9,9 @@ class EstablishmentSeeder extends Seeder
 {
     /**
      * Run the database seeds.
+     * 
+     * Creates establishment records matching the migration schema enum values.
+     * These are the exact values defined in the establishments table migration.
      */
     public function run(): void
     {
@@ -20,6 +23,13 @@ class EstablishmentSeeder extends Seeder
             ['name' => 'lambago_cafe_barangay_3'],
         ];
 
-        DB::table('establishments')->insert($establishments);
+        foreach ($establishments as $establishment) {
+            DB::table('establishments')->insert($establishment + [
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        $this->command->info('✅ Created '.count($establishments).' establishments');
     }
 }
