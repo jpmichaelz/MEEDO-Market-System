@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Establishment;
+use App\Models\Section;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,7 +19,7 @@ class StallFactory extends Factory
     public function definition(): array
     {
         return [
-            'section_id' => 1,
+            'section_id' => Section::factory(),
             'stall_number' => $this->faker->unique()->bothify('???-###'),
             'rental_rate' => $this->faker->randomFloat(2, 500, 5000),
             'status' => $this->faker->randomElement(['available', 'occupied', 'maintenance', 'reserved']),

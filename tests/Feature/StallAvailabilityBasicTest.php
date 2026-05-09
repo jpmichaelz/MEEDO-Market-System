@@ -3,6 +3,7 @@
 use App\Models\Establishment;
 use App\Models\Section;
 use App\Models\Stall;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -50,6 +51,7 @@ test('stall management service returns false for occupied stall', function () {
 
 test('api endpoint returns stall availability correctly', function () {
     // Create required dependencies first
+    $user = User::factory()->create(['role' => 'market_supervisor']);
     $section = Section::factory()->create();
     $establishment = Establishment::factory()->create();
 
@@ -60,7 +62,7 @@ test('api endpoint returns stall availability correctly', function () {
         'stall_number' => 'GYM-API-TEST',
     ]);
 
-    $response = $this->getJson("/api/stalls/{$stall->stall_id}/availability");
+    $response = $this->actingAs($user)->getJson("/api/stalls/{$stall->stall_id}/availability");
 
     $response->assertStatus(200)
         ->assertJsonPath('success', true)
@@ -70,7 +72,8 @@ test('api endpoint returns stall availability correctly', function () {
 });
 
 test('api endpoint returns 404 for non-existent stall', function () {
-    $response = $this->getJson('/api/stalls/99999/availability');
+    $user = User::factory()->create(['role' => 'market_supervisor']);
+    $response = $this->actingAs($user)->getJson('/api/stalls/99999/availability');
 
     $response->assertStatus(404)
         ->assertJsonPath('success', false)

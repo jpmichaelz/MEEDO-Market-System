@@ -8,12 +8,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 test('stall availability api returns correct status for available stall', function () {
+    $user = User::factory()->create(['role' => 'market_supervisor']);
     $stall = Stall::factory()->create([
         'status' => 'available',
         'stall_number' => 'GYM-1',
     ]);
 
-    $response = $this->getJson("/api/stalls/{$stall->stall_id}/availability");
+    $response = $this->actingAs($user)->getJson("/api/stalls/{$stall->stall_id}/availability");
 
     $response->assertStatus(200)
         ->assertJsonPath('success', true)
@@ -23,12 +24,13 @@ test('stall availability api returns correct status for available stall', functi
 });
 
 test('stall availability api returns correct status for occupied stall', function () {
+    $user = User::factory()->create(['role' => 'market_supervisor']);
     $stall = Stall::factory()->create([
         'status' => 'occupied',
         'stall_number' => 'GYM-2',
     ]);
 
-    $response = $this->getJson("/api/stalls/{$stall->stall_id}/availability");
+    $response = $this->actingAs($user)->getJson("/api/stalls/{$stall->stall_id}/availability");
 
     $response->assertStatus(200)
         ->assertJsonPath('success', true)
@@ -38,7 +40,8 @@ test('stall availability api returns correct status for occupied stall', functio
 });
 
 test('stall availability api returns 404 for non-existent stall', function () {
-    $response = $this->getJson('/api/stalls/99999/availability');
+    $user = User::factory()->create(['role' => 'market_supervisor']);
+    $response = $this->actingAs($user)->getJson('/api/stalls/99999/availability');
 
     $response->assertStatus(404)
         ->assertJson([
