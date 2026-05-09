@@ -1,12 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Link } from '@inertiajs/react';
-
-interface Stall {
-    id?: string | number;
-    number: string;
-    status: 'available' | 'occupied' | 'maintenance';
-    price?: string | number;
-}
+import type { Stall } from './types';
 
 interface VendorData {
     name: string;
