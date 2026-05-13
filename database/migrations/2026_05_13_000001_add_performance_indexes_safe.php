@@ -2,7 +2,6 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -14,7 +13,7 @@ return new class extends Migration
     {
         // Helper function to safely add index
         $safeAddIndex = function ($table, $columns, $indexName) {
-            if (Schema::hasTable($table) && !Schema::hasIndex($table, $indexName)) {
+            if (Schema::hasTable($table) && ! Schema::hasIndex($table, $indexName)) {
                 Schema::table($table, function (Blueprint $table) use ($columns, $indexName) {
                     $table->index($columns, $indexName);
                 });

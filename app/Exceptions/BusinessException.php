@@ -7,7 +7,9 @@ use Exception;
 class BusinessException extends Exception
 {
     protected $message;
+
     protected $code;
+
     protected $errors;
 
     public function __construct(string $message, int $code = 400, array $errors = [])
@@ -33,7 +35,7 @@ class BusinessException extends Exception
             'message' => $this->getMessage(),
             'status' => 'business_error',
             'errors' => $this->errors,
-            'code' => $this->getCode()
+            'code' => $this->getCode(),
         ], $this->getCode());
     }
 }

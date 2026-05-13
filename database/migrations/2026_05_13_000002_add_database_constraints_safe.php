@@ -14,17 +14,17 @@ return new class extends Migration
     {
         // Helper function to safely add check constraint
         $safeAddConstraint = function ($table, $constraintName, $sql) {
-            if (!Schema::hasTable($table)) {
+            if (! Schema::hasTable($table)) {
                 return;
             }
 
             // Check if constraint already exists
-            $exists = DB::select("
+            $exists = DB::select('
                 SELECT COUNT(*) as count 
                 FROM information_schema.check_constraints 
                 WHERE constraint_schema = DATABASE() 
                 AND constraint_name = ?
-            ", [$constraintName]);
+            ', [$constraintName]);
 
             if ($exists[0]->count == 0) {
                 DB::statement($sql);
@@ -173,12 +173,12 @@ return new class extends Migration
         // Helper function to safely drop check constraint
         $safeDropConstraint = function ($table, $constraintName) {
             // Check if constraint exists
-            $exists = DB::select("
+            $exists = DB::select('
                 SELECT COUNT(*) as count 
                 FROM information_schema.check_constraints 
                 WHERE constraint_schema = DATABASE() 
                 AND constraint_name = ?
-            ", [$constraintName]);
+            ', [$constraintName]);
 
             if ($exists[0]->count > 0) {
                 DB::statement("ALTER TABLE $table DROP CHECK $constraintName");

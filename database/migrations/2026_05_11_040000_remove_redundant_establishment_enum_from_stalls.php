@@ -12,7 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('stalls', function (Blueprint $table) {
-            // Remove the redundant establishment enum column since we have establishment_id foreign key
+            // Drop the unique index that uses the column first
+            $table->dropUnique('stalls_svg_cell_establishment_unique');
+
+            // Remove the redundant establishment enum column
             $table->dropColumn('establishment');
         });
     }

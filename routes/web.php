@@ -86,7 +86,6 @@ Route::middleware(['auth'])->prefix('activity-logs')->name('activity-logs.')->gr
 // For Head Routing
 Route::middleware(['auth', 'role:head'])->prefix('head')->name('head.')->group(function () {
 
-
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Manage user Controller and routing

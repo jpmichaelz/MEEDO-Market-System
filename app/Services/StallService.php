@@ -41,7 +41,7 @@ class StallService
     /**
      * Get occupied stalls with vendor information.
      */
-    public function getOccupiedStalls(): Collection
+    public function getOccupiedStalls(): \Illuminate\Support\Collection
     {
         return Stall::whereNotNull('svg_cell_id')
             ->where('status', 'occupied')
@@ -67,7 +67,7 @@ class StallService
     public function getStallBySvgCellId(string $svgCellId, ?string $establishment = null): ?Stall
     {
         $query = Stall::where('svg_cell_id', $svgCellId)
-            ->with(['rentalApplications.vendor']);
+            ->with(['rentalApplications.vendor', 'establishment']);
 
         if ($establishment) {
             $query->whereHas('establishment', function ($q) use ($establishment) {
@@ -99,14 +99,14 @@ class StallService
                 'section_id' => $data['section_id'] ?? $this->getDefaultSectionId($data['establishment']),
             ]);
 
-            $stall->load('rentalApplications.vendor');
+            $stall->load(['rentalApplications.vendor', 'establishment']);
 
             return $stall;
         } catch (\Exception $e) {
             Log::error('Failed to update stall', [
                 'stall_id' => $stall->stall_id,
                 'error' => $e->getMessage(),
-                'data' => $data
+                'data' => $data,
             ]);
             throw new \RuntimeException('Failed to update stall: '.$e->getMessage());
         }
@@ -125,24 +125,26 @@ class StallService
             foreach ($stallIds as $svgCellId) {
                 $stall = Stall::where('svg_cell_id', $svgCellId)->first();
 
-                if (!$stall) {
+                if (! $stall) {
                     $skippedStalls->push(['svg_cell_id' => $svgCellId, 'reason' => 'Stall not found']);
+
                     continue;
                 }
 
                 // Skip non-available stalls for bulk editing
                 if ($stall->status !== 'available') {
                     $skippedStalls->push([
-                        'svg_cell_id' => $svgCellId, 
-                        'stall_number' => $stall->stall_number, 
-                        'reason' => 'Stall is not available (status: '.$stall->status.')'
+                        'svg_cell_id' => $svgCellId,
+                        'stall_number' => $stall->stall_number,
+                        'reason' => 'Stall is not available (status: '.$stall->status.')',
                     ]);
+
                     continue;
                 }
 
                 $updateData = $this->prepareBulkUpdateData($updates, $stall);
                 $stall->update($updateData);
-                $stall->load('rentalApplications.vendor');
+                $stall->load(['rentalApplications.vendor', 'establishment']);
                 $updatedStalls->push($this->formatStallData($stall));
             }
 
@@ -159,7 +161,7 @@ class StallService
             Log::error('Failed to bulk update stalls', [
                 'error' => $e->getMessage(),
                 'stall_ids' => $stallIds,
-                'updates' => $updates
+                'updates' => $updates,
             ]);
             throw new \RuntimeException('Failed to bulk update stalls: '.$e->getMessage());
         }
@@ -174,7 +176,7 @@ class StallService
             // Double-check availability with database lock to prevent race conditions
             $stall = Stall::with('establishment')->lockForUpdate()->find($stallId);
 
-            if (!$stall) {
+            if (! $stall) {
                 return [
                     'success' => false,
                     'message' => 'Stall not found',
@@ -198,9 +200,9 @@ class StallService
         } catch (\Exception $e) {
             Log::error('Error checking stall availability', [
                 'stall_id' => $stallId,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
-            
+
             return [
                 'success' => false,
                 'message' => 'Error checking stall availability',
@@ -216,7 +218,7 @@ class StallService
     {
         // Load relationships to avoid N+1 queries
         $stall->load(['rentalApplications.vendor', 'establishment']);
-        
+
         // Get vendor info if stall is occupied
         $vendor = null;
         $vendorUserId = null;

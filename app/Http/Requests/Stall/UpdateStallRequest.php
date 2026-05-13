@@ -18,7 +18,7 @@ class UpdateStallRequest extends FormRequest
             'user_role' => $this->user()?->role?->value,
             'stall_id' => $this->stall?->stall_id,
             'stall_status' => $this->stall?->status,
-            'is_authenticated' => !is_null($this->user()),
+            'is_authenticated' => ! is_null($this->user()),
         ]);
 
         return $this->user()->can('update', $this->stall);

@@ -19,13 +19,13 @@ class CreateStallController extends Controller
 
         // Check uniqueness of svg_cell_id + establishment
         $establishment = Establishment::where('name', $validated['establishment'])->first();
-        
+
         if (! $establishment) {
             return response()->json([
                 'message' => 'The specified establishment does not exist.',
             ], 422);
         }
-        
+
         $exists = Stall::where('svg_cell_id', $validated['svg_cell_id'])
             ->where('establishment_id', $establishment->id)
             ->exists();
@@ -90,7 +90,7 @@ class CreateStallController extends Controller
 
         // Load relationships to avoid N+1 queries
         $stall->load(['rentalApplications.vendor', 'establishment']);
-        
+
         $rentalApplication = $stall->rentalApplications->first();
         if ($rentalApplication) {
             if ($rentalApplication->application_status === 'approved') {

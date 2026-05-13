@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Notifications\BaseNotification;
-
 use App\Notifications\SystemAlertNotification;
 use Illuminate\Support\Collection;
 
@@ -45,8 +44,6 @@ class NotificationService
         $users = User::all();
         \Illuminate\Support\Facades\Notification::send($users, $notification);
     }
-
-
 
     /**
      * Send system alert notification

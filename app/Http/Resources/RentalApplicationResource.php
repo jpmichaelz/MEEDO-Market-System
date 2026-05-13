@@ -20,7 +20,7 @@ class RentalApplicationResource extends JsonResource
                 return [
                     'id' => $this->vendor->vendor_id,
                     'user_id' => $this->vendor->user_id,
-                    'name' => $this->vendor->first_name . ' ' . $this->vendor->last_name,
+                    'name' => $this->vendor->first_name.' '.$this->vendor->last_name,
                     'first_name' => $this->vendor->first_name,
                     'last_name' => $this->vendor->last_name,
                     'contact_number' => $this->vendor->contact_number,
@@ -42,7 +42,7 @@ class RentalApplicationResource extends JsonResource
             'reviewed_by' => $this->whenLoaded('reviewedBy', function () {
                 return [
                     'id' => $this->reviewedBy->staff_id,
-                    'name' => $this->reviewedBy->first_name . ' ' . $this->reviewedBy->last_name,
+                    'name' => $this->reviewedBy->first_name.' '.$this->reviewedBy->last_name,
                 ];
             }),
             'rejection_reason' => $this->rejection_reason,

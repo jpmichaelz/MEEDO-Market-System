@@ -17,7 +17,7 @@ class VendorResource extends JsonResource
         return [
             'id' => $this->vendor_id,
             'user_id' => $this->user_id,
-            'name' => $this->first_name . ' ' . $this->last_name,
+            'name' => $this->first_name.' '.$this->last_name,
             'first_name' => $this->first_name,
             'last_name' => $this->last_name,
             'email' => $this->email,

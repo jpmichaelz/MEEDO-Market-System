@@ -35,7 +35,7 @@ class LetterOfIntentController extends Controller
     {
         try {
             // Check if user has vendor relationship
-            if (!Auth::user()->vendor) {
+            if (! Auth::user()->vendor) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Vendor record not found for this user',
@@ -89,7 +89,7 @@ class LetterOfIntentController extends Controller
                 $existingLoi = LetterOfIntent::where('vendor_id', $vendorId)
                     ->select(['loi_id', 'vendor_id', 'file_path', 'approval_status'])
                     ->first();
-                
+
                 $vendor = Auth::user()->vendor;
 
                 if ($existingLoi && $vendor->approval_status !== 'rejected') {
@@ -171,7 +171,7 @@ class LetterOfIntentController extends Controller
     {
         try {
             // Check if user has vendor relationship
-            if (!Auth::user()->vendor) {
+            if (! Auth::user()->vendor) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Vendor record not found for this user',
@@ -185,7 +185,7 @@ class LetterOfIntentController extends Controller
                 ->where('approval_status', 'pending')
                 ->first();
 
-            if (!$loi) {
+            if (! $loi) {
                 return response()->json([
                     'success' => false,
                     'message' => 'No pending LOI found to cancel',
@@ -222,7 +222,7 @@ class LetterOfIntentController extends Controller
     {
         try {
             // Check if user has vendor relationship
-            if (!Auth::user()->vendor) {
+            if (! Auth::user()->vendor) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Vendor record not found for this user',
@@ -236,7 +236,7 @@ class LetterOfIntentController extends Controller
                 ->whereIn('approval_status', ['pending', 'cancelled'])
                 ->first();
 
-            if (!$existingLoi) {
+            if (! $existingLoi) {
                 return response()->json([
                     'success' => false,
                     'message' => 'No LOI found to resubmit',

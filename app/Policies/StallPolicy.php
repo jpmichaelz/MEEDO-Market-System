@@ -48,10 +48,10 @@ class StallPolicy
         ]);
 
         // Only market supervisors can update stalls, and only if they're available
-        $isMarketSupervisor = $user->role instanceof \App\Enums\UserRole 
-            ? $user->role->value === 'market_supervisor' 
+        $isMarketSupervisor = $user->role instanceof \App\Enums\UserRole
+            ? $user->role->value === 'market_supervisor'
             : $user->role === 'market_supervisor';
-            
+
         return $isMarketSupervisor && $stall->status === 'available';
     }
 

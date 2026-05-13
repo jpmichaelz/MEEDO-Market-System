@@ -5,8 +5,8 @@ namespace App\Services;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 
 class VendorService
 {
@@ -45,13 +45,14 @@ class VendorService
             ]);
 
             DB::commit();
+
             return $vendor;
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Failed to create vendor', [
                 'error' => $e->getMessage(),
                 'user_data' => $userData,
-                'vendor_data' => $vendorData
+                'vendor_data' => $vendorData,
             ]);
             throw new \RuntimeException('Failed to create vendor: '.$e->getMessage());
         }
@@ -64,12 +65,13 @@ class VendorService
     {
         try {
             $vendor->update($data);
+
             return $vendor->fresh();
         } catch (\Exception $e) {
             Log::error('Failed to update vendor', [
                 'vendor_id' => $vendor->vendor_id,
                 'error' => $e->getMessage(),
-                'data' => $data
+                'data' => $data,
             ]);
             throw new \RuntimeException('Failed to update vendor: '.$e->getMessage());
         }
@@ -91,12 +93,13 @@ class VendorService
             $this->logActivity('vendor_approved', $vendor, $reviewedBy);
 
             DB::commit();
+
             return $vendor->fresh();
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Failed to approve vendor', [
                 'vendor_id' => $vendor->vendor_id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
             throw new \RuntimeException('Failed to approve vendor: '.$e->getMessage());
         }
@@ -119,12 +122,13 @@ class VendorService
             $this->logActivity('vendor_rejected', $vendor, $reviewedBy);
 
             DB::commit();
+
             return $vendor->fresh();
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Failed to reject vendor', [
                 'vendor_id' => $vendor->vendor_id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
             throw new \RuntimeException('Failed to reject vendor: '.$e->getMessage());
         }
@@ -139,19 +143,20 @@ class VendorService
         try {
             $userId = $vendor->user_id;
             $vendor->delete();
-            
+
             // Also delete the associated user
             if ($userId) {
                 User::find($userId)?->delete();
             }
 
             DB::commit();
+
             return true;
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Failed to delete vendor', [
                 'vendor_id' => $vendor->vendor_id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
             throw new \RuntimeException('Failed to delete vendor: '.$e->getMessage());
         }

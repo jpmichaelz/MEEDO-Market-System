@@ -17,7 +17,7 @@ class VerifyCsrfToken extends Middleware
         'api/stalls/by-svg-cell/*',
         'api/stalls/*/availability',
         'api/vendor/establishments',
-        
+
         // IMPORTANT: All POST/PUT/DELETE endpoints require CSRF protection
         // 'api/stalls' - CREATE requires CSRF
         // 'api/stalls/*' - UPDATE/DELETE require CSRF

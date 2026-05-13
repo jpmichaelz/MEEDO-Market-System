@@ -10,6 +10,7 @@
         "format:check": "prettier --check resources/",
         "lint": "eslint . --fix",
         "types": "tsc --noEmit",
+        "check": "npm run types && npm run build && composer run test:lint && php artisan test",
         "tailwind:init": "tailwindcss init"
     },
     "devDependencies": {

@@ -35,6 +35,7 @@ class StallMappingController extends Controller
     public function getOccupiedStalls()
     {
         $occupiedStalls = $this->stallService->getOccupiedStalls();
+
         return response()->json($occupiedStalls);
     }
 
@@ -46,7 +47,7 @@ class StallMappingController extends Controller
         $establishment = $request->query('establishment');
         $stall = $this->stallService->getStallBySvgCellId($svgCellId, $establishment);
 
-        if (!$stall) {
+        if (! $stall) {
             return response()->json(null, 404);
         }
 
@@ -60,11 +61,12 @@ class StallMappingController extends Controller
     {
         try {
             $updatedStall = $this->stallService->updateStall($stall, $request->validated());
+
             return response()->json(new StallResource($updatedStall));
         } catch (\Exception $e) {
             return response()->json([
                 'message' => $e->getMessage(),
-                'status' => 'update_error'
+                'status' => 'update_error',
             ], 422);
         }
     }
@@ -97,7 +99,7 @@ class StallMappingController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'message' => $e->getMessage(),
-                'status' => 'bulk_update_error'
+                'status' => 'bulk_update_error',
             ], 422);
         }
     }
@@ -196,7 +198,7 @@ class StallMappingController extends Controller
     {
         // Load relationships to avoid N+1 queries
         $stall->load(['rentalApplications.vendor', 'establishment']);
-        
+
         // Get vendor info if stall is occupied
         $vendor = null;
         $vendorUserId = null;

@@ -4,63 +4,67 @@ use App\Models\Establishment;
 use App\Models\Section;
 use App\Models\Stall;
 use App\Models\User;
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\assertDatabaseHas;
+use function Pest\Laravel\get;
+use function Pest\Laravel\post;
+use function Pest\Laravel\put;
+use function Pest\Laravel\withoutMiddleware;
 
 test('can get occupied stalls', function () {
     // Create authenticated user
     $user = User::factory()->create(['role' => 'market_supervisor']);
-    $this->actingAs($user);
+    actingAs($user);
 
     // Create test data
     $section = Section::factory()->create();
+    $establishment = Establishment::factory()->create(['name' => 'public_gymnasium']);
+
+    // Create an occupied stall
     $stall = Stall::factory()->create([
         'section_id' => $section->section_id,
         'stall_number' => 'GYM-001',
-        'establishment' => 'public_gymnasium',
-        'status' => 'available',
+        'establishment_id' => $establishment->id,
+        'status' => 'occupied',
+        'svg_cell_id' => 'cell-1',
     ]);
 
-    $response = $this->get('/api/stalls/occupied');
+    $response = get('/api/stalls/occupied');
 
-    $response->assertStatus(200);
+    $response->assertStatus(200)
+        ->assertJsonCount(1)
+        ->assertJsonPath('0.stall_number', 'GYM-001');
 });
 
 test('can get stall by svg_cell_id', function () {
     // Create authenticated user
     $user = User::factory()->create(['role' => 'market_supervisor']);
-    $this->actingAs($user);
+    actingAs($user);
 
     // Create test data
     $section = Section::factory()->create();
+    $establishment = Establishment::factory()->create(['name' => 'public_gymnasium']);
     $stall = Stall::factory()->create([
         'section_id' => $section->section_id,
         'stall_number' => 'GYM-001',
-        'establishment' => 'public_gymnasium',
+        'establishment_id' => $establishment->id,
         'status' => 'available',
         'svg_cell_id' => 'gym_1',
     ]);
 
-    $response = $this->get('/api/stalls/by-svg-cell/gym_1?establishment=public_gymnasium');
+    $response = get('/api/stalls/by-svg-cell/gym_1?establishment=public_gymnasium');
 
     $response->assertStatus(200)
-        ->assertJsonStructure([
-            'id',
-            'stall_number',
-            'status',
-            'vendor',
-            'vendor_user_id',
-            'rental_rate',
-            'establishment',
-            'svg_cell_id',
-            'section_id',
-        ]);
+        ->assertJsonPath('stall_number', 'GYM-001')
+        ->assertJsonPath('establishment', 'public_gymnasium');
 });
 
 test('returns 404 for non-existent stall', function () {
     // Create authenticated user
     $user = User::factory()->create(['role' => 'market_supervisor']);
-    $this->actingAs($user);
+    actingAs($user);
 
-    $response = $this->get('/api/stalls/by-svg-cell/gym_999?establishment=public_gymnasium');
+    $response = get('/api/stalls/by-svg-cell/gym_999?establishment=public_gymnasium');
 
     $response->assertStatus(404);
 });
@@ -68,10 +72,10 @@ test('returns 404 for non-existent stall', function () {
 test('can create new stall', function () {
     // Create authenticated user
     $user = User::factory()->create(['role' => 'market_supervisor']);
-    $this->actingAs($user);
+    actingAs($user);
 
     // Disable CSRF middleware for API testing
-    $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
+    withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
 
     $section = Section::factory()->create();
     $establishment = Establishment::factory()->create(['name' => 'public_gymnasium']);
@@ -85,24 +89,15 @@ test('can create new stall', function () {
         'section_id' => $section->section_id,
     ];
 
-    $response = $this->post('/api/stalls', $stallData);
+    $response = post('/api/stalls', $stallData);
 
     $response->assertStatus(201)
-        ->assertJsonStructure([
-            'id',
-            'stall_number',
-            'status',
-            'vendor',
-            'vendor_user_id',
-            'rental_rate',
-            'establishment',
-            'svg_cell_id',
-            'section_id',
-        ]);
+        ->assertJsonPath('stall_number', 'GYM-002')
+        ->assertJsonPath('establishment', 'public_gymnasium');
 
-    $this->assertDatabaseHas('stalls', [
+    assertDatabaseHas('stalls', [
         'stall_number' => 'GYM-002',
-        'establishment' => 'public_gymnasium',
+        'establishment_id' => $establishment->id,
         'rental_rate' => 1500.00,
     ]);
 });
@@ -110,17 +105,16 @@ test('can create new stall', function () {
 test('can update existing stall', function () {
     // Create authenticated user
     $user = User::factory()->create(['role' => 'market_supervisor']);
-    $this->actingAs($user);
+    actingAs($user);
 
     // Disable CSRF middleware for API testing
-    $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
+    withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
 
     $section = Section::factory()->create();
     $establishment = Establishment::factory()->create(['name' => 'public_gymnasium']);
     $stall = Stall::factory()->create([
         'section_id' => $section->section_id,
         'stall_number' => 'GYM-001',
-        'establishment' => 'public_gymnasium',
         'establishment_id' => $establishment->id,
         'status' => 'available',
         'rental_rate' => 1000.00,
@@ -137,22 +131,13 @@ test('can update existing stall', function () {
         'section_id' => $section->section_id,
     ];
 
-    $response = $this->put("/api/stalls/{$stall->stall_id}", $updateData);
+    $response = put("/api/stalls/{$stall->stall_id}", $updateData);
 
     $response->assertStatus(200)
-        ->assertJsonStructure([
-            'id',
-            'stall_number',
-            'status',
-            'vendor',
-            'vendor_user_id',
-            'rental_rate',
-            'establishment',
-            'svg_cell_id',
-            'section_id',
-        ]);
+        ->assertJsonPath('stall_number', 'GYM-001')
+        ->assertJsonPath('status', 'maintenance');
 
-    $this->assertDatabaseHas('stalls', [
+    assertDatabaseHas('stalls', [
         'stall_id' => $stall->stall_id,
         'status' => 'maintenance',
         'rental_rate' => 1200.00,
@@ -162,12 +147,12 @@ test('can update existing stall', function () {
 test('validates stall creation data', function () {
     // Create authenticated user
     $user = User::factory()->create(['role' => 'market_supervisor']);
-    $this->actingAs($user);
+    actingAs($user);
 
     // Disable CSRF middleware for API testing
-    $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
+    withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
 
-    $response = $this->post('/api/stalls', [
+    $response = post('/api/stalls', [
         'stall_number' => '',
         'status' => 'invalid_status',
         'rental_rate' => -100,

@@ -40,7 +40,7 @@ class StallResource extends JsonResource
                     return [
                         'id' => $rentalApplication->vendor->vendor_id,
                         'user_id' => $rentalApplication->vendor->user_id,
-                        'name' => $rentalApplication->vendor->first_name . ' ' . $rentalApplication->vendor->last_name,
+                        'name' => $rentalApplication->vendor->first_name.' '.$rentalApplication->vendor->last_name,
                         'first_name' => $rentalApplication->vendor->first_name,
                         'last_name' => $rentalApplication->vendor->last_name,
                         'contact_number' => $rentalApplication->vendor->contact_number,

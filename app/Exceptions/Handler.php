@@ -58,7 +58,7 @@ class Handler extends ExceptionHandler
                 return response()->json([
                     'message' => 'The given data was invalid.',
                     'errors' => $e->errors(),
-                    'status' => 'validation_error'
+                    'status' => 'validation_error',
                 ], 422);
             }
         });
@@ -68,7 +68,7 @@ class Handler extends ExceptionHandler
                 return response()->json([
                     'message' => $e->getMessage(),
                     'status' => 'http_error',
-                    'code' => $e->getStatusCode()
+                    'code' => $e->getStatusCode(),
                 ], $e->getStatusCode());
             }
         });
@@ -77,7 +77,7 @@ class Handler extends ExceptionHandler
             if ($request->expectsJson()) {
                 return response()->json([
                     'message' => 'This action is unauthorized.',
-                    'status' => 'authorization_error'
+                    'status' => 'authorization_error',
                 ], 403);
             }
         });
@@ -86,7 +86,7 @@ class Handler extends ExceptionHandler
             if ($request->expectsJson()) {
                 return response()->json([
                     'message' => 'Resource not found.',
-                    'status' => 'not_found'
+                    'status' => 'not_found',
                 ], 404);
             }
         });
@@ -94,13 +94,13 @@ class Handler extends ExceptionHandler
         $this->renderable(function (\Illuminate\Database\QueryException $e, Request $request) {
             if ($request->expectsJson()) {
                 // Don't expose detailed database errors in production
-                $message = app()->environment('production') 
-                    ? 'Database error occurred.' 
+                $message = app()->environment('production')
+                    ? 'Database error occurred.'
                     : $e->getMessage();
 
                 return response()->json([
                     'message' => $message,
-                    'status' => 'database_error'
+                    'status' => 'database_error',
                 ], 500);
             }
         });
@@ -112,13 +112,13 @@ class Handler extends ExceptionHandler
     public function render($request, Throwable $e): Response|JsonResponse
     {
         // Handle unhandled exceptions for API requests
-        if ($request->expectsJson() && !$this->isHttpException($e)) {
+        if ($request->expectsJson() && ! $this->isHttpException($e)) {
             return response()->json([
-                'message' => app()->environment('production') 
-                    ? 'An unexpected error occurred.' 
+                'message' => app()->environment('production')
+                    ? 'An unexpected error occurred.'
                     : $e->getMessage(),
                 'status' => 'server_error',
-                'trace' => app()->environment('production') ? [] : $e->getTrace()
+                'trace' => app()->environment('production') ? [] : $e->getTrace(),
             ], 500);
         }
 

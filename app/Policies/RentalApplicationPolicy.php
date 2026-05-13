@@ -62,8 +62,8 @@ class RentalApplicationPolicy
     public function delete(User $user, RentalApplication $application): bool
     {
         // Vendors can delete their own draft applications
-        if ($user->role === 'vendor' && 
-            $application->vendor->user_id === $user->user_id && 
+        if ($user->role === 'vendor' &&
+            $application->vendor->user_id === $user->user_id &&
             $application->application_status === 'draft') {
             return true;
         }
