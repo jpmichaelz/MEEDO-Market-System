@@ -4,6 +4,7 @@ use App\Models\Establishment;
 use App\Models\Section;
 use App\Models\Stall;
 use App\Models\User;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\get;
