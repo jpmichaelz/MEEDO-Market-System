@@ -15,7 +15,7 @@ class DashboardController extends Controller
         $stats = $dashboardCache->getStats();
 
         // Get pending rental applications (limit 4)
-        $pendingApplications = RentalApplication::with(['vendor', 'stall'])
+        $pendingApplications = RentalApplication::with(['vendor', 'stall.establishment'])
             ->whereIn('application_status', ['pending', 'submitted', 'under_review'])
             ->orderBy('submitted_at', 'desc')
             ->limit(4)
@@ -26,9 +26,9 @@ class DashboardController extends Controller
                     'application_type' => 'rental',
                     'application_status' => $application->application_status,
                     'submitted_at' => $application->submitted_at->format('M d, Y'),
-                    'vendor_name' => $application->vendor->first_name.' '.$application->vendor->last_name,
+                    'vendor_name' => $application->vendor->first_name . ' ' . $application->vendor->last_name,
                     'stall_number' => $application->stall->stall_number,
-                    'stall_establishment' => $application->stall->establishment,
+                    'stall_establishment' => $application->stall->establishment->name ?? 'N/A',
                 ];
             });
 
@@ -47,7 +47,7 @@ class DashboardController extends Controller
                     'application_type' => 'loi',
                     'application_status' => 'pending',
                     'submitted_at' => $vendor->created_at->format('M d, Y'),
-                    'vendor_name' => $vendor->first_name.' '.$vendor->last_name,
+                    'vendor_name' => $vendor->first_name . ' ' . $vendor->last_name,
                     'stall_number' => 'N/A',
                     'stall_establishment' => 'Letter of Intent',
                 ];

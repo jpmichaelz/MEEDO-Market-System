@@ -45,7 +45,7 @@ interface RentalApplication {
         stall_number: string;
         rental_rate: string;
         status: string;
-        establishment: 'terminal' | 'public_market' | 'public_gymnasium';
+        establishment: string;
     };
 }
 

@@ -46,7 +46,7 @@ export interface RentalApplication {
         stall_number: string;
         rental_rate: string;
         status: string;
-        establishment: 'terminal' | 'public_market' | 'public_gymnasium';
+        establishment: string;
     };
 }
 
@@ -127,9 +127,11 @@ export default function RentalApplicationTableList({
 
     const getEstablishmentDisplay = (establishment: string) => {
         const establishmentMap: Record<string, string> = {
-            terminal: 'Terminal',
+            bus_terminal: 'Bus Terminal',
             public_market: 'Public Market',
             public_gymnasium: 'Public Gymnasium',
+            lambago_cafe_barangay_6: 'Lambago Cafe (Brgy 6)',
+            lambago_cafe_barangay_3: 'Lambago Cafe (Brgy 3)',
         };
         return establishmentMap[establishment] || establishment;
     };
@@ -194,7 +196,7 @@ export default function RentalApplicationTableList({
                     <div className="flex items-center gap-2">
                         <div
                             className={`w-2 h-2 rounded-full ${
-                                app.stall?.establishment === 'terminal'
+                                app.stall?.establishment === 'bus_terminal'
                                     ? 'bg-blue-500'
                                     : app.stall?.establishment ===
                                         'public_market'
@@ -202,7 +204,11 @@ export default function RentalApplicationTableList({
                                       : app.stall?.establishment ===
                                           'public_gymnasium'
                                         ? 'bg-purple-500'
-                                        : 'bg-gray-400'
+                                        : app.stall?.establishment?.startsWith(
+                                                'lambago_cafe',
+                                            )
+                                          ? 'bg-amber-500'
+                                          : 'bg-gray-400'
                             }`}
                         />
                         <span className="text-sm font-medium text-slate-700 dark:text-slate-300">

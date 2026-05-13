@@ -34,7 +34,7 @@ export interface RentalApplication {
         stall_number: string;
         rental_rate: string;
         status: string;
-        establishment: 'terminal' | 'public_market' | 'public_gymnasium';
+        establishment: string;
     };
 }
 
@@ -51,7 +51,9 @@ export const STATUS_LABELS: Record<string, string> = {
 };
 
 export const ESTABLISHMENT_LABELS: Record<string, string> = {
-    terminal: 'Terminal',
+    bus_terminal: 'Bus Terminal',
     public_market: 'Public Market',
     public_gymnasium: 'Public Gymnasium',
+    lambago_cafe_barangay_6: 'Lambago Cafe (Brgy 6)',
+    lambago_cafe_barangay_3: 'Lambago Cafe (Brgy 3)',
 };

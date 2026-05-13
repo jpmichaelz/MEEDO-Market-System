@@ -23,7 +23,7 @@ class ViewRentalApplicationsController extends Controller
         }
 
         // Get all rental applications with eager loaded relationships
-        $applications = RentalApplication::with(['vendor.user', 'stall.section'])
+        $applications = RentalApplication::with(['vendor.user', 'stall.section', 'stall.establishment'])
             ->orderBy('submitted_at', 'desc')
             ->paginate(10);
 
@@ -52,7 +52,7 @@ class ViewRentalApplicationsController extends Controller
                     'stall_id' => $app->stall->stall_id,
                     'stall_number' => $app->stall->stall_number,
                     'rental_rate' => $app->stall->rental_rate,
-                    'establishment' => $app->stall->establishment,
+                    'establishment' => $app->stall->establishment->name ?? 'N/A',
                     'status' => $app->stall->status,
                 ],
             ];
@@ -62,7 +62,7 @@ class ViewRentalApplicationsController extends Controller
 
         // Check if this is a paginated AJAX request from frontend filtering
         $isAjaxRequest = $request->header('X-Requested-With') === 'XMLHttpRequest' &&
-                        $request->has('page');
+            $request->has('page');
 
         if ($isAjaxRequest) {
             return response()->json($applications);

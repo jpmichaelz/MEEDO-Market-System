@@ -2,5 +2,12 @@
     "agents": [
         "cursor"
     ],
-    "guidelines": true
+    "cloud": false,
+    "skills": [
+        "laravel-best-practices",
+        "wayfinder-development",
+        "pest-testing",
+        "inertia-react-development",
+        "tailwindcss-development"
+    ]
 }
