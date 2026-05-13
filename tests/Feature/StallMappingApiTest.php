@@ -75,9 +75,6 @@ test('can create new stall', function () {
     $user = User::factory()->create(['role' => 'market_supervisor']);
     actingAs($user);
 
-    // Disable CSRF middleware for API testing
-    withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
-
     $section = Section::factory()->create();
     $establishment = Establishment::factory()->create(['name' => 'public_gymnasium']);
 
@@ -107,9 +104,6 @@ test('can update existing stall', function () {
     // Create authenticated user
     $user = User::factory()->create(['role' => 'market_supervisor']);
     actingAs($user);
-
-    // Disable CSRF middleware for API testing
-    withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
 
     $section = Section::factory()->create();
     $establishment = Establishment::factory()->create(['name' => 'public_gymnasium']);
@@ -149,9 +143,6 @@ test('validates stall creation data', function () {
     // Create authenticated user
     $user = User::factory()->create(['role' => 'market_supervisor']);
     actingAs($user);
-
-    // Disable CSRF middleware for API testing
-    withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
 
     $response = post('/api/stalls', [
         'stall_number' => '',

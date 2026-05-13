@@ -56,7 +56,7 @@ Route::get('/user', function () {
 
 // General Dashboard Route
 Route::get('/dashboard', function () {
-    return Inertia::render('dashboard');
+    return Inertia::render('dashboard/index');
 })->middleware('auth')->name('dashboard');
 
 // API Routes (accessible without auth for frontend)
@@ -152,7 +152,6 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
     Route::get('notifications', function () {
         return Inertia::render('Market-Supervisor/Notifications/Notifications');
     })->name('notifications.index');
-
 });
 
 // For Vendor Routing
@@ -188,7 +187,6 @@ Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->g
 
     // My Stall Routing
     Route::get('mystall', [MyStallController::class, 'index'])->name('mystall.index');
-
 });
 
 // For Revenue Clerk Collector Routing
@@ -225,4 +223,4 @@ Route::get('/about', function () {
     return Inertia::render('Landing-Page/About');
 })->name('about');
 
-require __DIR__.'/settings.php';
+require __DIR__ . '/settings.php';
