@@ -8,10 +8,11 @@ import {
     UploadCloud,
     XCircle,
 } from 'lucide-react';
+import { memo, useCallback } from 'react';
 
 interface LetterOfIntentData {
     loi_id: number;
-    approval_status: 'pending' | 'approved' | 'rejected';
+    approval_status: 'pending' | 'approved' | 'rejected' | 'cancelled';
     file_name: string;
     file_size: number;
     image_url?: string;
@@ -26,59 +27,74 @@ interface LoiImageUploaderProps {
     isUploading: boolean;
     onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
     onFileUpload: () => void;
+    onCancel?: () => void;
     onResubmit?: () => void;
+    onCancelLoi?: () => void;
     currentLoi: LetterOfIntentData | null;
     isLoading: boolean;
-    vendorApprovalStatus: 'pending' | 'approved' | 'rejected';
+    vendorApprovalStatus: 'pending' | 'approved' | 'rejected' | 'cancelled';
 }
 
+// Memoized status configuration to prevent recreation
 const statusConfig = {
     pending: {
         color: 'bg-amber-50 text-amber-700 border-amber-200',
-        icon: <Clock size={18} className="animate-pulse" />,
+        icon: <Clock size={16} />,
         label: 'Pending Review',
-        message:
-            'Your document is currently being verified by your supervisor.',
+        message: 'Your document is currently being verified.',
     },
     approved: {
         color: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        icon: <CheckCircle size={18} />,
+        icon: <CheckCircle size={16} />,
         label: 'Approved',
-        message:
-            'Your vendor account has been approved! You can now access the rental application form from the sidebar.',
+        message: 'Your vendor account has been approved!',
     },
     rejected: {
         color: 'bg-rose-50 text-rose-700 border-rose-200',
-        icon: <XCircle size={18} />,
+        icon: <XCircle size={16} />,
         label: 'Rejected',
-        message: 'There was an issue with your submission. Please re-upload.',
+        message: 'Please re-upload your document.',
     },
-};
+    cancelled: {
+        color: 'bg-gray-50 text-gray-700 border-gray-200',
+        icon: <XCircle size={16} />,
+        label: 'Cancelled',
+        message: 'Your LOI submission has been cancelled.',
+    },
+} as const;
 
-export default function LoiImageUploader({
+const LoiImageUploader = memo(function LoiImageUploader({
     fileInputRef,
     fileName,
     selectedFile,
     isUploading,
     onFileChange,
     onFileUpload,
+    onCancel,
     onResubmit,
+    onCancelLoi,
     currentLoi,
     isLoading,
     vendorApprovalStatus,
 }: LoiImageUploaderProps) {
+    // Memoized handlers to prevent unnecessary re-renders
+    const handleViewUploaded = useCallback(() => {
+        if (!currentLoi?.image_url) return;
+        window.open(currentLoi.image_url, '_blank', 'noopener,noreferrer');
+    }, [currentLoi]);
+
+    const handleViewSelected = useCallback(() => {
+        if (!selectedFile) return;
+        const url = URL.createObjectURL(selectedFile);
+        window.open(url, '_blank', 'noopener,noreferrer');
+        setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    }, [selectedFile]);
+
     // Show loading state
     if (isLoading) {
         return (
-            <div className="flex flex-col space-y-6">
-                <div className="bg-slate-50/80 dark:bg-gray-800/80 rounded-2xl shadow-sm border border-slate-200/50 dark:border-gray-700/50 p-6 flex flex-col backdrop-blur-sm transition-colors duration-300">
-                    <div className="flex items-center justify-center py-12">
-                        <Loader2
-                            size={24}
-                            className="animate-spin text-gray-400"
-                        />
-                    </div>
-                </div>
+            <div className="flex justify-center py-8">
+                <Loader2 size={24} className="animate-spin text-gray-400" />
             </div>
         );
     }
@@ -88,29 +104,17 @@ export default function LoiImageUploader({
         const currentStatus =
             statusConfig[vendorApprovalStatus] || statusConfig.pending;
 
-        const handleViewUploaded = () => {
-            if (!currentLoi.image_url) return;
-            window.open(currentLoi.image_url, '_blank', 'noopener,noreferrer');
-        };
-
         return (
-            <div className="flex flex-col space-y-6">
-                <div
-                    className={`p-5 rounded-2xl border-2 shadow-sm transition-all ${currentStatus.color}`}
-                >
+            <div className="space-y-4">
+                <div className={`p-4 rounded-lg border ${currentStatus.color}`}>
                     <div className="flex items-center gap-2 mb-2">
                         {currentStatus.icon}
-
-                        <h3 className="font-bold uppercase tracking-wider text-xs">
+                        <h3 className="font-semibold text-sm">
                             {currentStatus.label}
                         </h3>
                     </div>
-
-                    <p className="text-sm font-medium opacity-90 leading-snug mb-3">
-                        {currentStatus.message}
-                    </p>
-
-                    <div className="flex items-center gap-2 text-xs opacity-75">
+                    <p className="text-sm mb-3">{currentStatus.message}</p>
+                    <div className="flex items-center gap-2 text-xs text-gray-600">
                         <FileText size={14} />
                         <span>{currentLoi.file_name}</span>
                         <span>•</span>
@@ -118,39 +122,72 @@ export default function LoiImageUploader({
                             {(currentLoi.file_size / 1024 / 1024).toFixed(2)} MB
                         </span>
                     </div>
-
                     {currentLoi.review_date && (
-                        <div className="text-xs opacity-75 mt-2">
-                            Reviewed on:{' '}
+                        <div className="text-xs text-gray-600 mt-1">
+                            Reviewed:{' '}
                             {new Date(
                                 currentLoi.review_date,
                             ).toLocaleDateString()}
                         </div>
                     )}
-
                     <div className="flex gap-2 mt-3">
                         <button
                             type="button"
                             onClick={handleViewUploaded}
                             disabled={!currentLoi.image_url}
-                            className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-all ${
+                            className={`group relative inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all duration-200 ${
                                 currentLoi.image_url
-                                    ? 'border-blue-600 bg-blue-600 text-white hover:bg-blue-700 hover:border-blue-700 cursor-pointer'
-                                    : 'border-gray-200 bg-gray-100 cursor-not-allowed opacity-60'
+                                    ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white hover:from-blue-700 hover:to-blue-800 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1'
+                                    : 'bg-gray-100 text-gray-400 cursor-not-allowed border border-gray-200'
                             }`}
                         >
-                            <Eye size={14} />
-                            View uploaded file
+                            <Eye
+                                size={14}
+                                className="transition-transform duration-200 group-hover:scale-110"
+                            />
+                            <span>View</span>
                         </button>
 
+                        {vendorApprovalStatus === 'pending' && onCancelLoi && (
+                            <button
+                                type="button"
+                                onClick={onCancelLoi}
+                                className="group relative inline-flex items-center gap-1.5 rounded-md bg-gradient-to-r from-red-500 to-red-600 px-3 py-1.5 text-xs font-medium text-white transition-all duration-200 hover:from-red-600 hover:to-red-700 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1"
+                                title="Cancel your LOI submission"
+                            >
+                                <XCircle
+                                    size={14}
+                                    className="transition-transform duration-200 group-hover:scale-110"
+                                />
+                                <span>Cancel</span>
+                                <div className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-red-400 animate-pulse"></div>
+                            </button>
+                        )}
+                        {vendorApprovalStatus === 'pending' && onResubmit && (
+                            <button
+                                type="button"
+                                onClick={onResubmit}
+                                className="group relative inline-flex items-center gap-1.5 rounded-md bg-gradient-to-r from-indigo-500 to-indigo-600 px-3 py-1.5 text-xs font-medium text-white transition-all duration-200 hover:from-indigo-600 hover:to-indigo-700 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1"
+                                title="Replace your current LOI with a new one"
+                            >
+                                <RefreshCw
+                                    size={14}
+                                    className="transition-transform duration-200 group-hover:rotate-180"
+                                />
+                                <span>Resubmit</span>
+                            </button>
+                        )}
                         {vendorApprovalStatus === 'rejected' && onResubmit && (
                             <button
                                 type="button"
                                 onClick={onResubmit}
-                                className="inline-flex items-center gap-2 rounded-lg border border-orange-600 bg-orange-600 px-3 py-2 text-xs font-semibold text-white hover:bg-orange-700 hover:border-orange-700 transition-all cursor-pointer"
+                                className="group relative inline-flex items-center gap-1.5 rounded-md bg-gradient-to-r from-amber-500 to-amber-600 px-3 py-1.5 text-xs font-medium text-white transition-all duration-200 hover:from-amber-600 hover:to-amber-700 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-1"
                             >
-                                <RefreshCw size={14} />
-                                Resubmit Document
+                                <RefreshCw
+                                    size={14}
+                                    className="transition-transform duration-200 group-hover:rotate-180"
+                                />
+                                <span>Resubmit</span>
                             </button>
                         )}
                     </div>
@@ -159,116 +196,116 @@ export default function LoiImageUploader({
         );
     }
 
-    // Show upload form for new submissions
-    const approvalStatus = 'pending';
-    const currentStatus =
-        statusConfig[approvalStatus as keyof typeof statusConfig];
-
-    const handleViewSelected = () => {
-        if (!selectedFile) return;
-        const url = URL.createObjectURL(selectedFile);
-        window.open(url, '_blank', 'noopener,noreferrer');
-        setTimeout(() => URL.revokeObjectURL(url), 10_000);
-    };
-
+    // Show upload form for new submissions (empty state)
     return (
-        <>
-            {/* RIGHT SIDE: STATUS & UPLOAD */}
-            <div className="flex flex-col space-y-6">
-                <div
-                    className={`p-5 rounded-2xl border-2 shadow-sm transition-all ${currentStatus.color}`}
-                >
-                    <div className="flex items-center gap-2 mb-2">
-                        {currentStatus.icon}
-
-                        <h3 className="font-bold uppercase tracking-wider text-xs">
-                            {currentStatus.label}
+        <div className="space-y-4">
+            {/* Empty State Message */}
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <div className="flex items-center gap-3">
+                    <div className="p-2 bg-blue-100 rounded-full">
+                        <FileText size={20} className="text-blue-600" />
+                    </div>
+                    <div>
+                        <h3 className="font-semibold text-blue-900">
+                            No LOI submitted yet
                         </h3>
+                        <p className="text-sm text-blue-700 mt-1">
+                            Once submitted, your LOI will be reviewed by the
+                            Market Supervisor.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+                <h3 className="text-sm font-semibold mb-4 flex items-center gap-2">
+                    <UploadCloud size={16} className="text-blue-600" />
+                    Upload Your Document
+                </h3>
+
+                <input
+                    type="file"
+                    className="hidden"
+                    ref={fileInputRef}
+                    onChange={onFileChange}
+                    accept=".pdf,.jpg,.jpeg,.png"
+                />
+
+                <div
+                    onClick={() => fileInputRef.current?.click()}
+                    className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-8 text-center hover:border-blue-400 hover:bg-blue-50 cursor-pointer transition-colors"
+                >
+                    <div className="bg-white dark:bg-gray-900 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <UploadCloud className="h-6 w-6 text-blue-600" />
                     </div>
 
-                    <p className="text-sm font-medium opacity-90 leading-snug">
-                        {currentStatus.message}
-                    </p>
-                </div>
-
-                <div className="bg-slate-50/80 dark:bg-gray-800/80 rounded-2xl shadow-sm border border-slate-200/50 dark:border-gray-700/50 p-6 flex flex-col backdrop-blur-sm transition-colors duration-300">
-                    <h3 className="text-sm font-bold text-gray-900 mb-4 flex items-center gap-2">
-                        <UploadCloud size={18} className="text-indigo-600" />{' '}
-                        Submit Signed Letter Of Intent
-                    </h3>
-
-                    <input
-                        type="file"
-                        className="hidden"
-                        ref={fileInputRef}
-                        onChange={onFileChange}
-                        accept=".pdf,.jpg,.jpeg,.png"
-                    />
-
-                    <div
-                        onClick={() => fileInputRef.current?.click()}
-                        className="group border-2 border-dashed border-slate-200/50 dark:border-gray-700/50 rounded-2xl py-16 px-4 text-center hover:border-indigo-300 hover:bg-indigo-50/30 transition-all cursor-pointer flex flex-col items-center justify-center bg-slate-100/50 dark:bg-gray-800/50"
-                    >
-                        <div className="bg-white dark:bg-gray-900 w-14 h-14 rounded-full shadow-sm flex items-center justify-center mb-4 group-hover:scale-110 transition-transform border border-slate-200/50 dark:border-gray-700/50">
-                            <UploadCloud className="h-6 w-6 text-indigo-600" />
-                        </div>
-
-                        {fileName ? (
-                            <div className="flex items-center gap-2">
-                                <div className="flex items-center gap-2 text-indigo-600 font-bold bg-indigo-50/80 dark:bg-indigo-900/20 px-4 py-2 rounded-full text-xs border border-indigo-200/30 dark:border-indigo-800/30 transition-colors duration-300">
-                                    <CheckCircle size={14} /> {fileName}
-                                </div>
-
+                    {fileName ? (
+                        <div className="flex items-center justify-center gap-2">
+                            <div className="flex items-center gap-1 text-blue-600 font-medium bg-blue-50 px-3 py-1 rounded-full text-xs">
+                                <CheckCircle size={12} /> {fileName}
+                            </div>
+                            <button
+                                type="button"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleViewSelected();
+                                }}
+                                disabled={!selectedFile}
+                                className="inline-flex items-center gap-1 rounded border px-2 py-1 text-xs font-medium border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+                            >
+                                <Eye size={12} />
+                                View
+                            </button>
+                            {onCancel && (
                                 <button
                                     type="button"
                                     onClick={(e) => {
                                         e.stopPropagation();
-                                        handleViewSelected();
+                                        onCancel();
                                     }}
-                                    disabled={!selectedFile}
-                                    className={`inline-flex items-center gap-1 rounded-full border px-3 py-2 text-xs font-bold transition-all ${
-                                        selectedFile
-                                            ? 'border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-50'
-                                            : 'border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed'
-                                    }`}
+                                    disabled={isUploading}
+                                    className="inline-flex items-center gap-1 rounded border px-2 py-1 text-xs font-medium border-red-200 bg-white text-red-600 hover:bg-red-50"
                                 >
-                                    <Eye size={14} />
-                                    View
+                                    <XCircle size={12} />
+                                    Cancel
                                 </button>
-                            </div>
-                        ) : (
-                            <>
-                                <span className="block text-sm font-bold text-gray-700">
-                                    Drop your signed file here
-                                </span>
-
-                                <span className="mt-1 block text-[10px] text-gray-400 uppercase tracking-widest font-semibold">
-                                    PDF, PNG, JPG (Max 5MB)
-                                </span>
-                            </>
-                        )}
-                    </div>
-
-                    <button
-                        disabled={!fileName || isUploading}
-                        onClick={onFileUpload}
-                        className={`mt-6 w-full py-4 rounded-xl font-bold text-white shadow-lg transition-all flex items-center justify-center gap-2 ${
-                            fileName && !isUploading
-                                ? 'bg-indigo-600 hover:bg-indigo-700 shadow-indigo-200'
-                                : 'bg-gray-200 cursor-not-allowed'
-                        }`}
-                    >
-                        {isUploading ? (
-                            <>
-                                <Loader2 size={18} className="animate-spin" />
-                                Uploading...
-                            </>
-                        ) : (
-                            'Confirm Submission'
-                        )}
-                    </button>
+                            )}
+                        </div>
+                    ) : (
+                        <div>
+                            <p className="text-sm font-medium text-gray-700">
+                                Drop your signed file here
+                            </p>
+                            <p className="text-xs text-gray-500 mt-1">
+                                PDF, PNG, JPG (Max 5MB)
+                            </p>
+                        </div>
+                    )}
                 </div>
+
+                <button
+                    disabled={!fileName || isUploading}
+                    onClick={onFileUpload}
+                    className={`mt-4 w-full py-3 rounded-lg font-medium text-white transition-colors flex items-center justify-center gap-2 ${
+                        fileName && !isUploading
+                            ? 'bg-blue-600 hover:bg-blue-700'
+                            : 'bg-gray-300 cursor-not-allowed'
+                    }`}
+                >
+                    {isUploading ? (
+                        <>
+                            <Loader2 size={16} className="animate-spin" />
+                            Uploading...
+                        </>
+                    ) : (
+                        'Confirm Submission'
+                    )}
+                </button>
             </div>
-        </>
+        </div>
     );
-}
+});
+
+LoiImageUploader.displayName = 'LoiImageUploader';
+
+export default LoiImageUploader;

@@ -91,7 +91,7 @@ class StoreRentalApplicationController extends Controller
                     ], 409); // 409 Conflict
                 }
 
-                Log::info('✅ Found stall: '.$lockedStall->stall_id.' ('.$lockedStall->stall_number.') - Status: '.$lockedStall->status.' - Establishment: '.$lockedStall->establishment);
+                Log::info('✅ Found stall: '.$lockedStall->stall_id.' ('.$lockedStall->stall_number.') - Status: '.$lockedStall->status.' - Establishment ID: '.$lockedStall->establishment_id);
 
                 // Update vendor profile with personal details from rental application
                 $vendor->update([

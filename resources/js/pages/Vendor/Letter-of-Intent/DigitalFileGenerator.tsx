@@ -1,6 +1,6 @@
 import { useForm, usePage } from '@inertiajs/react';
 import { FileText, InfoIcon, Loader2, Printer } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 interface PageProps {
     auth: {
@@ -27,219 +27,187 @@ export default function DigitalFileGenerator() {
         section: '',
     });
 
-    const LOIgeneratedBody = `Ako si ${data.recipient}, nagpuyo sa ${data.address}, nagpangayo og pormal nga pagtugot gikan sa inyong buhatan alang sa pag-abang og stall sa Balingasag Public Market. Gusto nako ipahibalo nga interesado ko sa pag-negosyo sulod sa ${data.stallLocation}, sa ${data.section} section sa palengke. Ako nagpasalig nga magtuman sa tanan nga regulasyon ug polisiya sa palengke. Dako akong pagpasalamat sa inyong panahon ug konsiderasyon.`;
+    // Memoized generated body to prevent recalculation
+    const loiGeneratedBody = useMemo(() => {
+        if (!data.recipient || !data.address || !data.stallLocation) return '';
 
-    // Added the handlePrint function logic
-    const handlePrint = () => {
+        return `Ako si ${data.recipient}, nagpuyo sa ${data.address}, nagpangayo og pormal nga pagtugot gikan sa inyong buhatan alang sa pag-abang og stall sa Balingasag Public Market. Gusto nako ipahibalo nga interesado ko sa pag-negosyo sulod sa ${data.stallLocation}, sa ${data.section} section sa palengke. Ako nagpasalig nga magtuman sa tanan nga regulasyon ug polisiya sa palengke. Dako akong pagpasalamat sa inyong panahon ug konsiderasyon.`;
+    }, [data.recipient, data.address, data.stallLocation, data.section]);
+
+    // Simplified print handler to prevent double opening
+    const handlePrint = useCallback(async () => {
+        if (!data.recipient || !data.address || !data.stallLocation) {
+            return;
+        }
+
         setIsPrinting(true);
 
-        const params = new URLSearchParams({
-            recipient: data.recipient || '',
+        try {
+            const params = new URLSearchParams({
+                recipient: data.recipient,
+                address: data.address,
+                body: loiGeneratedBody,
+            });
 
-            address: data.address || '',
+            // Simply open the PDF in a new tab - let browser handle print dialog
+            window.open(
+                `/vendor/letter-of-intent/download?${params.toString()}`,
+                '_blank',
+            );
 
-            body: LOIgeneratedBody || '',
-        });
-
-        const url = `/vendor/letter-of-intent/download?${params.toString()}`;
-
-        const iframe = document.createElement('iframe');
-
-        iframe.style.display = 'none';
-
-        iframe.src = url;
-
-        iframe.onload = () => {
-            iframe.contentWindow?.focus();
-
-            iframe.contentWindow?.print();
-
+            // Reset printing state after a short delay
+            setTimeout(() => setIsPrinting(false), 2000);
+        } catch (error) {
+            console.error('Failed to open PDF:', error);
             setIsPrinting(false);
-        };
-
-        document.body.appendChild(iframe);
-    };
+        }
+    }, [data.recipient, data.address, data.stallLocation, loiGeneratedBody]);
 
     return (
-        <>
-            {/* LEFT SIDE: DIGITAL GENERATOR */}
-            <div className="flex flex-col space-y-6">
-                <div className="bg-red-50/80 dark:bg-red-900/80 rounded-2xl shadow-sm border border-red-300/50 dark:border-red-700/50 overflow-hidden backdrop-blur-sm transition-colors duration-300 border-2">
-                    <div className="bg-red-50 p-4 text-gray-900 border-b border-red-200">
-                        <div className="flex items-center">
-                            <div>
-                                <h3 className="text-lg font-bold italic text-center">
-                                    LOI Digital Generator
-                                </h3>
+        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+            <div className="rounded-t-2xl border-b border-gray-200 bg-gradient-to-r from-rose-100 via-red-50 to-rose-100 px-6 py-5">
+                <div className="flex items-center justify-between">
+                    {/* Left Content */}
+                    <div className="flex items-center gap-4">
+                        {/* Icon */}
+                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-rose-200/60 shadow-sm">
+                            <FileText size={20} className="text-rose-600" />
+                        </div>
 
-                                <p className="text-gray-600 text-xs text-center">
-                                    Generate and print your LOI instantly.
-                                </p>
-                            </div>
+                        {/* Text */}
+                        <div>
+                            <h3 className="text-lg font-semibold tracking-tight text-gray-800">
+                                LOI Digital Generator
+                            </h3>
+
+                            <p className="mt-0.5 text-sm text-gray-500">
+                                Generate and print your LOI instantly.
+                            </p>
                         </div>
                     </div>
 
-                    <div className="p-4 space-y-4 relative overflow-hidden">
-                        <FileText className="absolute right-8 top-1/2 -translate-y-1/2 w-48 h-48 text-red-300/25 -z-10" />
-                        <div className="grid grid-cols-1 gap-5">
-                            {/* Recipient Name */}
-
-                            <div>
-                                <label className="text-[10px] font-bold text-gray-500 uppercase tracking-widest ml-1">
-                                    Recipient Name
-                                </label>
-
-                                <input
-                                    type="text"
-                                    placeholder="e.g. Mayor Juan Dela Cruz"
-                                    value={data.recipient}
-                                    className="w-full mt-1 text-sm border border-slate-300 dark:border-gray-600 rounded-xl p-2.5 focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-white dark:bg-gray-800 transition-all shadow-sm"
-                                    onChange={(e) =>
-                                        setData('recipient', e.target.value)
-                                    }
-                                />
-                            </div>
-
-                            {/* Address */}
-
-                            <div>
-                                <label className="text-[10px] font-bold text-gray-500 uppercase tracking-widest ml-1">
-                                    Address
-                                </label>
-
-                                <input
-                                    type="text"
-                                    placeholder="e.g. City Hall, Balingasag, Misamis Oriental"
-                                    value={data.address}
-                                    className="w-full mt-1 text-sm border border-slate-300 dark:border-gray-600 rounded-xl p-2.5 focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-white dark:bg-gray-800 transition-all shadow-sm"
-                                    onChange={(e) =>
-                                        setData('address', e.target.value)
-                                    }
-                                />
-                            </div>
-
-                            {/* Stall Location */}
-
-                            <div>
-                                <label className="text-[10px] font-bold text-gray-500 uppercase tracking-widest ml-1">
-                                    Stall Location
-                                </label>
-
-                                <select
-                                    className="w-full mt-1 text-sm border border-slate-300 dark:border-gray-600 rounded-xl p-2.5 focus:ring-1 focus:ring-red-500 focus:border-red-500 bg-white dark:bg-gray-800 transition-all shadow-sm"
-                                    value={data.stallLocation}
-                                    onChange={(e) =>
-                                        setData('stallLocation', e.target.value)
-                                    }
-                                >
-                                    <option value="">
-                                        -- Select Location --
-                                    </option>
-
-                                    <option value="Balingasag Public Market">
-                                        Balingasag Public Market
-                                    </option>
-
-                                    <option value="Bus Terminal">
-                                        Bus Terminal
-                                    </option>
-
-                                    <option value="Public Gymnasium">
-                                        Public Gymnasium
-                                    </option>
-                                </select>
-                            </div>
-
-                            {/* Section - Only show for Public Market */}
-
-                            {data.stallLocation ===
-                                'Balingasag Public Market' && (
-                                <div>
-                                    <label className="text-[10px] font-bold text-gray-500 uppercase tracking-widest ml-1">
-                                        Section
-                                    </label>
-
-                                    <select
-                                        className="w-full mt-1 text-sm border border-slate-300 dark:border-gray-600 rounded-xl p-2.5 focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-white dark:bg-gray-800 transition-all shadow-sm"
-                                        value={data.section}
-                                        onChange={(e) =>
-                                            setData('section', e.target.value)
-                                        }
-                                    >
-                                        <option value="">
-                                            -- Select Section --
-                                        </option>
-
-                                        <option value="Vegetables">
-                                            Vegetables
-                                        </option>
-
-                                        <option value="Meat Shops">
-                                            Meat Shops
-                                        </option>
-
-                                        <option value="Snacks">Snacks</option>
-
-                                        <option value="Drinks">Drinks</option>
-                                    </select>
-                                </div>
-                            )}
-                        </div>
-
-                        {/* Generate & Print Button */}
-
-                        <div className="flex gap-3">
-                            <button
-                                type="button"
-                                onClick={handlePrint}
-                                disabled={
-                                    !data.recipient ||
-                                    !data.address ||
-                                    !data.stallLocation ||
-                                    (data.stallLocation ===
-                                        'Balingasag Public Market' &&
-                                        !data.section) ||
-                                    isPrinting
-                                }
-                                className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold border-1 border-red-300 transition-all shadow-lg group ${
-                                    !data.recipient ||
-                                    !data.address ||
-                                    !data.stallLocation ||
-                                    (data.stallLocation ===
-                                        'Balingasag Public Market' &&
-                                        !data.section) ||
-                                    isPrinting
-                                        ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
-                                        : 'bg-indigo-600 text-white hover:bg-indigo-700 active:scale-[0.98] shadow-indigo-100'
-                                }`}
-                            >
-                                {isPrinting ? (
-                                    <Loader2
-                                        size={18}
-                                        className="animate-spin"
-                                    />
-                                ) : (
-                                    <Printer
-                                        size={18}
-                                        className="group-hover:rotate-6 transition-transform"
-                                    />
-                                )}
-
-                                {isPrinting
-                                    ? 'Preparing PDF...'
-                                    : 'Generate & Print PDF'}
-                            </button>
-                        </div>
-
-                        <div className="flex items-center justify-center gap-2 text-[11px] text-gray-400 italic bg-slate-100/50 dark:bg-gray-800/50 p-2 rounded-lg border border-slate-200 dark:border-gray-700/30 transition-colors duration-300">
-                            <span className="flex items-center gap-1">
-                                <InfoIcon size={14} /> Directly opens the print
-                                dialog window.
-                            </span>
-                        </div>
+                    {/* Soft Badge */}
+                    <div className="hidden sm:flex items-center rounded-full bg-white/70 px-3 py-1 text-xs font-medium text-rose-600 border border-rose-100 shadow-sm backdrop-blur-sm">
+                        Easy & Fast
                     </div>
                 </div>
             </div>
-        </>
+
+            <div className="p-6">
+                <div className="space-y-4">
+                    <div>
+                        <label className="text-xs font-medium text-gray-700 dark:text-gray-300 block mb-1">
+                            Recipient Name
+                        </label>
+                        <input
+                            type="text"
+                            placeholder="e.g. Mayor Juan Dela Cruz"
+                            value={data.recipient}
+                            className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-white dark:bg-gray-800"
+                            onChange={(e) =>
+                                setData('recipient', e.target.value)
+                            }
+                        />
+                    </div>
+
+                    <div>
+                        <label className="text-xs font-medium text-gray-700 dark:text-gray-300 block mb-1">
+                            Address
+                        </label>
+                        <input
+                            type="text"
+                            placeholder="e.g. City Hall, Balingasag, Misamis Oriental"
+                            value={data.address}
+                            className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-white dark:bg-gray-800"
+                            onChange={(e) => setData('address', e.target.value)}
+                        />
+                    </div>
+
+                    <div>
+                        <label className="text-xs font-medium text-gray-700 dark:text-gray-300 block mb-1">
+                            Stall Location
+                        </label>
+                        <select
+                            className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-white dark:bg-gray-800"
+                            value={data.stallLocation}
+                            onChange={(e) =>
+                                setData('stallLocation', e.target.value)
+                            }
+                        >
+                            <option value="">-- Select Location --</option>
+                            <option value="Balingasag Public Market">
+                                Balingasag Public Market
+                            </option>
+                            <option value="Bus Terminal">Bus Terminal</option>
+                            <option value="Public Gymnasium">
+                                Public Gymnasium
+                            </option>
+                        </select>
+                    </div>
+
+                    {data.stallLocation === 'Balingasag Public Market' && (
+                        <div>
+                            <label className="text-xs font-medium text-gray-700 dark:text-gray-300 block mb-1">
+                                Section
+                            </label>
+                            <select
+                                className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-white dark:bg-gray-800"
+                                value={data.section}
+                                onChange={(e) =>
+                                    setData('section', e.target.value)
+                                }
+                            >
+                                <option value="">-- Select Section --</option>
+                                <option value="Vegetables">Vegetables</option>
+                                <option value="Meat Shops">Meat Shops</option>
+                                <option value="Snacks">Snacks</option>
+                                <option value="Drinks">Drinks</option>
+                            </select>
+                        </div>
+                    )}
+                </div>
+
+                <button
+                    type="button"
+                    onClick={handlePrint}
+                    disabled={
+                        !data.recipient ||
+                        !data.address ||
+                        !data.stallLocation ||
+                        (data.stallLocation === 'Balingasag Public Market' &&
+                            !data.section) ||
+                        isPrinting
+                    }
+                    className={`w-full py-3 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 mt-6 ${
+                        !data.recipient ||
+                        !data.address ||
+                        !data.stallLocation ||
+                        (data.stallLocation === 'Balingasag Public Market' &&
+                            !data.section) ||
+                        isPrinting
+                            ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                            : 'bg-blue-600 text-white hover:bg-blue-700'
+                    }`}
+                >
+                    {isPrinting ? (
+                        <>
+                            <Loader2 size={16} className="animate-spin" />
+                            Preparing PDF...
+                        </>
+                    ) : (
+                        <>
+                            <Printer size={16} />
+                            Generate & Print PDF
+                        </>
+                    )}
+                </button>
+
+                <div className="text-xs text-gray-500 text-center mt-3">
+                    <span className="flex items-center justify-center gap-1">
+                        <InfoIcon size={12} /> Directly opens the print dialog
+                    </span>
+                </div>
+            </div>
+        </div>
     );
 }

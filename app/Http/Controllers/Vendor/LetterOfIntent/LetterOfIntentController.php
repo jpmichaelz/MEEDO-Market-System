@@ -35,7 +35,7 @@ class LetterOfIntentController extends Controller
     {
         try {
             // Check if user has vendor relationship
-            if (! Auth::user()->vendor) {
+            if (!Auth::user()->vendor) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Vendor record not found for this user',
@@ -44,9 +44,9 @@ class LetterOfIntentController extends Controller
 
             $vendor = Auth::user()->vendor;
 
-            // Get the latest LOI submission for this vendor
+            // Optimized query - only select necessary columns, no eager loading
             $loi = LetterOfIntent::where('vendor_id', $vendor->vendor_id)
-                ->with(['vendor.user', 'reviewer'])
+                ->select(['loi_id', 'vendor_id', 'file_path', 'file_name', 'file_size', 'approval_status', 'review_date', 'reviewed_by'])
                 ->first();
 
             if ($loi) {
@@ -83,57 +83,66 @@ class LetterOfIntentController extends Controller
 
             $vendorId = Auth::user()->vendor->vendor_id;
 
-            // Check if vendor already has an LOI submission
-            $existingLoi = LetterOfIntent::where('vendor_id', $vendorId)->first();
-            $vendor = Auth::user()->vendor;
+            // Optimized upload with database transaction
+            return \DB::transaction(function () use ($file, $vendorId) {
+                // Check if vendor already has an LOI submission
+                $existingLoi = LetterOfIntent::where('vendor_id', $vendorId)
+                    ->select(['loi_id', 'vendor_id', 'file_path', 'approval_status'])
+                    ->first();
+                
+                $vendor = Auth::user()->vendor;
 
-            if ($existingLoi && $vendor->approval_status !== 'rejected') {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'You have already submitted a Letter of Intent. Please wait for approval.',
-                ], 422);
-            }
-
-            // If there's a rejected LOI or vendor is rejected, delete the old LOI and reset vendor status
-            if ($existingLoi && $vendor->approval_status === 'rejected') {
-                // Delete the old file
-                if (Storage::disk('public')->exists($existingLoi->file_path)) {
-                    Storage::disk('public')->delete($existingLoi->file_path);
+                if ($existingLoi && $vendor->approval_status !== 'rejected') {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'You have already submitted a Letter of Intent. Please wait for approval.',
+                    ], 422);
                 }
-                // Delete the old record
-                $existingLoi->delete();
 
-                // Reset vendor approval status to allow new submission
-                $vendor->update([
+                // If there's a rejected LOI or vendor is rejected, delete the old LOI and reset vendor status
+                if ($existingLoi && $vendor->approval_status === 'rejected') {
+                    // Delete the old file
+                    if (Storage::disk('public')->exists($existingLoi->file_path)) {
+                        Storage::disk('public')->delete($existingLoi->file_path);
+                    }
+                    // Delete the old record
+                    $existingLoi->delete();
+
+                    // Reset vendor approval status to allow new submission
+                    $vendor->update([
+                        'approval_status' => 'pending',
+                        'rejection_reason' => null,
+                    ]);
+                }
+
+                // Store file in storage/app/public/letter-of-intent
+                $filePath = $file->store('letter-of-intent', 'public');
+
+                // Create database record
+                $letterOfIntent = LetterOfIntent::create([
+                    'vendor_id' => $vendorId,
+                    'file_path' => $filePath,
+                    'file_name' => $file->getClientOriginalName(),
+                    'file_size' => $file->getSize(),
                     'approval_status' => 'pending',
-                    'rejection_reason' => null,
                 ]);
-            }
 
-            // Store file in storage/app/public/letter-of-intent
-            $filePath = $file->store('letter-of-intent', 'public');
+                $letterOfIntent->image_url = asset('storage/'.$letterOfIntent->file_path);
 
-            // Create database record
-            $letterOfIntent = LetterOfIntent::create([
-                'vendor_id' => $vendorId,
-                'file_path' => $filePath,
-                'file_name' => $file->getClientOriginalName(),
-                'file_size' => $file->getSize(),
-                'approval_status' => 'pending',
-            ]);
+                // Notify all Market Supervisors - optimized to use lazy collection
+                $vendorName = Auth::user()->first_name.' '.Auth::user()->last_name;
+                User::where('role', 'market_supervisor')
+                    ->cursor()
+                    ->each(function ($supervisor) use ($vendorName) {
+                        $supervisor->notify(new NewVendorAlert($vendorName));
+                    });
 
-            $letterOfIntent->image_url = asset('storage/'.$letterOfIntent->file_path);
-
-            // Notify all Market Supervisors
-            $vendorName = Auth::user()->first_name.' '.Auth::user()->last_name;
-            $supervisors = User::where('role', 'market_supervisor')->get();
-            \Illuminate\Support\Facades\Notification::send($supervisors, new NewVendorAlert($vendorName));
-
-            return response()->json([
-                'success' => true,
-                'message' => 'File uploaded successfully',
-                'data' => $letterOfIntent,
-            ]);
+                return response()->json([
+                    'success' => true,
+                    'message' => 'File uploaded successfully',
+                    'data' => $letterOfIntent,
+                ]);
+            });
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -156,6 +165,104 @@ class LetterOfIntentController extends Controller
 
         // Change ->download() to ->stream() for the "Ctrl+P" preview effect
         return $pdf->stream('Letter_of_Intent.pdf');
+    }
+
+    public function cancelLoi(Request $request)
+    {
+        try {
+            // Check if user has vendor relationship
+            if (!Auth::user()->vendor) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Vendor record not found for this user',
+                ], 403);
+            }
+
+            $vendorId = Auth::user()->vendor->vendor_id;
+
+            // Find the LOI record
+            $loi = LetterOfIntent::where('vendor_id', $vendorId)
+                ->where('approval_status', 'pending')
+                ->first();
+
+            if (!$loi) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No pending LOI found to cancel',
+                ], 404);
+            }
+
+            return \DB::transaction(function () use ($loi) {
+                // Delete the file from storage
+                if (Storage::disk('public')->exists($loi->file_path)) {
+                    Storage::disk('public')->delete($loi->file_path);
+                }
+
+                // Mark as cancelled instead of deleting to maintain audit trail
+                $loi->update([
+                    'approval_status' => 'cancelled',
+                    'reviewed_by' => null,
+                    'review_date' => null,
+                ]);
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'LOI cancelled successfully',
+                ]);
+            });
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to cancel LOI: '.$e->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function resubmitLoi(Request $request)
+    {
+        try {
+            // Check if user has vendor relationship
+            if (!Auth::user()->vendor) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Vendor record not found for this user',
+                ], 403);
+            }
+
+            $vendorId = Auth::user()->vendor->vendor_id;
+
+            // Find existing LOI (pending or cancelled)
+            $existingLoi = LetterOfIntent::where('vendor_id', $vendorId)
+                ->whereIn('approval_status', ['pending', 'cancelled'])
+                ->first();
+
+            if (!$existingLoi) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No LOI found to resubmit',
+                ], 404);
+            }
+
+            return \DB::transaction(function () use ($existingLoi) {
+                // Delete the old file from storage
+                if (Storage::disk('public')->exists($existingLoi->file_path)) {
+                    Storage::disk('public')->delete($existingLoi->file_path);
+                }
+
+                // Delete the old record
+                $existingLoi->delete();
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'LOI cleared for resubmission',
+                ]);
+            });
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to clear LOI for resubmission: '.$e->getMessage(),
+            ], 500);
+        }
     }
 
     public function preview(Request $request)

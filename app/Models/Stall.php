@@ -23,7 +23,6 @@ class Stall extends Model
         'stall_number',
         'rental_rate',
         'status',
-        'establishment',
         'establishment_id',
         'svg_cell_id',
     ];

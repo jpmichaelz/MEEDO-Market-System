@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 // Import grouped handlers
 import { useBulkActionsHandler } from '../Handler/BulkActionsHandler';
+import { useCreateStallHandler } from '../Handler/CreateStallHandler';
 import { useStallActionsHandler, type StallFormData } from '../Handler/StallActionsHandler';
+import { useUpdateStallHandler } from '../Handler/UpdateStallHandler';
 import { useVisualHandler, useSvgInteractionHandler } from '../Handler/VisualHandler';
 
 import type { BulkEditFormData, ContainerSize, MarkerPosition, Stall } from '../types';
@@ -123,10 +125,36 @@ export const useStallMapping = ({ initialStalls, currentEstablishment }: UseStal
     );
     const {
         fetchStallData,
-        saveStallData,
         handleFormChange,
         getAutoSectionId,
     } = stallActionsHandler;
+
+    // Initialize create stall handler
+    const createStallHandler = useCreateStallHandler(
+        setIsSubmitting,
+        setSubmitError,
+        setSubmitSuccess,
+        setDynamicStallMap,
+        svgElementsRef,
+        applyStallStyling,
+        getStallStatusPath,
+        setOccupiedStalls
+    );
+    const { createStall } = createStallHandler;
+
+    // Initialize update stall handler
+    const updateStallHandler = useUpdateStallHandler(
+        stallMap,
+        setIsSubmitting,
+        setSubmitError,
+        setSubmitSuccess,
+        setDynamicStallMap,
+        svgElementsRef,
+        applyStallStyling,
+        getStallStatusPath,
+        setOccupiedStalls
+    );
+    const { updateStall } = updateStallHandler;
 
     // Initialize SVG interaction handler
     const svgInteractionHandler = useSvgInteractionHandler(
@@ -247,48 +275,24 @@ export const useStallMapping = ({ initialStalls, currentEstablishment }: UseStal
         if (!selectedStall) return;
 
         try {
-            const savedStall = await saveStallData(formData, selectedStall);
+            const existingStall = stallMap.get(selectedStall);
+            let savedStall: Stall;
+
+            if (existingStall) {
+                // Update existing stall
+                savedStall = await updateStall(formData, selectedStall);
+            } else {
+                // Create new stall
+                savedStall = await createStall(formData, selectedStall);
+            }
+            
             setSelectedStallData(savedStall);
-
-            // CRITICAL FIX: Update stallMap to prevent stale cache
-            // This ensures the next click shows updated data
-            const svgCellId = selectedStall;
-            setDynamicStallMap(prevMap => {
-                const updatedMap = new Map(prevMap);
-                updatedMap.set(svgCellId, savedStall);
-                return updatedMap;
-            });
-
-            const el = svgElementsRef.current.get(selectedStall);
-            if (el) {
-                const rect = el.querySelector('rect');
-                if (rect) {
-                    applyStallStyling(rect, getStallStatusPath(savedStall.status, false));
-                }
-            }
-
-            // Refresh occupied stalls list if status changed to/from occupied
-            if (savedStall.status === 'occupied' || formData.status === 'occupied') {
-                const fetchOccupiedStalls = async () => {
-                    try {
-                        const response = await fetch('/api/stalls/occupied');
-                        if (response.ok) {
-                            const data = await response.json();
-                            const ids = (Object.values(data) as { svg_cell_id: string }[]).map((s) => s.svg_cell_id);
-                            setOccupiedStalls(ids);
-                        }
-                    } catch (err) {
-                        console.error('Error refreshing occupied stalls:', err);
-                    }
-                };
-                fetchOccupiedStalls();
-            }
 
             setTimeout(() => setSubmitSuccess(false), 3000);
         } catch {
-            // Error handled in saveStallData
+            // Error handled in respective handler
         }
-    }, [selectedStall, formData, saveStallData, getStallStatusPath, applyStallStyling, setOccupiedStalls]);
+    }, [selectedStall, formData, stallMap, updateStall, createStall]);
 
     return {
         // State
@@ -329,7 +333,7 @@ export const useStallMapping = ({ initialStalls, currentEstablishment }: UseStal
         handleSvgLoad,
         getStallStatusPath,
         fetchStallData,
-        saveStallData,
+        updateStall,
         handleFormChange,
         handleFormSubmit,
         setIsDrawerOpen,

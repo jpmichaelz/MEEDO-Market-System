@@ -11,13 +11,11 @@
     "require": {
         "php": "^8.2",
         "barryvdh/laravel-dompdf": "^3.1",
-        "doctrine/dbal": "^4.4",
         "inertiajs/inertia-laravel": "^2.0",
         "laravel/fortify": "^1.30",
         "laravel/framework": "^12.0",
         "laravel/tinker": "^2.10.1",
         "laravel/wayfinder": "^0.1.9",
-        "rootscratch/psgc": "^1.1",
         "spatie/laravel-backup": "^9.4",
         "tightenco/ziggy": "^2.6"
     },

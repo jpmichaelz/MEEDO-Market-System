@@ -1,0 +1,93 @@
+<?php
+
+namespace App\Http\Requests\Stall;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class BulkUpdateStallsRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize(): bool
+    {
+        return $this->user()->can('bulkUpdate', \App\Models\Stall::class);
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'stall_ids' => [
+                'required',
+                'array',
+                'min:1',
+                'max:100', // Limit bulk operations to prevent performance issues
+            ],
+            'stall_ids.*' => [
+                'required',
+                'string',
+                'max:255',
+                'regex:/^[a-zA-Z0-9\-_]+$/', // SVG cell ID format
+            ],
+            'updates' => [
+                'required',
+                'array',
+            ],
+            'updates.rental_rate' => [
+                'nullable',
+                'numeric',
+                'decimal:0,2',
+                'min:0',
+                'max:999999.99',
+            ],
+            'updates.status' => [
+                'required',
+                'string',
+                Rule::in(['available', 'occupied', 'maintenance']),
+            ],
+            'updates.establishment' => [
+                'required',
+                'string',
+                Rule::in(['public_market', 'public_gymnasium', 'bus_terminal', 'lambago_cafe_barangay_6', 'lambago_cafe_barangay_3']),
+            ],
+        ];
+    }
+
+    /**
+     * Get custom error messages for validation rules.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'stall_ids.required' => 'At least one stall must be selected.',
+            'stall_ids.max' => 'Cannot update more than 100 stalls at once.',
+            'stall_ids.*.regex' => 'Invalid stall ID format.',
+            'updates.rental_rate.decimal' => 'Rental rate must have at most 2 decimal places.',
+            'updates.rental_rate.max' => 'Rental rate cannot exceed 999,999.99.',
+            'updates.status.in' => 'Invalid status selected for bulk update.',
+            'updates.establishment.in' => 'Invalid establishment type selected.',
+        ];
+    }
+
+    /**
+     * Configure the validator instance.
+     */
+    public function withValidator($validator): void
+    {
+        $validator->after(function ($validator) {
+            // Additional validation logic can be added here
+            if ($this->has('updates.rental_rate') && $this->input('updates.rental_rate') === null) {
+                // Allow null rental rate (don't update it)
+                unset($validator->getData()['updates']['rental_rate']);
+            }
+        });
+    }
+}

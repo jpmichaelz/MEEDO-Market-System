@@ -4,8 +4,7 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Notifications\BaseNotification;
-use App\Notifications\OrderCreatedNotification;
-use App\Notifications\ReservationUpdatedNotification;
+
 use App\Notifications\SystemAlertNotification;
 use Illuminate\Support\Collection;
 
@@ -47,34 +46,7 @@ class NotificationService
         \Illuminate\Support\Facades\Notification::send($users, $notification);
     }
 
-    /**
-     * Send order created notification
-     */
-    public function sendOrderCreated(array $orderData): void
-    {
-        $notification = new OrderCreatedNotification($orderData);
 
-        // Send to appropriate roles
-        $this->sendToRoles($notification, [
-            \App\Enums\UserRole::HEAD->value,
-            \App\Enums\UserRole::SUPERVISOR->value,
-        ]);
-    }
-
-    /**
-     * Send reservation updated notification
-     */
-    public function sendReservationUpdated(array $reservationData): void
-    {
-        $notification = new ReservationUpdatedNotification($reservationData);
-
-        // Send to appropriate roles
-        $this->sendToRoles($notification, [
-            \App\Enums\UserRole::HEAD->value,
-            \App\Enums\UserRole::SUPERVISOR->value,
-            \App\Enums\UserRole::REVENUE_CLERK_COLLECTOR->value,
-        ]);
-    }
 
     /**
      * Send system alert notification

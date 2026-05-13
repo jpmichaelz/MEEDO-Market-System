@@ -18,8 +18,16 @@ class CreateStallController extends Controller
         $validated = $request->validated();
 
         // Check uniqueness of svg_cell_id + establishment
+        $establishment = Establishment::where('name', $validated['establishment'])->first();
+        
+        if (! $establishment) {
+            return response()->json([
+                'message' => 'The specified establishment does not exist.',
+            ], 422);
+        }
+        
         $exists = Stall::where('svg_cell_id', $validated['svg_cell_id'])
-            ->where('establishment', $validated['establishment'])
+            ->where('establishment_id', $establishment->id)
             ->exists();
 
         if ($exists) {
@@ -29,14 +37,11 @@ class CreateStallController extends Controller
         }
 
         try {
-            $establishment = Establishment::where('name', $validated['establishment'])->first();
-
             $stall = Stall::create([
                 'stall_number' => $validated['stall_number'],
                 'status' => $validated['status'],
                 'rental_rate' => $validated['rental_rate'],
-                'establishment' => $validated['establishment'],
-                'establishment_id' => $establishment?->id,
+                'establishment_id' => $establishment->id,
                 'section_id' => $validated['section_id'] ?? $this->getDefaultSectionId($validated['establishment']),
                 'svg_cell_id' => $validated['svg_cell_id'],
             ]);
@@ -83,6 +88,9 @@ class CreateStallController extends Controller
         $vendor = null;
         $vendorUserId = null;
 
+        // Load relationships to avoid N+1 queries
+        $stall->load(['rentalApplications.vendor', 'establishment']);
+        
         $rentalApplication = $stall->rentalApplications->first();
         if ($rentalApplication) {
             if ($rentalApplication->application_status === 'approved') {
@@ -114,7 +122,7 @@ class CreateStallController extends Controller
             'vendor' => $vendor,
             'vendor_user_id' => $vendorUserId,
             'rental_rate' => $stall->rental_rate,
-            'establishment' => $stall->establishment,
+            'establishment' => $stall->establishment?->name,
             'svg_cell_id' => $stall->svg_cell_id,
             'section_id' => $stall->section_id,
             'establishments' => $this->getAllEstablishments(),

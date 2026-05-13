@@ -77,13 +77,44 @@ export function useStepValidation(): UseStepValidationReturn {
         // Validate all fields immediately (no debounce)
         const fields = ['first_name', 'last_name', 'email', 'username', 'password', 'password_confirmation'];
         
+        // Perform immediate validation without debounce
+        const immediateErrors: Record<string, string> = {};
+        
         fields.forEach(field => {
             const value = formData[field as keyof FormValidationData];
+            let error: string | null = null;
+            
+            // Explicit type-safe validation rule lookup
+            switch (field) {
+                case 'first_name':
+                    error = validationRules.first_name(value);
+                    break;
+                case 'last_name':
+                    error = validationRules.last_name(value);
+                    break;
+                case 'email':
+                    error = validationRules.email(value);
+                    break;
+                case 'username':
+                    error = validationRules.username(value);
+                    break;
+                case 'password':
+                    error = validationRules.password(value);
+                    break;
+                case 'password_confirmation':
+                    error = validationRules.password_confirmation(value);
+                    break;
+            }
+            
+            if (error) {
+                immediateErrors[field] = error;
+            }
+            // Also trigger debounced validation for UI feedback
             validateField(field, value);
         });
 
-        // Check if there are any errors
-        return Object.keys(errors).length === 0;
+        // Check if there are any immediate errors
+        return Object.keys(immediateErrors).length === 0;
     };
 
     const resetForm = () => {

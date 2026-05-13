@@ -1,4 +1,3 @@
-import axios from 'axios';
 import { useCallback } from 'react';
 
 import type { Stall } from '../types';
@@ -54,62 +53,7 @@ export const useStallActionsHandler = (
         [currentEstablishment, setIsFetchingStall, setSubmitError],
     );
 
-    const saveStallData = useCallback(
-        async (data: StallFormData, svgCellId: string): Promise<Stall> => {
-            setIsSubmitting(true);
-            setSubmitError(null);
-            setSubmitSuccess(false);
-
-            const existingStall = stallMap.get(svgCellId);
-            const isUpdate = !!existingStall;
-
-            try {
-
-                const url = isUpdate ? `/api/stalls/${existingStall.id}` : '/api/stalls';
-                const method = isUpdate ? 'put' : 'post';
-
-                const payload = {
-                    ...data,
-                    svg_cell_id: svgCellId,
-                    ...(isUpdate && { stall_id: existingStall.id }),
-                };
-
-                const response = await axios({
-                    url,
-                    method,
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
-                        'Accept': 'application/json',
-                    },
-                    withCredentials: true,
-                    data: payload,
-                });
-
-                const savedStall = response.data;
-                setSubmitSuccess(true);
-                return savedStall;
-            } catch (err: unknown) {
-                console.error('Error saving stall data:', err);
-
-                let message = `Failed to ${isUpdate ? 'update' : 'create'} stall`;
-                
-                if (err && typeof err === 'object' && 'response' in err) {
-                    const axiosError = err as { response?: { data?: { message?: string } } };
-                    message = axiosError.response?.data?.message || message;
-                } else if (err instanceof Error) {
-                    message = err.message || message;
-                }
-
-                setSubmitError(message);
-                throw err;
-            } finally {
-                setIsSubmitting(false);
-            }
-        },
-        [stallMap, setIsSubmitting, setSubmitError, setSubmitSuccess],
-    );
-
+    
     // Stall form operations
     const getAutoSectionId = (establishment: string): number => {
         const sectionMap: { [key: string]: number } = {
@@ -155,7 +99,6 @@ export const useStallActionsHandler = (
 
     return {
         fetchStallData,
-        saveStallData,
         handleFormChange,
         getAutoSectionId,
     };

@@ -61,7 +61,7 @@ class Vendor extends Model
 
     public function getFullNameAttribute()
     {
-        return $this->user ? "{$this->user->first_name} {$this->user->last_name}" : 'Unknown';
+        return trim("{$this->first_name} {$this->last_name}") ?: 'Unknown';
     }
 
     public function getIsActiveAttribute()

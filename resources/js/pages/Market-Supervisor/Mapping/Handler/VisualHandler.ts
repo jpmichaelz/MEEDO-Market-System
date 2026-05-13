@@ -120,8 +120,8 @@ export const useSvgInteractionHandler = (
                     setFormData({
                         stall_number: stallData.stall_number,
                         status: stallData.status,
-                        rental_rate: stallData.rental_rate || 0,
-                        establishment: stallData.establishment,
+                        rental_rate: Number(stallData.rental_rate) || 0,
+                        establishment: stallData.establishment || (currentEstablishment === 'all' ? 'public_gymnasium' : currentEstablishment),
                         section_id: stallData.section_id,
                     });
                     setIsEditMode(false); // Show view mode first
@@ -137,16 +137,14 @@ export const useSvgInteractionHandler = (
                             if (response.ok) {
                                 const freshData = await response.json();
                                 setSelectedStallData(freshData);
-                                // Update the form with fresh data if it differs
-                                if (freshData.vendor !== stallData.vendor || freshData.status !== stallData.status) {
-                                    setFormData({
-                                        stall_number: freshData.stall_number,
-                                        status: freshData.status,
-                                        rental_rate: freshData.rental_rate || 0,
-                                        establishment: freshData.establishment,
-                                        section_id: freshData.section_id,
-                                    });
-                                }
+                                // Always update the form with fresh data to ensure consistency
+                                setFormData({
+                                    stall_number: freshData.stall_number,
+                                    status: freshData.status,
+                                    rental_rate: Number(freshData.rental_rate) || 0,
+                                    establishment: freshData.establishment || (currentEstablishment === 'all' ? 'public_gymnasium' : currentEstablishment),
+                                    section_id: freshData.section_id,
+                                });
                             }
                         } catch (err) {
                             console.warn('Failed to fetch fresh stall data:', err);

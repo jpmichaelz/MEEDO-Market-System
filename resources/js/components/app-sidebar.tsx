@@ -1,7 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import { FileCheck, LayoutGrid } from 'lucide-react';
 
-import { NavMain } from '@/components/nav-main';
 import type { MenuItem } from '@/components/sidebar/menuConfig';
 import { sidebarMenus } from '@/components/sidebar/menuConfig';
 import {
@@ -10,10 +9,11 @@ import {
     SidebarHeader,
 } from '@/components/ui/sidebar';
 import SystemLogoWhite from '@/pages/Landing-Page/SystemLogoWhite';
-import { home } from '@/routes';
 import PaymentHistory from '@/routes/vendor/payment-history';
 import rentalApplication from '@/routes/vendor/rental-application';
 import type { NavItem } from '@/types';
+import { NavMain } from '../components/nav-main';
+import { home } from '../routes/index';
 
 interface PageProps {
     auth: {

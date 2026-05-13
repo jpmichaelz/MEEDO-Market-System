@@ -126,7 +126,9 @@ export default function StallDrawer({
                             className={`text-sm ${headerTheme.subtitle} uppercase tracking-wider`}
                         >
                             {stall?.id
-                                ? stall.establishment.replace('_', ' ')
+                                ? stall.establishment
+                                    ? stall.establishment.replace('_', ' ')
+                                    : 'No establishment assigned'
                                 : 'No establishment assigned'}
                         </p>
                     </div>

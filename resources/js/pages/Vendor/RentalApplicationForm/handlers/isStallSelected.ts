@@ -47,7 +47,7 @@ export function getStallSelectionButtonProps(
             if (onUpdateStallVisuals && stall.svg_cell_id) {
                 onUpdateStallVisuals(stall.svg_cell_id);
             }
-            
+
             // Close drawer after successful selection
             if (onClose) {
                 onClose();
@@ -55,11 +55,10 @@ export function getStallSelectionButtonProps(
         }
     };
 
-    const buttonClassName = `flex-1 px-4 py-2 rounded-lg transition-all duration-200 font-medium shadow-sm hover:shadow-md transform hover:scale-[1.02] ${
-        showAsSelected
+    const buttonClassName = `flex-1 px-4 py-2 rounded-lg transition-all duration-200 font-medium shadow-sm hover:shadow-md transform hover:scale-[1.02] ${showAsSelected
             ? 'bg-blue-600 hover:bg-blue-700 text-white ring-2 ring-blue-300 ring-offset-2'
             : 'bg-green-600 hover:bg-green-700 text-white'
-    }`;
+        }`;
 
     return {
         handleClick,

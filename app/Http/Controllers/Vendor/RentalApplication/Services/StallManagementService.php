@@ -11,14 +11,14 @@ class StallManagementService
      */
     public function getAvailableStalls(): array
     {
-        $stalls = Stall::all()
+        $stalls = Stall::with('establishment')->get()
             ->map(function ($stall) {
                 return [
                     'id' => $stall->stall_id,
                     'name' => $stall->stall_number,
                     'status' => $stall->status,
                     'stall_number' => $stall->stall_number,
-                    'establishment' => $stall->establishment,
+                    'establishment' => $stall->establishment?->name,
                     'rental_rate' => $stall->rental_rate,
                     'svg_cell_id' => $stall->svg_cell_id,
                     'available' => $stall->status === 'available',
@@ -84,7 +84,7 @@ class StallManagementService
             }
 
             // Use database lock to prevent race conditions
-            $lockedStall = Stall::lockForUpdate()->find($stall->stall_id);
+            $lockedStall = Stall::with('establishment')->lockForUpdate()->find($stall->stall_id);
 
             $isAvailable = $lockedStall->status === 'available';
 
@@ -99,7 +99,7 @@ class StallManagementService
                     'stall_number' => $lockedStall->stall_number,
                     'status' => $lockedStall->status,
                     'rental_rate' => $lockedStall->rental_rate,
-                    'establishment' => $lockedStall->establishment,
+                    'establishment' => $lockedStall->establishment?->name,
                 ],
             ];
 
@@ -118,14 +118,14 @@ class StallManagementService
      */
     public function getAllStallsWithStatus(): array
     {
-        return Stall::all()
+        return Stall::with('establishment')->get()
             ->map(function ($stall) {
                 return [
                     'id' => $stall->stall_id,
                     'name' => $stall->stall_number,
                     'stall_number' => $stall->stall_number,
                     'status' => $stall->status,
-                    'establishment' => $stall->establishment,
+                    'establishment' => $stall->establishment?->name,
                     'rental_rate' => $stall->rental_rate,
                     'available' => $stall->status === 'available',
                 ];

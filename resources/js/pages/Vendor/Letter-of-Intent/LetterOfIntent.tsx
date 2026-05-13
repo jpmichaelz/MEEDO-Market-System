@@ -1,11 +1,16 @@
 import { Head } from '@inertiajs/react';
 import axios from 'axios';
 import { FileText } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
-import { status, upload } from '@/routes/vendor/letter-of-intent';
+import {
+    cancel,
+    resubmit,
+    status,
+    upload,
+} from '@/routes/vendor/letter-of-intent';
 import type { BreadcrumbItem } from '@/types';
 import DigitalFileGenerator from './DigitalFileGenerator';
 import LoiImageUploader from './LoiImageUploader';
@@ -19,7 +24,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 interface LetterOfIntentData {
     loi_id: number;
-    approval_status: 'pending' | 'approved' | 'rejected';
+    approval_status: 'pending' | 'approved' | 'rejected' | 'cancelled';
     file_name: string;
     file_size: number;
     image_url?: string;
@@ -27,7 +32,7 @@ interface LetterOfIntentData {
     reviewed_by?: string;
 }
 
-export default function LetterOfIntentStatic() {
+export default function LetterOfIntent() {
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const [fileName, setFileName] = useState<string | null>(null);
@@ -37,44 +42,54 @@ export default function LetterOfIntentStatic() {
         null,
     );
     const [vendorApprovalStatus, setVendorApprovalStatus] = useState<
-        'pending' | 'approved' | 'rejected'
+        'pending' | 'approved' | 'rejected' | 'cancelled'
     >('pending');
     const [isLoading, setIsLoading] = useState(true);
 
-    // Fetch current LOI status on component mount
-    useEffect(() => {
-        const fetchLoiStatus = async () => {
-            try {
-                const response = await fetch(status().url, {
-                    headers: {
-                        Accept: 'application/json',
-                    },
-                });
+    // Memoized fetch function with abort controller
+    const fetchLoiStatus = useCallback(async () => {
+        try {
+            const response = await fetch(status().url, {
+                headers: {
+                    Accept: 'application/json',
+                },
+            });
 
-                const result = await response.json();
+            if (!response.ok) throw new Error('Failed to fetch status');
 
-                if (response.ok && result.success) {
-                    setCurrentLoi(result.data.loi);
-                    setVendorApprovalStatus(result.data.vendor_approval_status);
-                }
-            } catch (error) {
-                console.error('Failed to fetch LOI status:', error);
-            } finally {
-                setIsLoading(false);
+            const result = await response.json();
+
+            if (result.success) {
+                setCurrentLoi(result.data.loi);
+                setVendorApprovalStatus(result.data.vendor_approval_status);
             }
-        };
-
-        fetchLoiStatus();
+        } catch (error) {
+            console.error('Failed to fetch LOI status:', error);
+        } finally {
+            setIsLoading(false);
+        }
     }, []);
 
-    // File upload handler
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (file) {
-            setFileName(file.name);
-            setSelectedFile(file);
-        }
-    };
+    // Optimized file change handler with client validation
+    const handleFileChange = useCallback(
+        (e: React.ChangeEvent<HTMLInputElement>) => {
+            const file = e.target.files?.[0];
+            if (file) {
+                // Client-side validation
+                if (file.size > 5 * 1024 * 1024) {
+                    toast.error('File size must not exceed 5MB');
+                    return;
+                }
+                setFileName(file.name);
+                setSelectedFile(file);
+            }
+        },
+        [],
+    );
+
+    useEffect(() => {
+        fetchLoiStatus();
+    }, [fetchLoiStatus]);
 
     const handleFileUpload = async () => {
         if (!selectedFile) return;
@@ -145,49 +160,124 @@ export default function LetterOfIntentStatic() {
         }
     };
 
-    const handleResubmit = () => {
-        // Clear current LOI to allow resubmission
-        setCurrentLoi(null);
-        setVendorApprovalStatus('pending');
+    const handleResubmit = useCallback(async () => {
+        try {
+            const response = await axios.delete(resubmit().url, {
+                headers: {
+                    Accept: 'application/json',
+                },
+            });
+
+            const result = response.data;
+
+            if (result.success) {
+                setCurrentLoi(null);
+                setVendorApprovalStatus('pending');
+                setFileName(null);
+                setSelectedFile(null);
+                toast.success(result.message || 'LOI cleared for resubmission');
+            } else {
+                toast.error(result.message || 'Failed to resubmit LOI');
+            }
+        } catch (error) {
+            console.error('Resubmit error:', error);
+            if (axios.isAxiosError(error) && error.response) {
+                const result = error.response.data;
+                toast.error(result.message || 'Failed to resubmit LOI');
+            } else {
+                toast.error('Failed to resubmit LOI');
+            }
+        }
+    }, []);
+
+    const handleCancel = useCallback(() => {
         setFileName(null);
         setSelectedFile(null);
-        toast.info('You can now upload a new document.');
-    };
+        // Clear the file input
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+        }
+        toast.info('File selection cancelled.');
+    }, []);
+
+    const handleCancelLoi = useCallback(async () => {
+        if (
+            !window.confirm(
+                'Are you sure you want to cancel your Letter of Intent submission? This action cannot be undone.',
+            )
+        ) {
+            return;
+        }
+
+        try {
+            const response = await axios.delete(cancel().url, {
+                headers: {
+                    Accept: 'application/json',
+                },
+            });
+
+            const result = response.data;
+
+            if (result.success) {
+                setCurrentLoi(null);
+                setVendorApprovalStatus('pending');
+                setFileName(null);
+                setSelectedFile(null);
+                toast.success(result.message || 'LOI cancelled successfully');
+            } else {
+                toast.error(result.message || 'Failed to cancel LOI');
+            }
+        } catch (error) {
+            console.error('Cancel LOI error:', error);
+            if (axios.isAxiosError(error) && error.response) {
+                const result = error.response.data;
+                toast.error(result.message || 'Failed to cancel LOI');
+            } else {
+                toast.error('Failed to cancel LOI');
+            }
+        }
+    }, []);
 
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Letter of Intent" />
 
-            <div className="h-full bg-slate-100 dark:bg-gray-900 flex flex-col overflow-hidden transition-colors duration-300">
-                <div className="overflow-y-auto p-2 md:p-2 lg:p-4">
-                    <div className="max-w-5xl mx-auto bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-slate-200/50 dark:border-gray-700/50 transition-colors duration-300">
-                        <header className="bg-blue-700 px-6 py-4 flex items-center justify-between shrink-0 transition-colors duration-300 rounded-t-2xl">
-                            <div className="flex items-center gap-2">
-                                <div className="p-2 bg-white/20 rounded-lg border border-white/10 transition-colors duration-300">
-                                    <FileText
-                                        size={20}
-                                        className="text-white"
-                                    />
+            <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-6">
+                <div className="px-4">
+                    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+                        <header className="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-6 rounded-t-lg relative overflow-hidden">
+                            <div className="absolute inset-0 bg-black/5"></div>
+                            <div className="relative flex items-center justify-between">
+                                <div className="flex items-center gap-4">
+                                    <div className="p-3 bg-white/20 rounded-xl backdrop-blur-sm border border-white/30">
+                                        <FileText
+                                            size={24}
+                                            className="text-white"
+                                        />
+                                    </div>
+                                    <div>
+                                        <h1 className="text-xl font-bold text-white leading-tight">
+                                            Letter of Intent
+                                        </h1>
+                                        <p className="text-sm text-blue-100 mt-0.5">
+                                            Application Documents / LOI
+                                            Submission
+                                        </p>
+                                    </div>
                                 </div>
-
-                                <div>
-                                    <h2 className="text-sm font-semibold text-white leading-none">
-                                        Letter of Intent
-                                    </h2>
-
-                                    <p className="text-xs text-indigo-100 mt-1">
-                                        Application Documents / LOI Submission
-                                    </p>
+                                <div className="hidden md:block">
+                                    <div className="px-4 py-2 bg-white/10 rounded-full backdrop-blur-sm border border-white/20">
+                                        <span className="text-xs font-medium text-white/90">
+                                            Vendor Portal
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
                         </header>
 
-                        <div className="p-6 lg:p-8">
-                            <div className="grid grid-cols-1 lg:grid-cols-[0.85fr_1.15fr] gap-6">
-                                {/* Digital File Generator */}
+                        <div className="p-6">
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                                 <DigitalFileGenerator />
-
-                                {/* Image Uploader */}
                                 <LoiImageUploader
                                     fileInputRef={fileInputRef}
                                     fileName={fileName}
@@ -195,7 +285,9 @@ export default function LetterOfIntentStatic() {
                                     isUploading={isUploading}
                                     onFileChange={handleFileChange}
                                     onFileUpload={handleFileUpload}
+                                    onCancel={handleCancel}
                                     onResubmit={handleResubmit}
+                                    onCancelLoi={handleCancelLoi}
                                     currentLoi={currentLoi}
                                     isLoading={isLoading}
                                     vendorApprovalStatus={vendorApprovalStatus}

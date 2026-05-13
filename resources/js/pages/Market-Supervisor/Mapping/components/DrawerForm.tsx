@@ -1,5 +1,8 @@
+import { useState } from 'react';
+import { formatEstablishment, hasContent } from '../../../../utils/stringUtils';
 import type { StallFormData } from '../Handler/StallActionsHandler';
 import type { Stall } from '../types';
+import UpdateConfirmation from './dialogs/UpdateConfirmation';
 
 interface DrawerFormProps {
     stall: Stall | null;
@@ -33,6 +36,7 @@ export default function DrawerForm({
     onFormChange,
     onSubmit,
 }: DrawerFormProps) {
+    const [showUpdateConfirmation, setShowUpdateConfirmation] = useState(false);
     // Helper function to get stall status label and styling
     const getStallStatusLabel = () => {
         // If stall doesn't exist (no ID), it's not assigned yet
@@ -113,14 +117,28 @@ export default function DrawerForm({
     const stallStatus = getStallStatusLabel();
     const headerTheme = getHeaderThemeClasses(isEditMode);
 
-    // Form validation
-    const isFormValid =
-        formData.stall_number.trim() !== '' &&
-        formData.establishment.trim() !== '' &&
-        (formData.establishment !== 'public_market' ||
-            formData.section_id !== undefined) &&
-        formData.rental_rate !== undefined &&
-        formData.rental_rate >= 0;
+    // Simplified form validation
+    const isFormValid = (() => {
+        // Check required fields
+        if (!hasContent(formData.stall_number)) return false;
+        if (!hasContent(formData.establishment)) return false;
+
+        // Check section requirement for public_market
+        if (formData.establishment === 'public_market' && !formData.section_id)
+            return false;
+
+        // Check rental rate - allow 0, undefined, or positive numbers
+        const rate = formData.rental_rate;
+        if (rate !== undefined && rate !== null && rate !== 0) {
+            const numRate = Number(rate);
+            if (isNaN(numRate) || numRate < 0) return false;
+        }
+
+        return true;
+    })();
+
+    // Enable button if form is valid (for both create and edit modes)
+    const canSubmit = isFormValid;
 
     return (
         <div className="flex flex-col h-full animate-slideIn">
@@ -180,10 +198,10 @@ export default function DrawerForm({
                         <p
                             className={`text-sm uppercase tracking-wider ${headerTheme.subtitle}`}
                         >
-                            {formData.establishment
-                                ? formData.establishment.replace(/_/g, ' ')
+                            {hasContent(formData.establishment)
+                                ? formatEstablishment(formData.establishment)
                                 : currentEstablishment !== 'all'
-                                  ? currentEstablishment.replace(/_/g, ' ')
+                                  ? formatEstablishment(currentEstablishment)
                                   : 'Select establishment'}
                         </p>
                     </div>
@@ -292,7 +310,7 @@ export default function DrawerForm({
                                     disabled={currentEstablishment !== 'all'}
                                     title={
                                         currentEstablishment !== 'all'
-                                            ? `Stall number prefix is auto-set based on ${currentEstablishment.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())} filter`
+                                            ? `Stall number prefix is auto-set based on ${formatEstablishment(currentEstablishment).replace(/\b\w/g, (l: string) => l.toUpperCase())} filter`
                                             : 'Enter stall number'
                                     }
                                 />
@@ -324,13 +342,23 @@ export default function DrawerForm({
                                 </label>
                                 <input
                                     type="number"
-                                    value={formData.rental_rate || ''}
-                                    onChange={(e) =>
-                                        onFormChange(
-                                            'rental_rate',
-                                            parseFloat(e.target.value) || 0,
-                                        )
+                                    value={
+                                        formData.rental_rate === 0
+                                            ? '0'
+                                            : (formData.rental_rate ?? '')
                                     }
+                                    onChange={(e) => {
+                                        const value = e.target.value;
+                                        if (value === '') {
+                                            onFormChange('rental_rate', 0);
+                                        } else {
+                                            const parsed = parseFloat(value);
+                                            onFormChange(
+                                                'rental_rate',
+                                                isNaN(parsed) ? 0 : parsed,
+                                            );
+                                        }
+                                    }}
                                     className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                                     placeholder="0.00"
                                     min="0"
@@ -343,46 +371,64 @@ export default function DrawerForm({
                                     Establishment{' '}
                                     <span className="text-red-500">*</span>
                                 </label>
-                                <select
-                                    value={formData.establishment}
-                                    onChange={(e) =>
-                                        onFormChange(
-                                            'establishment',
-                                            e.target.value,
-                                        )
-                                    }
-                                    className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                >
-                                    <option value="">Select</option>
-                                    {currentEstablishment === 'all' ? (
-                                        // Show all establishments when filter is "all"
-                                        availableEstablishments.map(
-                                            (establishment: string) => (
-                                                <option
-                                                    key={establishment}
-                                                    value={establishment}
-                                                >
-                                                    {establishment
-                                                        .replace(/_/g, ' ')
-                                                        .replace(
+                                {isEditMode ? (
+                                    // Read-only display in edit mode
+                                    <div className="w-full rounded border border-gray-300 px-3 py-2 text-sm bg-gray-100 dark:bg-gray-600 text-gray-700 dark:text-gray-300 cursor-not-allowed">
+                                        {hasContent(formData.establishment)
+                                            ? formatEstablishment(
+                                                  formData.establishment,
+                                              ).replace(/\b\w/g, (l: string) =>
+                                                  l.toUpperCase(),
+                                              )
+                                            : 'Loading...'}
+                                    </div>
+                                ) : (
+                                    // Editable select in create mode
+                                    <select
+                                        value={formData.establishment}
+                                        onChange={(e) =>
+                                            onFormChange(
+                                                'establishment',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                    >
+                                        <option value="">Select</option>
+                                        {currentEstablishment === 'all' ? (
+                                            // Show all establishments when filter is "all"
+                                            availableEstablishments.map(
+                                                (establishment: string) => (
+                                                    <option
+                                                        key={establishment}
+                                                        value={establishment}
+                                                    >
+                                                        {formatEstablishment(
+                                                            establishment,
+                                                        ).replace(
                                                             /\b\w/g,
                                                             (l: string) =>
                                                                 l.toUpperCase(),
                                                         )}
-                                                </option>
-                                            ),
-                                        )
-                                    ) : (
-                                        // Show only the current establishment when filter is specific
-                                        <option value={currentEstablishment}>
-                                            {currentEstablishment
-                                                .replace(/_/g, ' ')
-                                                .replace(/\b\w/g, (l: string) =>
-                                                    l.toUpperCase(),
+                                                    </option>
+                                                ),
+                                            )
+                                        ) : (
+                                            // Show only the current establishment when filter is specific
+                                            <option
+                                                value={currentEstablishment}
+                                            >
+                                                {formatEstablishment(
+                                                    currentEstablishment,
+                                                ).replace(
+                                                    /\b\w/g,
+                                                    (l: string) =>
+                                                        l.toUpperCase(),
                                                 )}
-                                        </option>
-                                    )}
-                                </select>
+                                            </option>
+                                        )}
+                                    </select>
+                                )}
                             </div>
 
                             {formData.establishment === 'public_market' && (
@@ -448,10 +494,14 @@ export default function DrawerForm({
                         Cancel
                     </button>
                     <button
-                        onClick={onSubmit}
-                        disabled={
-                            !isFormValid || isSubmitting || isFetchingStall
-                        }
+                        onClick={() => {
+                            if (isEditMode) {
+                                setShowUpdateConfirmation(true);
+                            } else {
+                                onSubmit();
+                            }
+                        }}
+                        disabled={!canSubmit || isSubmitting || isFetchingStall}
                         className="flex-1 px-8 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all duration-200 text-base font-semibold shadow-md hover:shadow-lg transform hover:scale-103 hover:cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 disabled:transform-none disabled:shadow-none"
                     >
                         {isSubmitting
@@ -462,6 +512,26 @@ export default function DrawerForm({
                     </button>
                 </div>
             </div>
+
+            {/* Update Confirmation Dialog */}
+            <UpdateConfirmation
+                open={showUpdateConfirmation}
+                onOpenChange={setShowUpdateConfirmation}
+                onConfirm={onSubmit}
+                formData={formData}
+                originalData={
+                    stall
+                        ? {
+                              stall_number: stall.stall_number,
+                              status: stall.status,
+                              rental_rate: stall.rental_rate || 0,
+                              establishment: stall.establishment,
+                              section_id: stall.section_id,
+                          }
+                        : formData
+                }
+                isLoading={isSubmitting}
+            />
         </div>
     );
 }

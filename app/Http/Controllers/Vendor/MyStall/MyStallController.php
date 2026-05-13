@@ -32,7 +32,7 @@ class MyStallController extends Controller
         if ($vendor) {
 
             $allRentals = $vendor->stallRentals()
-                ->with('stall.section')
+                ->with('stall.section', 'stall.establishment')
                 ->get();
 
             \Log::info('All rentals lookup', [
@@ -45,7 +45,7 @@ class MyStallController extends Controller
                     $stallsData[] = [
                         'stall_id' => $stall->stall_id,
                         'stall_number' => $stall->stall_number,
-                        'establishment' => $stall->establishment,
+                        'establishment' => $stall->establishment?->name,
                         'location' => $stall->section ? $stall->section->section_name : null,
                         'rental_rate' => $stall->rental_rate,
                         'status' => $stall->status,

@@ -3,68 +3,38 @@
 namespace App\Http\Controllers\MarketSupervisor;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Stall\BulkUpdateStallsRequest;
+use App\Http\Requests\Stall\UpdateStallRequest;
+use App\Http\Resources\StallResource;
 use App\Models\Establishment;
 use App\Models\RentalApplication;
 use App\Models\Stall;
 use App\Models\Vendor;
+use App\Services\StallService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class StallMappingController extends Controller
 {
+    public function __construct(
+        private StallService $stallService
+    ) {}
+
     public function index()
     {
-        // Get all stalls that have an svg_cell_id assigned
-        $allStalls = Stall::whereNotNull('svg_cell_id')->get();
-
-        // Get stalls with relationships in separate optimized queries
-        $occupiedStalls = Stall::whereNotNull('svg_cell_id')
-            ->whereIn('status', ['occupied', 'reserved'])
-            ->with(['rentalApplications.vendor'])
-            ->get()
-            ->keyBy('stall_id');
-
-        // Merge data efficiently without N+1 queries
-        $formattedStalls = $allStalls->map(function ($stall) use ($occupiedStalls) {
-            if ($stall->status === 'occupied' || $stall->status === 'reserved') {
-                $stallWithRelations = $occupiedStalls->get($stall->stall_id);
-                if ($stallWithRelations) {
-                    $stall->setRelation('rentalApplications', $stallWithRelations->rentalApplications);
-                }
-            }
-
-            return $this->formatStallData($stall);
-        });
-
-        // Get all establishments for the filter
+        // Use service layer for business logic
+        $stalls = $this->stallService->getStallsForMapping();
         $establishments = Establishment::all()->pluck('name');
 
         return Inertia::render('Market-Supervisor/Mapping/StallMaps', [
-            'stalls' => $formattedStalls,
+            'stalls' => $stalls,
             'establishments' => $establishments,
         ]);
     }
 
     public function getOccupiedStalls()
     {
-        $occupiedStalls = Stall::whereNotNull('svg_cell_id')
-            ->where('status', 'occupied')  // Direct status check - no joins needed
-            ->with(['rentalApplications.vendor'])
-            ->get()
-            ->map(function ($stall) {
-                $rentalApplication = $stall->rentalApplications->first();
-
-                return [
-                    'id' => $stall->stall_id,
-                    'stall_number' => $stall->stall_number,
-                    'svg_cell_id' => $stall->svg_cell_id,
-                    'vendor' => $rentalApplication && $rentalApplication->vendor
-                        ? $rentalApplication->vendor->first_name.' '.$rentalApplication->vendor->last_name
-                        : null,
-                ];
-            })
-            ->values();
-
+        $occupiedStalls = $this->stallService->getOccupiedStalls();
         return response()->json($occupiedStalls);
     }
 
@@ -74,149 +44,61 @@ class StallMappingController extends Controller
     public function getStallBySvgCellId(string $svgCellId, Request $request)
     {
         $establishment = $request->query('establishment');
+        $stall = $this->stallService->getStallBySvgCellId($svgCellId, $establishment);
 
-        $query = Stall::where('svg_cell_id', $svgCellId)
-            ->with(['rentalApplications.vendor']);
-
-        if ($establishment) {
-            $query->where('establishment', $establishment);
-        }
-
-        $stall = $query->first();
-
-        if (! $stall) {
+        if (!$stall) {
             return response()->json(null, 404);
         }
 
-        return response()->json($this->formatStallData($stall));
+        return response()->json(new StallResource($stall));
     }
 
     /**
      * Update an existing stall.
      */
-    public function updateStall(Request $request, Stall $stall)
+    public function updateStall(UpdateStallRequest $request, Stall $stall)
     {
-        // Check if stall is available for editing
-        if ($stall->status !== 'available') {
-            return response()->json([
-                'message' => 'Cannot edit stall. Only available stalls can be edited.',
-                'current_status' => $stall->status,
-            ], 422);
-        }
-
-        $validated = $request->validate([
-            'stall_number' => 'required|string|max:200',
-            'status' => 'required|in:available,occupied,reserved,maintenance',
-            'rental_rate' => 'required|numeric|min:0',
-            'establishment' => 'required|exists:establishments,name',
-            'section_id' => 'required_if:establishment,public_market|nullable|exists:sections,section_id',
-        ]);
-
         try {
-            $establishment = Establishment::where('name', $validated['establishment'])->first();
-
-            $stall->update([
-                'stall_number' => $validated['stall_number'],
-                'status' => $validated['status'],
-                'rental_rate' => $validated['rental_rate'],
-                'establishment' => $validated['establishment'],
-                'establishment_id' => $establishment?->id,
-                'section_id' => $validated['section_id'] ?? $this->getDefaultSectionId($validated['establishment']),
-            ]);
-
-            $stall->load('rentalApplications.vendor');
-
-            return response()->json($this->formatStallData($stall));
+            $updatedStall = $this->stallService->updateStall($stall, $request->validated());
+            return response()->json(new StallResource($updatedStall));
         } catch (\Exception $e) {
             return response()->json([
-                'message' => 'Failed to update stall: '.$e->getMessage(),
-            ], 500);
+                'message' => $e->getMessage(),
+                'status' => 'update_error'
+            ], 422);
         }
     }
 
     /**
      * Bulk update multiple stalls.
      */
-    public function bulkUpdateStalls(Request $request)
+    public function bulkUpdateStalls(BulkUpdateStallsRequest $request)
     {
-        $validated = $request->validate([
-            'stall_ids' => 'required|array|min:1',
-            'stall_ids.*' => 'required|string',
-            'updates' => 'required|array',
-            'updates.rental_rate' => 'nullable|numeric|min:0',
-            'updates.status' => 'required|in:available,occupied,maintenance',
-            'updates.establishment' => 'required|in:public_market,public_gymnasium,bus_terminal,lambago_cafe_barangay_6,lambago_cafe_barangay_3',
-        ]);
-
         try {
-            $updatedStalls = collect();
-            $skippedStalls = collect();
-
-            foreach ($validated['stall_ids'] as $svgCellId) {
-                $stall = Stall::where('svg_cell_id', $svgCellId)->first();
-
-                if (! $stall) {
-                    $skippedStalls->push(['svg_cell_id' => $svgCellId, 'reason' => 'Stall not found']);
-
-                    continue;
-                }
-
-                // Skip non-available stalls for bulk editing
-                if ($stall->status !== 'available') {
-                    $skippedStalls->push(['svg_cell_id' => $svgCellId, 'stall_number' => $stall->stall_number, 'reason' => 'Stall is not available (status: '.$stall->status.')']);
-
-                    continue;
-                }
-
-                $updateData = [];
-
-                // Only update rental_rate if it's provided (not null/undefined)
-                if (isset($validated['updates']['rental_rate']) && $validated['updates']['rental_rate'] !== null) {
-                    $updateData['rental_rate'] = $validated['updates']['rental_rate'];
-                }
-
-                // Always update status and establishment
-                $updateData['status'] = $validated['updates']['status'];
-                $updateData['establishment'] = $validated['updates']['establishment'];
-
-                // Get establishment for ID
-                $establishment = Establishment::where('name', $validated['updates']['establishment'])->first();
-                $updateData['establishment_id'] = $establishment?->id;
-
-                // Set default section based on establishment
-                $updateData['section_id'] = $this->getDefaultSectionId($validated['updates']['establishment']);
-
-                $stall->update($updateData);
-                $stall->load('rentalApplications.vendor');
-
-                $updatedStalls->push($this->formatStallData($stall));
-            }
-
-            if ($updatedStalls->isEmpty() && $skippedStalls->isNotEmpty()) {
-                return response()->json([
-                    'message' => 'No stalls could be updated. All selected stalls are not available for editing.',
-                    'skipped' => $skippedStalls->toArray(),
-                ], 422);
-            }
+            $result = $this->stallService->bulkUpdateStalls(
+                $request->validated()['stall_ids'],
+                $request->validated()['updates']
+            );
 
             $response = [
-                'updated' => $updatedStalls->toArray(),
-                'updated_count' => $updatedStalls->count(),
+                'updated' => $result['updated'],
+                'updated_count' => $result['updated_count'],
             ];
 
-            if ($skippedStalls->isNotEmpty()) {
-                $response['skipped'] = $skippedStalls->toArray();
-                $response['skipped_count'] = $skippedStalls->count();
-                $response['message'] = "Updated {$updatedStalls->count()} stall(s). {$skippedStalls->count()} stall(s) were skipped because they are not available for editing.";
+            if ($result['skipped_count'] > 0) {
+                $response['skipped'] = $result['skipped'];
+                $response['skipped_count'] = $result['skipped_count'];
+                $response['message'] = "Updated {$result['updated_count']} stall(s). {$result['skipped_count']} stall(s) were skipped because they are not available for editing.";
             } else {
-                $response['message'] = "Successfully updated {$updatedStalls->count()} stall(s).";
+                $response['message'] = "Successfully updated {$result['updated_count']} stall(s).";
             }
 
             return response()->json($response);
         } catch (\Exception $e) {
             return response()->json([
-                'message' => 'Failed to bulk update stalls: '.$e->getMessage(),
-            ], 500);
+                'message' => $e->getMessage(),
+                'status' => 'bulk_update_error'
+            ], 422);
         }
     }
 
@@ -312,6 +194,9 @@ class StallMappingController extends Controller
      */
     private function formatStallData(Stall $stall): array
     {
+        // Load relationships to avoid N+1 queries
+        $stall->load(['rentalApplications.vendor', 'establishment']);
+        
         // Get vendor info if stall is occupied
         $vendor = null;
         $vendorUserId = null;
@@ -331,7 +216,7 @@ class StallMappingController extends Controller
             'vendor' => $vendor,
             'vendor_user_id' => $vendorUserId,
             'rental_rate' => $stall->rental_rate,
-            'establishment' => $stall->establishment,
+            'establishment' => $stall->establishment?->name,
             'svg_cell_id' => $stall->svg_cell_id,
             'section_id' => $stall->section_id,
         ];
@@ -354,7 +239,7 @@ class StallMappingController extends Controller
             }
 
             // Double-check availability with database lock to prevent race conditions
-            $stall = Stall::lockForUpdate()->find($stallId);
+            $stall = Stall::with('establishment')->lockForUpdate()->find($stallId);
 
             $isAvailable = $stall->status === 'available';
 
@@ -364,7 +249,7 @@ class StallMappingController extends Controller
                 'status' => $stall->status,
                 'stall_number' => $stall->stall_number,
                 'rental_rate' => $stall->rental_rate,
-                'establishment' => $stall->establishment,
+                'establishment' => $stall->establishment?->name,
                 'message' => $isAvailable
                     ? 'Stall is available for renting'
                     : 'This stall is not available for renting. Status: '.$stall->status,

@@ -86,13 +86,10 @@ Route::middleware(['auth'])->prefix('activity-logs')->name('activity-logs.')->gr
 // For Head Routing
 Route::middleware(['auth', 'role:head'])->prefix('head')->name('head.')->group(function () {
 
+
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Caching Demo Route
-    Route::get('/caching-demo', function () {
-        return Inertia::render('Head/CachingDemo');
-    })->name('caching-demo');
-
+    // Manage user Controller and routing
     // Manage user Controller and routing
     Route::get('/manage-users', ViewUsersController::class)->name('manage-users');
     Route::get('/users/{id}', ShowUserController::class)->name('users.show');
@@ -177,6 +174,10 @@ Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->g
     Route::get('/letter-of-intent/status', [LetterOfIntentController::class, 'getStatus'])->name('letter-of-intent.status');
     // File upload route
     Route::post('/letter-of-intent/upload', [LetterOfIntentController::class, 'upload'])->name('letter-of-intent.upload');
+    // Cancel LOI route
+    Route::delete('/letter-of-intent/cancel', [LetterOfIntentController::class, 'cancelLoi'])->name('letter-of-intent.cancel');
+    // Resubmit LOI route
+    Route::post('/letter-of-intent/resubmit', [LetterOfIntentController::class, 'resubmitLoi'])->name('letter-of-intent.resubmit');
 
     // Application Form and routing
     Route::get('rental-application', ShowRentalApplicationController::class)->name('rental-application.index');

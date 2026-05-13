@@ -42,7 +42,7 @@ class ShowRentalApplicationController extends Controller
         // Fetch rental applications for this vendor with eager loading
         $applications = collect();
         if ($vendor) {
-            $applications = RentalApplication::with(['stall:stall_id,stall_number,establishment,rental_rate', 'vendor:vendor_id,first_name,last_name'])
+            $applications = RentalApplication::with(['stall:stall_id,stall_number,establishment_id,rental_rate', 'stall.establishment:id,name', 'vendor:vendor_id,first_name,last_name'])
                 ->where('vendor_id', $vendor->vendor_id)
                 ->orderBy('submitted_at', 'desc')
                 ->get();
@@ -67,7 +67,7 @@ class ShowRentalApplicationController extends Controller
                 'applicationNumber' => 'APP-'.str_pad($application->application_id, 6, '0', STR_PAD_LEFT),
                 'stallId' => (string) $application->stall_id,
                 'stallNumber' => $application->stall?->stall_number ?? 'Unknown',
-                'stallLocation' => $application->stall?->establishment ? ucfirst(str_replace('_', ' ', $application->stall->establishment)) : 'Unknown',
+                'stallLocation' => $application->stall?->establishment?->name ? ucfirst(str_replace('_', ' ', $application->stall->establishment->name)) : 'Unknown',
                 'applicationDate' => $application->submitted_at->format('M d, Y'),
                 'status' => $application->application_status,
                 'monthlyRent' => (float) ($application->stall?->rental_rate ?? 0),

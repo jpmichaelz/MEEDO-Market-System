@@ -18,6 +18,7 @@ class LetterOfIntent extends Model
         'file_path',
         'file_name',
         'file_size',
+        'approval_status',
         'reviewed_by',
         'review_date',
     ];
