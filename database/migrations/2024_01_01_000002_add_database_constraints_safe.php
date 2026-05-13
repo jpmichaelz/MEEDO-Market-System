@@ -150,9 +150,11 @@ return new class extends Migration
             );
         }
 
-        Schema::table('rental_applications', function (Blueprint $table) {
-            $table->enum('application_status', ['draft', 'under_review', 'approved', 'pending', 'rejected'])->default('draft')->change();
-        });
+        if (Schema::hasTable('rental_applications')) {
+            Schema::table('rental_applications', function (Blueprint $table) {
+                $table->enum('application_status', ['draft', 'under_review', 'approved', 'pending', 'rejected'])->default('draft')->change();
+            });
+        }
 
         if (DB::connection()->getDriverName() === 'mysql') {
             $safeAddConstraint(
