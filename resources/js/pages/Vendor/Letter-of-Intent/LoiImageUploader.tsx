@@ -14,7 +14,7 @@ import {
     handleViewUploadedFile,
     statusConfig,
 } from './handler/LoiUploaderHandler';
-import { LoiImageUploaderProps } from './type';
+import type { LoiImageUploaderProps } from './type';
 
 const LoiImageUploader = memo(function LoiImageUploader({
     fileInputRef,

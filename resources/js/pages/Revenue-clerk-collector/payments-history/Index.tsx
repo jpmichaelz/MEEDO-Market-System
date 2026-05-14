@@ -88,6 +88,7 @@ export default function PaymentsHistory() {
         .filter((p) => p.status === 'completed')
         .reduce((sum, p) => sum + p.amount, 0);
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const totalPending = payments
         .filter((p) => p.status === 'overdue')
         .reduce((sum, p) => sum + p.amount, 0);
@@ -136,7 +137,6 @@ export default function PaymentsHistory() {
                         <div>
                             <PaymentsHistoryTable
                                 filteredPayments={filteredPayments}
-                                selectedPayment={selectedPayment}
                                 setSelectedPayment={setSelectedPayment}
                             />
                         </div>

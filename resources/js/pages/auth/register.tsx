@@ -10,6 +10,7 @@ import AuthSplitLayout from '@/layouts/auth/auth-split-layout';
 import { login } from '@/routes';
 
 export default function Register() {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [serverErrors, setServerErrors] = useState<Record<string, string>>(
         {},
     );

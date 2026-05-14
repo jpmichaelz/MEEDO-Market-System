@@ -1,3 +1,6 @@
+import { CreditCard, DollarSign, FileText, Home, User } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import Select from 'react-select';
 import { DetailRow } from '@/components/DetailRow';
 import { Button } from '@/components/ui/button';
 import {
@@ -6,9 +9,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { CreditCard, DollarSign, FileText, Home, User } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import Select from 'react-select';
 
 interface PaymentTransactionModalProps {
     isOpen: boolean;

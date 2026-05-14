@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import {
     convertToLocationItem,
@@ -13,7 +13,8 @@ import {
 import { useStepValidation } from './useStepValidation';
 
 export function useRegisterForm() {
-    const { formData, formErrors, handleInputChange, validateStep1 } = useStepValidation();
+    const { formData, formErrors, handleInputChange, validateStep1 } =
+        useStepValidation();
 
     // State declarations
     const [phone, setPhone] = useState('');
@@ -29,14 +30,10 @@ export function useRegisterForm() {
     const [regions, setRegions] = useState<LocationItem[]>([]);
     const [allProvinces, setAllProvinces] = useState<LocationItem[]>([]);
     const [allCities, setAllCities] = useState<LocationItem[]>([]);
-    const [allMunicipalities, setAllMunicipalities] = useState<LocationItem[]>([]);
+    const [allMunicipalities, setAllMunicipalities] = useState<LocationItem[]>(
+        [],
+    );
     const [allBarangays, setAllBarangays] = useState<LocationItem[]>([]);
-
-    // Refs to avoid stale closures in handleSubmit
-    const formDataRef = useRef(formData);
-    const phoneRef = useRef(phone);
-    formDataRef.current = formData;
-    phoneRef.current = phone;
 
     // Load location data once
     useEffect(() => {
@@ -64,8 +61,14 @@ export function useRegisterForm() {
 
     // Derived state
     const provinces = useMemo(() => allProvinces, [allProvinces]);
-    const cities = useMemo(() => (!selectedProvince ? [] : [...allCities, ...allMunicipalities]), [selectedProvince, allCities, allMunicipalities]);
-    const barangays = useMemo(() => (!selectedCity ? [] : allBarangays), [selectedCity, allBarangays]);
+    const cities = useMemo(
+        () => (!selectedProvince ? [] : [...allCities, ...allMunicipalities]),
+        [selectedProvince, allCities, allMunicipalities],
+    );
+    const barangays = useMemo(
+        () => (!selectedCity ? [] : allBarangays),
+        [selectedCity, allBarangays],
+    );
 
     // Location handlers
     const handleRegionChange = (code: string) => {
@@ -87,54 +90,75 @@ export function useRegisterForm() {
 
     const completeAddress = useCallback(() => {
         const parts: string[] = [];
-        const findName = (list: LocationItem[], code: string) => list.find((i) => i.code === code)?.name;
-        if (selectedBarangay) parts.push(findName(barangays, selectedBarangay)!);
+        const findName = (list: LocationItem[], code: string) =>
+            list.find((i) => i.code === code)?.name;
+        if (selectedBarangay)
+            parts.push(findName(barangays, selectedBarangay)!);
         if (selectedCity) parts.push(findName(cities, selectedCity)!);
-        if (selectedProvince) parts.push(findName(provinces, selectedProvince)!);
+        if (selectedProvince)
+            parts.push(findName(provinces, selectedProvince)!);
         if (selectedRegion) parts.push(findName(regions, selectedRegion)!);
         return parts.join(', ');
-    }, [selectedBarangay, selectedCity, selectedProvince, selectedRegion, barangays, cities, provinces, regions]);
+    }, [
+        selectedBarangay,
+        selectedCity,
+        selectedProvince,
+        selectedRegion,
+        barangays,
+        cities,
+        provinces,
+        regions,
+    ]);
 
-    // Submit handler — uses refs to always read the latest state
-    const handleSubmit = useCallback((e: React.FormEvent) => {
-        e.preventDefault();
+    // Submit handler
+    const handleSubmit = useCallback(
+        (e: React.FormEvent) => {
+            e.preventDefault();
 
-        const currentFormData = formDataRef.current;
-        const currentPhone = phoneRef.current;
-        const cleanPhone = currentPhone.replace(/-/g, '');
+            const cleanPhone = phone.replace(/-/g, '');
 
-        if (cleanPhone.length < 11) {
-            setPhoneError('Must be 11 digits starting with 09');
-            return;
-        }
-        if (!cleanPhone.startsWith('09')) {
-            setPhoneError('Must start with 09');
-            return;
-        }
+            if (cleanPhone.length < 11) {
+                setPhoneError('Must be 11 digits starting with 09');
+                return;
+            }
+            if (!cleanPhone.startsWith('09')) {
+                setPhoneError('Must start with 09');
+                return;
+            }
 
-        setPhoneError('');
-        setProcessing(true);
+            setPhoneError('');
+            setProcessing(true);
 
-        router.post('/register', {
-            first_name: currentFormData.first_name,
-            last_name: currentFormData.last_name,
-            email: currentFormData.email,
-            username: currentFormData.username,
-            password: currentFormData.password,
-            password_confirmation: currentFormData.password_confirmation,
-            address: completeAddress(),
-            contact_number: cleanPhone,
-        }, {
-            onFinish: () => setProcessing(false),
-            onSuccess: () => {
-                toast.success('Account created successfully! Welcome to MEEDO Market System.');
-            },
-            onError: (errors) => {
-                toast.error('Registration failed. Please check your information and try again.');
-                console.error('Registration errors:', errors);
-            },
-        });
-    }, [completeAddress]);
+            router.post(
+                '/register',
+                {
+                    first_name: formData.first_name,
+                    last_name: formData.last_name,
+                    email: formData.email,
+                    username: formData.username,
+                    password: formData.password,
+                    password_confirmation: formData.password_confirmation,
+                    address: completeAddress(),
+                    contact_number: cleanPhone,
+                },
+                {
+                    onFinish: () => setProcessing(false),
+                    onSuccess: () => {
+                        toast.success(
+                            'Account created successfully! Welcome to MEEDO Market System.',
+                        );
+                    },
+                    onError: (errors) => {
+                        toast.error(
+                            'Registration failed. Please check your information and try again.',
+                        );
+                        console.error('Registration errors:', errors);
+                    },
+                },
+            );
+        },
+        [completeAddress, formData, phone],
+    );
 
     // Step handlers
     const nextStep = () => {
@@ -149,9 +173,11 @@ export function useRegisterForm() {
     // Phone input handler + validation
     const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         let value = e.target.value.replace(/\D/g, '');
-        if (value.length > 4 && value.length <= 7) value = `${value.slice(0, 4)}-${value.slice(4)}`;
-        else if (value.length > 7) value = `${value.slice(0, 4)}-${value.slice(4, 7)}-${value.slice(7, 11)}`;
-        
+        if (value.length > 4 && value.length <= 7)
+            value = `${value.slice(0, 4)}-${value.slice(4)}`;
+        else if (value.length > 7)
+            value = `${value.slice(0, 4)}-${value.slice(4, 7)}-${value.slice(7, 11)}`;
+
         setPhone(value);
     };
 

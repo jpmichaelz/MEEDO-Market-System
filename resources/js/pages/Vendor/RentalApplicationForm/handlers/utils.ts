@@ -134,12 +134,13 @@ export const prepareSubmissionData = (
                     return 300000;
                 case 'above_400k':
                     return 400001;
-                default:
+                default: {
                     // If it's not a range value, it's a custom numeric string
                     const numericValue = Number(
                         formData.annualGrossIncome.replace(/[^0-9.]/g, ''),
                     );
                     return isNaN(numericValue) ? null : numericValue;
+                }
             }
         })(),
         contact_number: formData.contact_number?.trim() || '',

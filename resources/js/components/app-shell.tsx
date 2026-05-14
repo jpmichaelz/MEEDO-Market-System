@@ -1,8 +1,8 @@
+import { usePage } from '@inertiajs/react';
+import type { ReactNode } from 'react';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { useSidebarState } from '@/hooks/use-sidebar-state';
 import type { SharedData } from '@/types';
-import { usePage } from '@inertiajs/react';
-import type { ReactNode } from 'react';
 
 type Props = {
     children: ReactNode;

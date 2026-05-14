@@ -6,14 +6,14 @@ import { toast } from 'sonner';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
 import DigitalFileGenerator from './DigitalFileGenerator';
-import LoiImageUploader from './LoiImageUploader';
 import {
     fetchLoiStatusAction,
     handleCancelLoiAction,
     handleFileUploadAction,
     handleResubmitAction,
 } from './handler/LetterOfIntentHandler';
-import { LetterOfIntentData } from './type';
+import LoiImageUploader from './LoiImageUploader';
+import type { LetterOfIntentData } from './type';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {

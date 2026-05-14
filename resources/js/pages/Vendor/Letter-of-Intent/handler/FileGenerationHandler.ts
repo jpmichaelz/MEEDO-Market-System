@@ -1,4 +1,4 @@
-import { FormData } from '../type';
+import type { FormData } from '../type';
 
 export const formatName = (name: string) => {
     if (!name) return '';

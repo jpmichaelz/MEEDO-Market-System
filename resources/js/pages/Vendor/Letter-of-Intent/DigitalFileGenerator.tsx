@@ -7,7 +7,7 @@ import {
     handlePrintAction,
     isFormInvalid,
 } from './handler/FileGenerationHandler';
-import { FormData, PageProps } from './type';
+import type { FormData, PageProps } from './type';
 
 export default function DigitalFileGenerator() {
     const [isPrinting, setIsPrinting] = useState(false);
@@ -24,7 +24,7 @@ export default function DigitalFileGenerator() {
     // Memoized generated body to prevent recalculation
     const loiGeneratedBody = useMemo(
         () => generateLoiBody(data),
-        [data.recipient, data.address, data.stallLocation, data.section],
+        [data],
     );
 
     // Simplified print handler to prevent double opening

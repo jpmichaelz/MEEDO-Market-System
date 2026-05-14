@@ -43,11 +43,7 @@ const RecentActivitiesWidget: React.FC<RecentActivitiesWidgetProps> = ({
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
-        fetchRecentActivities();
-    }, []);
-
-    const fetchRecentActivities = async () => {
+    const fetchRecentActivities = React.useCallback(async () => {
         try {
             setLoading(true);
             const response = await fetch('/activity-logs/recent');
@@ -63,7 +59,11 @@ const RecentActivitiesWidget: React.FC<RecentActivitiesWidgetProps> = ({
         } finally {
             setLoading(false);
         }
-    };
+    }, [limit]);
+
+    useEffect(() => {
+        fetchRecentActivities();
+    }, [fetchRecentActivities]);
 
     const getBadgeColorClass = (color: string) => {
         const colorMap: Record<string, string> = {

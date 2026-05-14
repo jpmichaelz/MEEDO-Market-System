@@ -1,6 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Bell, CheckCircle2, Filter, RefreshCw, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -50,43 +50,48 @@ export default function NotificationsPage() {
         date_to: '',
     });
 
-    const { auth } = usePage<SharedData>().props;
+    const { props } = usePage<SharedData>();
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { auth } = props;
 
-    const fetchNotifications = async (applyFilters = false) => {
-        setLoading(true);
-        try {
-            const params = new URLSearchParams();
-            if (applyFilters) {
-                Object.entries(filters).forEach(([key, value]) => {
-                    if (value) params.append(key, value);
-                });
-            }
+    const fetchNotifications = useCallback(
+        async (applyFilters = false) => {
+            setLoading(true);
+            try {
+                const params = new URLSearchParams();
+                if (applyFilters) {
+                    Object.entries(filters).forEach(([key, value]) => {
+                        if (value) params.append(key, value);
+                    });
+                }
 
-            const response = await fetch(
-                `/notifications${params.toString() ? '?' + params.toString() : ''}`,
-                {
-                    headers: {
-                        Accept: 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest',
+                const response = await fetch(
+                    `/notifications${params.toString() ? '?' + params.toString() : ''}`,
+                    {
+                        headers: {
+                            Accept: 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
                     },
-                },
-            );
-            const data = await response.json();
-            setNotifications(data.notifications || []);
-            setUnreadCount(data.unread_count || 0);
-        } catch (error) {
-            console.error('Failed to fetch notifications:', error);
-            setNotifications([]);
-        } finally {
-            setLoading(false);
-        }
-    };
+                );
+                const data = await response.json();
+                setNotifications(data.notifications || []);
+                setUnreadCount(data.unread_count || 0);
+            } catch (error) {
+                console.error('Failed to fetch notifications:', error);
+                setNotifications([]);
+            } finally {
+                setLoading(false);
+            }
+        },
+        [filters],
+    );
 
     useEffect(() => {
         fetchNotifications();
-    }, []);
+    }, [fetchNotifications]);
 
-    const handleMarkAsRead = async (notificationId: string) => {
+    const handleMarkAsRead = useCallback(async (notificationId: string) => {
         try {
             const response = await fetch(
                 `/notifications/${notificationId}/read`,
@@ -113,7 +118,20 @@ export default function NotificationsPage() {
         } catch (error) {
             console.error('Failed to mark as read:', error);
         }
-    };
+    }, []);
+
+    const handleNotificationClick = useCallback(
+        (notification: Notification) => {
+            if (!notification.read) {
+                handleMarkAsRead(notification.id);
+            }
+
+            if (notification.url) {
+                window.location.href = notification.url;
+            }
+        },
+        [handleMarkAsRead],
+    );
 
     const handleMarkAllAsRead = async () => {
         try {
@@ -173,16 +191,6 @@ export default function NotificationsPage() {
             await handleDelete(id);
         }
         setSelectedNotifications([]);
-    };
-
-    const handleNotificationClick = (notification: Notification) => {
-        if (!notification.read) {
-            handleMarkAsRead(notification.id);
-        }
-
-        if (notification.url) {
-            window.location.href = notification.url;
-        }
     };
 
     const getNotificationIcon = (icon?: string, type?: string) => {
@@ -444,6 +452,9 @@ export default function NotificationsPage() {
                         notifications.map((notification) => (
                             <Card
                                 key={notification.id}
+                                onClick={() =>
+                                    handleNotificationClick(notification)
+                                }
                                 className={`cursor-pointer transition-all hover:shadow-md ${
                                     !notification.read
                                         ? 'bg-blue-50 border-blue-200'

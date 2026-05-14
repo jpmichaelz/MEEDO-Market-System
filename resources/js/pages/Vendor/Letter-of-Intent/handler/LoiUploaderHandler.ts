@@ -1,4 +1,4 @@
-import { LetterOfIntentData } from '../type';
+import type { LetterOfIntentData } from '../type';
 
 /**
  * Handlers for LOI Image Uploader

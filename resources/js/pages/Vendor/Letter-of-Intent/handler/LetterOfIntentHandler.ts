@@ -6,7 +6,7 @@ import {
     status,
     upload,
 } from '@/routes/vendor/letter-of-intent';
-import { LetterOfIntentData } from '../type';
+import type { LetterOfIntentData } from '../type';
 
 /**
  * Handlers for LetterOfIntent parent component

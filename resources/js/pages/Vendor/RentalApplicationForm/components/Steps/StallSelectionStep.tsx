@@ -1,4 +1,3 @@
-import { LoadingAndErrorState } from '@/components/ui/loading';
 import axios from 'axios';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -6,6 +5,7 @@ import {
     TransformWrapper,
     useControls,
 } from 'react-zoom-pan-pinch';
+import { LoadingAndErrorState } from '@/components/ui/loading';
 import { useMapHandlers } from '../../handlers/useMapHandlers';
 import type { Stall } from '../../types';
 import EstablishmentFilter from '../map/EstablishmentFilter';

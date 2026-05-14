@@ -19,13 +19,11 @@ import {
 
 interface PaymentsHistoryTableProps {
     filteredPayments: Payment[];
-    selectedPayment: Payment | null;
     setSelectedPayment: (payment: Payment | null) => void;
 }
 
 export default function PaymentsHistoryTable({
     filteredPayments,
-    selectedPayment,
     setSelectedPayment,
 }: PaymentsHistoryTableProps) {
     return (

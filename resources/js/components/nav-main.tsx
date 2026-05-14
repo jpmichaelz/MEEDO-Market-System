@@ -21,7 +21,22 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
     const [expandedItems, setExpandedItems] = useState<Set<string>>(() => {
         try {
             const saved = localStorage.getItem('sidebar-expanded-items');
-            return saved ? new Set(JSON.parse(saved)) : new Set();
+            const initialSet = saved
+                ? new Set(JSON.parse(saved))
+                : new Set<string>();
+
+            // Auto-expand items that have active children
+            items.forEach((item) => {
+                if (
+                    item.children?.some(
+                        (child) => child.href && isCurrentUrl(child.href),
+                    )
+                ) {
+                    initialSet.add(item.title);
+                }
+            });
+
+            return initialSet;
         } catch {
             return new Set();
         }
@@ -34,26 +49,40 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
         );
     }, [expandedItems]);
 
+    // Auto-expand when URL changes
     useEffect(() => {
-        setExpandedItems((prevExpanded) => {
-            const newExpanded = new Set(prevExpanded);
-            items.forEach((item) => {
-                if (
-                    item.children?.some(
-                        (child) => child.href && isCurrentUrl(child.href),
-                    )
-                ) {
-                    newExpanded.add(item.title);
-                }
-            });
-            return newExpanded;
+        let changed = false;
+        const newExpanded = new Set(expandedItems);
+
+        items.forEach((item) => {
+            if (
+                item.children?.some(
+                    (child) => child.href && isCurrentUrl(child.href),
+                ) &&
+                !newExpanded.has(item.title)
+            ) {
+                newExpanded.add(item.title);
+                changed = true;
+            }
         });
-    }, [items, isCurrentUrl]);
+
+        if (changed) {
+            // Defer state update to avoid cascading render warning
+            const timer = setTimeout(() => {
+                setExpandedItems(newExpanded);
+            }, 0);
+            return () => clearTimeout(timer);
+        }
+    }, [isCurrentUrl, items, expandedItems]);
 
     const toggleExpanded = (title: string) => {
         setExpandedItems((prev) => {
             const newSet = new Set(prev);
-            newSet.has(title) ? newSet.delete(title) : newSet.add(title);
+            if (newSet.has(title)) {
+                newSet.delete(title);
+            } else {
+                newSet.add(title);
+            }
             return newSet;
         });
     };

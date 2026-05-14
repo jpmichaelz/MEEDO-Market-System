@@ -52,7 +52,7 @@ export default function RegisterAccount({
 
     // Show toast notifications only on submission and set visual errors
     useEffect(() => {
-        if (!hasSubmitted) return; // Only run after submission attempt
+        if (!hasSubmitted) return;
 
         const allErrors = { ...formErrors, ...errors };
         const errorEntries = Object.entries(allErrors).filter(
@@ -72,19 +72,26 @@ export default function RegisterAccount({
                 duration: 5000,
             });
 
-            // Set visual errors immediately
+            // Set visual errors
             const newVisualErrors: Record<string, boolean> = {};
             errorEntries.forEach(([field]) => {
                 newVisualErrors[field] = true;
             });
-            setVisualErrors(newVisualErrors);
+
+            // Defer state update to avoid cascading render warning
+            const visualTimer = setTimeout(() => {
+                setVisualErrors(newVisualErrors);
+            }, 0);
 
             // Clear visual errors after 3 seconds
             const timer = setTimeout(() => {
                 setVisualErrors({});
             }, 3000);
 
-            return () => clearTimeout(timer);
+            return () => {
+                clearTimeout(visualTimer);
+                clearTimeout(timer);
+            };
         }
     }, [formErrors, errors, hasSubmitted]);
 

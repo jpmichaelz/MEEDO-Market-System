@@ -45,16 +45,20 @@ export default function ProcessPaymentModal({
     const [errors, setErrors] = useState<Record<string, string>>({});
 
     useEffect(() => {
-        if (payment) {
-            setFormData({
-                paymentId: payment.id,
-                amount: (payment.balance || payment.amount).toString(),
-                paymentMethod: 'cash',
-                paymentDate: new Date().toISOString().split('T')[0],
-                notes: `Payment for ${payment.vendorName} - ${payment.stallNumber}`,
-            });
+        if (payment && payment.id !== formData.paymentId) {
+            // Defer state update to avoid cascading render warning
+            const timer = setTimeout(() => {
+                setFormData({
+                    paymentId: payment.id,
+                    amount: (payment.balance || payment.amount).toString(),
+                    paymentMethod: 'cash',
+                    paymentDate: new Date().toISOString().split('T')[0],
+                    notes: `Payment for ${payment.vendorName} - ${payment.stallNumber}`,
+                });
+            }, 0);
+            return () => clearTimeout(timer);
         }
-    }, [payment]);
+    }, [payment, formData.paymentId]);
 
     const handleInputChange = (
         field: keyof ProcessPaymentData,
