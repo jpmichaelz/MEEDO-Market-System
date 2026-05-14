@@ -27,12 +27,14 @@ interface VendorTableListProps {
     handleDeleteVendor: (vendor: vendor, event?: React.MouseEvent) => void;
     handleViewVendor: (vendor: vendor) => void;
     handleToggleApproval: (vendor: vendor, checked: boolean) => void;
+    onUpdateVendors?: () => void;
 }
 
-// Global ref to store the handleToggleApproval function
+// Global refs to store functions for the static BulkActionsComponent
 let handleToggleApprovalRef:
     | ((vendor: vendor, checked: boolean) => void)
     | null = null;
+let onUpdateVendorsRef: (() => void) | null = null;
 
 // BulkActions component defined outside to prevent recreation during render
 interface BulkActionsProps {
@@ -46,6 +48,7 @@ const BulkActionsComponent = React.memo(
             selectedRows={selectedRows}
             onClearSelection={onClearSelection}
             handleToggleApproval={handleToggleApprovalRef!}
+            onUpdateVendors={onUpdateVendorsRef || undefined}
         />
     ),
 );
@@ -57,6 +60,7 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
     handleDeleteVendor,
     handleViewVendor,
     handleToggleApproval,
+    onUpdateVendors,
 }: VendorTableListProps) => {
     // LOI validation hook
     const { handleApprovalWithLoiCheck, getVendorName } = useLoiUploaded();
@@ -68,13 +72,15 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
         null,
     );
 
-    // Update the ref whenever handleToggleApproval changes
+    // Update the refs whenever dependencies change
     React.useEffect(() => {
         handleToggleApprovalRef = handleToggleApproval;
+        onUpdateVendorsRef = onUpdateVendors || null;
         return () => {
             handleToggleApprovalRef = null;
+            onUpdateVendorsRef = null;
         };
-    }, [handleToggleApproval]);
+    }, [handleToggleApproval, onUpdateVendors]);
 
     // Show LOI validation dialog
     const showLoiDialog = (vendor: vendor) => {
