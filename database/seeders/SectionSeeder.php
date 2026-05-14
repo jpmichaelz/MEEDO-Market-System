@@ -50,6 +50,6 @@ class SectionSeeder extends Seeder
             ]);
         }
 
-        $this->command->info('✅ Created ' . count($sections) . ' market sections');
+        $this->command->info('✅ Created '.count($sections).' market sections');
     }
 }

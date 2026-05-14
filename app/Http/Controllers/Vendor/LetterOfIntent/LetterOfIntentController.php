@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Vendor\LetterOfIntent;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\VendorRequest\StoreLoiUploadImageRequest;
-use App\Models\LetterOfIntent;
-use App\Models\User;
 use App\Models\Establishment;
+use App\Models\LetterOfIntent;
 use App\Models\Section;
+use App\Models\User;
 use App\Notifications\NewVendorAlert;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -56,7 +56,7 @@ class LetterOfIntentController extends Controller
                 ->first();
 
             if ($loi) {
-                $loi->image_url = asset('storage/' . $loi->file_path);
+                $loi->image_url = asset('storage/'.$loi->file_path);
             }
 
             return response()->json([
@@ -69,7 +69,7 @@ class LetterOfIntentController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to get LOI status: ' . $e->getMessage(),
+                'message' => 'Failed to get LOI status: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -133,10 +133,10 @@ class LetterOfIntentController extends Controller
                     'approval_status' => 'pending',
                 ]);
 
-                $letterOfIntent->image_url = asset('storage/' . $letterOfIntent->file_path);
+                $letterOfIntent->image_url = asset('storage/'.$letterOfIntent->file_path);
 
                 // Notify all Market Supervisors - optimized to use lazy collection
-                $vendorName = Auth::user()->first_name . ' ' . Auth::user()->last_name;
+                $vendorName = Auth::user()->first_name.' '.Auth::user()->last_name;
                 User::where('role', 'market_supervisor')
                     ->cursor()
                     ->each(function ($supervisor) use ($vendorName) {
@@ -152,7 +152,7 @@ class LetterOfIntentController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to upload file: ' . $e->getMessage(),
+                'message' => 'Failed to upload file: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -219,7 +219,7 @@ class LetterOfIntentController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to cancel LOI: ' . $e->getMessage(),
+                'message' => 'Failed to cancel LOI: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -266,7 +266,7 @@ class LetterOfIntentController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to clear LOI for resubmission: ' . $e->getMessage(),
+                'message' => 'Failed to clear LOI for resubmission: '.$e->getMessage(),
             ], 500);
         }
     }

@@ -10,7 +10,6 @@ use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\get;
 use function Pest\Laravel\post;
 use function Pest\Laravel\put;
-use function Pest\Laravel\withoutMiddleware;
 
 test('can get occupied stalls', function () {
     // Create authenticated user
