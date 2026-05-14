@@ -30,6 +30,6 @@ class EstablishmentSeeder extends Seeder
             ]);
         }
 
-        $this->command->info('✅ Created '.count($establishments).' establishments');
+        $this->command->info('✅ Created ' . count($establishments) . ' establishments');
     }
 }

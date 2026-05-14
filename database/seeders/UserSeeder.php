@@ -58,6 +58,6 @@ class UserSeeder extends Seeder
      */
     private function generatePhoneNumber(): string
     {
-        return '09'.rand(100000000, 999999999);
+        return '09' . rand(100000000, 999999999);
     }
 }

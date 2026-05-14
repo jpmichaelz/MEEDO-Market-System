@@ -24,7 +24,12 @@ export interface Stall {
     name: string;
     status: 'available' | 'occupied' | 'reserved' | 'maintenance';
     stall_number: string;
-    establishment: 'public_market' | 'public_gymnasium' | 'bus_terminal' | 'lambago_cafe_barangay_6' | 'lambago_cafe_barangay_3';
+    establishment:
+        | 'public_market'
+        | 'public_gymnasium'
+        | 'bus_terminal'
+        | 'lambago_cafe_barangay_6'
+        | 'lambago_cafe_barangay_3';
     rental_rate: number;
     x?: number;
     y?: number;
@@ -95,13 +100,20 @@ export interface Filters {
     dateSortFilter: '' | 'asc' | 'desc';
 }
 
-import { 
-    STALL_STATUS, 
-    getStallStatusSvg, 
-    ESTABLISHMENT_MAPS, 
+import {
+    ESTABLISHMENT_MAPS,
+    STALL_STATUS,
     STATUS_COLORS,
     type StallColors,
-    applyStallStyling
+    applyStallStyling,
+    getStallStatusSvg,
 } from '@/utils/stallStatus';
 
-export { STALL_STATUS, getStallStatusSvg, ESTABLISHMENT_MAPS, STATUS_COLORS, type StallColors, applyStallStyling };
+export {
+    ESTABLISHMENT_MAPS,
+    STALL_STATUS,
+    STATUS_COLORS,
+    applyStallStyling,
+    getStallStatusSvg,
+    type StallColors,
+};

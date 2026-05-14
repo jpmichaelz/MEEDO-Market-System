@@ -1,26 +1,20 @@
 import { useForm, usePage } from '@inertiajs/react';
 import { FileText, InfoIcon, Loader2, Printer } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
-
-interface PageProps {
-    auth: {
-        user: {
-            first_name: string;
-            last_name: string;
-            vendor?: {
-                address?: string;
-            };
-        };
-    };
-    [key: string]: unknown;
-}
+import {
+    formatName,
+    generateLoiBody,
+    handlePrintAction,
+    isFormInvalid,
+} from './handler/FileGenerationHandler';
+import { FormData, PageProps } from './type';
 
 export default function DigitalFileGenerator() {
     const [isPrinting, setIsPrinting] = useState(false);
     const page = usePage<PageProps>();
-    const auth = page.props.auth;
+    const { auth, establishments = [], sections = [] } = page.props;
 
-    const { data, setData } = useForm({
+    const { data, setData } = useForm<FormData>({
         recipient: `${auth?.user?.first_name || ''} ${auth?.user?.last_name || ''}`,
         address: auth?.user?.vendor?.address || '',
         stallLocation: '',
@@ -28,40 +22,15 @@ export default function DigitalFileGenerator() {
     });
 
     // Memoized generated body to prevent recalculation
-    const loiGeneratedBody = useMemo(() => {
-        if (!data.recipient || !data.address || !data.stallLocation) return '';
-
-        return `Ako si ${data.recipient}, nagpuyo sa ${data.address}, nagpangayo og pormal nga pagtugot gikan sa inyong buhatan alang sa pag-abang og stall sa Balingasag Public Market. Gusto nako ipahibalo nga interesado ko sa pag-negosyo sulod sa ${data.stallLocation}, sa ${data.section} section sa palengke. Ako nagpasalig nga magtuman sa tanan nga regulasyon ug polisiya sa palengke. Dako akong pagpasalamat sa inyong panahon ug konsiderasyon.`;
-    }, [data.recipient, data.address, data.stallLocation, data.section]);
+    const loiGeneratedBody = useMemo(
+        () => generateLoiBody(data),
+        [data.recipient, data.address, data.stallLocation, data.section],
+    );
 
     // Simplified print handler to prevent double opening
     const handlePrint = useCallback(async () => {
-        if (!data.recipient || !data.address || !data.stallLocation) {
-            return;
-        }
-
-        setIsPrinting(true);
-
-        try {
-            const params = new URLSearchParams({
-                recipient: data.recipient,
-                address: data.address,
-                body: loiGeneratedBody,
-            });
-
-            // Simply open the PDF in a new tab - let browser handle print dialog
-            window.open(
-                `/vendor/letter-of-intent/download?${params.toString()}`,
-                '_blank',
-            );
-
-            // Reset printing state after a short delay
-            setTimeout(() => setIsPrinting(false), 2000);
-        } catch (error) {
-            console.error('Failed to open PDF:', error);
-            setIsPrinting(false);
-        }
-    }, [data.recipient, data.address, data.stallLocation, loiGeneratedBody]);
+        await handlePrintAction(data, loiGeneratedBody, setIsPrinting);
+    }, [data, loiGeneratedBody]);
 
     return (
         <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
@@ -135,17 +104,19 @@ export default function DigitalFileGenerator() {
                             }
                         >
                             <option value="">-- Select Location --</option>
-                            <option value="Balingasag Public Market">
-                                Balingasag Public Market
-                            </option>
-                            <option value="Bus Terminal">Bus Terminal</option>
-                            <option value="Public Gymnasium">
-                                Public Gymnasium
-                            </option>
+                            {establishments.map((establishment) => (
+                                <option
+                                    key={establishment.id}
+                                    value={establishment.name}
+                                >
+                                    {formatName(establishment.name)}
+                                </option>
+                            ))}
                         </select>
                     </div>
 
-                    {data.stallLocation === 'Balingasag Public Market' && (
+                    {(data.stallLocation === 'Balingasag Public Market' ||
+                        data.stallLocation === 'public_market') && (
                         <div>
                             <label className="text-xs font-medium text-gray-700 dark:text-gray-300 block mb-1">
                                 Section
@@ -158,10 +129,14 @@ export default function DigitalFileGenerator() {
                                 }
                             >
                                 <option value="">-- Select Section --</option>
-                                <option value="Vegetables">Vegetables</option>
-                                <option value="Meat Shops">Meat Shops</option>
-                                <option value="Snacks">Snacks</option>
-                                <option value="Drinks">Drinks</option>
+                                {sections.map((section) => (
+                                    <option
+                                        key={section.section_id}
+                                        value={section.section_name}
+                                    >
+                                        {section.section_name}
+                                    </option>
+                                ))}
                             </select>
                         </div>
                     )}
@@ -170,21 +145,9 @@ export default function DigitalFileGenerator() {
                 <button
                     type="button"
                     onClick={handlePrint}
-                    disabled={
-                        !data.recipient ||
-                        !data.address ||
-                        !data.stallLocation ||
-                        (data.stallLocation === 'Balingasag Public Market' &&
-                            !data.section) ||
-                        isPrinting
-                    }
+                    disabled={isFormInvalid(data, isPrinting)}
                     className={`w-full py-3 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 mt-6 ${
-                        !data.recipient ||
-                        !data.address ||
-                        !data.stallLocation ||
-                        (data.stallLocation === 'Balingasag Public Market' &&
-                            !data.section) ||
-                        isPrinting
+                        isFormInvalid(data, isPrinting)
                             ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
                             : 'bg-blue-600 text-white hover:bg-blue-700'
                     }`}

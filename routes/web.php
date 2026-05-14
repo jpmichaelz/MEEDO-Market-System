@@ -31,6 +31,7 @@ use App\Http\Controllers\Vendor\RentalApplication\ShowRentalApplicationControlle
 // === REVENUE CLERK COLLECTOR ===
 use App\Http\Controllers\Vendor\RentalApplication\StoreRentalApplicationController;
 use App\Http\Controllers\Vendor\VendorPaymentController\PaymentHistoryController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 // === SHARED ===
 use Inertia\Inertia;
@@ -44,9 +45,9 @@ Route::get('/', function () {
 
 // User authentication check endpoint
 Route::get('/user', function () {
-    if (auth()->check()) {
+    if (Auth::check()) {
         return response()->json([
-            'user' => auth()->user(),
+            'user' => Auth::user(),
             'authenticated' => true,
         ]);
     }

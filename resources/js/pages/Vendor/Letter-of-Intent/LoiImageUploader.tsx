@@ -8,60 +8,13 @@ import {
     UploadCloud,
     XCircle,
 } from 'lucide-react';
-import { memo, useCallback } from 'react';
-
-interface LetterOfIntentData {
-    loi_id: number;
-    approval_status: 'pending' | 'approved' | 'rejected' | 'cancelled';
-    file_name: string;
-    file_size: number;
-    image_url?: string;
-    review_date?: string;
-    reviewed_by?: string;
-}
-
-interface LoiImageUploaderProps {
-    fileInputRef: React.RefObject<HTMLInputElement | null>;
-    fileName: string | null;
-    selectedFile: File | null;
-    isUploading: boolean;
-    onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-    onFileUpload: () => void;
-    onCancel?: () => void;
-    onResubmit?: () => void;
-    onCancelLoi?: () => void;
-    currentLoi: LetterOfIntentData | null;
-    isLoading: boolean;
-    vendorApprovalStatus: 'pending' | 'approved' | 'rejected' | 'cancelled';
-}
-
-// Memoized status configuration to prevent recreation
-const statusConfig = {
-    pending: {
-        color: 'bg-amber-50 text-amber-700 border-amber-200',
-        icon: <Clock size={16} />,
-        label: 'Pending Review',
-        message: 'Your document is currently being verified.',
-    },
-    approved: {
-        color: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        icon: <CheckCircle size={16} />,
-        label: 'Approved',
-        message: 'Your vendor account has been approved!',
-    },
-    rejected: {
-        color: 'bg-rose-50 text-rose-700 border-rose-200',
-        icon: <XCircle size={16} />,
-        label: 'Rejected',
-        message: 'Please re-upload your document.',
-    },
-    cancelled: {
-        color: 'bg-gray-50 text-gray-700 border-gray-200',
-        icon: <XCircle size={16} />,
-        label: 'Cancelled',
-        message: 'Your LOI submission has been cancelled.',
-    },
-} as const;
+import { memo, useCallback, useMemo } from 'react';
+import {
+    handleViewSelectedFile,
+    handleViewUploadedFile,
+    statusConfig,
+} from './handler/LoiUploaderHandler';
+import { LoiImageUploaderProps } from './type';
 
 const LoiImageUploader = memo(function LoiImageUploader({
     fileInputRef,
@@ -77,18 +30,26 @@ const LoiImageUploader = memo(function LoiImageUploader({
     isLoading,
     vendorApprovalStatus,
 }: LoiImageUploaderProps) {
-    // Memoized handlers to prevent unnecessary re-renders
-    const handleViewUploaded = useCallback(() => {
-        if (!currentLoi?.image_url) return;
-        window.open(currentLoi.image_url, '_blank', 'noopener,noreferrer');
-    }, [currentLoi]);
+    // Memoized status icons to keep them in the component
+    const statusIcons = useMemo(
+        () => ({
+            pending: <Clock size={16} />,
+            approved: <CheckCircle size={16} />,
+            rejected: <XCircle size={16} />,
+            cancelled: <XCircle size={16} />,
+        }),
+        [],
+    );
 
-    const handleViewSelected = useCallback(() => {
-        if (!selectedFile) return;
-        const url = URL.createObjectURL(selectedFile);
-        window.open(url, '_blank', 'noopener,noreferrer');
-        setTimeout(() => URL.revokeObjectURL(url), 10_000);
-    }, [selectedFile]);
+    // Memoized handlers
+    const onViewUploaded = useCallback(
+        () => handleViewUploadedFile(currentLoi),
+        [currentLoi],
+    );
+    const onViewSelected = useCallback(
+        () => handleViewSelectedFile(selectedFile),
+        [selectedFile],
+    );
 
     // Show loading state
     if (isLoading) {
@@ -103,12 +64,14 @@ const LoiImageUploader = memo(function LoiImageUploader({
     if (currentLoi) {
         const currentStatus =
             statusConfig[vendorApprovalStatus] || statusConfig.pending;
+        const currentIcon =
+            statusIcons[vendorApprovalStatus] || statusIcons.pending;
 
         return (
             <div className="space-y-4">
                 <div className={`p-4 rounded-lg border ${currentStatus.color}`}>
                     <div className="flex items-center gap-2 mb-2">
-                        {currentStatus.icon}
+                        {currentIcon}
                         <h3 className="font-semibold text-sm">
                             {currentStatus.label}
                         </h3>
@@ -133,7 +96,7 @@ const LoiImageUploader = memo(function LoiImageUploader({
                     <div className="flex gap-2 mt-3">
                         <button
                             type="button"
-                            onClick={handleViewUploaded}
+                            onClick={onViewUploaded}
                             disabled={!currentLoi.image_url}
                             className={`group relative inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all duration-200 ${
                                 currentLoi.image_url
@@ -248,64 +211,63 @@ const LoiImageUploader = memo(function LoiImageUploader({
                                 type="button"
                                 onClick={(e) => {
                                     e.stopPropagation();
-                                    handleViewSelected();
+                                    onCancel?.();
                                 }}
-                                disabled={!selectedFile}
-                                className="inline-flex items-center gap-1 rounded border px-2 py-1 text-xs font-medium border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+                                className="text-red-500 hover:text-red-700 transition-colors"
                             >
-                                <Eye size={12} />
-                                View
+                                <XCircle size={16} />
                             </button>
-                            {onCancel && (
-                                <button
-                                    type="button"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        onCancel();
-                                    }}
-                                    disabled={isUploading}
-                                    className="inline-flex items-center gap-1 rounded border px-2 py-1 text-xs font-medium border-red-200 bg-white text-red-600 hover:bg-red-50"
-                                >
-                                    <XCircle size={12} />
-                                    Cancel
-                                </button>
-                            )}
                         </div>
                     ) : (
                         <div>
-                            <p className="text-sm font-medium text-gray-700">
-                                Drop your signed file here
+                            <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                Click to upload or drag and drop
                             </p>
-                            <p className="text-xs text-gray-500 mt-1">
-                                PDF, PNG, JPG (Max 5MB)
+                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                PDF, PNG, JPG up to 5MB
                             </p>
                         </div>
                     )}
                 </div>
 
-                <button
-                    disabled={!fileName || isUploading}
-                    onClick={onFileUpload}
-                    className={`mt-4 w-full py-3 rounded-lg font-medium text-white transition-colors flex items-center justify-center gap-2 ${
-                        fileName && !isUploading
-                            ? 'bg-blue-600 hover:bg-blue-700'
-                            : 'bg-gray-300 cursor-not-allowed'
-                    }`}
-                >
-                    {isUploading ? (
-                        <>
-                            <Loader2 size={16} className="animate-spin" />
-                            Uploading...
-                        </>
-                    ) : (
-                        'Confirm Submission'
+                <div className="mt-6 flex gap-3">
+                    <button
+                        type="button"
+                        onClick={onFileUpload}
+                        disabled={!selectedFile || isUploading}
+                        className={`flex-1 py-2.5 rounded-lg font-medium transition-all flex items-center justify-center gap-2 ${
+                            !selectedFile || isUploading
+                                ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                                : 'bg-blue-600 text-white hover:bg-blue-700 shadow-sm'
+                        }`}
+                    >
+                        {isUploading ? (
+                            <>
+                                <Loader2 size={16} className="animate-spin" />
+                                Uploading...
+                            </>
+                        ) : (
+                            <>
+                                <UploadCloud size={16} />
+                                Confirm Upload
+                            </>
+                        )}
+                    </button>
+
+                    {selectedFile && (
+                        <button
+                            type="button"
+                            onClick={onViewSelected}
+                            className="px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-colors flex items-center gap-2"
+                        >
+                            <Eye size={16} />
+                            Preview
+                        </button>
                     )}
-                </button>
+                </div>
             </div>
         </div>
     );
 });
-
-LoiImageUploader.displayName = 'LoiImageUploader';
 
 export default LoiImageUploader;

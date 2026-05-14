@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+    ANNUAL_GROSS_INCOME_OPTIONS,
     CIVIL_STATUS_OPTIONS,
     READONLY_CLASSES,
     SEX_OPTIONS,
@@ -69,15 +70,55 @@ const PersonalInfoStep: React.FC<PersonalInfoStepProps> = ({
 
             {/* Column 3: Financial & Contact */}
             <div className="space-y-1.5 sm:space-y-3.5">
-                <FormField
-                    id="annualGrossIncome"
-                    label="Annual gross income"
-                    value={vendorData?.annualGrossIncome || ''}
-                    onChange={(value: string) =>
-                        onChange('annualGrossIncome', value)
-                    }
-                    placeholder="e.g. 180000"
-                />
+                <div className="relative group">
+                    <SelectField
+                        id="annualGrossIncome"
+                        label="Annual gross income"
+                        value={
+                            ANNUAL_GROSS_INCOME_OPTIONS.some(
+                                (opt) =>
+                                    opt.value === vendorData?.annualGrossIncome,
+                            )
+                                ? vendorData?.annualGrossIncome
+                                : vendorData?.annualGrossIncome
+                                  ? 'other'
+                                  : ''
+                        }
+                        onChange={(value: string) => {
+                            if (value === 'other') {
+                                onChange('annualGrossIncome', '');
+                            } else {
+                                onChange('annualGrossIncome', value);
+                            }
+                        }}
+                        placeholder="Select or type Other"
+                        options={ANNUAL_GROSS_INCOME_OPTIONS}
+                    />
+                    {(!ANNUAL_GROSS_INCOME_OPTIONS.some(
+                        (opt) => opt.value === vendorData?.annualGrossIncome,
+                    ) ||
+                        vendorData?.annualGrossIncome === '') && (
+                        <div className="mt-1.5 animate-in fade-in slide-in-from-top-1 duration-200">
+                            <FormField
+                                id="annualGrossIncomeCustom"
+                                label="Specify Income (if other)"
+                                value={
+                                    ANNUAL_GROSS_INCOME_OPTIONS.some(
+                                        (opt) =>
+                                            opt.value ===
+                                            vendorData?.annualGrossIncome,
+                                    )
+                                        ? ''
+                                        : vendorData?.annualGrossIncome
+                                }
+                                onChange={(value: string) =>
+                                    onChange('annualGrossIncome', value)
+                                }
+                                placeholder="Enter custom amount"
+                            />
+                        </div>
+                    )}
+                </div>
                 <FormField
                     id="contact_number"
                     label="Contact number"

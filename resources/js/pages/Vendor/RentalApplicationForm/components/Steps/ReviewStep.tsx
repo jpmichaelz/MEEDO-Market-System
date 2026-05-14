@@ -1,4 +1,5 @@
 import React from 'react';
+import { ANNUAL_GROSS_INCOME_OPTIONS } from './common/constants';
 import { InfoIcon, ReviewItem } from './common/SharedComponents';
 import { formatCurrency } from './common/utils';
 import SelectedStallDisplay from './SelectedStallDisplay';
@@ -48,11 +49,16 @@ const ReviewStep: React.FC<ReviewStepProps> = ({ vendorData }) => (
                         <ReviewItem
                             label="Annual Income"
                             value={
-                                vendorData?.annualGrossIncome
+                                ANNUAL_GROSS_INCOME_OPTIONS.find(
+                                    (opt) =>
+                                        opt.value ===
+                                        vendorData?.annualGrossIncome,
+                                )?.label ||
+                                (vendorData?.annualGrossIncome
                                     ? formatCurrency(
                                           vendorData.annualGrossIncome,
                                       )
-                                    : '—'
+                                    : '—')
                             }
                         />
                         <ReviewItem
