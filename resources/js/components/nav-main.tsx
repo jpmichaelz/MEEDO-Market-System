@@ -22,7 +22,7 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
         try {
             const saved = localStorage.getItem('sidebar-expanded-items');
             const initialSet = saved
-                ? new Set(JSON.parse(saved))
+                ? new Set<string>(JSON.parse(saved))
                 : new Set<string>();
 
             // Auto-expand items that have active children
