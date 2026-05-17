@@ -4,13 +4,13 @@ namespace App\Exports;
 
 use App\Models\Stall;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class MarketStateExport implements FromCollection, WithHeadings, WithMapping, ShouldAutoSize, WithStyles
+class MarketStateExport implements FromCollection, ShouldAutoSize, WithHeadings, WithMapping, WithStyles
 {
     /**
      * @return \Illuminate\Support\Collection
@@ -20,9 +20,6 @@ class MarketStateExport implements FromCollection, WithHeadings, WithMapping, Sh
         return Stall::with(['section', 'establishment', 'stallRentals.vendor'])->get();
     }
 
-    /**
-     * @return array
-     */
     public function headings(): array
     {
         return [
@@ -41,7 +38,7 @@ class MarketStateExport implements FromCollection, WithHeadings, WithMapping, Sh
     }
 
     /**
-     * @var Stall $stall
+     * @var Stall
      */
     public function map($stall): array
     {
@@ -67,7 +64,7 @@ class MarketStateExport implements FromCollection, WithHeadings, WithMapping, Sh
     {
         return [
             // Style the first row as bold text.
-            1    => ['font' => ['bold' => true]],
+            1 => ['font' => ['bold' => true]],
         ];
     }
 }

@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers\MarketSupervisor\VendorManagement\WalkIn;
 
-use App\Http\Controllers\Controller;
 use App\Exports\MarketStateExport;
+use App\Http\Controllers\Controller;
 use App\Imports\WalkInVendorsImport;
-use App\Models\User;
-use App\Models\Vendor;
+use App\Models\RentalApplication;
 use App\Models\Stall;
 use App\Models\StallRental;
-use App\Models\RentalApplication;
+use App\Models\User;
+use App\Models\Vendor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -22,25 +22,23 @@ class WalkInController extends Controller
     /**
      * Export the current market state to Excel or CSV.
      *
-     * @param Request $request
      * @return \Symfony\Component\HttpFoundation\BinaryFileResponse
      */
     public function export(Request $request)
     {
         $format = $request->get('format', 'xlsx');
-        $fileName = 'market_state_' . now()->format('Y-m-d_H-i-s');
+        $fileName = 'market_state_'.now()->format('Y-m-d_H-i-s');
 
         if ($format === 'csv') {
-            return Excel::download(new MarketStateExport, $fileName . '.csv', \Maatwebsite\Excel\Excel::CSV);
+            return Excel::download(new MarketStateExport, $fileName.'.csv', \Maatwebsite\Excel\Excel::CSV);
         }
 
-        return Excel::download(new MarketStateExport, $fileName . '.xlsx', \Maatwebsite\Excel\Excel::XLSX);
+        return Excel::download(new MarketStateExport, $fileName.'.xlsx', \Maatwebsite\Excel\Excel::XLSX);
     }
 
     /**
      * Import walk-in vendors from Excel or CSV with partial import handling and validation.
      *
-     * @param Request $request
      * @return \Illuminate\Http\RedirectResponse
      */
     public function import(Request $request)
@@ -77,7 +75,7 @@ class WalkInController extends Controller
                 $vendorName = trim("$firstName $lastName") ?: 'Unknown Vendor';
 
                 // 1. Validate Email (Required for Vendor table)
-                if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                if (empty($email) || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
                     $failedRecords[] = [
                         'row' => $rowNum,
                         'name' => $vendorName,
@@ -85,6 +83,7 @@ class WalkInController extends Controller
                         'stall' => $stallRaw ?: 'None',
                         'reason' => 'A valid email address is required.',
                     ];
+
                     continue;
                 }
 
@@ -97,6 +96,7 @@ class WalkInController extends Controller
                         'stall' => $stallRaw ?: 'None',
                         'reason' => 'Email is duplicated within the uploaded file.',
                     ];
+
                     continue;
                 }
 
@@ -109,6 +109,7 @@ class WalkInController extends Controller
                         'stall' => $stallRaw ?: 'None',
                         'reason' => "Email '{$email}' already exists in the system.",
                     ];
+
                     continue;
                 }
 
@@ -116,9 +117,9 @@ class WalkInController extends Controller
 
                 // 4. Validate Stall if provided
                 $stallObj = null;
-                if (!empty($stallRaw)) {
+                if (! empty($stallRaw)) {
                     $stallObj = Stall::where('stall_id', $stallRaw)->orWhere('stall_number', $stallRaw)->first();
-                    if (!$stallObj) {
+                    if (! $stallObj) {
                         $failedRecords[] = [
                             'row' => $rowNum,
                             'name' => $vendorName,
@@ -126,6 +127,7 @@ class WalkInController extends Controller
                             'stall' => $stallRaw,
                             'reason' => "Stall ID/Number '{$stallRaw}' does not exist.",
                         ];
+
                         continue;
                     }
 
@@ -137,6 +139,7 @@ class WalkInController extends Controller
                             'stall' => $stallObj->stall_number ?: $stallRaw,
                             'reason' => 'Stall already occupied.',
                         ];
+
                         continue;
                     }
 
@@ -148,6 +151,7 @@ class WalkInController extends Controller
                             'stall' => $stallObj->stall_number ?: $stallRaw,
                             'reason' => "Stall '{$stallObj->stall_number}' is already assigned to another vendor in this import file.",
                         ];
+
                         continue;
                     }
 
@@ -158,14 +162,14 @@ class WalkInController extends Controller
                 DB::beginTransaction();
                 try {
                     // Generate unique username
-                    $baseUsername = Str::slug($firstName . $lastName);
+                    $baseUsername = Str::slug($firstName.$lastName);
                     if (empty($baseUsername)) {
                         $baseUsername = explode('@', $email)[0] ?? 'vendor';
                     }
                     $username = $baseUsername;
                     $counter = 1;
                     while (User::where('username', $username)->exists()) {
-                        $username = $baseUsername . $counter;
+                        $username = $baseUsername.$counter;
                         $counter++;
                     }
 
@@ -229,7 +233,7 @@ class WalkInController extends Controller
                         'name' => $vendorName,
                         'email' => $email,
                         'stall' => $stallRaw ?: 'None',
-                        'reason' => 'Database error: ' . $e->getMessage(),
+                        'reason' => 'Database error: '.$e->getMessage(),
                     ];
                 }
             }
@@ -243,12 +247,12 @@ class WalkInController extends Controller
             ];
 
             return back()->with([
-                'success' => 'Import completed with ' . count($successfulRecords) . ' successful and ' . count($failedRecords) . ' failed records.',
+                'success' => 'Import completed with '.count($successfulRecords).' successful and '.count($failedRecords).' failed records.',
                 'importResult' => $importResult,
             ]);
 
         } catch (\Exception $e) {
-            return back()->with('error', 'Import processing failed: ' . $e->getMessage());
+            return back()->with('error', 'Import processing failed: '.$e->getMessage());
         }
     }
 }

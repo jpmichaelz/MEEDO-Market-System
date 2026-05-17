@@ -3,13 +3,12 @@
 namespace App\Http\Controllers\MarketSupervisor\VendorManagement\Walkin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
-use Maatwebsite\Excel\Facades\Excel;
 use App\Imports\WalkInVendorsImport;
-use App\Models\Vendor;
 use App\Models\Stall;
+use App\Models\Vendor;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Facades\Excel;
 
 class WalkinDupCheckerController extends Controller
 {
@@ -22,9 +21,10 @@ class WalkinDupCheckerController extends Controller
 
         try {
             Excel::import(new WalkInVendorsImport, $request->file('file'));
+
             return back()->with('success', 'Import completed successfully!');
         } catch (\Exception $e) {
-            return back()->with('error', 'Import failed: ' . $e->getMessage());
+            return back()->with('error', 'Import failed: '.$e->getMessage());
         }
     }
 
@@ -41,7 +41,7 @@ class WalkinDupCheckerController extends Controller
 
             $duplicates = [];
             $errors = [];
-            
+
             $fileEmails = [];
             $fileStalls = [];
 
@@ -49,14 +49,14 @@ class WalkinDupCheckerController extends Controller
             $existingEmails = Vendor::pluck('email')->filter()->toArray();
             $occupiedStalls = Stall::where('status', 'occupied')->pluck('stall_id')->toArray();
 
-            $import = new WalkInVendorsImport();
+            $import = new WalkInVendorsImport;
             $rules = method_exists($import, 'rules') ? $import->rules() : [];
 
             foreach ($rows as $index => $row) {
                 $rowNum = $index + 2; // +1 for 0-index, +1 for heading row
-                
+
                 // Validate format using rules from the import class
-                if (!empty($rules)) {
+                if (! empty($rules)) {
                     $validator = Validator::make($row, $rules);
                     if ($validator->fails()) {
                         foreach ($validator->errors()->all() as $errorMsg) {
@@ -75,7 +75,7 @@ class WalkinDupCheckerController extends Controller
                     } else {
                         $fileEmails[] = $email;
                     }
-                    
+
                     // 2. Check existing email in DB
                     if (in_array($email, $existingEmails)) {
                         $duplicates[] = "Row {$rowNum}: Email '{$email}' already exists in the system.";
@@ -114,7 +114,7 @@ class WalkinDupCheckerController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Failed to process file: ' . $e->getMessage()
+                'message' => 'Failed to process file: '.$e->getMessage(),
             ], 500);
         }
     }

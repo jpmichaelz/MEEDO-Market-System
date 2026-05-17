@@ -3,7 +3,6 @@
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\Head\CreateUserController;
 use App\Http\Controllers\Head\DashboardController;
-
 // === HEAD ===
 use App\Http\Controllers\Head\DeleteUserController;
 use App\Http\Controllers\Head\UpdateUserController;
@@ -11,7 +10,6 @@ use App\Http\Controllers\Head\UserManagement\ShowUserController;
 use App\Http\Controllers\Head\UserManagement\ViewUsersController;
 use App\Http\Controllers\MarketSupervisor\DashboardController as MarketSupervisorDashboardController;
 use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentController;
-
 // === VENDOR ===
 use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentReportsController;
 use App\Http\Controllers\MarketSupervisor\RentalApplication\UpdateRentalApplicationController;
@@ -19,10 +17,10 @@ use App\Http\Controllers\MarketSupervisor\RentalApplication\ViewRentalApplicatio
 use App\Http\Controllers\MarketSupervisor\StallMappingController;
 use App\Http\Controllers\MarketSupervisor\UpdateApprovalController;
 use App\Http\Controllers\MarketSupervisor\VendorManagement\DeleteVendorController;
-
 // === MARKET SUPERVISOR ===
 use App\Http\Controllers\MarketSupervisor\VendorManagement\VendorController;
 use App\Http\Controllers\MarketSupervisor\VendorManagement\VendorDetailsController;
+use App\Http\Controllers\MarketSupervisor\VendorManagement\WalkIn\WalkInController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\RevenueClerkCollectorController\Dashboard\DashboardController as RCCDashboardController;
 use App\Http\Controllers\RevenueClerkCollectorController\PaymentsHistory\PaymentsHistoryController;
@@ -31,14 +29,11 @@ use App\Http\Controllers\Vendor\LetterOfIntent\LetterOfIntentController;
 use App\Http\Controllers\Vendor\MyStall\MyStallController;
 use App\Http\Controllers\Vendor\RentalApplication\DeleteRentalApplicationController;
 use App\Http\Controllers\Vendor\RentalApplication\ShowRentalApplicationController;
-use App\Http\Controllers\MarketSupervisor\VendorManagement\WalkIn\WalkInController;
-
 // === REVENUE CLERK COLLECTOR ===
 use App\Http\Controllers\Vendor\RentalApplication\StoreRentalApplicationController;
 use App\Http\Controllers\Vendor\VendorPaymentController\PaymentHistoryController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-
 // === SHARED ===
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
@@ -234,4 +229,4 @@ Route::get('/about', function () {
     return Inertia::render('Landing-Page/About');
 })->name('about');
 
-require __DIR__ . '/settings.php';
+require __DIR__.'/settings.php';
