@@ -13,6 +13,12 @@ import marketSupervisorRoutes from '@/routes/market-supervisor';
 
 import type { vendor } from './type';
 
+import { Button } from '@/components/ui/button';
+import { FileUp } from 'lucide-react';
+import ImportResultDialog, {
+    type ImportResultData,
+} from './Dialogs/ImportResultDialog';
+import ImportWalkIn from './ImportWalkIn';
 import VendorFilter from './VendorFilter';
 import VendorTableList from './VendorTableList';
 import { ViewVendorModal } from './View';
@@ -51,6 +57,11 @@ export default function ManageVendors() {
     const [vendors, setVendors] = useState(initialVendors);
     const loading = false; // Client-side filtering is instant
     const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+    const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+    const [isResultDialogOpen, setIsResultDialogOpen] = useState(false);
+    const [importResult, setImportResult] = useState<ImportResultData | null>(
+        null,
+    );
     const [viewingVendor, setViewingVendor] = useState<vendor | null>(null);
 
     // Function to refresh vendors data from server
@@ -225,27 +236,43 @@ export default function ManageVendors() {
                     <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-lg dark:shadow-2xl overflow-hidden transition-colors duration-300">
                         {/* Header section - Tinted Glassmorphism */}
                         <div className="relative border-b border-blue-500/20 dark:border-blue-400/30 bg-blue-50/40 dark:bg-blue-900/10 px-4 py-3 backdrop-blur-xl transition-colors duration-300">
-                            <div className="relative flex items-center justify-between gap-4">
+                            <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                                 {/* Title + Subtext */}
                                 <div className="flex flex-col">
-                                    <div className="flex items-center gap-3">
-                                        <h1 className="text-lg font-bold tracking-tight text-blue-900 dark:text-blue-100 transition-colors duration-300">
+                                    <div className="flex flex-wrap items-center gap-3">
+                                        <h1 className="text-xl font-bold tracking-tight text-blue-900 dark:text-blue-100 transition-colors duration-300">
                                             Vendor Management
                                         </h1>
-                                        <span className="rounded-md bg-blue-600/20 dark:bg-blue-400/30 border border-blue-600/30 dark:border-blue-400/40 px-2 py-0.5 text-xs font-bold text-blue-800 dark:text-blue-300 transition-colors duration-300">
+
+                                        <span className="rounded-md border border-blue-600/30 bg-blue-600/15 px-2.5 py-1 text-xs font-semibold text-blue-800 dark:border-blue-400/40 dark:bg-blue-400/20 dark:text-blue-300 transition-colors duration-300">
                                             {vendors.length} Total
                                         </span>
                                     </div>
-                                    <p className="text-sm text-blue-700/80 dark:text-blue-300/80 font-medium mt-0.5 transition-colors duration-300">
+
+                                    <p className="mt-1 text-sm font-medium text-blue-700/80 dark:text-blue-300/80 transition-colors duration-300">
                                         Manage vendor accounts and permissions
                                         securely.
                                     </p>
+                                </div>
+
+                                {/* Action Button */}
+                                <div className="flex items-center">
+                                    <Button
+                                        onClick={() =>
+                                            setIsImportModalOpen(true)
+                                        }
+                                        className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-white px-4 py-2 text-sm font-medium text-blue-700 shadow-sm transition-all duration-200 hover:bg-blue-50 hover:shadow-md dark:border-blue-800 dark:bg-slate-900 dark:text-blue-300 dark:hover:bg-slate-800"
+                                    >
+                                        <FileUp className="h-4 w-4" />
+                                        <span>Import Walk-in List</span>
+                                    </Button>
                                 </div>
                             </div>
                         </div>
                         <VendorFilter
                             filters={filters}
                             onFilterChange={updateFilter}
+                            vendors={vendors}
                         />
 
                         {/* Vendors Table */}
@@ -265,6 +292,24 @@ export default function ManageVendors() {
                 open={isViewModalOpen}
                 onOpenChange={handleCloseViewModal}
                 vendor={viewingVendor}
+            />
+
+            <ImportWalkIn
+                open={isImportModalOpen}
+                onOpenChange={setIsImportModalOpen}
+                onSuccess={(result) => {
+                    refreshVendors();
+                    if (result) {
+                        setImportResult(result);
+                        setIsResultDialogOpen(true);
+                    }
+                }}
+            />
+
+            <ImportResultDialog
+                open={isResultDialogOpen}
+                onOpenChange={setIsResultDialogOpen}
+                result={importResult}
             />
         </AppSidebarLayout>
     );

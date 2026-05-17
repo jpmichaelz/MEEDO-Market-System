@@ -41,9 +41,9 @@ export const useDeleteVendor = (refreshVendors: () => void) => {
                         headers: {
                             'Accept': 'application/json',
                             'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
                             'X-Requested-With': 'XMLHttpRequest',
                         },
+                        withCredentials: true,
                         timeout: 10000,
                     });
 

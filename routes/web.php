@@ -3,6 +3,7 @@
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\Head\CreateUserController;
 use App\Http\Controllers\Head\DashboardController;
+
 // === HEAD ===
 use App\Http\Controllers\Head\DeleteUserController;
 use App\Http\Controllers\Head\UpdateUserController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\Head\UserManagement\ShowUserController;
 use App\Http\Controllers\Head\UserManagement\ViewUsersController;
 use App\Http\Controllers\MarketSupervisor\DashboardController as MarketSupervisorDashboardController;
 use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentController;
+
 // === VENDOR ===
 use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentReportsController;
 use App\Http\Controllers\MarketSupervisor\RentalApplication\UpdateRentalApplicationController;
@@ -17,6 +19,7 @@ use App\Http\Controllers\MarketSupervisor\RentalApplication\ViewRentalApplicatio
 use App\Http\Controllers\MarketSupervisor\StallMappingController;
 use App\Http\Controllers\MarketSupervisor\UpdateApprovalController;
 use App\Http\Controllers\MarketSupervisor\VendorManagement\DeleteVendorController;
+
 // === MARKET SUPERVISOR ===
 use App\Http\Controllers\MarketSupervisor\VendorManagement\VendorController;
 use App\Http\Controllers\MarketSupervisor\VendorManagement\VendorDetailsController;
@@ -28,11 +31,14 @@ use App\Http\Controllers\Vendor\LetterOfIntent\LetterOfIntentController;
 use App\Http\Controllers\Vendor\MyStall\MyStallController;
 use App\Http\Controllers\Vendor\RentalApplication\DeleteRentalApplicationController;
 use App\Http\Controllers\Vendor\RentalApplication\ShowRentalApplicationController;
+use App\Http\Controllers\MarketSupervisor\VendorManagement\WalkIn\WalkInController;
+
 // === REVENUE CLERK COLLECTOR ===
 use App\Http\Controllers\Vendor\RentalApplication\StoreRentalApplicationController;
 use App\Http\Controllers\Vendor\VendorPaymentController\PaymentHistoryController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+
 // === SHARED ===
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
@@ -144,6 +150,10 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
     Route::get('rental-applications', ViewRentalApplicationsController::class)->name('rental-applications.index');
     Route::patch('rental-applications/{id}', [UpdateRentalApplicationController::class, '__invoke'])->name('rental-applications.update');
 
+    // Walk-in Feature
+    Route::get('walk-in/export', [WalkInController::class, 'export'])->name('walk-in.export');
+    Route::post('walk-in/import', [WalkInController::class, 'import'])->name('walk-in.import');
+
     // Vendor Compliance
     Route::get('vendor-compliance', function () {
         return Inertia::render('Market-Supervisor/Vendor-compliance/VendorCompliance');
@@ -224,4 +234,4 @@ Route::get('/about', function () {
     return Inertia::render('Landing-Page/About');
 })->name('about');
 
-require __DIR__.'/settings.php';
+require __DIR__ . '/settings.php';
