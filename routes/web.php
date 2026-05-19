@@ -148,6 +148,7 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
     // Walk-in Feature
     Route::get('walk-in/export', [WalkInController::class, 'export'])->name('walk-in.export');
     Route::post('walk-in/import', [WalkInController::class, 'import'])->name('walk-in.import');
+    Route::post('walk-in/confirm', [WalkInController::class, 'confirmImport'])->name('walk-in.confirm');
 
     // Vendor Compliance
     Route::get('vendor-compliance', function () {

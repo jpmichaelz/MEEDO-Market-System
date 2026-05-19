@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -56,11 +57,21 @@ class HandleInertiaRequests extends Middleware
                 ] : null,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
-            'flash' => [
-                'success' => $request->session()->get('success'),
-                'error' => $request->session()->get('error'),
-                'importResult' => $request->session()->get('importResult'),
-            ],
+            'flash' => fn () => $this->resolveFlashMessages($request),
+        ];
+    }
+
+    /**
+     * @return array{success: mixed, error: mixed, importResult: mixed}
+     */
+    protected function resolveFlashMessages(Request $request): array
+    {
+        $inertiaFlash = Inertia::getFlashed($request) ?? [];
+
+        return [
+            'success' => $request->session()->get('success') ?? ($inertiaFlash['success'] ?? null),
+            'error' => $request->session()->get('error') ?? ($inertiaFlash['error'] ?? null),
+            'importResult' => $request->session()->get('importResult') ?? ($inertiaFlash['importResult'] ?? null),
         ];
     }
 }

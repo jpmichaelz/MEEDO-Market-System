@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Inertia\Inertia;
 use Maatwebsite\Excel\Facades\Excel;
 
 class WalkInController extends Controller
@@ -53,7 +54,7 @@ class WalkInController extends Controller
 
             $successfulRecords = [];
             $failedRecords = [];
-
+            $validatedRows = [];
             $fileEmails = [];
             $fileStalls = [];
 
@@ -158,85 +159,28 @@ class WalkInController extends Controller
                     $fileStalls[] = $stallObj->stall_id;
                 }
 
-                // 5. Database transaction for storing single successful record
-                DB::beginTransaction();
-                try {
-                    // Generate unique username
-                    $baseUsername = Str::slug($firstName.$lastName);
-                    if (empty($baseUsername)) {
-                        $baseUsername = explode('@', $email)[0] ?? 'vendor';
-                    }
-                    $username = $baseUsername;
-                    $counter = 1;
-                    while (User::where('username', $username)->exists()) {
-                        $username = $baseUsername.$counter;
-                        $counter++;
-                    }
+                $successfulRecords[] = [
+                    'row' => $rowNum,
+                    'name' => $vendorName,
+                    'email' => $email,
+                    'stall' => $stallObj
+                        ? ($stallObj->stall_number ?: $stallObj->stall_id)
+                        : 'None',
+                ];
 
-                    $user = User::create([
-                        'username' => $username,
-                        'password' => Hash::make(Str::random(12)),
-                        'role' => 'vendor',
-                        'email_verified_at' => now(),
-                    ]);
-
-                    $vendor = Vendor::create([
-                        'user_id' => $user->user_id,
-                        'email' => $email,
-                        'first_name' => $firstName ?: null,
-                        'last_name' => $lastName ?: null,
-                        'contact_number' => $contactNumber ?: '00000000000',
-                        'address' => $address ?: null,
-                        'supervisor_id' => Auth::id(),
-                        'account_status' => 'active',
-                        'approval_status' => 'approved',
-                    ]);
-
-                    $assignedStallStr = 'None';
-                    if ($stallObj) {
-                        RentalApplication::create([
-                            'vendor_id' => $vendor->vendor_id,
-                            'stall_id' => $stallObj->stall_id,
-                            'application_status' => 'approved',
-                            'submitted_at' => now(),
-                            'reviewed_at' => now(),
-                            'reviewed_by' => Auth::id(),
-                            'notes' => 'Imported via walk-in vendor import',
-                        ]);
-
-                        StallRental::create([
-                            'vendor_id' => $vendor->vendor_id,
-                            'stall_id' => $stallObj->stall_id,
-                            'start_date' => now(),
-                            'end_date' => now()->addYear(),
-                            'rental_status' => 'active',
-                            'monthly_rent' => $stallObj->rental_rate,
-                            'total_amount' => $stallObj->rental_rate,
-                        ]);
-
-                        $stallObj->update(['status' => 'occupied']);
-                        $assignedStallStr = $stallObj->stall_number ?: $stallObj->stall_id;
-                    }
-
-                    DB::commit();
-
-                    $successfulRecords[] = [
-                        'row' => $rowNum,
-                        'name' => $vendorName,
-                        'email' => $email,
-                        'stall' => $assignedStallStr,
-                    ];
-                } catch (\Exception $e) {
-                    DB::rollBack();
-                    $failedRecords[] = [
-                        'row' => $rowNum,
-                        'name' => $vendorName,
-                        'email' => $email,
-                        'stall' => $stallRaw ?: 'None',
-                        'reason' => 'Database error: '.$e->getMessage(),
-                    ];
-                }
+                $validatedRows[] = [
+                    'email' => $email,
+                    'first_name' => $firstName,
+                    'last_name' => $lastName,
+                    'contact_number' => $contactNumber,
+                    'address' => $address,
+                    'stall_id' => $stallObj?->stall_id,
+                ];
             }
+
+            session([
+                'walkin_import_preview' => $validatedRows,
+            ]);
 
             $importResult = [
                 'total_processed' => count($successfulRecords) + count($failedRecords),
@@ -246,13 +190,111 @@ class WalkInController extends Controller
                 'failed_records' => $failedRecords,
             ];
 
-            return back()->with([
-                'success' => 'Import completed with '.count($successfulRecords).' successful and '.count($failedRecords).' failed records.',
+            Inertia::flash([
+                'success' => 'Validation completed with '.count($successfulRecords).' valid and '.count($failedRecords).' invalid records.',
                 'importResult' => $importResult,
             ]);
 
+            return back();
+
         } catch (\Exception $e) {
             return back()->with('error', 'Import processing failed: '.$e->getMessage());
+        }
+    }
+
+    public function confirmImport()
+    {
+        $rows = session('walkin_import_preview', []);
+
+        if (empty($rows)) {
+            return back()->with('error', 'No import data found.');
+        }
+
+        DB::beginTransaction();
+
+        try {
+
+            foreach ($rows as $row) {
+
+                $baseUsername = Str::slug($row['first_name'].$row['last_name']);
+
+                if (empty($baseUsername)) {
+                    $baseUsername = explode('@', $row['email'])[0] ?? 'vendor';
+                }
+
+                $username = $baseUsername;
+                $counter = 1;
+
+                while (User::where('username', $username)->exists()) {
+                    $username = $baseUsername.$counter;
+                    $counter++;
+                }
+
+                $user = User::create([
+                    'username' => $username,
+                    'password' => Hash::make(Str::random(12)),
+                    'role' => 'vendor',
+                    'email_verified_at' => now(),
+                ]);
+
+                $vendor = Vendor::create([
+                    'user_id' => $user->user_id,
+                    'email' => $row['email'],
+                    'first_name' => $row['first_name'],
+                    'last_name' => $row['last_name'],
+                    'contact_number' => $row['contact_number'],
+                    'address' => $row['address'],
+                    'supervisor_id' => Auth::id(),
+                    'account_status' => 'active',
+                    'approval_status' => 'approved',
+                ]);
+
+                if ($row['stall_id']) {
+
+                    $stall = Stall::find($row['stall_id']);
+
+                    RentalApplication::create([
+                        'vendor_id' => $vendor->vendor_id,
+                        'stall_id' => $stall->stall_id,
+                        'application_status' => 'approved',
+                        'submitted_at' => now(),
+                        'reviewed_at' => now(),
+                        'reviewed_by' => Auth::id(),
+                        'notes' => 'Imported via walk-in vendor import',
+                    ]);
+
+                    StallRental::create([
+                        'vendor_id' => $vendor->vendor_id,
+                        'stall_id' => $stall->stall_id,
+                        'start_date' => now(),
+                        'end_date' => now()->addYear(),
+                        'rental_status' => 'active',
+                        'monthly_rent' => $stall->rental_rate,
+                        'total_amount' => $stall->rental_rate,
+                    ]);
+
+                    $stall->update([
+                        'status' => 'occupied',
+                    ]);
+                }
+            }
+
+            DB::commit();
+
+            session()->forget('walkin_import_preview');
+
+            Inertia::flash('success', 'Walk-in vendors imported successfully.');
+
+            return back();
+
+        } catch (\Exception $e) {
+
+            DB::rollBack();
+
+            return back()->with(
+                'error',
+                'Import failed: '.$e->getMessage()
+            );
         }
     }
 }

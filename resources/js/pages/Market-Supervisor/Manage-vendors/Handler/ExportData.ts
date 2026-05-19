@@ -1,7 +1,45 @@
+import Swal from 'sweetalert2';
+import type { SweetAlertResult } from 'sweetalert2';
 import { toast } from 'sonner';
 import type { vendor } from '../type';
 
 export class ExportDataHandler {
+    static handleExportClick(vendors: vendor[], onOpenModal: () => void): void {
+        if (!vendors || vendors.length === 0) {
+            toast.error('No vendors available to export.');
+            return;
+        }
+        onOpenModal();
+    }
+
+    static confirmAndExport(
+        vendors: vendor[],
+        onExported?: () => void,
+    ): void {
+        if (!vendors || vendors.length === 0) {
+            toast.error('No vendors available to export.');
+            return;
+        }
+
+        const count = vendors.length;
+        const vendorLabel = count === 1 ? 'vendor' : 'vendors';
+
+        Swal.fire({
+            title: 'Export vendor data?',
+            text: `You are about to export ${count} ${vendorLabel} to a CSV file.`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#059669',
+            cancelButtonColor: '#6b7280',
+            confirmButtonText: 'Yes, export',
+        }).then((result: SweetAlertResult) => {
+            if (result.isConfirmed) {
+                ExportDataHandler.exportVendorsToCSV(vendors);
+                onExported?.();
+            }
+        });
+    }
+
     static exportVendorsToCSV(vendors: vendor[]): void {
         if (!vendors || vendors.length === 0) {
             toast.error('No vendors available to export.');

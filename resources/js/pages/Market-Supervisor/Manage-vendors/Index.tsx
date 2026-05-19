@@ -1,4 +1,5 @@
 import { usePage } from '@inertiajs/react';
+import axios from 'axios';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { route } from 'ziggy-js';
@@ -30,8 +31,17 @@ const breadcrumbs = [
     },
 ];
 
+type ManageVendorsPageProps = {
+    initialVendors?: { data: vendor[] };
+    flash?: {
+        success?: string;
+        error?: string;
+        importResult?: ImportResultData;
+    };
+};
+
 export default function ManageVendors() {
-    const page = usePage<{ initialVendors?: { data: vendor[] } }>();
+    const page = usePage<ManageVendorsPageProps>();
     const initialVendors = useMemo(
         () => page.props.initialVendors?.data || [],
         [page.props.initialVendors],
@@ -67,16 +77,18 @@ export default function ManageVendors() {
     // Function to refresh vendors data from server
     const refreshVendors = useCallback(async () => {
         try {
-            const response = await fetch(
+            const { data } = await axios.get<{ vendors: vendor[] }>(
                 route('market-supervisor.manage-vendors.index'),
                 {
-                    headers: { Accept: 'application/json' },
+                    headers: {
+                        Accept: 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    withCredentials: true,
                 },
             );
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const data = await response.json();
-            setAllVendors(data.vendors || []);
-            setVendors(data.vendors || []);
+            setAllVendors(data.vendors ?? []);
+            setVendors(data.vendors ?? []);
         } catch (error) {
             console.error('Failed to refresh vendors:', error);
             toast.error('Failed to refresh vendor list');
@@ -122,6 +134,20 @@ export default function ManageVendors() {
         setAllVendors(initialVendors);
     }, [initialVendors]);
 
+    const handleImportValidated = useCallback((result: ImportResultData) => {
+        setImportResult(result);
+        setIsImportModalOpen(false);
+        setIsResultDialogOpen(true);
+    }, []);
+
+    // Fallback: open result dialog when validation flash arrives via Inertia
+    useEffect(() => {
+        const result = page.props.flash?.importResult;
+        if (result) {
+            handleImportValidated(result);
+        }
+    }, [page.props.flash?.importResult, handleImportValidated]);
+
     // Apply all filters (search, sort, status)
     const applyAllFilters = useCallback(() => {
         let filtered = [...allVendors];
@@ -132,8 +158,8 @@ export default function ManageVendors() {
             filtered = filtered.filter((vendor) => {
                 const fullName = vendor.vendor
                     ? `${vendor.vendor.first_name || ''} ${vendor.vendor.last_name || ''}`
-                          .toLowerCase()
-                          .trim()
+                        .toLowerCase()
+                        .trim()
                     : ''.toLowerCase().trim();
                 const email = vendor.email?.toLowerCase() || '';
                 const stallName =
@@ -160,13 +186,13 @@ export default function ManageVendors() {
             filtered.sort((a, b) => {
                 const nameA = a.vendor
                     ? `${a.vendor.first_name || ''} ${a.vendor.last_name || ''}`
-                          .toLowerCase()
-                          .trim()
+                        .toLowerCase()
+                        .trim()
                     : ''.toLowerCase().trim();
                 const nameB = b.vendor
                     ? `${b.vendor.first_name || ''} ${b.vendor.last_name || ''}`
-                          .toLowerCase()
-                          .trim()
+                        .toLowerCase()
+                        .trim()
                     : ''.toLowerCase().trim();
 
                 if (filters.alphabeticalSort === 'asc') {
@@ -297,19 +323,22 @@ export default function ManageVendors() {
             <ImportWalkIn
                 open={isImportModalOpen}
                 onOpenChange={setIsImportModalOpen}
-                onSuccess={(result) => {
-                    refreshVendors();
-                    if (result) {
-                        setImportResult(result);
-                        setIsResultDialogOpen(true);
-                    }
-                }}
+                onValidated={handleImportValidated}
             />
 
             <ImportResultDialog
+                key={
+                    importResult
+                        ? `import-${importResult.total_processed}-${importResult.successful_count}`
+                        : 'import-closed'
+                }
                 open={isResultDialogOpen}
                 onOpenChange={setIsResultDialogOpen}
                 result={importResult}
+                onConfirmSuccess={() => {
+                    refreshVendors();
+                    setImportResult(null);
+                }}
             />
         </AppSidebarLayout>
     );

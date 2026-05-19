@@ -8,10 +8,10 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { router } from '@inertiajs/react';
 import {
     AlertCircle,
     Check,
-    CheckCircle2,
     FileSpreadsheet,
     Layers,
     UserCheck,
@@ -19,6 +19,8 @@ import {
     XCircle,
 } from 'lucide-react';
 import { useState } from 'react';
+import { toast } from 'sonner';
+import { route } from 'ziggy-js';
 
 export interface SuccessfulRecord {
     row: number;
@@ -47,298 +49,292 @@ interface ImportResultDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     result: ImportResultData | null;
+    onConfirmSuccess?: () => void;
 }
 
 export default function ImportResultDialog({
     open,
     onOpenChange,
     result,
+    onConfirmSuccess,
 }: ImportResultDialogProps) {
-    const [activeTab, setActiveTab] = useState<'successful' | 'failed'>(
-        'successful',
+    const [activeTab, setActiveTab] = useState<'successful' | 'failed'>(() =>
+        (result?.successful_count ?? 0) > 0 ? 'successful' : 'failed',
     );
+    const [isConfirming, setIsConfirming] = useState(false);
 
     if (!result) return null;
 
+    const canConfirm = result.successful_count > 0;
+
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[720px] p-0 overflow-hidden border-none bg-white dark:bg-[#161B22] shadow-2xl ring-1 ring-black/5 dark:ring-white/5">
-                <div className="relative overflow-hidden">
-                    {/* Background glow effects */}
-                    <div className="absolute -top-24 -right-24 w-64 h-64 bg-blue-500/10 blur-3xl rounded-full pointer-events-none" />
-                    <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-indigo-500/10 blur-3xl rounded-full pointer-events-none" />
-
-                    <div className="relative p-6 space-y-6">
-                        {/* Header */}
-                        <DialogHeader className="text-left space-y-2">
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-3">
-                                    <div className="flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-500/20">
-                                        <FileSpreadsheet className="w-6 h-6" />
-                                    </div>
-                                    <div>
-                                        <DialogTitle className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                                            Import Summary
-                                        </DialogTitle>
-                                        <DialogDescription className="text-sm font-medium text-slate-500">
-                                            Overview of walk-in vendor data
-                                            import
-                                        </DialogDescription>
-                                    </div>
-                                </div>
-                                <Badge
-                                    variant="outline"
-                                    className="px-3 py-1 text-sm font-bold bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700"
-                                >
-                                    <Layers className="w-4 h-4 mr-1 text-blue-500 inline" />
-                                    {result.total_processed} Total Processed
-                                </Badge>
+            <DialogContent className="flex h-[520px] flex-col gap-0 overflow-hidden border-none bg-white p-0 shadow-2xl ring-1 ring-black/5 sm:max-w-[640px] dark:bg-[#161B22] dark:ring-white/5">
+                {/* Header */}
+                <DialogHeader className="shrink-0 space-y-0 border-b border-slate-200 px-4 py-3 text-left dark:border-slate-800">
+                    <div className="flex items-center justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 text-white">
+                                <FileSpreadsheet className="h-4 w-4" />
                             </div>
-                        </DialogHeader>
-
-                        {/* Top Stats Overview Cards */}
-                        <div className="grid grid-cols-2 gap-4">
-                            <div
-                                onClick={() => setActiveTab('successful')}
-                                className={`cursor-pointer flex items-center justify-between p-4 rounded-2xl border transition-all duration-200 ${
-                                    activeTab === 'successful'
-                                        ? 'bg-emerald-500/10 border-emerald-500/40 shadow-lg shadow-emerald-500/5 ring-2 ring-emerald-500/20'
-                                        : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800 hover:border-emerald-500/30'
-                                }`}
-                            >
-                                <div className="space-y-1">
-                                    <p className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
-                                        <UserCheck className="w-4 h-4" />{' '}
-                                        Successful Imports
-                                    </p>
-                                    <h3 className="text-2xl font-black text-slate-900 dark:text-white">
-                                        {result.successful_count}
-                                    </h3>
-                                </div>
-                                <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-emerald-500 text-white shadow-md shadow-emerald-500/30">
-                                    <Check className="w-6 h-6 stroke-[3]" />
-                                </div>
-                            </div>
-
-                            <div
-                                onClick={() => setActiveTab('failed')}
-                                className={`cursor-pointer flex items-center justify-between p-4 rounded-2xl border transition-all duration-200 ${
-                                    activeTab === 'failed'
-                                        ? 'bg-rose-500/10 border-rose-500/40 shadow-lg shadow-rose-500/5 ring-2 ring-rose-500/20'
-                                        : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800 hover:border-rose-500/30'
-                                }`}
-                            >
-                                <div className="space-y-1">
-                                    <p className="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
-                                        <UserX className="w-4 h-4" /> Failed
-                                        Imports
-                                    </p>
-                                    <h3 className="text-2xl font-black text-slate-900 dark:text-white">
-                                        {result.failed_count}
-                                    </h3>
-                                </div>
-                                <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-rose-500 text-white shadow-md shadow-rose-500/30">
-                                    <XCircle className="w-6 h-6 stroke-[2]" />
-                                </div>
+                            <div className="min-w-0">
+                                <DialogTitle className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
+                                    Validation Results
+                                </DialogTitle>
+                                <DialogDescription className="text-xs text-slate-500">
+                                    Review rows before confirming import
+                                </DialogDescription>
                             </div>
                         </div>
+                        <Badge
+                            variant="outline"
+                            className="shrink-0 px-2 py-0.5 text-xs font-semibold"
+                        >
+                            <Layers className="mr-1 inline h-3 w-3 text-blue-500" />
+                            {result.total_processed} processed
+                        </Badge>
+                    </div>
+                </DialogHeader>
 
-                        {/* Section Content */}
-                        <div className="space-y-4">
-                            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
-                                <h4 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                                    {activeTab === 'successful' ? (
-                                        <>
-                                            <CheckCircle2 className="w-5 h-5 text-emerald-500 inline" />
-                                            Successful Records (
-                                            {result.successful_count})
-                                        </>
-                                    ) : (
-                                        <>
-                                            <AlertCircle className="w-5 h-5 text-rose-500 inline" />
-                                            Failed Records (
-                                            {result.failed_count})
-                                        </>
-                                    )}
-                                </h4>
-                                <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl gap-1">
-                                    <button
-                                        onClick={() =>
-                                            setActiveTab('successful')
-                                        }
-                                        className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
-                                            activeTab === 'successful'
-                                                ? 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm'
-                                                : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-                                        }`}
-                                    >
-                                        Successful ({result.successful_count})
-                                    </button>
-                                    <button
-                                        onClick={() => setActiveTab('failed')}
-                                        className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
-                                            activeTab === 'failed'
-                                                ? 'bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 shadow-sm'
-                                                : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-                                        }`}
-                                    >
-                                        Failed ({result.failed_count})
-                                    </button>
-                                </div>
-                            </div>
-
-                            {/* Tables Container */}
-                            <div className="max-h-[320px] overflow-y-auto pr-1 space-y-2 custom-scrollbar">
-                                {activeTab === 'successful' ? (
-                                    result.successful_records.length === 0 ? (
-                                        <div className="flex flex-col items-center justify-center py-12 text-center text-slate-500">
-                                            <CheckCircle2 className="w-12 h-12 text-slate-300 dark:text-slate-700 mb-2" />
-                                            <p className="text-sm font-semibold">
-                                                No successful records found.
-                                            </p>
-                                        </div>
-                                    ) : (
-                                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-                                            <table className="w-full text-left border-collapse text-sm">
-                                                <thead>
-                                                    <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 text-slate-500 font-bold text-xs uppercase tracking-wider">
-                                                        <th className="py-3 px-4">
-                                                            Row
-                                                        </th>
-                                                        <th className="py-3 px-4">
-                                                            Vendor Name
-                                                        </th>
-                                                        <th className="py-3 px-4">
-                                                            Email
-                                                        </th>
-                                                        <th className="py-3 px-4">
-                                                            Stall Assignment
-                                                        </th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                                                    {result.successful_records.map(
-                                                        (rec, i) => (
-                                                            <tr
-                                                                key={i}
-                                                                className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors"
-                                                            >
-                                                                <td className="py-3 px-4 font-bold text-slate-500">
-                                                                    #{rec.row}
-                                                                </td>
-                                                                <td className="py-3 px-4 font-bold text-slate-900 dark:text-white">
-                                                                    {rec.name}
-                                                                </td>
-                                                                <td className="py-3 px-4 text-slate-600 dark:text-slate-300">
-                                                                    {rec.email}
-                                                                </td>
-                                                                <td className="py-3 px-4">
-                                                                    <Badge
-                                                                        variant={
-                                                                            rec.stall ===
-                                                                                'None' ||
-                                                                            rec.stall ===
-                                                                                'None Assigned'
-                                                                                ? 'secondary'
-                                                                                : 'default'
-                                                                        }
-                                                                        className={
-                                                                            rec.stall !==
-                                                                                'None' &&
-                                                                            rec.stall !==
-                                                                                'None Assigned'
-                                                                                ? 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300 border-blue-200 dark:border-blue-800 font-bold'
-                                                                                : 'font-medium'
-                                                                        }
-                                                                    >
-                                                                        {rec.stall ===
-                                                                        'None'
-                                                                            ? 'None Assigned'
-                                                                            : rec.stall}
-                                                                    </Badge>
-                                                                </td>
-                                                            </tr>
-                                                        ),
-                                                    )}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    )
-                                ) : result.failed_records.length === 0 ? (
-                                    <div className="flex flex-col items-center justify-center py-12 text-center text-slate-500">
-                                        <XCircle className="w-12 h-12 text-slate-300 dark:text-slate-700 mb-2" />
-                                        <p className="text-sm font-semibold">
-                                            No failed records found. Excellent!
-                                        </p>
-                                    </div>
-                                ) : (
-                                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-                                        <table className="w-full text-left border-collapse text-sm">
-                                            <thead>
-                                                <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 text-slate-500 font-bold text-xs uppercase tracking-wider">
-                                                    <th className="py-3 px-4">
-                                                        Row
-                                                    </th>
-                                                    <th className="py-3 px-4">
-                                                        Vendor Info
-                                                    </th>
-                                                    <th className="py-3 px-4">
-                                                        Stall ID
-                                                    </th>
-                                                    <th className="py-3 px-4">
-                                                        Failure Reason
-                                                    </th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                                                {result.failed_records.map(
-                                                    (rec, i) => (
-                                                        <tr
-                                                            key={i}
-                                                            className="hover:bg-rose-50/50 dark:hover:bg-rose-950/20 transition-colors"
-                                                        >
-                                                            <td className="py-3 px-4 font-bold text-rose-500">
-                                                                #{rec.row}
-                                                            </td>
-                                                            <td className="py-3 px-4">
-                                                                <div className="font-bold text-slate-900 dark:text-white">
-                                                                    {rec.name}
-                                                                </div>
-                                                                <div className="text-xs text-slate-500">
-                                                                    {rec.email}
-                                                                </div>
-                                                            </td>
-                                                            <td className="py-3 px-4 text-slate-600 dark:text-slate-300 font-mono text-xs">
-                                                                {rec.stall}
-                                                            </td>
-                                                            <td className="py-3 px-4">
-                                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/80 text-rose-700 dark:text-rose-300 text-xs font-bold leading-tight">
-                                                                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                                                                    {rec.reason}
-                                                                </span>
-                                                            </td>
-                                                        </tr>
-                                                    ),
-                                                )}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                )}
-                            </div>
+                {/* Stats tabs */}
+                <div className="grid shrink-0 grid-cols-2 gap-2 px-4 pt-3">
+                    <button
+                        type="button"
+                        onClick={() => setActiveTab('successful')}
+                        className={`flex cursor-pointer items-center justify-between rounded-lg border px-3 py-2 transition-colors ${activeTab === 'successful'
+                            ? 'border-emerald-500/40 bg-emerald-500/10 ring-1 ring-emerald-500/20'
+                            : 'border-slate-200 bg-slate-50 hover:border-emerald-500/30 dark:border-slate-800 dark:bg-slate-800/50'
+                            }`}
+                    >
+                        <div>
+                            <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
+                                <UserCheck className="h-3 w-3" />
+                                Successful
+                            </p>
+                            <p className="text-lg font-bold text-slate-900 dark:text-white">
+                                {result.successful_count}
+                            </p>
                         </div>
+                        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-emerald-500 text-white">
+                            <Check className="h-3.5 w-3.5 stroke-[3]" />
+                        </div>
+                    </button>
 
-                        {/* Footer */}
-                        <DialogFooter className="pt-2">
-                            <Button
-                                onClick={() => onOpenChange(false)}
-                                className="w-full rounded-xl h-12 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-black shadow-lg shadow-slate-900/10 transition-all hover:scale-[1.01] active:scale-[0.99]"
-                            >
-                                Done & Close
-                            </Button>
-                        </DialogFooter>
+                    <button
+                        type="button"
+                        onClick={() => setActiveTab('failed')}
+                        className={`flex cursor-pointer items-center justify-between rounded-lg border px-3 py-2 transition-colors ${activeTab === 'failed'
+                            ? 'border-rose-500/40 bg-rose-500/10 ring-1 ring-rose-500/20'
+                            : 'border-slate-200 bg-slate-50 hover:border-rose-500/30 dark:border-slate-800 dark:bg-slate-800/50'
+                            }`}
+                    >
+                        <div>
+                            <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-rose-600 dark:text-rose-400">
+                                <UserX className="h-3 w-3" />
+                                Failed
+                            </p>
+                            <p className="text-lg font-bold text-slate-900 dark:text-white">
+                                {result.failed_count}
+                            </p>
+                        </div>
+                        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-rose-500 text-white">
+                            <XCircle className="h-3.5 w-3.5" />
+                        </div>
+                    </button>
+                </div>
+
+                {/* Scrollable table area — fills remaining height */}
+                <div className="flex min-h-0 flex-1 flex-col px-4 pt-2 pb-1">
+                    <p className="mb-1.5 flex shrink-0 items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        {activeTab === 'successful' ? (
+                            <>
+                                <Check className="h-3.5 w-3.5 text-emerald-500" />
+                                Successful records ({result.successful_count})
+                            </>
+                        ) : (
+                            <>
+                                <AlertCircle className="h-3.5 w-3.5 text-rose-500" />
+                                Failed records ({result.failed_count})
+                            </>
+                        )}
+                    </p>
+
+                    <div className="min-h-0 flex-1 overflow-y-auto rounded-md border border-slate-200 dark:border-slate-800">
+                        {activeTab === 'successful' ? (
+                            result.successful_records.length === 0 ? (
+                                <EmptyState message="No successful records found." />
+                            ) : (
+                                <SuccessfulTable records={result.successful_records} />
+                            )
+                        ) : result.failed_records.length === 0 ? (
+                            <EmptyState message="No failed records found." />
+                        ) : (
+                            <FailedTable records={result.failed_records} />
+                        )}
                     </div>
                 </div>
+
+                {/* Footer */}
+                <DialogFooter className="shrink-0 flex-col gap-2 border-t border-slate-200 px-4 py-3 sm:flex-col dark:border-slate-800">
+                    {!canConfirm && (
+                        <p className="text-center text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                            No valid records to import. Fix the file and validate
+                            again.
+                        </p>
+                    )}
+                    <div className="flex w-full gap-2">
+                        <Button
+                            variant="ghost"
+                            onClick={() => onOpenChange(false)}
+                            disabled={isConfirming}
+                            className="h-9 flex-1 rounded-lg text-sm font-semibold"
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            onClick={() => {
+                                setIsConfirming(true);
+                                router.post(
+                                    route('market-supervisor.walk-in.confirm'),
+                                    {},
+                                    {
+                                        onSuccess: (page) => {
+                                            const message =
+                                                (
+                                                    page.props.flash as {
+                                                        success?: string;
+                                                    }
+                                                )?.success ??
+                                                (
+                                                    page.flash as {
+                                                        success?: string;
+                                                    }
+                                                )?.success;
+                                            toast.success(
+                                                message ??
+                                                'Walk-in vendors imported successfully.',
+                                            );
+                                            onOpenChange(false);
+                                            onConfirmSuccess?.();
+                                        },
+                                        onError: () =>
+                                            toast.error(
+                                                'Failed to confirm import.',
+                                            ),
+                                        onFinish: () => setIsConfirming(false),
+                                    },
+                                );
+                            }}
+                            disabled={!canConfirm || isConfirming}
+                            className="h-9 flex-[1.5] rounded-lg text-sm font-bold"
+                        >
+                            {isConfirming
+                                ? 'Importing...'
+                                : `Confirm Import (${result.successful_count})`}
+                        </Button>
+                    </div>
+                </DialogFooter>
             </DialogContent>
         </Dialog>
+    );
+}
+
+function EmptyState({ message }: { message: string }) {
+    return (
+        <div className="flex h-full flex-col items-center justify-center py-8 text-center text-slate-500">
+            <p className="text-xs font-medium">{message}</p>
+        </div>
+    );
+}
+
+function SuccessfulTable({ records }: { records: SuccessfulRecord[] }) {
+    return (
+        <table className="w-full border-collapse text-left text-xs">
+            <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-slate-800/90">
+                <tr className="border-b border-slate-200 text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:border-slate-800">
+                    <th className="px-2.5 py-2">Row</th>
+                    <th className="px-2.5 py-2">Name</th>
+                    <th className="px-2.5 py-2">Email</th>
+                    <th className="px-2.5 py-2">Stall</th>
+                </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                {records.map((rec, i) => (
+                    <tr
+                        key={i}
+                        className="hover:bg-slate-50 dark:hover:bg-slate-800/30"
+                    >
+                        <td className="px-2.5 py-1.5 font-medium text-slate-500">
+                            #{rec.row}
+                        </td>
+                        <td className="px-2.5 py-1.5 font-semibold text-slate-900 dark:text-white">
+                            {rec.name}
+                        </td>
+                        <td className="px-2.5 py-1.5 text-slate-600 dark:text-slate-300">
+                            {rec.email}
+                        </td>
+                        <td className="px-2.5 py-1.5">
+                            <Badge
+                                variant={
+                                    rec.stall === 'None' ||
+                                        rec.stall === 'None Assigned'
+                                        ? 'secondary'
+                                        : 'default'
+                                }
+                                className="px-1.5 py-0 text-[10px] font-semibold"
+                            >
+                                {rec.stall === 'None'
+                                    ? 'None Assigned'
+                                    : rec.stall}
+                            </Badge>
+                        </td>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    );
+}
+
+function FailedTable({ records }: { records: FailedRecord[] }) {
+    return (
+        <table className="w-full border-collapse text-left text-xs">
+            <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-slate-800/90">
+                <tr className="border-b border-slate-200 text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:border-slate-800">
+                    <th className="px-2.5 py-2">Row</th>
+                    <th className="px-2.5 py-2">Vendor</th>
+                    <th className="px-2.5 py-2">Stall</th>
+                    <th className="px-2.5 py-2">Reason</th>
+                </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                {records.map((rec, i) => (
+                    <tr
+                        key={i}
+                        className="hover:bg-rose-50/50 dark:hover:bg-rose-950/20"
+                    >
+                        <td className="px-2.5 py-1.5 font-medium text-rose-500">
+                            #{rec.row}
+                        </td>
+                        <td className="px-2.5 py-1.5">
+                            <div className="font-semibold text-slate-900 dark:text-white">
+                                {rec.name}
+                            </div>
+                            <div className="text-[10px] text-slate-500">
+                                {rec.email}
+                            </div>
+                        </td>
+                        <td className="px-2.5 py-1.5 font-mono text-[10px] text-slate-600 dark:text-slate-300">
+                            {rec.stall}
+                        </td>
+                        <td className="px-2.5 py-1.5">
+                            <span className="inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[10px] font-medium leading-tight text-rose-700 dark:border-rose-800/80 dark:bg-rose-950/50 dark:text-rose-300">
+                                <AlertCircle className="h-3 w-3 shrink-0" />
+                                {rec.reason}
+                            </span>
+                        </td>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
     );
 }

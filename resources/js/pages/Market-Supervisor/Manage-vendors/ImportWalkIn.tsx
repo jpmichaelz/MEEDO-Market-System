@@ -7,22 +7,21 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { router } from '@inertiajs/react';
 import { AlertCircle, FileText, FileUp, Upload, X } from 'lucide-react';
 import React, { useRef, useState } from 'react';
-import { toast } from 'sonner';
-import { route } from 'ziggy-js';
+import type { ImportResultData } from './Dialogs/ImportResultDialog';
+import { ImportDataHandler } from './Handler/ImportData';
 
 interface ImportWalkInProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    onSuccess?: (result?: any) => void;
+    onValidated?: (result: ImportResultData) => void;
 }
 
 export default function ImportWalkIn({
     open,
     onOpenChange,
-    onSuccess,
+    onValidated,
 }: ImportWalkInProps) {
     const [file, setFile] = useState<File | null>(null);
     const [isDragging, setIsDragging] = useState(false);
@@ -31,48 +30,28 @@ export default function ImportWalkIn({
 
     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
-        if (selectedFile) setFile(selectedFile);
+        if (selectedFile && ImportDataHandler.validateFile(selectedFile)) {
+            setFile(selectedFile);
+        }
     };
 
     const handleDrop = (e: React.DragEvent) => {
         e.preventDefault();
         setIsDragging(false);
         const droppedFile = e.dataTransfer.files?.[0];
-        if (droppedFile) {
-            if (droppedFile.name.match(/\.(xlsx|csv)$/i)) {
-                setFile(droppedFile);
-            } else {
-                toast.error('Please upload an Excel or CSV file');
-            }
+        if (droppedFile && ImportDataHandler.validateFile(droppedFile)) {
+            setFile(droppedFile);
         }
     };
 
-    const handleImport = () => {
+    const handleValidate = () => {
         if (!file) return;
-        setIsUploading(true);
-
-        const formData = new FormData();
-        formData.append('file', file);
-
-        router.post(route('market-supervisor.walk-in.import'), formData, {
-            onSuccess: (page: any) => {
-                const importResult = page.props.flash?.importResult;
-                if (importResult) {
-                    toast.success(
-                        page.props.flash?.success ||
-                            'Import processing completed.',
-                    );
-                    onSuccess?.(importResult);
-                } else {
-                    toast.success('Import completed successfully!');
-                    onSuccess?.();
-                }
-                setFile(null);
-                onOpenChange(false);
-            },
-            onError: (errors) =>
-                toast.error(errors.file || 'Failed to import vendors'),
-            onFinish: () => setIsUploading(false),
+        ImportDataHandler.handleValidate({
+            file,
+            setIsUploading,
+            setFile,
+            onOpenChange,
+            onValidated,
         });
     };
 
@@ -116,10 +95,9 @@ export default function ImportWalkIn({
                                     className={`
                                         group relative cursor-pointer flex flex-col items-center justify-center gap-4 h-44 
                                         rounded-2xl border-2 border-dashed transition-all duration-300
-                                        ${
-                                            isDragging
-                                                ? 'border-blue-500 bg-blue-500/5 scale-[1.02]'
-                                                : 'border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-400/50 hover:bg-slate-50/50 dark:hover:bg-slate-800/30'
+                                        ${isDragging
+                                            ? 'border-blue-500 bg-blue-500/5 scale-[1.02]'
+                                            : 'border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-400/50 hover:bg-slate-50/50 dark:hover:bg-slate-800/30'
                                         }
                                     `}
                                 >
@@ -185,17 +163,17 @@ export default function ImportWalkIn({
                                 Cancel
                             </Button>
                             <Button
-                                onClick={handleImport}
+                                onClick={handleValidate}
                                 disabled={!file || isUploading}
                                 className="flex-[1.5] rounded-xl h-12 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-black shadow-xl shadow-blue-500/25 transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:grayscale"
                             >
                                 {isUploading ? (
                                     <span className="flex items-center gap-2">
                                         <Upload className="w-4 h-4 animate-bounce" />
-                                        Processing...
+                                        Validating...
                                     </span>
                                 ) : (
-                                    'Start Import'
+                                    'Validate File'
                                 )}
                             </Button>
                         </DialogFooter>
