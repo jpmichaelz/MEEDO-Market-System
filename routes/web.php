@@ -17,8 +17,8 @@ use App\Http\Controllers\MarketSupervisor\RentalApplication\ViewRentalApplicatio
 use App\Http\Controllers\MarketSupervisor\StallMappingController;
 use App\Http\Controllers\MarketSupervisor\UpdateApprovalController;
 use App\Http\Controllers\MarketSupervisor\VendorManagement\DeleteVendorController;
-// === MARKET SUPERVISOR ===
 use App\Http\Controllers\MarketSupervisor\VendorManagement\VendorController;
+// === MARKET SUPERVISOR ===
 use App\Http\Controllers\MarketSupervisor\VendorManagement\VendorDetailsController;
 use App\Http\Controllers\MarketSupervisor\VendorManagement\WalkIn\WalkInController;
 use App\Http\Controllers\NotificationController;
@@ -26,6 +26,7 @@ use App\Http\Controllers\RevenueClerkCollectorController\Dashboard\DashboardCont
 use App\Http\Controllers\RevenueClerkCollectorController\PaymentsHistory\PaymentsHistoryController;
 use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\PaymentTransactionController;
 use App\Http\Controllers\Vendor\LetterOfIntent\LetterOfIntentController;
+use App\Http\Controllers\Vendor\MyStall\GetQRCodeController;
 use App\Http\Controllers\Vendor\MyStall\MyStallController;
 use App\Http\Controllers\Vendor\RentalApplication\DeleteRentalApplicationController;
 use App\Http\Controllers\Vendor\RentalApplication\ShowRentalApplicationController;
@@ -192,8 +193,10 @@ Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->g
     // Payment History and routing
     Route::get('payment-history', [PaymentHistoryController::class, 'index'])->name('payment-history.index');
 
-    // My Stall Routing
+    // My Stall and QR Code Routing
     Route::get('mystall', [MyStallController::class, 'index'])->name('mystall.index');
+    Route::get('vendorqrcode', GetQRCodeController::class)->name('vendorqrcode.index');
+
 });
 
 // For Revenue Clerk Collector Routing

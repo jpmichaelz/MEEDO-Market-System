@@ -230,12 +230,7 @@ export default function ManageVendors() {
     };
 
     const handleViewVendor = (vendor: vendor) => {
-        handleViewVendorHook(
-            vendor,
-            vendors,
-            setViewingVendor,
-            setIsViewModalOpen,
-        );
+        handleViewVendorHook(vendor, setViewingVendor, setIsViewModalOpen);
     };
 
     const handleCloseViewModal = (open: boolean) => {

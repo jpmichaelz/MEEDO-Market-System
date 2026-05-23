@@ -1,14 +1,10 @@
 import {
     Calendar,
-    ChevronLeft,
-    ChevronRight,
     Download,
     FileText,
-    Hash,
     Image as ImageIcon,
     Mail,
     MapPin,
-    PhilippinePeso,
     Phone,
     ShieldCheck,
     Store,
@@ -18,8 +14,6 @@ import {
 
 import { useState } from 'react';
 
-import { DetailRow } from '@/components/DetailRow';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -27,7 +21,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-
 import { Switch } from '@/components/ui/switch';
 import ReasonRejection from './Dialogs/ReasonRejection';
 import { ApprovalHandler } from './Handler/ApprovalHandler';
@@ -46,609 +39,461 @@ const ROLE_LABELS: Record<string, string> = {
     account_officer: 'Revenue Collector',
 };
 
-export function ViewVendorModal({
-    open,
-    onOpenChange,
-    vendor,
-}: ViewVendorModalProps) {
-    const [currentPage, setCurrentPage] = useState(1);
+/* ─── tiny helpers ─── */
+function StatusPill({ status }: { status?: string }) {
+    const s = (status ?? 'pending').toLowerCase();
+    const cfg = {
+        approved: { dot: 'bg-emerald-400', text: 'text-emerald-800', bg: 'bg-emerald-100 border-emerald-300', label: 'Approved' },
+        rejected: { dot: 'bg-red-400', text: 'text-red-800', bg: 'bg-red-100 border-red-300', label: 'Rejected' },
+        pending: { dot: 'bg-amber-400', text: 'text-amber-800', bg: 'bg-amber-100 border-amber-300', label: 'Pending Review' },
+    }[s] ?? { dot: 'bg-amber-400', text: 'text-amber-800', bg: 'bg-amber-100 border-amber-300', label: 'Pending Review' };
+
+    return (
+        <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${cfg.bg} ${cfg.text}`}>
+            <span className={`h-1.5 w-1.5 rounded-full ${cfg.dot}`} />
+            {cfg.label}
+        </span>
+    );
+}
+
+function Field({ icon, label, value }: { icon: React.ReactNode; label: string; value?: string | null }) {
+    return (
+        <div className="flex flex-col gap-1 rounded-xl bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 px-3.5 py-3">
+            <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                <span className="text-slate-400 dark:text-slate-500">{icon}</span>
+                {label}
+            </span>
+            <span className="text-[13px] font-medium text-slate-800 dark:text-slate-100 leading-snug truncate">
+                {value || '—'}
+            </span>
+        </div>
+    );
+}
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+    return (
+        <div className="col-span-3 flex items-center gap-2 pt-1">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-blue-500 dark:text-blue-400">
+                {children}
+            </span>
+            <div className="flex-1 h-px bg-blue-100 dark:bg-blue-900/40" />
+        </div>
+    );
+}
+
+export function ViewVendorModal({ open, onOpenChange, vendor }: ViewVendorModalProps) {
+    const [activeTab, setActiveTab] = useState<'profile' | 'documents'>('profile');
     const [imageZoomOpen, setImageZoomOpen] = useState(false);
     const [isProcessing, setIsProcessing] = useState(false);
     const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
 
-    const resetPageOnClose = (newOpen: boolean) => {
+    const qrFileName = vendor?.qr_code ?? vendor?.vendor?.qr_code;
+    const qr_code = qrFileName ? `/storage/qrcodes/${qrFileName}` : null;
+    const approvalStatus =
+        vendor?.approval_status ?? vendor?.vendor?.approval_status;
+    const loi = vendor?.vendor?.letter_of_intent;
+    const loiUrl = loi?.file_path ? `/storage/${loi.file_path}` : null;
+
+    const fullName = [
+        vendor?.vendor_first_name ?? vendor?.vendor?.first_name ?? '',
+        vendor?.vendor_last_name ?? vendor?.vendor?.last_name ?? '',
+    ].filter(Boolean).join(' ');
+
+    const initials = fullName.split(' ').filter(Boolean).slice(0, 2).map(n => n[0].toUpperCase()).join('');
+
+    const resetOnClose = (newOpen: boolean) => {
         onOpenChange(newOpen);
-        if (!newOpen) setCurrentPage(1);
+        if (!newOpen) setActiveTab('profile');
     };
 
     const handleApprove = () => {
         if (!vendor) return;
-
-        ApprovalHandler.approveLetter(vendor, setIsProcessing, () =>
-            window.location.reload(),
-        );
+        ApprovalHandler.approveLetter(vendor, setIsProcessing, () => window.location.reload());
     };
-
-    const handleReject = () => {
-        RejectHandler.handleReject(() => setRejectDialogOpen(true));
-    };
-
+    const handleReject = () => RejectHandler.handleReject(() => setRejectDialogOpen(true));
     const handleRejectLetter = (vendorData: vendor, reason: string) => {
-        RejectHandler.rejectLetter(
-            vendorData,
-            reason,
-            setIsProcessing,
-            () => setRejectDialogOpen(false),
-            () => window.location.reload(),
-        );
+        RejectHandler.rejectLetter(vendorData, reason, setIsProcessing, () => setRejectDialogOpen(false), () => window.location.reload());
     };
 
     return (
         <>
-            <Dialog open={open} onOpenChange={resetPageOnClose}>
-                <DialogContent className="!w-[70vw] !max-w-[1300px] !h-[90vh] p-0 overflow-hidden border-none shadow-2xl bg-white dark:bg-slate-950 flex flex-col">
-                    {/* Header ─ very compact */}
-                    <DialogHeader className="px-4 py-2 bg-gradient-to-r from-slate-300 to-slate-200 dark:from-slate-900 dark:to-slate-800 border-b border-slate-200 dark:border-slate-700 flex-shrink-0 flex items-center justify-between">
-                        <div className="flex items-center gap-2.5">
-                            <div className="h-8 w-8 bg-blue-500 rounded-lg flex items-center justify-center">
-                                <User size={14} className="text-white" />
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <DialogTitle className="text-sm font-bold text-slate-800 dark:text-white leading-tight">
-                                    {vendor?.vendor_first_name ??
-                                        vendor?.vendor?.first_name ??
-                                        ''}{' '}
-                                    {vendor?.vendor_last_name ??
-                                        vendor?.vendor?.last_name ??
-                                        ''}
-                                </DialogTitle>
-                                <div className="flex items-center gap-2 text-[9px] text-slate-500">
-                                    <span className="font-mono bg-slate-100 dark:bg-slate-700/60 px-1.5 py-0.5 rounded">
-                                        #{vendor?.user_id}
-                                    </span>
-                                    <span className="flex items-center gap-1">
-                                        <Calendar size={9} />{' '}
-                                        {vendor?.created_at
-                                            ? new Date(
-                                                  vendor.created_at,
-                                              ).toLocaleDateString()
-                                            : '—'}
+            <Dialog open={open} onOpenChange={resetOnClose}>
+                <DialogContent className="!w-[72vw] !max-w-[1240px] !h-[90vh] p-0 overflow-hidden border-none shadow-2xl flex flex-col rounded-2xl bg-slate-100 dark:bg-slate-950">
+
+                    {/* ── Soft Blue Modern Header ── */}
+                    <DialogHeader className="relative overflow-hidden flex-shrink-0 px-8 py-4 border-b border-blue-100 dark:border-slate-800 bg-gradient-to-r from-blue-500 via-blue-600 to-indigo-600">
+
+                        {/* Soft Background Glow */}
+                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.18),transparent_35%)]" />
+                        <div className="absolute -top-10 right-0 h-32 w-32 rounded-full bg-white/10 blur-3xl" />
+                        <div className="absolute bottom-0 left-10 h-20 w-20 rounded-full bg-cyan-300/10 blur-2xl" />
+
+                        <div className="relative flex items-center justify-between gap-4">
+                            {/* Left Section */}
+                            <div className="flex items-center gap-3 min-w-0">
+                                {/* Avatar */}
+                                <div className="h-11 w-11 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-sm shrink-0">
+                                    <span className="text-sm font-semibold text-white">
+                                        {initials || '?'}
                                     </span>
                                 </div>
-                            </div>
-                        </div>
 
-                        <div className="flex items-center gap-2 text-[10px] text-slate-500 dark:text-slate-400">
-                            <div className="flex gap-1.5 bg-slate-100 dark:bg-slate-800 rounded-full px-2.5 py-1">
-                                <div
-                                    className={`w-2 h-2 rounded-full ${currentPage === 1 ? 'bg-blue-500' : 'bg-slate-300 dark:bg-slate-600'}`}
-                                />
-                                <div
-                                    className={`w-2 h-2 rounded-full ${currentPage === 2 ? 'bg-blue-500' : 'bg-slate-300 dark:bg-slate-600'}`}
-                                />
+                                {/* Name + Status */}
+                                <div className="flex items-center gap-2 min-w-0">
+                                    <DialogTitle className="text-sm font-semibold text-white truncate">
+                                        {fullName || 'Unknown Vendor'}
+                                    </DialogTitle>
+
+                                    <div className="scale-90 origin-left">
+                                        <StatusPill status={approvalStatus} />
+                                    </div>
+                                </div>
                             </div>
-                            <span className="font-medium">
-                                {currentPage === 1
-                                    ? 'Vendor Info'
-                                    : 'Letter of Intent'}
-                            </span>
+
+                            {/* Tabs */}
+                            <div className="flex items-center gap-1 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 p-1">
+                                {([
+                                    {
+                                        key: 'profile' as const,
+                                        label: 'Profile',
+                                        icon: <User size={12} />,
+                                    },
+                                    {
+                                        key: 'documents' as const,
+                                        label: 'Documents',
+                                        icon: <FileText size={12} />,
+                                    },
+                                ]).map(tab => (
+                                    <button
+                                        key={tab.key}
+                                        onClick={() => setActiveTab(tab.key)}
+                                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ${activeTab === tab.key
+                                            ? 'bg-white text-blue-700 shadow-sm'
+                                            : 'text-blue-100 hover:bg-white/10 hover:text-white'
+                                            }`}
+                                    >
+                                        {tab.icon}
+                                        {tab.label}
+                                    </button>
+                                ))}
+                            </div>
                         </div>
                     </DialogHeader>
 
-                    {/* Main content */}
-                    <div className="flex-1 overflow-hidden bg-slate-50/40 dark:bg-transparent p-3">
-                        {currentPage === 1 ? (
-                            <div className="h-full flex flex-col overflow-y-auto">
-                                {/* Single compact grid – no section headers */}
-                                <div className="grid grid-cols-3 gap-2 text-[11px]">
-                                    <DetailRow
-                                        label="Full Name"
-                                        value={`${vendor?.vendor_first_name ?? vendor?.vendor?.first_name ?? ''} ${
-                                            vendor?.vendor_last_name ??
-                                            vendor?.vendor?.last_name ??
-                                            ''
-                                        }`}
-                                        icon={<User size={13} />}
-                                    />
-                                    <DetailRow
-                                        label="Email"
-                                        value={
-                                            vendor?.email ??
-                                            vendor?.vendor?.email ??
-                                            '—'
-                                        }
-                                        icon={<Mail size={13} />}
-                                    />
-                                    <DetailRow
-                                        label="Contact Number"
-                                        value={
-                                            vendor?.contact_number ??
-                                            vendor?.vendor?.contact_number ??
-                                            '—'
-                                        }
-                                        icon={<Phone size={13} />}
-                                    />
-                                    <DetailRow
-                                        label="User Access"
-                                        value={
-                                            ROLE_LABELS[
-                                                vendor?.role ?? 'vendor'
-                                            ]
-                                        }
-                                        icon={<ShieldCheck size={13} />}
-                                    />
-                                    <DetailRow
-                                        label="System ID"
-                                        value={`USRN-${vendor?.user_id}`}
-                                        icon={<Hash size={13} />}
-                                    />
-                                    <DetailRow
-                                        label="Assigned Role"
-                                        value={
-                                            ROLE_LABELS[
-                                                vendor?.role ?? 'vendor'
-                                            ]
-                                        }
-                                        icon={<Store size={13} />}
-                                    />
-                                    <DetailRow
-                                        label="Registration Date"
-                                        value={
-                                            vendor?.created_at
-                                                ? new Date(
-                                                      vendor.created_at,
-                                                  ).toLocaleDateString()
-                                                : '—'
-                                        }
-                                        icon={<Calendar size={13} />}
-                                    />
-                                    <DetailRow
-                                        label="Market Status"
-                                        value={
-                                            vendor?.vendor?.approval_status ||
-                                            'Pending'
-                                        }
-                                        icon={<ShieldCheck size={13} />}
-                                    />
-                                    <DetailRow
-                                        label="Home Address"
-                                        value={
-                                            vendor?.address ??
-                                            vendor?.vendor?.address ??
-                                            '—'
-                                        }
-                                        icon={<MapPin size={13} />}
-                                    />
-                                    <DetailRow
-                                        label="Residence"
-                                        value={
-                                            vendor?.residence ??
-                                            vendor?.vendor?.residence ??
-                                            '—'
-                                        }
-                                        icon={<MapPin size={13} />}
-                                    />
-                                    <DetailRow
-                                        label="Age"
-                                        value={vendor?.age?.toString() ?? '—'}
-                                        icon={<User size={13} />}
-                                    />
-                                    <DetailRow
-                                        label="Sex"
-                                        value={
-                                            vendor?.sex ??
-                                            vendor?.vendor?.sex ??
-                                            '—'
-                                        }
-                                        icon={<User size={13} />}
-                                    />
-                                    <DetailRow
-                                        label="Civil Status"
-                                        value={
-                                            vendor?.civil_status ??
-                                            vendor?.vendor?.civil_status ??
-                                            '—'
-                                        }
-                                        icon={<User size={13} />}
-                                    />
-                                    <DetailRow
-                                        label="Occupation"
-                                        value={
-                                            vendor?.occupation ??
-                                            vendor?.vendor?.occupation ??
-                                            '—'
-                                        }
-                                        icon={<Store size={13} />}
-                                    />
-                                    <DetailRow
-                                        label="Annual Income"
-                                        value={
-                                            (vendor?.annual_gross_income ??
-                                            vendor?.vendor?.annual_gross_income)
-                                                ? `₱${Number(vendor?.annual_gross_income ?? vendor?.vendor?.annual_gross_income).toLocaleString()}`
-                                                : '—'
-                                        }
-                                        icon={<PhilippinePeso size={13} />}
-                                    />
-                                </div>
+                    {/* ── Body ── */}
+                    <div className="flex-1 overflow-y-auto p-5">
 
-                                {/* Approval status block – compact */}
-                                <div className="mt-4 border-t border-slate-200 dark:border-slate-700 pt-3">
-                                    <div
-                                        className={`p-3 rounded-lg border ${
-                                            vendor?.vendor?.approval_status ===
-                                            'approved'
-                                                ? 'bg-green-100 border-green-300 dark:bg-green-950/30 dark:border-green-700'
-                                                : vendor?.vendor
-                                                        ?.approval_status ===
-                                                    'rejected'
-                                                  ? 'bg-red-50/70 border-red-200 dark:bg-red-950/20 dark:border-red-800'
-                                                  : 'bg-amber-50/70 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
-                                        }`}
-                                    >
-                                        <div className="flex items-center justify-between">
-                                            <div className="flex items-center gap-2">
-                                                <ShieldCheck
-                                                    size={18}
-                                                    className={
-                                                        vendor?.vendor
-                                                            ?.approval_status ===
-                                                        'approved'
-                                                            ? 'text-green-600'
-                                                            : vendor?.vendor
-                                                                    ?.approval_status ===
-                                                                'rejected'
-                                                              ? 'text-red-600'
-                                                              : 'text-amber-600'
-                                                    }
-                                                />
-                                                <span className="font-semibold text-sm">
-                                                    Approval Status
+                        {/* ═══ TAB 1: Vendor Profile — 3 columns ═══ */}
+                        {activeTab === 'profile' && (
+                            <div className="grid grid-cols-3 gap-3">
+
+                                <SectionLabel>Personal Information</SectionLabel>
+
+                                <Field icon={<User size={11} />} label="Full Name" value={fullName} />
+                                <Field icon={<Calendar size={11} />} label="Age" value={vendor?.age?.toString()} />
+                                <Field icon={<User size={11} />} label="Sex" value={vendor?.sex ?? vendor?.vendor?.sex} />
+
+                                <Field icon={<User size={11} />} label="Civil Status"
+                                    value={vendor?.civil_status ?? vendor?.vendor?.civil_status} />
+                                <Field icon={<User size={11} />} label="Occupation"
+                                    value={vendor?.occupation ?? vendor?.vendor?.occupation} />
+                                <Field icon={<Store size={11} />} label="Role"
+                                    value={ROLE_LABELS[vendor?.role ?? 'vendor']} />
+
+                                <SectionLabel>Contact & Location</SectionLabel>
+
+                                <Field icon={<Mail size={11} />} label="Email Address"
+                                    value={vendor?.email ?? vendor?.vendor?.email} />
+                                <Field icon={<Phone size={11} />} label="Phone Number"
+                                    value={vendor?.contact_number ?? vendor?.vendor?.contact_number} />
+                                <Field icon={<MapPin size={11} />} label="Residence"
+                                    value={vendor?.residence ?? vendor?.vendor?.residence} />
+
+                                <div className="col-span-2">
+                                    <Field icon={<MapPin size={11} />} label="Home Address"
+                                        value={vendor?.address ?? vendor?.vendor?.address} />
+                                </div>
+                                <Field icon={<Store size={11} />} label="Annual Gross Income"
+                                    value={
+                                        (vendor?.annual_gross_income ?? vendor?.vendor?.annual_gross_income)
+                                            ? `₱${Number(vendor?.annual_gross_income ?? vendor?.vendor?.annual_gross_income).toLocaleString()}`
+                                            : undefined
+                                    }
+                                />
+
+                                <SectionLabel>Approval</SectionLabel>
+
+                                {/* Approval status spanning all 3 cols */}
+                                <div className={`col-span-3 rounded-xl border p-4 ${approvalStatus === 'approved'
+                                    ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
+                                    : approvalStatus === 'rejected'
+                                        ? 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800'
+                                        : 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
+                                    }`}>
+                                    <div className="flex items-center justify-between mb-3">
+                                        <div className="flex items-center gap-2">
+                                            <ShieldCheck size={15} className={
+                                                approvalStatus === 'approved' ? 'text-emerald-600'
+                                                    : approvalStatus === 'rejected' ? 'text-red-600'
+                                                        : 'text-amber-600'
+                                            } />
+                                            <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                                                Approval Status
+                                            </span>
+                                        </div>
+                                        <StatusPill status={approvalStatus} />
+                                    </div>
+
+                                    {approvalStatus === 'approved' && loi?.review_date && (
+                                        <div className="flex gap-8 text-xs text-slate-600 dark:text-slate-400">
+                                            <div>
+                                                Reviewed by:{' '}
+                                                <span className="font-semibold text-slate-800 dark:text-slate-200">
+                                                    {loi.reviewer?.first_name}{' '}
+                                                    {loi.reviewer?.last_name}
                                                 </span>
                                             </div>
-                                            <Badge
-                                                variant="outline"
-                                                className="text-xs px-2.5 py-0.5 font-bold uppercase"
-                                            >
-                                                {vendor?.vendor
-                                                    ?.approval_status ||
-                                                    'Pending'}
-                                            </Badge>
+                                            <div>
+                                                Date:{' '}
+                                                <span className="font-semibold text-slate-800 dark:text-slate-200">
+                                                    {new Date(loi.review_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+                                                </span>
+                                            </div>
                                         </div>
+                                    )}
 
-                                        {vendor?.vendor?.approval_status ===
-                                            'approved' &&
-                                            vendor?.vendor?.letter_of_intent
-                                                ?.review_date && (
-                                                <div className="mt-2.5 pt-2.5 border-t border-emerald-100 dark:border-emerald-900/40 text-[10px] text-slate-600 dark:text-slate-400 grid grid-cols-2 gap-2">
-                                                    <div>
-                                                        Reviewed by:{' '}
-                                                        <span className="font-medium text-slate-800 dark:text-slate-200">
-                                                            {
-                                                                vendor.vendor
-                                                                    .letter_of_intent
-                                                                    .reviewer
-                                                                    ?.first_name
-                                                            }{' '}
-                                                            {
-                                                                vendor.vendor
-                                                                    .letter_of_intent
-                                                                    .reviewer
-                                                                    ?.last_name
-                                                            }
-                                                        </span>
-                                                    </div>
-                                                    <div className="text-right">
-                                                        Date:{' '}
-                                                        <span className="font-medium text-slate-800 dark:text-slate-200">
-                                                            {new Date(
-                                                                vendor.vendor
-                                                                    .letter_of_intent
-                                                                    .review_date,
-                                                            ).toLocaleDateString()}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            )}
-
-                                        {vendor?.vendor?.approval_status ===
-                                            'rejected' &&
-                                            vendor?.vendor
-                                                ?.rejection_reason && (
-                                                <div className="mt-2.5 pt-2 border-t border-red-100 dark:border-red-900/40">
-                                                    <div className="text-[10px] font-medium text-red-700 dark:text-red-300 mb-1">
-                                                        Rejection Reason
-                                                    </div>
-                                                    <p className="text-[11px] text-red-800 dark:text-red-200 bg-red-50/50 dark:bg-red-950/30 p-2 rounded border border-red-200/60 dark:border-red-800/40">
-                                                        {
-                                                            vendor.vendor
-                                                                .rejection_reason
-                                                        }
-                                                    </p>
-                                                </div>
-                                            )}
-                                    </div>
-                                </div>
-                            </div>
-                        ) : (
-                            /* Page 2: Letter of Intent ─ almost unchanged but tighter padding */
-                            <div className="h-full flex flex-col">
-                                <div className="flex items-center justify-between mb-3">
-                                    <div className="flex items-center gap-2">
-                                        <FileText
-                                            size={15}
-                                            className="text-blue-500"
-                                        />
-                                        <h2 className="text-sm font-bold uppercase tracking-wide text-center">
-                                            Letter of Intent
-                                        </h2>
-                                    </div>
-                                </div>
-
-                                <div className="flex-1 grid grid-cols-2 gap-4 overflow-hidden">
-                                    <div className="bg-slate-100 dark:bg-slate-900/70 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center p-4 overflow-hidden">
-                                        {vendor?.vendor?.letter_of_intent
-                                            ?.file_path ? (
-                                            <>
-                                                <img
-                                                    src={`/storage/${vendor?.vendor?.letter_of_intent?.file_path}`}
-                                                    className="max-h-full max-w-full object-contain rounded shadow-sm bg-white cursor-pointer transition-transform hover:scale-105"
-                                                    alt="Letter of Intent"
-                                                    onError={(e) => {
-                                                        console.error(
-                                                            'Image failed to load:',
-                                                            e,
-                                                        );
-                                                        console.error(
-                                                            'Image URL:',
-                                                            `/storage/${vendor?.vendor?.letter_of_intent?.file_path}`,
-                                                        );
-                                                    }}
-                                                    onLoad={() => {
-                                                        console.log(
-                                                            'Image loaded successfully:',
-                                                            `/storage/${vendor?.vendor?.letter_of_intent?.file_path}`,
-                                                        );
-                                                    }}
-                                                    onClick={() =>
-                                                        setImageZoomOpen(true)
-                                                    }
-                                                />
-                                            </>
-                                        ) : (
-                                            <div className="text-center text-slate-400">
-                                                <ImageIcon
-                                                    size={44}
-                                                    className="mx-auto mb-2 opacity-60"
-                                                />
-                                                <p className="text-xs font-medium uppercase tracking-wide">
-                                                    No document uploaded
-                                                </p>
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    {/* Approval Status Section */}
-                                    <div className="bg-slate-100 dark:bg-slate-900/70 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 p-4 overflow-hidden">
-                                        <div className="space-y-4">
-                                            {/* Approval Status with Toggle */}
-                                            <div className="flex items-center justify-between">
-                                                <div className="flex items-center gap-2">
-                                                    <ShieldCheck
-                                                        size={16}
-                                                        className="text-slate-600 dark:text-slate-400"
-                                                    />
-                                                    <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                                                        Submission
-                                                    </span>
-                                                </div>
-                                            </div>
-
-                                            {/* Date Information */}
-                                            <div className="space-y-2 pt-2 border-t border-slate-300 dark:border-slate-600">
-                                                <div className="flex items-center justify-between">
-                                                    <span className="text-xs text-slate-600 dark:text-slate-400">
-                                                        Date Submitted:
-                                                    </span>
-                                                    <span className="text-xs font-medium text-slate-800 dark:text-slate-200">
-                                                        {vendor?.created_at
-                                                            ? new Date(
-                                                                  vendor.created_at,
-                                                              ).toLocaleDateString()
-                                                            : '—'}
-                                                    </span>
-                                                </div>
-                                                <div className="flex items-center justify-between">
-                                                    <span className="text-xs text-slate-600 dark:text-slate-400">
-                                                        Document Uploaded:
-                                                    </span>
-                                                    <span className="text-xs font-medium text-slate-800 dark:text-slate-200">
-                                                        {vendor?.vendor
-                                                            ?.letter_of_intent
-                                                            ?.created_at
-                                                            ? new Date(
-                                                                  vendor.vendor
-                                                                      .letter_of_intent
-                                                                      .created_at,
-                                                              ).toLocaleDateString()
-                                                            : '—'}
-                                                    </span>
-                                                </div>
-                                                {vendor?.vendor
-                                                    ?.approval_status ===
-                                                    'approved' &&
-                                                    vendor?.vendor
-                                                        ?.letter_of_intent
-                                                        ?.review_date && (
-                                                        <div className="flex items-center justify-between">
-                                                            <span className="text-xs text-slate-600 dark:text-slate-400">
-                                                                Date Approved:
-                                                            </span>
-                                                            <span className="text-xs font-medium text-green-600 dark:text-green-400">
-                                                                {new Date(
-                                                                    vendor
-                                                                        .vendor
-                                                                        .letter_of_intent
-                                                                        .review_date,
-                                                                ).toLocaleDateString()}
-                                                            </span>
-                                                        </div>
-                                                    )}
-                                            </div>
-
-                                            {vendor?.vendor?.letter_of_intent
-                                                ?.file_path && (
-                                                <div className="pt-3 border-t border-slate-200 dark:border-white/10">
-                                                    <div className="grid grid-cols-2 gap-3">
-                                                        {/* Approval */}
-                                                        <div
-                                                            className={`flex items-center justify-between px-4 py-2.5 rounded-xl border transition-all duration-300 hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] ${
-                                                                vendor?.vendor
-                                                                    ?.approval_status ===
-                                                                'approved'
-                                                                    ? 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 hover:border-emerald-300 dark:hover:border-emerald-700'
-                                                                    : 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/30 hover:border-amber-300 dark:hover:border-amber-700'
-                                                            }`}
-                                                        >
-                                                            <div className="flex items-center gap-2">
-                                                                <span className="text-xs text-slate-500 dark:text-slate-400">
-                                                                    Status:
-                                                                </span>
-                                                                <span className="text-sm font-semibold text-slate-800 dark:text-white">
-                                                                    {vendor
-                                                                        ?.vendor
-                                                                        ?.approval_status ===
-                                                                    'approved'
-                                                                        ? 'Approved'
-                                                                        : 'Pending'}
-                                                                </span>
-                                                            </div>
-
-                                                            <Switch
-                                                                checked={
-                                                                    vendor
-                                                                        ?.vendor
-                                                                        ?.approval_status ===
-                                                                    'approved'
-                                                                }
-                                                                onCheckedChange={(
-                                                                    checked,
-                                                                ) => {
-                                                                    if (checked)
-                                                                        handleApprove();
-                                                                }}
-                                                                disabled={
-                                                                    isProcessing ||
-                                                                    vendor
-                                                                        ?.vendor
-                                                                        ?.approval_status ===
-                                                                        'approved'
-                                                                }
-                                                                className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-amber-400 scale-85 cursor-pointer"
-                                                            />
-                                                        </div>
-
-                                                        {/* Reject */}
-                                                        {vendor?.vendor
-                                                            ?.approval_status !==
-                                                            'rejected' && (
-                                                            <Button
-                                                                variant="outline"
-                                                                size="sm"
-                                                                onClick={
-                                                                    handleReject
-                                                                }
-                                                                disabled={
-                                                                    isProcessing
-                                                                }
-                                                                className="h-[42px] rounded-xl px-4 flex items-center justify-center gap-2 text-sm font-semibold bg-red-500 hover:bg-red-600 text-white border border-red-500/50 shadow-sm hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all duration-300"
-                                                            >
-                                                                <X size={15} />
-                                                                Reject
-                                                            </Button>
-                                                        )}
-                                                    </div>
-
-                                                    {/* Download Button - Below */}
-                                                    <div className="pt-3">
-                                                        <Button
-                                                            variant="outline"
-                                                            size="sm"
-                                                            onClick={() => {
-                                                                if (
-                                                                    vendor
-                                                                        ?.vendor
-                                                                        ?.letter_of_intent
-                                                                        ?.file_path
-                                                                ) {
-                                                                    window.open(
-                                                                        `/storage/${vendor.vendor.letter_of_intent.file_path}`,
-                                                                        '_blank',
-                                                                        'noopener,noreferrer',
-                                                                    );
-                                                                }
-                                                            }}
-                                                            className="w-full h-12 rounded-xl px-4 flex items-center justify-center gap-2 text-sm font-semibold bg-blue-500/90 hover:bg-blue-600 text-white border border-blue-500/50 shadow-sm hover:shadow-md transition-all duration-300 backdrop-blur"
-                                                        >
-                                                            <Download
-                                                                size={15}
-                                                            />
-                                                            Download Document
-                                                        </Button>
-                                                    </div>
-                                                </div>
-                                            )}
+                                    {approvalStatus === 'rejected' && vendor?.vendor?.rejection_reason && (
+                                        <div>
+                                            <p className="text-[11px] font-semibold text-red-600 dark:text-red-400 mb-1">
+                                                Reason for Rejection
+                                            </p>
+                                            <p className="text-xs text-red-700 dark:text-red-300 bg-white/70 dark:bg-red-950/30 rounded-lg p-2.5 border border-red-200/70">
+                                                {vendor.vendor.rejection_reason}
+                                            </p>
                                         </div>
-                                    </div>
+                                    )}
+
+                                    {(!approvalStatus || approvalStatus === 'pending') && (
+                                        <p className="text-xs text-amber-700 dark:text-amber-400">
+                                            Awaiting review. Go to{' '}
+                                            <button onClick={() => setActiveTab('documents')} className="font-semibold underline underline-offset-2">
+                                                Documents & QR
+                                            </button>{' '}
+                                            to approve or reject.
+                                        </p>
+                                    )}
                                 </div>
                             </div>
                         )}
-                    </div>
 
-                    {/* Footer navigation – compact */}
-                    <div className="px-5 py-2.5 border-t border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/60 flex items-center justify-between text-xs">
-                        <span className="text-slate-500 dark:text-slate-400">
-                            Page {currentPage} / 2
-                        </span>
+                        {/* ═══ TAB 2: Documents & QR — merged panel ═══ */}
+                        {activeTab === 'documents' && (
+                            <div className="flex flex-col gap-3">
 
-                        <div className="flex gap-2">
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => setCurrentPage(1)}
-                                disabled={currentPage === 1}
-                                className="h-7 px-3 text-xs"
-                            >
-                                <ChevronLeft size={13} className="mr-1" /> Prev
-                            </Button>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => setCurrentPage(2)}
-                                disabled={currentPage === 2}
-                                className="h-7 px-3 text-xs"
-                            >
-                                Next <ChevronRight size={13} className="ml-1" />
-                            </Button>
-                        </div>
+                                {/* ROW 1 — Letter of Intent */}
+                                <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
+
+                                    {/* Header */}
+                                    <div className="flex items-center gap-2 px-4 py-2.5 bg-blue-50 dark:bg-blue-950/30 border-b border-blue-100 dark:border-blue-900/40">
+                                        <FileText size={13} className="text-blue-500" />
+                                        <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                                            Letter of Intent
+                                        </span>
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-4 p-4">
+
+                                        {/* LEFT — Document preview */}
+                                        <div className="flex flex-col gap-2">
+                                            {/* Submission meta */}
+                                            <div className="grid grid-cols-2 divide-x divide-slate-100 dark:divide-slate-800 rounded-xl border border-slate-100 dark:border-slate-800 overflow-hidden">
+                                                <div className="px-3 py-2">
+                                                    <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">Date Submitted</p>
+                                                    <p className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                                        {vendor?.created_at
+                                                            ? new Date(vendor.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                                                            : '—'}
+                                                    </p>
+                                                </div>
+                                                <div className="px-3 py-2">
+                                                    <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">Doc Uploaded</p>
+                                                    <p className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                                        {loi?.created_at
+                                                            ? new Date(loi.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                                                            : 'Not yet uploaded'}
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            {/* Image */}
+                                            <div className="flex items-center justify-center rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 min-h-[180px]">
+                                                {loiUrl ? (
+                                                    <img
+                                                        src={loiUrl}
+                                                        className="max-h-[180px] max-w-full object-contain rounded-lg cursor-zoom-in hover:scale-105 transition-transform p-2"
+                                                        alt="Letter of Intent"
+                                                        onClick={() => setImageZoomOpen(true)}
+                                                    />
+                                                ) : (
+                                                    <div className="text-center py-6">
+                                                        <ImageIcon size={28} className="mx-auto mb-2 text-slate-300 dark:text-slate-600" />
+                                                        <p className="text-xs font-medium text-slate-400">No document uploaded</p>
+                                                        <p className="text-[11px] text-slate-400 mt-0.5">The vendor has not submitted a letter of intent yet.</p>
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            {/* Download */}
+                                            {loiUrl && (
+                                                <Button
+                                                    onClick={() => {
+                                                        window.open(loiUrl, '_blank', 'noopener,noreferrer');
+                                                    }}
+                                                    className="w-full rounded-xl bg-slate-700 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white border-0 gap-2 font-semibold h-9 text-xs"
+                                                >
+                                                    <Download size={13} />
+                                                    Download Document
+                                                </Button>
+                                            )}
+                                        </div>
+
+                                        {/* RIGHT — Status + Actions */}
+                                        <div className="flex flex-col gap-2">
+                                            {/* Approval Status */}
+                                            <div className={`rounded-xl border p-3 ${approvalStatus === 'approved'
+                                                ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
+                                                : approvalStatus === 'rejected'
+                                                    ? 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800'
+                                                    : 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
+                                                }`}>
+                                                <div className="flex items-center justify-between mb-2">
+                                                    <div className="flex items-center gap-1.5">
+                                                        <ShieldCheck size={13} className={
+                                                            approvalStatus === 'approved' ? 'text-emerald-600'
+                                                                : approvalStatus === 'rejected' ? 'text-red-600' : 'text-amber-600'
+                                                        } />
+                                                        <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">Application Status</span>
+                                                    </div>
+                                                    <StatusPill status={approvalStatus} />
+                                                </div>
+
+                                                {approvalStatus === 'approved' && loi?.review_date && (
+                                                    <div className="text-[11px] text-slate-600 dark:text-slate-400 space-y-1">
+                                                        <div className="flex justify-between">
+                                                            <span>Approved by</span>
+                                                            <span className="font-semibold text-slate-800 dark:text-slate-200">
+                                                                {loi.reviewer?.first_name}{' '}
+                                                                {loi.reviewer?.last_name}
+                                                            </span>
+                                                        </div>
+                                                        <div className="flex justify-between">
+                                                            <span>Date approved</span>
+                                                            <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                                                                {new Date(loi.review_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                )}
+
+                                                {approvalStatus === 'rejected' && vendor?.vendor?.rejection_reason && (
+                                                    <div>
+                                                        <p className="text-[10px] font-semibold text-red-600 mb-1">Reason for Rejection</p>
+                                                        <p className="text-[11px] text-red-700 dark:text-red-300 bg-white/70 dark:bg-red-950/30 rounded-lg p-2 border border-red-200/60">
+                                                            {vendor.vendor.rejection_reason}
+                                                        </p>
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            {/* Review Actions */}
+                                            {loiUrl && (
+                                                <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 overflow-hidden">
+                                                    <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800">
+                                                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                                            Review Actions
+                                                        </span>
+                                                    </div>
+                                                    <div className="p-3 space-y-2">
+                                                        <div className={`flex items-center justify-between rounded-lg px-3 py-2.5 border ${approvalStatus === 'approved'
+                                                            ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
+                                                            : 'bg-white border-slate-200 dark:bg-slate-900 dark:border-slate-700'
+                                                            }`}>
+                                                            <div>
+                                                                <p className="text-xs font-semibold text-slate-800 dark:text-white">Approve Application</p>
+                                                                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                                                    {approvalStatus === 'approved' ? 'This vendor has been approved' : 'Toggle to approve this vendor'}
+                                                                </p>
+                                                            </div>
+                                                            <Switch
+                                                                checked={approvalStatus === 'approved'}
+                                                                onCheckedChange={(checked) => { if (checked) handleApprove(); }}
+                                                                disabled={isProcessing || approvalStatus === 'approved'}
+                                                                className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-slate-300 cursor-pointer"
+                                                            />
+                                                        </div>
+
+                                                        {approvalStatus !== 'rejected' && (
+                                                            <Button
+                                                                variant="outline"
+                                                                onClick={handleReject}
+                                                                disabled={isProcessing}
+                                                                className="w-full rounded-lg border-red-200 bg-red-50 hover:bg-red-100 text-red-600 dark:bg-red-950/20 dark:border-red-800 dark:text-red-400 font-semibold gap-2 h-9 text-xs"
+                                                            >
+                                                                <X size={13} />
+                                                                Reject Application
+                                                            </Button>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* ROW 2 — QR Code */}
+                                <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
+                                    <div className="px-4 py-2.5 bg-blue-600 dark:bg-blue-800">
+                                        <p className="text-[11px] font-bold uppercase tracking-wider text-white">Vendor QR Code</p>
+                                        <p className="text-[10px] text-blue-200 mt-0.5">For verification and market inspections</p>
+                                    </div>
+                                    <div className="flex items-center gap-4 p-4">
+                                        <div className="flex-shrink-0 rounded-xl border border-slate-200 dark:border-slate-700 p-2 bg-white">
+                                            {qr_code ? (
+                                                <img src={qr_code} alt="Vendor QR Code" className="w-16 h-16 object-contain" />
+                                            ) : (
+                                                <div className="w-16 h-16 flex items-center justify-center bg-slate-50 rounded-lg">
+                                                    <p className="text-[10px] text-center text-slate-400 leading-tight px-1">No QR yet</p>
+                                                </div>
+                                            )}
+                                        </div>
+                                        <div>
+                                            <p className="text-sm font-semibold text-slate-800 dark:text-white">{fullName}</p>
+                                            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                                                Present this QR code when scanning at the market entrance or during inspections.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        )}
                     </div>
                 </DialogContent>
             </Dialog>
 
-            {/* Image Zoom Modal */}
+            {/* Image Zoom */}
             <Dialog open={imageZoomOpen} onOpenChange={setImageZoomOpen}>
-                <DialogContent className="!w-[40vw] !max-w-[1400px] !h-[90vh] p-2 p-0 overflow-hidden border-none shadow-2xl bg-black-200 flex items-center justify-center">
-                    {vendor?.vendor?.letter_of_intent?.file_path && (
+                <DialogContent className="!w-[50vw] !max-w-[900px] !h-[90vh] p-3 overflow-hidden border-none shadow-2xl bg-white dark:bg-slate-950 flex items-center justify-center rounded-2xl">
+                    {loiUrl && (
                         <img
-                            src={`/storage/${vendor?.vendor?.letter_of_intent?.file_path}`}
-                            className="max-w-full max-h-full object-contain"
-                            alt="Letter of Intent - Zoomed"
+                            src={loiUrl}
+                            className="max-w-full max-h-full object-contain rounded-lg"
+                            alt="Letter of Intent — Full View"
                         />
                     )}
                 </DialogContent>
             </Dialog>
 
-            {/* Rejection Dialog */}
             <ReasonRejection
                 open={rejectDialogOpen}
                 onOpenChange={setRejectDialogOpen}

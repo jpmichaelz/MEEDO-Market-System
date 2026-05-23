@@ -10,3 +10,7 @@ export type StallDetails = {
     end_date?: string;
     is_active?: boolean;
 };
+
+export type VendorQrCode = {
+    qr_code: string | null;
+};

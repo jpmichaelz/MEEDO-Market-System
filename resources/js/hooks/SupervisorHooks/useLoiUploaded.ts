@@ -7,7 +7,7 @@ export const useLoiUploaded = () => {
      * @returns boolean - true if LOI is uploaded, false otherwise
      */
     const hasLetterOfIntent = (vendor: vendor): boolean => {
-        return !!(vendor.vendor?.letter_of_intent?.file_path);
+        return !!vendor.vendor?.letter_of_intent?.file_path;
     };
 
     /**
@@ -32,7 +32,7 @@ export const useLoiUploaded = () => {
         vendor: vendor,
         checked: boolean,
         onShowDialog: (vendor: vendor) => void,
-        onProceed: (vendor: vendor, checked: boolean) => void
+        onProceed: (vendor: vendor, checked: boolean) => void,
     ) => {
         // If trying to approve without LOI, show validation dialog
         if (checked && !hasLetterOfIntent(vendor)) {

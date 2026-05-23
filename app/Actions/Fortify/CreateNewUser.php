@@ -2,11 +2,19 @@
 
 namespace App\Actions\Fortify;
 
+// Application layer: reusable validation rule builders, the vendor role enum, and models persisted on registration.
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Models\Vendor;
+// Laravel facades: run user + vendor creation in a single DB transaction and validate incoming registration input.
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
+// Fortify hook: this class is the framework’s “create user” implementation for registration.
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+// QR code (SVG) rendering via BaconQrCode—writer, renderer, backend, and sizing/style helpers for generated images.
+use BaconQrCode\Writer;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
@@ -38,7 +46,7 @@ class CreateNewUser implements CreatesNewUsers
                 'role' => UserRole::VENDOR, // Use the proper enum
             ]);
 
-            Vendor::create([
+            $vendor = Vendor::create([
                 'user_id' => $user->user_id,
                 'email' => $input['email'],
                 'first_name' => $input['first_name'],
@@ -46,6 +54,35 @@ class CreateNewUser implements CreatesNewUsers
                 'address' => $input['address'],
                 'approval_status' => 'pending',
                 'contact_number' => $input['contact_number'],
+            ]);
+
+            // QR CODE VALUE
+            $qrValue = json_encode([
+                'vendor_id' => $vendor->vendor_id,
+                'username' => $user->username,
+            ]);
+
+            $fileName = 'vendor_'.$vendor->vendor_id.'.svg';
+
+            // CREATE QR CODE
+            $renderer = new ImageRenderer(
+                new RendererStyle(300),
+                new SvgImageBackEnd
+            );
+
+            $writer = new Writer($renderer);
+            $qrCodeImg = $writer->writeString($qrValue);
+
+            // Save File
+            file_put_contents(
+                storage_path('app/public/qrcodes/'.$fileName),
+                $qrCodeImg
+            );
+
+            // UPDATE VENDOR
+            $vendor->update([
+                'qr_value' => $qrValue,
+                'qr_code' => $fileName,
             ]);
 
             return $user;

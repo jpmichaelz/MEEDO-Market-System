@@ -23,6 +23,8 @@ export interface vendor extends Record<string, unknown> {
     account_status?: string;
     approval_status?: string;
     rejection_reason?: string;
+    qr_code?: string | null;
+    qr_value?: string | null;
     age?: number; // Calculated field from TIMESTAMPDIFF
     vendor?: {
         first_name?: string;
@@ -41,6 +43,8 @@ export interface vendor extends Record<string, unknown> {
         account_status?: string;
         approval_status?: string;
         rejection_reason?: string;
+        qr_code?: string | null;
+        qr_value?: string | null;
         letter_of_intent?: {
             loi_id?: number;
             file_path?: string;

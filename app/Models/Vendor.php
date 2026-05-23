@@ -29,6 +29,8 @@ class Vendor extends Model
         'account_status',
         'approval_status',
         'rejection_reason',
+        'qr_value',
+        'qr_code',
     ];
 
     public function user()
@@ -43,7 +45,8 @@ class Vendor extends Model
 
     public function letterOfIntent()
     {
-        return $this->hasOne(LetterOfIntent::class, 'vendor_id', 'vendor_id');
+        return $this->hasOne(LetterOfIntent::class, 'vendor_id', 'vendor_id')
+            ->latestOfMany('loi_id');
     }
 
     public function stallRentals()
