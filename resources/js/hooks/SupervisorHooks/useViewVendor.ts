@@ -1,5 +1,5 @@
-import type { vendor } from '@/pages/Market-Supervisor/Manage-vendors/type';
 import { route } from 'ziggy-js';
+import type { vendor } from '@/pages/Market-Supervisor/Manage-vendors/type';
 
 export const useViewVendor = () => {
     const fetchVendorById = async (

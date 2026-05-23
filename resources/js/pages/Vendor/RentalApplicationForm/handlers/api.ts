@@ -1,8 +1,7 @@
+import rentalApplication from '@/routes/vendor/rental-application';
 import axios from 'axios';
 import { toast } from 'sonner';
-import rentalApplication from '@/routes/vendor/rental-application';
-import type { SubmissionData } from '../types';
-import type { Stall } from '../types';
+import type { Stall, SubmissionData } from '../types';
 
 export class ApiHandler {
     private static getHeaders() {
@@ -20,31 +19,34 @@ export class ApiHandler {
                 {
                     headers: this.getHeaders(),
                     withCredentials: true,
-                }
+                },
             );
 
             if (response.status === 200 || response.status === 201) {
                 toast.success('Application Submitted Successfully!', {
-                    description: 'Your rental application has been submitted and is now under review.',
+                    description:
+                        'Your rental application has been submitted and is now under review.',
                     duration: 5000,
                 });
-                
+
                 // Auto-redirect to rental application list after a short delay
                 setTimeout(() => {
                     window.location.href = '/vendor/rental-application';
                 }, 1500);
-                
+
                 return true;
             }
             return false;
         } catch (error: unknown) {
             let errorMessage = 'Please check the highlighted fields.';
-            
+
             if (axios.isAxiosError(error)) {
                 if (error.response?.status === 401) {
-                    errorMessage = 'Your session has expired. Please refresh the page and try again.';
+                    errorMessage =
+                        'Your session has expired. Please refresh the page and try again.';
                 } else if (error.response?.status === 419) {
-                    errorMessage = 'Session expired (CSRF mismatch). Please refresh the page and try again.';
+                    errorMessage =
+                        'Session expired (CSRF mismatch). Please refresh the page and try again.';
                 } else if (error.response?.data?.message) {
                     errorMessage = error.response.data.message;
                 }
