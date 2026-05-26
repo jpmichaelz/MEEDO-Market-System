@@ -240,21 +240,20 @@ export default function RevenueDashboard({
                         {/* CHARTS ROW */}
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                             {/* Recent Transactions - WIDER */}
-                            <div className="lg:col-span-2 bg-slate-50/60 dark:bg-gray-800/60 p-4 rounded-lg shadow-lg border border-slate-100/30 dark:border-gray-700/30 backdrop-blur-sm transition-colors duration-300">
-                                <div className="flex justify-between items-center mb-4">
-                                    <h2 className="font-semibold text-gray-900">
+                            <div className="lg:col-span-2 bg-slate-50/60 dark:bg-gray-800/60 p-4 sm:p-5 rounded-lg shadow-lg border border-slate-100/30 dark:border-gray-700/30 backdrop-blur-sm transition-colors duration-300">
+                                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
+                                    <h2 className="font-semibold text-gray-900 dark:text-white">
                                         Recent Transactions
                                     </h2>
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
                                         {/* Filter Buttons */}
-                                        <div className="flex bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-1">
+                                        <div className="flex bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-1 overflow-x-auto max-w-[calc(100vw-120px)] sm:max-w-none scrollbar-none">
                                             <button
                                                 onClick={() => setFilter('all')}
-                                                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-                                                    filter === 'all'
-                                                        ? 'bg-blue-500 text-white'
-                                                        : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
-                                                }`}
+                                                className={`px-2.5 py-1 sm:px-3 sm:py-1.5 text-xs font-medium rounded-md transition-colors ${filter === 'all'
+                                                    ? 'bg-blue-500 text-white'
+                                                    : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
+                                                    }`}
                                             >
                                                 All
                                             </button>
@@ -262,11 +261,10 @@ export default function RevenueDashboard({
                                                 onClick={() =>
                                                     setFilter('paid')
                                                 }
-                                                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-                                                    filter === 'paid'
-                                                        ? 'bg-blue-500 text-white'
-                                                        : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
-                                                }`}
+                                                className={`px-2.5 py-1 sm:px-3 sm:py-1.5 text-xs font-medium rounded-md transition-colors ${filter === 'paid'
+                                                    ? 'bg-blue-500 text-white'
+                                                    : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
+                                                    }`}
                                             >
                                                 Paid
                                             </button>
@@ -274,11 +272,10 @@ export default function RevenueDashboard({
                                                 onClick={() =>
                                                     setFilter('partial')
                                                 }
-                                                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-                                                    filter === 'partial'
-                                                        ? 'bg-blue-500 text-white'
-                                                        : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
-                                                }`}
+                                                className={`px-2.5 py-1 sm:px-3 sm:py-1.5 text-xs font-medium rounded-md transition-colors ${filter === 'partial'
+                                                    ? 'bg-blue-500 text-white'
+                                                    : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
+                                                    }`}
                                             >
                                                 Partial
                                             </button>
@@ -286,11 +283,10 @@ export default function RevenueDashboard({
                                                 onClick={() =>
                                                     setFilter('overdue')
                                                 }
-                                                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-                                                    filter === 'overdue'
-                                                        ? 'bg-blue-500 text-white'
-                                                        : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
-                                                }`}
+                                                className={`px-2.5 py-1 sm:px-3 sm:py-1.5 text-xs font-medium rounded-md transition-colors ${filter === 'overdue'
+                                                    ? 'bg-blue-500 text-white'
+                                                    : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
+                                                    }`}
                                             >
                                                 Overdue
                                             </button>
@@ -299,7 +295,7 @@ export default function RevenueDashboard({
                                             href={route(
                                                 'rcc.payment-transaction.index',
                                             )}
-                                            className="text-xs text-blue-600 hover:text-blue-800 transition-colors"
+                                            className="text-xs text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 transition-colors whitespace-nowrap shrink-0"
                                         >
                                             View all →
                                         </Link>
@@ -312,76 +308,81 @@ export default function RevenueDashboard({
                                             (transaction) => (
                                                 <div
                                                     key={transaction.id}
-                                                    className="bg-white dark:bg-gray-800 rounded-lg p-2 hover:shadow-lg hover:scale-[1.02] hover:-translate-y-0.5 transition-all duration-300 ease-out cursor-pointer"
+                                                    className="bg-white dark:bg-gray-800 rounded-lg p-2.5 sm:p-3 hover:shadow-lg hover:scale-[1.01] hover:-translate-y-0.5 transition-all duration-300 ease-out cursor-pointer"
                                                 >
-                                                    <div className="flex items-center justify-between">
-                                                        <div className="flex-1">
-                                                            <div className="flex items-center gap-3">
-                                                                <div className="flex items-center gap-2">
+                                                    <div className="flex items-center justify-between gap-3">
+                                                        <div className="flex-1 min-w-0">
+                                                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                                                <div className="flex items-center gap-1.5 min-w-0">
                                                                     <div
-                                                                        className={`w-2 h-2 rounded-full ${
-                                                                            transaction.status ===
+                                                                        className={`w-2 h-2 rounded-full ${transaction.status ===
                                                                             'paid'
-                                                                                ? 'bg-emerald-500'
-                                                                                : transaction.status ===
-                                                                                    'partial'
-                                                                                  ? 'bg-amber-500'
-                                                                                  : 'bg-red-500'
-                                                                        } animate-pulse`}
+                                                                            ? 'bg-emerald-500'
+                                                                            : transaction.status ===
+                                                                                'partial'
+                                                                                ? 'bg-amber-500'
+                                                                                : 'bg-red-500'
+                                                                            } animate-pulse shrink-0`}
                                                                     ></div>
-                                                                    <span className="font-medium text-gray-900 dark:text-white">
+                                                                    <span className="font-semibold text-sm text-gray-900 dark:text-white truncate">
                                                                         {
                                                                             transaction.vendor_name
                                                                         }
                                                                     </span>
                                                                 </div>
-                                                                <span className="text-xs text-gray-500">
-                                                                    • Ref:{' '}
+                                                                <span className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                                                                    Ref:{' '}
                                                                     {
                                                                         transaction.reference
                                                                     }
                                                                 </span>
-                                                                <span className="text-xs text-gray-400">
+                                                                <span className="text-xs text-gray-400 dark:text-gray-500 hidden sm:inline">
                                                                     •{' '}
                                                                     {
                                                                         transaction.payment_type
                                                                     }
                                                                 </span>
                                                             </div>
-                                                            <div className="flex items-center gap-1.5 mt-0.5">
+                                                            <div className="flex flex-wrap items-center gap-1.5 mt-1">
                                                                 <span
-                                                                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
-                                                                        transaction.status ===
+                                                                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium ${transaction.status ===
                                                                         'paid'
-                                                                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200'
-                                                                            : transaction.status ===
-                                                                                'partial'
-                                                                              ? 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200'
-                                                                              : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
-                                                                    }`}
+                                                                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400'
+                                                                        : transaction.status ===
+                                                                            'partial'
+                                                                            ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400'
+                                                                            : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'
+                                                                        }`}
                                                                 >
                                                                     {transaction.status ===
-                                                                    'paid'
+                                                                        'paid'
                                                                         ? 'Paid'
                                                                         : transaction.status ===
                                                                             'partial'
-                                                                          ? 'Partial'
-                                                                          : 'Overdue'}
+                                                                            ? 'Partial'
+                                                                            : 'Overdue'}
                                                                 </span>
-                                                                <span className="text-xs text-gray-400">
+                                                                <span className="text-xs text-gray-400 dark:text-gray-500 sm:hidden">
+                                                                    •{' '}
+                                                                    {
+                                                                        transaction.payment_type
+                                                                    }
+                                                                </span>
+                                                                <span className="text-xs text-gray-400 dark:text-gray-500">
+                                                                    •{' '}
                                                                     {
                                                                         transaction.date
                                                                     }
                                                                 </span>
                                                             </div>
                                                         </div>
-                                                        <div className="flex items-center gap-2">
-                                                            <span className="text-sm font-medium text-gray-900">
+                                                        <div className="flex items-center gap-2 shrink-0">
+                                                            <span className="text-sm font-semibold text-gray-900 dark:text-white">
                                                                 {formatPHP(
                                                                     transaction.amount,
                                                                 )}
                                                             </span>
-                                                            <button className="p-1.5 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-900 dark:text-blue-300 dark:hover:bg-blue-800 transition-colors">
+                                                            <button className="p-1.5 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-400 dark:hover:bg-blue-800/50 transition-colors">
                                                                 <SquareArrowOutUpRight className="w-3.5 h-3.5" />
                                                             </button>
                                                         </div>
@@ -408,7 +409,7 @@ export default function RevenueDashboard({
 
                             {/* Payment Distribution */}
                             <div className="bg-slate-50/60 dark:bg-gray-800/60 p-4 rounded-xl shadow-lg backdrop-blur-sm transition-colors duration-300">
-                                <h2 className="font-semibold mb-3 text-gray-900">
+                                <h2 className="font-semibold mb-3 text-gray-900 dark:text-white">
                                     Payment Distribution
                                 </h2>
 
@@ -490,8 +491,8 @@ export default function RevenueDashboard({
                                                                     ? 'url(#paidBlue)'
                                                                     : index ===
                                                                         1
-                                                                      ? 'url(#partialAmber)'
-                                                                      : 'url(#overdueRed)'
+                                                                        ? 'url(#partialAmber)'
+                                                                        : 'url(#overdueRed)'
                                                             }
                                                             className="hover:opacity-80 transition"
                                                         />
@@ -512,7 +513,7 @@ export default function RevenueDashboard({
 
                                     {/* CENTER LABEL */}
                                     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                                        <p className="text-2xl font-bold text-gray-900">
+                                        <p className="text-2xl font-bold text-gray-900 dark:text-white">
                                             {Math.round(
                                                 (paymentDistributionData[0]
                                                     .value /
@@ -521,11 +522,11 @@ export default function RevenueDashboard({
                                                             sum + item.value,
                                                         0,
                                                     )) *
-                                                    100,
+                                                100,
                                             )}
                                             %
                                         </p>
-                                        <p className="text-xs text-gray-500">
+                                        <p className="text-xs text-gray-500 dark:text-gray-400">
                                             Paid Rate
                                         </p>
                                     </div>
@@ -546,8 +547,8 @@ export default function RevenueDashboard({
                                                             index === 0
                                                                 ? 'linear-gradient(135deg,#3b82f6,#2563eb)'
                                                                 : index === 1
-                                                                  ? 'linear-gradient(135deg,#f59e0b,#d97706)'
-                                                                  : 'linear-gradient(135deg,#f87171,#ef4444)',
+                                                                    ? 'linear-gradient(135deg,#f59e0b,#d97706)'
+                                                                    : 'linear-gradient(135deg,#f87171,#ef4444)',
                                                     }}
                                                 />
                                                 <span className="text-sm font-medium text-gray-700 dark:text-gray-300">

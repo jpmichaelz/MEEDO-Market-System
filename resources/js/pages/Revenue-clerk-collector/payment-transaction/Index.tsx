@@ -1,4 +1,4 @@
-import { usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
@@ -6,7 +6,6 @@ import type { BreadcrumbItem } from '@/types';
 import type { Payment, PaymentFilters } from './payment_types';
 import PaymentTransactionFilter from './PaymentTransactionFilter';
 import PaymentTransactionList from './PaymentTransactionList';
-import { formatCurrency } from './utils';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -24,16 +23,13 @@ export default function PaymentTransactionIndex() {
     const initialPayments = useMemo(
         () => page.props.payments || [],
         [page.props.payments],
-    );
-    const totalCompleted = page.props.totalCompleted || 0;
-
+    )
     const [filters, setFilters] = useState<PaymentFilters>({
         search: '',
         alphabeticalSort: '',
         dateSort: '',
         paymentStatus: '',
     });
-
     const updateFilter = (key: string, value: string) => {
         setFilters((prev) => ({ ...prev, [key]: value }));
     };
@@ -49,8 +45,8 @@ export default function PaymentTransactionIndex() {
         const establishment =
             'establishment' in payment
                 ? (
-                      payment as Payment & { establishment?: string }
-                  ).establishment?.toLowerCase() || ''
+                    payment as Payment & { establishment?: string }
+                ).establishment?.toLowerCase() || ''
                 : '';
 
         return (
@@ -124,17 +120,12 @@ export default function PaymentTransactionIndex() {
                                     </p>
                                 </div>
                                 <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
-                                    <div className="text-left sm:text-right">
-                                        <p className="text-xs text-green-600 dark:text-green-400">
-                                            Total Completed
-                                        </p>
-                                        <p className="text-sm font-bold text-green-700 dark:text-green-300">
-                                            {formatCurrency(totalCompleted)}
-                                        </p>
-                                    </div>
-                                    <span className="px-3 py-1 bg-blue-600 text-white rounded-full text-xs sm:text-sm font-medium shadow-lg w-fit sm:w-auto text-center">
-                                        {sortedPayments.length} Transactions
-                                    </span>
+                                    <Link
+                                        href="/rcc/payment-transaction/scan-qr"
+                                        className="inline-flex items-center justify-center px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg transition-colors w-fit"
+                                    >
+                                        Scan Vendor QR
+                                    </Link>
                                 </div>
                             </div>
                         </div>

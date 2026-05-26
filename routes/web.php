@@ -211,6 +211,10 @@ Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name
         return Inertia::render('Revenue-clerk-collector/payment-transaction/Create');
     })->name('payment-transaction.create');
 
+    Route::get('/payment-transaction/scan-qr', function () {
+        return Inertia::render('Revenue-clerk-collector/payment-transaction/QRCodeScanner');
+    })->name('payment-transaction.scan-qr');
+
     Route::get('/payment-transaction/{id}', function ($id) {
         return Inertia::render('Revenue-clerk-collector/payment-transaction/Show', ['id' => $id]);
     })->name('payment-transaction.show');
