@@ -9,6 +9,9 @@ export default defineConfig({
     plugins: [
         VitePWA({
             registerType: 'autoUpdate',
+            workbox: {
+                maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+            },
             manifest: {
                 name: 'MEEDO Market System',
                 short_name: 'MEEDO',

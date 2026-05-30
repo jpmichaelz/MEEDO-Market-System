@@ -5,7 +5,6 @@ use App\Models\User;
 use Illuminate\Support\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
 
-
 test('market supervisor can export market state in xlsx format', function () {
     Excel::fake();
     $now = Carbon::parse('2026-05-15 10:00:00');
@@ -19,7 +18,7 @@ test('market supervisor can export market state in xlsx format', function () {
         ->get(route('market-supervisor.walk-in.export', ['format' => 'xlsx']));
 
     $response->assertStatus(200);
-    $expectedName = 'market_state_' . $now->format('Y-m-d_H-i-s') . '.xlsx';
+    $expectedName = 'market_state_'.$now->format('Y-m-d_H-i-s').'.xlsx';
     Excel::assertDownloaded($expectedName);
 
     Carbon::setTestNow();
@@ -57,7 +56,7 @@ test('market supervisor can export market state in csv format', function () {
         ->get(route('market-supervisor.walk-in.export', ['format' => 'csv']));
 
     $response->assertStatus(200);
-    $expectedName = 'market_state_' . $now->format('Y-m-d_H-i-s') . '.csv';
+    $expectedName = 'market_state_'.$now->format('Y-m-d_H-i-s').'.csv';
     Excel::assertDownloaded($expectedName);
 
     Carbon::setTestNow();

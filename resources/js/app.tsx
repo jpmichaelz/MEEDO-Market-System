@@ -1,9 +1,9 @@
+import '@aejkatappaja/phantom-ui';
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../css/app.css';
-import '@aejkatappaja/phantom-ui';
 import { Toaster } from './components/ui/sonner';
 import { initializeTheme } from './hooks/use-appearance';
 import { QueryProvider } from './providers/QueryClientProvider';
@@ -11,7 +11,10 @@ import { QueryProvider } from './providers/QueryClientProvider';
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 // Eager-load all pages so Inertia can swap views immediately (no per-route chunk fetch on click).
-const pages = import.meta.glob('./pages/**/*.tsx', { eager: true });
+const pages = import.meta.glob('./pages/**/*.tsx', { eager: true }) as Record<
+    string,
+    Promise<unknown> | (() => Promise<unknown>)
+>;
 
 createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
@@ -21,8 +24,7 @@ createInertiaApp({
         includeCSS: true,
         showSpinner: false,
     },
-    resolve: (name) =>
-        resolvePageComponent(`./pages/${name}.tsx`, pages),
+    resolve: (name) => resolvePageComponent(`./pages/${name}.tsx`, pages),
     setup({ el, App, props }) {
         const root = createRoot(el);
 

@@ -13,7 +13,10 @@ createServer((page) =>
         resolve: (name) =>
             resolvePageComponent(
                 `./pages/${name}.tsx`,
-                import.meta.glob('./pages/**/*.tsx', { eager: true }),
+                import.meta.glob('./pages/**/*.tsx', { eager: true }) as Record<
+                    string,
+                    Promise<unknown> | (() => Promise<unknown>)
+                >,
             ),
         setup: ({ App, props }) => {
             return <App {...props} />;
