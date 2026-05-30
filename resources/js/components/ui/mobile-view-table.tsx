@@ -4,6 +4,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Switch } from '@/components/ui/switch';
+import { PhantomLoader } from '@/components/ui/loading/phantom-loader';
 
 // Generic interfaces for the mobile table component
 export interface MobileTableField<T = Record<string, unknown>> {
@@ -46,6 +47,7 @@ export interface MobileViewTableProps<T = Record<string, unknown>> {
     getItemName: (item: T) => string;
     getItemSubtitle?: (item: T) => string;
     className?: string;
+    loading?: boolean;
 }
 
 export function MobileViewTable<T extends Record<string, unknown>>({
@@ -61,6 +63,7 @@ export function MobileViewTable<T extends Record<string, unknown>>({
     getItemName,
     getItemSubtitle,
     className = '',
+    loading = false,
 }: MobileViewTableProps<T>) {
 
     const renderFieldValue = (field: MobileTableField<T>, item: T) => {

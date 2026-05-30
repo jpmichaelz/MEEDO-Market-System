@@ -5,7 +5,8 @@ import {
   LoadingStateOverlay, 
   CardSkeleton,
   TableSkeleton,
-  ListSkeleton 
+  ListSkeleton,
+  PhantomLoader
 } from '@/components/ui/loading';
 import { Spinner } from '@/components/ui/spinner';
 
@@ -155,9 +156,36 @@ const DataTable = () => {
   );
 };
 
+// Example 5: Structure-aware skeleton loading with PhantomLoader
+const UserProfileCard = () => {
+  const { data: user, loading } = useAsyncOperation(async () => {
+    // Simulate user fetch
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    return { name: 'John Doe', role: 'Software Engineer', bio: 'Building awesome web applications.' };
+  });
+
+  return (
+    <PhantomLoader isLoading={loading} animation="shimmer" duration={1.5}>
+      <div className="border rounded-xl p-6 bg-card space-y-4 max-w-sm">
+        <div className="flex items-center space-x-4">
+          <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center font-bold text-lg">
+            {user?.name?.[0] ?? 'J'}
+          </div>
+          <div>
+            <h4 className="font-semibold text-lg">{user?.name ?? 'John Doe'}</h4>
+            <p className="text-sm text-muted-foreground">{user?.role ?? 'Role'}</p>
+          </div>
+        </div>
+        <p className="text-sm text-foreground">{user?.bio ?? 'Biography description goes here...'}</p>
+      </div>
+    </PhantomLoader>
+  );
+};
+
 export {
   UserList,
   UserForm,
   ProductGrid,
   DataTable,
+  UserProfileCard,
 };

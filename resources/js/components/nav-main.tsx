@@ -107,10 +107,9 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
 
                     const buttonClasses = `
                         flex items-center rounded-lg transition-all duration-200 w-full relative overflow-hidden
-                        ${
-                            isActive
-                                ? '!bg-blue-600 !text-white shadow-lg shadow-blue-500/25 border border-blue-500/20'
-                                : 'text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:hover:text-blue-400 hover:shadow-md hover:scale-[1.02] border border-transparent hover:border-blue-200 dark:hover:border-blue-800'
+                        ${isActive
+                            ? '!bg-blue-600 !text-white shadow-lg shadow-blue-500/25 border border-blue-500/20'
+                            : 'text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:hover:text-blue-400 hover:shadow-md hover:scale-[1.02] border border-transparent hover:border-blue-200 dark:hover:border-blue-800'
                         }
                         /* When collapsed: force center, remove padding, remove gap to prevent off-center icons */
                         group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:gap-0
@@ -166,8 +165,8 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                                                         isActive={
                                                             child.href
                                                                 ? isCurrentUrl(
-                                                                      child.href,
-                                                                  )
+                                                                    child.href,
+                                                                )
                                                                 : false
                                                         }
                                                     >
@@ -176,14 +175,13 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                                                                 child.href ||
                                                                 '#'
                                                             }
-                                                            className={`px-2 py-1 rounded-md text-xs transition-all duration-200 ${
-                                                                child.href &&
+                                                            className={`px-2 py-1 rounded-md text-xs transition-all duration-200 ${child.href &&
                                                                 isCurrentUrl(
                                                                     child.href,
                                                                 )
-                                                                    ? 'text-blue-600 dark:text-blue-400 font-medium bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800'
-                                                                    : 'text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20'
-                                                            }`}
+                                                                ? 'text-blue-600 dark:text-blue-400 font-medium bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800'
+                                                                : 'text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20'
+                                                                }`}
                                                         >
                                                             {child.title}
                                                         </Link>

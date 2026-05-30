@@ -298,7 +298,7 @@ export default function VendorCompliance() {
     };
 
     return (
-        <AppSidebarLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Vendor Compliance Monitoring" />
 
             <div className="min-h-screen bg-slate-100 dark:bg-gray-900 p-4 transition-colors duration-300">
@@ -577,7 +577,7 @@ export default function VendorCompliance() {
                                                             <TableCell className="py-3 px-4 text-center">
                                                                 <div className="flex items-center justify-center gap-1">
                                                                     {vendor.violationCount >
-                                                                    0 ? (
+                                                                        0 ? (
                                                                         <>
                                                                             <AlertTriangle className="h-4 w-4 text-red-500" />
                                                                             <span className="text-sm font-medium text-red-600">
@@ -610,15 +610,14 @@ export default function VendorCompliance() {
                                                             </TableCell>
                                                             <TableCell className="py-3 px-4 text-center">
                                                                 <Badge
-                                                                    className={`text-[10px] font-bold ${
-                                                                        vendor.complianceLevel ===
+                                                                    className={`text-[10px] font-bold ${vendor.complianceLevel ===
                                                                         'High'
-                                                                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-900'
-                                                                            : vendor.complianceLevel ===
-                                                                                'Medium'
-                                                                              ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900'
-                                                                              : 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-400 dark:border-red-900'
-                                                                    }`}
+                                                                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-900'
+                                                                        : vendor.complianceLevel ===
+                                                                            'Medium'
+                                                                            ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900'
+                                                                            : 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-400 dark:border-red-900'
+                                                                        }`}
                                                                     variant="outline"
                                                                 >
                                                                     {
@@ -774,15 +773,14 @@ export default function VendorCompliance() {
                                                         </div>
                                                     </div>
                                                     <Badge
-                                                        className={`text-[10px] font-bold ${
-                                                            vendor.complianceLevel ===
+                                                        className={`text-[10px] font-bold ${vendor.complianceLevel ===
                                                             'High'
-                                                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-900'
-                                                                : vendor.complianceLevel ===
-                                                                    'Medium'
-                                                                  ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900'
-                                                                  : 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-400 dark:border-red-900'
-                                                        }`}
+                                                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-900'
+                                                            : vendor.complianceLevel ===
+                                                                'Medium'
+                                                                ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900'
+                                                                : 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-400 dark:border-red-900'
+                                                            }`}
                                                         variant="outline"
                                                     >
                                                         {vendor.complianceLevel}
@@ -794,7 +792,7 @@ export default function VendorCompliance() {
                                                     <div className="text-center p-2 bg-slate-50 dark:bg-slate-800 rounded-lg">
                                                         <div className="flex items-center justify-center gap-1">
                                                             {vendor.violationCount >
-                                                            0 ? (
+                                                                0 ? (
                                                                 <>
                                                                     <AlertTriangle className="h-3 w-3 text-red-500" />
                                                                     <span className="text-sm font-medium text-red-600">
@@ -833,15 +831,14 @@ export default function VendorCompliance() {
                                                     </div>
                                                     <div className="text-center p-2 bg-slate-50 dark:bg-slate-800 rounded-lg">
                                                         <span
-                                                            className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
-                                                                vendor.paymentStatus ===
+                                                            className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${vendor.paymentStatus ===
                                                                 'Paid'
-                                                                    ? 'bg-green-100 text-green-800'
-                                                                    : vendor.paymentStatus ===
-                                                                        'Pending'
-                                                                      ? 'bg-yellow-100 text-yellow-800'
-                                                                      : 'bg-red-100 text-red-800'
-                                                            }`}
+                                                                ? 'bg-green-100 text-green-800'
+                                                                : vendor.paymentStatus ===
+                                                                    'Pending'
+                                                                    ? 'bg-yellow-100 text-yellow-800'
+                                                                    : 'bg-red-100 text-red-800'
+                                                                }`}
                                                         >
                                                             {
                                                                 vendor.paymentStatus
@@ -1026,7 +1023,7 @@ export default function VendorCompliance() {
                                             <span
                                                 className={`inline-flex px-2 py-1 mt-1 text-[9px] font-medium rounded-full ${getPaymentStatusColor(
                                                     selectedVendor?.paymentStatus ||
-                                                        '',
+                                                    '',
                                                 )}`}
                                             >
                                                 {selectedVendor?.paymentStatus}
@@ -1116,7 +1113,7 @@ export default function VendorCompliance() {
                                             <span
                                                 className={`inline-flex px-2 py-1 mt-1 text-[9px] font-medium rounded-full border ${getComplianceBadgeColor(
                                                     selectedVendor?.complianceLevel ||
-                                                        '',
+                                                    '',
                                                 )}`}
                                             >
                                                 {
@@ -1169,7 +1166,7 @@ export default function VendorCompliance() {
 
                                 {/* Recommended Actions - For Low Compliance */}
                                 {selectedVendor?.complianceLevel === 'Low' && (
-                                    <div className="mt-4 p-3 rounded-lg bg-orange-50 border border-orange-100">
+                                    < div className="mt-4 p-3 rounded-lg bg-orange-50 border border-orange-100">
                                         <p className="text-[9px] text-gray-500 uppercase tracking-wide mb-2">
                                             Recommended Actions
                                         </p>
@@ -1206,7 +1203,12 @@ export default function VendorCompliance() {
                         <span>{toastMessage}</span>
                     </div>
                 )}
-            </div>
-        </AppSidebarLayout>
+            </div >
+        </>
     );
 }
+
+// At the very bottom of VendorCompliance.tsx
+VendorCompliance.layout = (page: React.ReactNode) => (
+    <AppSidebarLayout breadcrumbs={breadcrumbs}>{page}</AppSidebarLayout>
+);

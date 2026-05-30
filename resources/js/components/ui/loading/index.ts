@@ -20,3 +20,8 @@ export {
     FormSkeleton,
     ListSkeleton,
 } from './skeleton-patterns';
+
+// Phantom Loader (Structure-aware loader)
+export { PhantomLoader } from './phantom-loader';
+export type { PhantomLoaderProps } from './phantom-loader';
+

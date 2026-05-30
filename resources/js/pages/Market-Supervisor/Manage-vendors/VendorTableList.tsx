@@ -178,11 +178,10 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                 const isActive = vendor.vendor?.account_status === 'active';
                 return (
                     <span
-                        className={`text-xs font-medium ${
-                            isActive
-                                ? 'text-emerald-600 dark:text-emerald-400'
-                                : 'text-muted-foreground'
-                        }`}
+                        className={`text-xs font-medium ${isActive
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-muted-foreground'
+                            }`}
                     >
                         {isActive ? 'Active' : 'Inactive'}
                     </span>
@@ -257,11 +256,11 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                                 <AvatarFallback className="bg-gradient-to-br from-blue-500 to-indigo-500 text-white text-xs font-semibold">
                                     {getInitials(
                                         vendor.vendor?.first_name ??
-                                            vendor.first_name ??
-                                            '',
+                                        vendor.first_name ??
+                                        '',
                                         vendor.vendor?.last_name ??
-                                            vendor.last_name ??
-                                            '',
+                                        vendor.last_name ??
+                                        '',
                                     )}
                                 </AvatarFallback>
                             </Avatar>
@@ -305,9 +304,9 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                 const vendor = row.original;
 
                 return vendor.stall_number ? (
-                    <div className="flex flex-col gap-[3px]">
+                    <div className="flex flex-col items-center justify-center text-center gap-[3px]">
                         {/* Stall Number Tag */}
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-600 dark:bg-indigo-900/20 dark:text-indigo-400 w-fit">
+                        <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-600 dark:bg-indigo-900/20 dark:text-indigo-400 w-fit">
                             {vendor.stall_number}
                         </span>
 
@@ -317,9 +316,11 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                         </span>
                     </div>
                 ) : (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400">
-                        Not applied
-                    </span>
+                    <div className="flex items-center justify-center text-center">
+                        <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400">
+                            Not applied
+                        </span>
+                    </div>
                 );
             },
         },
@@ -335,18 +336,16 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                         variant="outline"
                         className={`
     px-3 py-1 rounded-full text-xs font-medium border transition-all duration-200
-    ${
-        isActive
-            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800'
-            : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100 dark:bg-slate-800/40 dark:text-slate-400 dark:border-slate-700'
-    }
+    ${isActive
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800'
+                                : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100 dark:bg-slate-800/40 dark:text-slate-400 dark:border-slate-700'
+                            }
   `}
                     >
                         <span className="flex items-center gap-1.5">
                             <span
-                                className={`w-1.5 h-1.5 rounded-full ${
-                                    isActive ? 'bg-emerald-500' : 'bg-slate-400'
-                                }`}
+                                className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-500' : 'bg-slate-400'
+                                    }`}
                             />
                             {isActive ? 'Active' : 'Inactive'}
                         </span>
@@ -381,11 +380,10 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
 
                             {/* Label */}
                             <span
-                                className={`text-xs font-medium transition-colors ${
-                                    isApproved
-                                        ? 'text-emerald-600 dark:text-emerald-400'
-                                        : 'text-amber-600 dark:text-amber-400'
-                                }`}
+                                className={`text-xs font-medium transition-colors ${isApproved
+                                    ? 'text-emerald-600 dark:text-emerald-400'
+                                    : 'text-amber-600 dark:text-amber-400'
+                                    }`}
                             >
                                 {isApproved ? 'Approved' : 'Pending'}
                             </span>

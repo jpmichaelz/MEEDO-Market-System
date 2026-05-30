@@ -196,7 +196,6 @@ Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->g
     // My Stall and QR Code Routing
     Route::get('mystall', [MyStallController::class, 'index'])->name('mystall.index');
     Route::get('vendorqrcode', GetQRCodeController::class)->name('vendorqrcode.index');
-
 });
 
 // For Revenue Clerk Collector Routing
@@ -237,4 +236,4 @@ Route::get('/about', function () {
     return Inertia::render('Landing-Page/About');
 })->name('about');
 
-require __DIR__.'/settings.php';
+require __DIR__ . '/settings.php';

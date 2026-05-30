@@ -26,6 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { PhantomLoader } from "@/components/ui/loading/phantom-loader"
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
@@ -150,90 +151,93 @@ export function DataTable<TData, TValue>({
         </div>
       )}
 
-      <div className="border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm">
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id} className="bg-slate-50/50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700">
-                {headerGroup.headers.map((header) => {
-                    const headerText = typeof header.column.columnDef.header === 'string' 
-                      ? header.column.columnDef.header 
-                      : header.column.columnDef.header?.toString?.() || '';
-                    const isVendorColumn = headerText === 'Vendor';
-                    
-                    return (
-                      <TableHead 
-                        key={header.id} 
-                        className={`font-semibold text-slate-700 dark:text-slate-300 ${
-                          isVendorColumn ? 'text-left' : 'text-center'
-                        }`}
-                      >
-                        {header.isPlaceholder
-                          ? null
-                          : flexRender(
-                              header.column.columnDef.header,
-                              header.getContext()
-                            )}
-                      </TableHead>
-                    );
-                  })}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {loading ? (
-              <TableRow>
-                <TableCell colSpan={enhancedColumns.length} className="h-24 text-center">
-                  <div className="flex items-center justify-center">
-                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
-                    <span className="ml-2 text-sm text-muted-foreground">Loading...</span>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ) : table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && "selected"}
-                  className={row.getIsSelected() 
-                    ? "bg-gradient-to-r from-blue-50 via-blue-50/80 to-indigo-50 dark:from-blue-900/30 dark:via-blue-900/20 dark:to-indigo-900/30 border-l-4 border-l-blue-500 shadow-[inset_0_0_0_1px_rgb(59_130_246_0.1)] dark:shadow-[inset_0_0_0_1px_rgb(59_130_246_0.2)] hover:from-blue-100 hover:via-blue-100/80 hover:to-indigo-100 dark:hover:from-blue-900/40 dark:hover:via-blue-900/30 dark:hover:to-indigo-900/40"
-                    : "hover:bg-slate-50 dark:hover:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800"
-                  }
-                >
-                  {row.getVisibleCells().map((cell) => {
-                    const headerText = typeof cell.column.columnDef.header === 'string' 
-                      ? cell.column.columnDef.header 
-                      : cell.column.columnDef.header?.toString?.() || '';
-                    const isVendorColumn = headerText === 'Vendor';
-                    const alignmentClass = isVendorColumn ? 'text-left' : 'text-center';
-                    
-                    return (
-                      <TableCell 
-                        key={cell.id}
-                        className={`${row.getIsSelected() 
-                          ? "text-slate-800 dark:text-slate-200 font-medium"
-                          : "text-slate-700 dark:text-slate-300"
-                        } ${alignmentClass}`}
-                      >
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </TableCell>
-                    );
-                  })}
+      <PhantomLoader isLoading={loading} animation="shimmer" duration={1.5}>
+        <div className="border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm">
+          <Table>
+            <TableHeader>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <TableRow key={headerGroup.id} className="bg-slate-50/50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700">
+                  {headerGroup.headers.map((header) => {
+                      const headerText = typeof header.column.columnDef.header === 'string' 
+                        ? header.column.columnDef.header 
+                        : header.column.columnDef.header?.toString?.() || '';
+                      const isVendorColumn = headerText === 'Vendor';
+                      
+                      return (
+                        <TableHead 
+                          key={header.id} 
+                          className={`font-semibold text-slate-700 dark:text-slate-300 ${
+                            isVendorColumn ? 'text-left' : 'text-center'
+                          }`}
+                        >
+                          {header.isPlaceholder
+                            ? null
+                            : flexRender(
+                                header.column.columnDef.header,
+                                header.getContext()
+                              )}
+                        </TableHead>
+                      );
+                    })}
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={enhancedColumns.length} className="h-24 text-center">
-                  <div className="flex flex-col items-center justify-center text-muted-foreground">
-                    <div className="text-2xl mb-2">{'\ud83d\udccb'}</div>
-                    <p className="text-sm">{emptyMessage}</p>
-                  </div>
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {loading ? (
+                Array.from({ length: 5 }).map((_, rowIndex) => (
+                  <TableRow key={`skeleton-row-${rowIndex}`} className="border-b border-slate-100 dark:border-slate-800">
+                    {enhancedColumns.map((_, colIndex) => (
+                      <TableCell key={`skeleton-cell-${rowIndex}-${colIndex}`} className="p-4">
+                        <div className="h-4 bg-slate-200/50 dark:bg-slate-700/50 rounded w-2/3 mx-auto" />
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              ) : table.getRowModel().rows?.length ? (
+                table.getRowModel().rows.map((row) => (
+                  <TableRow
+                    key={row.id}
+                    data-state={row.getIsSelected() && "selected"}
+                    className={row.getIsSelected() 
+                      ? "bg-gradient-to-r from-blue-50 via-blue-50/80 to-indigo-50 dark:from-blue-900/30 dark:via-blue-900/20 dark:to-indigo-900/30 border-l-4 border-l-blue-500 shadow-[inset_0_0_0_1px_rgb(59_130_246_0.1)] dark:shadow-[inset_0_0_0_1px_rgb(59_130_246_0.2)] hover:from-blue-100 hover:via-blue-100/80 hover:to-indigo-100 dark:hover:from-blue-900/40 dark:hover:via-blue-900/30 dark:hover:to-indigo-900/40"
+                      : "hover:bg-slate-50 dark:hover:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800"
+                    }
+                  >
+                    {row.getVisibleCells().map((cell) => {
+                      const headerText = typeof cell.column.columnDef.header === 'string' 
+                        ? cell.column.columnDef.header 
+                        : cell.column.columnDef.header?.toString?.() || '';
+                      const isVendorColumn = headerText === 'Vendor';
+                      const alignmentClass = isVendorColumn ? 'text-left' : 'text-center';
+                      
+                      return (
+                        <TableCell 
+                          key={cell.id}
+                          className={`${row.getIsSelected() 
+                            ? "text-slate-800 dark:text-slate-200 font-medium"
+                            : "text-slate-700 dark:text-slate-300"
+                          } ${alignmentClass}`}
+                        >
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </TableCell>
+                      );
+                    })}
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={enhancedColumns.length} className="h-24 text-center">
+                    <div className="flex flex-col items-center justify-center text-muted-foreground">
+                      <div className="text-2xl mb-2">{'\ud83d\udccb'}</div>
+                      <p className="text-sm">{emptyMessage}</p>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </PhantomLoader>
 
       {/* Pagination Footer - Shows page controls and row selection info */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 px-2 py-4">
