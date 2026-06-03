@@ -36,7 +36,7 @@ class TestCache extends Command
         $start = microtime(true);
         $establishments = $cacheService->getEstablishments();
         $duration = round((microtime(true) - $start) * 1000, 2);
-        $this->line("    First call: {$duration}ms (count: " . $establishments->count() . ')');
+        $this->line("    First call: {$duration}ms (count: ".$establishments->count().')');
 
         $start = microtime(true);
         $establishments = $cacheService->getEstablishments();
@@ -47,7 +47,7 @@ class TestCache extends Command
         $start = microtime(true);
         $sections = $cacheService->getSections();
         $duration = round((microtime(true) - $start) * 1000, 2);
-        $this->line("    First call: {$duration}ms (count: " . $sections->count() . ')');
+        $this->line("    First call: {$duration}ms (count: ".$sections->count().')');
 
         $start = microtime(true);
         $sections = $cacheService->getSections();
@@ -56,7 +56,7 @@ class TestCache extends Command
 
         $this->info('  - Testing Locations...');
         $locations = $cacheService->getLocations();
-        $this->line('    Locations: ' . json_encode($locations) . ' (not cached - direct array)');
+        $this->line('    Locations: '.json_encode($locations).' (not cached - direct array)');
 
         $this->info('  ✅ Reference Data Cache working!');
     }
@@ -71,7 +71,7 @@ class TestCache extends Command
         $stats = $cacheService->getStats();
         $duration = round((microtime(true) - $start) * 1000, 2);
         $this->line("  First call: {$duration}ms");
-        $this->line('  Stats: ' . json_encode($stats));
+        $this->line('  Stats: '.json_encode($stats));
 
         $start = microtime(true);
         $stats = $cacheService->getStats();

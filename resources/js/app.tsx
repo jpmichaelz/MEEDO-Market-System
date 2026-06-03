@@ -10,8 +10,8 @@ import { QueryProvider } from './providers/QueryClientProvider';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
-// Eager-load all pages so Inertia can swap views immediately (no per-route chunk fetch on click).
-const pages = import.meta.glob('./pages/**/*.tsx', { eager: true }) as Record<
+// Lazy-load all pages to split into separate chunks (improves load time)
+const pages = import.meta.glob('./pages/**/*.tsx') as Record<
     string,
     Promise<unknown> | (() => Promise<unknown>)
 >;
