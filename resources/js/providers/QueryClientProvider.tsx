@@ -1,5 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import type { ReactNode } from 'react';
+import { useState } from 'react';
 
 /**
  * React Query Client Configuration
@@ -30,8 +32,8 @@ const createQueryClient = () => {
                 // Refetch when reconnecting to the internet
                 refetchOnReconnect: true,
 
-                // Don't refetch on component mount if data is fresh
-                refetchOnMount: false,
+                // Refetch on mount if data is stale
+                refetchOnMount: true,
 
                 // Retry delay with exponential backoff
                 retryDelay: (attemptIndex) =>
@@ -48,16 +50,6 @@ const createQueryClient = () => {
     });
 };
 
-// Create a singleton query client instance
-let queryClient: QueryClient;
-
-const getQueryClient = () => {
-    if (!queryClient) {
-        queryClient = createQueryClient();
-    }
-    return queryClient;
-};
-
 interface QueryProviderProps {
     children: ReactNode;
 }
@@ -66,18 +58,14 @@ interface QueryProviderProps {
  * QueryProvider Component - Wraps app with React Query and shows TanStack DevTools in development only.
  */
 export function QueryProvider({ children }: QueryProviderProps) {
-    const queryClientInstance = getQueryClient();
+    const [queryClient] = useState(createQueryClient);
 
     return (
-        <QueryClientProvider client={queryClientInstance}>
+        <QueryClientProvider client={queryClient}>
             {children}
-            {/* Tanstack DevTools Icon only shows in development but hidden or removed in production - dev only */}
-            {/* {import.meta.env.DEV && (
+            {import.meta.env.DEV && (
                 <ReactQueryDevtools initialIsOpen={false} position="bottom" />
-            )} */}
+            )}
         </QueryClientProvider>
     );
 }
-
-// Export the query client instance for direct access when needed
-export { getQueryClient };

@@ -16,7 +16,6 @@ class UserSeeder extends Seeder
      * - head: Head administrators
      * - market_supervisor: Market supervisors
      * - revenue_clerk_collector: Revenue clerks
-     * - accountant_officer: Accountants
      * - vendor: Vendors (created in VendorSeeder)
      *
      * Each user gets a corresponding staff record with proper relationships.
@@ -49,8 +48,61 @@ class UserSeeder extends Seeder
             'employment_status' => 'active',
         ]);
 
+        // Market Supervisors
+        $supervisors = [
+            ['username' => 'maria_santos', 'first_name' => 'Maria', 'last_name' => 'Santos', 'email' => 'maria.santos@meedo.gov'],
+            ['username' => 'roberto_reyes', 'first_name' => 'Roberto', 'last_name' => 'Reyes', 'email' => 'roberto.reyes@meedo.gov'],
+            ['username' => 'linda_garcia', 'first_name' => 'Linda', 'last_name' => 'Garcia', 'email' => 'linda.garcia@meedo.gov'],
+        ];
+
+        foreach ($supervisors as $supervisor) {
+            $user = User::firstOrCreate([
+                'username' => $supervisor['username'],
+                'role' => 'market_supervisor',
+            ], [
+                'password' => Hash::make('password123'),
+                'email_verified_at' => now(),
+            ]);
+
+            Staff::firstOrCreate(['user_id' => $user->user_id], [
+                'first_name' => $supervisor['first_name'],
+                'last_name' => $supervisor['last_name'],
+                'email' => $supervisor['email'],
+                'contact_number' => $this->generatePhoneNumber(),
+                'position' => 'Market Supervisor',
+                'employment_status' => 'active',
+            ]);
+        }
+
+        // Revenue Clerk Collectors
+        $clerks = [
+            ['username' => 'john_doe', 'first_name' => 'John', 'last_name' => 'Doe', 'email' => 'john.doe@meedo.gov'],
+            ['username' => 'jane_smith', 'first_name' => 'Jane', 'last_name' => 'Smith', 'email' => 'jane.smith@meedo.gov'],
+        ];
+
+        foreach ($clerks as $clerk) {
+            $user = User::firstOrCreate([
+                'username' => $clerk['username'],
+                'role' => 'revenue_clerk_collector',
+            ], [
+                'password' => Hash::make('password123'),
+                'email_verified_at' => now(),
+            ]);
+
+            Staff::firstOrCreate(['user_id' => $user->user_id], [
+                'first_name' => $clerk['first_name'],
+                'last_name' => $clerk['last_name'],
+                'email' => $clerk['email'],
+                'contact_number' => $this->generatePhoneNumber(),
+                'position' => 'Revenue Clerk Collector',
+                'employment_status' => 'active',
+            ]);
+        }
+
         $this->command->info('✅ Created users and staff records:');
         $this->command->info('   - 1 Head Administrator');
+        $this->command->info('   - 3 Market Supervisors');
+        $this->command->info('   - 2 Revenue Clerk Collectors');
     }
 
     /**

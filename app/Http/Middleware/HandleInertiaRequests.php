@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Cache\ReferenceDataCacheService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Middleware;
@@ -36,20 +37,27 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $referenceCache = app(ReferenceDataCacheService::class);
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'reference' => [
+                'establishments' => $referenceCache->getEstablishments(),
+                'sections' => $referenceCache->getSections(),
+                'locations' => $referenceCache->getLocations(),
+            ],
             'auth' => [
                 'user' => $request->user() ? [
                     'user_id' => $request->user()->user_id,
                     'username' => $request->user()->username,
                     'role' => $request->user()->role,
                     'first_name' => $request->user()->vendor?->first_name ??
-                                   ($request->user()->staff?->first_name ?? null),
+                        ($request->user()->staff?->first_name ?? null),
                     'last_name' => $request->user()->vendor?->last_name ??
-                                  ($request->user()->staff?->last_name ?? null),
+                        ($request->user()->staff?->last_name ?? null),
                     'email' => $request->user()->vendor?->email ??
-                               ($request->user()->staff?->email ?? null),
+                        ($request->user()->staff?->email ?? null),
                     'vendor' => $request->user()->vendor ? [
                         'address' => $request->user()->vendor->address,
                         'approval_status' => $request->user()->vendor->approval_status,
@@ -57,7 +65,7 @@ class HandleInertiaRequests extends Middleware
                 ] : null,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
-            'flash' => fn () => $this->resolveFlashMessages($request),
+            'flash' => fn() => $this->resolveFlashMessages($request),
         ];
     }
 

@@ -41,8 +41,7 @@ class StallSeeder extends Seeder
                     'stall_number' => $this->generateStallNumber($section->section_name, $i),
                     'rental_rate' => $this->getRentalRate($section->section_name),
                     'status' => $this->getStallStatus($i),
-                    'establishment' => 'public_market',
-                    'svg_cell_id' => 'market_'.$section->section_id.'_'.$i,
+                    'svg_cell_id' => 'market_' . $section->section_id . '_' . $i,
                 ];
             }
         }
@@ -52,11 +51,10 @@ class StallSeeder extends Seeder
             $stallData[] = [
                 'section_id' => null, // Gymnasium doesn't use sections
                 'establishment_id' => $establishmentMap['public_gymnasium'],
-                'stall_number' => 'GYM-'.str_pad($i, 3, '0', STR_PAD_LEFT),
+                'stall_number' => 'GYM-' . str_pad($i, 3, '0', STR_PAD_LEFT),
                 'rental_rate' => 1200.00,
                 'status' => $this->getStallStatus($i),
-                'establishment' => 'public_gymnasium',
-                'svg_cell_id' => 'gym_'.$i,
+                'svg_cell_id' => 'gym_' . $i,
             ];
         }
 
@@ -65,11 +63,10 @@ class StallSeeder extends Seeder
             $stallData[] = [
                 'section_id' => null,
                 'establishment_id' => $establishmentMap['bus_terminal'],
-                'stall_number' => 'BT-'.str_pad($i, 3, '0', STR_PAD_LEFT),
+                'stall_number' => 'BT-' . str_pad($i, 3, '0', STR_PAD_LEFT),
                 'rental_rate' => 800.00,
                 'status' => $this->getStallStatus($i),
-                'establishment' => 'bus_terminal',
-                'svg_cell_id' => 'terminal_'.$i,
+                'svg_cell_id' => 'terminal_' . $i,
             ];
         }
 
@@ -78,11 +75,10 @@ class StallSeeder extends Seeder
             $stallData[] = [
                 'section_id' => null,
                 'establishment_id' => $establishmentMap['lambago_cafe_barangay_6'],
-                'stall_number' => 'LC6-'.str_pad($i, 2, '0', STR_PAD_LEFT),
+                'stall_number' => 'LC6-' . str_pad($i, 2, '0', STR_PAD_LEFT),
                 'rental_rate' => 600.00,
                 'status' => $this->getStallStatus($i, 15),
-                'establishment' => 'lambago_cafe_barangay_6',
-                'svg_cell_id' => 'cafe6_'.$i,
+                'svg_cell_id' => 'cafe6_' . $i,
             ];
         }
 
@@ -91,11 +87,10 @@ class StallSeeder extends Seeder
             $stallData[] = [
                 'section_id' => null,
                 'establishment_id' => $establishmentMap['lambago_cafe_barangay_3'],
-                'stall_number' => 'LC3-'.str_pad($i, 2, '0', STR_PAD_LEFT),
+                'stall_number' => 'LC3-' . str_pad($i, 2, '0', STR_PAD_LEFT),
                 'rental_rate' => 600.00,
                 'status' => $this->getStallStatus($i, 15),
-                'establishment' => 'lambago_cafe_barangay_3',
-                'svg_cell_id' => 'cafe3_'.$i,
+                'svg_cell_id' => 'cafe3_' . $i,
             ];
         }
 
@@ -107,7 +102,7 @@ class StallSeeder extends Seeder
             ]);
         }
 
-        $this->command->info('✅ Created '.count($stallData).' stalls across all establishments');
+        $this->command->info('✅ Created ' . count($stallData) . ' stalls across all establishments');
         $this->command->info('   - Public Market: 120 stalls');
         $this->command->info('   - Public Gymnasium: 40 stalls');
         $this->command->info('   - Bus Terminal: 30 stalls');
@@ -131,7 +126,7 @@ class StallSeeder extends Seeder
 
         $prefix = $prefixes[$sectionName] ?? 'STL';
 
-        return $prefix.'-'.str_pad($number, 3, '0', STR_PAD_LEFT);
+        return $prefix . '-' . str_pad($number, 3, '0', STR_PAD_LEFT);
     }
 
     /**

@@ -2,6 +2,13 @@
 
 namespace App\Providers;
 
+use App\Models\Establishment;
+use App\Models\RentalPayment;
+use App\Models\Section;
+use App\Models\Stall;
+use App\Models\Vendor;
+use App\Observers\DashboardCacheObserver;
+use App\Observers\ReferenceDataObserver;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -24,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->registerObservers();
     }
 
     protected function configureDefaults(): void
@@ -34,14 +42,25 @@ class AppServiceProvider extends ServiceProvider
             app()->isProduction(),
         );
 
-        Password::defaults(fn (): ?Password => app()->isProduction()
-            ? Password::min(12)
+        Password::defaults(
+            fn(): ?Password => app()->isProduction()
+                ? Password::min(12)
                 ->mixedCase()
                 ->letters()
                 ->numbers()
                 ->symbols()
                 ->uncompromised()
-            : null
+                : null
         );
+    }
+
+    protected function registerObservers(): void
+    {
+        Vendor::observe(DashboardCacheObserver::class);
+        Stall::observe(DashboardCacheObserver::class);
+        RentalPayment::observe(DashboardCacheObserver::class);
+
+        Establishment::observe(ReferenceDataObserver::class);
+        Section::observe(ReferenceDataObserver::class);
     }
 }

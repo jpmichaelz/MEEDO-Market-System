@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
 // Types for API responses
@@ -26,61 +26,15 @@ export const queryKeys = {
     vendor: (id: number | string) => ['vendors', id] as const,
     rentals: ['rentals'] as const,
     rental: (id: number | string) => ['rentals', id] as const,
+    establishments: ['reference', 'establishments'] as const,
+    sections: ['reference', 'sections'] as const,
+    dashboard: ['dashboard'] as const,
+    dashboardStats: ['dashboard', 'stats'] as const,
 };
-
-// LocalStorage cache utilities for rarely changing data
-class LocalStorageCache {
-    private prefix = 'meedo_cache_';
-
-    set<T>(key: string, data: T, ttlMinutes: number = 60): void {
-        const item = {
-            data,
-            timestamp: Date.now(),
-            ttl: ttlMinutes * 60 * 1000, // Convert to milliseconds
-        };
-        localStorage.setItem(this.prefix + key, JSON.stringify(item));
-    }
-
-    get<T>(key: string): T | null {
-        const item = localStorage.getItem(this.prefix + key);
-        if (!item) return null;
-
-        try {
-            const parsed = JSON.parse(item);
-            const now = Date.now();
-            
-            // Check if item is expired
-            if (now - parsed.timestamp > parsed.ttl) {
-                localStorage.removeItem(this.prefix + key);
-                return null;
-            }
-            
-            return parsed.data;
-        } catch {
-            localStorage.removeItem(this.prefix + key);
-            return null;
-        }
-    }
-
-    remove(key: string): void {
-        localStorage.removeItem(this.prefix + key);
-    }
-
-    clear(): void {
-        const keys = Object.keys(localStorage);
-        keys.forEach(key => {
-            if (key.startsWith(this.prefix)) {
-                localStorage.removeItem(key);
-            }
-        });
-    }
-}
-
-export const localStorageCache = new LocalStorageCache();
 
 /**
  * Generic hook for fetching data with caching
- * 
+ *
  * @param queryKey - Unique key for the query cache
  * @param fetcher - Function that returns a promise with the data
  * @param options - Additional query options
@@ -90,43 +44,21 @@ export function useApiQuery<T>(
     fetcher: () => Promise<T>,
     options: {
         staleTime?: number;
-        cacheTime?: number;
+        gcTime?: number;
         enabled?: boolean;
-        localStorageKey?: string;
-        localStorageTtl?: number;
-    } = {}
+    } = {},
 ) {
     const {
         staleTime = 5 * 60 * 1000, // 5 minutes default
-        cacheTime = 10 * 60 * 1000, // 10 minutes default
+        gcTime = 10 * 60 * 1000, // 10 minutes default
         enabled = true,
-        localStorageKey,
-        localStorageTtl = 60, // 1 hour default for localStorage
     } = options;
 
     return useQuery({
         queryKey,
-        queryFn: async () => {
-            // Try localStorage first if key is provided
-            if (localStorageKey) {
-                const cachedData = localStorageCache.get<T>(localStorageKey);
-                if (cachedData) {
-                    return cachedData;
-                }
-            }
-
-            // Fetch from API if not in localStorage or expired
-            const data = await fetcher();
-            
-            // Store in localStorage if key is provided
-            if (localStorageKey) {
-                localStorageCache.set(localStorageKey, data, localStorageTtl);
-            }
-
-            return data;
-        },
+        queryFn: fetcher,
         staleTime,
-        gcTime: cacheTime,
+        gcTime,
         enabled,
         retry: 3,
         retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
@@ -142,7 +74,7 @@ export function usePaginatedQuery<T>(
     options: {
         staleTime?: number;
         enabled?: boolean;
-    } = {}
+    } = {},
 ) {
     const [page, setPage] = useState(1);
     const [perPage, setPerPage] = useState(10);
@@ -166,7 +98,9 @@ export function usePaginatedQuery<T>(
         perPage,
         setPage,
         setPerPage,
-        hasNextPage: query.data ? query.data.current_page < query.data.last_page : false,
+        hasNextPage: query.data
+            ? query.data.current_page < query.data.last_page
+            : false,
         hasPreviousPage: page > 1,
     };
 }
@@ -177,11 +111,13 @@ export function usePaginatedQuery<T>(
 export function useApiMutation<T, V>(
     mutationFn: (variables: V) => Promise<T>,
     options: {
-        invalidateQueries?: (readonly unknown[] | ((variables: V) => readonly unknown[]))[];
+        invalidateQueries?: (
+            | readonly unknown[]
+            | ((variables: V) => readonly unknown[])
+        )[];
         onSuccess?: (data: T, variables: V) => void;
         onError?: (error: Error) => void;
-        localStorageKeysToRemove?: string[] | ((variables: V) => string[]);
-    } = {}
+    } = {},
 ) {
     const queryClient = useQueryClient();
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -190,21 +126,14 @@ export function useApiMutation<T, V>(
         mutationFn,
         onSuccess: (data, variables) => {
             // Invalidate specified queries to refetch fresh data
-            options.invalidateQueries?.forEach(queryKeyOrFn => {
+            options.invalidateQueries?.forEach((queryKeyOrFn) => {
                 if (typeof queryKeyOrFn === 'function') {
-                    queryClient.invalidateQueries({ queryKey: queryKeyOrFn(variables) });
+                    queryClient.invalidateQueries({
+                        queryKey: queryKeyOrFn(variables),
+                    });
                 } else {
                     queryClient.invalidateQueries({ queryKey: queryKeyOrFn });
                 }
-            });
-
-            // Remove specified localStorage keys
-            const keysToRemove = typeof options.localStorageKeysToRemove === 'function' 
-                ? options.localStorageKeysToRemove(variables)
-                : options.localStorageKeysToRemove;
-            
-            keysToRemove?.forEach(key => {
-                localStorageCache.remove(key);
             });
 
             // Call custom onSuccess callback
@@ -242,14 +171,13 @@ export function useRefreshQuery() {
     };
 
     const refreshMultiple = (queryKeys: readonly unknown[][]) => {
-        queryKeys.forEach(queryKey => {
+        queryKeys.forEach((queryKey) => {
             queryClient.invalidateQueries({ queryKey });
         });
     };
 
     const clearCache = () => {
         queryClient.clear();
-        localStorageCache.clear();
     };
 
     return { refresh, refreshMultiple, clearCache };
@@ -266,7 +194,7 @@ export function usePrefetchQuery() {
         fetcher: () => Promise<T>,
         options: {
             staleTime?: number;
-        } = {}
+        } = {},
     ) => {
         queryClient.prefetchQuery({
             queryKey,
