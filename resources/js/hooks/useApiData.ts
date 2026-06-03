@@ -32,13 +32,46 @@ export const queryKeys = {
     dashboardStats: ['dashboard', 'stats'] as const,
 };
 
-/**
- * Generic hook for fetching data with caching
- *
- * @param queryKey - Unique key for the query cache
- * @param fetcher - Function that returns a promise with the data
- * @param options - Additional query options
- */
+// ─── localStorage helpers ────────────────────────────────────────────────────
+
+interface CacheEntry<T> {
+    data: T;
+    expiry: number; // Unix ms timestamp
+}
+
+function lsGet<T>(key: string): T | null {
+    try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
+        const entry: CacheEntry<T> = JSON.parse(raw);
+        if (Date.now() > entry.expiry) {
+            localStorage.removeItem(key);
+            return null;
+        }
+        return entry.data;
+    } catch {
+        return null;
+    }
+}
+
+function lsSet<T>(key: string, data: T, ttlMinutes: number): void {
+    try {
+        const entry: CacheEntry<T> = {
+            data,
+            expiry: Date.now() + ttlMinutes * 60 * 1000,
+        };
+        localStorage.setItem(key, JSON.stringify(entry));
+    } catch {
+        // Silently fail (e.g. private browsing quota exceeded)
+    }
+}
+
+function lsRemove(keys: string[]): void {
+    keys.forEach((k) => localStorage.removeItem(k));
+}
+
+// ─── useApiQuery ─────────────────────────────────────────────────────────────
+
 export function useApiQuery<T>(
     queryKey: readonly unknown[],
     fetcher: () => Promise<T>,
@@ -46,17 +79,37 @@ export function useApiQuery<T>(
         staleTime?: number;
         gcTime?: number;
         enabled?: boolean;
+        localStorageKey?: string;
+        localStorageTtl?: number; // minutes
     } = {},
 ) {
     const {
-        staleTime = 5 * 60 * 1000, // 5 minutes default
-        gcTime = 10 * 60 * 1000, // 10 minutes default
+        staleTime = 5 * 60 * 1000,
+        gcTime = 10 * 60 * 1000,
         enabled = true,
+        localStorageKey,
+        localStorageTtl = 60,
     } = options;
 
     return useQuery({
         queryKey,
-        queryFn: fetcher,
+        queryFn: async () => {
+            // 1. Return from localStorage if still fresh
+            if (localStorageKey) {
+                const cached = lsGet<T>(localStorageKey);
+                if (cached !== null) return cached;
+            }
+
+            // 2. Fetch from network
+            const data = await fetcher();
+
+            // 3. Persist to localStorage
+            if (localStorageKey) {
+                lsSet(localStorageKey, data, localStorageTtl);
+            }
+
+            return data;
+        },
         staleTime,
         gcTime,
         enabled,
@@ -65,9 +118,8 @@ export function useApiQuery<T>(
     });
 }
 
-/**
- * Hook for fetching paginated data
- */
+// ─── usePaginatedQuery ───────────────────────────────────────────────────────
+
 export function usePaginatedQuery<T>(
     queryKey: readonly unknown[],
     fetcher: (page: number, perPage: number) => Promise<PaginatedResponse<T>>,
@@ -79,17 +131,14 @@ export function usePaginatedQuery<T>(
     const [page, setPage] = useState(1);
     const [perPage, setPerPage] = useState(10);
 
-    const {
-        staleTime = 2 * 60 * 1000, // 2 minutes default for paginated data
-        enabled = true,
-    } = options;
+    const { staleTime = 2 * 60 * 1000, enabled = true } = options;
 
     const query = useQuery({
         queryKey: [...queryKey, page, perPage],
         queryFn: () => fetcher(page, perPage),
         staleTime,
         enabled,
-        placeholderData: (previousData) => previousData, // Keep previous data while fetching new page
+        placeholderData: (previousData) => previousData,
     });
 
     return {
@@ -105,9 +154,8 @@ export function usePaginatedQuery<T>(
     };
 }
 
-/**
- * Hook for mutations with automatic cache invalidation
- */
+// ─── useApiMutation ──────────────────────────────────────────────────────────
+
 export function useApiMutation<T, V>(
     mutationFn: (variables: V) => Promise<T>,
     options: {
@@ -115,6 +163,7 @@ export function useApiMutation<T, V>(
             | readonly unknown[]
             | ((variables: V) => readonly unknown[])
         )[];
+        localStorageKeysToRemove?: string[] | ((variables: V) => string[]);
         onSuccess?: (data: T, variables: V) => void;
         onError?: (error: Error) => void;
     } = {},
@@ -125,7 +174,7 @@ export function useApiMutation<T, V>(
     const mutation = useMutation({
         mutationFn,
         onSuccess: (data, variables) => {
-            // Invalidate specified queries to refetch fresh data
+            // Invalidate React Query cache
             options.invalidateQueries?.forEach((queryKeyOrFn) => {
                 if (typeof queryKeyOrFn === 'function') {
                     queryClient.invalidateQueries({
@@ -136,7 +185,15 @@ export function useApiMutation<T, V>(
                 }
             });
 
-            // Call custom onSuccess callback
+            // Clear related localStorage entries
+            if (options.localStorageKeysToRemove) {
+                const keys =
+                    typeof options.localStorageKeysToRemove === 'function'
+                        ? options.localStorageKeysToRemove(variables)
+                        : options.localStorageKeysToRemove;
+                lsRemove(keys);
+            }
+
             options.onSuccess?.(data, variables);
         },
         onError: (error) => {
@@ -160,9 +217,8 @@ export function useApiMutation<T, V>(
     };
 }
 
-/**
- * Hook for manual cache refresh
- */
+// ─── useRefreshQuery ─────────────────────────────────────────────────────────
+
 export function useRefreshQuery() {
     const queryClient = useQueryClient();
 
@@ -183,23 +239,20 @@ export function useRefreshQuery() {
     return { refresh, refreshMultiple, clearCache };
 }
 
-/**
- * Hook for prefetching data (useful for optimistic loading)
- */
+// ─── usePrefetchQuery ────────────────────────────────────────────────────────
+
 export function usePrefetchQuery() {
     const queryClient = useQueryClient();
 
     const prefetch = <T>(
         queryKey: readonly unknown[],
         fetcher: () => Promise<T>,
-        options: {
-            staleTime?: number;
-        } = {},
+        options: { staleTime?: number } = {},
     ) => {
         queryClient.prefetchQuery({
             queryKey,
             queryFn: fetcher,
-            staleTime: options.staleTime || 5 * 60 * 1000,
+            staleTime: options.staleTime ?? 5 * 60 * 1000,
         });
     };
 
