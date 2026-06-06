@@ -5,6 +5,7 @@ namespace App\Http\Controllers\MarketSupervisor\VendorManagement;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Cache\DashboardCacheService;
 use Illuminate\Support\Facades\Auth;
 
 class DeleteVendorController extends Controller
@@ -32,6 +33,9 @@ class DeleteVendorController extends Controller
 
         // Delete user record
         $vendor->delete();
+
+        // Clear dashboard cache
+        app(DashboardCacheService::class)->clear();
 
         // Return JSON response for AJAX requests
         if (request()->expectsJson()) {

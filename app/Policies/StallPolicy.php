@@ -60,7 +60,11 @@ class StallPolicy
      */
     public function bulkUpdate(User $user): bool
     {
-        return $user->role === 'market_supervisor';
+        $isMarketSupervisor = $user->role instanceof \App\Enums\UserRole
+            ? $user->role->value === 'market_supervisor'
+            : $user->role === 'market_supervisor';
+
+        return $isMarketSupervisor;
     }
 
     /**

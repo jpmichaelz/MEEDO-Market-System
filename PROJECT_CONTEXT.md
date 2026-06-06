@@ -1,5 +1,12 @@
 # MEEDO Market System - Project Context
 
+## How to use it
+
+1. Start every conversation by saying: "First read PROJECT_CONTEXT.md for project context before proceeding."
+2. Or use this prompt template : "Using the context from PROJECT_CONTEXT.md, [your specific request here]."
+   Example:
+   "Using the context from PROJECT_CONTEXT.md, create a new controller for managing rental payments."
+
 ## Overview
 
 A stall rental management system for a market, built with Laravel 12 and React using Inertia.js.

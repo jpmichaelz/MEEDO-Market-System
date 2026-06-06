@@ -6,6 +6,7 @@ use App\Models\Establishment;
 use App\Models\RentalPayment;
 use App\Models\Section;
 use App\Models\Stall;
+use App\Models\User;
 use App\Models\Vendor;
 use App\Observers\DashboardCacheObserver;
 use App\Observers\ReferenceDataObserver;
@@ -56,6 +57,7 @@ class AppServiceProvider extends ServiceProvider
 
     protected function registerObservers(): void
     {
+        User::observe(DashboardCacheObserver::class);
         Vendor::observe(DashboardCacheObserver::class);
         Stall::observe(DashboardCacheObserver::class);
         RentalPayment::observe(DashboardCacheObserver::class);

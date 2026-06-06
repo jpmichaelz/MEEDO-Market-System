@@ -18,8 +18,8 @@ Route::middleware(['auth', 'role:market_supervisor'])->group(function () {
     Route::get('/stalls/by-svg-cell/{svgCellId}', [StallMappingController::class, 'getStallBySvgCellId']);
     Route::get('/stalls/{stall}/availability', [StallMappingController::class, 'checkStallAvailability']);
     Route::post('/stalls', CreateStallController::class);
-    Route::put('/stalls/{stall}', [StallMappingController::class, 'updateStall']);
     Route::put('/stalls/bulk-update', [StallMappingController::class, 'bulkUpdateStalls'])->name('stalls.bulk-update');
+    Route::put('/stalls/{stall}', [StallMappingController::class, 'updateStall']);
 });
 
 // Vendor API Routes

@@ -75,15 +75,15 @@ export const validateStep = (
         const hasOccupation = !!formData.occupation?.trim();
         const hasContact = !!formData.contact_number?.trim();
 
-        // Income validation: check if it's one of the options OR a numeric string
+        // Income validation: check if it's one of the options OR a numeric string (when "Other" is selected)
         const incomeValue = formData.annualGrossIncome || '';
         const isOption = ['below_200k', '200k_400k', 'above_400k'].includes(
             incomeValue,
         );
-        const isNumeric =
+        const isCustomNumeric =
             incomeValue.trim() !== '' &&
             !isNaN(Number(incomeValue.replace(/[^0-9.]/g, '')));
-        const hasIncome = isOption || isNumeric;
+        const hasIncome = isOption || isCustomNumeric;
 
         return !!(
             hasName &&

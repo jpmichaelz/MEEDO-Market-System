@@ -62,9 +62,6 @@ Route::get('/dashboard', function () {
     return Inertia::render('dashboard/index');
 })->middleware('auth')->name('dashboard');
 
-// API Routes (accessible without auth for frontend)
-Route::get('api/stalls/occupied', [StallMappingController::class, 'getOccupiedStalls'])->name('api.stalls.occupied');
-
 // Notification Routes
 Route::middleware(['auth'])->prefix('notifications')->name('notifications.')->group(function () {
     Route::get('/', [NotificationController::class, 'index'])->name('index');

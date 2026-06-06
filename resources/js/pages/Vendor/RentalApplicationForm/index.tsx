@@ -44,6 +44,11 @@ export default function RentalApplicationPage({
 
     const formState = useRentalApplicationForm(vendorData);
 
+    const handleNewApplication = () => {
+        formState.resetForm();
+        setShowForm(true);
+    };
+
     // Show form view
     if (showForm) {
         return (
@@ -68,7 +73,7 @@ export default function RentalApplicationPage({
                             applications={applications}
                             filters={filters}
                             setFilters={setFilters}
-                            onNewApplication={() => setShowForm(true)}
+                            onNewApplication={handleNewApplication}
                             stalls={stalls}
                         />
                     </div>

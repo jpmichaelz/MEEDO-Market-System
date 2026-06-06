@@ -85,39 +85,50 @@ const PersonalInfoStep: React.FC<PersonalInfoStepProps> = ({
                                   : ''
                         }
                         onChange={(value: string) => {
-                            if (value === 'other') {
-                                onChange('annualGrossIncome', '');
-                            } else {
-                                onChange('annualGrossIncome', value);
-                            }
+                            onChange('annualGrossIncome', value);
                         }}
                         placeholder="Select or type Other"
                         options={ANNUAL_GROSS_INCOME_OPTIONS}
                     />
-                    {(!ANNUAL_GROSS_INCOME_OPTIONS.some(
-                        (opt) => opt.value === vendorData?.annualGrossIncome,
-                    ) ||
-                        vendorData?.annualGrossIncome === '') && (
-                        <div className="mt-1.5 animate-in fade-in slide-in-from-top-1 duration-200">
-                            <FormField
-                                id="annualGrossIncomeCustom"
-                                label="Specify Income (if other)"
-                                value={
-                                    ANNUAL_GROSS_INCOME_OPTIONS.some(
-                                        (opt) =>
-                                            opt.value ===
-                                            vendorData?.annualGrossIncome,
-                                    )
-                                        ? ''
-                                        : vendorData?.annualGrossIncome
-                                }
-                                onChange={(value: string) =>
-                                    onChange('annualGrossIncome', value)
-                                }
-                                placeholder="Enter custom amount"
-                            />
-                        </div>
-                    )}
+                    {(() => {
+                        const selectValue = ANNUAL_GROSS_INCOME_OPTIONS.some(
+                            (opt) =>
+                                opt.value === vendorData?.annualGrossIncome,
+                        )
+                            ? vendorData?.annualGrossIncome
+                            : vendorData?.annualGrossIncome
+                              ? 'other'
+                              : '';
+
+                        const showCustomField = selectValue === 'other';
+
+                        return (
+                            showCustomField && (
+                                <div className="mt-1.5 animate-in fade-in slide-in-from-top-1 duration-200">
+                                    <FormField
+                                        id="annualGrossIncomeCustom"
+                                        label="Specify Income (if other)"
+                                        value={
+                                            ANNUAL_GROSS_INCOME_OPTIONS.some(
+                                                (opt) =>
+                                                    opt.value ===
+                                                    vendorData?.annualGrossIncome,
+                                            )
+                                                ? ''
+                                                : vendorData?.annualGrossIncome ===
+                                                    'other'
+                                                  ? ''
+                                                  : vendorData?.annualGrossIncome
+                                        }
+                                        onChange={(value: string) =>
+                                            onChange('annualGrossIncome', value)
+                                        }
+                                        placeholder="Enter custom amount"
+                                    />
+                                </div>
+                            )
+                        );
+                    })()}
                 </div>
                 <FormField
                     id="contact_number"
