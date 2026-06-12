@@ -296,8 +296,10 @@ export default function DrawerForm({
                                         formData.establishment ===
                                         'public_gymnasium'
                                             ? 'e.g., GYM-001'
-                                            : formData.establishment ===
-                                                'lambago_cafe'
+                                            : (formData.establishment ===
+                                              'lambago_cafe' || 
+                                              formData.establishment === 'lambago_cafe_barangay_6' || 
+                                              formData.establishment === 'lambago_cafe_barangay_3')
                                               ? 'e.g., Lambago-001'
                                               : formData.establishment ===
                                                   'public_market'

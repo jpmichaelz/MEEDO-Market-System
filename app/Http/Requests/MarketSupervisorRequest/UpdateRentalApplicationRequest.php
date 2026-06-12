@@ -22,8 +22,7 @@ class UpdateRentalApplicationRequest extends FormRequest
     {
         return [
             'application_status' => 'required|in:draft,approved,pending,rejected',
-            'start_date' => 'nullable|date|after_or_equal:today',
-            'end_date' => 'nullable|date|after:start_date',
+            'occupancy_start_date' => 'required_if:application_status,approved|date|after_or_equal:today',
             'rejection_reason' => 'required_if:application_status,rejected|string|max:500',
             'notes' => 'nullable|string|max:1000',
         ];
@@ -35,10 +34,8 @@ class UpdateRentalApplicationRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'start_date.required_if' => 'Start date is required when approving an application.',
-            'start_date.after_or_equal' => 'Start date must be today or a future date.',
-            'end_date.required_if' => 'End date is required when approving an application.',
-            'end_date.after' => 'End date must be after the start date.',
+            'occupancy_start_date.required_if' => 'Occupancy start date is required when approving an application.',
+            'occupancy_start_date.after_or_equal' => 'Occupancy start date must be today or a future date.',
             'rejection_reason.required_if' => 'Rejection reason is required when rejecting an application.',
             'rejection_reason.max' => 'Rejection reason must not exceed 500 characters.',
             'notes.max' => 'Notes must not exceed 1000 characters.',

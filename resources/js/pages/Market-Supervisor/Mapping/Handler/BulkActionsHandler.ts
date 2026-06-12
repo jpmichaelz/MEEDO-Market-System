@@ -14,7 +14,7 @@ export const useBulkActionsHandler = (
     setBulkFormData: (data: BulkEditFormData | ((prev: BulkEditFormData) => BulkEditFormData)) => void,
     setIsBulkSubmitting: (submitting: boolean) => void,
     svgElementsRef: React.RefObject<Map<string, Element>>,
-    applyStallStyling: (el: Element, svgPath: string) => void,
+    applyStallStyling: (el: Element, svgPath: string, stallNumber?: string) => void,
     getStallStatusPath: (status: string, isOccupied: boolean) => string
 ) => {
     const isBulkEditModeRef = useRef(false);
@@ -93,7 +93,7 @@ export const useBulkActionsHandler = (
                 if (el) {
                     const rect = el.querySelector('rect');
                     if (rect) {
-                        applyStallStyling(rect, getStallStatusPath(updatedStall.status, false));
+                        applyStallStyling(rect, getStallStatusPath(updatedStall.status, false), updatedStall.stall_number);
                     }
                 }
             });

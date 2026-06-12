@@ -22,6 +22,8 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 import type { RentalApplication } from '../RentalApplicationTableList';
 
@@ -29,7 +31,12 @@ interface ApproveConfirmationDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     application: RentalApplication | null;
-    onConfirm: (application: RentalApplication, checked: boolean) => void;
+    onConfirm: (
+        application: RentalApplication,
+        checked: boolean,
+        occupancyStartDate?: string,
+        notes?: string,
+    ) => void;
     isApproving: boolean;
 }
 
@@ -41,6 +48,10 @@ export const ApproveConfirmationDialog: React.FC<
     const vendorName = `${application.vendor.first_name} ${application.vendor.last_name}`;
     const stallNumber = application.stall.stall_number;
     const rentalRate = application.stall.rental_rate;
+    const [occupancyStartDate, setOccupancyStartDate] = React.useState<string>(
+        new Date().toISOString().split('T')[0],
+    );
+    const [notes, setNotes] = React.useState<string>('');
 
     const formatDate = (dateString: string) => {
         return new Date(dateString).toLocaleDateString('en-US', {
@@ -51,7 +62,7 @@ export const ApproveConfirmationDialog: React.FC<
     };
 
     const handleConfirm = () => {
-        onConfirm(application, isApproving);
+        onConfirm(application, isApproving, occupancyStartDate, notes);
         onOpenChange(false);
     };
 
@@ -149,6 +160,72 @@ export const ApproveConfirmationDialog: React.FC<
                         icon={<DollarSign size={13} />}
                     />
                 </div>
+
+                {/* Additional fields for approval */}
+                {isApproving && (
+                    <div className="space-y-4 mt-4">
+                        <div className="space-y-2">
+                            <Label
+                                htmlFor="occupancy_start_date"
+                                className="text-sm font-medium"
+                            >
+                                Occupancy Start Date
+                            </Label>
+                            <Input
+                                id="occupancy_start_date"
+                                type="date"
+                                value={occupancyStartDate}
+                                onChange={(e) =>
+                                    setOccupancyStartDate(e.target.value)
+                                }
+                                min={new Date().toISOString().split('T')[0]}
+                                className="w-full"
+                            />
+                            <p className="text-xs text-muted-foreground">
+                                The date the vendor will start occupying the
+                                stall
+                            </p>
+                        </div>
+
+                        <div className="space-y-2">
+                            <div className="flex justify-between items-center">
+                                <Label
+                                    htmlFor="notes"
+                                    className="text-sm font-medium"
+                                >
+                                    Notes (Optional)
+                                </Label>
+                                <span
+                                    className={`text-xs font-medium ${
+                                        notes.length > 800
+                                            ? 'text-red-500'
+                                            : notes.length > 600
+                                              ? 'text-amber-500'
+                                              : 'text-muted-foreground'
+                                    }`}
+                                >
+                                    {notes.length}/1000
+                                </span>
+                            </div>
+                            <textarea
+                                id="notes"
+                                value={notes}
+                                onChange={(
+                                    e: React.ChangeEvent<HTMLTextAreaElement>,
+                                ) => setNotes(e.target.value)}
+                                placeholder="Add any notes about this approval, e.g., special terms, stall location adjustments, or agreements made with the vendor..."
+                                className="w-full min-h-[120px] p-4 text-sm bg-slate-50 border-2 border-slate-300 rounded-xl transition-all duration-200 
+                                 focus:bg-white focus:ring-2 focus:ring-blue-200 focus:border-blue-500 outline-none resize-y placeholder:text-slate-400"
+                                rows={4}
+                                maxLength={1000}
+                            />
+                            <p className="text-xs text-muted-foreground">
+                                Record important details about the approval for
+                                future reference
+                            </p>
+                        </div>
+                    </div>
+                )}
 
                 {/* Action Warning */}
                 <div

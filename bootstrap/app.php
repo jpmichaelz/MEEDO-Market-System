@@ -20,6 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'api/stalls/occupied',
             'api/stalls/by-svg-cell/*',
             'api/stalls/*/availability',
+            'api/stalls',
+            'api/stalls/*',
+            'api/stalls/bulk-update',
             'api/vendor/establishments',
         ]);
 

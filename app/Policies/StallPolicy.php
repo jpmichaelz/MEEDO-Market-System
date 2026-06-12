@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Stall;
 use App\Models\User;
+use Illuminate\Support\Facades\Log;
 
 class StallPolicy
 {
@@ -37,7 +38,7 @@ class StallPolicy
     public function update(User $user, Stall $stall): bool
     {
         // Debug logging
-        \Log::info('StallPolicy::update check', [
+        Log::info('StallPolicy::update check', [
             'user_id' => $user->user_id,
             'user_role_type' => gettype($user->role),
             'user_role_value' => $user->role instanceof \App\Enums\UserRole ? $user->role->value : $user->role,

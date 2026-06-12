@@ -4,6 +4,7 @@ namespace App\Http\Requests\Stall;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Log;
 
 class UpdateStallRequest extends FormRequest
 {
@@ -13,7 +14,7 @@ class UpdateStallRequest extends FormRequest
     public function authorize(): bool
     {
         // Debug logging
-        \Log::info('UpdateStallRequest authorize check', [
+        Log::info('UpdateStallRequest authorize check', [
             'user_id' => $this->user()?->user_id,
             'user_role' => $this->user()?->role?->value,
             'stall_id' => $this->stall?->stall_id,

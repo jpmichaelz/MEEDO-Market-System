@@ -1,7 +1,5 @@
 import axios from 'axios';
 import { useCallback } from 'react';
-
-import { getSecureHeaders } from '@/lib/csrf';
 import type { Stall } from '../types';
 import type { StallFormData } from './StallActionsHandler';
 
@@ -9,11 +7,21 @@ export const useCreateStallHandler = (
     setIsSubmitting: (submitting: boolean) => void,
     setSubmitError: (error: string | null) => void,
     setSubmitSuccess: (success: boolean) => void,
-    setDynamicStallMap: (map: Map<string, Stall> | ((prev: Map<string, Stall>) => Map<string, Stall>)) => void,
+    setDynamicStallMap: (
+        map:
+            | Map<string, Stall>
+            | ((prev: Map<string, Stall>) => Map<string, Stall>),
+    ) => void,
     svgElementsRef: React.MutableRefObject<Map<string, Element>>,
-    applyStallStyling: (rect: Element, statusPath: string) => void,
+    applyStallStyling: (
+        rect: Element,
+        statusPath: string,
+        stallNumber?: string,
+    ) => void,
     getStallStatusPath: (status: string, isOccupied: boolean) => string,
-    setOccupiedStalls: (stalls: string[] | ((prev: string[]) => string[])) => void
+    setOccupiedStalls: (
+        stalls: string[] | ((prev: string[]) => string[]),
+    ) => void,
 ) => {
     const createStall = useCallback(
         async (data: StallFormData, svgCellId: string): Promise<Stall> => {
@@ -23,53 +31,56 @@ export const useCreateStallHandler = (
 
             try {
                 const url = '/api/stalls';
-                const method = 'post';
-
                 const payload = {
                     ...data,
                     svg_cell_id: svgCellId,
                 };
 
-                const response = await axios({
-                    url,
-                    method,
-                    headers: getSecureHeaders(),
-                    withCredentials: true,
-                    data: payload,
-                });
-
+                const response = await axios.post(url, payload);
                 const savedStall = response.data;
                 setSubmitSuccess(true);
 
-                // Update stallMap to prevent stale cache
-                // This ensures the next click shows updated data
-                setDynamicStallMap(prevMap => {
+                setDynamicStallMap((prevMap) => {
                     const updatedMap = new Map(prevMap);
                     updatedMap.set(svgCellId, savedStall);
                     return updatedMap;
                 });
 
-                // Update visual styling
                 const el = svgElementsRef.current.get(svgCellId);
                 if (el) {
                     const rect = el.querySelector('rect');
                     if (rect) {
-                        applyStallStyling(rect, getStallStatusPath(savedStall.status, false));
+                        applyStallStyling(
+                            rect,
+                            getStallStatusPath(savedStall.status, false),
+                            savedStall.stall_number,
+                        );
                     }
                 }
 
-                // Refresh occupied stalls list if status changed to/from occupied
-                if (savedStall.status === 'occupied' || data.status === 'occupied') {
+                if (
+                    savedStall.status === 'occupied' ||
+                    data.status === 'occupied'
+                ) {
                     const fetchOccupiedStalls = async () => {
                         try {
-                            const response = await fetch('/api/stalls/occupied');
+                            const response = await fetch(
+                                '/api/stalls/occupied',
+                            );
                             if (response.ok) {
                                 const responseData = await response.json();
-                                const ids = (Object.values(responseData) as { svg_cell_id: string }[]).map((s) => s.svg_cell_id);
+                                const ids = (
+                                    Object.values(responseData) as {
+                                        svg_cell_id: string;
+                                    }[]
+                                ).map((s) => s.svg_cell_id);
                                 setOccupiedStalls(ids);
                             }
                         } catch (err) {
-                            console.error('Error refreshing occupied stalls:', err);
+                            console.error(
+                                'Error refreshing occupied stalls:',
+                                err,
+                            );
                         }
                     };
                     fetchOccupiedStalls();
@@ -80,9 +91,20 @@ export const useCreateStallHandler = (
                 console.error('Error creating stall data:', err);
 
                 let message = 'Failed to create stall';
-                
+
                 if (err && typeof err === 'object' && 'response' in err) {
-                    const axiosError = err as { response?: { data?: { message?: string } } };
+                    const axiosError = err as {
+                        response?: {
+                            data?: {
+                                message?: string;
+                                errors?: Record<string, string[]>;
+                            };
+                        };
+                    };
+                    console.error(
+                        'Validation errors:',
+                        axiosError.response?.data?.errors,
+                    );
                     message = axiosError.response?.data?.message || message;
                 } else if (err instanceof Error) {
                     message = err.message || message;
@@ -94,7 +116,16 @@ export const useCreateStallHandler = (
                 setIsSubmitting(false);
             }
         },
-        [setIsSubmitting, setSubmitError, setSubmitSuccess, setDynamicStallMap, svgElementsRef, applyStallStyling, getStallStatusPath, setOccupiedStalls],
+        [
+            setIsSubmitting,
+            setSubmitError,
+            setSubmitSuccess,
+            setDynamicStallMap,
+            svgElementsRef,
+            applyStallStyling,
+            getStallStatusPath,
+            setOccupiedStalls,
+        ],
     );
 
     return {

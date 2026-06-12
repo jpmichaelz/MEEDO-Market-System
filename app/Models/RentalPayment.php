@@ -13,10 +13,13 @@ class RentalPayment extends Model
 
     protected $fillable = [
         'rental_id',
+        'bill_id',
+        'payment_tracking_number',
         'amount',
         'payment_date',
         'payment_method',
         'recorded_by',
+        'notes',
     ];
 
     protected $casts = [
@@ -27,6 +30,11 @@ class RentalPayment extends Model
     public function rental()
     {
         return $this->belongsTo(StallRental::class, 'rental_id', 'rental_id');
+    }
+
+    public function rentalBill()
+    {
+        return $this->belongsTo(RentalBill::class, 'bill_id', 'bill_id');
     }
 
     public function recordedBy()

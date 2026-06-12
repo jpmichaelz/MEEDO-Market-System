@@ -4,13 +4,21 @@ import Swal from 'sweetalert2';
 import type { RentalApplication } from '../RentalApplicationTableList';
 
 export interface UseApproveConfirmationProps {
-    onToggleApproval: (application: RentalApplication, checked: boolean) => void;
+    onToggleApproval: (
+        application: RentalApplication,
+        checked: boolean,
+        occupancyStartDate?: string,
+        notes?: string,
+    ) => void;
 }
 
-export const useApproveConfirmation = ({ onToggleApproval }: UseApproveConfirmationProps) => {
+export const useApproveConfirmation = ({
+    onToggleApproval,
+}: UseApproveConfirmationProps) => {
     // Approval confirmation state
     const [isDialogOpen, setIsDialogOpen] = React.useState(false);
-    const [pendingApplication, setPendingApplication] = React.useState<RentalApplication | null>(null);
+    const [pendingApplication, setPendingApplication] =
+        React.useState<RentalApplication | null>(null);
     const [isApproving, setIsApproving] = React.useState(false);
 
     /**
@@ -18,7 +26,10 @@ export const useApproveConfirmation = ({ onToggleApproval }: UseApproveConfirmat
      * @param application - The rental application to approve/revoke
      * @param checked - The desired approval state (true = approve, false = revoke)
      */
-    const showConfirmationDialog = (application: RentalApplication, checked: boolean) => {
+    const showConfirmationDialog = (
+        application: RentalApplication,
+        checked: boolean,
+    ) => {
         // Prevent approving rejected applications
         if (application.application_status === 'rejected' && checked) {
             Swal.fire({
@@ -52,24 +63,40 @@ export const useApproveConfirmation = ({ onToggleApproval }: UseApproveConfirmat
      * Handle confirmation from dialog
      * @param application - The rental application to approve/revoke
      * @param checked - The desired approval state
+     * @param occupancyStartDate - The occupancy start date (only for approvals)
+     * @param notes - Optional notes about the approval
      */
-    const handleDialogConfirm = (application: RentalApplication, checked: boolean) => {
-        handleApprovalWithConfirmation(application, checked);
+    const handleDialogConfirm = (
+        application: RentalApplication,
+        checked: boolean,
+        occupancyStartDate?: string,
+        notes?: string,
+    ) => {
+        handleApprovalWithConfirmation(
+            application,
+            checked,
+            occupancyStartDate,
+            notes,
+        );
     };
 
     /**
      * Handle approval toggle with success/error feedback
      * @param application - The rental application to approve/revoke
      * @param checked - The desired approval state
+     * @param occupancyStartDate - The occupancy start date (only for approvals)
+     * @param notes - Optional notes about the approval
      */
     const handleApprovalWithConfirmation = async (
         application: RentalApplication,
-        checked: boolean
+        checked: boolean,
+        occupancyStartDate?: string,
+        notes?: string,
     ): Promise<void> => {
         try {
             // Call the original toggle approval function
-            onToggleApproval(application, checked);
-            
+            onToggleApproval(application, checked, occupancyStartDate, notes);
+
             // Show success message
             Swal.fire({
                 title: 'Success!',
@@ -81,7 +108,7 @@ export const useApproveConfirmation = ({ onToggleApproval }: UseApproveConfirmat
             });
         } catch (error) {
             console.error('Error during approval confirmation:', error);
-            
+
             Swal.fire({
                 title: 'Error!',
                 text: 'An error occurred while processing your request. Please try again.',
@@ -97,7 +124,7 @@ export const useApproveConfirmation = ({ onToggleApproval }: UseApproveConfirmat
         pendingApplication,
         isApproving,
         setIsDialogOpen,
-        
+
         // Dialog actions
         showConfirmationDialog,
         handleDialogConfirm,

@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import '../css/app.css';
 import { Toaster } from './components/ui/sonner';
 import { initializeTheme } from './hooks/use-appearance';
+import './lib/axios';
 import { QueryProvider } from './providers/QueryClientProvider';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';

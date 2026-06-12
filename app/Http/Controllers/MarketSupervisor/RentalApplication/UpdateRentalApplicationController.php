@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\MarketSupervisor\RentalApplication;
 
 // Import needed classes
+use App\Actions\ApproveRentalApplicationAndCreateTenancy;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MarketSupervisorRequest\UpdateRentalApplicationRequest;
 use App\Models\RentalApplication;
-use App\Models\StallRental;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class UpdateRentalApplicationController extends Controller
 {
@@ -17,10 +17,13 @@ class UpdateRentalApplicationController extends Controller
      * Update the rental application status.
      * This handles when a market supervisor approves or rejects a rental application.
      */
-    public function __invoke(UpdateRentalApplicationRequest $request, $id)
-    {
+    public function __invoke(
+        UpdateRentalApplicationRequest $request,
+        $id,
+        ApproveRentalApplicationAndCreateTenancy $approveAction
+    ) {
         // Log that we received the request for debugging
-        \Log::info('UpdateRentalApplicationController called', [
+        Log::info('UpdateRentalApplicationController called', [
             'id' => $id,
             'request_data' => $request->all(),
             'user_id' => Auth::user()?->user_id,
@@ -42,60 +45,69 @@ class UpdateRentalApplicationController extends Controller
         $rentalApplication = RentalApplication::findOrFail($id);
 
         // Log what we're about to do
-        \Log::info('Updating rental application', [
+        Log::info('Updating rental application', [
             'application_id' => $rentalApplication->application_id,
             'old_status' => $rentalApplication->application_status,
             'new_status' => $validated['application_status'],
         ]);
 
-        // Update the rental application with new status and reviewer info
-        $updateData = [
-            'application_status' => $validated['application_status'],
-            'reviewed_at' => now(),              // When it was reviewed
-            'reviewed_by' => $auth->user_id,     // Who reviewed it
-        ];
+        // Check if application was previously approved and has a stall rental
+        $wasPreviouslyApproved = $rentalApplication->application_status === 'approved';
+        $existingStallRental = $rentalApplication->stallRental;
 
-        // Add rejection reason if provided
-        if (isset($validated['rejection_reason'])) {
-            $updateData['rejection_reason'] = $validated['rejection_reason'];
-        }
-
-        // Add notes if provided
-        if (isset($validated['notes'])) {
-            $updateData['notes'] = $validated['notes'];
-        }
-
-        $rentalApplication->update($updateData);
-
-        // If the application was approved, create a stall rental
         if ($validated['application_status'] === 'approved') {
-            // Create a new stall rental record in database
-            StallRental::create([
-                'vendor_id' => $rentalApplication->vendor_id,     // Who is renting
-                'stall_id' => $rentalApplication->stall_id,       // Which stall
-                'start_date' => $validated['start_date'] ?? now(), // When rental starts
-                'end_date' => $validated['end_date'] ?? now()->addMonth(), // When rental ends
-                'rental_status' => 'active',                      // Status is active
-                'monthly_rent' => $rentalApplication->stall->rental_rate, // Monthly cost
-                'total_amount' => $rentalApplication->stall->rental_rate, // Total amount (same as monthly for now)
-            ]);
+            // Use our new Action to approve application, create tenancy, and generate first bill
+            $approveAction->execute(
+                $rentalApplication,
+                $auth,
+                $validated['occupancy_start_date'],
+                $validated['notes'] ?? null
+            );
+        } elseif ($validated['application_status'] === 'rejected' || $validated['application_status'] === 'pending') {
+            // If status is being set to rejected or pending, and there was an existing stall rental
+            if ($wasPreviouslyApproved && $existingStallRental) {
+                Log::info('Terminating existing tenancy and handling rental bills', [
+                    'rental_id' => $existingStallRental->rental_id,
+                ]);
 
-            // Change the reserved stall's status to occupied
-            $rentalApplication->stall()->update(['status' => 'occupied']);
-        } elseif ($validated['application_status'] === 'rejected') {
-            // If rejected, revert the stall's status to available
-            $rentalApplication->stall()->update(['status' => 'available']);
+                // Mark stall rental as terminated
+                $existingStallRental->update([
+                    'rental_status' => 'terminated',
+                    'end_date' => now(),
+                ]);
 
-            // Send notification to vendor about rejection
-            \Log::info('Sending rejection notification to vendor:', [
+                // Delete/cancel pending/delete unpaid future bills
+                $existingStallRental->rentalBills()
+                    ->whereIn('status', ['pending', 'partial', 'overdue'])
+                    ->delete();
+
+                // Mark the stall as available
+                $rentalApplication->stall()->update(['status' => 'available']);
+            } elseif ($validated['application_status'] === 'rejected') {
+                // Mark application as rejected
+                $rentalApplication->markAsRejected($auth->user_id, $validated['rejection_reason'] ?? 'No reason provided');
+
+                // Mark stall as available if not already done
+                $rentalApplication->stall()->update(['status' => 'available']);
+            } else {
+                // Just update status to pending without rejection reason
+                $rentalApplication->update([
+                    'application_status' => 'pending',
+                    'reviewed_at' => now(),
+                    'reviewed_by' => $auth->user_id,
+                ]);
+            }
+
+            // Send notification to vendor about status change
+            Log::info('Sending status change notification to vendor:', [
                 'application_id' => $rentalApplication->application_id,
                 'vendor_id' => $rentalApplication->vendor_id,
-                'rejection_reason' => $validated['rejection_reason'] ?? 'No reason provided',
+                'new_status' => $validated['application_status'],
             ]);
         }
 
         // Log that we successfully updated everything
-        \Log::info('Rental application updated successfully');
+        Log::info('Rental application updated successfully');
 
         // Go back to the previous page with a success message
         return back()->with('success', 'Application status updated successfully.');

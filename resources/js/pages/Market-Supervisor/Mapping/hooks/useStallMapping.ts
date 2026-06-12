@@ -226,7 +226,7 @@ export const useStallMapping = ({ initialStalls, currentEstablishment }: UseStal
             if (!rect) return;
             const stallData = stallMap.get(id);
             if (stallData) {
-                applyStallStyling(rect, getStallStatusPath(stallData.status ?? 'available', occupiedSet.has(id)));
+                applyStallStyling(rect, getStallStatusPath(stallData.status ?? 'available', occupiedSet.has(id)), stallData.stall_number);
             }
         });
     }, [occupiedSet, stallMap, applyStallStyling, getStallStatusPath]);
@@ -254,7 +254,7 @@ export const useStallMapping = ({ initialStalls, currentEstablishment }: UseStal
                 svgRect.style.filter = '';
                 const stallData = stallMap.get(id);
                 if (stallData) {
-                    applyStallStyling(rect, getStallStatusPath(stallData.status ?? 'available', occupiedSet.has(id)));
+                    applyStallStyling(rect, getStallStatusPath(stallData.status ?? 'available', occupiedSet.has(id)), stallData.stall_number);
                 } else {
                     svgRect.style.removeProperty('fill');
                     svgRect.style.removeProperty('stroke');

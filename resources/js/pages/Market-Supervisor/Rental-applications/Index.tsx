@@ -154,6 +154,8 @@ export default function RentalApplicationsIndex() {
     const handleToggleApproval = (
         application: RentalApplication,
         checked: boolean,
+        occupancyStartDate?: string,
+        notes?: string,
     ) => {
         const newStatus = checked ? 'approved' : 'pending';
 
@@ -162,7 +164,22 @@ export default function RentalApplicationsIndex() {
             currentStatus: application.application_status,
             newStatus: newStatus,
             checked: checked,
+            occupancyStartDate,
+            notes,
         });
+
+        // Prepare request data
+        const requestData: any = {
+            application_id: application.application_id,
+            application_status: newStatus,
+        };
+
+        if (checked) {
+            requestData.occupancy_start_date = occupancyStartDate;
+            if (notes) {
+                requestData.notes = notes;
+            }
+        }
 
         // Send notification to vendor when application is approved
         if (checked && application.application_status !== 'approved') {
@@ -199,10 +216,7 @@ export default function RentalApplicationsIndex() {
                 'market-supervisor.rental-applications.update',
                 application.application_id,
             ),
-            {
-                application_id: application.application_id,
-                application_status: newStatus,
-            },
+            requestData,
             {
                 onSuccess: () => {
                     toast.success(

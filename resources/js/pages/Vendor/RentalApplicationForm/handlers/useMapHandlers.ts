@@ -5,7 +5,7 @@ import { useLoadingState } from '@/components/hooks';
 import type { Stall } from '../types';
 import { getStallStatusSvg } from '../types';
 import { useHandleStallClick } from './HandleStallClick';
-import { useSvgLoadHandler, useDataFetchHandler } from './loadingStateHandler';
+import { useDataFetchHandler, useSvgLoadHandler } from './loadingStateHandler';
 import { useVendorVisualHandler } from './VendorVisualHandler';
 
 interface UseMapHandlersProps {
@@ -22,7 +22,7 @@ interface MarkerPosition {
 export function useMapHandlers({
     stalls,
     onStallSelect,
-    selectedStall
+    selectedStall,
 }: UseMapHandlersProps) {
     // Essential state
     const [markerPos, setMarkerPos] = useState<MarkerPosition | null>(null);
@@ -32,12 +32,16 @@ export function useMapHandlers({
 
     // Drawer state for vendor stall information display
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-    const [selectedStallData, setSelectedStallData] = useState<Stall | null>(null);
+    const [selectedStallData, setSelectedStallData] = useState<Stall | null>(
+        null,
+    );
     const [isDrawerJustOpened, setIsDrawerJustOpened] = useState(false);
 
     // Add selected stall state for drawer functionality and visual updates
     const [selectedStallId, setSelectedStallId] = useState<string | null>(null);
-    const [previousSelectedStallId, setPreviousSelectedStallId] = useState<string | null>(null);
+    const [previousSelectedStallId, setPreviousSelectedStallId] = useState<
+        string | null
+    >(null);
 
     // Refs
     const mapRef = useRef<HTMLDivElement>(null);
@@ -46,12 +50,20 @@ export function useMapHandlers({
 
     // Initialize loading state handler
     const loadingState = useLoadingState();
-    const { isFullyLoaded, error, startDataLoading, completeDataLoading, completeSvgLoading, completeSvgProcessing, setError } = loadingState;
+    const {
+        isFullyLoaded,
+        error,
+        startDataLoading,
+        completeDataLoading,
+        completeSvgLoading,
+        completeSvgProcessing,
+        setError,
+    } = loadingState;
 
     // Filter available stalls
-    const availableStalls = useMemo(() =>
-        stalls.filter((stall) => stall.status === 'available'),
-        [stalls]
+    const availableStalls = useMemo(
+        () => stalls.filter((stall) => stall.status === 'available'),
+        [stalls],
     );
 
     // Computed values - EXACT COPY from Market Supervisor
@@ -65,11 +77,19 @@ export function useMapHandlers({
         return map;
     }, [stalls]);
 
-    const occupiedSet = useMemo(() => new Set(occupiedStalls), [occupiedStalls]);
+    const occupiedSet = useMemo(
+        () => new Set(occupiedStalls),
+        [occupiedStalls],
+    );
 
     // Initialize visual handler
     const visualHandler = useVendorVisualHandler();
-    const { getStallStatusPath, applyStallStyling, applySelectedStallStyling, resetStallStyling } = visualHandler;
+    const {
+        getStallStatusPath,
+        applyStallStyling,
+        applySelectedStallStyling,
+        resetStallStyling,
+    } = visualHandler;
 
     // Initialize data fetch handler
     const dataFetchHandler = useDataFetchHandler({
@@ -80,35 +100,54 @@ export function useMapHandlers({
     const { fetchOccupiedStalls } = dataFetchHandler;
 
     // Update stall selection visuals
-    const updateStallSelectionVisuals = useCallback((newSelectedStallId: string | null) => {
-        // Reset previous selection to original status
-        if (previousSelectedStallId) {
-            const previousElement = svgElementsRef.current?.get(previousSelectedStallId);
-            if (previousElement) {
-                const rect = previousElement.querySelector('rect');
-                if (rect) {
-                    const previousStallData = stallMap.get(previousSelectedStallId);
-                    if (previousStallData) {
-                        resetStallStyling(rect, previousStallData.status, occupiedSet.has(previousSelectedStallId));
+    const updateStallSelectionVisuals = useCallback(
+        (newSelectedStallId: string | null) => {
+            // Reset previous selection to original status
+            if (previousSelectedStallId) {
+                const previousElement = svgElementsRef.current?.get(
+                    previousSelectedStallId,
+                );
+                if (previousElement) {
+                    const rect = previousElement.querySelector('rect');
+                    if (rect) {
+                        const previousStallData = stallMap.get(
+                            previousSelectedStallId,
+                        );
+                        if (previousStallData) {
+                            resetStallStyling(
+                                rect,
+                                previousStallData.status,
+                                occupiedSet.has(previousSelectedStallId),
+                            );
+                        }
                     }
                 }
             }
-        }
 
-        // Apply selected styling to new selection
-        if (newSelectedStallId) {
-            const newElement = svgElementsRef.current?.get(newSelectedStallId);
-            if (newElement) {
-                const rect = newElement.querySelector('rect');
-                if (rect) {
-                    applySelectedStallStyling(rect);
+            // Apply selected styling to new selection
+            if (newSelectedStallId) {
+                const newElement =
+                    svgElementsRef.current?.get(newSelectedStallId);
+                if (newElement) {
+                    const rect = newElement.querySelector('rect');
+                    if (rect) {
+                        applySelectedStallStyling(rect);
+                    }
                 }
             }
-        }
 
-        // Update previous selection tracker
-        setPreviousSelectedStallId(newSelectedStallId);
-    }, [previousSelectedStallId, stallMap, occupiedSet, resetStallStyling, applySelectedStallStyling, setPreviousSelectedStallId]);
+            // Update previous selection tracker
+            setPreviousSelectedStallId(newSelectedStallId);
+        },
+        [
+            previousSelectedStallId,
+            stallMap,
+            occupiedSet,
+            resetStallStyling,
+            applySelectedStallStyling,
+            setPreviousSelectedStallId,
+        ],
+    );
 
     // Get current selected stall ID
     const getSelectedStallId = useCallback(() => {
@@ -123,15 +162,17 @@ export function useMapHandlers({
         setSelectedStallData(null);
         // Don't clear selectedStallId here - let the useEffect handle it based on form data
         // This maintains visual selection when drawer is closed
-        
+
         // Reset visual selection will be handled by the useEffect that syncs with form data
     }, []);
 
-    
-    const toggleStallSelection = useCallback((svgCellId: string) => {
-        // Vendor mode doesn't support bulk selection, so just select the stall
-        onStallSelect(svgCellId);
-    }, [onStallSelect]);
+    const toggleStallSelection = useCallback(
+        (svgCellId: string) => {
+            // Vendor mode doesn't support bulk selection, so just select the stall
+            onStallSelect(svgCellId);
+        },
+        [onStallSelect],
+    );
 
     // Use the dedicated stall click handler
     const { handleStallClick } = useHandleStallClick({
@@ -157,59 +198,67 @@ export function useMapHandlers({
     const { handleSvgLoad } = svgLoadHandler;
 
     // Real-time Stall Availability Check
-    const checkStallAvailability = useCallback(async (
-        stallId: string,
-    ): Promise<boolean> => {
-        try {
-            setCheckingStall(stallId);
+    const checkStallAvailability = useCallback(
+        async (stallId: string): Promise<boolean> => {
+            try {
+                setCheckingStall(stallId);
 
-            // Find the actual stall record to get the correct ID
-            const stallRecord = stalls.find(
-                (s) =>
-                    s.id.toString() === stallId ||
-                    s.name?.includes(stallId) ||
-                    s.stall_number === `GYM-${stallId}` ||
-                    s.stall_number === stallId,
-            );
+                // Find the actual stall record to get the correct ID
+                const stallRecord = stalls.find(
+                    (s) =>
+                        s.id.toString() === stallId ||
+                        s.name?.includes(stallId) ||
+                        s.stall_number === `GYM-${stallId}` ||
+                        s.stall_number === stallId,
+                );
 
-            if (!stallRecord) {
-                return false;
-            }
+                if (!stallRecord) {
+                    return false;
+                }
 
-            const response = await fetch(`/api/stalls/${stallRecord.id}/availability`);
+                const response = await fetch(
+                    `/api/stalls/${stallRecord.id}/availability`,
+                );
 
-            if (!response.ok) {
-                throw new Error('Failed to check availability');
-            }
+                if (!response.ok) {
+                    throw new Error('Failed to check availability');
+                }
 
-            const data = await response.json();
+                const data = await response.json();
 
-            if (data.success && data.available) {
-                return true;
-            } else {
-                toast.error('Stall No Longer Available', {
-                    description: data.message || 'This stall has been taken by another vendor.',
+                if (data.success && data.available) {
+                    return true;
+                } else {
+                    toast.error('Stall No Longer Available', {
+                        description:
+                            data.message ||
+                            'This stall has been taken by another vendor.',
+                        duration: 5000,
+                    });
+                    return false;
+                }
+            } catch (error: unknown) {
+                console.error('Error checking stall availability:', error);
+                toast.error('Connection Error', {
+                    description:
+                        'Unable to verify stall availability. Please try again.',
                     duration: 5000,
                 });
                 return false;
+            } finally {
+                setCheckingStall(null);
             }
-        } catch (error: unknown) {
-            console.error('Error checking stall availability:', error);
-            toast.error('Connection Error', {
-                description: 'Unable to verify stall availability. Please try again.',
-                duration: 5000,
-            });
-            return false;
-        } finally {
-            setCheckingStall(null);
-        }
-    }, [stalls]);
+        },
+        [stalls],
+    );
 
     // Synchronize selected stall state with form data
     useEffect(() => {
         if (selectedStall) {
             // Find the SVG cell ID for the selected stall
-            const selectedStallData = stalls.find(stall => stall.stall_number === selectedStall);
+            const selectedStallData = stalls.find(
+                (stall) => stall.stall_number === selectedStall,
+            );
             if (selectedStallData?.svg_cell_id) {
                 setSelectedStallId(selectedStallData.svg_cell_id);
                 updateStallSelectionVisuals(selectedStallData.svg_cell_id);
@@ -243,7 +292,14 @@ export function useMapHandlers({
             if (!rect) return;
             const stallData = stallMap.get(id);
             if (stallData) {
-                applyStallStyling(rect, getStallStatusPath(stallData.status ?? 'available', occupiedSet.has(id)));
+                applyStallStyling(
+                    rect,
+                    getStallStatusPath(
+                        stallData.status ?? 'available',
+                        occupiedSet.has(id),
+                    ),
+                    stallData.stall_number,
+                );
             }
         });
     }, [occupiedSet, stallMap, applyStallStyling, getStallStatusPath]);

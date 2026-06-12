@@ -1,22 +1,24 @@
 import { useCallback } from 'react';
 
 import type { Stall } from '../types';
-import { getStallStatusSvg, applyStallStyling } from '../types';
+import { applyStallStyling, getStallStatusSvg } from '../types';
 
 export interface StallFormData {
     stall_number: string;
     status: 'available' | 'occupied' | 'reserved' | 'maintenance';
     rental_rate?: number;
     establishment: string;
-    section_id?: number;
+    section_id?: number | null;
 }
 
 export const useVisualHandler = () => {
     // Get SVG path for stall status - memoized
-    const getStallStatusPath = useCallback((status: string, isOccupied: boolean): string =>
-        getStallStatusSvg(status, isOccupied), []);
+    const getStallStatusPath = useCallback(
+        (status: string, isOccupied: boolean): string =>
+            getStallStatusSvg(status, isOccupied),
+        [],
+    );
 
-    
     return {
         getStallStatusPath,
         applyStallStyling,
@@ -36,22 +38,31 @@ export const useSvgInteractionHandler = (
     setSelectedStall: (stall: string | null) => void,
     setIsDrawerOpen: (open: boolean) => void,
     setSelectedStallData: (data: Stall | null) => void,
-    setFormData: (data: StallFormData | ((prev: StallFormData) => StallFormData)) => void,
+    setFormData: (
+        data: StallFormData | ((prev: StallFormData) => StallFormData),
+    ) => void,
     setIsEditMode: (edit: boolean) => void,
-    getAutoSectionId: (establishment: string) => number,
-    applyStallStyling: (el: Element, svgPath: string) => void,
-    getStallStatusPath: (status: string, isOccupied: boolean) => string
+    getAutoSectionId: (establishment: string) => number | null,
+    applyStallStyling: (
+        el: Element,
+        svgPath: string,
+        stallNumber?: string,
+    ) => void,
+    getStallStatusPath: (status: string, isOccupied: boolean) => string,
 ) => {
     // Helper function to get stall number prefix based on establishment
     const getStallNumberPrefix = (establishment: string): string => {
         const prefixMap: { [key: string]: string } = {
-            'public_gymnasium': 'GYM-',
-            'lambago_cafe': 'Lambago-',
-            'public_market': 'PM-',
-            'bus_terminal': 'BT-'
+            public_gymnasium: 'GYM-',
+            lambago_cafe_barangay_6: 'Lambago-',
+            lambago_cafe_barangay_3: 'Lambago-',
+            lambago_cafe: 'Lambago-',
+            public_market: 'PM-',
+            bus_terminal: 'BT-',
         };
         // Handle 'all' case by defaulting to public_gymnasium
-        const effectiveEstablishment = establishment === 'all' ? 'public_gymnasium' : establishment;
+        const effectiveEstablishment =
+            establishment === 'all' ? 'public_gymnasium' : establishment;
         return prefixMap[effectiveEstablishment] || '';
     };
     const handleSvgLoad = useCallback(
@@ -121,18 +132,23 @@ export const useSvgInteractionHandler = (
                         stall_number: stallData.stall_number,
                         status: stallData.status,
                         rental_rate: Number(stallData.rental_rate) || 0,
-                        establishment: stallData.establishment || (currentEstablishment === 'all' ? 'public_gymnasium' : currentEstablishment),
+                        establishment:
+                            stallData.establishment ||
+                            (currentEstablishment === 'all'
+                                ? 'public_gymnasium'
+                                : currentEstablishment),
                         section_id: stallData.section_id,
                     });
                     setIsEditMode(false); // Show view mode first
-                    
+
                     // FALLBACK: Fetch fresh data to ensure we have the latest assignment info
                     // This handles cases where the cache might be stale
                     const fetchFreshData = async () => {
                         try {
-                            const url = currentEstablishment === 'all' 
-                                ? `/api/stalls/by-svg-cell/${encodeURIComponent(svgCellId)}`
-                                : `/api/stalls/by-svg-cell/${encodeURIComponent(svgCellId)}?establishment=${encodeURIComponent(currentEstablishment)}`;
+                            const url =
+                                currentEstablishment === 'all'
+                                    ? `/api/stalls/by-svg-cell/${encodeURIComponent(svgCellId)}`
+                                    : `/api/stalls/by-svg-cell/${encodeURIComponent(svgCellId)}?establishment=${encodeURIComponent(currentEstablishment)}`;
                             const response = await fetch(url);
                             if (response.ok) {
                                 const freshData = await response.json();
@@ -141,22 +157,37 @@ export const useSvgInteractionHandler = (
                                 setFormData({
                                     stall_number: freshData.stall_number,
                                     status: freshData.status,
-                                    rental_rate: Number(freshData.rental_rate) || 0,
-                                    establishment: freshData.establishment || (currentEstablishment === 'all' ? 'public_gymnasium' : currentEstablishment),
+                                    rental_rate:
+                                        Number(freshData.rental_rate) || 0,
+                                    establishment:
+                                        freshData.establishment ||
+                                        (currentEstablishment === 'all'
+                                            ? 'public_gymnasium'
+                                            : currentEstablishment),
                                     section_id: freshData.section_id,
                                 });
                             }
                         } catch (err) {
-                            console.warn('Failed to fetch fresh stall data:', err);
+                            console.warn(
+                                'Failed to fetch fresh stall data:',
+                                err,
+                            );
                             // Continue with cached data if fetch fails
                         }
                     };
                     fetchFreshData();
                 } else {
                     // Create mode - empty form with defaults and auto-assigned section
-                    const effectiveEstablishment = currentEstablishment === 'all' ? 'public_gymnasium' : currentEstablishment;
-                    const autoSectionId = getAutoSectionId(effectiveEstablishment);
-                    const stallPrefix = getStallNumberPrefix(effectiveEstablishment);
+                    const effectiveEstablishment =
+                        currentEstablishment === 'all'
+                            ? 'public_gymnasium'
+                            : currentEstablishment;
+                    const autoSectionId = getAutoSectionId(
+                        effectiveEstablishment,
+                    );
+                    const stallPrefix = getStallNumberPrefix(
+                        effectiveEstablishment,
+                    );
                     setFormData({
                         stall_number: stallPrefix,
                         status: 'available',
@@ -184,7 +215,14 @@ export const useSvgInteractionHandler = (
                 // If this SVG element is linked to a stall, apply SVG image
                 const stallData = stallMap.get(id);
                 if (stallData) {
-                    applyStallStyling(rect, getStallStatusPath(stallData.status ?? 'available', occupiedSet.has(id)));
+                    applyStallStyling(
+                        rect,
+                        getStallStatusPath(
+                            stallData.status ?? 'available',
+                            occupiedSet.has(id),
+                        ),
+                        stallData.stall_number,
+                    );
                 }
             });
         },

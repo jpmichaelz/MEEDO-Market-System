@@ -1,20 +1,27 @@
 import { Head } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
+import { TransformComponent, TransformWrapper } from 'react-zoom-pan-pinch';
 
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
-import LambagoCafeFP from './LambagoCafeFP';
+import Drawer from './components/Drawer';
+import DrawerForm from './components/DrawerForm';
+import MapLegend from './components/MapLegend';
+import MapMarker from './components/MapMarker';
+import StallDrawer from './components/StallDrawer';
+import ZoomControls from './components/ZoomControls';
+import { useStallMapping } from './hooks/useStallMapping';
 import type { Stall } from './types';
+import { ESTABLISHMENT_MAPS } from './types';
 
 interface PublicGymnasiumProps {
     stalls: Stall[];
 }
 
-// Main component
 export default function PublicGymnasium({
     stalls: initialStalls,
 }: PublicGymnasiumProps) {
     const [selectedEstablishment, setSelectedEstablishment] =
-        useState<string>('all');
+        useState<string>('public_gymnasium');
 
     // Extract unique establishments from stalls
     const establishments = useMemo(() => {
@@ -35,15 +42,54 @@ export default function PublicGymnasium({
         );
     }, [initialStalls, selectedEstablishment]);
 
+    // Get current map based on selected establishment
+    const currentMap = useMemo(() => {
+        if (selectedEstablishment === 'all') {
+            return ESTABLISHMENT_MAPS.public_gymnasium; // Default to public gymnasium
+        }
+        return (
+            ESTABLISHMENT_MAPS[
+                selectedEstablishment as keyof typeof ESTABLISHMENT_MAPS
+            ] || ESTABLISHMENT_MAPS.public_gymnasium
+        );
+    }, [selectedEstablishment]);
+
+    const {
+        selectedStall,
+        occupiedStalls,
+        markerPos,
+        currentScale,
+        isLoading,
+        error,
+        isDrawerOpen,
+        isEditMode,
+        isFetchingStall,
+        isSubmitting,
+        submitError,
+        submitSuccess,
+        selectedStallData: stall,
+        formData,
+        mapRef,
+        setCurrentScale,
+        clearSelection,
+        handleSvgLoad,
+        handleFormChange,
+        handleFormSubmit,
+        setIsEditMode,
+    } = useStallMapping({
+        initialStalls: filteredStalls,
+        currentEstablishment: selectedEstablishment,
+    });
+
     return (
         <AppSidebarLayout
             breadcrumbs={[
                 { title: 'Dashboard', href: '/dashboard' },
                 { title: 'Market Supervisor', href: '/market-supervisor' },
-                { title: 'Stall Mapping', href: '#' },
+                { title: 'Public Gymnasium Floor Plan', href: '#' },
             ]}
         >
-            <Head title="Stall Mapping" />
+            <Head title="Public Gymnasium Floor Plan" />
 
             <div className="p-3 md:p-4 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
                 <div className="bg-slate-50/80 dark:bg-gray-800/80 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 overflow-hidden backdrop-blur-sm transition-colors duration-300">
@@ -143,10 +189,57 @@ export default function PublicGymnasium({
                         </div>
                     </div>
 
-                    {/* Dynamic Map Container */}
-                    <div className="h-[80vh] bg-slate-200/50 dark:bg-gray-800/50 relative overflow-hidden transition-colors duration-300">
-                        {selectedEstablishment === 'lambago_cafe_barangay_6' ? (
-                            <LambagoCafeFP stalls={filteredStalls} />
+                    {/* Map Container */}
+                    <div
+                        className="h-[70vh] bg-slate-200/50 dark:bg-gray-800/50 relative overflow-hidden transition-colors duration-300"
+                        ref={mapRef}
+                    >
+                        {currentMap ? (
+                            <TransformWrapper
+                                minScale={0.5}
+                                maxScale={3.5}
+                                initialScale={1}
+                                wheel={{ step: 0.12 }}
+                                doubleClick={{ disabled: true }}
+                                panning={{ velocityDisabled: true }}
+                                onTransformed={(_ref, state) =>
+                                    setCurrentScale(state.scale)
+                                }
+                            >
+                                <>
+                                    <ZoomControls scale={currentScale} />
+
+                                    {/* Legend */}
+                                    <MapLegend />
+
+                                    <TransformComponent
+                                        wrapperStyle={{
+                                            width: '100%',
+                                            height: '100%',
+                                        }}
+                                        contentStyle={{
+                                            width: '100%',
+                                            height: '100%',
+                                            position: 'relative',
+                                        }}
+                                    >
+                                        {/* Floor plan */}
+                                        <object
+                                            data={currentMap}
+                                            type="image/svg+xml"
+                                            className="w-full h-full object-contain select-none"
+                                            onLoad={handleSvgLoad}
+                                            style={{ pointerEvents: 'all' }}
+                                        />
+
+                                        {/* Map marker */}
+                                        <MapMarker
+                                            position={markerPos || undefined}
+                                            isVisible={!!selectedStall}
+                                        />
+                                    </TransformComponent>
+                                </>
+                            </TransformWrapper>
                         ) : (
                             <div className="w-full h-full flex items-center justify-center">
                                 <div className="text-center">
@@ -164,26 +257,116 @@ export default function PublicGymnasium({
                                         />
                                     </svg>
                                     <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
-                                        Public Gymnasium Map
+                                        No Map Available
                                     </h3>
-                                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                                    <p className="text-sm text-gray-600 dark:text-gray-400">
                                         {selectedEstablishment === 'all'
                                             ? 'Select an establishment to view its floor plan'
                                             : `No map available for ${selectedEstablishment.replace('_', ' ').replace(/\b\w/g, (l) => l.toUpperCase())}`}
                                     </p>
-                                    {selectedEstablishment === 'all' && (
-                                        <p className="text-xs text-gray-500 dark:text-gray-400">
-                                            Use the filter above to switch
-                                            between different establishment
-                                            floor plans
-                                        </p>
-                                    )}
                                 </div>
                             </div>
                         )}
+
+                        {/* Stall Drawer */}
+                        <Drawer isOpen={isDrawerOpen} onClose={clearSelection}>
+                            {stall && !isEditMode ? (
+                                /* View Mode - Show Stall Drawer */
+                                <StallDrawer
+                                    stall={stall}
+                                    onEditStall={() => setIsEditMode(true)}
+                                    onClose={clearSelection}
+                                />
+                            ) : (
+                                /* Edit/Create Mode - Show Stall Form */
+                                <DrawerForm
+                                    stall={stall}
+                                    formData={formData}
+                                    isFetchingStall={isFetchingStall}
+                                    isSubmitting={isSubmitting}
+                                    submitError={submitError}
+                                    submitSuccess={submitSuccess}
+                                    occupiedStalls={occupiedStalls}
+                                    availableEstablishments={establishments}
+                                    currentEstablishment={selectedEstablishment}
+                                    onClose={() => {
+                                        clearSelection();
+                                        setIsEditMode(false);
+                                    }}
+                                    onFormChange={handleFormChange}
+                                    onSubmit={handleFormSubmit}
+                                />
+                            )}
+                        </Drawer>
                     </div>
                 </div>
             </div>
+
+            {/* Loading and error states */}
+            {isLoading && (
+                <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/80 dark:bg-gray-900/80">
+                    <div className="text-center">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                            Loading stall data...
+                        </p>
+                    </div>
+                </div>
+            )}
+
+            {error && (
+                <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/80 dark:bg-gray-900/80">
+                    <div className="text-center">
+                        <div className="text-red-600 mb-2">
+                            <svg
+                                className="w-8 h-8 mx-auto"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                />
+                            </svg>
+                        </div>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                            {error}
+                        </p>
+                    </div>
+                </div>
+            )}
+
+            {/* Animations */}
+            <style>{`
+                @keyframes markerPop {
+                    0%   { transform: translate(-50%, -80%) scale(0.5); opacity: 0; }
+                    100% { transform: translate(-50%, -100%) scale(1);  opacity: 1; }
+                }
+                @keyframes fadeIn {
+                    0% { opacity: 0; transform: translateY(10px); }
+                    100% { opacity: 1; transform: translateY(0); }
+                }
+                @keyframes slideIn {
+                    0% { opacity: 0; transform: translateX(20px); }
+                    100% { opacity: 1; transform: translateX(0); }
+                }
+                @keyframes fadeInDown {
+                    0% { opacity: 0; transform: translateY(-10px); }
+                    100% { opacity: 1; transform: translateY(0); }
+                }
+                .animate-fadeIn {
+                    animation: fadeIn 0.3s ease-out;
+                }
+                .animate-slideIn {
+                    animation: slideIn 0.4s ease-out;
+                }
+                .animate-fadeInDown {
+                    animation: fadeInDown 0.3s ease-out;
+                }
+            `}</style>
         </AppSidebarLayout>
     );
 }

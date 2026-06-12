@@ -4,6 +4,7 @@ import { TransformComponent, TransformWrapper } from 'react-zoom-pan-pinch';
 
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import Drawer from './components/Drawer';
+import DrawerForm from './components/DrawerForm';
 import MapLegend from './components/MapLegend';
 import MapMarker from './components/MapMarker';
 import StallDrawer from './components/StallDrawer';
@@ -44,16 +45,26 @@ export default function LambagoCafeFP({
 
     const {
         selectedStall,
+        occupiedStalls,
         markerPos,
         currentScale,
         isLoading,
         error,
         isDrawerOpen,
+        isEditMode,
+        isFetchingStall,
+        isSubmitting,
+        submitError,
+        submitSuccess,
+        selectedStallData: stall,
+        formData,
         mapRef,
         setCurrentScale,
         clearSelection,
         handleSvgLoad,
-        selectedStallData: stall,
+        handleFormChange,
+        handleFormSubmit,
+        setIsEditMode,
     } = useStallMapping({
         initialStalls: filteredStalls,
         currentEstablishment: selectedEstablishment,
@@ -252,14 +263,31 @@ export default function LambagoCafeFP({
 
                         {/* Stall Drawer */}
                         <Drawer isOpen={isDrawerOpen} onClose={clearSelection}>
-                            {stall && (
+                            {stall && !isEditMode ? (
+                                /* View Mode - Show Stall Drawer */
                                 <StallDrawer
                                     stall={stall}
-                                    onEditStall={() => {
-                                        // This would need to be implemented if you want edit functionality
-                                        console.log('Edit stall:', stall.id);
-                                    }}
+                                    onEditStall={() => setIsEditMode(true)}
                                     onClose={clearSelection}
+                                />
+                            ) : (
+                                /* Edit/Create Mode - Show Stall Form */
+                                <DrawerForm
+                                    stall={stall}
+                                    formData={formData}
+                                    isFetchingStall={isFetchingStall}
+                                    isSubmitting={isSubmitting}
+                                    submitError={submitError}
+                                    submitSuccess={submitSuccess}
+                                    occupiedStalls={occupiedStalls}
+                                    availableEstablishments={establishments}
+                                    currentEstablishment={selectedEstablishment}
+                                    onClose={() => {
+                                        clearSelection();
+                                        setIsEditMode(false);
+                                    }}
+                                    onFormChange={handleFormChange}
+                                    onSubmit={handleFormSubmit}
                                 />
                             )}
                         </Drawer>

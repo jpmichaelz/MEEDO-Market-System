@@ -57,6 +57,11 @@ class RentalApplication extends Model
         return $this->belongsTo(User::class, 'reviewed_by', 'user_id');
     }
 
+    public function stallRental()
+    {
+        return $this->hasOne(StallRental::class, 'application_id', 'application_id');
+    }
+
     /**
      * Check if application is pending review.
      */
