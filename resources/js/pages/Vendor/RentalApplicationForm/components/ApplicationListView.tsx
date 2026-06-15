@@ -15,6 +15,7 @@ interface ApplicationListViewProps {
     setFilters: (filters: Filters) => void;
     onNewApplication: () => void;
     stalls: Stall[];
+    onDeleteApplication: (applicationId: string) => void;
 }
 
 type UnifiedApplication = Omit<Application, 'submittedBy'> & {
@@ -76,6 +77,7 @@ export default function ApplicationListView({
     filters,
     setFilters,
     onNewApplication,
+    onDeleteApplication,
 }: ApplicationListViewProps) {
     const [deleteDialog, setDeleteDialog] = useState<{
         open: boolean;
@@ -87,9 +89,7 @@ export default function ApplicationListView({
 
     const handleConfirmDelete = () => {
         if (deleteDialog.application) {
-            console.log('Deleting application:', deleteDialog.application);
-            // Add your actual delete logic here
-            // For example: deleteApplication(deleteDialog.application.id);
+            onDeleteApplication(deleteDialog.application.id);
         }
         setDeleteDialog({ open: false, application: null });
     };

@@ -1,0 +1,106 @@
+<?php
+
+namespace App\Http\Controllers\Vendor;
+
+use App\Http\Controllers\Controller;
+use App\Models\RentalBill;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
+
+class BillingController extends Controller
+{
+    /**
+     * Vendor billing dashboard: summary of balance, overdue bills, recent payments.
+     */
+    public function dashboard()
+    {
+        $user = Auth::user();
+        $vendor = $user->vendor;
+        $activeRental = $vendor?->activeRental;
+
+        $summary = [
+            'current_balance' => $activeRental ? (float) $activeRental->current_balance : 0,
+            'overdue_bills_count' => $activeRental ? $activeRental->getOverdueBills()->count() : 0,
+            'total_paid' => $vendor ? (float) $vendor->stallRentals->flatMap->rentalPayments->sum('amount') : 0,
+        ];
+
+        $recentBills = $activeRental
+            ? $activeRental->rentalBills()->latest()->take(5)->get()
+            : collect();
+
+        $recentPayments = $vendor
+            ? $vendor->stallRentals->flatMap->rentalPayments->sortByDesc('payment_date')->take(5)
+            : collect();
+
+        return Inertia::render('Vendor/Billing/Dashboard', [
+            'summary' => $summary,
+            'recent_bills' => $recentBills,
+            'recent_payments' => $recentPayments,
+            'active_rental' => $activeRental,
+        ]);
+    }
+
+    /**
+     * List all bills for the vendor.
+     */
+    public function bills(Request $request)
+    {
+        $user = Auth::user();
+        $vendor = $user->vendor;
+
+        $query = RentalBill::whereHas('rental', function ($q) use ($vendor) {
+            $q->where('vendor_id', $vendor->vendor_id);
+        })->with(['rental.stall.section', 'rentalPayments']);
+
+        if ($request->has('status') && $request->status !== 'all') {
+            $query->where('status', $request->status);
+        }
+
+        $bills = $query->orderBy('due_date', 'desc')->paginate(15);
+
+        return Inertia::render('Vendor/Billing/Bills', [
+            'bills' => $bills,
+            'filters' => $request->only(['status']),
+        ]);
+    }
+
+    /**
+     * Show a single bill's details.
+     */
+    public function showBill($billId)
+    {
+        $user = Auth::user();
+        $vendor = $user->vendor;
+
+        $bill = RentalBill::whereHas('rental', function ($q) use ($vendor) {
+            $q->where('vendor_id', $vendor->vendor_id);
+        })->with([
+            'rental.stall.section',
+            'rentalPayments.recordedBy',
+        ])->findOrFail($billId);
+
+        return Inertia::render('Vendor/Billing/ShowBill', [
+            'bill' => $bill,
+        ]);
+    }
+
+    /**
+     * Complete payment history for the vendor.
+     */
+    public function paymentHistory()
+    {
+        $user = Auth::user();
+        $vendor = $user->vendor;
+
+        $payments = $vendor->stallRentals
+            ->flatMap->rentalPayments
+            ->load(['rental.stall.section', 'recordedBy'])
+            ->sortByDesc('payment_date')
+            ->values();
+
+        return Inertia::render('Vendor/Billing/PaymentHistory', [
+            'payments' => $payments,
+        ]);
+    }
+}

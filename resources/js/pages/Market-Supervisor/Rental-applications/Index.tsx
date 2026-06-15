@@ -1,5 +1,5 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { route } from 'ziggy-js';
 
@@ -60,7 +60,27 @@ export default function RentalApplicationsIndex() {
     const page = usePage<{
         initialApplications?: { data: RentalApplication[] };
         auth: { user: { id: number } };
+        flash: { success?: string; error?: string };
     }>();
+
+    // Track previous flash messages to avoid duplicates
+    const prevFlashRef = React.useRef({ success: '', error: '' });
+
+    // Show flash messages on page load or when they change
+    useEffect(() => {
+        const { success, error } = page.props.flash;
+
+        if (success && success !== prevFlashRef.current.success) {
+            toast.success(success);
+            prevFlashRef.current.success = success;
+        }
+
+        if (error && error !== prevFlashRef.current.error) {
+            toast.error(error);
+            prevFlashRef.current.error = error;
+        }
+    }, [page.props.flash]);
+
     const initialApplications = useMemo(
         () => page.props.initialApplications?.data || [],
         [page.props.initialApplications],
@@ -181,8 +201,10 @@ export default function RentalApplicationsIndex() {
             }
         }
 
-        // Send notification to vendor when application is approved
+        // Send notification to vendor when application is approved (only if actually approved)
+        let notificationSent = false;
         if (checked && application.application_status !== 'approved') {
+            notificationSent = true;
             console.log('Sending notification to vendor:', {
                 application_id: application.application_id,
                 vendor_id: application.vendor_id,
@@ -190,25 +212,6 @@ export default function RentalApplicationsIndex() {
                 title: 'Application Approved!',
                 message: `Your rental application for stall ${application.stall?.stall_number || 'N/A'} has been approved!`,
             });
-
-            router.post(
-                route('notifications.send-vendor-notification'),
-                {
-                    application_id: application.application_id,
-                    vendor_id: application.vendor_id,
-                    type: 'application_approved',
-                    title: 'Application Approved!',
-                    message: `Your rental application for stall ${application.stall?.stall_number || 'N/A'} has been approved!`,
-                },
-                {
-                    onSuccess: () => {
-                        console.log('Notification sent successfully');
-                    },
-                    onError: (errors) => {
-                        console.error('Notification error:', errors);
-                    },
-                },
-            );
         }
 
         router.patch(
@@ -219,6 +222,29 @@ export default function RentalApplicationsIndex() {
             requestData,
             {
                 onSuccess: () => {
+                    if (notificationSent) {
+                        router.post(
+                            route('notifications.send-vendor-notification'),
+                            {
+                                application_id: application.application_id,
+                                vendor_id: application.vendor_id,
+                                type: 'application_approved',
+                                title: 'Application Approved!',
+                                message: `Your rental application for stall ${application.stall?.stall_number || 'N/A'} has been approved!`,
+                            },
+                            {
+                                onSuccess: () =>
+                                    console.log(
+                                        'Notification sent successfully',
+                                    ),
+                                onError: (errors) =>
+                                    console.error(
+                                        'Notification error:',
+                                        errors,
+                                    ),
+                            },
+                        );
+                    }
                     toast.success(
                         `Application ${newStatus === 'approved' ? 'approved' : 'set to pending'}`,
                     );
@@ -232,8 +258,8 @@ export default function RentalApplicationsIndex() {
                     console.log('Application updated successfully');
                 },
                 onError: (errors) => {
-                    console.error('Update failed:', errors);
-                    toast.error('Failed to update approval status');
+                    console.error('Update failed - errors:', errors);
+                    // Show error toast because Inertia's page props flash message
                 },
             },
         );
@@ -247,8 +273,8 @@ export default function RentalApplicationsIndex() {
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Rental Applications" />
-            <div className="min-h-screen overflow-x-hidden bg-slate-50 dark:bg-[#0F111A] text-slate-900 dark:text-white p-2 md:p-3 transition-colors duration-300">
-                <div className="mx-auto max-w-7xl space-y-2">
+            <div className="min-h-screen bg-slate-50 dark:bg-[#0F111A] text-slate-900 dark:text-white p-2 sm:p-3 md:p-4 transition-colors duration-300">
+                <div className="mx-auto max-w-7xl space-y-3 sm:space-y-4">
                     <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-lg dark:shadow-2xl overflow-hidden transition-colors duration-300">
                         {/* Header Section */}
                         <div className="relative border-b border-blue-500/20 dark:border-blue-400/30 bg-blue-50/40 dark:bg-blue-900/10 px-4 py-3 backdrop-blur-xl transition-colors duration-300">

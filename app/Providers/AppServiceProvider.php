@@ -6,9 +6,11 @@ use App\Models\Establishment;
 use App\Models\RentalPayment;
 use App\Models\Section;
 use App\Models\Stall;
+use App\Models\StallRental;
 use App\Models\Vendor;
 use App\Observers\DashboardCacheObserver;
 use App\Observers\ReferenceDataObserver;
+use App\Observers\StallRentalObserver;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -59,6 +61,7 @@ class AppServiceProvider extends ServiceProvider
         Vendor::observe(DashboardCacheObserver::class);
         Stall::observe(DashboardCacheObserver::class);
         RentalPayment::observe(DashboardCacheObserver::class);
+        StallRental::observe(StallRentalObserver::class);
 
         Establishment::observe(ReferenceDataObserver::class);
         Section::observe(ReferenceDataObserver::class);

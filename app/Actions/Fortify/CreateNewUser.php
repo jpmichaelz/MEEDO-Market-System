@@ -30,6 +30,8 @@ class CreateNewUser implements CreatesNewUsers
      */
     public function create(array $input): User
     {
+        \Illuminate\Support\Facades\Log::info('REGISTER ATTEMPT RECEIVED', ['input' => $input]);
+
         Validator::make($input, [
             'username' => ['required', 'string', 'max:255', 'unique:users'],
             'email' => ['required', 'string', 'email', 'max:255'],

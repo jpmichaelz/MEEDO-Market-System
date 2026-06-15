@@ -16,7 +16,7 @@ return new class extends Migration
             $table->unsignedBigInteger('application_id')->nullable()->after('occupancy_start_date');
             $table->decimal('current_balance', 12, 2)->default(0)->after('total_amount');
             $table->date('last_bill_generated_date')->nullable()->after('current_balance');
-            
+
             $table->foreign('application_id')->references('application_id')->on('rental_applications')->onDelete('set null');
             $table->foreign('stall_id')->references('stall_id')->on('stalls')->onDelete('cascade');
         });
@@ -34,7 +34,7 @@ return new class extends Migration
                 'occupancy_start_date',
                 'application_id',
                 'current_balance',
-                'last_bill_generated_date'
+                'last_bill_generated_date',
             ]);
         });
     }

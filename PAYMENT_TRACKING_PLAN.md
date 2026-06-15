@@ -145,7 +145,7 @@ Indexes:
 - **`UpdateOverdueBills`**
     - Checks pending bills and marks as overdue if due date passed
 
---- DONE ---- -->
+
 
 ### 5. Console Command
 
@@ -169,7 +169,7 @@ Indexes:
 - **`Vendor\BillingController@showBill`** - Show single bill details
 - **`Vendor\BillingController@history`** - Full payment history
 
----
+--- DONE ---- -->
 
 ### 7. React/Inertia UI Pages
 

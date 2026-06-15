@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Vendor\RentalApplication;
 
 use App\Http\Controllers\Controller;
 use App\Models\RentalApplication;
+use App\Services\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -49,16 +50,11 @@ class DeleteRentalApplicationController extends Controller
             // Use database transaction for data integrity
             DB::transaction(function () use ($rentalApplication) {
                 // Log the deletion before removing
-                activity()
-                    ->causedBy(Auth::user())
-                    ->performedOn($rentalApplication)
-                    ->withProperties([
-                        'application_id' => $rentalApplication->application_id,
-                        'vendor_id' => $rentalApplication->vendor_id,
-                        'stall_id' => $rentalApplication->stall_id,
-                        'status' => $rentalApplication->application_status,
-                    ])
-                    ->log('Deleted rental application');
+                ActivityLogger::deleted(
+                    modelClass: RentalApplication::class,
+                    modelId: $rentalApplication->application_id,
+                    description: 'Deleted rental application APP-'.str_pad($rentalApplication->application_id, 6, '0', STR_PAD_LEFT)." for stall {$rentalApplication->stall?->stall_number}"
+                );
 
                 // Delete the application
                 $rentalApplication->delete();
@@ -72,7 +68,6 @@ class DeleteRentalApplicationController extends Controller
                     'deleted_at' => now()->toISOString(),
                 ],
             ]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,

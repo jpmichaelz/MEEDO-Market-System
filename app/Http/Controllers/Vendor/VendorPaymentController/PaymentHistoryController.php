@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Vendor\VendorPaymentController;
 
 use App\Http\Controllers\Controller;
+use App\Models\RentalBill;
+use App\Models\RentalPayment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -21,67 +23,76 @@ class PaymentHistoryController extends Controller
                 ->with('error', 'Vendor profile not found.');
         }
 
-        // Get vendor rental payment summary with status
-        $paymentData = \DB::select("
-            SELECT 
-                v.vendor_id,
-                v.first_name,
-                v.last_name,
-                v.email,
-                sr.rental_id,
-                sr.stall_id,
-                s.stall_number,
-                sr.start_date,
-                sr.end_date,
-                sr.total_amount,
-                sr.payment_status as rental_payment_status,
-                COALESCE(SUM(rp.amount), 0) as total_paid,
-                (sr.total_amount - COALESCE(SUM(rp.amount), 0)) as remaining_balance,
-                CASE 
-                    WHEN sr.total_amount <= COALESCE(SUM(rp.amount), 0) THEN 'Full Paid'
-                    ELSE 'Partial'
-                END as payment_status,
-                COUNT(rp.payment_id) as payment_count,
-                MAX(rp.payment_date) as last_payment_date
-            FROM vendors v
-            LEFT JOIN stall_rentals sr ON v.vendor_id = sr.vendor_id
-            LEFT JOIN stalls s ON sr.stall_id = s.stall_id
-            LEFT JOIN rental_payments rp ON sr.rental_id = rp.rental_id
-            WHERE v.vendor_id = ? AND sr.rental_id IS NOT NULL
-            GROUP BY v.vendor_id, sr.rental_id
-            ORDER BY sr.start_date DESC
-        ", [$vendor->vendor_id]);
+        // Get vendor rental payments
+        $payments = RentalPayment::with([
+            'rental.stall.section',
+            'rentalBill',
+            'recordedBy',
+        ])
+            ->whereHas('rental', function ($query) use ($vendor) {
+                $query->where('vendor_id', $vendor->vendor_id);
+            })
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->map(function ($payment) {
+                $rental = $payment->rental;
+                $stall = $rental->stall;
+                $bill = $payment->rentalBill;
 
-        // Transform payment data for frontend
-        $payments = collect($paymentData)->map(function ($payment, $index) {
-            return [
-                'id' => $payment->rental_id,
-                'type' => 'rental',
-                'reference' => 'SR-'.date('Y', strtotime($payment->start_date)).'-'.str_pad($payment->rental_id, 3, '0', STR_PAD_LEFT),
-                'description' => 'Stall Rental - '.$payment->stall_number,
-                'amount' => (float) $payment->total_amount,
-                'status' => strtolower(str_replace(' ', '_', $payment->payment_status)),
-                'due_date' => $payment->end_date,
-                'payment_date' => $payment->last_payment_date,
-                'total_paid' => (float) $payment->total_paid,
-                'remaining_balance' => (float) $payment->remaining_balance,
-                'payment_count' => $payment->payment_count,
-                'rental_id' => $payment->rental_id,
-                'stall_number' => $payment->stall_number,
-                'start_date' => $payment->start_date,
-                'end_date' => $payment->end_date,
-            ];
-        });
+                $referenceNumber = 'PAY-'.date('Y').'-'.str_pad($payment->payment_id, 3, '0', STR_PAD_LEFT);
+
+                return [
+                    'type' => 'payment',
+                    'id' => $payment->payment_id,
+                    'reference' => $referenceNumber,
+                    'stallNumber' => $stall->stall_number,
+                    'amount' => (float) $payment->amount,
+                    'paymentMethod' => $payment->payment_method ?? 'cash',
+                    'status' => 'completed',
+                    'date' => $payment->payment_date?->toDateString() ?? '',
+                    'billNumber' => $bill?->bill_number,
+                    'recordedBy' => $payment->recordedBy ? [
+                        'username' => $payment->recordedBy->username,
+                    ] : null,
+                    'createdAt' => $payment->created_at ? $payment->created_at->toISOString() : now()->toISOString(),
+                ];
+            });
+
+        // Get vendor rental bills
+        $bills = RentalBill::with([
+            'rental.stall.section',
+            'rentalPayments',
+        ])
+            ->whereHas('rental', function ($query) use ($vendor) {
+                $query->where('vendor_id', $vendor->vendor_id);
+            })
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->map(function ($bill) {
+                $rental = $bill->rental;
+                $stall = $rental->stall;
+
+                return [
+                    'type' => 'bill',
+                    'id' => $bill->bill_id,
+                    'reference' => $bill->bill_number,
+                    'stallNumber' => $stall->stall_number,
+                    'amount' => (float) $bill->amount_due,
+                    'paid' => (float) $bill->amount_paid,
+                    'balance' => (float) ($bill->amount_due - $bill->amount_paid),
+                    'status' => $bill->status,
+                    'date' => $bill->due_date,
+                    'createdAt' => $bill->created_at ? $bill->created_at->toISOString() : now()->toISOString(),
+                ];
+            });
+
+        // Combine and sort all transactions
+        $transactions = collect($payments)->merge($bills)
+            ->sortByDesc('createdAt')
+            ->values();
 
         return Inertia::render('Vendor/PaymentHistory/PaymentHistory', [
-            'payments' => $payments,
-            'stats' => [
-                'total_transactions' => $payments->count(),
-                'full_paid_count' => $payments->where('status', 'full_paid')->count(),
-                'partial_count' => $payments->where('status', 'partial')->count(),
-                'total_amount_paid' => $payments->sum('total_paid'),
-                'total_amount_due' => $payments->sum('remaining_balance'),
-            ],
+            'transactions' => $transactions,
         ]);
     }
 }

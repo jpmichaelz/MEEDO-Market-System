@@ -61,6 +61,56 @@ export interface vendor extends Record<string, unknown> {
     created_at: string;
 }
 
+export interface RentalBill {
+    bill_id: number;
+    bill_number: string;
+    billing_month: string;
+    due_date: string;
+    amount_due: number;
+    amount_paid: number;
+    status: string;
+}
+
+export interface StallRental {
+    rental_id: number;
+    stall: {
+        stall_number: string;
+        section: {
+            section_name: string;
+        };
+    };
+    rentalBills: RentalBill[];
+    rentalPayments: {
+        payment_id: number;
+        amount: number;
+        payment_date: string;
+        recordedBy?: {
+            username: string;
+        };
+    }[];
+}
+
+export interface VendorRentBillsVendor {
+    vendor_id: number;
+    first_name: string;
+    last_name: string;
+    email: string;
+    contact_number: string;
+    stallRentals: StallRental[];
+}
+
+export interface Summary {
+    current_balance: number;
+    overdue_bills_count: number;
+    total_paid: number;
+}
+
+export interface VendorRentBillsPageProps {
+    vendor: VendorRentBillsVendor;
+    summary: Summary;
+    active_rental?: StallRental;
+}
+
 // Re-export types from filter components for consistency
 export type ApprovalStatus = '' | 'pending' | 'approved' | 'rejected';
 export type SortDirection = '' | 'asc' | 'desc';

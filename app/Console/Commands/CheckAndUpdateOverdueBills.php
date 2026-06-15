@@ -20,6 +20,7 @@ class CheckAndUpdateOverdueBills extends Command
 
         if ($updatedBills->isEmpty()) {
             $this->info('ℹ️ No overdue bills found.');
+
             return self::SUCCESS;
         }
 
@@ -29,7 +30,7 @@ class CheckAndUpdateOverdueBills extends Command
                 $bill->bill_number,
                 $bill->rental_id,
                 $bill->due_date,
-                '₱' . number_format($bill->amount_due, 2),
+                '₱'.number_format($bill->amount_due, 2),
             ];
         }));
 

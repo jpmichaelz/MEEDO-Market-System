@@ -54,7 +54,7 @@ class StallService
                     'stall_number' => $stall->stall_number,
                     'svg_cell_id' => $stall->svg_cell_id,
                     'vendor' => $rentalApplication && $rentalApplication->vendor
-                        ? $rentalApplication->vendor->first_name . ' ' . $rentalApplication->vendor->last_name
+                        ? $rentalApplication->vendor->first_name.' '.$rentalApplication->vendor->last_name
                         : null,
                 ];
             });
@@ -90,13 +90,22 @@ class StallService
         try {
             $establishment = Establishment::where('name', $data['establishment'])->first();
 
-            $stall->update([
+            $updateData = [
                 'stall_number' => $data['stall_number'],
                 'status' => $data['status'],
                 'rental_rate' => $data['rental_rate'],
                 'establishment_id' => $establishment?->id,
-                'section_id' => $data['section_id'] ?? $this->getDefaultSectionId($data['establishment']),
-            ]);
+            ];
+
+            // Only set section_id for public_market
+            if ($data['establishment'] === 'public_market') {
+                $updateData['section_id'] = $data['section_id'] ?? $this->getDefaultSectionId($data['establishment']);
+            } else {
+                // For other establishments, set section_id to null
+                $updateData['section_id'] = null;
+            }
+
+            $stall->update($updateData);
 
             $stall->load(['rentalApplications.vendor', 'establishment']);
 
@@ -107,7 +116,7 @@ class StallService
                 'error' => $e->getMessage(),
                 'data' => $data,
             ]);
-            throw new \RuntimeException('Failed to update stall: ' . $e->getMessage());
+            throw new \RuntimeException('Failed to update stall: '.$e->getMessage());
         }
     }
 
@@ -135,7 +144,7 @@ class StallService
                     $skippedStalls->push([
                         'svg_cell_id' => $svgCellId,
                         'stall_number' => $stall->stall_number,
-                        'reason' => 'Stall is not available (status: ' . $stall->status . ')',
+                        'reason' => 'Stall is not available (status: '.$stall->status.')',
                     ]);
 
                     continue;
@@ -162,7 +171,7 @@ class StallService
                 'stall_ids' => $stallIds,
                 'updates' => $updates,
             ]);
-            throw new \RuntimeException('Failed to bulk update stalls: ' . $e->getMessage());
+            throw new \RuntimeException('Failed to bulk update stalls: '.$e->getMessage());
         }
     }
 
@@ -194,7 +203,7 @@ class StallService
                 'establishment' => $stall->establishment?->name,
                 'message' => $isAvailable
                     ? 'Stall is available for renting'
-                    : 'This stall is not available for renting. Status: ' . $stall->status,
+                    : 'This stall is not available for renting. Status: '.$stall->status,
             ];
         } catch (\Exception $e) {
             Log::error('Error checking stall availability', [
@@ -254,7 +263,7 @@ class StallService
             ->first();
 
         return [
-            'name' => $vendor->first_name . ' ' . $vendor->last_name,
+            'name' => $vendor->first_name.' '.$vendor->last_name,
             'first_name' => $vendor->first_name,
             'last_name' => $vendor->last_name,
             'business_name' => $vendor->business_name ?? 'N/A',
@@ -268,20 +277,19 @@ class StallService
     }
 
     /**
-     * Get default section ID for establishment.
+     * Get default section ID for public market.
      */
-    private function getDefaultSectionId(string $establishment): int
+    private function getDefaultSectionId(string $establishment): ?int
     {
-        $sectionMap = [
-            'public_market' => 1,    // Meat Section
-            'public_gymnasium' => 4, // Gymnasium
-            'bus_terminal' => 1,     // Meat Section
-            'lambago_cafe_barangay_6' => 1,     // Meat Section
-            'lambago_cafe_barangay_3' => 1,     // Meat Section
-            'lambago_cafe' => 1,     // Fallback for backward compatibility
-        ];
+        // Only apply default section for public_market
+        if ($establishment !== 'public_market') {
+            return null;
+        }
 
-        return $sectionMap[$establishment] ?? 1;
+        // Get the first valid section for public market
+        $defaultSection = \App\Models\Section::where('section_name', 'Meat Section')->first();
+
+        return $defaultSection?->section_id;
     }
 
     /**
@@ -303,8 +311,13 @@ class StallService
         $establishment = Establishment::where('name', $updates['establishment'])->first();
         $updateData['establishment_id'] = $establishment?->id;
 
-        // Set default section based on establishment
-        $updateData['section_id'] = $this->getDefaultSectionId($updates['establishment']);
+        // Only set section_id for public_market
+        if ($updates['establishment'] === 'public_market') {
+            $updateData['section_id'] = $this->getDefaultSectionId($updates['establishment']);
+        } else {
+            // For other establishments, set section_id to null
+            $updateData['section_id'] = null;
+        }
 
         return $updateData;
     }

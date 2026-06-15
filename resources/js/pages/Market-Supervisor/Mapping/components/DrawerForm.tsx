@@ -4,6 +4,11 @@ import type { StallFormData } from '../Handler/StallActionsHandler';
 import type { Stall } from '../types';
 import UpdateConfirmation from './dialogs/UpdateConfirmation';
 
+interface Section {
+    section_id: number;
+    section_name: string;
+}
+
 interface DrawerFormProps {
     stall: Stall | null;
     formData: StallFormData;
@@ -14,6 +19,7 @@ interface DrawerFormProps {
     occupiedStalls: string[];
     availableEstablishments: string[];
     currentEstablishment: string;
+    sections: Section[];
     onClose: () => void;
     onFormChange: (
         field: keyof StallFormData,
@@ -32,6 +38,7 @@ export default function DrawerForm({
     occupiedStalls,
     availableEstablishments,
     currentEstablishment,
+    sections,
     onClose,
     onFormChange,
     onSubmit,
@@ -296,10 +303,12 @@ export default function DrawerForm({
                                         formData.establishment ===
                                         'public_gymnasium'
                                             ? 'e.g., GYM-001'
-                                            : (formData.establishment ===
-                                              'lambago_cafe' || 
-                                              formData.establishment === 'lambago_cafe_barangay_6' || 
-                                              formData.establishment === 'lambago_cafe_barangay_3')
+                                            : formData.establishment ===
+                                                    'lambago_cafe' ||
+                                                formData.establishment ===
+                                                    'lambago_cafe_barangay_6' ||
+                                                formData.establishment ===
+                                                    'lambago_cafe_barangay_3'
                                               ? 'e.g., Lambago-001'
                                               : formData.establishment ===
                                                   'public_market'
@@ -452,11 +461,14 @@ export default function DrawerForm({
                                         className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                                     >
                                         <option value="">Select Section</option>
-                                        <option value="1">Meat Section</option>
-                                        <option value="2">Fish Section</option>
-                                        <option value="3">
-                                            Vegetable Section
-                                        </option>
+                                        {sections.map((section) => (
+                                            <option
+                                                key={section.section_id}
+                                                value={section.section_id}
+                                            >
+                                                {section.section_name}
+                                            </option>
+                                        ))}
                                     </select>
                                 </div>
                             )}

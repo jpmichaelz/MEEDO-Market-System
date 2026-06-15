@@ -53,7 +53,7 @@ class RentalBill extends Model
     {
         $this->update([
             'status' => 'paid',
-            'amount_paid' => $this->amount_due
+            'amount_paid' => $this->amount_due,
         ]);
     }
 
@@ -64,7 +64,7 @@ class RentalBill extends Model
         if ($this->amount_paid >= $this->amount_due) {
             $this->status = 'paid';
             $this->amount_paid = $this->amount_due;
-        } else if ($this->amount_paid > 0) {
+        } elseif ($this->amount_paid > 0) {
             $this->status = 'partial';
         }
 

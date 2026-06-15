@@ -1,4 +1,4 @@
-import { Head, usePage } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
@@ -8,6 +8,7 @@ import ApplicationListView from './components/ApplicationListView';
 import FormView from './components/FormView';
 import { useRentalApplicationForm } from './handlers/formHandler';
 
+import { route } from 'ziggy-js';
 import type {
     Application,
     Filters,
@@ -44,6 +45,17 @@ export default function RentalApplicationPage({
 
     const formState = useRentalApplicationForm(vendorData);
 
+    const handleDeleteApplication = (applicationId: string) => {
+        router.delete(
+            route('vendor.rental-application.destroy', applicationId),
+            {
+                onSuccess: () => {
+                    // Inertia will automatically refresh the page
+                },
+            },
+        );
+    };
+
     // Show form view
     if (showForm) {
         return (
@@ -70,6 +82,7 @@ export default function RentalApplicationPage({
                             setFilters={setFilters}
                             onNewApplication={() => setShowForm(true)}
                             stalls={stalls}
+                            onDeleteApplication={handleDeleteApplication}
                         />
                     </div>
                 </div>

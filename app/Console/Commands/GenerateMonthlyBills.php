@@ -22,6 +22,7 @@ class GenerateMonthlyBills extends Command
 
         if ($generatedBills->isEmpty()) {
             $this->info('ℹ️ No new bills generated. All active rentals already have bills for this month.');
+
             return self::SUCCESS;
         }
 
@@ -30,7 +31,7 @@ class GenerateMonthlyBills extends Command
             return [
                 $bill->bill_number,
                 $bill->rental_id,
-                '₱' . number_format($bill->amount_due, 2),
+                '₱'.number_format($bill->amount_due, 2),
                 $bill->due_date,
             ];
         }));

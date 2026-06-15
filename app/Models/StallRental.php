@@ -97,7 +97,9 @@ class StallRental extends Model
         $outstandingBills = $this->getOutstandingBills();
 
         foreach ($outstandingBills as $bill) {
-            if ($remainingAmount <= 0) break;
+            if ($remainingAmount <= 0) {
+                break;
+            }
 
             $billRemaining = $bill->calculateRemainingBalance();
 

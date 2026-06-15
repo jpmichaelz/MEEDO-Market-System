@@ -12,14 +12,21 @@ import { useStallMapping } from './hooks/useStallMapping';
 import type { Stall } from './types';
 import { ESTABLISHMENT_MAPS } from './types';
 
+interface Section {
+    section_id: number;
+    section_name: string;
+}
+
 interface StallMapsProps {
     stalls: Stall[];
     establishments: string[];
+    sections: Section[];
 }
 
 export default function StallMap({
     stalls: initialStalls,
     establishments: availableEstablishments,
+    sections,
 }: StallMapsProps) {
     const [selectedEstablishment, setSelectedEstablishment] =
         useState<string>('all');
@@ -184,6 +191,7 @@ export default function StallMap({
                         occupiedStalls={occupiedStalls}
                         availableEstablishments={availableEstablishments}
                         currentEstablishment={selectedEstablishment}
+                        sections={sections}
                         onClose={() => {
                             clearSelection();
                             setIsEditMode(false);

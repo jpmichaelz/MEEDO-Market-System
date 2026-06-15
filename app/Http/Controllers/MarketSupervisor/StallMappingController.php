@@ -13,6 +13,7 @@ use App\Models\Vendor;
 use App\Services\StallService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use \App\Models\Section;
 
 class StallMappingController extends Controller
 {
@@ -25,10 +26,12 @@ class StallMappingController extends Controller
         // Use service layer for business logic
         $stalls = $this->stallService->getStallsForMapping();
         $establishments = Establishment::all()->pluck('name');
+        $sections = Section::all(['section_id', 'section_name']);
 
         return Inertia::render('Market-Supervisor/Mapping/StallMaps', [
             'stalls' => $stalls,
             'establishments' => $establishments,
+            'sections' => $sections,
         ]);
     }
 
@@ -254,9 +257,8 @@ class StallMappingController extends Controller
                 'establishment' => $stall->establishment?->name,
                 'message' => $isAvailable
                     ? 'Stall is available for renting'
-                    : 'This stall is not available for renting. Status: '.$stall->status,
+                    : 'This stall is not available for renting. Status: ' . $stall->status,
             ]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -279,7 +281,7 @@ class StallMappingController extends Controller
             ->first();
 
         return [
-            'name' => $vendor->first_name.' '.$vendor->last_name,
+            'name' => $vendor->first_name . ' ' . $vendor->last_name,
             'first_name' => $vendor->first_name,
             'last_name' => $vendor->last_name,
             'business_name' => $vendor->business_name ?? 'N/A',

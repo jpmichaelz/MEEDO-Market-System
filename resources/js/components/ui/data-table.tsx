@@ -153,7 +153,9 @@ export function DataTable<TData, TValue>({
 
       <PhantomLoader isLoading={loading} animation="shimmer" duration={1.5}>
         <div className="border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm">
-          <Table>
+          {/* Responsive table container with horizontal scroll */}
+          <div className="overflow-x-auto">
+            <Table>
             <TableHeader>
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id} className="bg-slate-50/50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700">
@@ -163,12 +165,13 @@ export function DataTable<TData, TValue>({
                         : header.column.columnDef.header?.toString?.() || '';
                       const isVendorColumn = headerText === 'Vendor';
                       
+                      const columnMeta = header.column.columnDef.meta as { className?: string };
                       return (
                         <TableHead 
                           key={header.id} 
                           className={`font-semibold text-slate-700 dark:text-slate-300 ${
                             isVendorColumn ? 'text-left' : 'text-center'
-                          }`}
+                          } ${columnMeta?.className || ''}`}
                         >
                           {header.isPlaceholder
                             ? null
@@ -209,6 +212,7 @@ export function DataTable<TData, TValue>({
                         : cell.column.columnDef.header?.toString?.() || '';
                       const isVendorColumn = headerText === 'Vendor';
                       const alignmentClass = isVendorColumn ? 'text-left' : 'text-center';
+                      const columnMeta = cell.column.columnDef.meta as { className?: string };
                       
                       return (
                         <TableCell 
@@ -216,7 +220,7 @@ export function DataTable<TData, TValue>({
                           className={`${row.getIsSelected() 
                             ? "text-slate-800 dark:text-slate-200 font-medium"
                             : "text-slate-700 dark:text-slate-300"
-                          } ${alignmentClass}`}
+                          } ${alignmentClass} ${columnMeta?.className || ''}`}
                         >
                           {flexRender(cell.column.columnDef.cell, cell.getContext())}
                         </TableCell>
@@ -236,6 +240,7 @@ export function DataTable<TData, TValue>({
               )}
             </TableBody>
           </Table>
+          </div>
         </div>
       </PhantomLoader>
 

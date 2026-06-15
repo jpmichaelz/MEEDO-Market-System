@@ -145,6 +145,10 @@ export default function RentalApplicationTableList({
                     #{row.getValue('application_id')}
                 </div>
             ),
+            // Hide ID column on small screens
+            meta: {
+                className: 'hidden sm:table-cell',
+            },
         },
         {
             accessorKey: 'applicant',
@@ -296,6 +300,10 @@ export default function RentalApplicationTableList({
                     {formatFilipinoTime(row.getValue('submitted_at'))}
                 </span>
             ),
+            // Hide submission date column on small screens
+            meta: {
+                className: 'hidden md:table-cell',
+            },
         },
         {
             id: 'actions',
@@ -307,26 +315,26 @@ export default function RentalApplicationTableList({
                         <Button
                             variant="ghost"
                             size="sm"
-                            className="h-8 gap-1.5 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 text-xs"
+                            className="h-8 w-8 p-0 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950"
                             onClick={() => handleViewApplication(app)}
                         >
-                            <Eye className="h-3.5 w-3.5" />
-                            View Details
+                            <Eye className="h-4 w-4" />
+                            <span className="sr-only">View Details</span>
                         </Button>
                         {app.application_status !== 'rejected' &&
                             app.application_status !== 'approved' && (
                                 <Button
                                     variant="ghost"
                                     size="sm"
-                                    className="h-8 gap-1.5 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950 text-xs"
+                                    className="h-8 w-8 p-0 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950"
                                     onClick={() => handleRejectApplication(app)}
                                     disabled={
                                         app.application_status ===
                                         'under_review'
                                     }
                                 >
-                                    <X className="h-3.5 w-3.5" />
-                                    Reject
+                                    <X className="h-4 w-4" />
+                                    <span className="sr-only">Reject</span>
                                 </Button>
                             )}
                     </div>

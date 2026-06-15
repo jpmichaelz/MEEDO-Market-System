@@ -56,13 +56,22 @@ class UpdateRentalApplicationController extends Controller
         $existingStallRental = $rentalApplication->stallRental;
 
         if ($validated['application_status'] === 'approved') {
-            // Use our new Action to approve application, create tenancy, and generate first bill
-            $approveAction->execute(
-                $rentalApplication,
-                $auth,
-                $validated['occupancy_start_date'],
-                $validated['notes'] ?? null
-            );
+            try {
+                // Use our new Action to approve application, create tenancy, and generate first bill
+                $approveAction->execute(
+                    $rentalApplication,
+                    $auth,
+                    $validated['occupancy_start_date'],
+                    $validated['notes'] ?? null
+                );
+            } catch (\Exception $e) {
+                Log::error('Error approving rental application', [
+                    'application_id' => $rentalApplication->application_id,
+                    'error' => $e->getMessage(),
+                ]);
+
+                return back()->with('error', $e->getMessage());
+            }
         } elseif ($validated['application_status'] === 'rejected' || $validated['application_status'] === 'pending') {
             // If status is being set to rejected or pending, and there was an existing stall rental
             if ($wasPreviouslyApproved && $existingStallRental) {
@@ -81,14 +90,36 @@ class UpdateRentalApplicationController extends Controller
                     ->whereIn('status', ['pending', 'partial', 'overdue'])
                     ->delete();
 
-                // Mark the stall as available
-                $rentalApplication->stall()->update(['status' => 'available']);
+                // Only mark the stall as available if there are no other active rentals for it
+                $otherActiveRentals = \App\Models\StallRental::where('stall_id', $rentalApplication->stall_id)
+                    ->where('rental_status', 'active')
+                    ->where('rental_id', '!=', $existingStallRental->rental_id)
+                    ->count();
+                if ($otherActiveRentals === 0) {
+                    $rentalApplication->stall()->update(['status' => 'available']);
+                }
+
+                // Update the rental application's status and reviewed info
+                if ($validated['application_status'] === 'rejected') {
+                    $rentalApplication->markAsRejected($auth->user_id, $validated['rejection_reason'] ?? 'No reason provided');
+                } else {
+                    $rentalApplication->update([
+                        'application_status' => 'pending',
+                        'reviewed_at' => now(),
+                        'reviewed_by' => $auth->user_id,
+                    ]);
+                }
             } elseif ($validated['application_status'] === 'rejected') {
                 // Mark application as rejected
                 $rentalApplication->markAsRejected($auth->user_id, $validated['rejection_reason'] ?? 'No reason provided');
 
-                // Mark stall as available if not already done
-                $rentalApplication->stall()->update(['status' => 'available']);
+                // Only mark the stall as available if there are no active rentals for it
+                $otherActiveRentals = \App\Models\StallRental::where('stall_id', $rentalApplication->stall_id)
+                    ->where('rental_status', 'active')
+                    ->count();
+                if ($otherActiveRentals === 0) {
+                    $rentalApplication->stall()->update(['status' => 'available']);
+                }
             } else {
                 // Just update status to pending without rejection reason
                 $rentalApplication->update([

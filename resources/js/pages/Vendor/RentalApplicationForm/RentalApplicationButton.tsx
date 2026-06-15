@@ -1,5 +1,5 @@
-import { Link } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
+import { Link } from '@inertiajs/react';
 import type { Stall } from './types';
 
 interface VendorData {

@@ -13,13 +13,7 @@ class RecordRentalPayment
     /**
      * Record a rental payment (full or partial) and apply to bills.
      *
-     * @param  StallRental  $stallRental
-     * @param  float  $amount
-     * @param  User|null  $recordedBy
      * @param  RentalBill|null  $targetBill  Optional specific bill to apply payment to
-     * @param  string|null  $notes
-     * @param  string|null  $paymentTrackingNumber
-     * @return RentalPayment
      */
     public function execute(
         StallRental $stallRental,
@@ -84,9 +78,7 @@ class RecordRentalPayment
     /**
      * Apply payment amount to a specific bill.
      *
-     * @param  RentalBill  $bill
-     * @param  float  $amount
-     * @return float  Remaining amount after payment
+     * @return float Remaining amount after payment
      */
     protected function applyPaymentToBill(RentalBill $bill, float $amount): float
     {
@@ -98,6 +90,7 @@ class RecordRentalPayment
                 'amount_paid' => $bill->amount_due,
                 'status' => 'paid',
             ]);
+
             return $amount - $remainingBalance;
         } else {
             // Partial payment
@@ -105,6 +98,7 @@ class RecordRentalPayment
                 'amount_paid' => $bill->amount_paid + $amount,
                 'status' => 'partial',
             ]);
+
             return 0;
         }
     }

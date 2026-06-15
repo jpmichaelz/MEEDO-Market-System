@@ -9,9 +9,11 @@ use App\Http\Controllers\Head\UpdateUserController;
 use App\Http\Controllers\Head\UserManagement\ShowUserController;
 use App\Http\Controllers\Head\UserManagement\ViewUsersController;
 use App\Http\Controllers\MarketSupervisor\DashboardController as MarketSupervisorDashboardController;
-use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentController;
+use App\Http\Controllers\MarketSupervisor\PaymentController\BillingHistoryController;
 // === VENDOR ===
+use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentController;
 use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentReportsController;
+use App\Http\Controllers\MarketSupervisor\PaymentController\RentBillController;
 use App\Http\Controllers\MarketSupervisor\RentalApplication\UpdateRentalApplicationController;
 use App\Http\Controllers\MarketSupervisor\RentalApplication\ViewRentalApplicationsController;
 use App\Http\Controllers\MarketSupervisor\StallMappingController;
@@ -121,6 +123,9 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
     Route::get('manage-vendors', [VendorController::class, 'index'])->name('manage-vendors.index');
     Route::get('manage-vendors/{id}', [VendorController::class, 'show'])->name('manage-vendors.show');
 
+    // Vendor Rent Bills
+    Route::get('manage-vendors/{vendorId}/rent-bills', [\App\Http\Controllers\MarketSupervisor\VendorManagement\VendorRentBillController::class, 'index'])->name('manage-vendors.rent-bills');
+
     // Vendor Approval
     Route::patch('vendors/{id}/approve', [UpdateApprovalController::class, 'update'])->name('vendors.approve');
     Route::patch('vendors/{id}/reject', [VendorController::class, 'rejectLetterOfIntent'])->name('vendors.reject');
@@ -137,6 +142,13 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
 
     // Payments Reports and routing
     Route::get('payment-reports', [PaymentReportsController::class, 'index'])->name('payment-reports.index');
+
+    // Billing History (View Only)
+    Route::get('billing-history', [BillingHistoryController::class, 'index'])->name('billing-history.index');
+
+    // Rent Bills (All)
+    Route::get('rent-bills', [RentBillController::class, 'index'])->name('rent-bills.index');
+    Route::get('rent-bills/{billId}', [RentBillController::class, 'show'])->name('rent-bills.show');
 
     // Stall Mapping
     Route::get('stall-mapping', [StallMappingController::class, 'index'])->name('stall-mapping');
@@ -169,6 +181,12 @@ Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->g
         return Inertia::render('Vendor/Dashboard');
     })->name('dashboard');
 
+    // Billing Routes
+    Route::get('/billing', [\App\Http\Controllers\Vendor\BillingController::class, 'dashboard'])->name('billing.dashboard');
+    Route::get('/billing/bills', [\App\Http\Controllers\Vendor\BillingController::class, 'bills'])->name('billing.bills');
+    Route::get('/billing/bills/{billId}', [\App\Http\Controllers\Vendor\BillingController::class, 'showBill'])->name('billing.show-bill');
+    Route::get('/billing/payment-history', [\App\Http\Controllers\Vendor\BillingController::class, 'paymentHistory'])->name('billing.payment-history');
+
     Route::get('LetterOfIntent/letter-of-intent', [LetterOfIntentController::class, 'index'])->name('letter-of-intent.index');
 
     // Letter Of Intent Route Process
@@ -190,7 +208,7 @@ Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->g
     Route::post('rental-application', StoreRentalApplicationController::class)->name('rental-application.store');
     Route::delete('rental-application/{applicationId}', DeleteRentalApplicationController::class)->name('rental-application.destroy');
 
-    // Payment History and routing
+    // Payment History and routing (old route - keep for backward compatibility
     Route::get('payment-history', [PaymentHistoryController::class, 'index'])->name('payment-history.index');
 
     // My Stall and QR Code Routing
@@ -205,6 +223,7 @@ Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name
 
     // Payment Transaction Routes for RCC
     Route::get('/payment-transaction', [PaymentTransactionController::class, 'index'])->name('payment-transaction.index');
+    Route::post('/vendors/{vendorId}/record-payment', [PaymentTransactionController::class, 'recordPayment'])->name('vendors.record-payment');
 
     Route::get('/payment-transaction/create', function () {
         return Inertia::render('Revenue-clerk-collector/payment-transaction/Create');

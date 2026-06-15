@@ -56,7 +56,7 @@ class GenerateMonthlyRentBills
             $dueDate = $billingDateParsed->endOfMonth();
         }
 
-        $billNumber = 'BILL-' . $rental->rental_id . '-' . now()->format('YmdHis');
+        $billNumber = 'BILL-'.$rental->rental_id.'-'.now()->format('YmdHis');
 
         $bill = RentalBill::create([
             'rental_id' => $rental->rental_id,
