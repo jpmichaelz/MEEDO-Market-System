@@ -54,7 +54,7 @@ class StallService
                     'stall_number' => $stall->stall_number,
                     'svg_cell_id' => $stall->svg_cell_id,
                     'vendor' => $rentalApplication && $rentalApplication->vendor
-                        ? $rentalApplication->vendor->first_name . ' ' . $rentalApplication->vendor->last_name
+                        ? $rentalApplication->vendor->first_name.' '.$rentalApplication->vendor->last_name
                         : null,
                 ];
             });
@@ -116,7 +116,7 @@ class StallService
                 'error' => $e->getMessage(),
                 'data' => $data,
             ]);
-            throw new \RuntimeException('Failed to update stall: ' . $e->getMessage());
+            throw new \RuntimeException('Failed to update stall: '.$e->getMessage());
         }
     }
 
@@ -144,7 +144,7 @@ class StallService
                     $skippedStalls->push([
                         'svg_cell_id' => $svgCellId,
                         'stall_number' => $stall->stall_number,
-                        'reason' => 'Stall is not available (status: ' . $stall->status . ')',
+                        'reason' => 'Stall is not available (status: '.$stall->status.')',
                     ]);
 
                     continue;
@@ -171,7 +171,7 @@ class StallService
                 'stall_ids' => $stallIds,
                 'updates' => $updates,
             ]);
-            throw new \RuntimeException('Failed to bulk update stalls: ' . $e->getMessage());
+            throw new \RuntimeException('Failed to bulk update stalls: '.$e->getMessage());
         }
     }
 
@@ -203,7 +203,7 @@ class StallService
                 'establishment' => $stall->establishment?->name,
                 'message' => $isAvailable
                     ? 'Stall is available for renting'
-                    : 'This stall is not available for renting. Status: ' . $stall->status,
+                    : 'This stall is not available for renting. Status: '.$stall->status,
             ];
         } catch (\Exception $e) {
             Log::error('Error checking stall availability', [
@@ -263,7 +263,7 @@ class StallService
             ->first();
 
         return [
-            'name' => $vendor->first_name . ' ' . $vendor->last_name,
+            'name' => $vendor->first_name.' '.$vendor->last_name,
             'first_name' => $vendor->first_name,
             'last_name' => $vendor->last_name,
             'business_name' => $vendor->business_name ?? 'N/A',

@@ -8,12 +8,12 @@ use App\Http\Requests\Stall\UpdateStallRequest;
 use App\Http\Resources\StallResource;
 use App\Models\Establishment;
 use App\Models\RentalApplication;
+use App\Models\Section;
 use App\Models\Stall;
 use App\Models\Vendor;
 use App\Services\StallService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use \App\Models\Section;
 
 class StallMappingController extends Controller
 {
@@ -257,7 +257,7 @@ class StallMappingController extends Controller
                 'establishment' => $stall->establishment?->name,
                 'message' => $isAvailable
                     ? 'Stall is available for renting'
-                    : 'This stall is not available for renting. Status: ' . $stall->status,
+                    : 'This stall is not available for renting. Status: '.$stall->status,
             ]);
         } catch (\Exception $e) {
             return response()->json([
@@ -281,7 +281,7 @@ class StallMappingController extends Controller
             ->first();
 
         return [
-            'name' => $vendor->first_name . ' ' . $vendor->last_name,
+            'name' => $vendor->first_name.' '.$vendor->last_name,
             'first_name' => $vendor->first_name,
             'last_name' => $vendor->last_name,
             'business_name' => $vendor->business_name ?? 'N/A',
