@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import {
     AlertCircle,
+    AlertTriangle,
     Calendar,
     DollarSign,
     FileText,
@@ -48,9 +49,17 @@ interface VendorDashboardProps {
             };
         };
     };
+    billing_summary: {
+        current_balance: number;
+        overdue_bills_count: number;
+        total_paid: number;
+    };
 }
 
-export default function VendorDashboard({ auth }: VendorDashboardProps) {
+export default function VendorDashboard({
+    auth,
+    billing_summary,
+}: VendorDashboardProps) {
     const vendor = auth.user.vendor;
     const activeRental = vendor?.active_rental;
     const isApproved = vendor?.approval_status === 'approved';
@@ -60,9 +69,6 @@ export default function VendorDashboard({ auth }: VendorDashboardProps) {
     const pendingApplications = isApproved && !activeRental ? 1 : 0; // Rental application pending
     const rentalApplications = pendingApplications; // Will be dynamic when we have the relationship
     const activeStalls = activeRental ? 1 : 0;
-    const totalPaid = activeRental?.monthly_rent
-        ? activeRental.monthly_rent * 6
-        : 0; // Example: 6 months of payments
 
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
@@ -76,7 +82,7 @@ export default function VendorDashboard({ auth }: VendorDashboardProps) {
                         {!isApproved && (
                             <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 sm:p-4">
                                 <div className="flex items-start sm:items-center gap-3">
-                                    <AlertCircle className="h-5 w-5 text-orange-600 flex-shrink-0 mt-0.5 sm:mt-0" />
+                                    <AlertCircle className="h-5 w-5 text-orange-600 shrink-0 mt-0.5 sm:mt-0" />
                                     <div className="flex-1 min-w-0">
                                         <h3 className="font-medium text-orange-800 text-sm sm:text-base">
                                             Account Pending Approval
@@ -96,7 +102,7 @@ export default function VendorDashboard({ auth }: VendorDashboardProps) {
                         {isApproved && !activeRental && (
                             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 sm:p-4">
                                 <div className="flex items-start sm:items-center gap-3">
-                                    <Store className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5 sm:mt-0" />
+                                    <Store className="h-5 w-5 text-blue-600 shrink-0 mt-0.5 sm:mt-0" />
                                     <div className="flex-1 min-w-0">
                                         <h3 className="font-medium text-blue-800 text-sm sm:text-base">
                                             Ready to Apply for Stall
@@ -111,8 +117,8 @@ export default function VendorDashboard({ auth }: VendorDashboardProps) {
                             </div>
                         )}
 
-                        {/* METRICS - 3 COLUMNS */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                        {/* METRICS - 4 COLUMNS */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                             {/* Card 1: Rental Applications */}
                             <div className="relative bg-blue-100 border border-blue-300/50 rounded-lg p-3 shadow-sm hover:shadow-xl hover:scale-102 transition-all duration-300 ease-out hover:border-blue-400/60 hover:bg-blue-200 overflow-hidden group">
                                 {/* Accent Bar */}
@@ -183,35 +189,71 @@ export default function VendorDashboard({ auth }: VendorDashboardProps) {
                                 </div>
                             </div>
 
-                            {/* Card 3: Total Paid */}
-                            <div className="relative bg-gradient-to-br from-green-50 to-green-100 border border-green-400/60 rounded-lg p-3 shadow-sm hover:shadow-xl hover:scale-102 transition-all duration-300 ease-out hover:border-green-500/70 hover:from-green-100 hover:to-green-200 overflow-hidden group">
+                            {/* Card 3: Current Balance */}
+                            <div className="relative bg-linear-to-br from-amber-50 to-amber-100 border border-amber-400/60 rounded-lg p-3 shadow-sm hover:shadow-xl hover:scale-102 transition-all duration-300 ease-out hover:border-amber-500/70 hover:from-amber-100 hover:to-amber-200 overflow-hidden group">
                                 {/* Accent Bar */}
-                                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-green-600 to-green-700"></div>
+                                <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-amber-600 to-amber-700"></div>
 
                                 {/* Background Icon */}
-                                <DollarSign className="absolute top-6 -right-2 w-20 h-20 text-green-600 opacity-15 transition-all duration-300 group-hover:scale-110 group-hover:opacity-25" />
+                                <DollarSign className="absolute top-6 -right-2 w-20 h-20 text-amber-600 opacity-15 transition-all duration-300 group-hover:scale-110 group-hover:opacity-25" />
 
                                 <Link
                                     href={route('vendor.payment-history.index')}
-                                    className="relative z-10 float-right p-1 rounded-sm bg-white/90 text-green-800 hover:bg-green-50 hover:scale-110 transition-all duration-300 backdrop-blur-sm group-hover:shadow-md group-hover:text-green-900"
+                                    className="relative z-10 float-right p-1 rounded-sm bg-white/90 text-amber-800 hover:bg-amber-50 hover:scale-110 transition-all duration-300 backdrop-blur-sm group-hover:shadow-md group-hover:text-amber-900"
                                 >
                                     <SquareArrowOutUpRight className="w-4 h-4" />
                                 </Link>
 
                                 <div className="relative z-10 flex items-start space-x-2 mt-1">
                                     <div className="flex-1 min-w-0">
-                                        <p className="text-xs font-bold text-green-900 uppercase tracking-wide">
-                                            Total Paid
+                                        <p className="text-xs font-bold text-amber-900 uppercase tracking-wide">
+                                            Current Balance
                                         </p>
-                                        <p className="text-lg font-black text-green-950 mt-0.5">
-                                            {totalPaid > 0
-                                                ? `+${totalPaid.toLocaleString()}`
-                                                : '0'}
+                                        <p className="text-lg font-black text-amber-950 mt-0.5">
+                                            ₱
+                                            {billing_summary.current_balance.toLocaleString()}
                                         </p>
-                                        <p className="text-xs font-medium text-green-800 mt-0.5">
-                                            {totalPaid > 0
-                                                ? 'Last 6 months'
-                                                : 'No payments'}
+                                        <p className="text-xs font-medium text-amber-800 mt-0.5">
+                                            Outstanding amount
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Card 4: Overdue Bills */}
+                            <div className="relative bg-linear-to-br from-red-50 to-red-100 border border-red-400/60 rounded-lg p-3 shadow-sm hover:shadow-xl hover:scale-102 transition-all duration-300 ease-out hover:border-red-500/70 hover:from-red-100 hover:to-red-200 overflow-hidden group">
+                                {/* Accent Bar */}
+                                <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-red-600 to-red-700"></div>
+
+                                {/* Background Icon */}
+                                <AlertTriangle className="absolute top-6 -right-2 w-20 h-20 text-red-600 opacity-15 transition-all duration-300 group-hover:scale-110 group-hover:opacity-25" />
+
+                                {activeRental && (
+                                    <Link
+                                        href={route(
+                                            'vendor.payment-history.index',
+                                        )}
+                                        className="relative z-10 float-right p-1 rounded-sm bg-white/90 text-red-800 hover:bg-red-50 hover:scale-110 transition-all duration-300 backdrop-blur-sm group-hover:shadow-md group-hover:text-red-900"
+                                    >
+                                        <SquareArrowOutUpRight className="w-4 h-4" />
+                                    </Link>
+                                )}
+
+                                <div className="relative z-10 flex items-start space-x-2 mt-1">
+                                    <div className="flex-1 min-w-0">
+                                        <p className="text-xs font-bold text-red-900 uppercase tracking-wide">
+                                            Overdue Bills
+                                        </p>
+                                        <p className="text-lg font-black text-red-950 mt-0.5">
+                                            {
+                                                billing_summary.overdue_bills_count
+                                            }
+                                        </p>
+                                        <p className="text-xs font-medium text-red-800 mt-0.5">
+                                            {billing_summary.overdue_bills_count >
+                                            0
+                                                ? 'Need attention'
+                                                : 'All clear'}
                                         </p>
                                     </div>
                                 </div>

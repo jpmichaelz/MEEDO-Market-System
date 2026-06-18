@@ -177,9 +177,7 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
 // For Vendor Routing
 Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->group(function () {
 
-    Route::get('/dashboard', function () {
-        return Inertia::render('Vendor/Dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', [\App\Http\Controllers\Vendor\DashboardController::class, 'index'])->name('dashboard');
 
     // Billing Routes
     Route::get('/billing', [\App\Http\Controllers\Vendor\BillingController::class, 'dashboard'])->name('billing.dashboard');
@@ -255,4 +253,4 @@ Route::get('/about', function () {
     return Inertia::render('Landing-Page/About');
 })->name('about');
 
-require __DIR__.'/settings.php';
+require __DIR__ . '/settings.php';

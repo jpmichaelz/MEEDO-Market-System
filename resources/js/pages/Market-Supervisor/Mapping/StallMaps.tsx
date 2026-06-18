@@ -9,13 +9,8 @@ import Header from './components/Header';
 import MapContainer from './components/MapContainer';
 import StallDrawer from './components/StallDrawer';
 import { useStallMapping } from './hooks/useStallMapping';
-import type { Stall } from './types';
+import type { Section, Stall } from './types';
 import { ESTABLISHMENT_MAPS } from './types';
-
-interface Section {
-    section_id: number;
-    section_name: string;
-}
 
 interface StallMapsProps {
     stalls: Stall[];

@@ -31,13 +31,15 @@ export interface MarkerPosition {
     y: number;
 }
 
-
+export interface Section {
+    section_id: number;
+    section_name: string;
+}
 
 export interface ContainerSize {
     w: number;
     h: number;
 }
-
 
 export interface ZoomControlsProps {
     scale: number;
@@ -66,13 +68,20 @@ export const MODAL_WIDTH = 350;
 export const MODAL_HEIGHT = 320;
 export const MODAL_OFFSET = 16;
 
-import { 
-    STALL_STATUS, 
-    getStallStatusSvg, 
-    ESTABLISHMENT_MAPS, 
+import {
+    ESTABLISHMENT_MAPS,
+    STALL_STATUS,
     STATUS_COLORS,
     type StallColors,
-    applyStallStyling
+    applyStallStyling,
+    getStallStatusSvg,
 } from '@/utils/stallStatus';
 
-export { STALL_STATUS, getStallStatusSvg, ESTABLISHMENT_MAPS, STATUS_COLORS, type StallColors, applyStallStyling };
+export {
+    ESTABLISHMENT_MAPS,
+    STALL_STATUS,
+    STATUS_COLORS,
+    applyStallStyling,
+    getStallStatusSvg,
+    type StallColors,
+};

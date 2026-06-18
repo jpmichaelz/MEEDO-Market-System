@@ -1,13 +1,8 @@
 import { useState } from 'react';
 import { formatEstablishment, hasContent } from '../../../../utils/stringUtils';
 import type { StallFormData } from '../Handler/StallActionsHandler';
-import type { Stall } from '../types';
+import type { Section, Stall } from '../types';
 import UpdateConfirmation from './dialogs/UpdateConfirmation';
-
-interface Section {
-    section_id: number;
-    section_name: string;
-}
 
 interface DrawerFormProps {
     stall: Stall | null;

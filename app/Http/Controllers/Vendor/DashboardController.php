@@ -13,11 +13,17 @@ class DashboardController extends Controller
     public function index()
     {
         $user = User::with(['vendor.stallRentals.stall'])->find(Auth::id());
+        $vendor = $user?->vendor;
+        $activeRental = null;
+        $billingSummary = [
+            'current_balance' => 0,
+            'overdue_bills_count' => 0,
+            'total_paid' => 0,
+        ];
 
         // Get active rental if exists
-        $activeRental = null;
-        if ($user && $user->vendor) {
-            $activeRental = $user->vendor->stallRentals()
+        if ($user && $vendor) {
+            $activeRental = $vendor->stallRentals()
                 ->with('stall')
                 ->where('rental_status', 'active')
                 ->where('end_date', '>=', now())
@@ -33,13 +39,21 @@ class DashboardController extends Controller
                     'payment_status' => $activeRental->payment_status ?? 'unpaid',
                     'end_date' => $activeRental->end_date->toDateString(),
                 ];
+
+                // Get billing summary
+                $billingSummary['current_balance'] = (float) $activeRental->current_balance;
+                $billingSummary['overdue_bills_count'] = $activeRental->getOverdueBills()->count();
             }
+
+            // Get total paid
+            $billingSummary['total_paid'] = (float) $vendor->stallRentals->flatMap->rentalPayments->sum('amount');
         }
 
         return Inertia::render('Vendor/Dashboard', [
             'auth' => [
                 'user' => $user,
             ],
+            'billing_summary' => $billingSummary,
         ]);
     }
 }

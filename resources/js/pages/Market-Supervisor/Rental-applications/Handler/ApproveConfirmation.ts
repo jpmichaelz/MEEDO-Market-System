@@ -187,16 +187,6 @@ export const useApproveConfirmation = ({
         try {
             // Call the original toggle approval function
             onToggleApproval(application, checked, occupancyStartDate, notes);
-
-            // Show success message
-            Swal.fire({
-                title: 'Success!',
-                text: `Rental application has been ${checked ? 'approved' : 'revoked'} successfully.`,
-                icon: 'success',
-                timer: 2000,
-                timerProgressBar: true,
-                showConfirmButton: false,
-            });
         } catch (error) {
             console.error('Error during approval confirmation:', error);
 
