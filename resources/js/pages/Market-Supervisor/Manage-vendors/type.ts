@@ -106,7 +106,7 @@ export interface Summary {
     total_paid: number;
 }
 
-export interface VendorRentBillsPageProps {
+export interface VendorRentBillsPageProps extends Record<string, unknown> {
     vendor: VendorRentBillsVendor;
     summary: Summary;
     active_rental?: StallRental;
