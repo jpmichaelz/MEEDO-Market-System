@@ -87,6 +87,7 @@ export interface StallRental {
         recordedBy?: {
             username: string;
         };
+        notes: string;
     }[];
 }
 
