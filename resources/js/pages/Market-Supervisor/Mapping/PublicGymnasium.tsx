@@ -289,6 +289,7 @@ export default function PublicGymnasium({
                                     occupiedStalls={occupiedStalls}
                                     availableEstablishments={establishments}
                                     currentEstablishment={selectedEstablishment}
+                                    sections={[]}
                                     onClose={() => {
                                         clearSelection();
                                         setIsEditMode(false);
