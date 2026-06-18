@@ -282,6 +282,7 @@ export default function LambagoCafeFP({
                                     occupiedStalls={occupiedStalls}
                                     availableEstablishments={establishments}
                                     currentEstablishment={selectedEstablishment}
+                                    sections={[]}
                                     onClose={() => {
                                         clearSelection();
                                         setIsEditMode(false);
