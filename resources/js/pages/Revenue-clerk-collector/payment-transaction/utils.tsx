@@ -18,6 +18,8 @@ export const getPaymentStatusBadgeVariant = (
             return 'default'; // usually green/success
         case 'pending':
             return 'secondary'; // gray or yellow-ish
+        case 'overdue':
+            return 'destructive';
         case 'failed':
         case 'cancelled':
             return 'destructive'; // red
@@ -26,6 +28,25 @@ export const getPaymentStatusBadgeVariant = (
             return 'outline'; // subtle/neutral
         default:
             return 'outline';
+    }
+};
+
+/**
+ * Subtle row/card background classes based on payment status
+ */
+export const getPaymentStatusRowClasses = (
+    status: string | undefined | null,
+): string => {
+    switch (status?.toLowerCase()) {
+        case 'completed':
+            return 'bg-green-50/60 dark:bg-green-900/15 border-green-200/60 dark:border-green-800/40 hover:bg-green-100/70 dark:hover:bg-green-900/25';
+        case 'partial':
+            return 'bg-orange-50/60 dark:bg-orange-900/15 border-orange-200/60 dark:border-orange-800/40 hover:bg-orange-100/70 dark:hover:bg-orange-900/25';
+        case 'overdue':
+            return 'bg-red-50/60 dark:bg-red-900/20 border-red-200/70 dark:border-red-800/40 hover:bg-red-100/70 dark:hover:bg-red-900/30';
+        case 'pending':
+        default:
+            return 'bg-yellow-50/60 dark:bg-yellow-900/15 border-yellow-200/50 dark:border-yellow-800/40 hover:bg-yellow-100/60 dark:hover:bg-yellow-900/25';
     }
 };
 
@@ -44,6 +65,8 @@ export const getPaymentStatusDisplay = (
             return 'Completed';
         case 'pending':
             return 'Pending';
+        case 'overdue':
+            return 'Overdue';
         case 'failed':
             return 'Failed';
         case 'refunded':

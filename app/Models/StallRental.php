@@ -91,6 +91,44 @@ class StallRental extends Model
             ->get();
     }
 
+    public function getCurrentMonthBill(): ?RentalBill
+    {
+        return $this->rentalBills()
+            ->whereDate('billing_month', now()->startOfMonth())
+            ->first();
+    }
+
+    public function getCurrentMonthOutstandingBalance(): float
+    {
+        $bill = $this->getCurrentMonthBill();
+
+        if (! $bill) {
+            return (float) $this->monthly_rent;
+        }
+
+        if ($bill->status === 'paid') {
+            return 0;
+        }
+
+        return (float) $bill->calculateRemainingBalance();
+    }
+
+    public function syncPaymentStatusFromCurrentBill(): void
+    {
+        $bill = $this->getCurrentMonthBill();
+
+        $paymentStatus = match ($bill?->status) {
+            'paid' => 'paid',
+            'partial' => 'partial',
+            default => 'unpaid',
+        };
+
+        $this->update([
+            'payment_status' => $paymentStatus,
+            'current_balance' => $this->calculateOutstandingBalance(),
+        ]);
+    }
+
     public function applyPaymentToBalance($amount)
     {
         $remainingAmount = $amount;

@@ -70,10 +70,7 @@ export default function PaymentTransactionIndex() {
                 return payment.status === 'pending';
             }
             if (filters.paymentStatus === 'overdue') {
-                // For overdue, we need to check if payment is pending AND past due date
-                // Since we don't have due date info in flat structure,
-                // we'll treat pending payments as potentially overdue
-                return payment.status === 'pending';
+                return payment.status === 'overdue';
             }
             return payment.status === filters.paymentStatus;
         }

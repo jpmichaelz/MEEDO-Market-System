@@ -58,20 +58,12 @@ export default function PaymentTransactionShow() {
                                 Reference: {payment.referenceNumber}
                             </p>
                         </div>
-                        <div className="flex gap-2">
-                            <Link
-                                href={`/rcc/payment-transaction/${id}/edit`}
-                                className="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
-                            >
-                                Edit Payment
-                            </Link>
-                            <Link
-                                href="/rcc/payment-transaction"
-                                className="inline-flex items-center px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg font-medium transition-colors"
-                            >
-                                Back to List
-                            </Link>
-                        </div>
+                        <Link
+                            href="/rcc/payment-transaction"
+                            className="inline-flex items-center px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg font-medium transition-colors"
+                        >
+                            Back to List
+                        </Link>
                     </div>
                 </div>
 
@@ -83,13 +75,12 @@ export default function PaymentTransactionShow() {
                                     {payment.referenceNumber}
                                 </h2>
                                 <span
-                                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                                        payment.status === 'completed'
-                                            ? 'bg-green-100 text-green-800'
-                                            : payment.status === 'pending'
-                                              ? 'bg-yellow-100 text-yellow-800'
-                                              : 'bg-red-100 text-red-800'
-                                    }`}
+                                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${payment.status === 'completed'
+                                        ? 'bg-green-100 text-green-800'
+                                        : payment.status === 'pending'
+                                            ? 'bg-yellow-100 text-yellow-800'
+                                            : 'bg-red-100 text-red-800'
+                                        }`}
                                 >
                                     {payment.status.charAt(0).toUpperCase() +
                                         payment.status.slice(1)}

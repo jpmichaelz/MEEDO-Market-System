@@ -1,4 +1,5 @@
-import { Download, Eye, Receipt } from 'lucide-react';
+import { Eye, Receipt } from 'lucide-react';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -10,12 +11,8 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import type { Payment } from './payment_types';
-import {
-    formatCurrency,
-    formatDate,
-    getStatusBadge,
-    handleDownloadReceipt,
-} from './utils';
+import { getPaymentStatusRowClasses } from '../payment-transaction/utils';
+import { formatCurrency, formatDate, getStatusBadge } from './utils';
 
 interface PaymentsHistoryTableProps {
     filteredPayments: Payment[];
@@ -46,17 +43,25 @@ export default function PaymentsHistoryTable({
                     filteredPayments.map((payment) => (
                         <div
                             key={payment.id}
-                            className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 shadow-sm hover:shadow-md transition-shadow duration-200"
+                            className={`rounded-lg border p-4 shadow-sm hover:shadow-md transition-all duration-200 ${getPaymentStatusRowClasses(payment.status)}`}
                         >
-                            {/* Header with reference and status */}
                             <div className="flex items-start justify-between mb-3">
-                                <div className="min-w-0 flex-1">
-                                    <h3 className="font-semibold text-sm text-gray-900 dark:text-gray-100 truncate">
-                                        {payment.referenceNumber}
-                                    </h3>
-                                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                                        ID: {payment.id}
-                                    </p>
+                                <div className="flex items-center gap-2 min-w-0 flex-1">
+                                    <Avatar className="h-8 w-8 border border-gray-200 dark:border-gray-700 shrink-0">
+                                        <AvatarFallback className="bg-blue-50 text-blue-700 text-xs font-bold dark:bg-blue-900/30 dark:text-blue-300">
+                                            {payment.vendorName[0] || ''}
+                                            {payment.vendorName.split(' ')[1]?.[0] ||
+                                                ''}
+                                        </AvatarFallback>
+                                    </Avatar>
+                                    <div className="min-w-0">
+                                        <h3 className="font-semibold text-sm text-gray-900 dark:text-gray-100 truncate">
+                                            {payment.vendorName}
+                                        </h3>
+                                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                                            Stall {payment.stallNumber || 'N/A'}
+                                        </p>
+                                    </div>
                                 </div>
                                 <Badge
                                     variant="outline"
@@ -69,34 +74,7 @@ export default function PaymentsHistoryTable({
                                 </Badge>
                             </div>
 
-                            {/* Vendor info */}
-                            <div className="mb-3">
-                                <p className="font-medium text-sm text-gray-900 dark:text-gray-100">
-                                    {payment.vendorName}
-                                </p>
-                                <p className="text-xs text-gray-500 dark:text-gray-400">
-                                    {payment.vendorEmail}
-                                </p>
-                            </div>
-
-                            {/* Payment details grid */}
-                            <div className="grid grid-cols-2 gap-3 mb-3">
-                                <div>
-                                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
-                                        Stall
-                                    </p>
-                                    <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                                        {payment.stallNumber || 'N/A'}
-                                    </p>
-                                </div>
-                                <div>
-                                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
-                                        Amount
-                                    </p>
-                                    <p className="text-sm font-bold text-gray-900 dark:text-gray-100">
-                                        {formatCurrency(payment.amount)}
-                                    </p>
-                                </div>
+                            <div className="flex items-center justify-between mb-3">
                                 <div>
                                     <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
                                         Payment Date
@@ -105,18 +83,17 @@ export default function PaymentsHistoryTable({
                                         {formatDate(payment.paymentDate)}
                                     </p>
                                 </div>
-                                <div>
+                                <div className="text-right">
                                     <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
-                                        Due Date
+                                        Amount
                                     </p>
-                                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                                        {formatDate(payment.dueDate || '')}
+                                    <p className="text-sm font-bold text-gray-900 dark:text-gray-100">
+                                        {formatCurrency(payment.amount)}
                                     </p>
                                 </div>
                             </div>
 
-                            {/* Actions */}
-                            <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-100 dark:border-gray-700">
+                            <div className="flex items-center justify-end pt-3 border-t border-gray-100 dark:border-gray-700">
                                 <Button
                                     variant="ghost"
                                     size="sm"
@@ -125,18 +102,6 @@ export default function PaymentsHistoryTable({
                                 >
                                     <Eye className="h-4 w-4 mr-1" />
                                     View
-                                </Button>
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() =>
-                                        handleDownloadReceipt(payment)
-                                    }
-                                    disabled={!payment.receiptUrl}
-                                    className="h-8 px-3 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-950 transition-colors"
-                                >
-                                    <Download className="h-4 w-4 mr-1" />
-                                    Receipt
                                 </Button>
                             </div>
                         </div>
@@ -148,12 +113,9 @@ export default function PaymentsHistoryTable({
             <div className="hidden lg:block">
                 <div className="rounded-b-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg overflow-hidden p-0">
                     <div className="overflow-x-auto max-h-[600px] overflow-y-auto p-0">
-                        <Table className="m-0 min-w-[800px]">
+                        <Table className="m-0">
                             <TableHeader>
                                 <TableRow className="border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/50 transition-colors duration-300">
-                                    <TableHead className="font-semibold text-slate-700 dark:text-slate-300 text-xs sm:text-sm px-2 sm:px-4">
-                                        Reference
-                                    </TableHead>
                                     <TableHead className="font-semibold text-slate-700 dark:text-slate-300 text-xs sm:text-sm px-2 sm:px-4">
                                         Vendor
                                     </TableHead>
@@ -161,16 +123,13 @@ export default function PaymentsHistoryTable({
                                         Stall
                                     </TableHead>
                                     <TableHead className="font-semibold text-slate-700 dark:text-slate-300 text-right">
-                                        Amount (₱)
+                                        Amount
                                     </TableHead>
                                     <TableHead className="font-semibold text-slate-700 dark:text-slate-300 text-xs sm:text-sm px-2 sm:px-4">
                                         Status
                                     </TableHead>
                                     <TableHead className="font-semibold text-slate-700 dark:text-slate-300 text-xs sm:text-sm px-2 sm:px-4">
                                         Payment Date
-                                    </TableHead>
-                                    <TableHead className="font-semibold text-slate-700 dark:text-slate-300 text-xs sm:text-sm px-2 sm:px-4">
-                                        Due Date
                                     </TableHead>
                                     <TableHead className="font-semibold text-slate-700 dark:text-slate-300 text-right">
                                         Actions
@@ -181,7 +140,7 @@ export default function PaymentsHistoryTable({
                                 {filteredPayments.length === 0 ? (
                                     <TableRow>
                                         <TableCell
-                                            colSpan={9}
+                                            colSpan={6}
                                             className="text-center py-12 text-slate-500 dark:text-slate-400"
                                         >
                                             <div className="flex flex-col items-center gap-2">
@@ -200,30 +159,21 @@ export default function PaymentsHistoryTable({
                                     filteredPayments.map((payment) => (
                                         <TableRow
                                             key={payment.id}
-                                            className="border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors duration-200"
+                                            className={`group transition-colors duration-200 cursor-pointer ${getPaymentStatusRowClasses(payment.status)}`}
                                         >
-                                            <TableCell className="font-medium">
-                                                <div className="flex flex-col">
-                                                    <span className="text-sm font-mono">
-                                                        {
-                                                            payment.referenceNumber
-                                                        }
-                                                    </span>
-                                                    <span className="text-xs text-slate-500 dark:text-slate-400">
-                                                        ID: {payment.id}
-                                                    </span>
-                                                </div>
-                                            </TableCell>
                                             <TableCell className="px-2 sm:px-4">
-                                                <div className="flex flex-col">
-                                                    <span className="font-medium text-sm">
+                                                <div className="flex items-center gap-2 sm:gap-3">
+                                                    <Avatar className="h-6 w-6 sm:h-8 sm:w-8 border border-gray-200 dark:border-gray-700">
+                                                        <AvatarFallback className="bg-blue-50 text-blue-700 text-[10px] sm:text-xs font-bold dark:bg-blue-900/30 dark:text-blue-300">
+                                                            {payment.vendorName[0] ||
+                                                                ''}
+                                                            {payment.vendorName.split(
+                                                                ' ',
+                                                            )[1]?.[0] || ''}
+                                                        </AvatarFallback>
+                                                    </Avatar>
+                                                    <span className="font-semibold text-xs sm:text-sm text-gray-900 dark:text-gray-100 truncate">
                                                         {payment.vendorName}
-                                                    </span>
-                                                    <span className="text-xs text-slate-500 dark:text-slate-400">
-                                                        {payment.vendorEmail}
-                                                    </span>
-                                                    <span className="text-xs text-slate-400 dark:text-slate-500">
-                                                        {payment.vendorId}
                                                     </span>
                                                 </div>
                                             </TableCell>
@@ -252,12 +202,7 @@ export default function PaymentsHistoryTable({
                                                 )}
                                             </TableCell>
                                             <TableCell className="px-2 sm:px-4">
-                                                {formatDate(
-                                                    payment.dueDate || '',
-                                                )}
-                                            </TableCell>
-                                            <TableCell className="px-2 sm:px-4">
-                                                <div className="flex items-center justify-end gap-1 sm:gap-2">
+                                                <div className="flex items-center justify-end">
                                                     <Button
                                                         variant="ghost"
                                                         size="sm"
@@ -269,21 +214,6 @@ export default function PaymentsHistoryTable({
                                                         className="hover:scale-110 transition-all duration-200 cursor-pointer text-blue-600 hover:text-blue-700"
                                                     >
                                                         <Eye className="h-4 w-4 transition-transform duration-200 hover:text-blue-700" />
-                                                    </Button>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        onClick={() =>
-                                                            handleDownloadReceipt(
-                                                                payment,
-                                                            )
-                                                        }
-                                                        disabled={
-                                                            !payment.receiptUrl
-                                                        }
-                                                        className="hover:text-green-700 hover:scale-110 transition-all duration-200 cursor-pointer text-green-600"
-                                                    >
-                                                        <Download className="h-4 w-4" />
                                                     </Button>
                                                 </div>
                                             </TableCell>

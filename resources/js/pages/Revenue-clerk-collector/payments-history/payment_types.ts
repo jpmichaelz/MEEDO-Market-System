@@ -8,7 +8,7 @@ export interface Payment {
     paymentType: 'rental';
     amount: number;
     paymentMethod: string;
-    status: 'completed' | 'Partial' | 'overdue';
+    status: 'completed' | 'Partial' | 'overdue' | 'pending' | 'paid';
     paymentDate: string;
     establishment: string;
     description: string;

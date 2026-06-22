@@ -21,7 +21,9 @@ class RecordRentalPayment
         ?User $recordedBy = null,
         ?RentalBill $targetBill = null,
         ?string $notes = null,
-        ?string $paymentTrackingNumber = null
+        ?string $paymentTrackingNumber = null,
+        ?string $paymentMethod = null,
+        ?string $paymentDate = null
     ): RentalPayment {
         return DB::transaction(function () use (
             $stallRental,
@@ -29,28 +31,25 @@ class RecordRentalPayment
             $recordedBy,
             $targetBill,
             $notes,
-            $paymentTrackingNumber
+            $paymentTrackingNumber,
+            $paymentMethod,
+            $paymentDate
         ) {
             $remainingAmount = $amount;
+            $billsToPay = $this->resolveBillsToPay($stallRental, $targetBill);
+            $primaryBill = $billsToPay->first();
 
-            // Create payment record first
             $payment = RentalPayment::create([
                 'rental_id' => $stallRental->rental_id,
-                'bill_id' => $targetBill?->bill_id,
+                'bill_id' => $primaryBill?->bill_id,
                 'amount' => $amount,
-                'payment_date' => now()->toDateString(),
-                'payment_method' => 'manual',
+                'payment_date' => $paymentDate ?? now()->toDateString(),
+                'payment_method' => $paymentMethod ?? 'cash',
                 'payment_tracking_number' => $paymentTrackingNumber,
                 'notes' => $notes,
                 'recorded_by' => $recordedBy?->user_id,
             ]);
 
-            // Determine which bills to pay
-            $billsToPay = $targetBill
-                ? collect([$targetBill])
-                : $stallRental->getOutstandingBills();
-
-            // Apply payment to bills
             foreach ($billsToPay as $bill) {
                 if ($remainingAmount <= 0) {
                     break;
@@ -59,12 +58,8 @@ class RecordRentalPayment
                 $remainingAmount = $this->applyPaymentToBill($bill, $remainingAmount);
             }
 
-            // Update rental's current balance
-            $stallRental->update([
-                'current_balance' => max(0, $stallRental->current_balance - $amount),
-            ]);
+            $stallRental->syncPaymentStatusFromCurrentBill();
 
-            // Update payment with bill_id if it was applied to a specific bill
             if (! $targetBill && $billsToPay->count() === 1) {
                 $payment->update([
                     'bill_id' => $billsToPay->first()->bill_id,
@@ -73,6 +68,32 @@ class RecordRentalPayment
 
             return $payment;
         });
+    }
+
+    /**
+     * @return \Illuminate\Support\Collection<int, RentalBill>
+     */
+    protected function resolveBillsToPay(StallRental $stallRental, ?RentalBill $targetBill)
+    {
+        if ($targetBill) {
+            return collect([$targetBill]);
+        }
+
+        $currentMonthBill = $stallRental->getCurrentMonthBill();
+        $outstandingBills = $stallRental->getOutstandingBills();
+
+        if (
+            $currentMonthBill
+            && in_array($currentMonthBill->status, ['pending', 'overdue', 'partial'], true)
+        ) {
+            $otherBills = $outstandingBills
+                ->filter(fn (RentalBill $bill) => $bill->bill_id !== $currentMonthBill->bill_id)
+                ->values();
+
+            return collect([$currentMonthBill])->concat($otherBills);
+        }
+
+        return $outstandingBills;
     }
 
     /**

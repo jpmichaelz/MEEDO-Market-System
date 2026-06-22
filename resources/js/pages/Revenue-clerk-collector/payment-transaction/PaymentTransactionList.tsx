@@ -1,12 +1,15 @@
 import {
+    AlertTriangle,
     CheckCircle,
     Clock,
     Eye,
     PhilippinePeso,
     PhilippinePesoIcon,
 } from 'lucide-react';
+import { router } from '@inertiajs/react';
 import { useState } from 'react';
 
+import { recordPayment } from '@/actions/App/Http/Controllers/RevenueClerkCollectorController/PaymentTransaction/PaymentTransactionController';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,7 +22,8 @@ import {
 } from '@/components/ui/table';
 import type { Payment } from './payment_types';
 import ProcessPaymentModal from './ProcessPaymentModal';
-import { formatCurrency } from './utils';
+import type { RecordPaymentData } from './handler/RecordPaymentHandler';
+import { formatCurrency, getPaymentStatusRowClasses } from './utils';
 import ViewModal from './View';
 
 interface PaymentTransactionListProps {
@@ -39,26 +43,38 @@ export default function PaymentTransactionList({
     const [paymentToProcess, setPaymentToProcess] = useState<Payment | null>(
         null,
     );
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const handleProcessPayment = (payment: Payment) => {
         setPaymentToProcess(payment);
         setProcessPaymentModalOpen(true);
     };
 
-    const handleProcessPaymentSubmit = async (data: unknown) => {
-        try {
-            // TODO: Implement API call to process payment
-            console.log('Processing payment:', data);
-
-            // Close modal and reset state
-            setProcessPaymentModalOpen(false);
-            setPaymentToProcess(null);
-
-            // TODO: Refresh payment list or update UI
-            // You might want to call a refresh function or update the local state
-        } catch (error) {
-            console.error('Error processing payment:', error);
+    const handleProcessPaymentSubmit = (data: RecordPaymentData) => {
+        if (!paymentToProcess) {
+            return;
         }
+
+        setIsSubmitting(true);
+
+        router.post(
+            recordPayment.url(paymentToProcess.vendorId),
+            {
+                rental_id: paymentToProcess.id,
+                amount: parseFloat(data.amount),
+                payment_method: data.paymentMethod,
+                payment_date: data.paymentDate,
+                notes: data.notes ?? '',
+            },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setProcessPaymentModalOpen(false);
+                    setPaymentToProcess(null);
+                },
+                onFinish: () => setIsSubmitting(false),
+            },
+        );
     };
 
     return (
@@ -92,7 +108,7 @@ export default function PaymentTransactionList({
                     payments.map((payment) => (
                         <div
                             key={payment.id}
-                            className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 shadow-sm hover:shadow-md transition-shadow duration-200"
+                            className={`rounded-lg border p-4 shadow-sm hover:shadow-md transition-all duration-200 ${getPaymentStatusRowClasses(payment.status)}`}
                         >
                             {/* Header with vendor info */}
                             <div className="flex items-start justify-between mb-3">
@@ -116,19 +132,22 @@ export default function PaymentTransactionList({
                                 </div>
                                 <div className="flex flex-col items-end gap-1">
                                     <span
-                                        className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                                            payment.status === 'completed'
-                                                ? 'bg-green-100 text-green-800 dark:text-green-400'
-                                                : payment.status === 'partial'
-                                                  ? 'bg-orange-100 text-orange-800 dark:text-orange-400'
-                                                  : 'bg-red-100 text-red-800 dark:text-red-400'
-                                        }`}
+                                        className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${payment.status === 'completed'
+                                            ? 'bg-green-100 text-green-800 dark:text-green-400'
+                                            : payment.status === 'partial'
+                                                ? 'bg-orange-100 text-orange-800 dark:text-orange-400'
+                                                : payment.status === 'overdue'
+                                                    ? 'bg-red-100 text-red-800 dark:text-red-400'
+                                                    : 'bg-yellow-100 text-yellow-800 dark:text-yellow-400'
+                                            }`}
                                     >
                                         {payment.status === 'completed'
                                             ? 'Paid'
                                             : payment.status === 'partial'
-                                              ? 'Partial'
-                                              : 'Pending'}
+                                                ? 'Partial'
+                                                : payment.status === 'overdue'
+                                                    ? 'Overdue'
+                                                    : 'Pending'}
                                     </span>
                                 </div>
                             </div>
@@ -275,7 +294,7 @@ export default function PaymentTransactionList({
                                     payments.map((payment) => (
                                         <TableRow
                                             key={payment.id}
-                                            className="group transition-colors duration-200 hover:bg-gray-50 dark:hover:bg-gray-700/50 cursor-pointer"
+                                            className={`group transition-colors duration-200 cursor-pointer ${getPaymentStatusRowClasses(payment.status)}`}
                                         >
                                             <TableCell className="py-2 sm:py-3 px-2 sm:px-4">
                                                 <div className="flex items-center gap-2 sm:gap-3">
@@ -319,7 +338,7 @@ export default function PaymentTransactionList({
                                             <TableCell className="py-2 sm:py-3 px-2 sm:px-4 text-center">
                                                 <div className="flex flex-col sm:flex-row sm:items-center justify-center gap-1 sm:gap-2">
                                                     {payment.status ===
-                                                    'completed' ? (
+                                                        'completed' ? (
                                                         <>
                                                             <CheckCircle className="h-3 w-3 sm:h-4 sm:w-4 text-blue-500" />
                                                             <span className="text-xs sm:text-sm font-medium text-blue-600">
@@ -332,7 +351,7 @@ export default function PaymentTransactionList({
                                                             </span>
                                                         </>
                                                     ) : payment.status ===
-                                                      'partial' ? (
+                                                        'partial' ? (
                                                         <>
                                                             <Clock className="h-3 w-3 sm:h-4 sm:w-4 text-yellow-500" />
                                                             <span className="text-xs sm:text-sm font-medium text-yellow-600">
@@ -344,10 +363,18 @@ export default function PaymentTransactionList({
                                                                 </span>
                                                             </span>
                                                         </>
+                                                    ) : payment.status ===
+                                                        'overdue' ? (
+                                                        <>
+                                                            <AlertTriangle className="h-3 w-3 sm:h-4 sm:w-4 text-red-500" />
+                                                            <span className="text-xs sm:text-sm font-medium text-red-600">
+                                                                Overdue
+                                                            </span>
+                                                        </>
                                                     ) : (
                                                         <>
-                                                            <Clock className="h-3 w-3 sm:h-4 sm:w-4 text-red-500" />
-                                                            <span className="text-xs sm:text-sm font-medium text-red-600">
+                                                            <Clock className="h-3 w-3 sm:h-4 sm:w-4 text-yellow-500" />
+                                                            <span className="text-xs sm:text-sm font-medium text-yellow-600">
                                                                 Pending
                                                             </span>
                                                         </>
@@ -409,6 +436,7 @@ export default function PaymentTransactionList({
                 }}
                 onSubmit={handleProcessPaymentSubmit}
                 payment={paymentToProcess}
+                loading={isSubmitting}
             />
         </>
     );

@@ -1,13 +1,12 @@
 import {
+    AlertCircle,
     CheckCircle,
     Clock,
     FileDown,
     FileSpreadsheet,
     ListFilter,
-    RefreshCw,
     RotateCcw,
     Search,
-    XCircle,
 } from 'lucide-react';
 
 import { useState } from 'react';
@@ -24,6 +23,7 @@ import type { PaymentFilters } from './payment_types';
 interface PaymentsHistoryFiltersProps {
     filters: PaymentFilters;
     onFilterChange: (key: string, value: string) => void;
+    variant?: 'page' | 'modal';
 }
 
 const paymentStatusOptions = [
@@ -31,25 +31,21 @@ const paymentStatusOptions = [
         value: 'completed',
         label: 'Completed',
         icon: <CheckCircle className="w-4 h-4" />,
-        color: 'green',
     },
     {
         value: 'pending',
         label: 'Pending',
         icon: <Clock className="w-4 h-4" />,
-        color: 'yellow',
     },
     {
-        value: 'failed',
-        label: 'Failed',
-        icon: <XCircle className="w-4 h-4" />,
-        color: 'red',
+        value: 'partial',
+        label: 'Partial',
+        icon: <AlertCircle className="w-4 h-4" />,
     },
     {
-        value: 'refunded',
-        label: 'Refunded',
-        icon: <RefreshCw className="w-4 h-4" />,
-        color: 'blue',
+        value: 'overdue',
+        label: 'Overdue',
+        icon: <AlertCircle className="w-4 h-4" />,
     },
 ];
 
@@ -86,7 +82,9 @@ const alphabeticalSortOptions = [
 export default function PaymentsHistoryFilters({
     filters,
     onFilterChange,
+    variant = 'page',
 }: PaymentsHistoryFiltersProps) {
+    const isModal = variant === 'modal';
     const [isFilterOpen, setIsFilterOpen] = useState(false);
 
     const handleStatusChange = (value: string) => {
@@ -116,19 +114,25 @@ export default function PaymentsHistoryFilters({
     const hasActiveFilters =
         filters.statusFilter ||
         filters.dateSort ||
-        filters.alphabeticalSort ||
-        filters.establishment ||
+        (!isModal && filters.alphabeticalSort) ||
+        (!isModal && filters.establishment) ||
         filters.search;
 
     return (
-        <div className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 px-2 sm:px-3 py-2 sm:py-3 transition-colors duration-300">
+        <div
+            className={`bg-white dark:bg-slate-950 ${isModal ? 'rounded-lg border border-slate-200 dark:border-slate-700' : 'border-b border-slate-200 dark:border-slate-800'} px-2 sm:px-3 py-2 sm:py-3 transition-colors duration-300`}
+        >
             <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
                 {/* Search Bar - Always visible */}
                 <div className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
                     <input
                         type="text"
-                        placeholder="Search by reference, vendor, email, stall number (e.g., GYM-8), or establishment..."
+                        placeholder={
+                            isModal
+                                ? 'Search by reference or stall number...'
+                                : 'Search by reference, vendor, email, stall number (e.g., GYM-8), or establishment...'
+                        }
                         value={filters.search}
                         onChange={(e) =>
                             onFilterChange('search', e.target.value)
@@ -154,9 +158,11 @@ export default function PaymentsHistoryFilters({
                             )}
                         </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-96">
+                    <DropdownMenuContent align="end" className={isModal ? 'w-64' : 'w-96'}>
                         {/* Status Filter Column */}
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 p-2">
+                        <div
+                            className={`grid grid-cols-1 ${isModal ? 'sm:grid-cols-2' : 'sm:grid-cols-3'} gap-1 p-2`}
+                        >
                             <div className="space-y-1">
                                 <div className="px-2 py-1 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                                     Status
@@ -206,48 +212,52 @@ export default function PaymentsHistoryFilters({
                             </div>
 
                             {/* Alphabetical Sort Column */}
-                            <div className="space-y-1">
-                                <div className="px-2 py-1 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                                    Name Sort
-                                </div>
-                                <DropdownMenuItem
-                                    onClick={() =>
-                                        handleAlphabeticalSortChange('')
-                                    }
-                                    className={`cursor-pointer ${!filters.alphabeticalSort ? 'bg-blue-50 dark:bg-blue-950/20 text-blue-600 dark:text-blue-400' : ''}`}
-                                >
-                                    Default
-                                </DropdownMenuItem>
-                                {alphabeticalSortOptions.map((option) => (
+                            {!isModal && (
+                                <div className="space-y-1">
+                                    <div className="px-2 py-1 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                        Name Sort
+                                    </div>
                                     <DropdownMenuItem
-                                        key={option.value}
                                         onClick={() =>
-                                            handleAlphabeticalSortChange(
-                                                option.value,
-                                            )
+                                            handleAlphabeticalSortChange('')
                                         }
-                                        className={`cursor-pointer ${filters.alphabeticalSort === option.value ? 'bg-blue-50 dark:bg-blue-950/20 text-blue-600 dark:text-blue-400' : ''}`}
+                                        className={`cursor-pointer ${!filters.alphabeticalSort ? 'bg-blue-50 dark:bg-blue-950/20 text-blue-600 dark:text-blue-400' : ''}`}
                                     >
-                                        {option.label}
+                                        Default
                                     </DropdownMenuItem>
-                                ))}
-                            </div>
+                                    {alphabeticalSortOptions.map((option) => (
+                                        <DropdownMenuItem
+                                            key={option.value}
+                                            onClick={() =>
+                                                handleAlphabeticalSortChange(
+                                                    option.value,
+                                                )
+                                            }
+                                            className={`cursor-pointer ${filters.alphabeticalSort === option.value ? 'bg-blue-50 dark:bg-blue-950/20 text-blue-600 dark:text-blue-400' : ''}`}
+                                        >
+                                            {option.label}
+                                        </DropdownMenuItem>
+                                    ))}
+                                </div>
+                            )}
                         </div>
 
                         {/* Establishment Filter - Full width */}
-                        <div className="border-t border-slate-200 dark:border-slate-700 p-2">
-                            <div className="px-2 py-1 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                                Establishment
+                        {!isModal && (
+                            <div className="border-t border-slate-200 dark:border-slate-700 p-2">
+                                <div className="px-2 py-1 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
+                                    Establishment
+                                </div>
+                                <EstablishmentFilter
+                                    value={filters.establishment || ''}
+                                    onChange={(value) => {
+                                        onFilterChange('establishment', value);
+                                        setIsFilterOpen(false);
+                                    }}
+                                    className="w-full"
+                                />
                             </div>
-                            <EstablishmentFilter
-                                value={filters.establishment || ''}
-                                onChange={(value) => {
-                                    onFilterChange('establishment', value);
-                                    setIsFilterOpen(false);
-                                }}
-                                className="w-full"
-                            />
-                        </div>
+                        )}
 
                         {/* Action Buttons */}
                         <div className="border-t border-slate-200 dark:border-slate-700 p-2 flex gap-2">
@@ -272,28 +282,29 @@ export default function PaymentsHistoryFilters({
                     </DropdownMenuContent>
                 </DropdownMenu>
 
-                {/* Export Dropdown */}
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button
-                            variant="outline"
-                            className="flex items-center gap-2"
-                        >
-                            <FileDown className="w-4 h-4" />
-                            Export
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        <DropdownMenuItem className="cursor-pointer">
-                            <FileSpreadsheet className="w-4 h-4 mr-2" />
-                            Export as Excel
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="cursor-pointer">
-                            <FileDown className="w-4 h-4 mr-2" />
-                            Export as PDF
-                        </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
+                {!isModal && (
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button
+                                variant="outline"
+                                className="flex items-center gap-2"
+                            >
+                                <FileDown className="w-4 h-4" />
+                                Export
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuItem className="cursor-pointer">
+                                <FileSpreadsheet className="w-4 h-4 mr-2" />
+                                Export as Excel
+                            </DropdownMenuItem>
+                            <DropdownMenuItem className="cursor-pointer">
+                                <FileDown className="w-4 h-4 mr-2" />
+                                Export as PDF
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                )}
             </div>
         </div>
     );

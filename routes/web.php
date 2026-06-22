@@ -223,10 +223,6 @@ Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name
     Route::get('/payment-transaction', [PaymentTransactionController::class, 'index'])->name('payment-transaction.index');
     Route::post('/vendors/{vendorId}/record-payment', [PaymentTransactionController::class, 'recordPayment'])->name('vendors.record-payment');
 
-    Route::get('/payment-transaction/create', function () {
-        return Inertia::render('Revenue-clerk-collector/payment-transaction/Create');
-    })->name('payment-transaction.create');
-
     Route::get('/payment-transaction/scan-qr', function () {
         return Inertia::render('Revenue-clerk-collector/payment-transaction/QRCodeScanner');
     })->name('payment-transaction.scan-qr');
@@ -234,10 +230,6 @@ Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name
     Route::get('/payment-transaction/{id}', function ($id) {
         return Inertia::render('Revenue-clerk-collector/payment-transaction/Show', ['id' => $id]);
     })->name('payment-transaction.show');
-
-    Route::get('/payment-transaction/{id}/edit', function ($id) {
-        return Inertia::render('Revenue-clerk-collector/payment-transaction/Edit', ['id' => $id]);
-    })->name('payment-transaction.edit');
 
     Route::get('/payments-history', [PaymentsHistoryController::class, 'index'])->name('payments-history.index');
 });

@@ -5,6 +5,8 @@ namespace App\Http\Controllers\RevenueClerkCollectorController\PaymentTransactio
 use App\Actions\RecordRentalPayment;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RevenueClerkCollectorRequest\RecordRentalPaymentRequest;
+use App\Models\RentalBill;
+use App\Models\StallRental;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Support\Facades\Auth;
@@ -27,6 +29,7 @@ class PaymentTransactionController extends Controller
         // Get all rental records (not just current month) for consistent totals
         $users = User::with([
             'vendor.stallRentals.stall.section',
+            'vendor.stallRentals.rentalBills',
             'vendor.stallRentals.rentalPayments' => function ($query) {
                 $query->with('recordedBy');
             },
@@ -41,20 +44,20 @@ class PaymentTransactionController extends Controller
             }
 
             foreach ($user->vendor->stallRentals as $rental) {
-                // ✅ Correct sum column
-                $totalPaid = $rental->rentalPayments->sum('amount');
-                // ✅ Use total_amount as the main reference
-                $totalAmount = $rental->total_amount ?? $rental->monthly_rent;
-                $balance = $totalAmount - $totalPaid;
+                $currentMonthBill = $rental->rentalBills
+                    ->first(fn ($bill) => $bill->billing_month?->isSameMonth(now()));
 
-                // ✅ Dynamic payment status
-                $paymentStatus = $totalPaid == 0
-                    ? 'pending'
-                    : ($totalPaid < $totalAmount ? 'partial' : 'completed');
+                $monthlyAmount = (float) ($currentMonthBill?->amount_due ?? $rental->monthly_rent ?? 0);
+                $balance = $currentMonthBill
+                    ? ($currentMonthBill->status === 'paid'
+                        ? 0
+                        : (float) $currentMonthBill->calculateRemainingBalance())
+                    : (float) ($rental->current_balance ?? $rental->monthly_rent ?? 0);
 
-                // Add to total completed if status is completed (actual money received)
+                $paymentStatus = $this->resolvePaymentStatus($rental, $currentMonthBill);
+
                 if ($paymentStatus === 'completed') {
-                    $totalCompletedAmount += $totalPaid; // Use actual paid amount, not rental amount
+                    $totalCompletedAmount += $monthlyAmount;
                 }
 
                 // Latest payment info
@@ -72,7 +75,7 @@ class PaymentTransactionController extends Controller
                     'vendorAccountStatus' => $user->vendor->account_status ?? 'active',
                     'vendorApprovalStatus' => $user->vendor->approval_status ?? 'approved',
                     'paymentType' => 'rental',
-                    'amount' => (float) $totalAmount,
+                    'amount' => $monthlyAmount,
                     'balance' => (float) $balance,
                     'paymentMethod' => $paymentMethod,
                     'status' => $paymentStatus,
@@ -117,11 +120,31 @@ class PaymentTransactionController extends Controller
             $stallRental,
             $request->amount,
             Auth::user(),
-            $request->bill_id ? \App\Models\RentalBill::findOrFail($request->bill_id) : null,
+            $request->bill_id ? RentalBill::findOrFail($request->bill_id) : null,
             $request->notes,
-            $request->payment_tracking_number
+            $request->payment_tracking_number,
+            $request->payment_method,
+            $request->payment_date
         );
 
         return back()->with('success', 'Payment recorded successfully!');
+    }
+
+    private function resolvePaymentStatus(StallRental $rental, ?RentalBill $currentMonthBill): string
+    {
+        if ($currentMonthBill) {
+            return match ($currentMonthBill->status) {
+                'paid' => 'completed',
+                'partial' => 'partial',
+                'overdue' => 'overdue',
+                default => 'pending',
+            };
+        }
+
+        if ($rental->rentalBills->contains('status', 'overdue')) {
+            return 'overdue';
+        }
+
+        return 'pending';
     }
 }
