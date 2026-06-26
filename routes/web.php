@@ -245,4 +245,4 @@ Route::get('/about', function () {
     return Inertia::render('Landing-Page/About');
 })->name('about');
 
-require __DIR__ . '/settings.php';
+require __DIR__.'/settings.php';

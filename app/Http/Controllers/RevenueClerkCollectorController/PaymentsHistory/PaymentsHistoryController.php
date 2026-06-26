@@ -24,15 +24,15 @@ class PaymentsHistoryController extends Controller
                 $bill = $payment->rentalBill;
 
                 // Generate reference number
-                $referenceNumber = 'PAY-' . date('Y') . '-' . str_pad($payment->payment_id, 3, '0', STR_PAD_LEFT);
+                $referenceNumber = 'PAY-'.date('Y').'-'.str_pad($payment->payment_id, 3, '0', STR_PAD_LEFT);
 
                 return [
                     'type' => 'payment',
                     'id' => $payment->payment_id,
                     'reference' => $referenceNumber,
                     'vendor' => [
-                        'id' => 'V' . str_pad($vendor->vendor_id, 3, '0', STR_PAD_LEFT),
-                        'name' => $vendor->first_name . ' ' . $vendor->last_name,
+                        'id' => 'V'.str_pad($vendor->vendor_id, 3, '0', STR_PAD_LEFT),
+                        'name' => $vendor->first_name.' '.$vendor->last_name,
                         'email' => $vendor->email,
                     ],
                     'stallNumber' => $stall->stall_number,
