@@ -26,7 +26,7 @@ use App\Http\Controllers\MarketSupervisor\VendorManagement\WalkIn\WalkInControll
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\RevenueClerkCollectorController\Dashboard\DashboardController as RCCDashboardController;
 use App\Http\Controllers\RevenueClerkCollectorController\PaymentsHistory\PaymentsHistoryController;
-use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\PaymentTransactionController;
+use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\PaymentRecordController;
 use App\Http\Controllers\Vendor\LetterOfIntent\LetterOfIntentController;
 use App\Http\Controllers\Vendor\MyStall\GetQRCodeController;
 use App\Http\Controllers\Vendor\MyStall\MyStallController;
@@ -220,8 +220,8 @@ Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name
     Route::get('/dashboard', [RCCDashboardController::class, 'index'])->name('dashboard');
 
     // Payment Transaction Routes for RCC
-    Route::get('/payment-transaction', [PaymentTransactionController::class, 'index'])->name('payment-transaction.index');
-    Route::post('/vendors/{vendorId}/record-payment', [PaymentTransactionController::class, 'recordPayment'])->name('vendors.record-payment');
+    Route::get('/payment-transaction', [PaymentRecordController::class, 'index'])->name('payment-transaction.index');
+    Route::post('/vendors/{vendorId}/record-payment', [PaymentRecordController::class, 'recordPayment'])->name('vendors.record-payment');
 
     Route::get('/payment-transaction/scan-qr', function () {
         return Inertia::render('Revenue-clerk-collector/payment-transaction/QRCodeScanner');
@@ -245,4 +245,4 @@ Route::get('/about', function () {
     return Inertia::render('Landing-Page/About');
 })->name('about');
 
-require __DIR__.'/settings.php';
+require __DIR__ . '/settings.php';

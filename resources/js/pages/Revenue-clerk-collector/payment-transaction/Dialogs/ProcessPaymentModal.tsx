@@ -1,4 +1,12 @@
-import { Calendar, CreditCard, DollarSign, FileText, Receipt, User, Wallet } from 'lucide-react';
+import {
+    Calendar,
+    CreditCard,
+    DollarSign,
+    FileText,
+    Receipt,
+    User,
+    Wallet,
+} from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -10,8 +18,8 @@ import {
 import {
     type RecordPaymentData,
     useRecordPaymentHandler,
-} from './handler/RecordPaymentHandler';
-import type { Payment } from './payment_types';
+} from '../handler/RecordPaymentHandler';
+import type { Payment } from '../payment_types';
 
 interface ProcessPaymentModalProps {
     isOpen: boolean;
@@ -35,13 +43,8 @@ export default function ProcessPaymentModal({
     payment,
     loading = false,
 }: ProcessPaymentModalProps) {
-    const {
-        formData,
-        errors,
-        handleInputChange,
-        handleSubmit,
-        handleClose,
-    } = useRecordPaymentHandler({ payment, onSubmit, onClose });
+    const { formData, errors, handleInputChange, handleSubmit, handleClose } =
+        useRecordPaymentHandler({ payment, onSubmit, onClose });
 
     if (!isOpen || !payment) return null;
 
@@ -52,7 +55,7 @@ export default function ProcessPaymentModal({
         <Dialog open={isOpen} onOpenChange={onClose}>
             <DialogContent className="max-w-2xl w-[calc(100vw-1.5rem)] sm:w-[95vw] max-h-[92vh] sm:max-h-[90vh] overflow-hidden mx-3 sm:mx-4 bg-gray-50 dark:bg-[#0B0D14] p-0 gap-0 rounded-xl flex flex-col [&>button]:text-white [&>button]:hover:bg-white/20 [&>button]:hover:opacity-100">
                 {/* Fixed Header */}
-                <DialogHeader className="relative overflow-hidden flex-shrink-0 z-10 px-3.5 sm:px-6 py-3.5 sm:py-4 border-b border-emerald-400/30 dark:border-emerald-800/50 bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-600">
+                <DialogHeader className="relative overflow-hidden shrink-0 z-10 px-3.5 sm:px-6 py-3.5 sm:py-4 border-b border-emerald-400/30 dark:border-emerald-800/50 bg-linear-to-r from-emerald-500 via-emerald-600 to-teal-600">
                     <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.18),transparent_40%)]" />
                     <div className="absolute -top-8 right-6 h-24 w-24 rounded-full bg-white/10 blur-2xl" />
                     <div className="absolute bottom-0 left-8 h-16 w-16 rounded-full bg-teal-300/15 blur-xl" />
@@ -68,7 +71,9 @@ export default function ProcessPaymentModal({
                                 </DialogTitle>
                                 <p className="text-xs sm:text-sm text-emerald-100 truncate mt-0.5">
                                     {payment.vendorName}
-                                    {payment.stallNumber ? ` · Stall ${payment.stallNumber}` : ''}
+                                    {payment.stallNumber
+                                        ? ` · Stall ${payment.stallNumber}`
+                                        : ''}
                                 </p>
                             </div>
                         </div>
@@ -85,7 +90,10 @@ export default function ProcessPaymentModal({
                     </div>
                 </DialogHeader>
 
-                <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+                <form
+                    onSubmit={handleSubmit}
+                    className="flex flex-col flex-1 min-h-0"
+                >
                     <div className="flex-1 overflow-y-auto overscroll-contain p-3.5 sm:p-6 space-y-3.5 sm:space-y-4">
                         {/* Payment Summary Card */}
                         <section className="bg-white dark:bg-[#11141F] rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm dark:shadow-none p-3.5 sm:p-5 space-y-3 sm:space-y-4">
@@ -159,12 +167,16 @@ export default function ProcessPaymentModal({
                                             step="0.01"
                                             value={formData.amount}
                                             onChange={(e) =>
-                                                handleInputChange('amount', e.target.value)
+                                                handleInputChange(
+                                                    'amount',
+                                                    e.target.value,
+                                                )
                                             }
-                                            className={`w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm border rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white placeholder:text-gray-400 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none transition-shadow ${errors.amount
-                                                ? 'border-red-500'
-                                                : 'border-gray-200 dark:border-gray-700'
-                                                }`}
+                                            className={`w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm border rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white placeholder:text-gray-400 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none transition-shadow ${
+                                                errors.amount
+                                                    ? 'border-red-500'
+                                                    : 'border-gray-200 dark:border-gray-700'
+                                            }`}
                                             placeholder="0.00"
                                             max={maxAmount}
                                         />
@@ -186,12 +198,16 @@ export default function ProcessPaymentModal({
                                             type="date"
                                             value={formData.paymentDate}
                                             onChange={(e) =>
-                                                handleInputChange('paymentDate', e.target.value)
+                                                handleInputChange(
+                                                    'paymentDate',
+                                                    e.target.value,
+                                                )
                                             }
-                                            className={`w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm border rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none transition-shadow ${errors.paymentDate
-                                                ? 'border-red-500'
-                                                : 'border-gray-200 dark:border-gray-700'
-                                                }`}
+                                            className={`w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm border rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none transition-shadow ${
+                                                errors.paymentDate
+                                                    ? 'border-red-500'
+                                                    : 'border-gray-200 dark:border-gray-700'
+                                            }`}
                                         />
                                     </div>
                                     {errors.paymentDate && (
@@ -211,21 +227,25 @@ export default function ProcessPaymentModal({
                                     <select
                                         value={formData.paymentMethod}
                                         onChange={(e) =>
-                                            handleInputChange('paymentMethod', e.target.value)
+                                            handleInputChange(
+                                                'paymentMethod',
+                                                e.target.value,
+                                            )
                                         }
-                                        className={`w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm border rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none transition-shadow appearance-none ${errors.paymentMethod
-                                            ? 'border-red-500'
-                                            : 'border-gray-200 dark:border-gray-700'
-                                            }`}
+                                        className={`w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm border rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none transition-shadow appearance-none ${
+                                            errors.paymentMethod
+                                                ? 'border-red-500'
+                                                : 'border-gray-200 dark:border-gray-700'
+                                        }`}
                                     >
                                         <option value="">Select method</option>
-                                        {Object.entries(PAYMENT_METHOD_LABELS).map(
-                                            ([value, label]) => (
-                                                <option key={value} value={value}>
-                                                    {label}
-                                                </option>
-                                            ),
-                                        )}
+                                        {Object.entries(
+                                            PAYMENT_METHOD_LABELS,
+                                        ).map(([value, label]) => (
+                                            <option key={value} value={value}>
+                                                {label}
+                                            </option>
+                                        ))}
                                     </select>
                                 </div>
                                 {errors.paymentMethod && (
@@ -242,7 +262,12 @@ export default function ProcessPaymentModal({
                                 </label>
                                 <textarea
                                     value={formData.notes}
-                                    onChange={(e) => handleInputChange('notes', e.target.value)}
+                                    onChange={(e) =>
+                                        handleInputChange(
+                                            'notes',
+                                            e.target.value,
+                                        )
+                                    }
                                     rows={3}
                                     className="w-full px-3 py-2.5 sm:py-2 text-sm border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white placeholder:text-gray-400 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none transition-shadow resize-none"
                                     placeholder="Add notes..."
@@ -257,18 +282,21 @@ export default function ProcessPaymentModal({
                                     Amount to Process
                                 </span>
                                 <span className="text-base sm:text-lg font-semibold text-emerald-700 dark:text-emerald-400">
-                                    ₱{Number(formData.amount).toLocaleString('en-PH', {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2,
-                                    })}
+                                    ₱
+                                    {Number(formData.amount).toLocaleString(
+                                        'en-PH',
+                                        {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2,
+                                        },
+                                    )}
                                 </span>
                             </div>
                         )}
-
                     </div>
 
                     {/* Form Actions */}
-                    <div className="flex-shrink-0 flex flex-col sm:flex-row justify-end gap-2 sm:gap-3 border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-[#0B0D14] px-3.5 sm:px-6 py-3 sm:py-4">
+                    <div className="shrink-0 flex flex-col sm:flex-row justify-end gap-2 sm:gap-3 border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-[#0B0D14] px-3.5 sm:px-6 py-3 sm:py-4">
                         <Button
                             type="button"
                             variant="outline"

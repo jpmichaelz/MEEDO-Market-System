@@ -7,9 +7,9 @@ import Footer from '@/pages/Landing-Page/Footer';
 import Header from '@/pages/Landing-Page/Header';
 import HeroBanner from '@/pages/Landing-Page/HeroBanner';
 import Services from '@/pages/Landing-Page/Services';
+import FAQ from './Landing-Page/FAQ';
 
 const LandingPage = () => {
-
     return (
         <div className="min-h-screen bg-background font-sans text-foreground selection:bg-blue-100 selection:text-blue-900 overflow-x-hidden">
             <Head title="MEEDO"></Head>
@@ -28,6 +28,9 @@ const LandingPage = () => {
 
             {/* Services Section */}
             <Services />
+
+            {/* FAQ Section */}
+            <FAQ />
 
             {/* CTA Section */}
             <CallToAction />

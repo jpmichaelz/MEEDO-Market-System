@@ -1,4 +1,4 @@
-import type { Payment, PaymentFilters } from './payment_types';
+import type { Payment, PaymentFilters } from './types';
 
 // Format currency
 export const formatCurrency = (amount: number, currency: string = 'PHP') => {
@@ -24,7 +24,8 @@ export const getStatusTheme = (status: string) => {
         case 'completed':
         case 'paid':
             return {
-                headerGradient: 'from-emerald-50 to-white dark:from-emerald-950/30 dark:to-slate-800',
+                headerGradient:
+                    'from-emerald-50 to-white dark:from-emerald-950/30 dark:to-slate-800',
                 iconGradient: 'from-emerald-500 to-green-600',
                 accentBg: 'bg-emerald-50 dark:bg-emerald-950/20',
                 accentText: 'text-emerald-600 dark:text-emerald-400',
@@ -33,7 +34,8 @@ export const getStatusTheme = (status: string) => {
             };
         case 'pending':
             return {
-                headerGradient: 'from-amber-50 to-white dark:from-amber-950/30 dark:to-slate-800',
+                headerGradient:
+                    'from-amber-50 to-white dark:from-amber-950/30 dark:to-slate-800',
                 iconGradient: 'from-amber-500 to-orange-500',
                 accentBg: 'bg-amber-50 dark:bg-amber-950/20',
                 accentText: 'text-amber-600 dark:text-amber-400',
@@ -42,7 +44,8 @@ export const getStatusTheme = (status: string) => {
             };
         case 'partial':
             return {
-                headerGradient: 'from-orange-50 to-white dark:from-orange-950/30 dark:to-slate-800',
+                headerGradient:
+                    'from-orange-50 to-white dark:from-orange-950/30 dark:to-slate-800',
                 iconGradient: 'from-orange-500 to-amber-600',
                 accentBg: 'bg-orange-50 dark:bg-orange-950/20',
                 accentText: 'text-orange-600 dark:text-orange-400',
@@ -52,7 +55,8 @@ export const getStatusTheme = (status: string) => {
         case 'overdue':
         case 'failed':
             return {
-                headerGradient: 'from-red-50 to-white dark:from-red-950/30 dark:to-slate-800',
+                headerGradient:
+                    'from-red-50 to-white dark:from-red-950/30 dark:to-slate-800',
                 iconGradient: 'from-red-500 to-rose-600',
                 accentBg: 'bg-red-50 dark:bg-red-950/20',
                 accentText: 'text-red-600 dark:text-red-400',
@@ -61,7 +65,8 @@ export const getStatusTheme = (status: string) => {
             };
         case 'refunded':
             return {
-                headerGradient: 'from-purple-50 to-white dark:from-purple-950/30 dark:to-slate-800',
+                headerGradient:
+                    'from-purple-50 to-white dark:from-purple-950/30 dark:to-slate-800',
                 iconGradient: 'from-purple-500 to-violet-600',
                 accentBg: 'bg-purple-50 dark:bg-purple-950/20',
                 accentText: 'text-purple-600 dark:text-purple-400',
@@ -70,7 +75,8 @@ export const getStatusTheme = (status: string) => {
             };
         default:
             return {
-                headerGradient: 'from-slate-50 to-white dark:from-slate-900 dark:to-slate-800',
+                headerGradient:
+                    'from-slate-50 to-white dark:from-slate-900 dark:to-slate-800',
                 iconGradient: 'from-blue-500 to-indigo-600',
                 accentBg: 'bg-blue-50 dark:bg-blue-950/20',
                 accentText: 'text-blue-600 dark:text-blue-400',

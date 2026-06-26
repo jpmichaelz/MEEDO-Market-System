@@ -5,10 +5,12 @@ export interface Payment {
     vendorId: string;
     vendorName: string;
     vendorEmail: string;
+    vendorContact?: string;
     paymentType: 'rental';
     amount: number;
+    balance?: number;
     paymentMethod: string;
-    status: 'completed' | 'Partial' | 'overdue' | 'pending' | 'paid';
+    status: 'completed' | 'partial' | 'overdue' | 'pending' | 'paid';
     paymentDate: string;
     establishment: string;
     description: string;
@@ -16,6 +18,10 @@ export interface Payment {
     dueDate?: string;
     receiptUrl?: string;
     createdAt: string;
+    recordedBy?: {
+        username: string;
+    };
+    sectionName?: string;
 }
 
 export type PaymentFilters = {

@@ -1,4 +1,3 @@
-import { Eye, Receipt } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,8 +9,9 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import type { Payment } from './payment_types';
+import { Eye, Receipt } from 'lucide-react';
 import { getPaymentStatusRowClasses } from '../payment-transaction/utils';
+import type { Payment } from './types';
 import { formatCurrency, formatDate, getStatusBadge } from './utils';
 
 interface PaymentsHistoryTableProps {
@@ -50,8 +50,9 @@ export default function PaymentsHistoryTable({
                                     <Avatar className="h-8 w-8 border border-gray-200 dark:border-gray-700 shrink-0">
                                         <AvatarFallback className="bg-blue-50 text-blue-700 text-xs font-bold dark:bg-blue-900/30 dark:text-blue-300">
                                             {payment.vendorName[0] || ''}
-                                            {payment.vendorName.split(' ')[1]?.[0] ||
-                                                ''}
+                                            {payment.vendorName.split(
+                                                ' ',
+                                            )[1]?.[0] || ''}
                                         </AvatarFallback>
                                     </Avatar>
                                     <div className="min-w-0">
@@ -165,7 +166,8 @@ export default function PaymentsHistoryTable({
                                                 <div className="flex items-center gap-2 sm:gap-3">
                                                     <Avatar className="h-6 w-6 sm:h-8 sm:w-8 border border-gray-200 dark:border-gray-700">
                                                         <AvatarFallback className="bg-blue-50 text-blue-700 text-[10px] sm:text-xs font-bold dark:bg-blue-900/30 dark:text-blue-300">
-                                                            {payment.vendorName[0] ||
+                                                            {payment
+                                                                .vendorName[0] ||
                                                                 ''}
                                                             {payment.vendorName.split(
                                                                 ' ',

@@ -9,7 +9,6 @@ import {
     Search,
 } from 'lucide-react';
 
-import { useState } from 'react';
 import EstablishmentFilter from '@/components/Filters/EstablishmentFilter';
 import { Button } from '@/components/ui/button';
 import {
@@ -18,7 +17,8 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import type { PaymentFilters } from './payment_types';
+import { useState } from 'react';
+import type { PaymentFilters } from './types';
 
 interface PaymentsHistoryFiltersProps {
     filters: PaymentFilters;
@@ -158,7 +158,10 @@ export default function PaymentsHistoryFilters({
                             )}
                         </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className={isModal ? 'w-64' : 'w-96'}>
+                    <DropdownMenuContent
+                        align="end"
+                        className={isModal ? 'w-64' : 'w-96'}
+                    >
                         {/* Status Filter Column */}
                         <div
                             className={`grid grid-cols-1 ${isModal ? 'sm:grid-cols-2' : 'sm:grid-cols-3'} gap-1 p-2`}

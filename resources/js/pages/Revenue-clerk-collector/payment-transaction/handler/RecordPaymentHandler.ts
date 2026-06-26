@@ -10,12 +10,13 @@ export interface RecordPaymentData {
     notes?: string;
 }
 
+// Default/empty form state, used on initial mount and after closing the modal
 export function createInitialRecordPaymentData(): RecordPaymentData {
     return {
         paymentId: 0,
         amount: '0',
         paymentMethod: 'cash',
-        paymentDate: new Date().toISOString().split('T')[0],
+        paymentDate: new Date().toISOString().split('T')[0], // defaults to today (YYYY-MM-DD)
         notes: '',
     };
 }
@@ -26,6 +27,8 @@ interface UseRecordPaymentHandlerProps {
     onClose: () => void;
 }
 
+// Encapsulates all form state + logic for the "record payment" modal,
+// so the component itself only needs to wire up inputs/handlers.
 export function useRecordPaymentHandler({
     payment,
     onSubmit,
@@ -36,22 +39,32 @@ export function useRecordPaymentHandler({
     );
     const [errors, setErrors] = useState<Record<string, string>>({});
 
+    // Whenever a new/different payment is passed in, pre-fill the form with
+    // that payment's details (remaining balance, vendor/stall info, etc.).
+    // The id check prevents this from re-running and clobbering user input
+    // on every re-render for the same payment.
     useEffect(() => {
         if (payment && payment.id !== formData.paymentId) {
+            // Deferred via setTimeout to avoid a synchronous state update
+            // during render/effect timing issues (e.g. modal mount animations).
             const timer = setTimeout(() => {
                 setFormData({
                     paymentId: payment.id,
+                    // Prefer the outstanding balance if there is one, otherwise fall back to the full amount
                     amount: (payment.balance || payment.amount).toString(),
-                    paymentMethod: 'cash',
+                    paymentMethod: 'cash', // reset to default method each time a new payment loads
                     paymentDate: new Date().toISOString().split('T')[0],
                     notes: `Payment for ${payment.vendorName} - ${payment.stallNumber}`,
                 });
             }, 0);
 
+            // Cleanup: cancel the pending update if the effect re-runs/unmounts first
             return () => clearTimeout(timer);
         }
     }, [payment, formData.paymentId]);
 
+    // Generic field updater for controlled inputs; also clears any existing
+    // validation error on that field as soon as the user edits it.
     const handleInputChange = (
         field: keyof RecordPaymentData,
         value: string,
@@ -62,6 +75,8 @@ export function useRecordPaymentHandler({
         }
     };
 
+    // Validates required fields and business rules (e.g. amount can't exceed
+    // the remaining balance). Populates `errors` and returns whether the form is valid.
     const validateForm = () => {
         const newErrors: Record<string, string> = {};
 
@@ -75,6 +90,7 @@ export function useRecordPaymentHandler({
             newErrors.paymentMethod = 'Payment method is required';
         }
 
+        // Only enforce the balance cap if the payment actually has an outstanding balance
         if (payment && payment.balance && payment.balance > 0) {
             const amount = parseFloat(formData.amount);
             if (amount > payment.balance) {
@@ -86,6 +102,8 @@ export function useRecordPaymentHandler({
         return Object.keys(newErrors).length === 0;
     };
 
+    // Form submit handler: prevents default browser submission,
+    // validates, and only calls onSubmit if everything checks out.
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
         if (validateForm()) {
@@ -93,6 +111,9 @@ export function useRecordPaymentHandler({
         }
     };
 
+    // Resets the form back to a blank state and notifies the parent to close the modal.
+    // (Note: resets manually here instead of calling createInitialRecordPaymentData(),
+    // so amount/notes end up as '' rather than '0'/'' — worth double-checking this is intentional.)
     const handleClose = () => {
         setFormData({
             paymentId: 0,

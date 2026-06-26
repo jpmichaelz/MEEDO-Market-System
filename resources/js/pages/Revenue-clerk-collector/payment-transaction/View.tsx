@@ -5,8 +5,8 @@ import {
     FileText,
     Mail,
     MapPin,
-    Phone,
     PhilippinePeso,
+    Phone,
     ShieldCheck,
     Store,
     User,
@@ -146,17 +146,17 @@ export default function ViewModal({
         status === 'completed'
             ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
             : status === 'overdue'
-                ? 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800'
-                : status === 'partial'
-                    ? 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
-                    : 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800';
+              ? 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800'
+              : status === 'partial'
+                ? 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
+                : 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800';
 
     const statusIconClass =
         status === 'completed'
             ? 'text-emerald-600'
             : status === 'overdue'
-                ? 'text-red-600'
-                : 'text-amber-600';
+              ? 'text-red-600'
+              : 'text-amber-600';
 
     return (
         <Dialog open={isOpen} onOpenChange={resetOnClose}>
@@ -218,10 +218,11 @@ export default function ViewModal({
                                     key={tab.key}
                                     type="button"
                                     onClick={() => setActiveTab(tab.key)}
-                                    className={`flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-all duration-200 ${activeTab === tab.key
-                                        ? 'bg-white text-blue-700 shadow-sm'
-                                        : 'text-blue-100 hover:bg-white/10 hover:text-white'
-                                        }`}
+                                    className={`flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-all duration-200 ${
+                                        activeTab === tab.key
+                                            ? 'bg-white text-blue-700 shadow-sm'
+                                            : 'text-blue-100 hover:bg-white/10 hover:text-white'
+                                    }`}
                                 >
                                     {tab.icon}
                                     <span className="hidden xs:inline sm:inline">
@@ -302,9 +303,9 @@ export default function ViewModal({
                                 value={
                                     payment?.paymentMethod
                                         ? payment.paymentMethod
-                                            .charAt(0)
-                                            .toUpperCase() +
-                                        payment.paymentMethod.slice(1)
+                                              .charAt(0)
+                                              .toUpperCase() +
+                                          payment.paymentMethod.slice(1)
                                         : undefined
                                 }
                             />
@@ -338,25 +339,26 @@ export default function ViewModal({
                                     <StatusPill status={status} />
                                 </div>
 
-                                {status === 'completed' && payment?.paymentDate && (
-                                    <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-8 text-xs text-slate-600 dark:text-slate-400">
-                                        <div>
-                                            Recorded by:{' '}
-                                            <span className="font-semibold text-slate-800 dark:text-slate-200">
-                                                {payment.recordedBy?.username ??
-                                                    '—'}
-                                            </span>
+                                {status === 'completed' &&
+                                    payment?.paymentDate && (
+                                        <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-8 text-xs text-slate-600 dark:text-slate-400">
+                                            <div>
+                                                Recorded by:{' '}
+                                                <span className="font-semibold text-slate-800 dark:text-slate-200">
+                                                    {payment.recordedBy
+                                                        ?.username ?? '—'}
+                                                </span>
+                                            </div>
+                                            <div>
+                                                Date:{' '}
+                                                <span className="font-semibold text-slate-800 dark:text-slate-200">
+                                                    {formatFilipinoDate(
+                                                        payment.paymentDate,
+                                                    )}
+                                                </span>
+                                            </div>
                                         </div>
-                                        <div>
-                                            Date:{' '}
-                                            <span className="font-semibold text-slate-800 dark:text-slate-200">
-                                                {formatFilipinoDate(
-                                                    payment.paymentDate,
-                                                )}
-                                            </span>
-                                        </div>
-                                    </div>
-                                )}
+                                    )}
 
                                 {status === 'partial' && (
                                     <p className="text-xs text-amber-700 dark:text-amber-400">
@@ -440,9 +442,9 @@ export default function ViewModal({
                                         value={
                                             payment?.stallRentalRate
                                                 ? formatCurrency(
-                                                    payment.stallRentalRate,
-                                                    'PHP',
-                                                )
+                                                      payment.stallRentalRate,
+                                                      'PHP',
+                                                  )
                                                 : undefined
                                         }
                                     />
@@ -452,9 +454,9 @@ export default function ViewModal({
                                         value={
                                             payment?.stallStatus
                                                 ? payment.stallStatus
-                                                    .charAt(0)
-                                                    .toUpperCase() +
-                                                payment.stallStatus.slice(1)
+                                                      .charAt(0)
+                                                      .toUpperCase() +
+                                                  payment.stallStatus.slice(1)
                                                 : undefined
                                         }
                                     />
@@ -464,9 +466,9 @@ export default function ViewModal({
                                         value={
                                             payment?.rentalStatus
                                                 ? payment.rentalStatus
-                                                    .charAt(0)
-                                                    .toUpperCase() +
-                                                payment.rentalStatus.slice(1)
+                                                      .charAt(0)
+                                                      .toUpperCase() +
+                                                  payment.rentalStatus.slice(1)
                                                 : undefined
                                         }
                                     />
@@ -551,7 +553,7 @@ export default function ViewModal({
                                         </p>
                                         <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
                                             {payment?.balance != null &&
-                                                payment.balance > 0
+                                            payment.balance > 0
                                                 ? `${formatCurrency(payment.balance, 'PHP')} remaining balance on stall ${payment?.stallNumber ?? '—'}.`
                                                 : `Fully paid for stall ${payment?.stallNumber ?? '—'}.`}
                                         </p>

@@ -1,10 +1,10 @@
-import { useMemo, useState } from 'react';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import { Head, usePage } from '@inertiajs/react';
-import PaymentHistoryModal from './PaymentHistoryModal';
+import { useMemo, useState } from 'react';
+import PaymentHistoryModal from './Dialogs/PaymentHistoryModal';
 import PaymentsHistoryFilters from './PaymentsHistoryFilters';
 import PaymentsHistoryTable from './PaymentsHistoryTable';
-import type { Payment, PaymentFilters } from './payment_types';
+import type { Payment, PaymentFilters } from './types';
 import { filterAndSortPayments } from './utils';
 
 interface Transaction {
@@ -47,9 +47,7 @@ const breadcrumbs = [
     },
 ];
 
-const mapTransactionStatus = (
-    transaction: Transaction,
-): Payment['status'] => {
+const mapTransactionStatus = (transaction: Transaction): Payment['status'] => {
     if (transaction.type === 'payment') {
         return 'completed';
     }
@@ -59,7 +57,7 @@ const mapTransactionStatus = (
         case 'completed':
             return 'completed';
         case 'partial':
-            return 'Partial';
+            return 'partial';
         case 'overdue':
             return 'overdue';
         case 'pending':
@@ -130,8 +128,8 @@ export default function PaymentsHistory() {
                                         Payments History
                                     </h1>
                                     <p className="text-xs sm:text-sm text-blue-700 dark:text-blue-300 mt-1">
-                                        View vendor payment records. Use View for
-                                        full transaction details.
+                                        View vendor payment records. Use View
+                                        for full transaction details.
                                     </p>
                                 </div>
                                 <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">

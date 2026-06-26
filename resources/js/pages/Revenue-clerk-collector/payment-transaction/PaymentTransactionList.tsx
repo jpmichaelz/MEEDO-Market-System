@@ -1,3 +1,4 @@
+import { router } from '@inertiajs/react';
 import {
     AlertTriangle,
     CheckCircle,
@@ -6,10 +7,9 @@ import {
     PhilippinePeso,
     PhilippinePesoIcon,
 } from 'lucide-react';
-import { router } from '@inertiajs/react';
 import { useState } from 'react';
 
-import { recordPayment } from '@/actions/App/Http/Controllers/RevenueClerkCollectorController/PaymentTransaction/PaymentTransactionController';
+import { recordPayment } from '@/actions/App/Http/Controllers/RevenueClerkCollectorController/PaymentTransaction/PaymentRecordController';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -20,9 +20,9 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import type { Payment } from './payment_types';
-import ProcessPaymentModal from './ProcessPaymentModal';
+import ProcessPaymentModal from './Dialogs/ProcessPaymentModal';
 import type { RecordPaymentData } from './handler/RecordPaymentHandler';
+import type { Payment } from './payment_types';
 import { formatCurrency, getPaymentStatusRowClasses } from './utils';
 import ViewModal from './View';
 
@@ -45,12 +45,12 @@ export default function PaymentTransactionList({
     );
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const handleProcessPayment = (payment: Payment) => {
+    const handleRecordPayment = (payment: Payment) => {
         setPaymentToProcess(payment);
         setProcessPaymentModalOpen(true);
     };
 
-    const handleProcessPaymentSubmit = (data: RecordPaymentData) => {
+    const handleRecordPaymentSubmit = (data: RecordPaymentData) => {
         if (!paymentToProcess) {
             return;
         }
@@ -132,22 +132,23 @@ export default function PaymentTransactionList({
                                 </div>
                                 <div className="flex flex-col items-end gap-1">
                                     <span
-                                        className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${payment.status === 'completed'
-                                            ? 'bg-green-100 text-green-800 dark:text-green-400'
-                                            : payment.status === 'partial'
-                                                ? 'bg-orange-100 text-orange-800 dark:text-orange-400'
-                                                : payment.status === 'overdue'
+                                        className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                                            payment.status === 'completed'
+                                                ? 'bg-green-100 text-green-800 dark:text-green-400'
+                                                : payment.status === 'partial'
+                                                  ? 'bg-orange-100 text-orange-800 dark:text-orange-400'
+                                                  : payment.status === 'overdue'
                                                     ? 'bg-red-100 text-red-800 dark:text-red-400'
                                                     : 'bg-yellow-100 text-yellow-800 dark:text-yellow-400'
-                                            }`}
+                                        }`}
                                     >
                                         {payment.status === 'completed'
                                             ? 'Paid'
                                             : payment.status === 'partial'
-                                                ? 'Partial'
-                                                : payment.status === 'overdue'
-                                                    ? 'Overdue'
-                                                    : 'Pending'}
+                                              ? 'Partial'
+                                              : payment.status === 'overdue'
+                                                ? 'Overdue'
+                                                : 'Pending'}
                                     </span>
                                 </div>
                             </div>
@@ -186,11 +187,11 @@ export default function PaymentTransactionList({
                                         size="sm"
                                         className="h-8 px-3 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 transition-colors"
                                         onClick={() =>
-                                            handleProcessPayment(payment)
+                                            handleRecordPayment(payment)
                                         }
                                     >
                                         <PhilippinePesoIcon className="h-4 w-4 mr-1" />
-                                        Process
+                                        Record Payment
                                     </Button>
                                     <Button
                                         variant="ghost"
@@ -213,8 +214,8 @@ export default function PaymentTransactionList({
             {/* Desktop Table View - Hidden on mobile */}
             <div className="hidden lg:block">
                 <div className="rounded-b-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg overflow-hidden">
-                    <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
-                        <Table className="w-full min-w-[600px]">
+                    <div className="overflow-x-auto max-h-150 overflow-y-auto">
+                        <Table className="w-full min-w-150">
                             <TableHeader className="bg-gray-50 dark:bg-gray-900/50 sticky top-0 z-10">
                                 <TableRow className="hover:bg-transparent">
                                     <TableHead className="min-w-[150px] xs:min-w-[180px] text-xs font-semibold text-gray-700 dark:text-gray-300 py-2 sm:py-3 px-2 sm:px-4">
@@ -338,7 +339,7 @@ export default function PaymentTransactionList({
                                             <TableCell className="py-2 sm:py-3 px-2 sm:px-4 text-center">
                                                 <div className="flex flex-col sm:flex-row sm:items-center justify-center gap-1 sm:gap-2">
                                                     {payment.status ===
-                                                        'completed' ? (
+                                                    'completed' ? (
                                                         <>
                                                             <CheckCircle className="h-3 w-3 sm:h-4 sm:w-4 text-blue-500" />
                                                             <span className="text-xs sm:text-sm font-medium text-blue-600">
@@ -351,7 +352,7 @@ export default function PaymentTransactionList({
                                                             </span>
                                                         </>
                                                     ) : payment.status ===
-                                                        'partial' ? (
+                                                      'partial' ? (
                                                         <>
                                                             <Clock className="h-3 w-3 sm:h-4 sm:w-4 text-yellow-500" />
                                                             <span className="text-xs sm:text-sm font-medium text-yellow-600">
@@ -364,7 +365,7 @@ export default function PaymentTransactionList({
                                                             </span>
                                                         </>
                                                     ) : payment.status ===
-                                                        'overdue' ? (
+                                                      'overdue' ? (
                                                         <>
                                                             <AlertTriangle className="h-3 w-3 sm:h-4 sm:w-4 text-red-500" />
                                                             <span className="text-xs sm:text-sm font-medium text-red-600">
@@ -388,11 +389,11 @@ export default function PaymentTransactionList({
                                                         size="icon"
                                                         className="h-6 w-6 sm:h-8 sm:w-8 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 cursor-pointer transition-colors"
                                                         onClick={() =>
-                                                            handleProcessPayment(
+                                                            handleRecordPayment(
                                                                 payment,
                                                             )
                                                         }
-                                                        title="Process Payment"
+                                                        title="Record Payment"
                                                     >
                                                         <PhilippinePesoIcon className="h-3 w-3 sm:h-4 sm:w-4 text-blue-600" />
                                                     </Button>
@@ -434,7 +435,7 @@ export default function PaymentTransactionList({
                     setProcessPaymentModalOpen(false);
                     setPaymentToProcess(null);
                 }}
-                onSubmit={handleProcessPaymentSubmit}
+                onSubmit={handleRecordPaymentSubmit}
                 payment={paymentToProcess}
                 loading={isSubmitting}
             />
