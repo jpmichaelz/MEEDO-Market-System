@@ -5,7 +5,7 @@ import {
     Clock,
     Eye,
     PhilippinePeso,
-    PhilippinePesoIcon,
+    Receipt,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -23,7 +23,11 @@ import {
 import ProcessPaymentModal from './Dialogs/ProcessPaymentModal';
 import type { RecordPaymentData } from './handler/RecordPaymentHandler';
 import type { Payment } from './payment_types';
-import { formatCurrency, getPaymentStatusRowClasses } from './utils';
+import {
+    formatCurrency,
+    formatFilipinoDate,
+    getPaymentStatusRowClasses,
+} from './utils';
 import ViewModal from './View';
 
 interface PaymentTransactionListProps {
@@ -150,6 +154,15 @@ export default function PaymentTransactionList({
                                                 ? 'Overdue'
                                                 : 'Pending'}
                                     </span>
+                                    <span className="text-[10px] text-gray-500 dark:text-gray-400">
+                                        {payment.status === 'completed'
+                                            ? `Paid on ${formatFilipinoDate(payment.paymentDate)}`
+                                            : payment.status === 'pending'
+                                              ? `Due ${formatFilipinoDate(payment.endDate)}`
+                                              : payment.status === 'partial'
+                                                ? `Due ${formatFilipinoDate(payment.endDate)}`
+                                                : `Overdue since ${formatFilipinoDate(payment.endDate)}`}
+                                    </span>
                                 </div>
                             </div>
 
@@ -190,7 +203,7 @@ export default function PaymentTransactionList({
                                             handleRecordPayment(payment)
                                         }
                                     >
-                                        <PhilippinePesoIcon className="h-4 w-4 mr-1" />
+                                        <Receipt className="h-4 w-4 mr-1" />
                                         Record Payment
                                     </Button>
                                     <Button
@@ -342,42 +355,75 @@ export default function PaymentTransactionList({
                                                     'completed' ? (
                                                         <>
                                                             <CheckCircle className="h-3 w-3 sm:h-4 sm:w-4 text-blue-500" />
-                                                            <span className="text-xs sm:text-sm font-medium text-blue-600">
-                                                                <span className="hidden sm:inline">
-                                                                    Full Paid
+                                                            <div className="flex flex-col items-center sm:items-start">
+                                                                <span className="text-xs sm:text-sm font-medium text-blue-600">
+                                                                    <span className="hidden sm:inline">
+                                                                        Full
+                                                                        Paid
+                                                                    </span>
+                                                                    <span className="sm:inline">
+                                                                        Paid
+                                                                    </span>
                                                                 </span>
-                                                                <span className="sm:inline">
-                                                                    Paid
+                                                                <span className="text-[10px] text-gray-500 dark:text-gray-400">
+                                                                    {formatFilipinoDate(
+                                                                        payment.paymentDate,
+                                                                    )}
                                                                 </span>
-                                                            </span>
+                                                            </div>
                                                         </>
                                                     ) : payment.status ===
                                                       'partial' ? (
                                                         <>
                                                             <Clock className="h-3 w-3 sm:h-4 sm:w-4 text-yellow-500" />
-                                                            <span className="text-xs sm:text-sm font-medium text-yellow-600">
-                                                                <span className="hidden sm:inline">
-                                                                    Partial Pay
+                                                            <div className="flex flex-col items-center sm:items-start">
+                                                                <span className="text-xs sm:text-sm font-medium text-yellow-600">
+                                                                    <span className="hidden sm:inline">
+                                                                        Partial
+                                                                        Pay
+                                                                    </span>
+                                                                    <span className="sm:inline">
+                                                                        Partial
+                                                                    </span>
                                                                 </span>
-                                                                <span className="sm:inline">
-                                                                    Partial
+                                                                <span className="text-[10px] text-gray-500 dark:text-gray-400">
+                                                                    Due{' '}
+                                                                    {formatFilipinoDate(
+                                                                        payment.endDate,
+                                                                    )}
                                                                 </span>
-                                                            </span>
+                                                            </div>
                                                         </>
                                                     ) : payment.status ===
                                                       'overdue' ? (
                                                         <>
                                                             <AlertTriangle className="h-3 w-3 sm:h-4 sm:w-4 text-red-500" />
-                                                            <span className="text-xs sm:text-sm font-medium text-red-600">
-                                                                Overdue
-                                                            </span>
+                                                            <div className="flex flex-col items-center sm:items-start">
+                                                                <span className="text-xs sm:text-sm font-medium text-red-600">
+                                                                    Overdue
+                                                                </span>
+                                                                <span className="text-[10px] text-gray-500 dark:text-gray-400">
+                                                                    Since{' '}
+                                                                    {formatFilipinoDate(
+                                                                        payment.endDate,
+                                                                    )}
+                                                                </span>
+                                                            </div>
                                                         </>
                                                     ) : (
                                                         <>
                                                             <Clock className="h-3 w-3 sm:h-4 sm:w-4 text-yellow-500" />
-                                                            <span className="text-xs sm:text-sm font-medium text-yellow-600">
-                                                                Pending
-                                                            </span>
+                                                            <div className="flex flex-col items-center sm:items-start">
+                                                                <span className="text-xs sm:text-sm font-medium text-yellow-600">
+                                                                    Pending
+                                                                </span>
+                                                                <span className="text-[10px] text-gray-500 dark:text-gray-400">
+                                                                    Due{' '}
+                                                                    {formatFilipinoDate(
+                                                                        payment.endDate,
+                                                                    )}
+                                                                </span>
+                                                            </div>
                                                         </>
                                                     )}
                                                 </div>
@@ -395,7 +441,7 @@ export default function PaymentTransactionList({
                                                         }
                                                         title="Record Payment"
                                                     >
-                                                        <PhilippinePesoIcon className="h-3 w-3 sm:h-4 sm:w-4 text-blue-600" />
+                                                        <Receipt className="h-3 w-3 sm:h-4 sm:w-4 text-blue-600" />
                                                     </Button>
                                                     <Button
                                                         variant="ghost"
