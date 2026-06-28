@@ -45,6 +45,10 @@ jobs:
       - name: Install Composer Dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
+      # Check for vulnerable PHP dependencies
+      - name: Check PHP Vulnerabilities
+        run: composer audit
+
       # Node setup
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -54,6 +58,10 @@ jobs:
 
       - name: Install NPM Dependencies
         run: npm ci
+
+      # Check for vulnerable npm dependencies
+      - name: Check npm Vulnerabilities
+        run: npm audit --audit-level=moderate
 
       - name: Build Frontend
         run: npm run build
