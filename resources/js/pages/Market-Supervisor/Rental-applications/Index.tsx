@@ -14,11 +14,11 @@ interface RentalApplication {
     vendor_id: number;
     stall_id: number;
     application_status:
-        | 'draft'
-        | 'under_review'
-        | 'approved'
-        | 'pending'
-        | 'rejected';
+    | 'draft'
+    | 'under_review'
+    | 'approved'
+    | 'pending'
+    | 'rejected';
     submitted_at: string;
     reviewed_at?: string;
     reviewed_by?: number;
@@ -333,16 +333,16 @@ export default function RentalApplicationsIndex() {
                         setApplications((prev) =>
                             prev.map((app) =>
                                 app.application_id ===
-                                rejectingApplication.application_id
+                                    rejectingApplication.application_id
                                     ? {
-                                          ...app,
-                                          application_status:
-                                              'rejected' as const,
-                                          rejection_reason:
-                                              'Updated via rejection',
-                                          reviewed_at: new Date().toISOString(),
-                                          reviewed_by: page.props.auth.user.id,
-                                      }
+                                        ...app,
+                                        application_status:
+                                            'rejected' as const,
+                                        rejection_reason:
+                                            'Updated via rejection',
+                                        reviewed_at: new Date().toISOString(),
+                                        reviewed_by: page.props.auth.user.id,
+                                    }
                                     : app,
                             ),
                         );

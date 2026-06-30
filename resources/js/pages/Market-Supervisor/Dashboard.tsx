@@ -63,7 +63,7 @@ export default function SupervisorDashboard({
                             </div>
 
                             {/* COMPACT RECENT ACTIVITIES */}
-                            <CompactRecentActivities limit={3} />
+                            <CompactRecentActivities limit={5} />
                         </div>
                     </div>
                 </div>

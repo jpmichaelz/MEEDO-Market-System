@@ -1,6 +1,7 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
+import { route } from 'ziggy-js';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
 
@@ -8,7 +9,6 @@ import ApplicationListView from './components/ApplicationListView';
 import FormView from './components/FormView';
 import { useRentalApplicationForm } from './handlers/formHandler';
 
-import { route } from 'ziggy-js';
 import type {
     Application,
     Filters,

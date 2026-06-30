@@ -1,6 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
 import {
-    BellRing,
     FileChartPie,
     FileCheck,
     FileText,
@@ -89,11 +88,6 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             label: 'Vendor Compliance',
             href: '/market-supervisor/vendor-compliance',
             icon: FileWarning,
-        },
-        {
-            label: 'Notifications',
-            href: '/market-supervisor/notifications',
-            icon: BellRing,
         },
         {
             label: 'Reports & Analytics',

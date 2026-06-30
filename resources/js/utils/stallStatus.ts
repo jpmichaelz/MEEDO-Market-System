@@ -2,11 +2,14 @@
  * Global stall status utilities shared across vendor and market supervisor modules
  */
 
-export interface StallColors {
-    fill: string;
-    stroke: string;
-    opacity: string;
-}
+import {
+    STALL_SVG_COLORS as STATUS_COLORS,
+    type StallColors,
+    type StallSvgColors,
+} from '@/consts/color';
+
+export { STATUS_COLORS };
+export type { StallColors, StallSvgColors };
 
 export const STALL_STATUS = {
     under_maintenance: '/FloorPlanMaps/StallImages/Under_Maintenance_Stall.svg',
@@ -21,14 +24,6 @@ export const ESTABLISHMENT_MAPS = {
     public_gymnasium: '/FloorPlanMaps/Public_Gymnasium_Floor_Plan.svg',
     lambago_cafe_barangay_6: '/FloorPlanMaps/Lambago_Cafe_BG6.svg',
 } as const;
-
-export const STATUS_COLORS: Record<string, StallColors> = {
-    occupied: { fill: '#dc2626', stroke: '#991b1b', opacity: '0.7' },
-    reserved: { fill: '#f59e0b', stroke: '#d97706', opacity: '0.8' },
-    maintenance: { fill: '#6b7280', stroke: '#374151', opacity: '0.5' },
-    available: { fill: '#22c55e', stroke: '#16a34a', opacity: '1' },
-    selected: { fill: '#3b82f6', stroke: '#1d4ed8', opacity: '1' },
-};
 
 /**
  * Get SVG path for stall based on status and occupation

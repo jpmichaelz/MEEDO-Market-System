@@ -2,116 +2,113 @@
 
 namespace App\Observers;
 
+use App\Models\StallRental;
+use App\Observers\Logs\RevenueClerkCollectorLogObserver;
 use App\Services\ActivityLogger;
 use Illuminate\Database\Eloquent\Model;
 
 class ActivityLogObserver
 {
-    /**
-     * Handle the Model "created" event.
-     */
     public function created(Model $model): void
     {
+        $description = $model instanceof StallRental
+            ? RevenueClerkCollectorLogObserver::describeStallRentalCreate($model)
+            : $this->createdDescription($model);
+
         ActivityLogger::created(
-            modelClass: get_class($model),
+            modelClass: $model::class,
             modelId: $model->getKey(),
-            description: $this->getCreatedDescription($model)
+            description: $description
         );
     }
 
-    /**
-     * Handle the Model "updated" event.
-     */
     public function updated(Model $model): void
     {
-        // Only log if there are actual changes
-        if ($model->wasChanged()) {
-            ActivityLogger::updated(
-                modelClass: get_class($model),
-                modelId: $model->getKey(),
-                description: $this->getUpdatedDescription($model)
-            );
+        if (! $model->wasChanged()) {
+            return;
         }
-    }
 
-    /**
-     * Handle the Model "deleted" event.
-     */
-    public function deleted(Model $model): void
-    {
-        ActivityLogger::deleted(
-            modelClass: get_class($model),
+        if ($model instanceof StallRental) {
+            $description = RevenueClerkCollectorLogObserver::describeStallRentalUpdate($model);
+
+            if ($description === null) {
+                return;
+            }
+
+            ActivityLogger::updated(
+                modelClass: $model::class,
+                modelId: $model->getKey(),
+                description: $description
+            );
+
+            return;
+        }
+
+        ActivityLogger::updated(
+            modelClass: $model::class,
             modelId: $model->getKey(),
-            description: $this->getDeletedDescription($model)
+            description: $this->updatedDescription($model)
         );
     }
 
-    /**
-     * Generate description for created models.
-     */
-    private function getCreatedDescription(Model $model): string
+    public function deleted(Model $model): void
+    {
+        $description = $model instanceof StallRental
+            ? RevenueClerkCollectorLogObserver::describeStallRentalDelete($model)
+            : $this->deletedDescription($model);
+
+        ActivityLogger::deleted(
+            modelClass: $model::class,
+            modelId: $model->getKey(),
+            description: $description
+        );
+    }
+
+    private function createdDescription(Model $model): string
     {
         $modelName = class_basename($model);
-
-        // Try to get a meaningful identifier
-        $identifier = $this->getModelIdentifier($model);
+        $identifier = $this->modelIdentifier($model);
 
         return $identifier
             ? "Created new {$modelName}: {$identifier}"
             : "Created new {$modelName}";
     }
 
-    /**
-     * Generate description for updated models.
-     */
-    private function getUpdatedDescription(Model $model): string
+    private function updatedDescription(Model $model): string
     {
         $modelName = class_basename($model);
-        $identifier = $this->getModelIdentifier($model);
-        $changedFields = implode(', ', array_keys($model->getDirty()));
+        $identifier = $this->modelIdentifier($model);
+        $changedFields = implode(', ', array_diff(array_keys($model->getDirty()), ['updated_at']));
 
         $description = $identifier
             ? "Updated {$modelName}: {$identifier}"
             : "Updated {$modelName}";
 
-        if ($changedFields) {
+        if ($changedFields !== '') {
             $description .= " (changed: {$changedFields})";
         }
 
         return $description;
     }
 
-    /**
-     * Generate description for deleted models.
-     */
-    private function getDeletedDescription(Model $model): string
+    private function deletedDescription(Model $model): string
     {
         $modelName = class_basename($model);
-        $identifier = $this->getModelIdentifier($model);
+        $identifier = $this->modelIdentifier($model);
 
         return $identifier
             ? "Deleted {$modelName}: {$identifier}"
             : "Deleted {$modelName}";
     }
 
-    /**
-     * Get a meaningful identifier for the model.
-     */
-    private function getModelIdentifier(Model $model): ?string
+    private function modelIdentifier(Model $model): ?string
     {
-        // Try common identifier fields in order of preference
-        $identifierFields = [
-            'name', 'title', 'username', 'email',
-            'stall_number', 'application_number', 'reference_number',
-        ];
-
-        foreach ($identifierFields as $field) {
-            if (isset($model->$field) && ! empty($model->$field)) {
+        foreach (['name', 'title', 'username', 'email', 'stall_number', 'application_number', 'reference_number'] as $field) {
+            if (isset($model->$field) && $model->$field !== '' && $model->$field !== null) {
                 return (string) $model->$field;
             }
         }
 
-        // Fallback to ID if no meaningful identifier found
-        return "#{$model->getKey()}";
+        return $model->getKey() ? "#{$model->getKey()}" : null;
     }
 }

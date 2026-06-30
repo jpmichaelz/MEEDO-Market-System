@@ -1,7 +1,13 @@
+import {
+    getStallDrawerContentPanelClasses,
+    getStallDrawerVendorTheme,
+    getStallSvgColors,
+} from '@/consts/color';
+
 import { getStallSelectionButtonProps } from '../handlers/isStallSelected';
 import '../style.css';
 import type { Stall } from '../types';
-import { STATUS_COLORS, getStallStatusSvg } from '../types';
+import { getStallStatusSvg } from '../types';
 
 interface VendorStallDrawerProps {
     stall: Stall;
@@ -34,61 +40,8 @@ export default function VendorStallDrawer({
     const isMaintenance = stall.status === 'maintenance';
     const hasStallData = !!stall?.id; // Show SVG for all stalls with database data
 
-    // Status-specific header themes
-    const getStatusTheme = (status: string) => {
-        switch (status) {
-            case 'available':
-                return {
-                    background:
-                        'bg-gradient-to-r from-green-100 to-emerald-100 dark:from-green-900 dark:to-emerald-800',
-                    title: 'text-green-700 dark:text-green-300',
-                    subtitle: 'text-green-800/80 dark:text-green-200/80',
-                    icon: '✓',
-                };
-            case 'occupied':
-                return {
-                    background:
-                        'bg-gradient-to-r from-red-100 to-rose-100 dark:from-red-900 dark:to-rose-800',
-                    title: 'text-red-700 dark:text-red-300',
-                    subtitle: 'text-red-800/80 dark:text-red-200/80',
-                    icon: '👤',
-                };
-            case 'reserved':
-                return {
-                    background:
-                        'bg-gradient-to-r from-amber-100 to-yellow-100 dark:from-amber-900 dark:to-yellow-800',
-                    title: 'text-amber-700 dark:text-amber-300',
-                    subtitle: 'text-amber-800/80 dark:text-amber-200/80',
-                    icon: '📋',
-                };
-            case 'maintenance':
-                return {
-                    background:
-                        'bg-gradient-to-r from-gray-100 to-slate-100 dark:from-gray-900 dark:to-slate-800',
-                    title: 'text-gray-700 dark:text-gray-300',
-                    subtitle: 'text-gray-800/80 dark:text-gray-200/80',
-                    icon: '🔧',
-                };
-            case 'selected':
-                return {
-                    background:
-                        'bg-gradient-to-r from-blue-100 to-indigo-100 dark:from-blue-900 dark:to-indigo-800',
-                    title: 'text-blue-700 dark:text-blue-300',
-                    subtitle: 'text-blue-800/80 dark:text-blue-200/80',
-                    icon: '✅',
-                };
-            default:
-                return {
-                    background:
-                        'bg-gradient-to-r from-gray-100 to-gray-200 dark:from-gray-900 dark:to-gray-800',
-                    title: 'text-gray-700',
-                    subtitle: 'text-gray-800/80',
-                    icon: 'ℹ️',
-                };
-        }
-    };
-
-    const headerTheme = getStatusTheme(effectiveStatus);
+    const headerTheme = getStallDrawerVendorTheme(effectiveStatus);
+    const statusColors = getStallSvgColors(effectiveStatus);
 
     return (
         <>
@@ -103,8 +56,8 @@ export default function VendorStallDrawer({
                             className="flex items-center justify-center w-10 h-10 rounded-lg bg-white/80 dark:bg-black/20 backdrop-blur-sm border-2 transition-all duration-300"
                             style={{
                                 borderColor:
-                                    STATUS_COLORS[stall.status]?.stroke ||
-                                    STATUS_COLORS.available.stroke,
+                                    getStallSvgColors(stall.status)?.stroke ||
+                                    getStallSvgColors('available').stroke,
                             }}
                         >
                             <span className="text-lg">{headerTheme.icon}</span>
@@ -196,10 +149,8 @@ export default function VendorStallDrawer({
                                         className="w-3 h-3 rounded-full"
                                         style={{
                                             background:
-                                                STATUS_COLORS[effectiveStatus]
-                                                    ?.fill ||
-                                                STATUS_COLORS.available.fill,
-                                            border: `1px solid ${STATUS_COLORS[effectiveStatus]?.stroke || STATUS_COLORS.available.stroke}`,
+                                                statusColors.fill,
+                                            border: `1px solid ${statusColors.stroke}`,
                                         }}
                                     />
                                     <span className="text-sm font-semibold capitalize text-gray-900 dark:text-gray-100">
@@ -243,31 +194,13 @@ export default function VendorStallDrawer({
                         </h4>
 
                         <div
-                            className={`p-4 rounded-lg border ${
-                                isThisStallSelected
-                                    ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800'
-                                    : isAvailable
-                                      ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
-                                      : isOccupied
-                                        ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
-                                        : isReserved
-                                          ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800'
-                                          : 'bg-gray-50 dark:bg-gray-900/20 border-gray-200 dark:border-gray-800'
-                            }`}
+                            className={getStallDrawerContentPanelClasses(
+                                headerTheme,
+                            )}
                         >
                             <div className="flex items-start gap-3">
                                 <div
-                                    className={`w-5 h-5 mt-0.5 ${
-                                        isThisStallSelected
-                                            ? 'text-blue-600 dark:text-blue-400'
-                                            : isAvailable
-                                              ? 'text-green-600 dark:text-green-400'
-                                              : isOccupied
-                                                ? 'text-red-600 dark:text-red-400'
-                                                : isReserved
-                                                  ? 'text-amber-600 dark:text-amber-400'
-                                                  : 'text-gray-600 dark:text-gray-400'
-                                    }`}
+                                    className={`mt-0.5 h-5 w-5 ${headerTheme.contentIcon}`}
                                 >
                                     {isAvailable && (
                                         <svg
@@ -333,34 +266,14 @@ export default function VendorStallDrawer({
                                 </div>
                                 <div>
                                     <h5
-                                        className={`font-medium mb-1 capitalize ${
-                                            isThisStallSelected
-                                                ? 'text-blue-900 dark:text-blue-100'
-                                                : isAvailable
-                                                  ? 'text-green-900 dark:text-green-100'
-                                                  : isOccupied
-                                                    ? 'text-red-900 dark:text-red-100'
-                                                    : isReserved
-                                                      ? 'text-amber-900 dark:text-amber-100'
-                                                      : 'text-gray-900 dark:text-gray-100'
-                                        }`}
+                                        className={`mb-1 font-medium capitalize ${headerTheme.contentHeading}`}
                                     >
                                         {isThisStallSelected
                                             ? 'Selected'
                                             : stall.status.replace('_', ' ')}
                                     </h5>
                                     <p
-                                        className={`text-sm ${
-                                            isThisStallSelected
-                                                ? 'text-blue-800 dark:text-blue-200'
-                                                : isAvailable
-                                                  ? 'text-green-800 dark:text-green-200'
-                                                  : isOccupied
-                                                    ? 'text-red-800 dark:text-red-200'
-                                                    : isReserved
-                                                      ? 'text-amber-800 dark:text-amber-200'
-                                                      : 'text-gray-800 dark:text-gray-200'
-                                        }`}
+                                        className={`text-sm ${headerTheme.contentBody}`}
                                     >
                                         {isThisStallSelected &&
                                             'This stall has been successfully selected for your rental application. You can proceed with the next steps.'}

@@ -168,10 +168,6 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
         return Inertia::render('Market-Supervisor/Vendor-compliance/VendorCompliance');
     })->name('vendor-compliance.index');
 
-    // Notifications
-    Route::get('notifications', function () {
-        return Inertia::render('Market-Supervisor/Notifications/Notifications');
-    })->name('notifications.index');
 });
 
 // For Vendor Routing

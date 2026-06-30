@@ -9,6 +9,7 @@ import {
     Search,
 } from 'lucide-react';
 
+import { useState } from 'react';
 import EstablishmentFilter from '@/components/Filters/EstablishmentFilter';
 import { Button } from '@/components/ui/button';
 import {
@@ -17,7 +18,6 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useState } from 'react';
 import type { PaymentFilters } from './types';
 
 interface PaymentsHistoryFiltersProps {

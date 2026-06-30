@@ -277,7 +277,7 @@ const CompactRecentActivities: React.FC<CompactRecentActivitiesProps> = ({
                                         </td>
                                         <td className="px-3 py-2 text-xs text-gray-700">
                                             <div
-                                                className="truncate"
+                                                className="whitespace-normal break-words"
                                                 title={activity.description}
                                             >
                                                 {activity.description}

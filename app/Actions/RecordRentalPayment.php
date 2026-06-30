@@ -6,6 +6,7 @@ use App\Models\RentalBill;
 use App\Models\RentalPayment;
 use App\Models\StallRental;
 use App\Models\User;
+use App\Observers\Logs\RevenueClerkCollectorLogObserver;
 use Illuminate\Support\Facades\DB;
 
 class RecordRentalPayment
@@ -49,6 +50,13 @@ class RecordRentalPayment
                 'notes' => $notes,
                 'recorded_by' => $recordedBy?->user_id,
             ]);
+
+            RevenueClerkCollectorLogObserver::recordedRentalPayment(
+                $stallRental,
+                $payment,
+                $amount,
+                $recordedBy
+            );
 
             foreach ($billsToPay as $bill) {
                 if ($remainingAmount <= 0) {

@@ -1,4 +1,10 @@
 import { useState } from 'react';
+
+import {
+    getStallFormHeaderTheme,
+    getStallFormStatusTheme,
+    getStallSvgColors,
+} from '@/consts/color';
 import { formatEstablishment, hasContent } from '../../../../utils/stringUtils';
 import type { StallFormData } from '../Handler/StallActionsHandler';
 import type { Section, Stall } from '../types';
@@ -39,85 +45,17 @@ export default function DrawerForm({
     onSubmit,
 }: DrawerFormProps) {
     const [showUpdateConfirmation, setShowUpdateConfirmation] = useState(false);
-    // Helper function to get stall status label and styling
-    const getStallStatusLabel = () => {
-        // If stall doesn't exist (no ID), it's not assigned yet
-        if (!stall) {
-            return {
-                label: 'Not Assigned',
-                colorClass: 'bg-gray-500 text-white',
-                bgClass:
-                    'from-gray-100 to-gray-200 dark:from-gray-900 dark:to-gray-800',
-                borderClass: 'border-gray-300 dark:border-gray-800',
-                titleClass: 'text-gray-900 dark:text-white',
-                subtitleClass: 'text-gray-700 dark:text-gray-300',
-            };
-        }
-
-        // Stall exists - show dynamic status
-        const isOccupied = occupiedStalls.includes(stall?.svg_cell_id || '');
-        const status = isOccupied ? 'occupied' : formData.status;
-
-        switch (status) {
-            case 'occupied':
-                return {
-                    label: 'Occupied',
-                    colorClass: 'bg-red-500 text-white',
-                    bgClass:
-                        'from-red-100 to-red-200 dark:from-red-900 dark:to-red-800',
-                    borderClass: 'border-red-300 dark:border-red-800',
-                    titleClass: 'text-red-900 dark:text-white',
-                    subtitleClass: 'text-red-700 dark:text-red-300',
-                };
-            case 'reserved':
-                return {
-                    label: 'Reserved',
-                    colorClass: 'bg-yellow-500 text-white',
-                    bgClass:
-                        'from-yellow-100 to-yellow-200 dark:from-yellow-900 dark:to-yellow-800',
-                    borderClass: 'border-yellow-300 dark:border-yellow-800',
-                    titleClass: 'text-yellow-900 dark:text-white',
-                    subtitleClass: 'text-yellow-700 dark:text-yellow-300',
-                };
-            case 'available':
-            default:
-                return {
-                    label: 'Available',
-                    colorClass: 'bg-green-500 text-white',
-                    bgClass:
-                        'from-green-100 to-green-200 dark:from-green-900 dark:to-green-800',
-                    borderClass: 'border-green-300 dark:border-green-800',
-                    titleClass: 'text-green-900 dark:text-white',
-                    subtitleClass: 'text-green-700 dark:text-green-300',
-                };
-        }
-    };
-
-    // Helper function to get header theme based on edit mode
-    const getHeaderThemeClasses = (editMode: boolean) => {
-        if (editMode) {
-            return {
-                background:
-                    'bg-gradient-to-r from-blue-100 to-blue-200 dark:from-blue-900 dark:to-blue-800',
-                title: 'text-blue-700',
-                subtitle: 'text-blue-800/80',
-                borderClass: 'border-blue-300 dark:border-blue-800',
-            };
-        }
-        // For create/assign mode, use the stall status theme
-        const stallStatus = getStallStatusLabel();
-        return {
-            background: `bg-gradient-to-r ${stallStatus.bgClass}`,
-            title: stallStatus.titleClass,
-            subtitle: stallStatus.subtitleClass,
-            borderClass: stallStatus.borderClass,
-        };
-    };
 
     const isOccupied = occupiedStalls.includes(stall?.svg_cell_id || '');
     const isEditMode = !!stall;
-    const stallStatus = getStallStatusLabel();
-    const headerTheme = getHeaderThemeClasses(isEditMode);
+    const resolvedStatus = isOccupied ? 'occupied' : formData.status;
+    const stallStatus = getStallFormStatusTheme(resolvedStatus, {
+        notAssigned: !stall,
+    });
+    const headerTheme = getStallFormHeaderTheme(isEditMode, stallStatus);
+    const indicatorColors = !stall
+        ? getStallSvgColors('unassigned')
+        : getStallSvgColors(resolvedStatus);
 
     // Simplified form validation
     const isFormValid = (() => {
@@ -154,34 +92,12 @@ export default function DrawerForm({
                         <div
                             className="w-4 h-4 rounded-full animate-pulse"
                             style={{
-                                background: !stall
-                                    ? '#6b7280' // gray for not assigned
-                                    : isOccupied
-                                      ? '#dc2626' // red for occupied
-                                      : formData.status === 'reserved'
-                                        ? '#f59e0b' // yellow for reserved
-                                        : '#22c55e', // green for available
-                                border: `2px solid ${
-                                    !stall
-                                        ? '#374151' // gray border
-                                        : isOccupied
-                                          ? '#991b1b' // red border
-                                          : formData.status === 'reserved'
-                                            ? '#d97706' // yellow border
-                                            : '#16a34a' // green border
-                                }`,
+                                background: indicatorColors.fill,
+                                border: `2px solid ${indicatorColors.stroke}`,
                             }}
                         />
                         <span
-                            className={`absolute inset-0 rounded-full opacity-30 animate-ping ${
-                                !stall
-                                    ? 'bg-gray-400'
-                                    : isOccupied
-                                      ? 'bg-red-400'
-                                      : formData.status === 'reserved'
-                                        ? 'bg-yellow-400'
-                                        : 'bg-green-400'
-                            }`}
+                            className={`absolute inset-0 rounded-full opacity-30 animate-ping ${stallStatus.pingClass}`}
                         />
                     </div>
 
@@ -193,8 +109,8 @@ export default function DrawerForm({
                             {!stall
                                 ? 'Stall Not Assigned Yet'
                                 : isEditMode
-                                  ? 'Edit Stall'
-                                  : 'Assign Stall'}
+                                    ? 'Edit Stall'
+                                    : 'Assign Stall'}
                         </h2>
 
                         <p
@@ -203,8 +119,8 @@ export default function DrawerForm({
                             {hasContent(formData.establishment)
                                 ? formatEstablishment(formData.establishment)
                                 : currentEstablishment !== 'all'
-                                  ? formatEstablishment(currentEstablishment)
-                                  : 'Select establishment'}
+                                    ? formatEstablishment(currentEstablishment)
+                                    : 'Select establishment'}
                         </p>
                     </div>
                 </div>
@@ -212,19 +128,11 @@ export default function DrawerForm({
                 {/* Close Button */}
                 <button
                     onClick={onClose}
-                    className={`p-2 rounded-lg transition-colors ${
-                        !stall
-                            ? 'hover:bg-gray-300 dark:hover:bg-gray-700'
-                            : isOccupied
-                              ? 'hover:bg-red-300 dark:hover:bg-red-700'
-                              : formData.status === 'reserved'
-                                ? 'hover:bg-yellow-300 dark:hover:bg-yellow-700'
-                                : 'hover:bg-green-300 dark:hover:bg-green-700'
-                    }`}
+                    className={`p-2 rounded-lg transition-colors ${stallStatus.hoverCloseClass}`}
                     aria-label="Close drawer"
                 >
                     <svg
-                        className={`w-5 h-5 ${stallStatus.subtitleClass}`}
+                        className={`w-5 h-5 ${stallStatus.subtitle}`}
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -289,29 +197,28 @@ export default function DrawerForm({
                                             e.target.value,
                                         )
                                     }
-                                    className={`w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white ${
-                                        currentEstablishment !== 'all'
-                                            ? 'bg-gray-100 dark:bg-gray-600 cursor-not-allowed opacity-75'
-                                            : 'border-gray-300'
-                                    }`}
+                                    className={`w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white ${currentEstablishment !== 'all'
+                                        ? 'bg-gray-100 dark:bg-gray-600 cursor-not-allowed opacity-75'
+                                        : 'border-gray-300'
+                                        }`}
                                     placeholder={
                                         formData.establishment ===
-                                        'public_gymnasium'
+                                            'public_gymnasium'
                                             ? 'e.g., GYM-001'
                                             : formData.establishment ===
-                                                    'lambago_cafe' ||
+                                                'lambago_cafe' ||
                                                 formData.establishment ===
-                                                    'lambago_cafe_barangay_6' ||
+                                                'lambago_cafe_barangay_6' ||
                                                 formData.establishment ===
-                                                    'lambago_cafe_barangay_3'
-                                              ? 'e.g., Lambago-001'
-                                              : formData.establishment ===
-                                                  'public_market'
-                                                ? 'e.g., PM-001'
+                                                'lambago_cafe_barangay_3'
+                                                ? 'e.g., Lambago-001'
                                                 : formData.establishment ===
-                                                    'bus_terminal'
-                                                  ? 'e.g., BT-001'
-                                                  : 'e.g., GYM-001'
+                                                    'public_market'
+                                                    ? 'e.g., PM-001'
+                                                    : formData.establishment ===
+                                                        'bus_terminal'
+                                                        ? 'e.g., BT-001'
+                                                        : 'e.g., GYM-001'
                                     }
                                     disabled={currentEstablishment !== 'all'}
                                     title={
@@ -382,10 +289,10 @@ export default function DrawerForm({
                                     <div className="w-full rounded border border-gray-300 px-3 py-2 text-sm bg-gray-100 dark:bg-gray-600 text-gray-700 dark:text-gray-300 cursor-not-allowed">
                                         {hasContent(formData.establishment)
                                             ? formatEstablishment(
-                                                  formData.establishment,
-                                              ).replace(/\b\w/g, (l: string) =>
-                                                  l.toUpperCase(),
-                                              )
+                                                formData.establishment,
+                                            ).replace(/\b\w/g, (l: string) =>
+                                                l.toUpperCase(),
+                                            )
                                             : 'Loading...'}
                                     </div>
                                 ) : (
@@ -482,7 +389,7 @@ export default function DrawerForm({
                                                 Vendor
                                             </p>
                                             <p className="text-sm font-semibold text-gray-900 dark:text-white">
-                                                {stall.vendor}
+                                                {stall.vendor.name}
                                             </p>
                                         </div>
                                     )}
@@ -516,8 +423,8 @@ export default function DrawerForm({
                         {isSubmitting
                             ? 'Saving...'
                             : isEditMode
-                              ? 'Update'
-                              : 'Assign'}
+                                ? 'Update'
+                                : 'Assign'}
                     </button>
                 </div>
             </div>
@@ -531,12 +438,12 @@ export default function DrawerForm({
                 originalData={
                     stall
                         ? {
-                              stall_number: stall.stall_number,
-                              status: stall.status,
-                              rental_rate: stall.rental_rate || 0,
-                              establishment: stall.establishment,
-                              section_id: stall.section_id,
-                          }
+                            stall_number: stall.stall_number,
+                            status: stall.status,
+                            rental_rate: stall.rental_rate || 0,
+                            establishment: stall.establishment,
+                            section_id: stall.section_id,
+                        }
                         : formData
                 }
                 isLoading={isSubmitting}

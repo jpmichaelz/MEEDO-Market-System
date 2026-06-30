@@ -1,6 +1,6 @@
-import rentalApplication from '@/routes/vendor/rental-application';
 import axios from 'axios';
 import { toast } from 'sonner';
+import rentalApplication from '@/routes/vendor/rental-application';
 import type { Stall, SubmissionData } from '../types';
 
 export class ApiHandler {

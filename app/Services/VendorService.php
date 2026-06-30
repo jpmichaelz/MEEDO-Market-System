@@ -89,9 +89,6 @@ class VendorService
                 'account_status' => 'active',
             ]);
 
-            // Log the approval
-            $this->logActivity('vendor_approved', $vendor, $reviewedBy);
-
             DB::commit();
 
             return $vendor->fresh();
@@ -118,8 +115,7 @@ class VendorService
                 'rejection_reason' => $rejectionReason,
             ]);
 
-            // Log the rejection
-            $this->logActivity('vendor_rejected', $vendor, $reviewedBy);
+            MarketSupervisorLogObserver::rejectedVendor($vendor, $reviewedBy);
 
             DB::commit();
 
@@ -184,20 +180,5 @@ class VendorService
             'rejected_vendors' => Vendor::where('approval_status', 'rejected')->count(),
             'active_vendors' => Vendor::where('account_status', 'active')->count(),
         ];
-    }
-
-    /**
-     * Log activity for vendor actions.
-     */
-    private function logActivity(string $action, Vendor $vendor, int $userId): void
-    {
-        \App\Models\ActivityLog::create([
-            'user_id' => $userId,
-            'action' => $action,
-            'subject_type' => Vendor::class,
-            'subject_id' => $vendor->vendor_id,
-            'description' => "Vendor {$vendor->first_name} {$vendor->last_name} was {$action}",
-            'user_agent' => request()->userAgent(),
-        ]);
     }
 }

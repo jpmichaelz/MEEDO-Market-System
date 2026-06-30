@@ -41,7 +41,7 @@ class PaymentController extends Controller
                         'payment_status' => $payment->rental->payment_status,
                         'notes' => $payment->rental->notes,
                         'vendor' => [
-                            'id' => $payment->rental->vendor->vendor_id,
+                            'vendor_id' => $payment->rental->vendor->vendor_id,
                             'first_name' => $payment->rental->vendor->first_name,
                             'last_name' => $payment->rental->vendor->last_name,
                             'email' => $payment->rental->vendor->email,
@@ -60,11 +60,11 @@ class PaymentController extends Controller
                             'rental_rate' => (float) $payment->rental->stall->rental_rate,
                             'status' => $payment->rental->stall->status,
                             'establishment' => $payment->rental->stall->establishment,
-                            'section' => [
-                                'id' => $payment->rental->stall->section->section_id,
+                            'section' => $payment->rental->stall->section ? [
+                                'section_id' => $payment->rental->stall->section->section_id,
                                 'section_name' => $payment->rental->stall->section->section_name,
                                 'description' => $payment->rental->stall->section->description,
-                            ],
+                            ] : null,
                         ],
                     ],
                     'recorded_by' => $payment->recordedBy ? [

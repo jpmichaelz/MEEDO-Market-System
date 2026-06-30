@@ -4,13 +4,12 @@ export interface Stall {
     id: number;
     stall_number: string;
     status: 'available' | 'occupied' | 'reserved' | 'maintenance';
-    vendor?: string;
+    vendor?: VendorDetails | null;
     vendor_user_id?: number;
     rental_rate?: number;
     establishment: string;
     svg_cell_id: string;
     section_id?: number;
-    vendor_details?: VendorDetails;
 }
 
 export interface VendorDetails {
@@ -21,6 +20,9 @@ export interface VendorDetails {
     contact: string;
     email: string;
     address: string;
+    account_status?: string;
+    approval_status?: string;
+    qr_code?: string | null;
     rental_start_date?: string;
     rental_end_date?: string;
     monthly_rent: number;

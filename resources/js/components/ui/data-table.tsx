@@ -18,6 +18,7 @@ import * as React from "react"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
+import { PhantomLoader } from "@/components/ui/loading/phantom-loader"
 import {
   Table,
   TableBody,
@@ -26,7 +27,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { PhantomLoader } from "@/components/ui/loading/phantom-loader"
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
@@ -36,6 +36,7 @@ interface DataTableProps<TData, TValue> {
   enableRowSelection?: boolean
   loading?: boolean
   emptyMessage?: string
+  getRowClassName?: (row: TData) => string
 }
 
 export function DataTable<TData, TValue>({
@@ -46,6 +47,7 @@ export function DataTable<TData, TValue>({
   enableRowSelection = true,
   loading = false,
   emptyMessage = "No results found.",
+  getRowClassName,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
@@ -197,13 +199,18 @@ export function DataTable<TData, TValue>({
                   </TableRow>
                 ))
               ) : table.getRowModel().rows?.length ? (
-                table.getRowModel().rows.map((row) => (
+                table.getRowModel().rows.map((row) => {
+                  const statusRowClass = getRowClassName?.(row.original) ?? ''
+
+                  return (
                   <TableRow
                     key={row.id}
                     data-state={row.getIsSelected() && "selected"}
                     className={row.getIsSelected() 
                       ? "bg-gradient-to-r from-blue-50 via-blue-50/80 to-indigo-50 dark:from-blue-900/30 dark:via-blue-900/20 dark:to-indigo-900/30 border-l-4 border-l-blue-500 shadow-[inset_0_0_0_1px_rgb(59_130_246_0.1)] dark:shadow-[inset_0_0_0_1px_rgb(59_130_246_0.2)] hover:from-blue-100 hover:via-blue-100/80 hover:to-indigo-100 dark:hover:from-blue-900/40 dark:hover:via-blue-900/30 dark:hover:to-indigo-900/40"
-                      : "hover:bg-slate-50 dark:hover:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800"
+                      : statusRowClass
+                        ? `group transition-colors duration-200 border-b ${statusRowClass}`
+                        : "hover:bg-slate-50 dark:hover:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800"
                     }
                   >
                     {row.getVisibleCells().map((cell) => {
@@ -227,7 +234,8 @@ export function DataTable<TData, TValue>({
                       );
                     })}
                   </TableRow>
-                ))
+                  )
+                })
               ) : (
                 <TableRow>
                   <TableCell colSpan={enhancedColumns.length} className="h-24 text-center">

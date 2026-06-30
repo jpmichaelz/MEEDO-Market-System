@@ -1,3 +1,5 @@
+import { usePage } from '@inertiajs/react';
+import { route } from 'ziggy-js';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -9,9 +11,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
-import { usePage } from '@inertiajs/react';
-import { route } from 'ziggy-js';
-import { VendorRentBillsPageProps } from './type';
+import type { VendorRentBillsPageProps } from './type';
 
 const getStatusColor = (status: string) => {
     switch (status) {

@@ -1,5 +1,5 @@
-import { usePrefetchQuery } from './useApiData';
 import { useEffect, useRef } from 'react';
+import { usePrefetchQuery } from './useApiData';
 
 export function usePrefetchOnHover<T>(
   queryKey: readonly unknown[],

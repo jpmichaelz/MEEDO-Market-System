@@ -6,6 +6,7 @@ use App\Models\RentalApplication;
 use App\Models\RentalBill;
 use App\Models\StallRental;
 use App\Models\User;
+use App\Observers\Logs\MarketSupervisorLogObserver;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -75,6 +76,8 @@ class ApproveRentalApplicationAndCreateTenancy
 
             // Mark application as approved
             $application->markAsApproved($reviewer->user_id, $notes);
+
+            MarketSupervisorLogObserver::approvedRentalApplication($application, $reviewer->user_id);
 
             if ($existingStallRental) {
                 // Reactivate the existing stall rental

@@ -11,6 +11,7 @@ use App\Models\Vendor;
 use App\Observers\DashboardCacheObserver;
 use App\Observers\ReferenceDataObserver;
 use App\Observers\StallRentalObserver;
+use App\Services\ActivityLogCleanupService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->registerObservers();
+        $this->scheduleActivityLogCleanup();
     }
 
     protected function configureDefaults(): void
@@ -65,5 +67,16 @@ class AppServiceProvider extends ServiceProvider
 
         Establishment::observe(ReferenceDataObserver::class);
         Section::observe(ReferenceDataObserver::class);
+    }
+
+    protected function scheduleActivityLogCleanup(): void
+    {
+        if ($this->app->runningInConsole() || $this->app->runningUnitTests()) {
+            return;
+        }
+
+        $this->app->terminating(function (): void {
+            app(ActivityLogCleanupService::class)->cleanIfDue();
+        });
     }
 }

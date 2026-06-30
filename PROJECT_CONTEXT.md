@@ -59,6 +59,26 @@ resources/js/
 └── utils/                 # Utility functions
 ```
 
+### Shared Frontend Constants (resources/js/consts/)
+
+```
+resources/js/consts/
+└── color.ts               # Centralized color and theme constants
+```
+
+`resources/js/consts/color.ts` is the single source of truth for UI color tokens and Tailwind class helpers used across the app. Import via `@/consts/color`. It includes:
+
+- Brand, stall, payment, application, and role status colors
+- **Canonical SVG stall colors** (`STALL_SVG_COLORS`) — all map fill/stroke values derive from here
+- Stall drawer themes (`STALL_DRAWER_STATUS_THEMES`, `getStallDrawerStatusTheme`)
+- Vendor stall drawer themes with icons (`getStallDrawerVendorTheme`)
+- Stall form drawer themes (`STALL_FORM_STATUS_THEMES`, `getStallFormStatusTheme`)
+- Vendor account status badge classes (`getAccountStatusClasses`)
+- Chart, neutral, and semantic color palettes
+- Utility helpers such as `getStallSvgColors`, `getStallStatusColor`, and `getRoleColor`
+
+`resources/js/utils/stallStatus.ts` re-exports `STATUS_COLORS` from `@/consts/color` for backward compatibility. Do not define stall color hex values inline in components.
+
 ## Core Entities & Models
 
 - **User** (primary key: user_id): Represents system users with roles (defined in UserRole enum)

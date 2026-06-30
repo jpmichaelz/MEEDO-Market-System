@@ -1,6 +1,6 @@
-import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import { Head, usePage } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
+import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import PaymentHistoryModal from './Dialogs/PaymentHistoryModal';
 import PaymentsHistoryFilters from './PaymentsHistoryFilters';
 import PaymentsHistoryTable from './PaymentsHistoryTable';

@@ -37,7 +37,9 @@ export default function ManagePayments() {
             `${payment.rental.vendor.first_name} ${payment.rental.vendor.last_name}`.toLowerCase();
         const vendorEmail = payment.rental.vendor.email.toLowerCase();
         const stallNumber = payment.rental.stall.stall_number.toLowerCase();
-        const establishment = payment.rental.stall.establishment.toLowerCase();
+        const establishment = (
+            payment.rental.stall.establishment?.name ?? ''
+        ).toLowerCase();
 
         return (
             vendorName.includes(searchLower) ||

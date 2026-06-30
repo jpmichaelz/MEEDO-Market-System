@@ -4,7 +4,6 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Switch } from '@/components/ui/switch';
-import { PhantomLoader } from '@/components/ui/loading/phantom-loader';
 
 // Generic interfaces for the mobile table component
 export interface MobileTableField<T = Record<string, unknown>> {
@@ -63,7 +62,6 @@ export function MobileViewTable<T extends Record<string, unknown>>({
     getItemName,
     getItemSubtitle,
     className = '',
-    loading = false,
 }: MobileViewTableProps<T>) {
 
     const renderFieldValue = (field: MobileTableField<T>, item: T) => {
@@ -123,11 +121,10 @@ export function MobileViewTable<T extends Record<string, unknown>>({
                         <div
                             key={id}
                             className={`group border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-4 shadow-sm transition-all duration-200
-                            ${
-                                isSelected
+                            ${isSelected
                                     ? 'ring-2 ring-indigo-500/30 bg-indigo-50/40 dark:bg-indigo-900/20'
                                     : 'bg-white dark:bg-slate-900 hover:shadow-md hover:border-slate-300 dark:hover:border-slate-600'
-                            }`}
+                                }`}
                         >
                             {/* Header with Checkbox, ID, Name, and Actions */}
                             <div className="flex items-center justify-between">
@@ -152,10 +149,10 @@ export function MobileViewTable<T extends Record<string, unknown>>({
                                     <div className="flex items-center gap-2">
                                         <Avatar className="h-8 w-8 border border-white shadow-sm ring-1 ring-slate-200 dark:ring-slate-700 dark:border-slate-900 transition-all duration-200 group-hover:scale-105">
                                             <AvatarFallback className="bg-gradient-to-br from-blue-500 to-indigo-500 text-white text-xs font-semibold">
-                                                    {getInitials(
-                                                        String(((item as Record<string, unknown>).vendor as Record<string, unknown>)?.first_name || (item as Record<string, unknown>).first_name || ''),
-                                                        String(((item as Record<string, unknown>).vendor as Record<string, unknown>)?.last_name || (item as Record<string, unknown>).last_name || '')
-                                                    )}
+                                                {getInitials(
+                                                    String(((item as Record<string, unknown>).vendor as Record<string, unknown>)?.first_name || (item as Record<string, unknown>).first_name || ''),
+                                                    String(((item as Record<string, unknown>).vendor as Record<string, unknown>)?.last_name || (item as Record<string, unknown>).last_name || '')
+                                                )}
                                             </AvatarFallback>
                                         </Avatar>
                                         <div>
@@ -209,8 +206,8 @@ export function MobileViewTable<T extends Record<string, unknown>>({
                                 <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-700">
                                     <div className="flex items-center gap-4">
                                         {statusFields.map((statusField) => {
-                                        const value = (item as Record<string, unknown>)[statusField.key];
-                                        return (
+                                            const value = (item as Record<string, unknown>)[statusField.key];
+                                            return (
                                                 <div key={statusField.key}>
                                                     <span className="text-xs font-medium text-muted-foreground block mb-1">
                                                         {statusField.label}
@@ -230,8 +227,8 @@ export function MobileViewTable<T extends Record<string, unknown>>({
                                                         statusField.renderValue(value, item)
                                                     ) : (
                                                         <span className="text-xs font-medium text-slate-900 dark:text-slate-100">
-                                                        {String(value ?? 'N/A')}
-                                                    </span>
+                                                            {String(value ?? 'N/A')}
+                                                        </span>
                                                     )}
                                                 </div>
                                             );

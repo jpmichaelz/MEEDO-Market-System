@@ -36,12 +36,17 @@ export interface Payment {
             stall_number: string;
             rental_rate: number;
             status: string;
-            establishment: string;
+            establishment: {
+                id: number;
+                name: string;
+                created_at: string;
+                updated_at: string;
+            } | null;
             section: {
                 id: number;
                 section_name: string;
                 description: string;
-            };
+            } | null;
         };
     };
     recorded_by: {

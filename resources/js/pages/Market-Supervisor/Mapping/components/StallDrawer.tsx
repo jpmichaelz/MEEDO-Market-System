@@ -1,8 +1,13 @@
 import { router } from '@inertiajs/react';
 import { route } from 'ziggy-js';
 
-import type { Stall, StallColors } from '../types';
-import { STATUS_COLORS } from '../types';
+import {
+    getAccountStatusClasses,
+    getStallDrawerStatusTheme,
+    getStallSvgColors,
+} from '@/consts/color';
+
+import type { Stall } from '../types';
 
 interface StallDrawerProps {
     stall: Stall;
@@ -10,65 +15,23 @@ interface StallDrawerProps {
     onClose: () => void;
 }
 
+function formatStatusLabel(status: string): string {
+    return status.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
 export default function StallDrawer({
     stall,
     onEditStall,
     onClose,
 }: StallDrawerProps) {
-    const getStallColors = (status: string): StallColors =>
-        STATUS_COLORS[status] ?? STATUS_COLORS.available;
-
     const isOccupied = stall.status === 'occupied';
-    const vendorDetails = stall.vendor_details;
+    const vendorDetails = stall.vendor ?? null;
+    const qrCodeUrl = vendorDetails?.qr_code
+        ? `/storage/qrcodes/${vendorDetails.qr_code}`
+        : null;
     const canEditStall = stall.status === 'available';
 
-    // Status-specific header themes
-    const getStatusTheme = (status: string) => {
-        switch (status) {
-            case 'available':
-                return {
-                    background:
-                        'bg-gradient-to-r from-green-100 to-emerald-100 dark:from-green-900 dark:to-emerald-800',
-                    title: 'text-green-700 dark:text-green-300',
-                    subtitle: 'text-green-800/80 dark:text-green-200/80',
-                    content: 'bg-green-50 dark:bg-green-900/20',
-                };
-            case 'occupied':
-                return {
-                    background:
-                        'bg-gradient-to-r from-red-100 to-rose-100 dark:from-red-900 dark:to-rose-800',
-                    title: 'text-red-700 dark:text-red-300',
-                    subtitle: 'text-red-800/80 dark:text-red-200/80',
-                    content: 'bg-red-50 dark:bg-red-900/20',
-                };
-            case 'reserved':
-                return {
-                    background:
-                        'bg-gradient-to-r from-amber-100 to-yellow-100 dark:from-amber-900 dark:to-yellow-800',
-                    title: 'text-amber-700 dark:text-amber-300',
-                    subtitle: 'text-amber-800/80 dark:text-amber-200/80',
-                    content: 'bg-amber-50 dark:bg-amber-900/20',
-                };
-            case 'maintenance':
-                return {
-                    background:
-                        'bg-gradient-to-r from-gray-100 to-slate-100 dark:from-gray-900 dark:to-slate-800',
-                    title: 'text-gray-700 dark:text-gray-300',
-                    subtitle: 'text-gray-800/80 dark:text-gray-200/80',
-                    content: 'bg-gray-50 dark:bg-gray-900/20',
-                };
-            default:
-                return {
-                    background:
-                        'bg-gradient-to-r from-gray-100 to-gray-200 dark:from-gray-900 dark:to-gray-800',
-                    title: 'text-gray-700',
-                    subtitle: 'text-gray-800/80',
-                    content: 'bg-gray-50 dark:bg-gray-900/20',
-                };
-        }
-    };
-
-    const headerTheme = getStatusTheme(stall.status);
+    const headerTheme = getStallDrawerStatusTheme(stall.status);
 
     return (
         <div className="flex flex-col h-full animate-slideIn">
@@ -81,8 +44,8 @@ export default function StallDrawer({
                     <div
                         className="w-5 h-5 rounded-full transition-all duration-300 animate-pulse relative"
                         style={{
-                            background: getStallColors(stall.status).fill,
-                            border: `2px solid ${getStallColors(stall.status).stroke}`,
+                            background: getStallSvgColors(stall.status).fill,
+                            border: `2px solid ${getStallSvgColors(stall.status).stroke}`,
                         }}
                     >
                         {stall?.id && (
@@ -102,23 +65,22 @@ export default function StallDrawer({
                             {/* Status Badge */}
                             <span
                                 className={`text-xs bg-blue-500 font-semibold px-2 py-1 rounded-full shadow-sm
-                    ${
-                        !stall?.id
-                            ? 'bg-gray-400 text-white'
-                            : stall.status === 'occupied'
-                              ? 'bg-red-500 text-white'
-                              : stall.status === 'reserved'
-                                ? 'bg-yellow-500 text-white'
-                                : 'bg-green-500 text-white'
-                    }`}
+                    ${!stall?.id
+                                        ? 'bg-gray-400 text-white'
+                                        : stall.status === 'occupied'
+                                            ? 'bg-red-500 text-white'
+                                            : stall.status === 'reserved'
+                                                ? 'bg-yellow-500 text-white'
+                                                : 'bg-green-500 text-white'
+                                    }`}
                             >
                                 {!stall?.id
                                     ? 'Not Assigned'
                                     : stall.status === 'occupied'
-                                      ? 'Occupied'
-                                      : stall.status === 'reserved'
-                                        ? 'Reserved'
-                                        : 'Available'}
+                                        ? 'Occupied'
+                                        : stall.status === 'reserved'
+                                            ? 'Reserved'
+                                            : 'Available'}
                             </span>
                         </h2>
 
@@ -168,15 +130,14 @@ export default function StallDrawer({
                 >
                     <div className="flex items-center gap-2">
                         <span
-                            className={`inline-flex px-3 py-2 rounded-full text-sm font-bold uppercase transition-all duration-300 ${
-                                stall.status === 'available'
-                                    ? 'bg-green-100 text-green-700 border border-green-300'
-                                    : stall.status === 'occupied'
-                                      ? 'bg-red-100 text-red-700 border border-red-300'
-                                      : stall.status === 'reserved'
+                            className={`inline-flex px-3 py-2 rounded-full text-sm font-bold uppercase transition-all duration-300 ${stall.status === 'available'
+                                ? 'bg-green-100 text-green-700 border border-green-300'
+                                : stall.status === 'occupied'
+                                    ? 'bg-red-100 text-red-700 border border-red-300'
+                                    : stall.status === 'reserved'
                                         ? 'bg-amber-100 text-amber-700 border border-amber-300'
                                         : 'bg-gray-200 text-gray-700 border border-gray-300'
-                            }`}
+                                }`}
                         >
                             {stall.status === 'available' && 'Available'}
                             {stall.status === 'occupied' && 'Occupied'}
@@ -196,93 +157,74 @@ export default function StallDrawer({
 
                 {/* Dynamic Content Based on Status */}
                 {isOccupied && vendorDetails ? (
-                    /* Occupied Stall - Show Vendor Details */
-                    <div className="space-y-4 animate-fadeIn">
-                        <div className="bg-white dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600 p-4">
-                            <h3 className="text-sm font-bold text-gray-700 dark:text-gray-300 mb-4 flex items-center gap-2">
-                                <svg
-                                    className="w-5 h-5 text-blue-600"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth={2}
-                                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                                    />
-                                </svg>
-                                Vendor Information
-                            </h3>
-                            <div className="space-y-3">
-                                <div>
-                                    <p className="text-xs text-gray-500 dark:text-gray-400 font-semibold uppercase">
-                                        Name
-                                    </p>
-                                    <p className="text-base font-semibold text-gray-900 dark:text-white">
-                                        {vendorDetails.name}
-                                    </p>
-                                </div>
-                                {vendorDetails.business_name !== 'N/A' && (
-                                    <div>
-                                        <p className="text-xs text-gray-500 dark:text-gray-400 font-semibold uppercase">
-                                            Business
-                                        </p>
-                                        <p className="text-sm text-gray-900 dark:text-white">
-                                            {vendorDetails.business_name}
-                                        </p>
-                                    </div>
-                                )}
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div>
-                                        <p className="text-xs text-gray-500 dark:text-gray-400 font-semibold uppercase">
-                                            Contact
-                                        </p>
-                                        <p className="text-sm text-gray-900 dark:text-white">
-                                            {vendorDetails.contact}
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <p className="text-xs text-gray-500 dark:text-gray-400 font-semibold uppercase">
-                                            Email
-                                        </p>
-                                        <p className="text-sm text-gray-900 dark:text-white truncate">
-                                            {vendorDetails.email}
-                                        </p>
-                                    </div>
-                                </div>
-                                {vendorDetails.rental_start_date && (
-                                    <div className="grid grid-cols-2 gap-4">
-                                        <div>
-                                            <p className="text-xs text-gray-500 dark:text-gray-400 font-semibold uppercase">
-                                                Start Date
-                                            </p>
-                                            <p className="text-sm text-gray-900 dark:text-white">
-                                                {
-                                                    vendorDetails.rental_start_date
-                                                }
+                    <div className="space-y-3 animate-fadeIn">
+                        <div className="overflow-hidden rounded-lg border border-red-200 bg-white dark:border-red-800/60 dark:bg-gray-800">
+                            <div className="border-b border-red-100 bg-red-50 px-3 py-2 dark:border-red-900/40 dark:bg-red-950/40">
+                                <p className="text-[11px] font-bold uppercase tracking-wider text-red-700 dark:text-red-300">
+                                    Occupied Vendor
+                                </p>
+                            </div>
+
+                            <div className="flex items-start gap-3 p-3">
+                                <div className="shrink-0 rounded-lg border border-gray-200 bg-white p-1.5 dark:border-gray-600 dark:bg-gray-900">
+                                    {qrCodeUrl ? (
+                                        <img
+                                            src={qrCodeUrl}
+                                            alt={`QR code for ${vendorDetails.name}`}
+                                            className="h-14 w-14 object-contain"
+                                        />
+                                    ) : (
+                                        <div className="flex h-14 w-14 items-center justify-center rounded-md bg-gray-50 dark:bg-gray-800">
+                                            <p className="px-1 text-center text-[10px] leading-tight text-gray-400">
+                                                No QR
                                             </p>
                                         </div>
-                                        {vendorDetails.rental_end_date && (
-                                            <div>
-                                                <p className="text-xs text-gray-500 dark:text-gray-400 font-semibold uppercase">
-                                                    End Date
+                                    )}
+                                </div>
+
+                                <div className="min-w-0 flex-1 space-y-2">
+                                    <div>
+                                        <p className="truncate text-sm font-semibold text-gray-900 dark:text-white">
+                                            {vendorDetails.name}
+                                        </p>
+                                        {vendorDetails.business_name !==
+                                            'N/A' && (
+                                                <p className="truncate text-xs text-gray-500 dark:text-gray-400">
+                                                    {vendorDetails.business_name}
                                                 </p>
-                                                <p className="text-sm text-gray-900 dark:text-white">
-                                                    {
-                                                        vendorDetails.rental_end_date
-                                                    }
-                                                </p>
-                                            </div>
-                                        )}
+                                            )}
                                     </div>
-                                )}
+
+                                    <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+                                        <div>
+                                            <dt className="font-semibold uppercase tracking-wide text-gray-400">
+                                                Stall
+                                            </dt>
+                                            <dd className="font-medium text-gray-800 dark:text-gray-200">
+                                                {stall.stall_number}
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt className="font-semibold uppercase tracking-wide text-gray-400">
+                                                Status
+                                            </dt>
+                                            <dd>
+                                                <span
+                                                    className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${getAccountStatusClasses(vendorDetails.account_status)}`}
+                                                >
+                                                    {formatStatusLabel(
+                                                        vendorDetails.account_status ??
+                                                        'unknown',
+                                                    )}
+                                                </span>
+                                            </dd>
+                                        </div>
+                                    </dl>
+                                </div>
                             </div>
                         </div>
 
-                        {/* Action Buttons for Occupied Stall */}
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid grid-cols-2 gap-2">
                             <button
                                 onClick={() =>
                                     router.visit(
@@ -297,7 +239,7 @@ export default function StallDrawer({
                                         },
                                     )
                                 }
-                                className="px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-sm font-semibold flex items-center justify-center gap-2"
+                                className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
                             >
                                 <svg
                                     className="w-4 h-4"
@@ -328,7 +270,7 @@ export default function StallDrawer({
                                         },
                                     )
                                 }
-                                className="px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition text-sm font-semibold flex items-center justify-center gap-2"
+                                className="flex items-center justify-center gap-2 rounded-lg bg-green-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700"
                             >
                                 <svg
                                     className="w-4 h-4"
@@ -354,13 +296,12 @@ export default function StallDrawer({
                             className={`${stall.status === 'available' ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800' : stall.status === 'reserved' ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800' : 'bg-gray-50 dark:bg-gray-900/20 border-gray-200 dark:border-gray-800'} border rounded-lg p-6 text-center`}
                         >
                             <div
-                                className={`w-12 h-12 mx-auto mb-3 rounded-full flex items-center justify-center ${
-                                    stall.status === 'available'
-                                        ? 'bg-green-100 text-green-600 dark:bg-green-800 dark:text-green-400'
-                                        : stall.status === 'reserved'
-                                          ? 'bg-amber-100 text-amber-600 dark:bg-amber-800 dark:text-amber-400'
-                                          : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
-                                }`}
+                                className={`w-12 h-12 mx-auto mb-3 rounded-full flex items-center justify-center ${stall.status === 'available'
+                                    ? 'bg-green-100 text-green-600 dark:bg-green-800 dark:text-green-400'
+                                    : stall.status === 'reserved'
+                                        ? 'bg-amber-100 text-amber-600 dark:bg-amber-800 dark:text-amber-400'
+                                        : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                                    }`}
                             >
                                 {stall.status === 'available' && (
                                     <svg
@@ -404,13 +345,12 @@ export default function StallDrawer({
                                 )}
                             </div>
                             <p
-                                className={`text-base font-semibold ${
-                                    stall.status === 'available'
-                                        ? 'text-green-800 dark:text-green-200'
-                                        : stall.status === 'reserved'
-                                          ? 'text-amber-800 dark:text-amber-200'
-                                          : 'text-gray-800 dark:text-gray-200'
-                                }`}
+                                className={`text-base font-semibold ${stall.status === 'available'
+                                    ? 'text-green-800 dark:text-green-200'
+                                    : stall.status === 'reserved'
+                                        ? 'text-amber-800 dark:text-amber-200'
+                                        : 'text-gray-800 dark:text-gray-200'
+                                    }`}
                             >
                                 {stall.status === 'available' &&
                                     'No vendor is currently renting this stall.'}
@@ -420,13 +360,12 @@ export default function StallDrawer({
                                     'This stall is under maintenance.'}
                             </p>
                             <p
-                                className={`text-sm mt-1 ${
-                                    stall.status === 'available'
-                                        ? 'text-green-600 dark:text-green-400'
-                                        : stall.status === 'reserved'
-                                          ? 'text-amber-600 dark:text-amber-400'
-                                          : 'text-gray-600 dark:text-gray-400'
-                                }`}
+                                className={`text-sm mt-1 ${stall.status === 'available'
+                                    ? 'text-green-600 dark:text-green-400'
+                                    : stall.status === 'reserved'
+                                        ? 'text-amber-600 dark:text-amber-400'
+                                        : 'text-gray-600 dark:text-gray-400'
+                                    }`}
                             >
                                 {stall.status === 'available' &&
                                     'This stall is available for assignment.'}
@@ -485,8 +424,8 @@ export default function StallDrawer({
                         {stall.status === 'occupied'
                             ? 'Occupied'
                             : stall.status === 'reserved'
-                              ? 'Reserved'
-                              : 'Under Maintenance'}
+                                ? 'Reserved'
+                                : 'Under Maintenance'}
                     </div>
                 )}
 

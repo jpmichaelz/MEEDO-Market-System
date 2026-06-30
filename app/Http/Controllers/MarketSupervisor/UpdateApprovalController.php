@@ -8,6 +8,7 @@ use App\Models\RentalApplication;
 use App\Models\Staff;
 use App\Models\User;
 use App\Notifications\VendorApprovedAlert;
+use App\Observers\Logs\MarketSupervisorLogObserver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -72,6 +73,14 @@ class UpdateApprovalController extends Controller
                 $vendorName = $vendor->first_name.' '.$vendor->last_name;
 
                 if ($request->approval_status === 'approved') {
+                    if ($vendor->vendor->letterOfIntent) {
+                        MarketSupervisorLogObserver::approvedLetterOfIntent(
+                            $vendor->vendor->letterOfIntent,
+                            $vendor->vendor,
+                            $auth->user_id
+                        );
+                    }
+
                     $vendor->notify(new VendorApprovedAlert($vendorName));
                     \Log::info('Vendor approval database notification sent', ['vendor_id' => $vendor->user_id, 'vendor_name' => $vendorName]);
                 } elseif ($request->approval_status === 'pending') {

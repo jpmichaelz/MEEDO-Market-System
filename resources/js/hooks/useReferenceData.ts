@@ -4,8 +4,8 @@ import { useEffect } from 'react';
 import { queryKeys } from './useApiData';
 
 export interface ReferenceData {
-    establishments: any[];
-    sections: any[];
+    establishments: unknown[] | null;
+    sections: unknown[] | null;
     locations: Record<string, string>;
 }
 

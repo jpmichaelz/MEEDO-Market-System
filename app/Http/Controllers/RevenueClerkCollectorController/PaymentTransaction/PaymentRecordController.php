@@ -17,6 +17,7 @@ class PaymentRecordController extends Controller
     {
         return match ($establishment) {
             'public_market' => 'Public Market',
+
             'public_gymnasium' => 'Public Gymnasium',
             'lambago_cafe' => 'Lambago Cafe',
             'bus_terminal' => 'Bus Terminal',
