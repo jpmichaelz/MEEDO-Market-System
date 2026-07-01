@@ -46,7 +46,7 @@ class PaymentRecordController extends Controller
 
             foreach ($user->vendor->stallRentals as $rental) {
                 $currentMonthBill = $rental->rentalBills
-                    ->first(fn ($bill) => $bill->billing_month?->isSameMonth(now()));
+                    ->first(fn($bill) => $bill->billing_month?->isSameMonth(now()));
 
                 $monthlyAmount = (float) ($currentMonthBill?->amount_due ?? $rental->monthly_rent ?? 0);
                 $balance = $currentMonthBill
@@ -68,9 +68,9 @@ class PaymentRecordController extends Controller
 
                 $report[] = [
                     'id' => $rental->rental_id,
-                    'referenceNumber' => 'RNT-'.str_pad($rental->rental_id, 6, '0', STR_PAD_LEFT),
+                    'referenceNumber' => 'RNT-' . str_pad($rental->rental_id, 6, '0', STR_PAD_LEFT),
                     'vendorId' => (string) $user->vendor->vendor_id,
-                    'vendorName' => $user->vendor->first_name.' '.$user->vendor->last_name,
+                    'vendorName' => $user->vendor->first_name . ' ' . $user->vendor->last_name,
                     'vendorEmail' => $user->vendor->email ?? 'no-email@example.com',
                     'vendorContact' => $user->vendor->contact_number ?? '-',
                     'vendorAccountStatus' => $user->vendor->account_status ?? 'active',

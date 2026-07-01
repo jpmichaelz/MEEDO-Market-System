@@ -361,9 +361,6 @@ export default function PaymentTransactionList({
                                                                         Full
                                                                         Paid
                                                                     </span>
-                                                                    <span className="sm:inline">
-                                                                        Paid
-                                                                    </span>
                                                                 </span>
                                                                 <span className="text-[10px] text-gray-500 dark:text-gray-400">
                                                                     {formatFilipinoDate(

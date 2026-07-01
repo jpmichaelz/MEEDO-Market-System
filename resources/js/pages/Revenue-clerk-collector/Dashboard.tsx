@@ -41,13 +41,7 @@ export default function RevenueDashboard({
     pendingCollection,
 }: RevenueDashboardProps) {
     const handleExportCSV = () => {
-        const headers = [
-            'Reference',
-            'Vendor',
-            'Amount',
-            'Status',
-            'Due Date',
-        ];
+        const headers = ['Reference', 'Vendor', 'Amount', 'Status', 'Due Date'];
         const rows = pendingCollection.map((item) =>
             [
                 item.reference,
@@ -88,7 +82,7 @@ export default function RevenueDashboard({
                                 <PaymentDistribution stats={stats} />
                             </div>
 
-                            <CompactRecentActivities limit={3} />
+                            <CompactRecentActivities limit={5} />
                         </div>
                     </div>
                 </div>

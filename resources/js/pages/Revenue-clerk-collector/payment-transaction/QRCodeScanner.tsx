@@ -14,10 +14,7 @@ import { useEffect, useState } from 'react';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
 
-import {
-    parseVendorQr,
-    type VendorQrPayload,
-} from './handler/QRcodeHandler';
+import { parseVendorQr, type VendorQrPayload } from './handler/QRcodeHandler';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/rcc/dashboard' },
@@ -34,8 +31,9 @@ export default function QRCodeScanner() {
     const [status, setStatus] = useState<ScanStatus>('scanning');
     const [error, setError] = useState<string | null>(null);
     const [manualInput, setManualInput] = useState('');
-    const [scannedVendor, setScannedVendor] =
-        useState<VendorQrPayload | null>(null);
+    const [scannedVendor, setScannedVendor] = useState<VendorQrPayload | null>(
+        null,
+    );
 
     useEffect(() => {
         const scanner = new Html5QrcodeScanner(
@@ -66,7 +64,7 @@ export default function QRCodeScanner() {
                 setStatus('success');
                 setError(null);
 
-                scanner.clear().catch(() => { });
+                scanner.clear().catch(() => {});
             },
             () => {
                 // Ignore scan errors while scanning
@@ -74,7 +72,7 @@ export default function QRCodeScanner() {
         );
 
         return () => {
-            scanner.clear().catch(() => { });
+            scanner.clear().catch(() => {});
         };
     }, []);
 
@@ -186,7 +184,9 @@ export default function QRCodeScanner() {
                                                 <div className="mt-1 flex items-center gap-2 text-[11px] text-gray-500 dark:text-gray-400">
                                                     <span>
                                                         ID:
-                                                        {scannedVendor.vendor_id}
+                                                        {
+                                                            scannedVendor.vendor_id
+                                                        }
                                                     </span>
 
                                                     <span className="text-emerald-600 dark:text-emerald-400">
@@ -297,9 +297,7 @@ export default function QRCodeScanner() {
                                     <div className="flex items-start gap-2">
                                         <Clock3 className="mt-0.5 h-4 w-4 text-gray-500" />
 
-                                        <p>
-                                            Session expires after inactivity.
-                                        </p>
+                                        <p>Session expires after inactivity.</p>
                                     </div>
                                 </div>
                             </div>

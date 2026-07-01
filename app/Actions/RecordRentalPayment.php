@@ -95,7 +95,7 @@ class RecordRentalPayment
             && in_array($currentMonthBill->status, ['pending', 'overdue', 'partial'], true)
         ) {
             $otherBills = $outstandingBills
-                ->filter(fn (RentalBill $bill) => $bill->bill_id !== $currentMonthBill->bill_id)
+                ->filter(fn(RentalBill $bill) => $bill->bill_id !== $currentMonthBill->bill_id)
                 ->values();
 
             return collect([$currentMonthBill])->concat($otherBills);
