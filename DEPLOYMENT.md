@@ -1,6 +1,7 @@
 # MEEDO Market System - Production Deployment Guide
 
 ## ✅ Completed Tasks
+
 - [x] Fixed frontend build errors (syntax issues in React components)
 - [x] Set up proper production environment variables
 - [x] Set up production caching and optimization
@@ -8,14 +9,18 @@
 ## 🚀 Pre-Deployment Checklist
 
 ### 1. Environment Configuration
+
 Your `.env` file is now configured for production with:
+
 - `APP_ENV=production`
 - `APP_DEBUG=false`
 - Redis caching enabled
 - Production mail settings (needs your actual SMTP credentials)
 
 ### 2. Database Setup
+
 Before deployment, ensure:
+
 ```bash
 # Update these values in your .env file
 DB_HOST=your-production-db-host
@@ -28,7 +33,9 @@ php artisan migrate --force
 ```
 
 ### 3. File Storage
+
 Set up production file storage:
+
 ```bash
 # Create symbolic links
 php artisan storage:link
@@ -41,7 +48,9 @@ php artisan storage:link
 ```
 
 ### 4. Queue System
+
 Configure queue workers:
+
 ```bash
 # Install supervisor to manage queue workers
 # Add this to your supervisor config:
@@ -53,12 +62,14 @@ Configure queue workers:
 ```
 
 ### 5. SSL & Security
+
 - Install SSL certificate (Let's Encrypt recommended)
 - Configure web server (Nginx/Apache) for HTTPS
 - Set up firewall rules
 - Configure CSP headers if needed
 
 ### 6. Monitoring & Logging
+
 ```bash
 # Set up log rotation
 # Monitor application logs: tail -f storage/logs/laravel.log
@@ -70,6 +81,7 @@ php artisan pail --timeout=0
 ## 🛠️ Deployment Commands
 
 ### Zero Downtime Deployment
+
 ```bash
 # Put app in maintenance mode
 php artisan down
@@ -97,6 +109,7 @@ php artisan up
 ```
 
 ### Post-Deployment Verification
+
 ```bash
 # Check application status
 php artisan about
@@ -114,6 +127,7 @@ php artisan queue:monitor
 ## 📋 Production Requirements
 
 ### Server Requirements
+
 - PHP 8.3+
 - MySQL 8.0+ or MariaDB 10.3+
 - Redis 6.0+
@@ -122,6 +136,7 @@ php artisan queue:monitor
 - SSL Certificate
 
 ### PHP Extensions Required
+
 - php-fpm
 - php-mysql
 - php-redis
@@ -135,6 +150,7 @@ php artisan queue:monitor
 ### Web Server Configuration
 
 #### Nginx Example
+
 ```nginx
 server {
     listen 443 ssl http2;
@@ -200,16 +216,19 @@ AWS_BUCKET=your-s3-bucket
 ## 📊 Monitoring & Maintenance
 
 ### Daily Tasks
+
 - Check application logs
 - Monitor disk space
 - Verify queue workers are running
 
 ### Weekly Tasks
+
 - Run security updates
 - Check backup integrity
 - Monitor performance metrics
 
 ### Monthly Tasks
+
 - Update dependencies
 - Review security advisories
 - Optimize database performance
@@ -217,12 +236,14 @@ AWS_BUCKET=your-s3-bucket
 ## 🆘 Troubleshooting
 
 ### Common Issues
+
 1. **500 errors**: Check `storage/logs/laravel.log`
 2. **Queue not processing**: Verify Redis connection and queue workers
 3. **File upload issues**: Check `storage:link` and permissions
 4. **Slow performance**: Clear caches, check database queries
 
 ### Emergency Commands
+
 ```bash
 # Clear all caches
 php artisan optimize:clear
@@ -239,6 +260,7 @@ php artisan about
 **Your application is now ready for production deployment!** 🎉
 
 Make sure to:
+
 1. Update all placeholder values in `.env`
 2. Set up SSL certificate
 3. Configure your web server

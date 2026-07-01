@@ -3,26 +3,31 @@
 ## 🧠 General Principles
 
 ### Clean Architecture
+
 - Maintain clear separation between layers (presentation, business logic, data)
 - Dependencies should point inward (domain → application → infrastructure)
 - Use dependency injection to promote loose coupling
 
 ### Separation of Concerns
+
 - Each component/class should have a single responsibility
 - Keep business logic separate from presentation logic
 - Separate data access from business rules
 
 ### DRY Principle
+
 - Extract common functionality into reusable components/services
 - Use inheritance and composition appropriately
 - Avoid code duplication through proper abstraction
 
 ### Modularity and Reusability
+
 - Build small, focused components that can be composed
 - Create utility functions for common operations
 - Design services that can be easily extended
 
 ### Readability and Maintainability
+
 - Write self-documenting code with clear naming conventions
 - Use consistent formatting and style
 - Add meaningful comments only when necessary
@@ -70,6 +75,7 @@ resources/js/
 ## ⚙️ Backend Guidelines (Laravel)
 
 ### Thin Controllers
+
 - Controllers should only handle HTTP concerns
 - Delegate business logic to services or actions
 - Keep methods focused and small (max 15-20 lines)
@@ -80,7 +86,7 @@ class VendorController extends Controller
     public function store(CreateVendorRequest $request, VendorService $service)
     {
         $vendor = $service->create($request->validated());
-        
+
         return redirect()->route('vendors.show', $vendor)
             ->with('success', 'Vendor created successfully.');
     }
@@ -88,6 +94,7 @@ class VendorController extends Controller
 ```
 
 ### Service Layer Architecture
+
 - Create service classes for complex business logic
 - Use dependency injection for service dependencies
 - Keep services focused on specific domains
@@ -99,18 +106,19 @@ class VendorService
         private VendorRepository $repository,
         private EventDispatcher $events
     ) {}
-    
+
     public function create(array $data): Vendor
     {
         $vendor = $this->repository->create($data);
         $this->events->dispatch(new VendorCreated($vendor));
-        
+
         return $vendor;
     }
 }
 ```
 
 ### Repository Pattern
+
 - Abstract data access logic from business logic
 - Use interfaces for repository contracts
 - Implement specific repository classes
@@ -129,12 +137,13 @@ class VendorRepository implements VendorRepositoryInterface
     {
         return Vendor::create($data);
     }
-    
+
     // ... other methods
 }
 ```
 
 ### Form Request Validation
+
 - Create dedicated form request classes for validation
 - Include both validation rules and custom error messages
 - Use array-based validation rules for consistency
@@ -150,7 +159,7 @@ class CreateVendorRequest extends FormRequest
             'phone' => ['required', 'string', 'max:20'],
         ];
     }
-    
+
     public function messages(): array
     {
         return [
@@ -161,6 +170,7 @@ class CreateVendorRequest extends FormRequest
 ```
 
 ### Eloquent ORM Best Practices
+
 - Use mass assignment protection with `$fillable`
 - Define relationships with proper return types
 - Use eager loading to prevent N+1 queries
@@ -175,7 +185,7 @@ class Vendor extends Model
         'phone',
         'status',
     ];
-    
+
     protected function casts(): array
     {
         return [
@@ -184,12 +194,12 @@ class Vendor extends Model
             'updated_at' => 'datetime',
         ];
     }
-    
+
     public function stalls(): HasMany
     {
         return $this->hasMany(Stall::class);
     }
-    
+
     public function activeStalls(): HasMany
     {
         return $this->hasMany(Stall::class)->where('status', 'active');
@@ -198,11 +208,13 @@ class Vendor extends Model
 ```
 
 ### Database Relationships
+
 - Use descriptive relationship method names
 - Define foreign key constraints in migrations
 - Use proper relationship types (hasOne, hasMany, belongsTo, etc.)
 
 ### API/Response Structure
+
 - Use consistent response format
 - Include proper HTTP status codes
 - Return JSON responses with proper structure
@@ -218,16 +230,19 @@ return response()->json([
 ## 🔐 Security Best Practices
 
 ### Input Validation and Sanitization
+
 - Always validate user input using Form Requests
 - Use Laravel's built-in validation rules
 - Sanitize data before storage
 
 ### CSRF Protection
+
 - Use Laravel's CSRF middleware for all state-changing routes
 - Include CSRF tokens in all forms
 - Verify CSRF tokens for API requests
 
 ### Authentication & Authorization
+
 - Use Laravel's built-in authentication features
 - Implement policies for resource authorization
 - Use gates for general authorization checks
@@ -239,7 +254,7 @@ class VendorPolicy
     {
         return $user->id === $vendor->user_id || $user->isAdmin();
     }
-    
+
     public function delete(User $user, Vendor $vendor): bool
     {
         return $user->isAdmin();
@@ -248,16 +263,19 @@ class VendorPolicy
 ```
 
 ### Password Hashing
+
 - Never store plain text passwords
 - Use Laravel's built-in `Hash` facade
 - Implement password strength requirements
 
 ### Environment Variable Usage
+
 - Store sensitive data in `.env` files
 - Access environment variables through config files
 - Never expose environment variables in frontend code
 
 ### XSS and SQL Injection Prevention
+
 - Use Eloquent ORM or Query Builder for database operations
 - Escape output in Blade templates using `{{ }}`
 - Use Laravel's built-in CSRF protection
@@ -265,6 +283,7 @@ class VendorPolicy
 ## ⚛️ Frontend Guidelines (React + Inertia)
 
 ### Functional Components and Hooks
+
 - Use functional components exclusively
 - Prefer hooks over class components
 - Use custom hooks for reusable logic
@@ -274,29 +293,32 @@ const useVendorStalls = (vendorId: number) => {
     const [stalls, setStalls] = useState<Stall[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    
+
     useEffect(() => {
         fetchVendorStalls(vendorId)
             .then(setStalls)
             .catch(setError)
             .finally(() => setLoading(false));
     }, [vendorId]);
-    
+
     return { stalls, loading, error };
 };
 ```
 
 ### Component Modularization
+
 - Create small, focused components
 - Use composition over inheritance
 - Extract reusable logic into custom hooks
 
 ### Custom Hooks Usage
+
 - Create custom hooks for complex state logic
 - Use descriptive hook names starting with `use`
 - Keep hooks focused on single concerns
 
 ### State Management Practices
+
 - Use local state for component-specific data
 - Use Inertia props for shared application state
 - Implement proper loading and error states
@@ -305,10 +327,10 @@ const useVendorStalls = (vendorId: number) => {
 const VendorDashboard = ({ vendor }: PageProps) => {
     const [selectedStall, setSelectedStall] = useState<Stall | null>(null);
     const { stalls, loading, error } = useVendorStalls(vendor.id);
-    
+
     if (loading) return <LoadingSpinner />;
     if (error) return <ErrorMessage message={error} />;
-    
+
     return (
         <div>
             <StallList stalls={stalls} onSelect={setSelectedStall} />
@@ -319,6 +341,7 @@ const VendorDashboard = ({ vendor }: PageProps) => {
 ```
 
 ### API Service Layer
+
 - Create service functions for API calls
 - Use proper error handling and loading states
 - Implement request/response interceptors
@@ -330,18 +353,23 @@ export const createVendor = async (data: CreateVendorData): Promise<Vendor> => {
     return response.props.vendor as Vendor;
 };
 
-export const updateVendor = async (id: number, data: UpdateVendorData): Promise<Vendor> => {
+export const updateVendor = async (
+    id: number,
+    data: UpdateVendorData,
+): Promise<Vendor> => {
     const response = await router.put(`/vendors/${id}`, data);
     return response.props.vendor as Vendor;
 };
 ```
 
 ### Error and Loading Handling
+
 - Implement proper loading states for async operations
 - Display user-friendly error messages
 - Use toast notifications for feedback
 
 ### Proper Inertia Usage
+
 - Use Inertia links and forms for navigation
 - Implement proper prop passing and validation
 - Handle back navigation correctly
@@ -353,12 +381,12 @@ const VendorForm = ({ vendor }: PageProps) => {
         email: vendor?.email || '',
         phone: vendor?.phone || '',
     });
-    
+
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         post(vendor ? `/vendors/${vendor.id}` : '/vendors');
     };
-    
+
     return (
         <form onSubmit={handleSubmit}>
             <Input
@@ -379,6 +407,7 @@ const VendorForm = ({ vendor }: PageProps) => {
 ## 🎨 Styling & UI/UX
 
 ### Design System
+
 - Define consistent color palette
 - Use standardized typography scale
 - Implement spacing system
@@ -416,6 +445,7 @@ const VendorForm = ({ vendor }: PageProps) => {
 ```
 
 ### Responsive Design (Mobile-First)
+
 - Start with mobile layouts and progressively enhance
 - Use CSS Grid and Flexbox for layouts
 - Implement proper breakpoints
@@ -441,12 +471,14 @@ const VendorForm = ({ vendor }: PageProps) => {
 ```
 
 ### Accessibility Considerations
+
 - Use semantic HTML elements
 - Implement proper ARIA labels
 - Ensure keyboard navigation
 - Maintain color contrast ratios
 
 ### Reusable UI Components
+
 - Create component library for common UI patterns
 - Use consistent component APIs
 - Implement proper component documentation
@@ -469,7 +501,8 @@ const Button: React.FC<ButtonProps> = ({
     children,
     onClick,
 }) => {
-    const baseClasses = 'inline-flex items-center justify-center font-medium rounded-md transition-colors';
+    const baseClasses =
+        'inline-flex items-center justify-center font-medium rounded-md transition-colors';
     const variantClasses = {
         primary: 'bg-blue-600 text-white hover:bg-blue-700',
         secondary: 'bg-gray-200 text-gray-900 hover:bg-gray-300',
@@ -480,7 +513,7 @@ const Button: React.FC<ButtonProps> = ({
         md: 'px-4 py-2 text-base',
         lg: 'px-6 py-3 text-lg',
     };
-    
+
     return (
         <button
             className={`${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]}`}
@@ -495,6 +528,7 @@ const Button: React.FC<ButtonProps> = ({
 ```
 
 ### Consistent Layout Structure
+
 - Use layout components for page structure
 - Implement consistent navigation patterns
 - Maintain consistent header and footer designs
@@ -502,6 +536,7 @@ const Button: React.FC<ButtonProps> = ({
 ## 🚀 Performance Optimization
 
 ### Lazy Loading
+
 - Implement lazy loading for images and components
 - Use React.lazy() for code splitting
 - Load data on demand when possible
@@ -523,11 +558,13 @@ const App = () => (
 ```
 
 ### Asset Optimization
+
 - Optimize images for web (WebP format)
 - Minimize bundle size through tree shaking
 - Use CDN for static assets
 
 ### Pagination
+
 - Implement pagination for large datasets
 - Use cursor-based pagination for infinite scroll
 - Cache paginated results appropriately
@@ -544,6 +581,7 @@ return Inertia::render('Vendor/Index', [
 ```
 
 ### Backend Caching
+
 - Use Redis for application caching
 - Implement query result caching
 - Cache frequently accessed data
@@ -564,30 +602,35 @@ $statistics = Cache::remember('vendor.statistics', 3600, function () {
 ### Code Generation Standards
 
 #### Clean
+
 - Follow established coding conventions
 - Use consistent formatting and style
 - Remove unused code and dependencies
 - Implement proper error handling
 
 #### Complete
+
 - Include all necessary imports and dependencies
 - Provide full implementation without placeholders
 - Add proper type definitions
 - Include comprehensive error handling
 
 #### Production-Ready
+
 - Write code that handles edge cases
 - Implement proper validation and security measures
 - Include appropriate logging and monitoring
 - Follow performance best practices
 
 #### No Unnecessary Explanations
+
 - Focus on code implementation
 - Avoid inline comments that explain obvious logic
 - Use self-documenting code with clear naming
 - Keep documentation separate from implementation
 
 ### Code Review Checklist
+
 - [ ] Code follows established patterns and conventions
 - [ ] Proper error handling is implemented
 - [ ] Security best practices are followed
