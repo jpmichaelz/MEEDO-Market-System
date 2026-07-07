@@ -109,8 +109,8 @@ export default function DrawerForm({
                             {!stall
                                 ? 'Stall Not Assigned Yet'
                                 : isEditMode
-                                    ? 'Edit Stall'
-                                    : 'Assign Stall'}
+                                  ? 'Edit Stall'
+                                  : 'Assign Stall'}
                         </h2>
 
                         <p
@@ -119,8 +119,8 @@ export default function DrawerForm({
                             {hasContent(formData.establishment)
                                 ? formatEstablishment(formData.establishment)
                                 : currentEstablishment !== 'all'
-                                    ? formatEstablishment(currentEstablishment)
-                                    : 'Select establishment'}
+                                  ? formatEstablishment(currentEstablishment)
+                                  : 'Select establishment'}
                         </p>
                     </div>
                 </div>
@@ -197,35 +197,27 @@ export default function DrawerForm({
                                             e.target.value,
                                         )
                                     }
-                                    className={`w-full rounded border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white ${currentEstablishment !== 'all'
-                                        ? 'bg-gray-100 dark:bg-gray-600 cursor-not-allowed opacity-75'
-                                        : 'border-gray-300'
-                                        }`}
+                                    className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                                     placeholder={
                                         formData.establishment ===
-                                            'public_gymnasium'
+                                        'public_gymnasium'
                                             ? 'e.g., GYM-001'
                                             : formData.establishment ===
-                                                'lambago_cafe' ||
+                                                    'lambago_cafe' ||
                                                 formData.establishment ===
-                                                'lambago_cafe_barangay_6' ||
+                                                    'lambago_cafe_barangay_6' ||
                                                 formData.establishment ===
-                                                'lambago_cafe_barangay_3'
-                                                ? 'e.g., Lambago-001'
+                                                    'lambago_cafe_barangay_3'
+                                              ? 'e.g., Lambago-001'
+                                              : formData.establishment ===
+                                                  'public_market'
+                                                ? 'e.g., PM-001'
                                                 : formData.establishment ===
-                                                    'public_market'
-                                                    ? 'e.g., PM-001'
-                                                    : formData.establishment ===
-                                                        'bus_terminal'
-                                                        ? 'e.g., BT-001'
-                                                        : 'e.g., GYM-001'
+                                                    'bus_terminal'
+                                                  ? 'e.g., BT-001'
+                                                  : 'e.g., GYM-001'
                                     }
-                                    disabled={currentEstablishment !== 'all'}
-                                    title={
-                                        currentEstablishment !== 'all'
-                                            ? `Stall number prefix is auto-set based on ${formatEstablishment(currentEstablishment).replace(/\b\w/g, (l: string) => l.toUpperCase())} filter`
-                                            : 'Enter stall number'
-                                    }
+                                    title="Enter stall number with prefix (e.g., Lambago-001)"
                                 />
                             </div>
 
@@ -289,10 +281,10 @@ export default function DrawerForm({
                                     <div className="w-full rounded border border-gray-300 px-3 py-2 text-sm bg-gray-100 dark:bg-gray-600 text-gray-700 dark:text-gray-300 cursor-not-allowed">
                                         {hasContent(formData.establishment)
                                             ? formatEstablishment(
-                                                formData.establishment,
-                                            ).replace(/\b\w/g, (l: string) =>
-                                                l.toUpperCase(),
-                                            )
+                                                  formData.establishment,
+                                              ).replace(/\b\w/g, (l: string) =>
+                                                  l.toUpperCase(),
+                                              )
                                             : 'Loading...'}
                                     </div>
                                 ) : (
@@ -423,8 +415,8 @@ export default function DrawerForm({
                         {isSubmitting
                             ? 'Saving...'
                             : isEditMode
-                                ? 'Update'
-                                : 'Assign'}
+                              ? 'Update'
+                              : 'Assign'}
                     </button>
                 </div>
             </div>
@@ -438,12 +430,12 @@ export default function DrawerForm({
                 originalData={
                     stall
                         ? {
-                            stall_number: stall.stall_number,
-                            status: stall.status,
-                            rental_rate: stall.rental_rate || 0,
-                            establishment: stall.establishment,
-                            section_id: stall.section_id,
-                        }
+                              stall_number: stall.stall_number,
+                              status: stall.status,
+                              rental_rate: stall.rental_rate || 0,
+                              establishment: stall.establishment,
+                              section_id: stall.section_id,
+                          }
                         : formData
                 }
                 isLoading={isSubmitting}

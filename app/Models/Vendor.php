@@ -54,12 +54,31 @@ class Vendor extends Model
         return $this->hasMany(StallRental::class, 'vendor_id', 'vendor_id');
     }
 
-    public function getActiveRentalAttribute()
+    public function activeRental()
     {
-        return $this->stallRentals()
+        return $this->hasOne(StallRental::class, 'vendor_id', 'vendor_id')
             ->where('rental_status', 'active')
             ->where('end_date', '>=', now())
-            ->first();
+            ->latestOfMany('rental_id');
+    }
+
+    public function getActiveRentalAttribute()
+    {
+        // If the relationship is already loaded, use it
+        if ($this->relationLoaded('activeRental')) {
+            return $this->activeRental;
+        }
+
+        // If stallRentals are already loaded, filter from the collection
+        if ($this->relationLoaded('stallRentals')) {
+            return $this->stallRentals
+                ->where('rental_status', 'active')
+                ->where('end_date', '>=', now())
+                ->first();
+        }
+
+        // Fallback to querying the database
+        return $this->activeRental()->first();
     }
 
     public function getFullNameAttribute()

@@ -100,7 +100,27 @@ export const useStallActionsHandler = (
             field: keyof StallFormData,
             value: string | number | null | undefined,
         ) => {
-            setFormData((prev: StallFormData) => ({ ...prev, [field]: value }));
+            // If we're changing the stall number, enforce the prefix
+            if (field === 'stall_number') {
+                setFormData((prev: StallFormData) => {
+                    const currentEstablishment = prev.establishment;
+                    const prefix = getStallNumberPrefix(currentEstablishment);
+                    let newValue = value as string;
+                    
+                    // If there's a prefix, ensure the value starts with it
+                    if (prefix) {
+                        if (!newValue.startsWith(prefix)) {
+                            // If user deleted the prefix, add it back
+                            newValue = prefix + newValue.replace(/^.*?(?=\d|$)/, '');
+                        }
+                    }
+                    
+                    return { ...prev, [field]: newValue };
+                });
+            } else {
+                setFormData((prev: StallFormData) => ({ ...prev, [field]: value }));
+            }
+
             setSubmitErrorFromForm(null);
             setSubmitSuccessFromForm(false);
 

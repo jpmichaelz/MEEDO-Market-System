@@ -4,7 +4,6 @@ import {
     FileCheck,
     FileText,
     FileTextIcon,
-    FileWarning,
     LayoutGrid,
     Map,
     PhilippinePeso,
@@ -83,11 +82,6 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             label: 'Maps',
             href: '/market-supervisor/stall-mapping',
             icon: Map,
-        },
-        {
-            label: 'Vendor Compliance',
-            href: '/market-supervisor/vendor-compliance',
-            icon: FileWarning,
         },
         {
             label: 'Reports & Analytics',

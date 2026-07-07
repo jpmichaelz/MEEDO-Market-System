@@ -41,8 +41,10 @@ export const getPaymentStatusDisplay = (
 
     switch (lowerStatus) {
         case 'completed':
+        case 'paid':
             return 'Completed';
         case 'pending':
+        case 'unpaid':
             return 'Pending';
         case 'failed':
             return 'Failed';

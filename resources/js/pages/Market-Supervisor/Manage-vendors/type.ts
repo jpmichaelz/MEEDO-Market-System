@@ -8,6 +8,7 @@ export interface vendor extends Record<string, unknown> {
     image_url: string;
     // Stall information from rental_applications and stalls tables
     stall_number?: string;
+    stall_status?: string;
     establishment?: string;
     rental_status?: string;
     // Fields from vendors table (selected in controller)

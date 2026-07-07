@@ -1,5 +1,5 @@
-import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 
 // Import shared type
 type SortDirection = '' | 'asc' | 'desc';
@@ -50,7 +50,7 @@ export default function AlphabeticalSortFilter({
 
     const getButtonStyles = () => {
         const baseStyles =
-            'h-9 px-3 rounded-lg border text-xs sm:text-sm flex items-center gap-1 sm:gap-2 transition-colors';
+            'rounded-lg border text-xs sm:text-sm flex items-center gap-1 sm:gap-2 transition-colors';
 
         if (value === 'asc' || value === 'desc') {
             return `${baseStyles} bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-950 border-blue-300 dark:border-blue-700`;
@@ -61,9 +61,9 @@ export default function AlphabeticalSortFilter({
 
     return (
         <Button
-            variant="outline"
+            variant="ghost"
             onClick={toggleSort}
-            className={`${getButtonStyles()} ${className}`}
+            className={`h-9 px-3 ${getButtonStyles()} ${className}`}
         >
             {getSortIcon()}
             <span className="font-semibold">{getSortText()}</span>

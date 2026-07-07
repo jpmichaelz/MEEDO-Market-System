@@ -3,29 +3,48 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 // Import grouped handlers
 import { useBulkActionsHandler } from '../Handler/BulkActionsHandler';
 import { useCreateStallHandler } from '../Handler/CreateStallHandler';
-import { useStallActionsHandler, type StallFormData } from '../Handler/StallActionsHandler';
+import {
+    useStallActionsHandler,
+    type StallFormData,
+} from '../Handler/StallActionsHandler';
 import { useUpdateStallHandler } from '../Handler/UpdateStallHandler';
-import { useVisualHandler, useSvgInteractionHandler } from '../Handler/VisualHandler';
+import {
+    useSvgInteractionHandler,
+    useVisualHandler,
+} from '../Handler/VisualHandler';
 
-import type { BulkEditFormData, ContainerSize, MarkerPosition, Stall } from '../types';
+import type {
+    BulkEditFormData,
+    ContainerSize,
+    MarkerPosition,
+    Stall,
+} from '../types';
 
 interface UseStallMappingProps {
     initialStalls: Stall[];
     currentEstablishment: string;
 }
 
-export const useStallMapping = ({ initialStalls, currentEstablishment }: UseStallMappingProps) => {
+export const useStallMapping = ({
+    initialStalls,
+    currentEstablishment,
+}: UseStallMappingProps) => {
     // Essential state
     const [selectedStall, setSelectedStall] = useState<string | null>(null);
     const [occupiedStalls, setOccupiedStalls] = useState<string[]>([]);
     const [markerPos, setMarkerPos] = useState<MarkerPosition | null>(null);
     const [currentScale, setCurrentScale] = useState(1);
-    const [containerSize, setContainerSize] = useState<ContainerSize>({ w: 800, h: 600 });
+    const [containerSize, setContainerSize] = useState<ContainerSize>({
+        w: 800,
+        h: 600,
+    });
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
     // Bulk edit states
-    const [selectedStalls, setSelectedStalls] = useState<Set<string>>(new Set());
+    const [selectedStalls, setSelectedStalls] = useState<Set<string>>(
+        new Set(),
+    );
     const [isBulkEditModalOpen, setIsBulkEditModalOpen] = useState(false);
     const [bulkFormData, setBulkFormData] = useState<BulkEditFormData>({
         rental_rate: undefined,
@@ -44,7 +63,9 @@ export const useStallMapping = ({ initialStalls, currentEstablishment }: UseStal
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState<string | null>(null);
     const [submitSuccess, setSubmitSuccess] = useState(false);
-    const [selectedStallData, setSelectedStallData] = useState<Stall | null>(null);
+    const [selectedStallData, setSelectedStallData] = useState<Stall | null>(
+        null,
+    );
     const [formData, setFormData] = useState<StallFormData>({
         stall_number: '',
         status: 'available',
@@ -58,11 +79,20 @@ export const useStallMapping = ({ initialStalls, currentEstablishment }: UseStal
     const svgElementsRef = useRef<Map<string, Element>>(new Map());
 
     // Dynamic stall map state to handle updates
-    const [dynamicStallMap, setDynamicStallMap] = useState<Map<string, Stall>>(() => {
-        const map = new Map<string, Stall>();
-        initialStalls.forEach((stall) => map.set(stall.svg_cell_id, stall));
-        return map;
-    });
+    const [dynamicStallMap, setDynamicStallMap] = useState<Map<string, Stall>>(
+        () => {
+            const map = new Map<string, Stall>();
+            initialStalls.forEach((stall) => map.set(stall.svg_cell_id, stall));
+            return map;
+        },
+    );
+
+    // Update dynamicStallMap whenever initialStalls changes!
+    useEffect(() => {
+        const newMap = new Map<string, Stall>();
+        initialStalls.forEach((stall) => newMap.set(stall.svg_cell_id, stall));
+        setDynamicStallMap(newMap);
+    }, [initialStalls]);
 
     // Computed values
     const stallMap = useMemo(() => {
@@ -70,7 +100,10 @@ export const useStallMapping = ({ initialStalls, currentEstablishment }: UseStal
         return dynamicStallMap;
     }, [dynamicStallMap]);
 
-    const occupiedSet = useMemo(() => new Set(occupiedStalls), [occupiedStalls]);
+    const occupiedSet = useMemo(
+        () => new Set(occupiedStalls),
+        [occupiedStalls],
+    );
 
     // Initialize visual handler
     const visualHandler = useVisualHandler();
@@ -99,7 +132,7 @@ export const useStallMapping = ({ initialStalls, currentEstablishment }: UseStal
         setIsBulkSubmitting,
         svgElementsRef,
         applyStallStyling,
-        getStallStatusPath
+        getStallStatusPath,
     );
     const {
         isBulkEditModeRef,
@@ -121,13 +154,10 @@ export const useStallMapping = ({ initialStalls, currentEstablishment }: UseStal
         setFormData,
         setSubmitError,
         setSubmitSuccess,
-        selectedStallData
+        selectedStallData,
     );
-    const {
-        fetchStallData,
-        handleFormChange,
-        getAutoSectionId,
-    } = stallActionsHandler;
+    const { fetchStallData, handleFormChange, getAutoSectionId } =
+        stallActionsHandler;
 
     // Initialize create stall handler
     const createStallHandler = useCreateStallHandler(
@@ -138,7 +168,7 @@ export const useStallMapping = ({ initialStalls, currentEstablishment }: UseStal
         svgElementsRef,
         applyStallStyling,
         getStallStatusPath,
-        setOccupiedStalls
+        setOccupiedStalls,
     );
     const { createStall } = createStallHandler;
 
@@ -152,7 +182,7 @@ export const useStallMapping = ({ initialStalls, currentEstablishment }: UseStal
         svgElementsRef,
         applyStallStyling,
         getStallStatusPath,
-        setOccupiedStalls
+        setOccupiedStalls,
     );
     const { updateStall } = updateStallHandler;
 
@@ -174,7 +204,7 @@ export const useStallMapping = ({ initialStalls, currentEstablishment }: UseStal
         setIsEditMode,
         getAutoSectionId,
         applyStallStyling,
-        getStallStatusPath
+        getStallStatusPath,
     );
     const { handleSvgLoad } = svgInteractionHandler;
 
@@ -206,10 +236,16 @@ export const useStallMapping = ({ initialStalls, currentEstablishment }: UseStal
                     throw new Error('Failed to fetch occupied stalls');
                 }
                 const data = await response.json();
-                const ids = (Object.values(data) as { svg_cell_id: string }[]).map((s) => s.svg_cell_id);
+                const ids = (
+                    Object.values(data) as { svg_cell_id: string }[]
+                ).map((s) => s.svg_cell_id);
                 setOccupiedStalls(ids);
             } catch (err) {
-                setError(err instanceof Error ? err.message : 'Unknown error occurred');
+                setError(
+                    err instanceof Error
+                        ? err.message
+                        : 'Unknown error occurred',
+                );
                 console.error('Error fetching occupied stalls:', err);
             } finally {
                 setIsLoading(false);
@@ -226,7 +262,14 @@ export const useStallMapping = ({ initialStalls, currentEstablishment }: UseStal
             if (!rect) return;
             const stallData = stallMap.get(id);
             if (stallData) {
-                applyStallStyling(rect, getStallStatusPath(stallData.status ?? 'available', occupiedSet.has(id)), stallData.stall_number);
+                applyStallStyling(
+                    rect,
+                    getStallStatusPath(
+                        stallData.status ?? 'available',
+                        occupiedSet.has(id),
+                    ),
+                    stallData.stall_number,
+                );
             }
         });
     }, [occupiedSet, stallMap, applyStallStyling, getStallStatusPath]);
@@ -248,13 +291,21 @@ export const useStallMapping = ({ initialStalls, currentEstablishment }: UseStal
                 svgRect.style.setProperty('stroke', '#1e40af', 'important');
                 svgRect.style.strokeWidth = '2';
                 svgRect.style.opacity = '1';
-                svgRect.style.filter = 'drop-shadow(0 0 6px rgba(37, 99, 235, 0.6))';
+                svgRect.style.filter =
+                    'drop-shadow(0 0 6px rgba(37, 99, 235, 0.6))';
             } else {
                 const svgRect = rect as SVGRectElement;
                 svgRect.style.filter = '';
                 const stallData = stallMap.get(id);
                 if (stallData) {
-                    applyStallStyling(rect, getStallStatusPath(stallData.status ?? 'available', occupiedSet.has(id)), stallData.stall_number);
+                    applyStallStyling(
+                        rect,
+                        getStallStatusPath(
+                            stallData.status ?? 'available',
+                            occupiedSet.has(id),
+                        ),
+                        stallData.stall_number,
+                    );
                 } else {
                     svgRect.style.removeProperty('fill');
                     svgRect.style.removeProperty('stroke');
@@ -263,7 +314,14 @@ export const useStallMapping = ({ initialStalls, currentEstablishment }: UseStal
                 }
             }
         });
-    }, [selectedStalls, stallMap, occupiedSet, applyStallStyling, getStallStatusPath, isBulkEditModeRef]);
+    }, [
+        selectedStalls,
+        stallMap,
+        occupiedSet,
+        applyStallStyling,
+        getStallStatusPath,
+        isBulkEditModeRef,
+    ]);
 
     // Apply visual feedback for selected stalls in bulk edit mode
     useEffect(() => {
@@ -285,7 +343,7 @@ export const useStallMapping = ({ initialStalls, currentEstablishment }: UseStal
                 // Create new stall
                 savedStall = await createStall(formData, selectedStall);
             }
-            
+
             setSelectedStallData(savedStall);
 
             setTimeout(() => setSubmitSuccess(false), 3000);

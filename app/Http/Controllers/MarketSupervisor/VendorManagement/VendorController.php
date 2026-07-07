@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 
 class VendorController extends Controller
@@ -48,6 +49,7 @@ class VendorController extends Controller
                 'vendors.qr_code',
                 'vendors.qr_value',
                 'stalls.stall_number',
+                'stalls.status as stall_status',
                 'establishments.name as establishment',
                 'rental_applications.application_status as rental_status',
                 DB::raw('TIMESTAMPDIFF(YEAR, vendors.birthdate, CURDATE()) as age')
@@ -56,9 +58,9 @@ class VendorController extends Controller
         // Apply search filter (search in users table and vendors table)
         if ($request->search) {
             $query->where(function ($q) use ($request) {
-                $q->where('vendors.email', 'like', '%'.$request->search.'%')
-                    ->orWhere('vendors.first_name', 'like', '%'.$request->search.'%')
-                    ->orWhere('vendors.last_name', 'like', '%'.$request->search.'%');
+                $q->where('vendors.email', 'like', '%' . $request->search . '%')
+                    ->orWhere('vendors.first_name', 'like', '%' . $request->search . '%')
+                    ->orWhere('vendors.last_name', 'like', '%' . $request->search . '%');
             });
         }
 
@@ -72,7 +74,7 @@ class VendorController extends Controller
             $query->orderByRaw('CASE 
                 WHEN vendors.first_name IS NOT NULL THEN vendors.first_name 
                 ELSE users.username 
-            END '.$request->sort);
+            END ' . $request->sort);
         }
 
         // Check if this is an API request from our React component
@@ -106,7 +108,34 @@ class VendorController extends Controller
         }
 
         $vendor = User::with(['vendor', 'vendor.letterOfIntent.reviewer'])
+            ->leftJoin('vendors', 'users.user_id', '=', 'vendors.user_id')
+            ->leftJoin('rental_applications', 'rental_applications.vendor_id', '=', 'vendors.vendor_id')
+            ->leftJoin('stalls', 'stalls.stall_id', '=', 'rental_applications.stall_id')
+            ->leftJoin('establishments', 'establishments.id', '=', 'stalls.establishment_id')
             ->where('role', UserRole::VENDOR)
+            ->select(
+                'users.*',
+                'vendors.contact_number',
+                'vendors.first_name as vendor_first_name',
+                'vendors.last_name as vendor_last_name',
+                'vendors.address',
+                'vendors.birthdate',
+                'vendors.sex',
+                'vendors.residence',
+                'vendors.civil_status',
+                'vendors.occupation',
+                'vendors.annual_gross_income',
+                'vendors.account_status',
+                'vendors.approval_status',
+                'vendors.rejection_reason',
+                'vendors.qr_code',
+                'vendors.qr_value',
+                'stalls.stall_number',
+                'stalls.status as stall_status',
+                'establishments.name as establishment',
+                'rental_applications.application_status as rental_status',
+                DB::raw('TIMESTAMPDIFF(YEAR, vendors.birthdate, CURDATE()) as age')
+            )
             ->findOrFail($id);
 
         return response()->json($vendor);
@@ -164,12 +193,12 @@ class VendorController extends Controller
                 }
 
                 // Send database notification to vendor about rejection
-                $vendorName = $vendor->vendor->first_name.' '.$vendor->vendor->last_name;
+                $vendorName = $vendor->vendor->first_name . ' ' . $vendor->vendor->last_name;
                 $rejectionReason = $request->rejection_reason ?: 'Your letter of intent was not approved. Please review requirements and submit a new one.';
 
                 $vendor->notify(new \App\Notifications\VendorRejectedAlert($vendorName, $rejectionReason));
 
-                \Log::info('Vendor rejection database notification sent', [
+                Log::info('Vendor rejection database notification sent', [
                     'vendor_id' => $vendor->user_id,
                     'vendor_name' => $vendorName,
                     'rejection_reason' => $rejectionReason,
@@ -182,7 +211,7 @@ class VendorController extends Controller
                 'message' => 'Letter of intent rejected successfully',
             ]);
         } catch (\Exception $e) {
-            \Log::error('Error rejecting letter of intent: '.$e->getMessage(), [
+            Log::error('Error rejecting letter of intent: ' . $e->getMessage(), [
                 'vendor_id' => $id,
                 'loi_id' => $request->loi_id,
                 'trace' => $e->getTraceAsString(),

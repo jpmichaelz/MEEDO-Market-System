@@ -1,0 +1,274 @@
+import {
+    Calendar,
+    Mail,
+    MapPin,
+    Phone,
+    ShieldCheck,
+    Store,
+    User,
+} from 'lucide-react';
+import React, { useCallback } from 'react';
+import type { vendor } from '../../type';
+
+function StatusPill({ status }: { status?: string }) {
+    const s = (status ?? 'pending').toLowerCase();
+    const cfg = {
+        approved: {
+            dot: 'bg-emerald-400',
+            text: 'text-emerald-800',
+            bg: 'bg-emerald-100 border-emerald-300',
+            label: 'Approved',
+        },
+        rejected: {
+            dot: 'bg-red-400',
+            text: 'text-red-800',
+            bg: 'bg-red-100 border-red-300',
+            label: 'Rejected',
+        },
+        pending: {
+            dot: 'bg-amber-400',
+            text: 'text-amber-800',
+            bg: 'bg-amber-100 border-amber-300',
+            label: 'Pending Review',
+        },
+    }[s] ?? {
+        dot: 'bg-amber-400',
+        text: 'text-amber-800',
+        bg: 'bg-amber-100 border-amber-300',
+        label: 'Pending Review',
+    };
+
+    return (
+        <span
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${cfg.bg} ${cfg.text}`}
+        >
+            <span className={`h-1.5 w-1.5 rounded-full ${cfg.dot}`} />
+            {cfg.label}
+        </span>
+    );
+}
+
+function Field({
+    icon,
+    label,
+    value,
+    colSpan,
+}: {
+    icon: React.ReactNode;
+    label: string;
+    value?: string | null;
+    colSpan?: string;
+}) {
+    return (
+        <div
+            className={`flex flex-col gap-1 rounded-xl bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 px-3 py-2.5 ${colSpan ?? ''}`}
+        >
+            <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                <span className="text-slate-400 dark:text-slate-500 shrink-0">
+                    {icon}
+                </span>
+                {label}
+            </span>
+            <span className="text-[13px] font-medium text-slate-800 dark:text-slate-100 leading-snug break-words">
+                {value || '—'}
+            </span>
+        </div>
+    );
+}
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+    return (
+        <div className="col-span-2 sm:col-span-3 flex items-center gap-2 pt-1">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-blue-500 dark:text-blue-400 whitespace-nowrap">
+                {children}
+            </span>
+            <div className="flex-1 h-px bg-blue-100 dark:bg-blue-900/40" />
+        </div>
+    );
+}
+
+const ROLE_LABELS: Record<string, string> = {
+    vendor: 'Vendor',
+    market_supervisor: 'Market Supervisor',
+    account_officer: 'Revenue Collector',
+};
+
+interface ProfileTabProps {
+    vendor: vendor | null;
+    approvalStatus: string | undefined;
+    setActiveTab: (tab: 'profile' | 'documents' | 'stalls') => void;
+    fullName: string;
+}
+
+export const ProfileTab = React.memo(function ProfileTab({
+    vendor,
+    approvalStatus,
+    setActiveTab,
+    fullName,
+}: ProfileTabProps) {
+    const loi = vendor?.vendor?.letter_of_intent;
+
+    const goToDocumentsTab = useCallback(() => {
+        setActiveTab('documents');
+    }, [setActiveTab]);
+
+    return (
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
+            <SectionLabel>Personal Information</SectionLabel>
+
+            {/* Full name spans full width on mobile */}
+            <Field
+                icon={<User size={11} />}
+                label="Full Name"
+                value={fullName}
+                colSpan="col-span-2 sm:col-span-1"
+            />
+            <Field
+                icon={<Calendar size={11} />}
+                label="Age"
+                value={vendor?.age?.toString()}
+            />
+            <Field
+                icon={<User size={11} />}
+                label="Sex"
+                value={vendor?.sex ?? vendor?.vendor?.sex}
+            />
+
+            <Field
+                icon={<User size={11} />}
+                label="Civil Status"
+                value={vendor?.civil_status ?? vendor?.vendor?.civil_status}
+            />
+            <Field
+                icon={<User size={11} />}
+                label="Occupation"
+                value={vendor?.occupation ?? vendor?.vendor?.occupation}
+            />
+            <Field
+                icon={<Store size={11} />}
+                label="Role"
+                value={ROLE_LABELS[vendor?.role ?? 'vendor']}
+            />
+
+            <SectionLabel>Contact & Location</SectionLabel>
+
+            {/* Email spans full row on mobile */}
+            <Field
+                icon={<Mail size={11} />}
+                label="Email Address"
+                value={vendor?.email ?? vendor?.vendor?.email}
+                colSpan="col-span-2 sm:col-span-1"
+            />
+            <Field
+                icon={<Phone size={11} />}
+                label="Phone Number"
+                value={vendor?.contact_number ?? vendor?.vendor?.contact_number}
+            />
+            <Field
+                icon={<MapPin size={11} />}
+                label="Residence"
+                value={vendor?.residence ?? vendor?.vendor?.residence}
+            />
+
+            {/* Home address */}
+            <Field
+                icon={<MapPin size={11} />}
+                label="Home Address"
+                value={vendor?.address ?? vendor?.vendor?.address}
+                colSpan="col-span-2 sm:col-span-2"
+            />
+            <Field
+                icon={<Store size={11} />}
+                label="Annual Gross Income"
+                value={
+                    (vendor?.annual_gross_income ??
+                        vendor?.vendor?.annual_gross_income)
+                        ? `₱${Number(vendor?.annual_gross_income ?? vendor?.vendor?.annual_gross_income).toLocaleString()}`
+                        : undefined
+                }
+            />
+
+            <SectionLabel>Approval</SectionLabel>
+
+            {/* Status card — full width always */}
+            <div
+                className={`col-span-2 sm:col-span-3 rounded-xl border p-3.5 ${approvalStatus === 'approved'
+                    ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
+                    : approvalStatus === 'rejected'
+                        ? 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800'
+                        : 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
+                    }`}
+            >
+                <div className="flex items-center justify-between mb-2.5">
+                    <div className="flex items-center gap-2">
+                        <ShieldCheck
+                            size={14}
+                            className={
+                                approvalStatus === 'approved'
+                                    ? 'text-emerald-600'
+                                    : approvalStatus === 'rejected'
+                                        ? 'text-red-600'
+                                        : 'text-amber-600'
+                            }
+                        />
+                        <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                            Approval Status
+                        </span>
+                    </div>
+                    <StatusPill status={approvalStatus} />
+                </div>
+
+                {approvalStatus === 'approved' && loi?.review_date && (
+                    <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-8 text-xs text-slate-600 dark:text-slate-400">
+                        <div>
+                            Reviewed by:{' '}
+                            <span className="font-semibold text-slate-800 dark:text-slate-200">
+                                {loi.reviewer?.first_name}{' '}
+                                {loi.reviewer?.last_name}
+                            </span>
+                        </div>
+                        <div>
+                            Date:{' '}
+                            <span className="font-semibold text-slate-800 dark:text-slate-200">
+                                {new Date(loi.review_date).toLocaleDateString(
+                                    'en-US',
+                                    {
+                                        month: 'long',
+                                        day: 'numeric',
+                                        year: 'numeric',
+                                    },
+                                )}
+                            </span>
+                        </div>
+                    </div>
+                )}
+
+                {approvalStatus === 'rejected' &&
+                    vendor?.vendor?.rejection_reason && (
+                        <div>
+                            <p className="text-[11px] font-semibold text-red-600 dark:text-red-400 mb-1">
+                                Reason for Rejection
+                            </p>
+                            <p className="text-xs text-red-700 dark:text-red-300 bg-white/70 dark:bg-red-950/30 rounded-lg p-2.5 border border-red-200/70">
+                                {vendor.vendor.rejection_reason}
+                            </p>
+                        </div>
+                    )}
+
+                {(!approvalStatus || approvalStatus === 'pending') && (
+                    <p className="text-xs text-amber-700 dark:text-amber-400">
+                        Awaiting review. Go to{' '}
+                        <button
+                            onClick={goToDocumentsTab}
+                            className="font-semibold underline underline-offset-2"
+                        >
+                            Documents
+                        </button>{' '}
+                        to approve or reject.
+                    </p>
+                )}
+            </div>
+        </div>
+    );
+});
+ProfileTab.displayName = 'ProfileTab';

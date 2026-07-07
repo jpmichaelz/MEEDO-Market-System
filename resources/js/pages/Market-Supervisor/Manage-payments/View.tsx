@@ -21,10 +21,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import {
-    getPaymentStatusColor,
-    normalizePaymentStatus,
-} from '@/consts/color';
+import { getPaymentStatusColor, normalizePaymentStatus } from '@/consts/color';
 import type { Payment } from './payment_types';
 import {
     formatCurrency,
@@ -132,7 +129,9 @@ export default function ViewModal({
         }
 
         return allPayments
-            .filter((payment) => payment.rental.id === selectedPayment.rental.id)
+            .filter(
+                (payment) => payment.rental.id === selectedPayment.rental.id,
+            )
             .sort(
                 (a, b) =>
                     new Date(b.created_at).getTime() -
@@ -185,11 +184,11 @@ export default function ViewModal({
         <Dialog open={!!selectedPayment} onOpenChange={resetOnClose}>
             <DialogContent
                 className="
-                    !p-0 overflow-hidden border-none shadow-2xl flex flex-col
+                    p-0 overflow-hidden border-none shadow-2xl flex flex-col
                     bg-slate-100 dark:bg-slate-950
 
                     /* Mobile — full screen */
-                    !w-screen !max-w-none !h-[100dvh] !rounded-none !translate-x-0 !translate-y-0 !top-0 !left-0
+                    w-screen! max-w-none !h-[100dvh] !rounded-none !translate-x-0 !translate-y-0 !top-0 !left-0
 
                     /* sm+ — slide up from bottom as sheet */
                     sm:!w-[95vw] sm:!max-w-none sm:!h-[95vh] sm:!rounded-2xl sm:!top-1/2 sm:!left-1/2 sm:!-translate-x-1/2 sm:!-translate-y-1/2
@@ -199,7 +198,7 @@ export default function ViewModal({
                 "
             >
                 {/* ── Header ── */}
-                <DialogHeader className="relative overflow-hidden flex-shrink-0 px-4 sm:px-6 md:px-8 py-3 sm:py-4 border-b border-blue-100 dark:border-slate-800 bg-gradient-to-r from-blue-500 via-blue-600 to-indigo-600">
+                <DialogHeader className="relative overflow-hidden shrink-0 px-4 sm:px-6 md:px-8 py-3 sm:py-4 border-b border-blue-100 dark:border-slate-800 bg-linear-to-r from-blue-500 via-blue-600 to-indigo-600">
                     <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.18),transparent_35%)]" />
                     <div className="absolute -top-10 right-0 h-32 w-32 rounded-full bg-white/10 blur-3xl" />
                     <div className="absolute bottom-0 left-10 h-20 w-20 rounded-full bg-cyan-300/10 blur-2xl" />
@@ -240,8 +239,8 @@ export default function ViewModal({
                                     type="button"
                                     onClick={() => setActiveTab(tab.key)}
                                     className={`flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-all duration-200 ${activeTab === tab.key
-                                        ? 'bg-white text-blue-700 shadow-sm'
-                                        : 'text-blue-100 hover:bg-white/10 hover:text-white'
+                                            ? 'bg-white text-blue-700 shadow-sm'
+                                            : 'text-blue-100 hover:bg-white/10 hover:text-white'
                                         }`}
                                 >
                                     {tab.icon}
@@ -336,9 +335,7 @@ export default function ViewModal({
                             <Field
                                 icon={<User size={11} />}
                                 label="Recorded By"
-                                value={
-                                    selectedPayment?.recorded_by?.username
-                                }
+                                value={selectedPayment?.recorded_by?.username}
                             />
 
                             <SectionLabel>Payment Status</SectionLabel>
@@ -365,7 +362,8 @@ export default function ViewModal({
                                             <div>
                                                 Recorded by:{' '}
                                                 <span className="font-semibold text-slate-800 dark:text-slate-200">
-                                                    {selectedPayment?.recorded_by
+                                                    {selectedPayment
+                                                        ?.recorded_by
                                                         ?.username ?? '—'}
                                                 </span>
                                             </div>
@@ -539,8 +537,8 @@ export default function ViewModal({
                                         icon={<MapPin size={11} />}
                                         label="Section"
                                         value={
-                                            selectedPayment?.rental.stall.section
-                                                ?.section_name
+                                            selectedPayment?.rental.stall
+                                                .section?.section_name
                                         }
                                     />
                                 </div>

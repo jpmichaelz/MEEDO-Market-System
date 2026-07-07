@@ -39,14 +39,23 @@ class HandleInertiaRequests extends Middleware
     {
         $referenceCache = app(ReferenceDataCacheService::class);
 
+        // Routes that actually need reference data (stall mapping, forms, etc.)
+        $needsReferenceData = $request->routeIs([
+            'market-supervisor.*',
+            'vendor.*',
+            'head.manage-users.*',
+        ]);
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
-            'reference' => [
-                'establishments' => $referenceCache->getEstablishments(),
-                'sections' => $referenceCache->getSections(),
-                'locations' => $referenceCache->getLocations(),
-            ],
+            'reference' => $needsReferenceData ? Inertia::lazy(function () use ($referenceCache) {
+                return [
+                    'establishments' => $referenceCache->getEstablishments(),
+                    'sections' => $referenceCache->getSections(),
+                    'locations' => $referenceCache->getLocations(),
+                ];
+            }) : null,
             'auth' => [
                 'user' => $request->user() ? [
                     'user_id' => $request->user()->user_id,
@@ -65,7 +74,7 @@ class HandleInertiaRequests extends Middleware
                 ] : null,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
-            'flash' => fn () => $this->resolveFlashMessages($request),
+            'flash' => fn() => $this->resolveFlashMessages($request),
         ];
     }
 

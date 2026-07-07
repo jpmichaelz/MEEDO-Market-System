@@ -16,7 +16,7 @@ class BillingController extends Controller
     public function dashboard()
     {
         $user = Auth::user();
-        $vendor = $user->vendor;
+        $vendor = $user->vendor?->load('activeRental.stall');
         $activeRental = $vendor?->activeRental;
 
         $summary = [

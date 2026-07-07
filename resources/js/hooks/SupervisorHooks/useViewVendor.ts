@@ -27,13 +27,16 @@ export const useViewVendor = () => {
         vendor: vendor,
         setViewingVendor: (vendor: vendor | null) => void,
         setIsViewModalOpen: (open: boolean) => void,
+        fetchFreshData: boolean = false, // Optional: only fetch fresh data if needed
     ) => {
         setViewingVendor(vendor);
         setIsViewModalOpen(true);
 
-        const fresh = await fetchVendorById(vendor.user_id);
-        if (fresh) {
-            setViewingVendor(fresh);
+        if (fetchFreshData) {
+            const fresh = await fetchVendorById(vendor.user_id);
+            if (fresh) {
+                setViewingVendor(fresh);
+            }
         }
     };
 

@@ -109,8 +109,8 @@ export function VendorStallDetailsPage({
                                     label="Establishment"
                                     value={
                                         ESTABLISHMENT_LABELS[
-                                            application?.stall?.establishment ||
-                                                ''
+                                        application?.stall?.establishment ||
+                                        ''
                                         ]
                                     }
                                     icon={<MapPin size={13} />}
@@ -140,18 +140,17 @@ export function VendorStallDetailsPage({
                         {/* Rental Status Block */}
                         <div className="mb-4">
                             <div
-                                className={`p-3 rounded-lg border ${
-                                    application?.application_status ===
+                                className={`p-3 rounded-lg border ${application?.application_status ===
                                     'approved'
-                                        ? 'bg-green-100 border-green-300 dark:bg-green-950/30 dark:border-green-700'
+                                    ? 'bg-green-100 border-green-300 dark:bg-green-950/30 dark:border-green-700'
+                                    : application?.application_status ===
+                                        'under_review'
+                                        ? 'bg-blue-50 border-blue-200 dark:bg-blue-950/30 dark:border-blue-900'
                                         : application?.application_status ===
-                                            'under_review'
-                                          ? 'bg-blue-50 border-blue-200 dark:bg-blue-950/30 dark:border-blue-900'
-                                          : application?.application_status ===
-                                              'rejected'
+                                            'rejected'
                                             ? 'bg-red-50/70 border-red-200 dark:bg-red-950/20 dark:border-red-800'
                                             : 'bg-amber-50/70 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
-                                }`}
+                                    }`}
                             >
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2">
@@ -166,8 +165,8 @@ export function VendorStallDetailsPage({
                                     >
                                         {
                                             STATUS_LABELS[
-                                                application?.application_status ||
-                                                    'pending'
+                                            application?.application_status ||
+                                            'pending'
                                             ]
                                         }
                                     </Badge>
@@ -186,8 +185,8 @@ export function VendorStallDetailsPage({
                                         <span className="font-medium">
                                             {application?.submitted_at
                                                 ? new Date(
-                                                      application.submitted_at,
-                                                  ).toLocaleDateString()
+                                                    application.submitted_at,
+                                                ).toLocaleDateString()
                                                 : '—'}
                                         </span>
                                     </div>

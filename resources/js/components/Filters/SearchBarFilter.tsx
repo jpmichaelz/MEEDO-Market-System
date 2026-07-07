@@ -8,6 +8,7 @@ interface SearchBarFilterProps<T> {
     onChange: (value: string) => void;
     placeholder?: string;
     className?: string;
+    inputClassName?: string;
     items?: T[];
     searchFields?: string[];
     onFilteredItems?: (filteredItems: T[]) => void;
@@ -18,6 +19,7 @@ export default function SearchBarFilter<T>({
     onChange,
     placeholder = 'Search...',
     className = '',
+    inputClassName = '',
     items = [],
     searchFields = [],
     onFilteredItems,
@@ -106,10 +108,12 @@ export default function SearchBarFilter<T>({
 
     return (
         <div className={`relative flex-1 min-w-0 ${className}`}>
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400 z-10" />
+            <Search
+                className={`absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10 ${inputClassName.includes('h-7') || inputClassName.includes('h-8') ? 'h-3.5 w-3.5' : 'h-4 w-4'}`}
+            />
             <Input
                 placeholder={placeholder}
-                className="pl-10 h-9 sm:h-10 bg-white border-gray-200 focus:border-blue-400 focus:ring-blue-400/20 text-sm w-full"
+                className={`pl-10 h-9 sm:h-10 bg-white border-gray-200 focus:border-blue-400 focus:ring-blue-400/20 text-sm w-full ${inputClassName}`}
                 value={localValue}
                 onChange={(e) => handleInputChange(e.target.value)}
             />

@@ -8,10 +8,12 @@ export default function SystemLogoWhite({ scrolled = false }: SystemLogoProps) {
             <img
                 src="/icons/MeedoLogoWithNameWhite.png"
                 alt="MEEDO Logo"
-                className={`transition-all duration-300 object-contain ${
+                fetchPriority="high"
+                loading="eager"
+                className={`object-contain ${
                     scrolled
-                        ? 'w-auto h-auto max-w-[100px] max-h-[100px] sm:max-w-[120px] sm:max-h-[120px] md:max-w-[128px] md:max-h-[128px] lg:max-w-[140px] lg:max-h-[140px]'
-                        : 'w-auto h-auto max-w-[100px] max-h-[100px] sm:max-w-[120px] sm:max-h-[120px] md:max-w-[150px] md:max-h-[150px] lg:max-w-[172px] lg:max-h-[170px]'
+                        ? 'w-auto h-auto max-w-25 max-h-25 sm:max-w-30 sm:max-h-30 md:max-w-32 md:max-h-32 lg:max-w-35 lg:max-h-35'
+                        : 'w-auto h-auto max-w-25 max-h-25 sm:max-w-30 sm:max-h-30 md:max-w-37.5 md:max-h-37.5 lg:max-w-43 lg:max-h-42.5'
                 }`}
             />
         </>

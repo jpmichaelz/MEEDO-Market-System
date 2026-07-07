@@ -1,22 +1,49 @@
-import { Spinner } from '@/components/ui/spinner';
+import SystemLogo from '@/pages/Landing-Page/SystemLogo';
 
 interface LoginProcessingProps {
     processing: boolean;
+    absolute?: boolean;
 }
 
-export default function LoginProcessing({ processing }: LoginProcessingProps) {
+export default function LoginProcessing({
+    processing,
+    absolute = false,
+}: LoginProcessingProps) {
     if (!processing) return null;
 
     return (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-[1px] rounded-2xl">
-            <div className="flex flex-col items-center gap-4">
-                <Spinner className="h-16 w-16 text-blue-500" />
-                <div className="text-center space-y-1">
-                    <p className="text-white font-semibold text-xl sm:text-2xl">
+        <div
+            className={`${absolute ? 'absolute' : 'fixed'} inset-0 z-100 flex items-center justify-center bg-white animate-in fade-in duration-200`}
+        >
+            <div className="flex flex-col items-center gap-8 animate-in zoom-in-95 duration-300">
+                {/* Logo */}
+                <div className="relative z-10">
+                    <SystemLogo />
+                </div>
+
+                {/* Modern Circle Loader */}
+                <div className="flex items-center gap-2">
+                    <div
+                        className="h-3 w-3 rounded-full bg-blue-600 animate-bounce"
+                        style={{ animationDelay: '0ms' }}
+                    />
+                    <div
+                        className="h-3 w-3 rounded-full bg-blue-600 animate-bounce"
+                        style={{ animationDelay: '150ms' }}
+                    />
+                    <div
+                        className="h-3 w-3 rounded-full bg-blue-600 animate-bounce"
+                        style={{ animationDelay: '300ms' }}
+                    />
+                </div>
+
+                {/* Loading Text */}
+                <div className="text-center space-y-2">
+                    <p className="text-lg font-semibold text-slate-800">
                         Signing in...
                     </p>
-                    <p className="text-white/90 text-sm sm:text-md">
-                        Please wait while we authenticate
+                    <p className="text-sm text-slate-500">
+                        Please wait a moment
                     </p>
                 </div>
             </div>

@@ -1,5 +1,5 @@
-import { ArrowDown, ArrowUp, ArrowUpDown, Calendar } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { ArrowDown, ArrowUp, ArrowUpDown, Calendar } from 'lucide-react';
 
 // Import shared type
 type SortDirection = '' | 'asc' | 'desc';
@@ -52,7 +52,7 @@ export default function DateSortFilter({
 
     const getButtonStyles = () => {
         const baseStyles =
-            'h-9 px-3 rounded-lg border text-xs sm:text-sm flex items-center gap-1 sm:gap-2 transition-colors';
+            'rounded-lg border text-xs sm:text-sm flex items-center gap-1 sm:gap-2 transition-colors';
 
         if (value === 'asc' || value === 'desc') {
             return `${baseStyles} bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 hover:bg-purple-100 dark:hover:bg-purple-950 border-purple-300 dark:border-purple-700`;
@@ -63,9 +63,9 @@ export default function DateSortFilter({
 
     return (
         <Button
-            variant="outline"
+            variant="ghost"
             onClick={toggleSort}
-            className={`${getButtonStyles()} ${className}`}
+            className={`h-9 px-3 ${getButtonStyles()} ${className}`}
         >
             <Calendar className="w-4 h-4" />
             {getSortIcon()}

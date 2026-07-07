@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 
 import CompactRecentActivities from '@/components/CompactRecentActivities';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
@@ -28,15 +28,26 @@ interface PendingApplication {
     stall_establishment: string;
 }
 
-interface SupervisorDashboardProps {
-    stats: DashboardStats;
-    pendingApplications: PendingApplication[];
-}
-
 export default function SupervisorDashboard({
     stats,
     pendingApplications,
-}: SupervisorDashboardProps) {
+}: {
+    stats: DashboardStats;
+    pendingApplications: PendingApplication[];
+}) {
+    const page = usePage<{
+        auth: {
+            user: {
+                first_name: string;
+                last_name: string;
+            };
+        };
+    }>();
+
+    const first_name = page.props.auth.user
+        ? `${page.props.auth.user.first_name}`
+        : 'there';
+
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard" />
@@ -45,6 +56,21 @@ export default function SupervisorDashboard({
                 <div className="mx-auto max-w-7xl">
                     <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-lg dark:shadow-2xl overflow-hidden transition-colors duration-300">
                         <div className="p-6 space-y-6">
+                            <div>
+                                <div className="flex items-center gap-3">
+                                    <h1 className="text-3xl md:text-3xl font-bold text-slate-900 dark:text-white [word-spacing:4px]">
+                                        Hi {first_name}!
+                                    </h1>
+                                    <img
+                                        src="/Images/waving-hand.svg"
+                                        className="w-10 h-10 md:w-12 md:h-12"
+                                    />
+                                </div>
+                                <p className="text-sm text-slate-600 dark:text-gray-400">
+                                    Here's an overview of your market operations
+                                    today and what you need to attend to.
+                                </p>
+                            </div>
                             {/* METRICS - 4 COLUMNS */}
                             <Metrics stats={stats} />
 

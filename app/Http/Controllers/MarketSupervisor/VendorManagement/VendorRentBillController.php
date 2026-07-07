@@ -15,6 +15,7 @@ class VendorRentBillController extends Controller
     public function index(Request $request, $vendorId)
     {
         $vendor = Vendor::with([
+            'activeRental.stall',
             'stallRentals.stall.section',
             'stallRentals.rentalBills',
             'stallRentals.rentalPayments.recordedBy',

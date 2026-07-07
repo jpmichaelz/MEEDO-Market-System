@@ -2,8 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Jobs\RunAutoBackup;
 use Closure;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
@@ -32,14 +32,14 @@ class TriggersAutoBackup
         }
 
         Cache::put($cacheKey, now());
+        $lock->release();
 
+        // Dispatch the backup job asynchronously instead of running during page request
         try {
-            Artisan::call('backup:run');
-            Artisan::call('backup:clean');
+            RunAutoBackup::dispatch();
+            Log::info('Auto backup job dispatched');
         } catch (\Exception $e) {
-            Log::error('Auto backup failed', ['error' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
-        } finally {
-            $lock->release();
+            Log::error('Failed to dispatch auto backup job', ['error' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
         }
 
         return $response;

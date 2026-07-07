@@ -14,6 +14,40 @@ class StallResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $vendorUserId = null;
+        $vendorData = null;
+
+        if ($this->status === 'occupied' || $this->status === 'reserved') {
+            $rentalApplication = $this->whenLoaded('rentalApplications', function () {
+                return $this->rentalApplications->first();
+            });
+
+            if ($rentalApplication && $rentalApplication->vendor) {
+                $vendorUserId = $rentalApplication->vendor->user_id;
+                $stallRental = \App\Models\StallRental::where('vendor_id', $rentalApplication->vendor->vendor_id)
+                    ->where('rental_status', 'active')
+                    ->first();
+
+                $vendorData = [
+                    'id' => $rentalApplication->vendor->vendor_id,
+                    'user_id' => $rentalApplication->vendor->user_id,
+                    'name' => $rentalApplication->vendor->first_name.' '.$rentalApplication->vendor->last_name,
+                    'first_name' => $rentalApplication->vendor->first_name,
+                    'last_name' => $rentalApplication->vendor->last_name,
+                    'business_name' => $rentalApplication->vendor->business_name ?? 'N/A',
+                    'contact' => $rentalApplication->vendor->contact_number ?? 'N/A',
+                    'email' => $rentalApplication->vendor->email ?? 'N/A',
+                    'address' => $rentalApplication->vendor->address ?? 'N/A',
+                    'account_status' => $rentalApplication->vendor->account_status ?? 'active',
+                    'approval_status' => $rentalApplication->vendor->approval_status ?? 'pending',
+                    'qr_code' => $rentalApplication->vendor->qr_code,
+                    'rental_start_date' => $stallRental?->start_date?->format('Y-m-d'),
+                    'rental_end_date' => $stallRental?->end_date?->format('Y-m-d'),
+                    'monthly_rent' => $stallRental?->monthly_rent ?? 0,
+                ];
+            }
+        }
+
         return [
             'id' => $this->stall_id,
             'stall_number' => $this->stall_number,
@@ -31,25 +65,8 @@ class StallResource extends JsonResource
                     'description' => $this->section->description,
                 ];
             }),
-            'vendor' => $this->when($this->status === 'occupied' || $this->status === 'reserved', function () {
-                $rentalApplication = $this->whenLoaded('rentalApplications', function () {
-                    return $this->rentalApplications->first();
-                });
-
-                if ($rentalApplication && $rentalApplication->vendor) {
-                    return [
-                        'id' => $rentalApplication->vendor->vendor_id,
-                        'user_id' => $rentalApplication->vendor->user_id,
-                        'name' => $rentalApplication->vendor->first_name.' '.$rentalApplication->vendor->last_name,
-                        'first_name' => $rentalApplication->vendor->first_name,
-                        'last_name' => $rentalApplication->vendor->last_name,
-                        'contact_number' => $rentalApplication->vendor->contact_number,
-                        'email' => $rentalApplication->vendor->email,
-                    ];
-                }
-
-                return null;
-            }),
+            'vendor' => $vendorData,
+            'vendor_user_id' => $vendorUserId,
             'current_rental' => $this->when($this->status === 'occupied', function () {
                 return $this->current_rental ? [
                     'id' => $this->current_rental->rental_id,

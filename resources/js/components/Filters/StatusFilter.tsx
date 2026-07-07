@@ -1,5 +1,5 @@
-import { AlertCircle, CheckCircle, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { AlertCircle, CheckCircle, XCircle } from 'lucide-react';
 
 type StatusOption = {
     value: string;
@@ -66,7 +66,7 @@ export default function StatusFilter({
 
     const getButtonStyles = (color?: string) => {
         const baseStyles =
-            'h-9 px-3 rounded-lg border text-xs sm:text-sm flex items-center gap-1 sm:gap-2 transition-colors';
+            'rounded-lg border text-xs sm:text-sm flex items-center gap-1 sm:gap-2 transition-colors';
 
         if (!value) {
             return `${baseStyles} bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 border-slate-300 dark:border-slate-700`;
@@ -89,9 +89,9 @@ export default function StatusFilter({
 
     return (
         <Button
-            variant="outline"
+            variant="ghost"
             onClick={toggleStatus}
-            className={`${getButtonStyles(currentOption?.color)} ${className}`}
+            className={`h-9 px-3 ${getButtonStyles(currentOption?.color)} ${className}`}
         >
             {currentOption ? (
                 currentOption.icon
