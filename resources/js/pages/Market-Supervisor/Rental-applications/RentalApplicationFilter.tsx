@@ -28,24 +28,24 @@ export default function RentalApplicationFilter({
                     value={filters.search}
                     onChange={(value) => onFilterChange('search', value)}
                     placeholder="Search applications by vendor name or email..."
-                    className="w-full"
+                    className="w-full "
                 />
                 <AlphabeticalSortFilter
                     value={filters.alphabeticalSort}
                     onChange={(value) =>
                         onFilterChange('alphabeticalSort', value)
                     }
-                    className="cursor-pointer"
+                    className="cursor-pointer hover:text-blue-500"
                 />
                 <DateSortFilter
                     value={filters.dateSort}
                     onChange={(value) => onFilterChange('dateSort', value)}
                     label="Submitted"
-                    className="cursor-pointer"
+                    className="cursor-pointer hover:text-blue-500"
                 />
                 <StatusFilter
                     value={filters.applicationStatus}
-                    className="cursor-pointer"
+                    className="cursor-pointer hover:text-blue-500"
                     onChange={(value) =>
                         onFilterChange('applicationStatus', value)
                     }
@@ -79,7 +79,7 @@ export default function RentalApplicationFilter({
                 />
                 <EstablishmentFilter
                     value={filters.establishment}
-                    className="cursor-pointer"
+                    className="cursor-pointer hover:text-blue-500"
                     onChange={(value) => onFilterChange('establishment', value)}
                 />
             </div>

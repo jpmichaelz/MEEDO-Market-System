@@ -32,7 +32,7 @@ interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
   onSelectionChange?: (selectedRows: TData[]) => void
-  bulkActions?: React.ComponentType<{ selectedRows: TData[]; onClearSelection: () => void }>
+  bulkActions?: (selectedRows: TData[], onClearSelection: () => void) => React.ReactNode
   enableRowSelection?: boolean
   loading?: boolean
   emptyMessage?: string
@@ -144,10 +144,10 @@ export function DataTable<TData, TValue>({
             <div className="w-full sm:w-auto sm:flex-1" />
             
             <div className="w-full sm:w-auto">
-              <BulkActions
-                selectedRows={table.getFilteredSelectedRowModel().rows.map(row => row.original)}
-                onClearSelection={() => table.resetRowSelection()}
-              />
+              {BulkActions && BulkActions(
+                table.getFilteredSelectedRowModel().rows.map(row => row.original),
+                () => table.resetRowSelection()
+              )}
             </div>
           </div>
         </div>
