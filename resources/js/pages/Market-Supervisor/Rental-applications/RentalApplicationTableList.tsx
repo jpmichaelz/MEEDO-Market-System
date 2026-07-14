@@ -346,7 +346,12 @@ export default function RentalApplicationTableList({
                 columns={columns}
                 data={applications}
                 loading={loading}
-                bulkActions={RentalApplicationBulkActions}
+                bulkActions={(selectedRows, onClearSelection) => (
+                    <RentalApplicationBulkActions
+                        selectedRows={selectedRows}
+                        onClearSelection={onClearSelection}
+                    />
+                )}
                 enableRowSelection={true}
                 emptyMessage="No rental applications found"
             />

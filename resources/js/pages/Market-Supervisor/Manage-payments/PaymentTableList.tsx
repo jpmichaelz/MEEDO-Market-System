@@ -1,6 +1,3 @@
-import type { ColumnDef } from '@tanstack/react-table';
-import { AlertTriangle, CheckCircle, Clock, Eye, PhilippinePeso } from 'lucide-react';
-import { useState } from 'react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,6 +7,15 @@ import {
     getPaymentStatusRowClasses,
     normalizePaymentStatus,
 } from '@/consts/color';
+import type { ColumnDef } from '@tanstack/react-table';
+import {
+    AlertTriangle,
+    CheckCircle,
+    Clock,
+    Eye,
+    PhilippinePeso,
+} from 'lucide-react';
+import { useState } from 'react';
 import type { Payment } from './payment_types';
 import { PaymentTableMobileCards } from './PaymentTableMobileCards';
 import { formatCurrency } from './utils';
@@ -149,8 +155,8 @@ export default function PaymentTableList({
                     normalized === 'completed'
                         ? CheckCircle
                         : normalized === 'overdue'
-                            ? AlertTriangle
-                            : Clock;
+                          ? AlertTriangle
+                          : Clock;
 
                 return (
                     <Badge
@@ -197,7 +203,12 @@ export default function PaymentTableList({
                     columns={columns}
                     data={payments}
                     loading={loading}
-                    bulkActions={PaymentBulkActions}
+                    bulkActions={(selectedRows, onClearSelection) => (
+                        <PaymentBulkActions
+                            selectedRows={selectedRows}
+                            onClearSelection={onClearSelection}
+                        />
+                    )}
                     enableRowSelection={true}
                     emptyMessage="No payments found"
                     getRowClassName={(payment) =>

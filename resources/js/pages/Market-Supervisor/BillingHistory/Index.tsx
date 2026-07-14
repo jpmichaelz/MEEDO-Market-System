@@ -1,236 +1,311 @@
-import { Head, usePage } from '@inertiajs/react';
-import type { ColumnDef } from '@tanstack/react-table';
-import { FileText } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { DataTable } from '@/components/ui/data-table';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
+import { Head, usePage } from '@inertiajs/react';
+import type { ColumnDef } from '@tanstack/react-table';
+import { FileText } from 'lucide-react';
 
 interface Transaction {
-  type: 'payment' | 'bill';
-  id: number;
-  reference: string;
-  vendor: { id: number; name: string; email: string };
-  stallNumber: string;
-  establishment: string;
-  amount: number;
-  paid?: number;
-  balance?: number;
-  paymentMethod?: string;
-  status: string;
-  date: string;
-  billNumber?: string;
-  recordedBy?: string;
-  createdAt: string;
+    type: 'payment' | 'bill';
+    id: number;
+    reference: string;
+    vendor: { id: number; name: string; email: string };
+    stallNumber: string;
+    establishment: string;
+    amount: number;
+    paid?: number;
+    balance?: number;
+    paymentMethod?: string;
+    status: string;
+    date: string;
+    billNumber?: string;
+    recordedBy?: string;
+    createdAt: string;
 }
 
 interface PageProps {
-  transactions: Transaction[];
-  [key: string]: unknown;
+    transactions: Transaction[];
+    [key: string]: unknown;
 }
 
 const breadcrumbs = [
-  { title: 'Billing History', href: '/market-supervisor/billing-history' },
+    { title: 'Billing History', href: '/market-supervisor/billing-history' },
 ];
 
 const formatPHP = (v: number) =>
-  new Intl.NumberFormat('en-PH', {
-    style: 'currency',
-    currency: 'PHP',
-    maximumFractionDigits: 2,
-  }).format(v);
+    new Intl.NumberFormat('en-PH', {
+        style: 'currency',
+        currency: 'PHP',
+        maximumFractionDigits: 2,
+    }).format(v);
 
 const formatDate = (dateString: string) => {
-  if (!dateString) return 'N/A';
-  return new Date(dateString).toLocaleDateString('en-PH', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
+    if (!dateString) return 'N/A';
+    return new Date(dateString).toLocaleDateString('en-PH', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+    });
 };
 
 const getStatusBadge = (status: string, type: string) => {
-  if (type === 'bill') {
-    switch (status) {
-      case 'paid':
-        return <Badge className="bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300">Paid</Badge>;
-      case 'pending':
-        return <Badge className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-300">Pending</Badge>;
-      case 'overdue':
-        return <Badge className="bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-300">Overdue</Badge>;
-      case 'partial':
-        return <Badge className="bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-300">Partial</Badge>;
-      default:
-        return <Badge variant="secondary">{status}</Badge>;
+    if (type === 'bill') {
+        switch (status) {
+            case 'paid':
+                return (
+                    <Badge className="bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300">
+                        Paid
+                    </Badge>
+                );
+            case 'pending':
+                return (
+                    <Badge className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-300">
+                        Pending
+                    </Badge>
+                );
+            case 'overdue':
+                return (
+                    <Badge className="bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-300">
+                        Overdue
+                    </Badge>
+                );
+            case 'partial':
+                return (
+                    <Badge className="bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-300">
+                        Partial
+                    </Badge>
+                );
+            default:
+                return <Badge variant="secondary">{status}</Badge>;
+        }
+    } else {
+        return (
+            <Badge className="bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300">
+                Completed
+            </Badge>
+        );
     }
-  } else {
-    return <Badge className="bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300">Completed</Badge>;
-  }
 };
 
 const getTypeBadge = (type: string) => {
-  if (type === 'bill') {
-    return <Badge className="bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/20 dark:text-purple-300">Bill</Badge>;
-  } else {
-    return <Badge className="bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300">Payment</Badge>;
-  }
+    if (type === 'bill') {
+        return (
+            <Badge className="bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/20 dark:text-purple-300">
+                Bill
+            </Badge>
+        );
+    } else {
+        return (
+            <Badge className="bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300">
+                Payment
+            </Badge>
+        );
+    }
 };
 
 export default function BillingHistory() {
-  const { transactions } = usePage<PageProps>().props;
+    const { transactions } = usePage<PageProps>().props;
 
-  const columns: ColumnDef<Transaction>[] = [
-    {
-      accessorKey: 'type',
-      header: 'Type',
-      cell: ({ row }) => getTypeBadge(row.original.type),
-    },
-    {
-      accessorKey: 'reference',
-      header: 'Reference',
-    },
-    {
-      accessorKey: 'vendor.name',
-      header: 'Vendor',
-      cell: ({ row }) => (
-        <div className="flex flex-col">
-          <span className="font-semibold text-slate-900 dark:text-slate-100">
-            {row.original.vendor.name}
-          </span>
-          <span className="text-xs text-slate-500 dark:text-slate-400">
-            {row.original.vendor.email}
-          </span>
-        </div>
-      ),
-    },
-    {
-      accessorKey: 'stallNumber',
-      header: 'Stall',
-    },
-    {
-      accessorKey: 'establishment',
-      header: 'Establishment',
-    },
-    {
-      accessorKey: 'amount',
-      header: 'Amount',
-      cell: ({ row }) => (
-        <span className="font-semibold text-slate-900 dark:text-slate-100">
-          {formatPHP(row.original.amount)}
-        </span>
-      ),
-    },
-    {
-      accessorKey: 'paid',
-      header: 'Paid',
-      cell: ({ row }) => {
-        if (row.original.type === 'bill' && row.original.paid !== undefined) {
-          return <span className="font-semibold text-green-600 dark:text-green-400">{formatPHP(row.original.paid)}</span>;
-        }
-        return row.original.type === 'payment' ? (
-          <span className="font-semibold text-green-600 dark:text-green-400">{formatPHP(row.original.amount)}</span>
-        ) : 'N/A';
-      },
-    },
-    {
-      accessorKey: 'balance',
-      header: 'Balance',
-      cell: ({ row }) => {
-        if (row.original.type === 'bill' && row.original.balance !== undefined) {
-          return (
-            <span className={`font-semibold ${row.original.balance <= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
-              {formatPHP(row.original.balance)}
-            </span>
-          );
-        }
-        return 'N/A';
-      },
-    },
-    {
-      accessorKey: 'paymentMethod',
-      header: 'Method',
-      cell: ({ row }) => row.original.type === 'payment' ? row.original.paymentMethod : 'N/A',
-    },
-    {
-      accessorKey: 'status',
-      header: 'Status',
-      cell: ({ row }) => getStatusBadge(row.original.status, row.original.type),
-    },
-    {
-      accessorKey: 'date',
-      header: 'Date',
-      cell: ({ row }) => formatDate(row.original.date),
-    },
-    {
-      accessorKey: 'recordedBy',
-      header: 'Recorded By',
-      cell: ({ row }) => row.original.recordedBy || 'N/A',
-    },
-  ];
+    const columns: ColumnDef<Transaction>[] = [
+        {
+            accessorKey: 'type',
+            header: 'Type',
+            cell: ({ row }) => getTypeBadge(row.original.type),
+        },
+        {
+            accessorKey: 'reference',
+            header: 'Reference',
+        },
+        {
+            accessorKey: 'vendor.name',
+            header: 'Vendor',
+            cell: ({ row }) => (
+                <div className="flex flex-col">
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">
+                        {row.original.vendor.name}
+                    </span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                        {row.original.vendor.email}
+                    </span>
+                </div>
+            ),
+        },
+        {
+            accessorKey: 'stallNumber',
+            header: 'Stall',
+        },
+        {
+            accessorKey: 'establishment',
+            header: 'Establishment',
+        },
+        {
+            accessorKey: 'amount',
+            header: 'Amount',
+            cell: ({ row }) => (
+                <span className="font-semibold text-slate-900 dark:text-slate-100">
+                    {formatPHP(row.original.amount)}
+                </span>
+            ),
+        },
+        {
+            accessorKey: 'paid',
+            header: 'Paid',
+            cell: ({ row }) => {
+                if (
+                    row.original.type === 'bill' &&
+                    row.original.paid !== undefined
+                ) {
+                    return (
+                        <span className="font-semibold text-green-600 dark:text-green-400">
+                            {formatPHP(row.original.paid)}
+                        </span>
+                    );
+                }
+                return row.original.type === 'payment' ? (
+                    <span className="font-semibold text-green-600 dark:text-green-400">
+                        {formatPHP(row.original.amount)}
+                    </span>
+                ) : (
+                    'N/A'
+                );
+            },
+        },
+        {
+            accessorKey: 'balance',
+            header: 'Balance',
+            cell: ({ row }) => {
+                if (
+                    row.original.type === 'bill' &&
+                    row.original.balance !== undefined
+                ) {
+                    return (
+                        <span
+                            className={`font-semibold ${row.original.balance <= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}
+                        >
+                            {formatPHP(row.original.balance)}
+                        </span>
+                    );
+                }
+                return 'N/A';
+            },
+        },
+        {
+            accessorKey: 'paymentMethod',
+            header: 'Method',
+            cell: ({ row }) =>
+                row.original.type === 'payment'
+                    ? row.original.paymentMethod
+                    : 'N/A',
+        },
+        {
+            accessorKey: 'status',
+            header: 'Status',
+            cell: ({ row }) =>
+                getStatusBadge(row.original.status, row.original.type),
+        },
+        {
+            accessorKey: 'date',
+            header: 'Date',
+            cell: ({ row }) => formatDate(row.original.date),
+        },
+        {
+            accessorKey: 'recordedBy',
+            header: 'Recorded By',
+            cell: ({ row }) => row.original.recordedBy || 'N/A',
+        },
+    ];
 
-  const BulkActions = ({ selectedRows, onClearSelection }: { selectedRows: Transaction[], onClearSelection: () => void }) => {
-    const handleExportCSV = () => {
-      const headers = ['Reference', 'Type', 'Vendor', 'Stall', 'Amount', 'Status', 'Date'];
-      const rows = selectedRows.map((row) =>
-        [row.reference, row.type, row.vendor.name, row.stallNumber, row.amount, row.status, row.date].join(','),
-      );
-      const csv = [headers.join(','), ...rows].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `billing-history-${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
+    const BulkActions = ({
+        selectedRows,
+        onClearSelection,
+    }: {
+        selectedRows: Transaction[];
+        onClearSelection: () => void;
+    }) => {
+        const handleExportCSV = () => {
+            const headers = [
+                'Reference',
+                'Type',
+                'Vendor',
+                'Stall',
+                'Amount',
+                'Status',
+                'Date',
+            ];
+            const rows = selectedRows.map((row) =>
+                [
+                    row.reference,
+                    row.type,
+                    row.vendor.name,
+                    row.stallNumber,
+                    row.amount,
+                    row.status,
+                    row.date,
+                ].join(','),
+            );
+            const csv = [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `billing-history-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        };
+
+        return (
+            <div className="flex items-center gap-3">
+                <button
+                    onClick={handleExportCSV}
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-500 text-white text-xs font-medium rounded-lg hover:bg-blue-600 transition-all"
+                >
+                    <FileText className="w-3.5 h-3.5" />
+                    Export Selected
+                </button>
+                <button
+                    onClick={onClearSelection}
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-200 text-slate-700 text-xs font-medium rounded-lg hover:bg-slate-300 transition-all dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600"
+                >
+                    Clear Selection
+                </button>
+            </div>
+        );
     };
 
     return (
-      <div className="flex items-center gap-3">
-        <button
-          onClick={handleExportCSV}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-500 text-white text-xs font-medium rounded-lg hover:bg-blue-600 transition-all"
-        >
-          <FileText className="w-3.5 h-3.5" />
-          Export Selected
-        </button>
-        <button
-          onClick={onClearSelection}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-200 text-slate-700 text-xs font-medium rounded-lg hover:bg-slate-300 transition-all dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600"
-        >
-          Clear Selection
-        </button>
-      </div>
+        <AppSidebarLayout breadcrumbs={breadcrumbs}>
+            <Head title="Billing History" />
+
+            <div className="min-h-screen p-2 md:p-3 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
+                <div className="max-w-7xl mx-auto bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 p-4">
+                    {/* Header */}
+                    <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                            <FileText className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                            <h1 className="text-xl font-bold text-blue-900 dark:text-blue-100">
+                                Billing History
+                            </h1>
+                        </div>
+                        <div className="text-sm text-slate-600 dark:text-slate-400">
+                            View-only billing and payment history
+                        </div>
+                    </div>
+
+                    {/* Data Table */}
+                    <DataTable
+                        columns={columns}
+                        data={transactions}
+                        enableRowSelection={true}
+                        bulkActions={(selectedRows, onClearSelection) => (
+                            <BulkActions
+                                selectedRows={selectedRows}
+                                onClearSelection={onClearSelection}
+                            />
+                        )}
+                        emptyMessage="No billing history found"
+                    />
+                </div>
+            </div>
+        </AppSidebarLayout>
     );
-  };
-
-  return (
-    <AppSidebarLayout breadcrumbs={breadcrumbs}>
-      <Head title="Billing History" />
-
-      <div className="min-h-screen p-2 md:p-3 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
-        <div className="max-w-7xl mx-auto bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 p-4">
-          {/* Header */}
-          <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <FileText className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-              <h1 className="text-xl font-bold text-blue-900 dark:text-blue-100">
-                Billing History
-              </h1>
-            </div>
-            <div className="text-sm text-slate-600 dark:text-slate-400">
-              View-only billing and payment history
-            </div>
-          </div>
-
-          {/* Data Table */}
-          <DataTable
-            columns={columns}
-            data={transactions}
-            enableRowSelection={true}
-            bulkActions={BulkActions}
-            emptyMessage="No billing history found"
-          />
-        </div>
-      </div>
-    </AppSidebarLayout>
-  );
 }
