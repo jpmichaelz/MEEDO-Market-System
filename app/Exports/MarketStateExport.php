@@ -18,10 +18,10 @@ class MarketStateExport implements FromCollection, ShouldAutoSize, WithHeadings,
     public function collection()
     {
         return Stall::with([
-            'section', 
-            'establishment', 
+            'section',
+            'establishment',
             'stallRentals.vendor',
-            'rentalApplications'
+            'rentalApplications',
         ])->get();
     }
 
@@ -54,7 +54,7 @@ class MarketStateExport implements FromCollection, ShouldAutoSize, WithHeadings,
     {
         $currentRental = $stall->current_rental;
         $currentVendorName = $currentRental ? $currentRental->vendor->full_name : 'N/A';
-        
+
         // Get the most recent rental application for this stall
         $latestApplication = $stall->rentalApplications()->latest()->first();
 

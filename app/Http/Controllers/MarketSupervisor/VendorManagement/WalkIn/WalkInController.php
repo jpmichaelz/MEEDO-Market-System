@@ -29,13 +29,13 @@ class WalkInController extends Controller
     public function export(Request $request)
     {
         $format = $request->get('format', 'xlsx');
-        $fileName = 'market_state_' . now()->format('Y-m-d_H-i-s');
+        $fileName = 'market_state_'.now()->format('Y-m-d_H-i-s');
 
         if ($format === 'csv') {
-            return Excel::download(new MarketStateExport, $fileName . '.csv', \Maatwebsite\Excel\Excel::CSV);
+            return Excel::download(new MarketStateExport, $fileName.'.csv', \Maatwebsite\Excel\Excel::CSV);
         }
 
-        return Excel::download(new MarketStateExport, $fileName . '.xlsx', \Maatwebsite\Excel\Excel::XLSX);
+        return Excel::download(new MarketStateExport, $fileName.'.xlsx', \Maatwebsite\Excel\Excel::XLSX);
     }
 
     /**
@@ -96,7 +96,7 @@ class WalkInController extends Controller
             // Log for debugging
             Log::info('Walk-in import raw headings:', $rawHeadings);
             Log::info('Walk-in import normalized headings:', $normalizedHeadings);
-            if (!empty($rows)) {
+            if (! empty($rows)) {
                 Log::info('Walk-in import first data row:', $rows[0]);
             }
 
@@ -255,18 +255,18 @@ class WalkInController extends Controller
             if ($request->wantsJson() || $request->ajax()) {
                 return response()->json([
                     'importResult' => $importResult,
-                    'message' => 'Validation completed with ' . count($successfulRecords) . ' valid and ' . count($failedRecords) . ' invalid records.',
+                    'message' => 'Validation completed with '.count($successfulRecords).' valid and '.count($failedRecords).' invalid records.',
                 ]);
             }
 
             Inertia::flash([
-                'success' => 'Validation completed with ' . count($successfulRecords) . ' valid and ' . count($failedRecords) . ' invalid records.',
+                'success' => 'Validation completed with '.count($successfulRecords).' valid and '.count($failedRecords).' invalid records.',
                 'importResult' => $importResult,
             ]);
 
             return back();
         } catch (\Exception $e) {
-            return back()->with('error', 'Import processing failed: ' . $e->getMessage());
+            return back()->with('error', 'Import processing failed: '.$e->getMessage());
         }
     }
 
@@ -284,7 +284,7 @@ class WalkInController extends Controller
 
             foreach ($rows as $row) {
 
-                $baseUsername = Str::slug($row['first_name'] . $row['last_name']);
+                $baseUsername = Str::slug($row['first_name'].$row['last_name']);
 
                 if (empty($baseUsername)) {
                     $baseUsername = explode('@', $row['email'])[0] ?? 'vendor';
@@ -294,7 +294,7 @@ class WalkInController extends Controller
                 $counter = 1;
 
                 while (User::where('username', $username)->exists()) {
-                    $username = $baseUsername . $counter;
+                    $username = $baseUsername.$counter;
                     $counter++;
                 }
 
@@ -322,10 +322,10 @@ class WalkInController extends Controller
                     $stall = Stall::find($row['stall_id']);
 
                     // Parse dates from import, use defaults if not provided
-                    $submittedAt = !empty($row['application_submitted_at']) ? \Carbon\Carbon::parse($row['application_submitted_at']) : now();
-                    $reviewedAt = !empty($row['application_reviewed_at']) ? \Carbon\Carbon::parse($row['application_reviewed_at']) : now();
-                    $startDate = !empty($row['rental_start_date']) ? \Carbon\Carbon::parse($row['rental_start_date']) : now();
-                    $endDate = !empty($row['rental_end_date']) ? \Carbon\Carbon::parse($row['rental_end_date']) : now()->addYear();
+                    $submittedAt = ! empty($row['application_submitted_at']) ? \Carbon\Carbon::parse($row['application_submitted_at']) : now();
+                    $reviewedAt = ! empty($row['application_reviewed_at']) ? \Carbon\Carbon::parse($row['application_reviewed_at']) : now();
+                    $startDate = ! empty($row['rental_start_date']) ? \Carbon\Carbon::parse($row['rental_start_date']) : now();
+                    $endDate = ! empty($row['rental_end_date']) ? \Carbon\Carbon::parse($row['rental_end_date']) : now()->addYear();
 
                     $rentalApplication = RentalApplication::create([
                         'vendor_id' => $vendor->vendor_id,
@@ -367,7 +367,7 @@ class WalkInController extends Controller
 
             return back()->with(
                 'error',
-                'Import failed: ' . $e->getMessage()
+                'Import failed: '.$e->getMessage()
             );
         }
     }

@@ -67,9 +67,9 @@ class VendorController extends Controller
         // Apply search filter (search in users table and vendors table)
         if ($request->search) {
             $query->where(function ($q) use ($request) {
-                $q->where('vendors.email', 'like', '%' . $request->search . '%')
-                    ->orWhere('vendors.first_name', 'like', '%' . $request->search . '%')
-                    ->orWhere('vendors.last_name', 'like', '%' . $request->search . '%');
+                $q->where('vendors.email', 'like', '%'.$request->search.'%')
+                    ->orWhere('vendors.first_name', 'like', '%'.$request->search.'%')
+                    ->orWhere('vendors.last_name', 'like', '%'.$request->search.'%');
             });
         }
 
@@ -83,7 +83,7 @@ class VendorController extends Controller
             $query->orderByRaw('CASE 
                 WHEN vendors.first_name IS NOT NULL THEN vendors.first_name 
                 ELSE users.username 
-            END ' . $request->sort);
+            END '.$request->sort);
         }
 
         // Check if this is an API request from our React component
@@ -202,7 +202,7 @@ class VendorController extends Controller
                 }
 
                 // Send database notification to vendor about rejection
-                $vendorName = $vendor->vendor->first_name . ' ' . $vendor->vendor->last_name;
+                $vendorName = $vendor->vendor->first_name.' '.$vendor->vendor->last_name;
                 $rejectionReason = $request->rejection_reason ?: 'Your letter of intent was not approved. Please review requirements and submit a new one.';
 
                 $vendor->notify(new \App\Notifications\VendorRejectedAlert($vendorName, $rejectionReason));
@@ -220,7 +220,7 @@ class VendorController extends Controller
                 'message' => 'Letter of intent rejected successfully',
             ]);
         } catch (\Exception $e) {
-            Log::error('Error rejecting letter of intent: ' . $e->getMessage(), [
+            Log::error('Error rejecting letter of intent: '.$e->getMessage(), [
                 'vendor_id' => $id,
                 'loi_id' => $request->loi_id,
                 'trace' => $e->getTraceAsString(),
