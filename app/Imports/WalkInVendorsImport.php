@@ -2,9 +2,7 @@
 
 namespace App\Imports;
 
-use Maatwebsite\Excel\Concerns\WithHeadingRow;
-
-class WalkInVendorsImport implements WithHeadingRow
+class WalkInVendorsImport
 {
-    // Empty class used to define heading row behavior for Excel::toArray
+    // No WithHeadingRow to process all rows including headings
 }

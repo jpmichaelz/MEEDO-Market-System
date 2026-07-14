@@ -1,5 +1,3 @@
-import type { Page } from '@inertiajs/core';
-import { router } from '@inertiajs/react';
 import { toast } from 'sonner';
 import { route } from 'ziggy-js';
 
@@ -13,24 +11,6 @@ interface ImportDataOptions {
     onValidated?: (result: ImportResultData) => void;
 }
 
-function getImportResult(page: Page): ImportResultData | undefined {
-    const propsFlash = page.props?.flash as
-        | { importResult?: ImportResultData }
-        | undefined;
-    const pageFlash = page.flash as
-        | { importResult?: ImportResultData }
-        | undefined;
-
-    return propsFlash?.importResult ?? pageFlash?.importResult;
-}
-
-function getFlashMessage(page: Page): string | undefined {
-    const propsFlash = page.props?.flash as { success?: string } | undefined;
-    const pageFlash = page.flash as { success?: string } | undefined;
-
-    return propsFlash?.success ?? pageFlash?.success;
-}
-
 export class ImportDataHandler {
     static validateFile(file: File): boolean {
         if (!file.name.match(/\.(xlsx|csv)$/i)) {
@@ -40,43 +20,57 @@ export class ImportDataHandler {
         return true;
     }
 
-    static handleValidate({
+    static async handleValidate({
         file,
         setIsUploading,
         setFile,
         onOpenChange,
         onValidated,
-    }: ImportDataOptions): void {
+    }: ImportDataOptions): Promise<void> {
         setIsUploading(true);
 
         const formData = new FormData();
         formData.append('file', file);
 
-        const handleValidationResult = (page: Page) => {
-            const importResult = getImportResult(page);
-
-            if (!importResult) {
-                toast.error(
-                    'Validation completed but no results were returned.',
-                );
-                return;
-            }
-
-            toast.success(
-                getFlashMessage(page) ??
-                    `Validation completed: ${importResult.successful_count} valid, ${importResult.failed_count} invalid.`,
+        try {
+            const response = await fetch(
+                route('market-supervisor.walk-in.import'),
+                {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        Accept: 'application/json',
+                        'X-CSRF-Token':
+                            document
+                                .querySelector('meta[name="csrf-token"]')
+                                ?.getAttribute('content') || '',
+                    },
+                    credentials: 'same-origin',
+                },
             );
-            setFile(null);
-            onOpenChange(false);
-            onValidated?.(importResult);
-        };
 
-        router.post(route('market-supervisor.walk-in.import'), formData, {
-            forceFormData: true,
-            onSuccess: handleValidationResult,
-            onError: (errors: Record<string, string>) =>
-                toast.error(errors.file || 'Failed to validate the file'),
-            onFinish: () => setIsUploading(false),
-        });
+            if (response.ok) {
+                const data = await response.json();
+                setFile(null);
+                onOpenChange(false);
+
+                // Pass the parsed result directly to the callback
+                if (data.importResult && onValidated) {
+                    onValidated(data.importResult);
+                }
+            } else {
+                const errorData = await response.json();
+                console.error('Validation error:', errorData);
+                toast.error(
+                    errorData.errors?.file || 'Failed to validate the file',
+                );
+            }
+        } catch (error) {
+            console.error('Import error:', error);
+            toast.error('Failed to validate the file');
+        } finally {
+            setIsUploading(false);
+        }
     }
 }

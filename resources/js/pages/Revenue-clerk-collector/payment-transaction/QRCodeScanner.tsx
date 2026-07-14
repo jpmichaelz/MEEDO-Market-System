@@ -1,15 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
-import { Html5QrcodeScanner } from 'html5-qrcode';
-import {
-    ArrowRight,
-    Building2,
-    Clock3,
-    Keyboard,
-    QrCode,
-    Shield,
-    ShieldCheck,
-} from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Html5Qrcode } from 'html5-qrcode';
+import { ArrowRight, Building2, Clock3, QrCode, Shield } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
@@ -28,51 +20,121 @@ const breadcrumbs: BreadcrumbItem[] = [
 type ScanStatus = 'idle' | 'scanning' | 'success';
 
 export default function QRCodeScanner() {
-    const [status, setStatus] = useState<ScanStatus>('scanning');
+    const [status, setStatus] = useState<ScanStatus>('idle');
     const [error, setError] = useState<string | null>(null);
-    const [manualInput, setManualInput] = useState('');
     const [scannedVendor, setScannedVendor] = useState<VendorQrPayload | null>(
         null,
     );
+    const scannerRef = useRef<Html5Qrcode | null>(null);
+    const isRunningRef = useRef(false);
 
     useEffect(() => {
-        const scanner = new Html5QrcodeScanner(
-            'qr-reader',
-            {
-                fps: 10,
-                qrbox: {
-                    width: 250,
-                    height: 250,
-                },
-                aspectRatio: 1,
-            },
-            false,
-        );
+        let cancelled = false;
+        let scanner: Html5Qrcode | null = null;
 
-        scanner.render(
-            (decodedText) => {
-                const payload = parseVendorQr(decodedText);
+        const initializeScanner = async () => {
+            try {
+                scanner = new Html5Qrcode('qr-reader');
+                scannerRef.current = scanner;
+                setStatus('scanning');
 
-                if (!payload) {
-                    setError(
-                        'Invalid vendor QR code. Please scan a valid vendor QR.',
+                const qrCodeSuccessCallback = (decodedText: string) => {
+                    const payload = parseVendorQr(decodedText);
+                    if (!payload) {
+                        setError(
+                            'Invalid vendor QR code. Please scan a valid vendor QR.',
+                        );
+                        return;
+                    }
+                    setScannedVendor(payload);
+                    setStatus('success');
+                    setError(null);
+                    scanner?.stop().catch(() => {});
+                };
+
+                const qrCodeErrorCallback = (errorMessage: string) => {
+                    if (
+                        !errorMessage.includes('No QR code found') &&
+                        !errorMessage.includes('NotFoundException') &&
+                        !errorMessage.includes('IndexSizeError') &&
+                        !errorMessage.includes('getImageData')
+                    ) {
+                        console.warn('QR scan error:', errorMessage);
+                    }
+                };
+
+                const config = {
+                    fps: 10,
+                    qrbox: { width: 250, height: 250 },
+                    aspectRatio: 1.0,
+                };
+
+                // Try front/user camera first (for desktop/laptop)
+                try {
+                    console.log('Trying user (front) camera...');
+                    await scanner.start(
+                        { facingMode: 'user' },
+                        config,
+                        qrCodeSuccessCallback,
+                        qrCodeErrorCallback,
                     );
-                    return;
+                } catch (e1) {
+                    console.log(
+                        'User camera failed, trying environment (back) camera...',
+                    );
+                    // Try environment (back) camera for mobile
+                    try {
+                        await scanner.start(
+                            { facingMode: 'environment' },
+                            config,
+                            qrCodeSuccessCallback,
+                            qrCodeErrorCallback,
+                        );
+                    } catch (e2) {
+                        console.log(
+                            'Facing modes failed, trying to get available cameras...',
+                        );
+                        // Fallback to first available camera
+                        const cameras = await Html5Qrcode.getCameras();
+                        if (cancelled) return;
+
+                        if (!cameras || cameras.length === 0) {
+                            throw new Error(
+                                'No camera devices found on this machine.',
+                            );
+                        }
+
+                        await scanner.start(
+                            cameras[0].id,
+                            config,
+                            qrCodeSuccessCallback,
+                            qrCodeErrorCallback,
+                        );
+                    }
                 }
+            } catch (err: any) {
+                if (cancelled) return;
+                console.error('Scanner initialization failed:', err);
+                setError(
+                    `Camera error: ${err.name ?? 'Error'} - ${err.message ?? String(err)}`,
+                );
+                setStatus('idle');
+            }
+        };
 
-                setScannedVendor(payload);
-                setStatus('success');
-                setError(null);
-
-                scanner.clear().catch(() => {});
-            },
-            () => {
-                // Ignore scan errors while scanning
-            },
-        );
+        initializeScanner();
 
         return () => {
-            scanner.clear().catch(() => {});
+            cancelled = true;
+            const s = scannerRef.current;
+            scannerRef.current = null;
+            if (s) {
+                s.stop()
+                    .catch(() => {})
+                    .finally(() => {
+                        s.clear();
+                    });
+            }
         };
     }, []);
 
@@ -243,41 +305,6 @@ export default function QRCodeScanner() {
 
                         {/* RIGHT PANEL */}
                         <div className="space-y-4">
-                            {/* MANUAL ENTRY */}
-                            <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900">
-                                <div className="mb-3 flex items-center gap-2">
-                                    <div className="rounded-md bg-orange-100 p-2 text-orange-600 dark:bg-orange-500/10 dark:text-orange-400">
-                                        <Keyboard className="h-4 w-4" />
-                                    </div>
-
-                                    <h2 className="text-xs font-semibold tracking-wide text-gray-800 dark:text-white">
-                                        MANUAL ENTRY
-                                    </h2>
-                                </div>
-
-                                <p className="mb-3 text-[11px] leading-relaxed text-gray-500 dark:text-gray-400">
-                                    Paste the vendor QR JSON payload manually.
-                                </p>
-
-                                <textarea
-                                    value={manualInput}
-                                    onChange={(e) =>
-                                        setManualInput(e.target.value)
-                                    }
-                                    rows={8}
-                                    placeholder='{"vendor_id":1,"vendor_name":"Fresh Finds"}'
-                                    className="w-full rounded-lg border border-gray-200 bg-[#f4f5f8] px-3 py-3 font-mono text-[11px] text-gray-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-                                />
-
-                                <button
-                                    type="button"
-                                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-blue-200 bg-[#e8eefc] px-4 py-3 text-xs font-semibold text-gray-800 transition hover:bg-[#dde7ff] dark:border-blue-900 dark:bg-blue-950/30 dark:text-white"
-                                >
-                                    <ShieldCheck className="h-4 w-4" />
-                                    Verify Data
-                                </button>
-                            </div>
-
                             {/* SECURITY */}
                             <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900">
                                 <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">

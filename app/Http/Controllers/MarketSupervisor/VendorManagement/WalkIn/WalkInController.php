@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Maatwebsite\Excel\Facades\Excel;
@@ -28,13 +29,13 @@ class WalkInController extends Controller
     public function export(Request $request)
     {
         $format = $request->get('format', 'xlsx');
-        $fileName = 'market_state_'.now()->format('Y-m-d_H-i-s');
+        $fileName = 'market_state_' . now()->format('Y-m-d_H-i-s');
 
         if ($format === 'csv') {
-            return Excel::download(new MarketStateExport, $fileName.'.csv', \Maatwebsite\Excel\Excel::CSV);
+            return Excel::download(new MarketStateExport, $fileName . '.csv', \Maatwebsite\Excel\Excel::CSV);
         }
 
-        return Excel::download(new MarketStateExport, $fileName.'.xlsx', \Maatwebsite\Excel\Excel::XLSX);
+        return Excel::download(new MarketStateExport, $fileName . '.xlsx', \Maatwebsite\Excel\Excel::XLSX);
     }
 
     /**
@@ -44,13 +45,60 @@ class WalkInController extends Controller
      */
     public function import(Request $request)
     {
+        Log::info('Walk-in import request received - RAW:', [
+            'has_file' => $request->hasFile('file'),
+            'file_name' => $request->file('file')?->getClientOriginalName(),
+            'file_size' => $request->file('file')?->getSize(),
+            'all_input' => $request->all(),
+            'all_files' => $request->allFiles(),
+            'content_type' => $request->header('Content-Type'),
+            'content_length' => $request->header('Content-Length'),
+            'method' => $request->method(),
+            '_POST' => $_POST,
+            '_FILES' => $_FILES,
+            'all_headers' => $request->headers->all(),
+        ]);
+
         $request->validate([
-            'file' => 'required|mimes:xlsx,csv,txt',
+            'file' => 'required|file|mimes:xlsx,csv,txt|extensions:xlsx,csv,txt|max:10240',
         ]);
 
         try {
-            $data = Excel::toArray(new WalkInVendorsImport, $request->file('file'));
-            $rows = $data[0] ?? [];
+            $file = $request->file('file');
+            $data = Excel::toArray(new WalkInVendorsImport, $file);
+            $allRows = $data[0] ?? [];
+
+            if (empty($allRows)) {
+                throw new \Exception('The uploaded file is empty.');
+            }
+
+            // Get the first row as headings and normalize them
+            $rawHeadings = $allRows[0];
+            $normalizedHeadings = [];
+            foreach ($rawHeadings as $key => $heading) {
+                $normalizedHeading = strtolower(preg_replace('/[^a-zA-Z0-9]+/', '_', trim($heading)));
+                $normalizedHeading = trim($normalizedHeading, '_');
+                $normalizedHeadings[$key] = $normalizedHeading;
+            }
+
+            // Process data rows (skip heading row) and map to normalized headings
+            $rows = [];
+            for ($i = 1; $i < count($allRows); $i++) {
+                $row = $allRows[$i];
+                $normalizedRow = [];
+                foreach ($row as $key => $value) {
+                    $normalizedKey = $normalizedHeadings[$key] ?? "column_{$key}";
+                    $normalizedRow[$normalizedKey] = $value;
+                }
+                $rows[] = $normalizedRow;
+            }
+
+            // Log for debugging
+            Log::info('Walk-in import raw headings:', $rawHeadings);
+            Log::info('Walk-in import normalized headings:', $normalizedHeadings);
+            if (!empty($rows)) {
+                Log::info('Walk-in import first data row:', $rows[0]);
+            }
 
             $successfulRecords = [];
             $failedRecords = [];
@@ -67,6 +115,13 @@ class WalkInController extends Controller
                 $contactNumber = trim($row['new_vendor_contact_number'] ?? $row['contact_number'] ?? '00000000000');
                 $address = trim($row['new_vendor_address'] ?? $row['address'] ?? '');
                 $stallRaw = trim($row['stall_id'] ?? $row['stall_number'] ?? $row['stall'] ?? '');
+
+                // New columns for backup/restore
+                $rentalStartDate = trim($row['current_rental_start_date'] ?? $row['rental_start_date'] ?? '');
+                $rentalEndDate = trim($row['current_rental_end_date'] ?? $row['rental_end_date'] ?? '');
+                $applicationStatus = trim($row['rental_application_status'] ?? $row['application_status'] ?? 'approved');
+                $applicationSubmittedAt = trim($row['rental_application_submitted_at'] ?? $row['submitted_at'] ?? '');
+                $applicationReviewedAt = trim($row['rental_application_reviewed_at'] ?? $row['reviewed_at'] ?? '');
 
                 // Skip completely unassigned template rows (where vendor info is entirely empty)
                 if (empty($email) && empty($firstName) && empty($lastName)) {
@@ -175,6 +230,11 @@ class WalkInController extends Controller
                     'contact_number' => $contactNumber,
                     'address' => $address,
                     'stall_id' => $stallObj?->stall_id,
+                    'rental_start_date' => $rentalStartDate,
+                    'rental_end_date' => $rentalEndDate,
+                    'application_status' => $applicationStatus,
+                    'application_submitted_at' => $applicationSubmittedAt,
+                    'application_reviewed_at' => $applicationReviewedAt,
                 ];
             }
 
@@ -190,15 +250,23 @@ class WalkInController extends Controller
                 'failed_records' => $failedRecords,
             ];
 
+            // Return JSON directly for AJAX (fetch) requests so the frontend
+            // can read the result without relying on Inertia flash data.
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'importResult' => $importResult,
+                    'message' => 'Validation completed with ' . count($successfulRecords) . ' valid and ' . count($failedRecords) . ' invalid records.',
+                ]);
+            }
+
             Inertia::flash([
-                'success' => 'Validation completed with '.count($successfulRecords).' valid and '.count($failedRecords).' invalid records.',
+                'success' => 'Validation completed with ' . count($successfulRecords) . ' valid and ' . count($failedRecords) . ' invalid records.',
                 'importResult' => $importResult,
             ]);
 
             return back();
-
         } catch (\Exception $e) {
-            return back()->with('error', 'Import processing failed: '.$e->getMessage());
+            return back()->with('error', 'Import processing failed: ' . $e->getMessage());
         }
     }
 
@@ -216,7 +284,7 @@ class WalkInController extends Controller
 
             foreach ($rows as $row) {
 
-                $baseUsername = Str::slug($row['first_name'].$row['last_name']);
+                $baseUsername = Str::slug($row['first_name'] . $row['last_name']);
 
                 if (empty($baseUsername)) {
                     $baseUsername = explode('@', $row['email'])[0] ?? 'vendor';
@@ -226,7 +294,7 @@ class WalkInController extends Controller
                 $counter = 1;
 
                 while (User::where('username', $username)->exists()) {
-                    $username = $baseUsername.$counter;
+                    $username = $baseUsername . $counter;
                     $counter++;
                 }
 
@@ -253,21 +321,28 @@ class WalkInController extends Controller
 
                     $stall = Stall::find($row['stall_id']);
 
-                    RentalApplication::create([
+                    // Parse dates from import, use defaults if not provided
+                    $submittedAt = !empty($row['application_submitted_at']) ? \Carbon\Carbon::parse($row['application_submitted_at']) : now();
+                    $reviewedAt = !empty($row['application_reviewed_at']) ? \Carbon\Carbon::parse($row['application_reviewed_at']) : now();
+                    $startDate = !empty($row['rental_start_date']) ? \Carbon\Carbon::parse($row['rental_start_date']) : now();
+                    $endDate = !empty($row['rental_end_date']) ? \Carbon\Carbon::parse($row['rental_end_date']) : now()->addYear();
+
+                    $rentalApplication = RentalApplication::create([
                         'vendor_id' => $vendor->vendor_id,
                         'stall_id' => $stall->stall_id,
-                        'application_status' => 'approved',
-                        'submitted_at' => now(),
-                        'reviewed_at' => now(),
+                        'application_status' => $row['application_status'] ?? 'approved',
+                        'submitted_at' => $submittedAt,
+                        'reviewed_at' => $reviewedAt,
                         'reviewed_by' => Auth::id(),
-                        'notes' => 'Imported via walk-in vendor import',
+                        'notes' => 'Imported via walk-in vendor CSV/XLSX file upload',
                     ]);
 
                     StallRental::create([
                         'vendor_id' => $vendor->vendor_id,
                         'stall_id' => $stall->stall_id,
-                        'start_date' => now(),
-                        'end_date' => now()->addYear(),
+                        'application_id' => $rentalApplication->application_id,
+                        'start_date' => $startDate,
+                        'end_date' => $endDate,
                         'rental_status' => 'active',
                         'monthly_rent' => $stall->rental_rate,
                         'total_amount' => $stall->rental_rate,
@@ -286,14 +361,13 @@ class WalkInController extends Controller
             Inertia::flash('success', 'Walk-in vendors imported successfully.');
 
             return back();
-
         } catch (\Exception $e) {
 
             DB::rollBack();
 
             return back()->with(
                 'error',
-                'Import failed: '.$e->getMessage()
+                'Import failed: ' . $e->getMessage()
             );
         }
     }

@@ -1,3 +1,5 @@
+import { LoadingAndErrorState } from '@/components/ui/loading';
+import { ESTABLISHMENT_MAPS } from '@/utils/stallStatus';
 import axios from 'axios';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -5,7 +7,6 @@ import {
     TransformWrapper,
     useControls,
 } from 'react-zoom-pan-pinch';
-import { LoadingAndErrorState } from '@/components/ui/loading';
 import { useMapHandlers } from '../../handlers/useMapHandlers';
 import type { Stall } from '../../types';
 import EstablishmentFilter from '../map/EstablishmentFilter';
@@ -30,6 +31,7 @@ interface MapContentProps {
     markerPos: { x: number; y: number } | null;
     handleSvgLoad: (e: React.SyntheticEvent<HTMLObjectElement>) => void;
     checkingStall: boolean;
+    currentMapUrl: string;
 }
 
 const MapContent: React.FC<MapContentProps> = ({
@@ -37,6 +39,7 @@ const MapContent: React.FC<MapContentProps> = ({
     markerPos,
     handleSvgLoad,
     checkingStall,
+    currentMapUrl,
 }) => {
     const { zoomIn, zoomOut, resetTransform } = useControls();
 
@@ -64,7 +67,7 @@ const MapContent: React.FC<MapContentProps> = ({
                 {/* Floor plan container */}
                 <div className="relative w-full h-full flex items-center justify-center">
                     <object
-                        data="/FloorPlanMaps/Public_Gymnasium_Floor_Plan.svg"
+                        data={currentMapUrl}
                         type="image/svg+xml"
                         className="max-w-full max-h-full object-contain select-none"
                         style={{
@@ -117,6 +120,18 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
             (stall: Stall) => stall.establishment === selectedEstablishment,
         );
     }, [stalls, selectedEstablishment]);
+
+    // Get current map URL based on selected establishment
+    const currentMapUrl = useMemo(() => {
+        if (selectedEstablishment === 'all') {
+            return ESTABLISHMENT_MAPS.public_gymnasium;
+        }
+        return (
+            ESTABLISHMENT_MAPS[
+                selectedEstablishment as keyof typeof ESTABLISHMENT_MAPS
+            ] || ESTABLISHMENT_MAPS.public_gymnasium
+        );
+    }, [selectedEstablishment]);
 
     const transformedStalls = transformStallData(filteredStalls);
 
@@ -189,6 +204,7 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
                             markerPos={markerPos}
                             handleSvgLoad={handleSvgLoad}
                             checkingStall={!!checkingStall}
+                            currentMapUrl={currentMapUrl}
                         />
                     </TransformWrapper>
                 </div>

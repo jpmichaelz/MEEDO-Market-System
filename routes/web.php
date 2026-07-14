@@ -235,4 +235,17 @@ Route::get('/about', function () {
     return Inertia::render('Landing-Page/About');
 })->name('about');
 
+// Error UI Test Routes (only available in local environment)
+if (app()->environment('local')) {
+    Route::get('/test-error/{code}', function ($code) {
+        abort($code);
+    })->where('code', '[0-9]+');
+
+    // Convenience routes for quick testing
+    Route::get('/test-403', fn() => abort(403));
+    Route::get('/test-404', fn() => abort(404));
+    Route::get('/test-500', fn() => abort(500));
+    Route::get('/test-503', fn() => abort(503));
+}
+
 require __DIR__ . '/settings.php';

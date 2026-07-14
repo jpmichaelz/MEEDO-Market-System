@@ -4,6 +4,7 @@ export {
     LoadingStateOverlay,
     ErrorState,
     LoadingAndErrorState,
+    ImportProgressDialog,
 } from './loading-state';
 
 export type {
@@ -11,6 +12,7 @@ export type {
     LoadingStateOverlayProps,
     ErrorStateProps,
     LoadingAndErrorStateProps,
+    ImportProgressDialogProps,
 } from './loading-state';
 
 // Skeleton patterns

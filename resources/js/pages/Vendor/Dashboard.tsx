@@ -61,6 +61,7 @@ export default function VendorDashboard({
     billing_summary,
 }: VendorDashboardProps) {
     const vendor = auth.user.vendor;
+    const first_name = vendor?.first_name || 'there';
     const activeRental = vendor?.active_rental;
     const isApproved = vendor?.approval_status === 'approved';
     const hasLetterOfIntent = vendor?.letter_of_intent !== null;
@@ -116,6 +117,22 @@ export default function VendorDashboard({
                                 </div>
                             </div>
                         )}
+
+                        <div>
+                            <div className="flex items-center gap-3">
+                                <h1 className="text-3xl md:text-3xl font-bold text-slate-900 dark:text-white [word-spacing:4px]">
+                                    Hi {first_name}!
+                                </h1>
+                                <img
+                                    src="/Images/waving-hand.svg"
+                                    className="w-10 h-10 md:w-12 md:h-12"
+                                />
+                            </div>
+                            <p className="text-sm text-slate-600 dark:text-gray-400">
+                                Here's an overview of your market operations
+                                today and what you need to attend to.
+                            </p>
+                        </div>
 
                         {/* METRICS - 4 COLUMNS */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">

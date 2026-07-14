@@ -17,7 +17,12 @@ class MarketStateExport implements FromCollection, ShouldAutoSize, WithHeadings,
      */
     public function collection()
     {
-        return Stall::with(['section', 'establishment', 'stallRentals.vendor'])->get();
+        return Stall::with([
+            'section', 
+            'establishment', 
+            'stallRentals.vendor',
+            'rentalApplications'
+        ])->get();
     }
 
     public function headings(): array
@@ -29,6 +34,11 @@ class MarketStateExport implements FromCollection, ShouldAutoSize, WithHeadings,
             'Establishment',
             'Current Status',
             'Current Vendor',
+            'Current Rental Start Date',
+            'Current Rental End Date',
+            'Rental Application Status',
+            'Rental Application Submitted At',
+            'Rental Application Reviewed At',
             'New Vendor First Name',
             'New Vendor Last Name',
             'New Vendor Email',
@@ -44,6 +54,9 @@ class MarketStateExport implements FromCollection, ShouldAutoSize, WithHeadings,
     {
         $currentRental = $stall->current_rental;
         $currentVendorName = $currentRental ? $currentRental->vendor->full_name : 'N/A';
+        
+        // Get the most recent rental application for this stall
+        $latestApplication = $stall->rentalApplications()->latest()->first();
 
         return [
             $stall->stall_id,
@@ -52,6 +65,11 @@ class MarketStateExport implements FromCollection, ShouldAutoSize, WithHeadings,
             $stall->establishment ? $stall->establishment->name : 'N/A',
             $stall->status,
             $currentVendorName,
+            $currentRental?->start_date?->toDateString(),
+            $currentRental?->end_date?->toDateString(),
+            $latestApplication?->application_status,
+            $latestApplication?->submitted_at?->toDateTimeString(),
+            $latestApplication?->reviewed_at?->toDateTimeString(),
             '', // New Vendor First Name
             '', // New Vendor Last Name
             '', // New Vendor Email

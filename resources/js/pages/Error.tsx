@@ -1,6 +1,12 @@
 import { Button } from '@/components/ui/button';
 import { Head } from '@inertiajs/react';
-import { House, Lock, SearchX, ServerCrash, ServerOff } from 'lucide-react';
+import {
+    AlertTriangle,
+    Ban,
+    SearchX,
+    ServerCrash,
+    ServerOff,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 interface ErrorProps {
@@ -9,180 +15,160 @@ interface ErrorProps {
 
 const errorConfigs = {
     403: {
-        icon: Lock,
-        color: 'from-rose-500 to-red-500',
-        bgColor: 'from-rose-50 to-red-50',
-        iconColor: 'text-rose-500',
-        iconBgColor: 'bg-rose-100',
-        title: '403: Forbidden',
-        subtitle: 'Access Denied',
-        description: "Sorry, you don't have permission to access this page.",
-        buttonText: 'Go Back',
-        animate: 'animate-pulse',
+        icon: Ban,
+        accent: '#fb7185', // rose-400
+        accentDim: 'rgba(251,113,133,0.12)',
+        label: 'FORBIDDEN',
+        title: 'Access denied',
+        description: "You don't have permission to view this page.",
+        buttonText: 'Back to safety',
     },
     404: {
         icon: SearchX,
-        color: 'from-indigo-500 to-violet-500',
-        bgColor: 'from-indigo-50 to-violet-50',
-        iconColor: 'text-indigo-500',
-        iconBgColor: 'bg-indigo-100',
-        title: '404: Not Found',
-        subtitle: 'Page Missing',
-        description: 'Sorry, the page you are looking for could not be found.',
-        buttonText: 'Back to Home',
-        animate: 'animate-bounce',
+        accent: '#38bdf8', // sky-400
+        accentDim: 'rgba(56,189,248,0.12)',
+        label: 'NOT FOUND',
+        title: "This page doesn't exist",
+        description: 'The link may be broken, or the page was moved.',
+        buttonText: 'Back to safety',
+    },
+    419: {
+        icon: AlertTriangle,
+        accent: '#fbbf24', // amber-400
+        accentDim: 'rgba(251,191,36,0.12)',
+        label: 'SESSION EXPIRED',
+        title: 'Your session timed out',
+        description: 'Refresh the page and sign in again to continue.',
+        buttonText: 'Reload page',
+    },
+    429: {
+        icon: AlertTriangle,
+        accent: '#fbbf24',
+        accentDim: 'rgba(251,191,36,0.12)',
+        label: 'TOO MANY REQUESTS',
+        title: 'Slow down a bit',
+        description: "You've sent too many requests. Try again shortly.",
+        buttonText: 'Back to safety',
     },
     500: {
         icon: ServerCrash,
-        color: 'from-amber-500 to-orange-500',
-        bgColor: 'from-amber-50 to-orange-50',
-        iconColor: 'text-amber-500',
-        iconBgColor: 'bg-amber-100',
-        title: '500: Server Error',
-        subtitle: 'Something Went Wrong',
-        description: 'Whoops, our servers are having a moment.',
-        buttonText: 'Try Again',
-        animate: 'animate-shake',
+        accent: '#f97316', // orange-500
+        accentDim: 'rgba(249,115,22,0.12)',
+        label: 'SERVER ERROR',
+        title: 'Something broke on our end',
+        description: "It's not you — our system hit a snag.",
+        buttonText: 'Try again',
     },
     503: {
         icon: ServerOff,
-        color: 'from-cyan-500 to-sky-500',
-        bgColor: 'from-cyan-50 to-sky-50',
-        iconColor: 'text-cyan-500',
-        iconBgColor: 'bg-cyan-100',
-        title: '503: Service Unavailable',
-        subtitle: 'Down for Maintenance',
-        description:
-            'Sorry, we are doing some maintenance. Please check back soon.',
-        buttonText: 'Check Later',
-        animate: 'animate-pulse',
+        accent: '#a78bfa', // violet-400
+        accentDim: 'rgba(167,139,250,0.12)',
+        label: 'UNAVAILABLE',
+        title: 'Down for maintenance',
+        description: "We're making improvements. Check back shortly.",
+        buttonText: 'Check later',
     },
 };
 
 export default function Error({ status }: ErrorProps) {
-    const effectiveStatus = status || 500;
-    const config =
-        errorConfigs[effectiveStatus as keyof typeof errorConfigs] ||
-        errorConfigs[500];
+    const effectiveStatus = (status ?? 500) as keyof typeof errorConfigs;
+    const config = errorConfigs[effectiveStatus] ?? errorConfigs[500];
     const Icon = config.icon;
     const [mounted, setMounted] = useState(false);
+    const [blink, setBlink] = useState(true);
 
     useEffect(() => {
         setMounted(true);
+        const t = setInterval(() => setBlink((b) => !b), 600);
+        return () => clearInterval(t);
     }, []);
 
     return (
         <>
-            <Head title={config.title} />
-            <div
-                className={`min-h-screen bg-gradient-to-br ${config.bgColor} flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative overflow-hidden`}
-            >
-                {/* Background decorative elements */}
-                <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                    <div
-                        className={`absolute -top-40 -right-40 w-96 h-96 rounded-full bg-gradient-to-br ${config.color} opacity-10 blur-3xl`}
-                    />
-                    <div
-                        className={`absolute -bottom-40 -left-40 w-96 h-96 rounded-full bg-gradient-to-tr ${config.color} opacity-10 blur-3xl`}
-                    />
-                </div>
-
-                {/* Main content */}
-                <div className="relative z-10 sm:mx-auto sm:w-full sm:max-w-2xl">
-                    <div
-                        className={`text-center transition-all duration-700 transform ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
-                    >
-                        {/* Floating icon container */}
-                        <div className="relative inline-block mb-8">
-                            <div
-                                className={`absolute inset-0 rounded-full ${config.iconBgColor} p-12 blur-3xl opacity-50 animate-pulse`}
-                            />
-                            <div
-                                className={`relative ${config.iconBgColor} rounded-full p-8 shadow-2xl inline-block ${config.animate}`}
-                            >
-                                <Icon
-                                    className={`w-24 h-24 ${config.iconColor}`}
-                                    strokeWidth={1.5}
-                                />
-                            </div>
-                        </div>
-
-                        {/* Status code display */}
-                        <div className="mb-6">
-                            <span
-                                className={`inline-block text-9xl font-black bg-gradient-to-r ${config.color} bg-clip-text text-transparent tracking-tighter`}
-                            >
-                                {effectiveStatus}
+            <Head title={`${effectiveStatus} — ${config.title}`} />
+            <div className="min-h-screen flex items-center justify-center bg-[#0a0e13] px-4 py-10 sm:py-16">
+                <div
+                    className={`w-full max-w-sm transition-all duration-500 ease-out ${
+                        mounted
+                            ? 'opacity-100 translate-y-0'
+                            : 'opacity-0 translate-y-3'
+                    }`}
+                >
+                    {/* Window chrome card */}
+                    <div className="rounded-xl border border-white/10 bg-[#10151c] shadow-2xl shadow-black/40 overflow-hidden">
+                        {/* Title bar */}
+                        <div className="flex items-center gap-1.5 px-4 py-2.5 border-b border-white/5 bg-white/[0.02]">
+                            <span className="w-2.5 h-2.5 rounded-full bg-white/10" />
+                            <span className="w-2.5 h-2.5 rounded-full bg-white/10" />
+                            <span className="w-2.5 h-2.5 rounded-full bg-white/10" />
+                            <span className="ml-2 text-[11px] font-mono text-white/30 tracking-wide">
+                                meedo · system
                             </span>
                         </div>
 
-                        {/* Title */}
-                        <div className="mb-2">
-                            <h2 className="text-3xl font-bold text-gray-800 tracking-tight">
-                                {config.subtitle}
-                            </h2>
-                        </div>
+                        {/* Body */}
+                        <div className="px-6 py-8 sm:px-8 sm:py-10 text-center">
+                            {/* Icon */}
+                            <div
+                                className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-lg"
+                                style={{ backgroundColor: config.accentDim }}
+                            >
+                                <Icon
+                                    className="h-6 w-6"
+                                    style={{ color: config.accent }}
+                                    strokeWidth={2}
+                                />
+                            </div>
 
-                        {/* Description */}
-                        <div className="mb-10">
-                            <p className="text-xl text-gray-600 leading-relaxed max-w-md mx-auto">
+                            {/* Status readout */}
+                            <div className="mb-4 flex items-center justify-center gap-2 font-mono text-xs tracking-widest text-white/40">
+                                <span>STATUS</span>
+                                <span className="text-white/15">/</span>
+                                <span style={{ color: config.accent }}>
+                                    {config.label}
+                                </span>
+                            </div>
+
+                            {/* Code */}
+                            <div
+                                className="mb-3 font-mono text-6xl font-bold tracking-tight sm:text-7xl"
+                                style={{ color: config.accent }}
+                            >
+                                {effectiveStatus}
+                                <span
+                                    className="ml-1 inline-block w-[3px] sm:w-1 align-middle"
+                                    style={{
+                                        height: '0.7em',
+                                        backgroundColor: config.accent,
+                                        opacity: blink ? 1 : 0,
+                                    }}
+                                />
+                            </div>
+
+                            {/* Title + description */}
+                            <h1 className="mb-1.5 text-lg font-semibold text-white/90">
+                                {config.title}
+                            </h1>
+                            <p className="mb-7 text-sm leading-relaxed text-white/45">
                                 {config.description}
                             </p>
-                        </div>
 
-                        {/* Button */}
-                        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                            {/* Action */}
                             <Button
                                 asChild
-                                className={`group relative inline-flex items-center gap-3 px-8 py-6 text-lg font-semibold text-white transition-all duration-300 bg-gradient-to-r ${config.color} rounded-2xl shadow-lg hover:shadow-2xl hover:scale-105 hover:-translate-y-1 active:scale-95`}
+                                className="w-full rounded-lg font-medium text-[#0a0e13] hover:opacity-90 transition-opacity"
+                                style={{ backgroundColor: config.accent }}
                             >
-                                <a href="/" className="flex items-center gap-3">
-                                    <House className="h-5 w-5 group-hover:animate-spin-slow" />
-                                    {config.buttonText}
-                                </a>
+                                <a href="/">{config.buttonText}</a>
                             </Button>
                         </div>
-
-                        {/* Decorative bottom elements */}
-                        <div className="mt-16 flex justify-center gap-8 opacity-30">
-                            <div
-                                className="w-2 h-2 rounded-full bg-gray-400 animate-bounce"
-                                style={{ animationDelay: '0ms' }}
-                            />
-                            <div
-                                className="w-2 h-2 rounded-full bg-gray-400 animate-bounce"
-                                style={{ animationDelay: '150ms' }}
-                            />
-                            <div
-                                className="w-2 h-2 rounded-full bg-gray-400 animate-bounce"
-                                style={{ animationDelay: '300ms' }}
-                            />
-                        </div>
                     </div>
-                </div>
 
-                {/* Custom animations */}
-                <style>{`
-                    @keyframes bounce {
-                        0%, 100% { transform: translateY(0); }
-                        50% { transform: translateY(-10px); }
-                    }
-                    @keyframes spin-slow {
-                        from { transform: rotate(0deg); }
-                        to { transform: rotate(360deg); }
-                    }
-                    @keyframes shake {
-                        0%, 100% { transform: translateX(0); }
-                        25% { transform: translateX(-5px); }
-                        75% { transform: translateX(5px); }
-                    }
-                    .animate-bounce-slow {
-                        animation: bounce 3s ease-in-out infinite;
-                    }
-                    .animate-shake {
-                        animation: shake 0.5s ease-in-out infinite;
-                    }
-                `}</style>
+                    {/* Footer hint */}
+                    <p className="mt-4 text-center font-mono text-[11px] text-white/20">
+                        error code {effectiveStatus}
+                    </p>
+                </div>
             </div>
         </>
     );

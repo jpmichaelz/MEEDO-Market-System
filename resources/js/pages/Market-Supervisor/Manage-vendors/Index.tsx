@@ -1,6 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import axios from 'axios';
-import { FileUp } from 'lucide-react';
+import { Download, FileUp, MoreHorizontal } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { route } from 'ziggy-js';
@@ -14,7 +14,13 @@ import { useNotifications } from '@/hooks/use-notifications';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import marketSupervisorRoutes from '@/routes/market-supervisor';
 
-
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { LoadingStateOverlay } from '@/components/ui/loading';
 import ImportResultDialog, {
     type ImportResultData,
 } from './Dialogs/ImportResultDialog';
@@ -69,6 +75,7 @@ export default function ManageVendors() {
     const [isViewModalOpen, setIsViewModalOpen] = useState(false);
     const [isImportModalOpen, setIsImportModalOpen] = useState(false);
     const [isResultDialogOpen, setIsResultDialogOpen] = useState(false);
+    const [isExporting, setIsExporting] = useState(false);
     const [importResult, setImportResult] = useState<ImportResultData | null>(
         null,
     );
@@ -158,8 +165,8 @@ export default function ManageVendors() {
             filtered = filtered.filter((vendor) => {
                 const fullName = vendor.vendor
                     ? `${vendor.vendor.first_name || ''} ${vendor.vendor.last_name || ''}`
-                        .toLowerCase()
-                        .trim()
+                          .toLowerCase()
+                          .trim()
                     : ''.toLowerCase().trim();
                 const email = vendor.email?.toLowerCase() || '';
                 const stallName =
@@ -186,13 +193,13 @@ export default function ManageVendors() {
             filtered.sort((a, b) => {
                 const nameA = a.vendor
                     ? `${a.vendor.first_name || ''} ${a.vendor.last_name || ''}`
-                        .toLowerCase()
-                        .trim()
+                          .toLowerCase()
+                          .trim()
                     : ''.toLowerCase().trim();
                 const nameB = b.vendor
                     ? `${b.vendor.first_name || ''} ${b.vendor.last_name || ''}`
-                        .toLowerCase()
-                        .trim()
+                          .toLowerCase()
+                          .trim()
                     : ''.toLowerCase().trim();
 
                 if (filters.alphabeticalSort === 'asc') {
@@ -230,7 +237,12 @@ export default function ManageVendors() {
     };
 
     const handleViewVendor = (vendor: vendor) => {
-        handleViewVendorHook(vendor, setViewingVendor, setIsViewModalOpen, false);
+        handleViewVendorHook(
+            vendor,
+            setViewingVendor,
+            setIsViewModalOpen,
+            false,
+        );
     };
 
     const handleCloseViewModal = (open: boolean) => {
@@ -249,65 +261,128 @@ export default function ManageVendors() {
         );
     };
 
+    const handleExport = async (format: 'xlsx' | 'csv') => {
+        setIsExporting(true);
+        try {
+            const response = await axios.get(
+                route('market-supervisor.walk-in.export', { format }),
+                {
+                    responseType: 'blob',
+                },
+            );
+
+            // Create a temporary link to download the file
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            const fileName = `market_state_${new Date().toISOString().slice(0, 10)}.${format}`;
+            link.setAttribute('download', fileName);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(url);
+            toast.success('Exported successfully!');
+        } catch (error) {
+            console.error('Export failed:', error);
+            toast.error('Failed to export file');
+        } finally {
+            setIsExporting(false);
+        }
+    };
+
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
-            <div className="min-h-screen bg-slate-50 dark:bg-[#0F111A] text-slate-900 dark:text-white p-4 md:p-5 transition-colors duration-300">
-                <div className="mx-auto max-w-7xl space-y-2">
-                    {/* Main unified container – everything list-related */}
-                    <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-lg dark:shadow-2xl overflow-hidden transition-colors duration-300">
-                        {/* Header section - Tinted Glassmorphism */}
-                        <div className="relative border-b border-blue-500/20 dark:border-blue-400/30 bg-blue-50/40 dark:bg-blue-900/10 px-4 py-3 backdrop-blur-xl transition-colors duration-300">
-                            <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                                {/* Title + Subtext */}
-                                <div className="flex flex-col">
-                                    <div className="flex flex-wrap items-center gap-3">
-                                        <h1 className="text-xl font-bold tracking-tight text-blue-900 dark:text-blue-100 transition-colors duration-300">
-                                            Vendor Management
-                                        </h1>
+            <LoadingStateOverlay
+                isLoading={isExporting}
+                message="Exporting market state..."
+            >
+                <div className="min-h-screen bg-slate-50 dark:bg-[#0F111A] text-slate-90 dark:text-white p-4 md:p-5 transition-colors duration-300">
+                    <div className="mx-auto max-w-7xl space-y-2">
+                        {/* Main unified container – everything list-related */}
+                        <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-lg dark:shadow-2xl overflow-hidden transition-colors duration-300">
+                            {/* Header section - Tinted Glassmorphism */}
+                            <div className="relative border-b border-blue-500/20 dark:border-blue-400/30 bg-blue-50/40 dark:bg-blue-900/10 px-4 py-3 backdrop-blur-xl transition-colors duration-300">
+                                <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                                    {/* Title + Subtext */}
+                                    <div className="flex flex-col">
+                                        <div className="flex flex-wrap items-center gap-3">
+                                            <h1 className="text-xl font-bold tracking-tight text-blue-900 dark:text-blue-100 transition-colors duration-300">
+                                                Vendor Management
+                                            </h1>
 
-                                        <span className="rounded-md border border-blue-600/30 bg-blue-600/15 px-2.5 py-1 text-xs font-semibold text-blue-800 dark:border-blue-400/40 dark:bg-blue-400/20 dark:text-blue-300 transition-colors duration-300">
-                                            {vendors.length} Total
-                                        </span>
+                                            <span className="rounded-md border border-blue-600/30 bg-blue-600/15 px-2.5 py-1 text-xs font-semibold text-blue-800 dark:border-blue-400/40 dark:bg-blue-400/20 dark:text-blue-300 transition-colors duration-300">
+                                                {vendors.length} Total
+                                            </span>
+                                        </div>
+
+                                        <p className="mt-1 text-sm font-medium text-blue-700/80 dark:text-blue-300/80 transition-colors duration-300">
+                                            Manage vendor accounts and
+                                            permissions securely.
+                                        </p>
                                     </div>
 
-                                    <p className="mt-1 text-sm font-medium text-blue-700/80 dark:text-blue-300/80 transition-colors duration-300">
-                                        Manage vendor accounts and permissions
-                                        securely.
-                                    </p>
-                                </div>
-
-                                {/* Action Button */}
-                                <div className="flex items-center">
-                                    <Button
-                                        onClick={() =>
-                                            setIsImportModalOpen(true)
-                                        }
-                                        className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-white px-4 py-2 text-sm font-medium text-blue-700 shadow-sm transition-all duration-200 hover:bg-blue-50 hover:shadow-md dark:border-blue-800 dark:bg-slate-900 dark:text-blue-300 dark:hover:bg-slate-800"
-                                    >
-                                        <FileUp className="h-4 w-4" />
-                                        <span>Import Walk-in List</span>
-                                    </Button>
+                                    {/* Action Buttons */}
+                                    <div className="flex items-center gap-2">
+                                        <Button
+                                            onClick={() =>
+                                                setIsImportModalOpen(true)
+                                            }
+                                            className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-white px-4 py-2 text-sm font-medium text-blue-700 shadow-sm transition-all duration-200 hover:bg-blue-50 hover:shadow-md dark:border-blue-800 dark:bg-slate-900 dark:text-blue-300 dark:hover:bg-slate-800"
+                                        >
+                                            <FileUp className="h-4 w-4" />
+                                            <span>Import Walk-in List</span>
+                                        </Button>
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-all duration-200 hover:bg-slate-50 hover:shadow-md dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                                                >
+                                                    <MoreHorizontal className="h-4 w-4" />
+                                                </Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent align="end">
+                                                <DropdownMenuItem
+                                                    onClick={() =>
+                                                        handleExport('xlsx')
+                                                    }
+                                                >
+                                                    <Download className="h-4 w-4 mr-2" />
+                                                    Export Excel
+                                                </DropdownMenuItem>
+                                                <DropdownMenuItem
+                                                    onClick={() =>
+                                                        handleExport('csv')
+                                                    }
+                                                >
+                                                    <Download className="h-4 w-4 mr-2" />
+                                                    Export CSV
+                                                </DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                        <VendorFilter
-                            filters={filters}
-                            onFilterChange={updateFilter}
-                            vendors={vendors}
-                        />
+                            <VendorFilter
+                                filters={filters}
+                                onFilterChange={updateFilter}
+                                vendors={vendors}
+                            />
 
-                        {/* Vendors Table */}
-                        <VendorTableList
-                            vendors={vendors}
-                            loading={loading}
-                            handleViewVendor={handleViewVendor}
-                            handleDeleteVendor={handleDeleteVendor}
-                            handleToggleApproval={handleToggleApproval}
-                            onUpdateVendors={refreshVendors}
-                        />
+                            {/* Vendors Table */}
+                            <VendorTableList
+                                vendors={vendors}
+                                loading={loading}
+                                handleViewVendor={handleViewVendor}
+                                handleDeleteVendor={handleDeleteVendor}
+                                handleToggleApproval={handleToggleApproval}
+                                onUpdateVendors={refreshVendors}
+                            />
+                        </div>
                     </div>
                 </div>
-            </div>
+            </LoadingStateOverlay>
 
             <ViewVendorModal
                 open={isViewModalOpen}

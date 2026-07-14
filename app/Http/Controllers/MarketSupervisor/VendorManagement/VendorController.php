@@ -25,8 +25,17 @@ class VendorController extends Controller
         }
 
         // Start with base query - only vendors, with left join to include vendors without vendor records
+        // Get the most recent rental application per vendor to avoid duplicates
+        $latestRentalApps = DB::table('rental_applications')
+            ->select('vendor_id', DB::raw('MAX(created_at) as latest_created_at'))
+            ->groupBy('vendor_id');
+
         $query = User::leftJoin('vendors', 'users.user_id', '=', 'vendors.user_id')
-            ->leftJoin('rental_applications', 'rental_applications.vendor_id', '=', 'vendors.vendor_id')
+            ->leftJoinSub($latestRentalApps, 'latest_rental_apps', 'latest_rental_apps.vendor_id', '=', 'vendors.vendor_id')
+            ->leftJoin('rental_applications', function ($join) {
+                $join->on('rental_applications.vendor_id', '=', 'vendors.vendor_id')
+                    ->on('rental_applications.created_at', '=', 'latest_rental_apps.latest_created_at');
+            })
             ->leftJoin('stalls', 'stalls.stall_id', '=', 'rental_applications.stall_id')
             ->leftJoin('establishments', 'establishments.id', '=', 'stalls.establishment_id')
             ->with(['vendor', 'vendor.letterOfIntent.reviewer'])
