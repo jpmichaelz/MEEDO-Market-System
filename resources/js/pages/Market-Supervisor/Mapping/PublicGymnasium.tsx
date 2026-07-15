@@ -274,6 +274,7 @@ export default function PublicGymnasium({
                                 /* View Mode - Show Stall Drawer */
                                 <StallDrawer
                                     stall={stall}
+                                    isFetchingStall={isFetchingStall}
                                     onEditStall={() => setIsEditMode(true)}
                                     onClose={clearSelection}
                                 />

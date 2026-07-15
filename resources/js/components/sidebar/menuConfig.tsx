@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import {
+    Archive,
     FileChartPie,
     FileCheck,
     FileText,
@@ -50,6 +51,7 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             ],
         },
         { label: 'Reports & Analytics', href: '/head/reports', icon: FileText },
+        { label: 'Archive/Logs', href: '/archive', icon: Archive },
     ],
 
     vendor: [
@@ -60,6 +62,7 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             href: '/vendor/LetterOfIntent/letter-of-intent',
             icon: FileTextIcon,
         },
+        { label: 'Archive/Logs', href: '/archive', icon: Archive },
     ],
 
     market_supervisor: [
@@ -93,6 +96,7 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             href: marketSupervisorRoutes.payment.index().url,
             icon: PhilippinePeso,
         },
+        { label: 'Archive/Logs', href: '/archive', icon: Archive },
     ],
 
     revenue_clerk_collector: [
@@ -107,5 +111,6 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             href: '/rcc/payments-history',
             icon: PhilippinePeso,
         },
+        { label: 'Archive/Logs', href: '/archive', icon: Archive },
     ],
 };

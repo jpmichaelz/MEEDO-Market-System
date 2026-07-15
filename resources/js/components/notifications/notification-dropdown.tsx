@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
 import { DropdownMenuContent } from '@/components/ui/dropdown-menu';
+import { Link } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 
 interface Notification {
     id: string;
@@ -265,15 +266,13 @@ export default function NotificationDropdown({
             {/* Footer */}
             {notifications.length > 0 && (
                 <div className="p-1.5 border-t border-slate-100 bg-slate-50/30">
-                    <button
-                        onClick={() => {
-                            console.log('View all notifications');
-                            onClose?.();
-                        }}
-                        className="w-full text-xs font-medium text-slate-600 hover:text-slate-900 py-1.5 rounded-lg hover:bg-white transition-colors"
+                    <Link
+                        href="/notifications/page"
+                        onClick={() => onClose?.()}
+                        className="block w-full text-center text-xs font-medium text-slate-600 hover:text-slate-900 py-1.5 rounded-lg hover:bg-white transition-colors"
                     >
                         View all activity
-                    </button>
+                    </Link>
                 </div>
             )}
         </DropdownMenuContent>

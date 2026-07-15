@@ -45,6 +45,9 @@
         <meta name="theme-color" content="#ff4d6d">
         <link rel="apple-touch-icon" href="/icons/MeedoLogo.png">
 
+        <!-- Preload Logo for instant header rendering -->
+        <link rel="preload" href="/icons/MeedoLogoWithName2.png" as="image" fetchpriority="high">
+
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
 

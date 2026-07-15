@@ -16,7 +16,7 @@ export default function AppSidebarLayout({
             <AppSidebar />
             <div className="flex flex-col flex-1">
                 <AppSidebarHeader breadcrumbs={breadcrumbs} />
-                <SidebarInset className="pt-16">
+                <SidebarInset className="pt-18">
                     <div className="flex flex-1 flex-col">
                         <AppContent variant="sidebar">{children}</AppContent>
                     </div>
