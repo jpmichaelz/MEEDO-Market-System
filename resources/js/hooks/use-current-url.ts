@@ -1,5 +1,10 @@
 import type { InertiaLinkProps } from '@inertiajs/react';
 import { usePage } from '@inertiajs/react';
+import { useSyncExternalStore } from 'react';
+import {
+    getOptimisticUrl,
+    subscribeOptimisticUrl,
+} from '@/lib/optimistic-navigation';
 import { toUrl } from '@/lib/utils';
 
 export type IsCurrentUrlFn = (
@@ -21,7 +26,14 @@ export type UseCurrentUrlReturn = {
 
 export function useCurrentUrl(): UseCurrentUrlReturn {
     const page = usePage();
-    const currentUrlPath = new URL(page.url, window?.location.origin).pathname;
+    const pendingUrl = useSyncExternalStore(
+        subscribeOptimisticUrl,
+        getOptimisticUrl,
+        () => null,
+    );
+    const currentUrlPath =
+        pendingUrl ??
+        new URL(page.url, window?.location.origin).pathname;
 
     const isCurrentUrl: IsCurrentUrlFn = (
         urlToCheck: NonNullable<InertiaLinkProps['href']>,

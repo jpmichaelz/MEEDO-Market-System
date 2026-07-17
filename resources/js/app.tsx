@@ -7,9 +7,12 @@ import '../css/app.css';
 import { Toaster } from './components/ui/sonner';
 import { initializeTheme } from './hooks/use-appearance';
 import './lib/axios';
+import { initOptimisticNavigation } from './lib/optimistic-navigation';
 import { QueryProvider } from './providers/QueryClientProvider';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+
+initOptimisticNavigation();
 
 // Lazy-load all pages to split into separate chunks (improves load time)
 const pages = import.meta.glob('./pages/**/*.tsx') as Record<
@@ -20,7 +23,7 @@ const pages = import.meta.glob('./pages/**/*.tsx') as Record<
 createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     progress: {
-        delay: 150,
+        delay: 0,
         color: '#2563eb',
         includeCSS: true,
         showSpinner: false,

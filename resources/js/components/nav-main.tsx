@@ -13,6 +13,7 @@ import {
     SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
+import { prepareOptimisticNavigation } from '@/lib/optimistic-navigation';
 import type { NavItem } from '@/types';
 
 export function NavMain({ items = [] }: { items: NavItem[] }) {
@@ -175,6 +176,12 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                                                                 child.href ||
                                                                 '#'
                                                             }
+                                                            prefetch={['click']}
+                                                            onMouseDown={() =>
+                                                                prepareOptimisticNavigation(
+                                                                    child.href,
+                                                                )
+                                                            }
                                                             className={`px-2 py-1 rounded-md text-xs transition-all duration-200 ${child.href &&
                                                                 isCurrentUrl(
                                                                     child.href,
@@ -200,6 +207,12 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                                 >
                                     <Link
                                         href={item.href || '#'}
+                                        prefetch={['click']}
+                                        onMouseDown={() =>
+                                            prepareOptimisticNavigation(
+                                                item.href,
+                                            )
+                                        }
                                         className="flex items-center w-full justify-start group-data-[collapsible=icon]:justify-center"
                                     >
                                         {item.icon && (

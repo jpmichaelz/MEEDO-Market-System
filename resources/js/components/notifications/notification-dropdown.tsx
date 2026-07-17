@@ -16,15 +16,24 @@ interface Notification {
 }
 
 interface NotificationDropdownProps {
+    isOpen?: boolean;
     onClose?: () => void;
+    onUnreadCountChange?: (count: number) => void;
 }
 
 export default function NotificationDropdown({
+    isOpen = false,
     onClose,
+    onUnreadCountChange,
 }: NotificationDropdownProps) {
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [unreadCount, setUnreadCount] = useState(0);
     const [loading, setLoading] = useState(false);
+
+    const syncUnreadCount = (count: number) => {
+        setUnreadCount(count);
+        onUnreadCountChange?.(count);
+    };
 
     const fetchNotifications = async () => {
         setLoading(true);
@@ -36,22 +45,30 @@ export default function NotificationDropdown({
                 },
             });
             const data = await response.json();
-            setNotifications(data.notifications || []); // Ensure it's always an array
-            setUnreadCount(data.unread_count || 0);
+            setNotifications(data.notifications || []);
+            syncUnreadCount(data.unread_count || 0);
         } catch (error) {
             console.error('Failed to fetch notifications:', error);
-            setNotifications([]); // Set to empty array on error
+            setNotifications([]);
         } finally {
             setLoading(false);
         }
     };
 
+    // Fetch only when the dropdown opens — no background polling
     useEffect(() => {
-        fetchNotifications();
-        // Refresh every 30 seconds
-        const interval = setInterval(fetchNotifications, 30000);
-        return () => clearInterval(interval);
-    }, []);
+        if (!isOpen) {
+            return;
+        }
+
+        const timeout = setTimeout(() => {
+            void fetchNotifications();
+        }, 0);
+
+        return () => clearTimeout(timeout);
+        // Intentionally refetch on open only
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isOpen]);
 
     const handleMarkAllAsRead = async () => {
         try {
@@ -70,7 +87,7 @@ export default function NotificationDropdown({
                 setNotifications((prev) =>
                     (prev || []).map((n) => ({ ...n, read: true })),
                 );
-                setUnreadCount(0);
+                syncUnreadCount(0);
             }
         } catch (error) {
             console.error('Failed to mark all as read:', error);
@@ -99,7 +116,7 @@ export default function NotificationDropdown({
                         n.id === notificationId ? { ...n, read: true } : n,
                     ),
                 );
-                setUnreadCount((prev) => Math.max(0, prev - 1));
+                syncUnreadCount(Math.max(0, unreadCount - 1));
             }
         } catch (error) {
             console.error('Failed to mark as read:', error);
@@ -125,14 +142,14 @@ export default function NotificationDropdown({
             });
 
             if (response.ok) {
-                setNotifications((prev) =>
-                    (prev || []).filter((n) => n.id !== notificationId),
-                );
                 const deletedNotification = notifications.find(
                     (n) => n.id === notificationId,
                 );
+                setNotifications((prev) =>
+                    (prev || []).filter((n) => n.id !== notificationId),
+                );
                 if (deletedNotification && !deletedNotification.read) {
-                    setUnreadCount((prev) => Math.max(0, prev - 1));
+                    syncUnreadCount(Math.max(0, unreadCount - 1));
                 }
             }
         } catch (error) {

@@ -1,4 +1,4 @@
-import { useEffect, useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 interface UseRealTimeNotificationsOptions {
@@ -7,13 +7,16 @@ interface UseRealTimeNotificationsOptions {
     showToastOnNew?: boolean;
 }
 
-export function useRealTimeNotifications(options: UseRealTimeNotificationsOptions = {}) {
+export function useRealTimeNotifications(
+    options: UseRealTimeNotificationsOptions = {},
+) {
     const {
         enabled = true,
-        pollingInterval = 30000, // 30 seconds
+        pollingInterval = 30000,
         showToastOnNew = true,
     } = options;
 
+    const [unreadCount, setUnreadCount] = useState(0);
     const lastNotificationCount = useRef(0);
     const hasShownInitialToast = useRef(false);
 
@@ -27,13 +30,12 @@ export function useRealTimeNotifications(options: UseRealTimeNotificationsOption
                     'X-Requested-With': 'XMLHttpRequest',
                 },
             });
-            
+
             if (!response.ok) return;
-            
+
             const data = await response.json();
             const currentCount = data.unread_count || 0;
 
-            // Show toast for new notifications (but not on initial load)
             if (
                 showToastOnNew &&
                 hasShownInitialToast.current &&
@@ -53,6 +55,7 @@ export function useRealTimeNotifications(options: UseRealTimeNotificationsOption
 
             lastNotificationCount.current = currentCount;
             hasShownInitialToast.current = true;
+            setUnreadCount(currentCount);
         } catch (error) {
             console.error('Failed to check for new notifications:', error);
         }
@@ -61,16 +64,24 @@ export function useRealTimeNotifications(options: UseRealTimeNotificationsOption
     useEffect(() => {
         if (!enabled) return;
 
-        // Initial check
-        checkForNewNotifications();
+        const initial = setTimeout(() => {
+            void checkForNewNotifications();
+        }, 0);
 
-        // Set up polling
-        const interval = setInterval(checkForNewNotifications, pollingInterval);
+        const interval = setInterval(
+            checkForNewNotifications,
+            pollingInterval,
+        );
 
-        return () => clearInterval(interval);
+        return () => {
+            clearTimeout(initial);
+            clearInterval(interval);
+        };
     }, [enabled, pollingInterval, checkForNewNotifications]);
 
     return {
+        unreadCount,
+        setUnreadCount,
         checkForNewNotifications,
     };
 }

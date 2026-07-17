@@ -5,10 +5,12 @@ namespace App\Http\Controllers\MarketSupervisor\VendorManagement;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Notifications\VendorRejectedAlert;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class VendorController extends Controller
@@ -92,10 +94,16 @@ class VendorController extends Controller
         $hasFilters = $request->hasAny(['search', 'sort', 'approval_status']);
 
         if ($isApiRequest) {
-            $vendors = $query->get()->unique('user_id')->values();
+            $vendors = $query->paginate(10);
 
             return response()->json([
-                'vendors' => $vendors,
+                'vendors' => $vendors->items(),
+                'pagination' => [
+                    'current_page' => $vendors->currentPage(),
+                    'last_page' => $vendors->lastPage(),
+                    'per_page' => $vendors->perPage(),
+                    'total' => $vendors->total(),
+                ],
             ]);
         }
 
@@ -166,7 +174,7 @@ class VendorController extends Controller
                 'loi_id' => 'required|integer|exists:letter_of_intent,loi_id',
                 'rejection_reason' => 'nullable|string|max:1000',
             ]);
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             return response()->json([
                 'success' => false,
                 'errors' => $e->errors(),
@@ -205,7 +213,7 @@ class VendorController extends Controller
                 $vendorName = $vendor->vendor->first_name.' '.$vendor->vendor->last_name;
                 $rejectionReason = $request->rejection_reason ?: 'Your letter of intent was not approved. Please review requirements and submit a new one.';
 
-                $vendor->notify(new \App\Notifications\VendorRejectedAlert($vendorName, $rejectionReason));
+                $vendor->notify(new VendorRejectedAlert($vendorName, $rejectionReason));
 
                 Log::info('Vendor rejection database notification sent', [
                     'vendor_id' => $vendor->user_id,

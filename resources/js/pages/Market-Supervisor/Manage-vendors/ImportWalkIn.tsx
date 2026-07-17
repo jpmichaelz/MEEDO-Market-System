@@ -7,7 +7,14 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { AlertCircle, FileText, FileUp, Loader2, Upload, X } from 'lucide-react';
+import {
+    AlertCircle,
+    FileText,
+    FileUp,
+    Loader2,
+    Upload,
+    X,
+} from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { route } from 'ziggy-js';
@@ -166,7 +173,7 @@ export default function ImportWalkIn({
                             <div className="w-56 space-y-2">
                                 <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                                     <div
-                                        className="h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 transition-all duration-300 ease-out"
+                                        className="h-full rounded-full bg-linear-to-r from-blue-600 to-indigo-600 transition-all duration-300 ease-out"
                                         style={{
                                             width: `${Math.round(progress)}%`,
                                         }}

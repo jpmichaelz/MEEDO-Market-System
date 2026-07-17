@@ -43,7 +43,7 @@ export default function StallMap({
         }
         return (
             ESTABLISHMENT_MAPS[
-                selectedEstablishment as keyof typeof ESTABLISHMENT_MAPS
+            selectedEstablishment as keyof typeof ESTABLISHMENT_MAPS
             ] || ESTABLISHMENT_MAPS.public_gymnasium
         );
     }, [selectedEstablishment]);

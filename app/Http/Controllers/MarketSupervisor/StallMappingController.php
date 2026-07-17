@@ -6,11 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Stall\BulkUpdateStallsRequest;
 use App\Http\Requests\Stall\UpdateStallRequest;
 use App\Http\Resources\StallResource;
-use App\Models\Establishment;
 use App\Models\RentalApplication;
-use App\Models\Section;
+use App\Models\RentalPayment;
 use App\Models\Stall;
+use App\Models\StallRental;
 use App\Models\Vendor;
+use App\Services\Cache\ReferenceDataCacheService;
 use App\Services\StallService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -18,15 +19,21 @@ use Inertia\Inertia;
 class StallMappingController extends Controller
 {
     public function __construct(
-        private StallService $stallService
+        private StallService $stallService,
+        private ReferenceDataCacheService $referenceCache,
     ) {}
 
     public function index()
     {
-        // Use service layer for business logic
         $stalls = $this->stallService->getStallsForMapping();
-        $establishments = Establishment::all()->pluck('name');
-        $sections = Section::all(['section_id', 'section_name']);
+
+        $establishments = $this->referenceCache->getEstablishments()->pluck('name');
+        $sections = $this->referenceCache->getSections()
+            ->map(fn ($section) => [
+                'section_id' => $section->section_id,
+                'section_name' => $section->section_name,
+            ])
+            ->values();
 
         return Inertia::render('Market-Supervisor/Mapping/StallMaps', [
             'stalls' => $stalls,
@@ -126,13 +133,13 @@ class StallMappingController extends Controller
             return response()->json(null);
         }
 
-        $stallRental = \App\Models\StallRental::where('vendor_id', $vendor->vendor_id)->first();
+        $stallRental = StallRental::where('vendor_id', $vendor->vendor_id)->first();
 
         if (! $stallRental) {
             return response()->json(null);
         }
 
-        $payment = \App\Models\RentalPayment::where('rental_id', $stallRental->rental_id)
+        $payment = RentalPayment::where('rental_id', $stallRental->rental_id)
             ->orderByDesc('created_at')
             ->first();
 
@@ -276,7 +283,7 @@ class StallMappingController extends Controller
     private function formatVendorData(Vendor $vendor): array
     {
         // Get rental information for this vendor
-        $stallRental = \App\Models\StallRental::where('vendor_id', $vendor->vendor_id)
+        $stallRental = StallRental::where('vendor_id', $vendor->vendor_id)
             ->where('rental_status', 'active')
             ->first();
 

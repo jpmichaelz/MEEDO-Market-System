@@ -3,7 +3,12 @@
 namespace App\Services;
 
 use App\Models\Establishment;
+use App\Models\RentalApplication;
+use App\Models\Section;
 use App\Models\Stall;
+use App\Models\StallRental;
+use App\Models\Vendor;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -11,36 +16,78 @@ class StallService
 {
     /**
      * Get all stalls with formatted data for mapping.
+     *
+     * Uses a fixed small set of queries (no per-stall N+1).
      */
-    public function getStallsForMapping(): \Illuminate\Support\Collection
+    public function getStallsForMapping(): Collection
     {
-        // Get all stalls that have an svg_cell_id assigned, preload establishment
-        $allStalls = Stall::whereNotNull('svg_cell_id')->with(['establishment'])->get();
+        $stalls = Stall::query()
+            ->whereNotNull('svg_cell_id')
+            ->select([
+                'stall_id',
+                'stall_number',
+                'status',
+                'rental_rate',
+                'establishment_id',
+                'svg_cell_id',
+                'section_id',
+            ])
+            ->with(['establishment:id,name'])
+            ->get();
 
-        // Get stalls with relationships in separate optimized queries
-        $occupiedStalls = Stall::whereNotNull('svg_cell_id')
+        $occupiedStallIds = $stalls
             ->whereIn('status', ['occupied', 'reserved'])
-            ->with(['rentalApplications.vendor', 'establishment'])
-            ->get()
-            ->keyBy('stall_id');
+            ->pluck('stall_id');
 
-        // Merge data efficiently without N+1 queries
-        return $allStalls->map(function ($stall) use ($occupiedStalls) {
-            if ($stall->status === 'occupied' || $stall->status === 'reserved') {
-                $stallWithRelations = $occupiedStalls->get($stall->stall_id);
-                if ($stallWithRelations) {
-                    $stall->setRelation('rentalApplications', $stallWithRelations->rentalApplications);
-                }
+        $latestApplicationByStallId = collect();
+        $activeRentalsByVendorId = collect();
+
+        if ($occupiedStallIds->isNotEmpty()) {
+            $latestApplicationByStallId = RentalApplication::query()
+                ->whereIn('stall_id', $occupiedStallIds)
+                ->with([
+                    'vendor:vendor_id,user_id,first_name,last_name,contact_number,email,address,account_status,approval_status,qr_code',
+                ])
+                ->orderByDesc('created_at')
+                ->get()
+                ->unique('stall_id')
+                ->keyBy('stall_id');
+
+            $vendorIds = $latestApplicationByStallId
+                ->pluck('vendor_id')
+                ->unique()
+                ->filter()
+                ->values();
+
+            if ($vendorIds->isNotEmpty()) {
+                $activeRentalsByVendorId = StallRental::query()
+                    ->whereIn('vendor_id', $vendorIds)
+                    ->where('rental_status', 'active')
+                    ->orderByDesc('rental_id')
+                    ->get(['rental_id', 'vendor_id', 'start_date', 'end_date', 'monthly_rent'])
+                    ->unique('vendor_id')
+                    ->keyBy('vendor_id');
+            }
+        }
+
+        return $stalls->map(function (Stall $stall) use ($latestApplicationByStallId, $activeRentalsByVendorId) {
+            if ($latestApplicationByStallId->has($stall->stall_id)) {
+                $stall->setRelation(
+                    'rentalApplications',
+                    collect([$latestApplicationByStallId->get($stall->stall_id)])
+                );
+            } else {
+                $stall->setRelation('rentalApplications', collect());
             }
 
-            return $this->formatStallData($stall);
+            return $this->formatStallData($stall, $activeRentalsByVendorId);
         });
     }
 
     /**
      * Get occupied stalls with vendor information.
      */
-    public function getOccupiedStalls(): \Illuminate\Support\Collection
+    public function getOccupiedStalls(): Collection
     {
         return Stall::whereNotNull('svg_cell_id')
             ->where('status', 'occupied')
@@ -221,20 +268,23 @@ class StallService
 
     /**
      * Format stall data for API responses.
+     *
+     * @param  Collection<int|string, StallRental>|null  $activeRentalsByVendorId
      */
-    private function formatStallData(Stall $stall): array
+    private function formatStallData(Stall $stall, ?Collection $activeRentalsByVendorId = null): array
     {
-        // Load relationships to avoid N+1 queries
-        $stall->load(['rentalApplications.vendor', 'establishment']);
+        if (! $stall->relationLoaded('establishment') || ! $stall->relationLoaded('rentalApplications')) {
+            $stall->load(['rentalApplications.vendor', 'establishment']);
+        }
 
-        // Get vendor info if stall is occupied
         $vendor = null;
         $vendorUserId = null;
 
         if ($stall->status === 'occupied' || $stall->status === 'reserved') {
             $rentalApplication = $stall->rentalApplications->first();
             if ($rentalApplication && $rentalApplication->vendor) {
-                $vendor = $this->formatVendorData($rentalApplication->vendor);
+                $stallRental = $activeRentalsByVendorId?->get($rentalApplication->vendor->vendor_id);
+                $vendor = $this->formatVendorData($rentalApplication->vendor, $stallRental);
                 $vendorUserId = $rentalApplication->vendor->user_id;
             }
         }
@@ -255,12 +305,18 @@ class StallService
     /**
      * Format vendor data for API responses.
      */
-    private function formatVendorData(\App\Models\Vendor $vendor): array
+    private function formatVendorData(Vendor $vendor, ?StallRental $stallRental = null): array
     {
-        // Get rental information for this vendor
-        $stallRental = \App\Models\StallRental::where('vendor_id', $vendor->vendor_id)
-            ->where('rental_status', 'active')
-            ->first();
+        if ($stallRental === null) {
+            if ($vendor->relationLoaded('activeRental')) {
+                $stallRental = $vendor->getRelation('activeRental');
+            } else {
+                $stallRental = StallRental::query()
+                    ->where('vendor_id', $vendor->vendor_id)
+                    ->where('rental_status', 'active')
+                    ->first();
+            }
+        }
 
         return [
             'name' => $vendor->first_name.' '.$vendor->last_name,
@@ -290,7 +346,7 @@ class StallService
         }
 
         // Get the first valid section for public market
-        $defaultSection = \App\Models\Section::where('section_name', 'Meat Section')->first();
+        $defaultSection = Section::where('section_name', 'Meat Section')->first();
 
         return $defaultSection?->section_id;
     }

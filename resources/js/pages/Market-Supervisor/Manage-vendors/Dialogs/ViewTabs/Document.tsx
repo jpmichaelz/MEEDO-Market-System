@@ -7,7 +7,8 @@ import {
     ShieldCheck,
     X,
 } from 'lucide-react';
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
+import { downloadVendorQrCard } from '../../Handler/downloadVendorQrCard';
 import type { vendor } from '../../type';
 
 function StatusPill({ status }: { status?: string }) {
@@ -65,17 +66,18 @@ interface DocumentTabProps {
 export const DocumentTab = React.memo(function DocumentTab({
     vendor,
     approvalStatus,
-    setIsProcessing,
     handleApprove,
     handleReject,
     setImageZoomOpen,
-    setRejectDialogOpen,
     isProcessing,
     loiUrl,
     qr_code,
     fullName,
 }: DocumentTabProps) {
+    const [isDownloadingQr, setIsDownloadingQr] = useState(false);
     const loi = vendor?.vendor?.letter_of_intent;
+    const stallNumber =
+        vendor?.stall_number ?? vendor?.vendor?.stall_number ?? null;
 
     const openImageZoom = useCallback(() => {
         setImageZoomOpen(true);
@@ -86,6 +88,32 @@ export const DocumentTab = React.memo(function DocumentTab({
             window.open(loiUrl, '_blank', 'noopener,noreferrer');
         }
     }, [loiUrl]);
+
+    const downloadQrCode = useCallback(async () => {
+        if (!qr_code) {
+            return;
+        }
+
+        setIsDownloadingQr(true);
+        try {
+            await downloadVendorQrCard({
+                qrCodeUrl: qr_code,
+                vendorName: fullName,
+                stallNumber,
+            });
+        } catch {
+            // Fallback: download the raw QR if card rendering fails
+            const link = document.createElement('a');
+            link.href = qr_code;
+            link.download = 'vendor-qr-code.svg';
+            link.rel = 'noopener noreferrer';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        } finally {
+            setIsDownloadingQr(false);
+        }
+    }, [qr_code, fullName, stallNumber]);
 
     const handleApproveToggle = useCallback(
         (checked: boolean) => {
@@ -123,12 +151,12 @@ export const DocumentTab = React.memo(function DocumentTab({
                                 <p className="text-xs font-medium text-slate-700 dark:text-slate-300">
                                     {vendor?.created_at
                                         ? new Date(
-                                              vendor.created_at,
-                                          ).toLocaleDateString('en-US', {
-                                              month: 'short',
-                                              day: 'numeric',
-                                              year: 'numeric',
-                                          })
+                                            vendor.created_at,
+                                        ).toLocaleDateString('en-US', {
+                                            month: 'short',
+                                            day: 'numeric',
+                                            year: 'numeric',
+                                        })
                                         : '—'}
                                 </p>
                             </div>
@@ -139,12 +167,12 @@ export const DocumentTab = React.memo(function DocumentTab({
                                 <p className="text-xs font-medium text-slate-700 dark:text-slate-300">
                                     {loi?.created_at
                                         ? new Date(
-                                              loi.created_at,
-                                          ).toLocaleDateString('en-US', {
-                                              month: 'short',
-                                              day: 'numeric',
-                                              year: 'numeric',
-                                          })
+                                            loi.created_at,
+                                        ).toLocaleDateString('en-US', {
+                                            month: 'short',
+                                            day: 'numeric',
+                                            year: 'numeric',
+                                        })
                                         : 'Not yet uploaded'}
                                 </p>
                             </div>
@@ -192,13 +220,12 @@ export const DocumentTab = React.memo(function DocumentTab({
                     <div className="flex flex-col gap-2">
                         {/* Status pill */}
                         <div
-                            className={`rounded-xl border p-3 ${
-                                approvalStatus === 'approved'
-                                    ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
-                                    : approvalStatus === 'rejected'
-                                      ? 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800'
-                                      : 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
-                            }`}
+                            className={`rounded-xl border p-3 ${approvalStatus === 'approved'
+                                ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
+                                : approvalStatus === 'rejected'
+                                    ? 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800'
+                                    : 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
+                                }`}
                         >
                             <div className="flex items-center justify-between mb-2">
                                 <div className="flex items-center gap-1.5">
@@ -208,8 +235,8 @@ export const DocumentTab = React.memo(function DocumentTab({
                                             approvalStatus === 'approved'
                                                 ? 'text-emerald-600'
                                                 : approvalStatus === 'rejected'
-                                                  ? 'text-red-600'
-                                                  : 'text-amber-600'
+                                                    ? 'text-red-600'
+                                                    : 'text-amber-600'
                                         }
                                     />
                                     <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
@@ -267,11 +294,10 @@ export const DocumentTab = React.memo(function DocumentTab({
                                 </div>
                                 <div className="p-3 space-y-2">
                                     <div
-                                        className={`flex items-center justify-between rounded-lg px-3 py-2.5 border ${
-                                            approvalStatus === 'approved'
-                                                ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
-                                                : 'bg-white border-slate-200 dark:bg-slate-900 dark:border-slate-700'
-                                        }`}
+                                        className={`flex items-center justify-between rounded-lg px-3 py-2.5 border ${approvalStatus === 'approved'
+                                            ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
+                                            : 'bg-white border-slate-200 dark:bg-slate-900 dark:border-slate-700'
+                                            }`}
                                     >
                                         <div className="min-w-0 flex-1 pr-3">
                                             <p className="text-xs font-semibold text-slate-800 dark:text-white">
@@ -326,32 +352,51 @@ export const DocumentTab = React.memo(function DocumentTab({
                         For verification and market inspections
                     </p>
                 </div>
-                <div className="flex items-center gap-4 p-4">
-                    <div className="flex-shrink-0 rounded-xl border border-slate-200 dark:border-slate-700 p-2 bg-white">
-                        {qr_code ? (
-                            <img
-                                src={qr_code}
-                                loading="lazy"
-                                alt="Vendor QR Code"
-                                className="w-14 h-14 sm:w-16 sm:h-16 object-contain"
-                            />
-                        ) : (
-                            <div className="w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center bg-slate-50 rounded-lg">
-                                <p className="text-[10px] text-center text-slate-400 leading-tight px-1">
-                                    No QR yet
-                                </p>
-                            </div>
-                        )}
+                <div className="flex flex-col gap-3 p-4">
+                    <div className="flex items-center gap-4">
+                        <div className="flex-shrink-0 rounded-xl border border-slate-200 dark:border-slate-700 p-2 bg-white">
+                            {qr_code ? (
+                                <img
+                                    src={qr_code}
+                                    loading="lazy"
+                                    alt="Vendor QR Code"
+                                    className="w-14 h-14 sm:w-16 sm:h-16 object-contain"
+                                />
+                            ) : (
+                                <div className="w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center bg-slate-50 rounded-lg">
+                                    <p className="text-[10px] text-center text-slate-400 leading-tight px-1">
+                                        No QR yet
+                                    </p>
+                                </div>
+                            )}
+                        </div>
+                        <div className="min-w-0">
+                            <p className="text-sm font-semibold text-slate-800 dark:text-white truncate">
+                                {fullName}
+                            </p>
+                            <p className="text-[11px] font-medium text-blue-600 dark:text-blue-400 mt-0.5">
+                                {stallNumber
+                                    ? `Stall ${stallNumber}`
+                                    : 'Stall not assigned'}
+                            </p>
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                                Download includes vendor name, stall number, and
+                                QR on one printable card.
+                            </p>
+                        </div>
                     </div>
-                    <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-800 dark:text-white truncate">
-                            {fullName}
-                        </p>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                            Present this QR code when scanning at the market
-                            entrance or during inspections.
-                        </p>
-                    </div>
+                    {qr_code && (
+                        <Button
+                            onClick={downloadQrCode}
+                            disabled={isDownloadingQr}
+                            className="w-full rounded-xl bg-slate-700 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white border-0 gap-2 font-semibold h-9 text-xs"
+                        >
+                            <Download size={13} />
+                            {isDownloadingQr
+                                ? 'Preparing card…'
+                                : 'Download QR Card'}
+                        </Button>
+                    )}
                 </div>
             </div>
         </div>

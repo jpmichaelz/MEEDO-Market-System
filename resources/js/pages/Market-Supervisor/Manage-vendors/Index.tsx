@@ -165,8 +165,8 @@ export default function ManageVendors() {
             filtered = filtered.filter((vendor) => {
                 const fullName = vendor.vendor
                     ? `${vendor.vendor.first_name || ''} ${vendor.vendor.last_name || ''}`
-                          .toLowerCase()
-                          .trim()
+                        .toLowerCase()
+                        .trim()
                     : ''.toLowerCase().trim();
                 const email = vendor.email?.toLowerCase() || '';
                 const stallName =
@@ -193,13 +193,13 @@ export default function ManageVendors() {
             filtered.sort((a, b) => {
                 const nameA = a.vendor
                     ? `${a.vendor.first_name || ''} ${a.vendor.last_name || ''}`
-                          .toLowerCase()
-                          .trim()
+                        .toLowerCase()
+                        .trim()
                     : ''.toLowerCase().trim();
                 const nameB = b.vendor
                     ? `${b.vendor.first_name || ''} ${b.vendor.last_name || ''}`
-                          .toLowerCase()
-                          .trim()
+                        .toLowerCase()
+                        .trim()
                     : ''.toLowerCase().trim();
 
                 if (filters.alphabeticalSort === 'asc') {

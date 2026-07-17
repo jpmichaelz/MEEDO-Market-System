@@ -46,6 +46,12 @@ class HandleInertiaRequests extends Middleware
             'head.manage-users.*',
         ]);
 
+        $user = $request->user();
+
+        if ($user) {
+            $user->loadMissing(['vendor', 'staff']);
+        }
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
@@ -57,19 +63,19 @@ class HandleInertiaRequests extends Middleware
                 ];
             }) : null,
             'auth' => [
-                'user' => $request->user() ? [
-                    'user_id' => $request->user()->user_id,
-                    'username' => $request->user()->username,
-                    'role' => $request->user()->role,
-                    'first_name' => $request->user()->vendor?->first_name ??
-                        ($request->user()->staff?->first_name ?? null),
-                    'last_name' => $request->user()->vendor?->last_name ??
-                        ($request->user()->staff?->last_name ?? null),
-                    'email' => $request->user()->vendor?->email ??
-                        ($request->user()->staff?->email ?? null),
-                    'vendor' => $request->user()->vendor ? [
-                        'address' => $request->user()->vendor->address,
-                        'approval_status' => $request->user()->vendor->approval_status,
+                'user' => $user ? [
+                    'user_id' => $user->user_id,
+                    'username' => $user->username,
+                    'role' => $user->role,
+                    'first_name' => $user->vendor?->first_name
+                        ?? $user->staff?->first_name,
+                    'last_name' => $user->vendor?->last_name
+                        ?? $user->staff?->last_name,
+                    'email' => $user->vendor?->email
+                        ?? $user->staff?->email,
+                    'vendor' => $user->vendor ? [
+                        'address' => $user->vendor->address,
+                        'approval_status' => $user->vendor->approval_status,
                     ] : null,
                 ] : null,
             ],

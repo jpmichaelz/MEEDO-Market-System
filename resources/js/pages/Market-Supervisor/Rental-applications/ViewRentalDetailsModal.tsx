@@ -124,11 +124,10 @@ export function ViewRentalDetailsModal({
                                 <button
                                     key={tab.key}
                                     onClick={() => handleTabClick(tab.key)}
-                                    className={`flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-all duration-200 ${
-                                        activeTab === tab.key
+                                    className={`flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-all duration-200 ${activeTab === tab.key
                                             ? 'bg-white text-blue-700 shadow-sm'
                                             : 'text-blue-100 hover:bg-white/10 hover:text-white'
-                                    }`}
+                                        }`}
                                 >
                                     {tab.icon}
                                     <span className="hidden xs:inline sm:inline">
