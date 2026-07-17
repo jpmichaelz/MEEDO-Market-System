@@ -4,6 +4,7 @@ namespace App\Http\Controllers\MarketSupervisor;
 
 use App\Http\Controllers\Controller;
 use App\Models\RentalApplication;
+use App\Models\Vendor;
 use App\Services\Cache\DashboardCacheService;
 use Inertia\Inertia;
 
@@ -33,7 +34,7 @@ class DashboardController extends Controller
             });
 
         // Get vendors with pending LOI status (limit 4)
-        $pendingLois = \App\Models\Vendor::with(['user', 'letterOfIntent'])
+        $pendingLois = Vendor::with(['user', 'letterOfIntent'])
             ->whereHas('letterOfIntent', function ($query) {
                 $query->whereNull('reviewed_by')  // LOI hasn't been reviewed yet
                     ->whereNull('review_date');  // Also ensure review_date is null

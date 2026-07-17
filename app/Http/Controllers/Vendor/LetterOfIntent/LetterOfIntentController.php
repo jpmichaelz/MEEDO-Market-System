@@ -9,6 +9,7 @@ use App\Models\LetterOfIntent;
 use App\Models\Section;
 use App\Models\User;
 use App\Notifications\NewVendorAlert;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -167,7 +168,7 @@ class LetterOfIntentController extends Controller
             'date' => now()->format('F d, Y'),
         ];
 
-        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.loi_template', $data);
+        $pdf = Pdf::loadView('pdf.loi_template', $data);
 
         // Change ->download() to ->stream() for the "Ctrl+P" preview effect
         return $pdf->stream('Letter_of_Intent.pdf');
@@ -282,7 +283,7 @@ class LetterOfIntentController extends Controller
             'date' => now()->format('F d, Y'),
         ];
 
-        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.loi_template', $data);
+        $pdf = Pdf::loadView('pdf.loi_template', $data);
 
         // This displays the PDF in the browser
         return $pdf->stream('Letter_of_Intent.pdf');

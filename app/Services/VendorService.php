@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Models\Vendor;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -161,7 +162,7 @@ class VendorService
     /**
      * Get vendors managed by a supervisor.
      */
-    public function getVendorsBySupervisor(int $supervisorId): \Illuminate\Database\Eloquent\Collection
+    public function getVendorsBySupervisor(int $supervisorId): Collection
     {
         return Vendor::where('supervisor_id', $supervisorId)
             ->with(['user', 'letterOfIntent'])

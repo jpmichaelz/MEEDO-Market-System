@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\StallRental;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -24,7 +25,7 @@ class StallResource extends JsonResource
 
             if ($rentalApplication && $rentalApplication->vendor) {
                 $vendorUserId = $rentalApplication->vendor->user_id;
-                $stallRental = \App\Models\StallRental::where('vendor_id', $rentalApplication->vendor->vendor_id)
+                $stallRental = StallRental::where('vendor_id', $rentalApplication->vendor->vendor_id)
                     ->where('rental_status', 'active')
                     ->first();
 

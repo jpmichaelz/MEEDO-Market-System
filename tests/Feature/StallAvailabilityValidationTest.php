@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Vendor\RentalApplication\Services\StallManagementService;
 use App\Models\Stall;
 use App\Models\User;
 use App\Models\Vendor;
@@ -124,7 +125,7 @@ test('stall management service returns correct availability', function () {
     $availableStall = Stall::factory()->create(['status' => 'available']);
     $occupiedStall = Stall::factory()->create(['status' => 'occupied']);
 
-    $service = new \App\Http\Controllers\Vendor\RentalApplication\Services\StallManagementService;
+    $service = new StallManagementService;
 
     $availableResult = $service->checkRealTimeAvailability($availableStall->stall_id);
     expect($availableResult['available'])->toBeTrue();

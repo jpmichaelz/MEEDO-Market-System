@@ -8,6 +8,7 @@ use App\Models\RentalBill;
 use App\Models\RentalPayment;
 use App\Models\Section;
 use App\Models\Stall;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -68,7 +69,7 @@ class PaymentReportsController extends Controller
         $paymentHistory = collect($payments)->merge($bills)
             ->sortBy(function ($item) {
                 // Convert date string to timestamp for sorting
-                return \Carbon\Carbon::createFromFormat('M d, Y', $item['date'])->timestamp;
+                return Carbon::createFromFormat('M d, Y', $item['date'])->timestamp;
             })
             ->reverse()
             ->values();

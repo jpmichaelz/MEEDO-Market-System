@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Vendor\RentalApplication\Services\StallManagementService;
 use App\Models\Establishment;
 use App\Models\Section;
 use App\Models\Stall;
@@ -20,7 +21,7 @@ test('stall management service availability check works', function () {
         'stall_number' => 'GYM-TEST-1',
     ]);
 
-    $service = new \App\Http\Controllers\Vendor\RentalApplication\Services\StallManagementService;
+    $service = new StallManagementService;
 
     $result = $service->checkRealTimeAvailability($stall->stall_id);
 
@@ -41,7 +42,7 @@ test('stall management service returns false for occupied stall', function () {
         'stall_number' => 'GYM-TEST-2',
     ]);
 
-    $service = new \App\Http\Controllers\Vendor\RentalApplication\Services\StallManagementService;
+    $service = new StallManagementService;
 
     $result = $service->checkRealTimeAvailability($stall->stall_id);
 

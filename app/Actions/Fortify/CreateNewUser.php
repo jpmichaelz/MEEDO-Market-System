@@ -16,6 +16,7 @@ use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 // QR code (SVG) rendering via BaconQrCode—writer, renderer, backend, and sizing/style helpers for generated images.
 use BaconQrCode\Writer;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
@@ -30,7 +31,7 @@ class CreateNewUser implements CreatesNewUsers
      */
     public function create(array $input): User
     {
-        \Illuminate\Support\Facades\Log::info('REGISTER ATTEMPT RECEIVED', ['input' => $input]);
+        Log::info('REGISTER ATTEMPT RECEIVED', ['input' => $input]);
 
         Validator::make($input, [
             'username' => ['required', 'string', 'max:255', 'unique:users'],

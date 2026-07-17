@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\UserRole;
 use App\Models\Vendor;
 use App\Notifications\SystemAlertNotification;
 use App\Services\NotificationService;
@@ -162,7 +163,7 @@ class NotificationController extends Controller
      */
     private function addNotification($role, $notification): void
     {
-        $roleValue = $role instanceof \App\Enums\UserRole ? $role->value : $role;
+        $roleValue = $role instanceof UserRole ? $role->value : $role;
         $sessionKey = "notifications_{$roleValue}";
         $notifications = Session::get($sessionKey, []);
 
@@ -179,10 +180,10 @@ class NotificationController extends Controller
     /**
      * Get static notifications based on user role (for demo/backward compatibility)
      */
-    private function getStaticNotificationsByRole(string|\App\Enums\UserRole $role): array
+    private function getStaticNotificationsByRole(string|UserRole $role): array
     {
         // Convert enum to string if needed
-        $roleValue = $role instanceof \App\Enums\UserRole ? $role->value : $role;
+        $roleValue = $role instanceof UserRole ? $role->value : $role;
 
         switch ($roleValue) {
             case 'vendor':

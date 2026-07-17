@@ -5,6 +5,7 @@ namespace App\Observers\Logs;
 use App\Models\ActivityLog;
 use App\Models\LetterOfIntent;
 use App\Models\RentalApplication;
+use App\Models\User;
 use App\Models\Vendor;
 use App\Services\ActivityLogger;
 
@@ -60,8 +61,8 @@ class MarketSupervisorLogObserver
         return 'Vendor '.self::vendorName($vendor)." was {$action}";
     }
 
-    private static function resolveUser(int $userId): ?\App\Models\User
+    private static function resolveUser(int $userId): ?User
     {
-        return \App\Models\User::find($userId);
+        return User::find($userId);
     }
 }

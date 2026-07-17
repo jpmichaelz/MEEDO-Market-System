@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\Establishment;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Establishment>
+ * @extends Factory<Establishment>
  */
 class EstablishmentFactory extends Factory
 {

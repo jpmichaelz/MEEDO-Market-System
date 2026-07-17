@@ -2,11 +2,15 @@
 
 namespace App\Exceptions;
 
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Validation\ValidationException;
+use Psr\Log\LogLevel;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Throwable;
 
@@ -15,7 +19,7 @@ class Handler extends ExceptionHandler
     /**
      * A list of exception types with their corresponding custom log levels.
      *
-     * @var array<class-string<\Throwable>, \Psr\Log\LogLevel::*>
+     * @var array<class-string<Throwable>, LogLevel::*>
      */
     protected $levels = [
         //
@@ -24,7 +28,7 @@ class Handler extends ExceptionHandler
     /**
      * A list of the exception types that are not reported.
      *
-     * @var array<int, class-string<\Throwable>>
+     * @var array<int, class-string<Throwable>>
      */
     protected $dontReport = [
         //
@@ -73,7 +77,7 @@ class Handler extends ExceptionHandler
             }
         });
 
-        $this->renderable(function (\Illuminate\Auth\Access\AuthorizationException $e, Request $request) {
+        $this->renderable(function (AuthorizationException $e, Request $request) {
             if ($request->expectsJson()) {
                 return response()->json([
                     'message' => 'This action is unauthorized.',
@@ -82,7 +86,7 @@ class Handler extends ExceptionHandler
             }
         });
 
-        $this->renderable(function (\Illuminate\Database\Eloquent\ModelNotFoundException $e, Request $request) {
+        $this->renderable(function (ModelNotFoundException $e, Request $request) {
             if ($request->expectsJson()) {
                 return response()->json([
                     'message' => 'Resource not found.',
@@ -91,7 +95,7 @@ class Handler extends ExceptionHandler
             }
         });
 
-        $this->renderable(function (\Illuminate\Database\QueryException $e, Request $request) {
+        $this->renderable(function (QueryException $e, Request $request) {
             if ($request->expectsJson()) {
                 // Don't expose detailed database errors in production
                 $message = app()->environment('production')

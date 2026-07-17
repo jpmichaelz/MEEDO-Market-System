@@ -22,22 +22,24 @@ use App\Http\Controllers\MarketSupervisor\VendorManagement\DeleteVendorControlle
 use App\Http\Controllers\MarketSupervisor\VendorManagement\VendorController;
 // === MARKET SUPERVISOR ===
 use App\Http\Controllers\MarketSupervisor\VendorManagement\VendorDetailsController;
+use App\Http\Controllers\MarketSupervisor\VendorManagement\VendorRentBillController;
 use App\Http\Controllers\MarketSupervisor\VendorManagement\WalkIn\WalkInController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\RevenueClerkCollectorController\Dashboard\DashboardController as RCCDashboardController;
 use App\Http\Controllers\RevenueClerkCollectorController\PaymentsHistory\PaymentsHistoryController;
 use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\PaymentRecordController;
+use App\Http\Controllers\Vendor\BillingController;
 use App\Http\Controllers\Vendor\LetterOfIntent\LetterOfIntentController;
 use App\Http\Controllers\Vendor\MyStall\GetQRCodeController;
 use App\Http\Controllers\Vendor\MyStall\MyStallController;
+// === REVENUE CLERK COLLECTOR ===
 use App\Http\Controllers\Vendor\RentalApplication\DeleteRentalApplicationController;
 use App\Http\Controllers\Vendor\RentalApplication\ShowRentalApplicationController;
-// === REVENUE CLERK COLLECTOR ===
 use App\Http\Controllers\Vendor\RentalApplication\StoreRentalApplicationController;
 use App\Http\Controllers\Vendor\VendorPaymentController\PaymentHistoryController;
+// === SHARED ===
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-// === SHARED ===
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 
@@ -124,7 +126,7 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
     Route::get('manage-vendors/{id}', [VendorController::class, 'show'])->name('manage-vendors.show');
 
     // Vendor Rent Bills
-    Route::get('manage-vendors/{vendorId}/rent-bills', [\App\Http\Controllers\MarketSupervisor\VendorManagement\VendorRentBillController::class, 'index'])->name('manage-vendors.rent-bills');
+    Route::get('manage-vendors/{vendorId}/rent-bills', [VendorRentBillController::class, 'index'])->name('manage-vendors.rent-bills');
 
     // Vendor Approval
     Route::patch('vendors/{id}/approve', [UpdateApprovalController::class, 'update'])->name('vendors.approve');
@@ -167,13 +169,13 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
 // For Vendor Routing
 Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->group(function () {
 
-    Route::get('/dashboard', [\App\Http\Controllers\Vendor\DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', [App\Http\Controllers\Vendor\DashboardController::class, 'index'])->name('dashboard');
 
     // Billing Routes
-    Route::get('/billing', [\App\Http\Controllers\Vendor\BillingController::class, 'dashboard'])->name('billing.dashboard');
-    Route::get('/billing/bills', [\App\Http\Controllers\Vendor\BillingController::class, 'bills'])->name('billing.bills');
-    Route::get('/billing/bills/{billId}', [\App\Http\Controllers\Vendor\BillingController::class, 'showBill'])->name('billing.show-bill');
-    Route::get('/billing/payment-history', [\App\Http\Controllers\Vendor\BillingController::class, 'paymentHistory'])->name('billing.payment-history');
+    Route::get('/billing', [BillingController::class, 'dashboard'])->name('billing.dashboard');
+    Route::get('/billing/bills', [BillingController::class, 'bills'])->name('billing.bills');
+    Route::get('/billing/bills/{billId}', [BillingController::class, 'showBill'])->name('billing.show-bill');
+    Route::get('/billing/payment-history', [BillingController::class, 'paymentHistory'])->name('billing.payment-history');
 
     Route::get('LetterOfIntent/letter-of-intent', [LetterOfIntentController::class, 'index'])->name('letter-of-intent.index');
 

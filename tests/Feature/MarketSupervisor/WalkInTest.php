@@ -2,6 +2,7 @@
 
 use App\Enums\UserRole;
 use App\Models\User;
+use Illuminate\Http\Testing\File;
 use Illuminate\Support\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -31,7 +32,7 @@ test('market supervisor can import walk-in vendors', function () {
         'role' => UserRole::SUPERVISOR->value,
     ]);
 
-    $file = \Illuminate\Http\Testing\File::create('walk_in.xlsx');
+    $file = File::create('walk_in.xlsx');
 
     $response = $this->actingAs($supervisor)
 

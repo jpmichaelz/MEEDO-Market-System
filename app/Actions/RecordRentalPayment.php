@@ -7,6 +7,7 @@ use App\Models\RentalPayment;
 use App\Models\StallRental;
 use App\Models\User;
 use App\Observers\Logs\RevenueClerkCollectorLogObserver;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class RecordRentalPayment
@@ -79,7 +80,7 @@ class RecordRentalPayment
     }
 
     /**
-     * @return \Illuminate\Support\Collection<int, RentalBill>
+     * @return Collection<int, RentalBill>
      */
     protected function resolveBillsToPay(StallRental $stallRental, ?RentalBill $targetBill)
     {

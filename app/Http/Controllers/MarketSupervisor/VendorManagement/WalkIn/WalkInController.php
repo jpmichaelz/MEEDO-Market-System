@@ -10,6 +10,8 @@ use App\Models\Stall;
 use App\Models\StallRental;
 use App\Models\User;
 use App\Models\Vendor;
+use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -18,13 +20,14 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class WalkInController extends Controller
 {
     /**
      * Export the current market state to Excel or CSV.
      *
-     * @return \Symfony\Component\HttpFoundation\BinaryFileResponse
+     * @return BinaryFileResponse
      */
     public function export(Request $request)
     {
@@ -41,7 +44,7 @@ class WalkInController extends Controller
     /**
      * Import walk-in vendors from Excel or CSV with partial import handling and validation.
      *
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      */
     public function import(Request $request)
     {
@@ -322,10 +325,10 @@ class WalkInController extends Controller
                     $stall = Stall::find($row['stall_id']);
 
                     // Parse dates from import, use defaults if not provided
-                    $submittedAt = ! empty($row['application_submitted_at']) ? \Carbon\Carbon::parse($row['application_submitted_at']) : now();
-                    $reviewedAt = ! empty($row['application_reviewed_at']) ? \Carbon\Carbon::parse($row['application_reviewed_at']) : now();
-                    $startDate = ! empty($row['rental_start_date']) ? \Carbon\Carbon::parse($row['rental_start_date']) : now();
-                    $endDate = ! empty($row['rental_end_date']) ? \Carbon\Carbon::parse($row['rental_end_date']) : now()->addYear();
+                    $submittedAt = ! empty($row['application_submitted_at']) ? Carbon::parse($row['application_submitted_at']) : now();
+                    $reviewedAt = ! empty($row['application_reviewed_at']) ? Carbon::parse($row['application_reviewed_at']) : now();
+                    $startDate = ! empty($row['rental_start_date']) ? Carbon::parse($row['rental_start_date']) : now();
+                    $endDate = ! empty($row['rental_end_date']) ? Carbon::parse($row['rental_end_date']) : now()->addYear();
 
                     $rentalApplication = RentalApplication::create([
                         'vendor_id' => $vendor->vendor_id,

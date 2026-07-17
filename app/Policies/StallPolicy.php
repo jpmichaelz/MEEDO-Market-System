@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\UserRole;
 use App\Models\Stall;
 use App\Models\User;
 use Illuminate\Support\Facades\Log;
@@ -41,15 +42,15 @@ class StallPolicy
         Log::info('StallPolicy::update check', [
             'user_id' => $user->user_id,
             'user_role_type' => gettype($user->role),
-            'user_role_value' => $user->role instanceof \App\Enums\UserRole ? $user->role->value : $user->role,
+            'user_role_value' => $user->role instanceof UserRole ? $user->role->value : $user->role,
             'stall_id' => $stall->stall_id,
             'stall_status' => $stall->status,
-            'role_comparison' => $user->role instanceof \App\Enums\UserRole ? $user->role->value === 'market_supervisor' : $user->role === 'market_supervisor',
+            'role_comparison' => $user->role instanceof UserRole ? $user->role->value === 'market_supervisor' : $user->role === 'market_supervisor',
             'status_comparison' => $stall->status === 'available',
         ]);
 
         // Only market supervisors can update stalls, and only if they're available
-        $isMarketSupervisor = $user->role instanceof \App\Enums\UserRole
+        $isMarketSupervisor = $user->role instanceof UserRole
             ? $user->role->value === 'market_supervisor'
             : $user->role === 'market_supervisor';
 

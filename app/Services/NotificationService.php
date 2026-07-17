@@ -5,7 +5,9 @@ namespace App\Services;
 use App\Models\User;
 use App\Notifications\BaseNotification;
 use App\Notifications\SystemAlertNotification;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Notification;
 
 class NotificationService
 {
@@ -15,7 +17,7 @@ class NotificationService
     public function sendToUsers(BaseNotification $notification, array $userIds): void
     {
         $users = User::whereIn('user_id', $userIds)->get();
-        \Illuminate\Support\Facades\Notification::send($users, $notification);
+        Notification::send($users, $notification);
     }
 
     /**
@@ -24,7 +26,7 @@ class NotificationService
     public function sendToRole(BaseNotification $notification, string $role): void
     {
         $users = User::where('role', $role)->get();
-        \Illuminate\Support\Facades\Notification::send($users, $notification);
+        Notification::send($users, $notification);
     }
 
     /**
@@ -33,7 +35,7 @@ class NotificationService
     public function sendToRoles(BaseNotification $notification, array $roles): void
     {
         $users = User::whereIn('role', $roles)->get();
-        \Illuminate\Support\Facades\Notification::send($users, $notification);
+        Notification::send($users, $notification);
     }
 
     /**
@@ -42,7 +44,7 @@ class NotificationService
     public function sendToAll(BaseNotification $notification): void
     {
         $users = User::all();
-        \Illuminate\Support\Facades\Notification::send($users, $notification);
+        Notification::send($users, $notification);
     }
 
     /**
@@ -105,7 +107,7 @@ class NotificationService
      */
     public function markAsRead(string $notificationId): bool
     {
-        $notification = \Illuminate\Notifications\DatabaseNotification::find($notificationId);
+        $notification = DatabaseNotification::find($notificationId);
 
         if ($notification && ! $notification->read_at) {
             $notification->markAsRead();
@@ -131,7 +133,7 @@ class NotificationService
     {
         $cutoffDate = now()->subDays($days);
 
-        return \Illuminate\Notifications\DatabaseNotification::where('created_at', '<', $cutoffDate)
+        return DatabaseNotification::where('created_at', '<', $cutoffDate)
             ->delete();
     }
 }

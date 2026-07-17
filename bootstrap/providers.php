@@ -1,7 +1,11 @@
 <?php
 
+use App\Providers\ActivityLogServiceProvider;
+use App\Providers\AppServiceProvider;
+use App\Providers\FortifyServiceProvider;
+
 return [
-    App\Providers\AppServiceProvider::class,
-    App\Providers\FortifyServiceProvider::class,
-    App\Providers\ActivityLogServiceProvider::class,
+    AppServiceProvider::class,
+    FortifyServiceProvider::class,
+    ActivityLogServiceProvider::class,
 ];

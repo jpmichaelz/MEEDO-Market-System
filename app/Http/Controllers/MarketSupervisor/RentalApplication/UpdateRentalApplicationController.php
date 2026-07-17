@@ -8,6 +8,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MarketSupervisorRequest\UpdateRentalApplicationRequest;
 use App\Models\RentalApplication;
+use App\Models\StallRental;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
@@ -91,7 +92,7 @@ class UpdateRentalApplicationController extends Controller
                     ->delete();
 
                 // Only mark the stall as available if there are no other active rentals for it
-                $otherActiveRentals = \App\Models\StallRental::where('stall_id', $rentalApplication->stall_id)
+                $otherActiveRentals = StallRental::where('stall_id', $rentalApplication->stall_id)
                     ->where('rental_status', 'active')
                     ->where('rental_id', '!=', $existingStallRental->rental_id)
                     ->count();
@@ -114,7 +115,7 @@ class UpdateRentalApplicationController extends Controller
                 $rentalApplication->markAsRejected($auth->user_id, $validated['rejection_reason'] ?? 'No reason provided');
 
                 // Only mark the stall as available if there are no active rentals for it
-                $otherActiveRentals = \App\Models\StallRental::where('stall_id', $rentalApplication->stall_id)
+                $otherActiveRentals = StallRental::where('stall_id', $rentalApplication->stall_id)
                     ->where('rental_status', 'active')
                     ->count();
                 if ($otherActiveRentals === 0) {

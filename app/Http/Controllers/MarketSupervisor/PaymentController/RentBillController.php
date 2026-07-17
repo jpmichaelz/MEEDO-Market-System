@@ -5,6 +5,7 @@ namespace App\Http\Controllers\MarketSupervisor\PaymentController;
 use App\Http\Controllers\Controller;
 use App\Models\RentalBill;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class RentBillController extends Controller
@@ -42,7 +43,7 @@ class RentBillController extends Controller
             'overdue_bills' => RentalBill::where('status', 'overdue')->count(),
             'paid_bills' => RentalBill::where('status', 'paid')->count(),
             'total_outstanding' => (float) RentalBill::whereIn('status', ['pending', 'overdue', 'partial'])
-                ->sum(\Illuminate\Support\Facades\DB::raw('amount_due - amount_paid')),
+                ->sum(DB::raw('amount_due - amount_paid')),
         ];
 
         return Inertia::render('Market-Supervisor/RentBills/Index', [
