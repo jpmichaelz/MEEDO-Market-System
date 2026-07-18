@@ -3,11 +3,12 @@
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\Head\CreateUserController;
 use App\Http\Controllers\Head\DashboardController;
-// === HEAD ===
 use App\Http\Controllers\Head\DeleteUserController;
+// === HEAD ===
 use App\Http\Controllers\Head\UpdateUserController;
 use App\Http\Controllers\Head\UserManagement\ShowUserController;
 use App\Http\Controllers\Head\UserManagement\ViewUsersController;
+use App\Http\Controllers\HelpSupportController;
 use App\Http\Controllers\MarketSupervisor\DashboardController as MarketSupervisorDashboardController;
 use App\Http\Controllers\MarketSupervisor\PaymentController\BillingHistoryController;
 // === VENDOR ===
@@ -89,6 +90,9 @@ Route::middleware(['auth'])->prefix('activity-logs')->name('activity-logs.')->gr
     Route::get('/export', [ActivityLogController::class, 'export'])->name('export');
     Route::post('/clear', [ActivityLogController::class, 'clear'])->name('clear');
 });
+
+// Help & Support (role-specific content)
+Route::middleware(['auth'])->get('/help', HelpSupportController::class)->name('help');
 
 // For Head Routing
 Route::middleware(['auth', 'role:head'])->prefix('head')->name('head.')->group(function () {

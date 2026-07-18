@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import {
     Archive,
+    CircleHelp,
     FileChartPie,
     FileCheck,
     FileText,
@@ -13,6 +14,7 @@ import {
     UsersIcon,
 } from 'lucide-react';
 
+import { help } from '@/routes';
 import { dashboard as headDashboard, manageUsers } from '@/routes/head';
 import marketSupervisorRoutes from '@/routes/market-supervisor';
 import { dashboard as rccDashboard } from '@/routes/rcc';
@@ -52,6 +54,7 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
         },
         { label: 'Reports & Analytics', href: '/head/reports', icon: FileText },
         { label: 'Archive/Logs', href: '/archive', icon: Archive },
+        { label: 'Help & Support', href: help().url, icon: CircleHelp },
     ],
 
     vendor: [
@@ -63,6 +66,7 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             icon: FileTextIcon,
         },
         { label: 'Archive/Logs', href: '/archive', icon: Archive },
+        { label: 'Help & Support', href: help().url, icon: CircleHelp },
     ],
 
     market_supervisor: [
@@ -97,6 +101,7 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             icon: PhilippinePeso,
         },
         { label: 'Archive/Logs', href: '/archive', icon: Archive },
+        { label: 'Help & Support', href: help().url, icon: CircleHelp },
     ],
 
     revenue_clerk_collector: [
@@ -112,5 +117,6 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             icon: PhilippinePeso,
         },
         { label: 'Archive/Logs', href: '/archive', icon: Archive },
+        { label: 'Help & Support', href: help().url, icon: CircleHelp },
     ],
 };
