@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Vendor\MyStall;
 use App\Http\Controllers\Controller;
 use App\Models\Vendor;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 
 class MyStallController extends Controller
@@ -15,14 +16,14 @@ class MyStallController extends Controller
 
         $user = Auth::user();
 
-        \Log::info('MyStallController called', [
+        Log::info('MyStallController called', [
             'authenticated' => $user ? true : false,
             'user_id' => $user?->user_id,
         ]);
 
         $vendor = Vendor::where('user_id', $user->user_id)->first();
 
-        \Log::info('Vendor lookup result', [
+        Log::info('Vendor lookup result', [
             'vendor_found' => $vendor ? true : false,
             'vendor_id' => $vendor?->vendor_id,
         ]);
@@ -35,7 +36,7 @@ class MyStallController extends Controller
                 ->with('stall.section', 'stall.establishment')
                 ->get();
 
-            \Log::info('All rentals lookup', [
+            Log::info('All rentals lookup', [
                 'total_rentals' => $allRentals->count(),
             ]);
 
@@ -57,24 +58,25 @@ class MyStallController extends Controller
                 }
             }
 
-            \Log::info('Stalls data prepared', [
+            Log::info('Stalls data prepared', [
                 'total_stalls' => count($stallsData),
             ]);
         }
 
-        \Log::info('QR Code debug', [
+        Log::info('QR Code debug', [
             'vendor_exists' => $vendor ? true : false,
             'qr_code_raw' => $vendor?->qr_code,
             'qr_code_full' => $vendor && $vendor->qr_code
-                                ? asset('storage/qrcodes/'.$vendor->qr_code)
-                                : 'NULL - no qr code',
+                ? asset('storage/qrcodes/' . $vendor->qr_code)
+                : 'NULL - no qr code',
         ]);
 
         return Inertia::render('Vendor/Stall/MyStall', [
             'stalls' => $stallsData,
             'qr_code' => $vendor && $vendor->qr_code
-            ? asset('storage/qrcodes/'.$vendor->qr_code)
-            : null,
+                ? asset('storage/qrcodes/' . $vendor->qr_code)
+                : null,
+            'vendor_name' => $vendor ? trim($vendor->first_name . ' ' . $vendor->last_name) : '',
         ]);
     }
 }

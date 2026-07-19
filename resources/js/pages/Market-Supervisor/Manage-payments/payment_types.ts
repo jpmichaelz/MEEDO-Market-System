@@ -1,54 +1,10 @@
-// type.ts
-// (You can merge this with the existing one if you prefer a single shared types file)
-
-export interface Payment {
+export interface StallPayment {
     id: number;
     amount: number;
     payment_date: string | null;
     payment_method: string | null;
     created_at: string;
-    updated_at?: string;
-    rental: {
-        id: number;
-        start_date: string;
-        end_date: string;
-        rental_status: string;
-        monthly_rent: number;
-        total_amount: number;
-        payment_status: string;
-        notes: string | null;
-        vendor: {
-            id: number;
-            first_name: string;
-            last_name: string;
-            email: string;
-            contact_number: string;
-            account_status: string;
-            approval_status: string;
-            user: {
-                id: number;
-                username: string;
-                role: string;
-            };
-        };
-        stall: {
-            id: number;
-            stall_number: string;
-            rental_rate: number;
-            status: string;
-            establishment: {
-                id: number;
-                name: string;
-                created_at: string;
-                updated_at: string;
-            } | null;
-            section: {
-                id: number;
-                section_name: string;
-                description: string;
-            } | null;
-        };
-    };
+    notes?: string | null;
     recorded_by: {
         id: number;
         username: string;
@@ -56,20 +12,57 @@ export interface Payment {
     } | null;
 }
 
-export type PaymentFilters = {
+export interface ActiveStall {
+    rental_id: number;
+    start_date: string;
+    end_date: string;
+    monthly_rent: number;
+    total_amount: number;
+    payment_status: string;
+    notes: string | null;
+    stall: {
+        id: number;
+        stall_number: string;
+        rental_rate: number;
+        status: string;
+        establishment: {
+            id: number;
+            name: string;
+        } | null;
+        section: {
+            id: number;
+            section_name: string;
+            description: string | null;
+        } | null;
+    };
+    payments: StallPayment[];
+}
+
+export interface VendorPaymentRow {
+    id: number;
+    first_name: string;
+    last_name: string;
+    email: string;
+    contact_number: string;
+    account_status: string;
+    approval_status: string;
+    user: {
+        id: number;
+        username: string;
+        role: string;
+    } | null;
+    active_stalls: ActiveStall[];
+}
+
+/** @deprecated Use StallPayment / VendorPaymentRow — kept for gradual migration */
+export type Payment = StallPayment;
+
+export type VendorPaymentFilters = {
     search: string;
     alphabeticalSort: '' | 'asc' | 'desc';
-    dateSort: '' | 'asc' | 'desc';
-    paymentStatus: string;
 };
 
-export type PaginatedPayments = {
-    data: Payment[];
-    current_page: number;
-    last_page: number;
-    per_page: number;
-    total: number;
-};
+export type PaymentFilters = VendorPaymentFilters;
 
 export type PaymentStatusBadgeVariant =
     | 'default'

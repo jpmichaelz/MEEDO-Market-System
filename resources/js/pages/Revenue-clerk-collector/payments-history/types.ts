@@ -1,37 +1,65 @@
-// Payment types for Payments History
-export interface Payment {
+export interface StallPayment {
     id: number;
-    referenceNumber: string;
-    vendorId: string;
-    vendorName: string;
-    vendorEmail: string;
-    vendorContact?: string;
-    paymentType: 'rental';
     amount: number;
-    balance?: number;
-    paymentMethod: string;
-    status: 'completed' | 'partial' | 'overdue' | 'pending' | 'paid';
-    paymentDate: string;
-    establishment: string;
-    description: string;
-    stallNumber?: string;
-    dueDate?: string;
-    receiptUrl?: string;
-    createdAt: string;
-    recordedBy?: {
+    payment_date: string | null;
+    payment_method: string | null;
+    created_at: string;
+    notes?: string | null;
+    recorded_by: {
+        id: number;
         username: string;
-    };
-    sectionName?: string;
+        role: string;
+    } | null;
 }
 
-export type PaymentFilters = {
+export interface ActiveStall {
+    rental_id: number;
+    start_date: string;
+    end_date: string;
+    monthly_rent: number;
+    total_amount: number;
+    payment_status: string;
+    notes: string | null;
+    stall: {
+        id: number;
+        stall_number: string;
+        rental_rate: number;
+        status: string;
+        establishment: {
+            id: number;
+            name: string;
+        } | null;
+        section: {
+            id: number;
+            section_name: string;
+            description: string | null;
+        } | null;
+    };
+    payments: StallPayment[];
+}
+
+export interface VendorPaymentRow {
+    id: number;
+    first_name: string;
+    last_name: string;
+    email: string;
+    contact_number: string;
+    account_status: string;
+    approval_status: string;
+    user: {
+        id: number;
+        username: string;
+        role: string;
+    } | null;
+    active_stalls: ActiveStall[];
+}
+
+export type VendorPaymentFilters = {
     search: string;
-    statusFilter: string;
-    typeFilter: string;
-    establishment: string;
-    dateSort: string;
-    alphabeticalSort: string;
+    alphabeticalSort: '' | 'asc' | 'desc';
 };
+
+export type PaymentFilters = VendorPaymentFilters;
 
 export type PaymentStatusBadgeVariant =
     | 'default'

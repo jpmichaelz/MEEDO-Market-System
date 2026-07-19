@@ -1,8 +1,7 @@
 import {
+    ArrowLeft,
     Building2,
     Calendar,
-    CreditCard,
-    FileText,
     Mail,
     MapPin,
     PhilippinePeso,
@@ -11,9 +10,9 @@ import {
     Store,
     User,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
-import { Badge } from '@/components/ui/badge';
+import SearchBarFilter from '@/components/Filters/SearchBarFilter';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -21,18 +20,13 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { getPaymentStatusColor, normalizePaymentStatus } from '@/consts/color';
-import type { Payment } from './payment_types';
-import {
-    formatCurrency,
-    formatFilipinoDate,
-    getPaymentStatusDisplay,
-} from './utils';
+import { normalizePaymentStatus } from '@/consts/color';
+import type { ActiveStall, VendorPaymentRow } from './payment_types';
+import { formatCurrency, formatFilipinoDate } from './utils';
 
 interface ViewModalProps {
-    selectedPayment: Payment | null;
-    setSelectedPayment: (payment: Payment | null) => void;
-    allPayments?: Payment[];
+    selectedVendor: VendorPaymentRow | null;
+    setSelectedVendor: (vendor: VendorPaymentRow | null) => void;
 }
 
 function StatusPill({ status }: { status?: string }) {
@@ -115,32 +109,52 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 }
 
 export default function ViewModal({
-    selectedPayment,
-    setSelectedPayment,
-    allPayments = [],
+    selectedVendor,
+    setSelectedVendor,
 }: ViewModalProps) {
     const [activeTab, setActiveTab] = useState<'overview' | 'history'>(
         'overview',
     );
+    const [selectedStall, setSelectedStall] = useState<ActiveStall | null>(
+        null,
+    );
+    const [stallSearch, setStallSearch] = useState<string>('');
 
-    const rentalPayments = useMemo(() => {
-        if (!selectedPayment) {
-            return [];
+    useEffect(() => {
+        if (selectedVendor) {
+            setActiveTab('overview');
+            setSelectedStall(null);
+            setStallSearch('');
         }
+    }, [selectedVendor]);
 
-        return allPayments
-            .filter(
-                (payment) => payment.rental.id === selectedPayment.rental.id,
-            )
-            .sort(
-                (a, b) =>
-                    new Date(b.created_at).getTime() -
-                    new Date(a.created_at).getTime(),
+    const filteredStalls =
+        selectedVendor?.active_stalls.filter((stall) => {
+            if (!stallSearch) return true;
+            const searchLower = stallSearch.toLowerCase();
+            return (
+                stall.stall.stall_number.toLowerCase().includes(searchLower) ||
+                (stall.stall.establishment?.name
+                    ?.toLowerCase()
+                    .includes(searchLower) ??
+                    false) ||
+                (stall.stall.section?.section_name
+                    ?.toLowerCase()
+                    .includes(searchLower) ??
+                    false)
             );
-    }, [allPayments, selectedPayment]);
+        }) || [];
 
-    const fullName = selectedPayment
-        ? `${selectedPayment.rental.vendor.first_name} ${selectedPayment.rental.vendor.last_name}`
+    const resetOnClose = (open: boolean) => {
+        if (!open) {
+            setActiveTab('overview');
+            setSelectedStall(null);
+            setSelectedVendor(null);
+        }
+    };
+
+    const fullName = selectedVendor
+        ? `${selectedVendor.first_name} ${selectedVendor.last_name}`
         : '';
     const initials = fullName
         .split(' ')
@@ -149,52 +163,21 @@ export default function ViewModal({
         .map((n) => n[0].toUpperCase())
         .join('');
 
-    const status = selectedPayment?.rental.payment_status ?? 'pending';
-    const normalizedStatus = normalizePaymentStatus(status);
-
-    const statusCardClass =
-        normalizedStatus === 'completed'
-            ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
-            : normalizedStatus === 'overdue'
-                ? 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800'
-                : normalizedStatus === 'partial'
-                    ? 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
-                    : 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800';
-
-    const statusIconClass =
-        normalizedStatus === 'completed'
-            ? 'text-emerald-600'
-            : normalizedStatus === 'overdue'
-                ? 'text-red-600'
-                : 'text-amber-600';
-
-    const paymentDate =
-        selectedPayment?.payment_date ??
-        selectedPayment?.created_at ??
-        selectedPayment?.rental.start_date;
-
-    const resetOnClose = (open: boolean) => {
-        if (!open) {
-            setActiveTab('overview');
-            setSelectedPayment(null);
-        }
-    };
-
     return (
-        <Dialog open={!!selectedPayment} onOpenChange={resetOnClose}>
+        <Dialog open={!!selectedVendor} onOpenChange={resetOnClose}>
             <DialogContent
                 className="
                     p-0 overflow-hidden border-none shadow-2xl flex flex-col
                     bg-slate-100 dark:bg-slate-950
 
-                    /* Mobile — full screen */
+                    /* Mobile – full screen */
                     w-screen! max-w-none !h-[100dvh] !rounded-none !translate-x-0 !translate-y-0 !top-0 !left-0
 
-                    /* sm+ — slide up from bottom as sheet */
-                    sm:!w-[95vw] sm:!max-w-none sm:!h-[95vh] sm:!rounded-2xl sm:!top-1/2 sm:!left-1/2 sm:!-translate-x-1/2 sm:!-translate-y-1/2
+                    /* sm+ – slide up from bottom as sheet */
+                    sm:!w-[95vw] sm:!max-w-none sm:!max-h-[95vh] sm:!rounded-2xl sm:!top-1/2 sm:!left-1/2 sm:!-translate-x-1/2 sm:!-translate-y-1/2
 
-                    /* md+ — regular centered dialog */
-                    md:!w-[80vw] md:!max-w-[1240px] md:!h-[90vh]
+                    /* md+ – regular centered dialog */
+                    md:!w-[80vw] md:!max-w-[1240px] md:!max-h-[85vh]
                 "
             >
                 {/* ── Header ── */}
@@ -213,11 +196,8 @@ export default function ViewModal({
 
                             <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 min-w-0">
                                 <DialogTitle className="text-xs sm:text-sm font-semibold text-white truncate leading-tight">
-                                    {fullName || 'Payment Details'}
+                                    {fullName || 'Vendor Details'}
                                 </DialogTitle>
-                                <div className="scale-90 origin-left">
-                                    <StatusPill status={status} />
-                                </div>
                             </div>
                         </div>
 
@@ -226,7 +206,7 @@ export default function ViewModal({
                                 {
                                     key: 'overview' as const,
                                     label: 'Overview',
-                                    icon: <CreditCard size={11} />,
+                                    icon: <User size={11} />,
                                 },
                                 {
                                     key: 'history' as const,
@@ -238,10 +218,11 @@ export default function ViewModal({
                                     key={tab.key}
                                     type="button"
                                     onClick={() => setActiveTab(tab.key)}
-                                    className={`flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-all duration-200 ${activeTab === tab.key
+                                    className={`flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-all duration-200 ${
+                                        activeTab === tab.key
                                             ? 'bg-white text-blue-700 shadow-sm'
                                             : 'text-blue-100 hover:bg-white/10 hover:text-white'
-                                        }`}
+                                    }`}
                                 >
                                     {tab.icon}
                                     <span className="hidden xs:inline sm:inline">
@@ -255,7 +236,7 @@ export default function ViewModal({
 
                 {/* ── Scrollable Body ── */}
                 <div className="flex-1 overflow-y-auto overscroll-contain p-3 sm:p-4 md:p-5">
-                    {activeTab === 'overview' && (
+                    {activeTab === 'overview' && selectedVendor && (
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
                             <SectionLabel>Vendor Information</SectionLabel>
 
@@ -268,281 +249,296 @@ export default function ViewModal({
                             <Field
                                 icon={<Mail size={11} />}
                                 label="Email Address"
-                                value={selectedPayment?.rental.vendor.email}
+                                value={selectedVendor.email}
                             />
                             <Field
                                 icon={<Phone size={11} />}
                                 label="Contact Number"
-                                value={
-                                    selectedPayment?.rental.vendor
-                                        .contact_number
-                                }
-                            />
-
-                            <SectionLabel>Payment Details</SectionLabel>
-
-                            <Field
-                                icon={<FileText size={11} />}
-                                label="Reference Number"
-                                value={
-                                    selectedPayment
-                                        ? `#${selectedPayment.id}`
-                                        : undefined
-                                }
-                                colSpan="col-span-2 sm:col-span-1"
+                                value={selectedVendor.contact_number}
                             />
                             <Field
-                                icon={<CreditCard size={11} />}
-                                label="Payment Type"
-                                value="Rental Payment"
+                                icon={<ShieldCheck size={11} />}
+                                label="Account Status"
+                                value={selectedVendor.account_status}
                             />
                             <Field
-                                icon={<PhilippinePeso size={11} />}
-                                label="Amount"
-                                value={
-                                    selectedPayment?.amount
-                                        ? formatCurrency(
-                                            selectedPayment.amount,
-                                            'PHP',
-                                        )
-                                        : undefined
-                                }
+                                icon={<Store size={11} />}
+                                label="Active Stalls"
+                                value={`${selectedVendor.active_stalls.length} stall${selectedVendor.active_stalls.length === 1 ? '' : 's'}`}
                             />
-
-                            <Field
-                                icon={<CreditCard size={11} />}
-                                label="Payment Method"
-                                value={
-                                    selectedPayment?.payment_method
-                                        ? selectedPayment.payment_method
-                                            .charAt(0)
-                                            .toUpperCase() +
-                                        selectedPayment.payment_method.slice(
-                                            1,
-                                        )
-                                        : undefined
-                                }
-                            />
-                            <Field
-                                icon={<Calendar size={11} />}
-                                label="Payment Date"
-                                value={
-                                    paymentDate
-                                        ? formatFilipinoDate(paymentDate)
-                                        : undefined
-                                }
-                            />
-                            <Field
-                                icon={<User size={11} />}
-                                label="Recorded By"
-                                value={selectedPayment?.recorded_by?.username}
-                            />
-
-                            <SectionLabel>Payment Status</SectionLabel>
-
-                            <div
-                                className={`col-span-2 sm:col-span-3 rounded-xl border p-3.5 ${statusCardClass}`}
-                            >
-                                <div className="flex items-center justify-between mb-2.5">
-                                    <div className="flex items-center gap-2">
-                                        <ShieldCheck
-                                            size={14}
-                                            className={statusIconClass}
-                                        />
-                                        <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                                            Payment Status
-                                        </span>
-                                    </div>
-                                    <StatusPill status={status} />
-                                </div>
-
-                                {normalizedStatus === 'completed' &&
-                                    paymentDate && (
-                                        <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-8 text-xs text-slate-600 dark:text-slate-400">
-                                            <div>
-                                                Recorded by:{' '}
-                                                <span className="font-semibold text-slate-800 dark:text-slate-200">
-                                                    {selectedPayment
-                                                        ?.recorded_by
-                                                        ?.username ?? '—'}
-                                                </span>
-                                            </div>
-                                            <div>
-                                                Date:{' '}
-                                                <span className="font-semibold text-slate-800 dark:text-slate-200">
-                                                    {formatFilipinoDate(
-                                                        paymentDate,
-                                                    )}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    )}
-
-                                {normalizedStatus === 'partial' && (
-                                    <p className="text-xs text-amber-700 dark:text-amber-400">
-                                        Partial payment received for this rental
-                                        period.
-                                    </p>
-                                )}
-
-                                {normalizedStatus === 'overdue' && (
-                                    <p className="text-xs text-red-700 dark:text-red-400">
-                                        This rental has overdue bills. Please
-                                        follow up with the vendor for payment.
-                                    </p>
-                                )}
-
-                                {normalizedStatus === 'pending' && (
-                                    <p className="text-xs text-amber-700 dark:text-amber-400">
-                                        No payment has been recorded yet for
-                                        this rental period.
-                                    </p>
-                                )}
-                            </div>
-
-                            {selectedPayment?.rental.notes && (
-                                <>
-                                    <SectionLabel>Notes</SectionLabel>
-                                    <div className="col-span-2 sm:col-span-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 px-3 py-2.5">
-                                        <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">
-                                            <FileText size={11} />
-                                            Description
-                                        </span>
-                                        <p className="text-[13px] font-medium text-slate-800 dark:text-slate-100 leading-snug">
-                                            {selectedPayment.rental.notes}
-                                        </p>
-                                    </div>
-                                </>
-                            )}
                         </div>
                     )}
 
-                    {activeTab === 'history' && (
+                    {activeTab === 'history' && selectedVendor && (
                         <div className="flex flex-col gap-3">
-                            <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
-                                <div className="flex items-center gap-2 px-4 py-2.5 bg-blue-50 dark:bg-blue-950/30 border-b border-blue-100 dark:border-blue-900/40">
-                                    <Calendar
-                                        size={13}
-                                        className="text-blue-500"
-                                    />
-                                    <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                                        Payment History
-                                    </span>
-                                    <span className="text-[11px] text-blue-500 dark:text-blue-400 ml-auto">
-                                        {rentalPayments.length} record
-                                        {rentalPayments.length === 1 ? '' : 's'}
-                                    </span>
-                                </div>
+                            {!selectedStall ? (
+                                <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
+                                    <div className="flex items-center gap-2 px-4 py-2.5 bg-blue-50 dark:bg-blue-950/30 border-b border-blue-100 dark:border-blue-900/40">
+                                        <Store
+                                            size={13}
+                                            className="text-blue-500"
+                                        />
+                                        <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                                            Active Stalls
+                                        </span>
+                                        <span className="text-[11px] text-blue-500 dark:text-blue-400 ml-auto">
+                                            {filteredStalls.length} stall
+                                            {filteredStalls.length === 1
+                                                ? ''
+                                                : 's'}
+                                        </span>
+                                    </div>
 
-                                <div className="p-3 sm:p-4">
-                                    <div className="space-y-2">
-                                        {rentalPayments.length === 0 ? (
+                                    <div className="p-3 sm:p-4">
+                                        <div className="mb-3">
+                                            <SearchBarFilter
+                                                value={stallSearch}
+                                                onChange={setStallSearch}
+                                                placeholder="Search stalls by number, establishment, or section..."
+                                                className="w-full"
+                                            />
+                                        </div>
+                                        {filteredStalls.length === 0 ? (
                                             <div className="rounded-lg border border-dashed border-gray-200 bg-gray-50 dark:bg-slate-800/40 dark:border-slate-700 py-8 text-center">
-                                                <Calendar className="mx-auto mb-2 h-8 w-8 text-gray-400" />
+                                                <Store className="mx-auto mb-2 h-8 w-8 text-gray-400" />
                                                 <p className="text-sm text-gray-500 dark:text-slate-400">
-                                                    No payment records for this
-                                                    rental
+                                                    {stallSearch
+                                                        ? 'No stalls match your search'
+                                                        : 'No active stalls for this vendor'}
                                                 </p>
                                             </div>
                                         ) : (
-                                            rentalPayments.map((payment) => {
-                                                const colors =
-                                                    getPaymentStatusColor(
-                                                        payment.rental
-                                                            .payment_status,
-                                                    );
-
-                                                return (
-                                                    <div
-                                                        key={payment.id}
-                                                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                            <div className="space-y-2">
+                                                {filteredStalls.map((stall) => (
+                                                    <button
+                                                        key={stall.rental_id}
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setSelectedStall(
+                                                                stall,
+                                                            )
+                                                        }
+                                                        className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-left"
                                                     >
                                                         <div className="flex items-center gap-3 min-w-0">
                                                             <div className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />
                                                             <div className="min-w-0">
                                                                 <p className="text-xs font-medium text-gray-800 dark:text-slate-100 truncate">
-                                                                    {formatFilipinoDate(
-                                                                        payment.payment_date ??
-                                                                        payment.created_at,
-                                                                    )}
+                                                                    Stall{' '}
+                                                                    {
+                                                                        stall
+                                                                            .stall
+                                                                            .stall_number
+                                                                    }
                                                                 </p>
                                                                 <p className="text-[10px] text-gray-500 dark:text-slate-400 truncate">
-                                                                    #
-                                                                    {payment.id}
-                                                                    {payment
-                                                                        .rental
-                                                                        .stall
-                                                                        .stall_number
-                                                                        ? ` · Stall ${payment.rental.stall.stall_number}`
-                                                                        : ''}
+                                                                    {
+                                                                        stall
+                                                                            .stall
+                                                                            .establishment
+                                                                            ?.name
+                                                                    }{' '}
+                                                                    ·{' '}
+                                                                    {
+                                                                        stall
+                                                                            .stall
+                                                                            .section
+                                                                            ?.section_name
+                                                                    }
                                                                 </p>
                                                             </div>
                                                         </div>
 
                                                         <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-5 sm:pl-0">
-                                                            <p className="text-xs font-semibold text-gray-800 dark:text-slate-100">
-                                                                {formatCurrency(
-                                                                    payment.amount,
-                                                                    'PHP',
-                                                                )}
-                                                            </p>
-                                                            <Badge
-                                                                variant="outline"
-                                                                className={`text-[10px] font-medium ${colors.bg} ${colors.text} ${colors.border}`}
-                                                            >
-                                                                {getPaymentStatusDisplay(
-                                                                    payment
-                                                                        .rental
-                                                                        .payment_status,
-                                                                )}
-                                                            </Badge>
+                                                            <StatusPill
+                                                                status={
+                                                                    stall.payment_status
+                                                                }
+                                                            />
                                                         </div>
-                                                    </div>
-                                                );
-                                            })
+                                                    </button>
+                                                ))}
+                                            </div>
                                         )}
                                     </div>
                                 </div>
-                            </div>
+                            ) : (
+                                <>
+                                    {/* Back to Stalls Button */}
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelectedStall(null)}
+                                        className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors w-fit"
+                                    >
+                                        <ArrowLeft size={13} />
+                                        Back to Stalls
+                                    </button>
 
-                            <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
-                                <div className="flex items-center gap-2 px-4 py-2.5 bg-blue-50 dark:bg-blue-950/30 border-b border-blue-100 dark:border-blue-900/40">
-                                    <Store
-                                        size={13}
-                                        className="text-blue-500"
-                                    />
-                                    <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                                        Stall Information
-                                    </span>
-                                </div>
+                                    {/* Stall Info */}
+                                    <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
+                                        <div className="flex items-center gap-2 px-4 py-2.5 bg-blue-50 dark:bg-blue-950/30 border-b border-blue-100 dark:border-blue-900/40">
+                                            <Store
+                                                size={13}
+                                                className="text-blue-500"
+                                            />
+                                            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                                                Stall{' '}
+                                                {
+                                                    selectedStall.stall
+                                                        .stall_number
+                                                }
+                                            </span>
+                                            <div className="ml-auto">
+                                                <StatusPill
+                                                    status={
+                                                        selectedStall.payment_status
+                                                    }
+                                                />
+                                            </div>
+                                        </div>
 
-                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 p-3 sm:p-4">
-                                    <Field
-                                        icon={<Store size={11} />}
-                                        label="Stall Number"
-                                        value={
-                                            selectedPayment?.rental.stall
-                                                .stall_number
-                                        }
-                                    />
-                                    <Field
-                                        icon={<Building2 size={11} />}
-                                        label="Establishment"
-                                        value={
-                                            selectedPayment?.rental.stall
-                                                .establishment?.name
-                                        }
-                                    />
-                                    <Field
-                                        icon={<MapPin size={11} />}
-                                        label="Section"
-                                        value={
-                                            selectedPayment?.rental.stall
-                                                .section?.section_name
-                                        }
-                                    />
-                                </div>
-                            </div>
+                                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 p-3 sm:p-4">
+                                            <Field
+                                                icon={<Store size={11} />}
+                                                label="Stall Number"
+                                                value={
+                                                    selectedStall.stall
+                                                        .stall_number
+                                                }
+                                            />
+                                            <Field
+                                                icon={<Building2 size={11} />}
+                                                label="Establishment"
+                                                value={
+                                                    selectedStall.stall
+                                                        .establishment?.name
+                                                }
+                                            />
+                                            <Field
+                                                icon={<MapPin size={11} />}
+                                                label="Section"
+                                                value={
+                                                    selectedStall.stall.section
+                                                        ?.section_name
+                                                }
+                                            />
+                                            <Field
+                                                icon={<Calendar size={11} />}
+                                                label="Start Date"
+                                                value={formatFilipinoDate(
+                                                    selectedStall.start_date,
+                                                )}
+                                            />
+                                            <Field
+                                                icon={<Calendar size={11} />}
+                                                label="End Date"
+                                                value={formatFilipinoDate(
+                                                    selectedStall.end_date,
+                                                )}
+                                            />
+                                            <Field
+                                                icon={
+                                                    <PhilippinePeso size={11} />
+                                                }
+                                                label="Monthly Rent"
+                                                value={formatCurrency(
+                                                    selectedStall.monthly_rent,
+                                                    'PHP',
+                                                )}
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {/* Payment History */}
+                                    <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
+                                        <div className="flex items-center gap-2 px-4 py-2.5 bg-blue-50 dark:bg-blue-950/30 border-b border-blue-100 dark:border-blue-900/40">
+                                            <Calendar
+                                                size={13}
+                                                className="text-blue-500"
+                                            />
+                                            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                                                Payment History
+                                            </span>
+                                            <span className="text-[11px] text-blue-500 dark:text-blue-400 ml-auto">
+                                                {selectedStall.payments.length}{' '}
+                                                record
+                                                {selectedStall.payments
+                                                    .length === 1
+                                                    ? ''
+                                                    : 's'}
+                                            </span>
+                                        </div>
+
+                                        <div className="p-3 sm:p-4">
+                                            {selectedStall.payments.length ===
+                                            0 ? (
+                                                <div className="rounded-lg border border-dashed border-gray-200 bg-gray-50 dark:bg-slate-800/40 dark:border-slate-700 py-8 text-center">
+                                                    <Calendar className="mx-auto mb-2 h-8 w-8 text-gray-400" />
+                                                    <p className="text-sm text-gray-500 dark:text-slate-400">
+                                                        No payment records for
+                                                        this stall
+                                                    </p>
+                                                </div>
+                                            ) : (
+                                                <div className="space-y-2">
+                                                    {selectedStall.payments.map(
+                                                        (payment) => {
+                                                            return (
+                                                                <div
+                                                                    key={
+                                                                        payment.id
+                                                                    }
+                                                                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                                                >
+                                                                    <div className="flex items-center gap-3 min-w-0">
+                                                                        <div className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />
+                                                                        <div className="min-w-0">
+                                                                            <p className="text-xs font-medium text-gray-800 dark:text-slate-100 truncate">
+                                                                                {formatFilipinoDate(
+                                                                                    payment.payment_date ??
+                                                                                        payment.created_at,
+                                                                                )}
+                                                                            </p>
+                                                                            <p className="text-[10px] text-gray-500 dark:text-slate-400 truncate">
+                                                                                #
+                                                                                {
+                                                                                    payment.id
+                                                                                }
+                                                                                {payment.payment_method
+                                                                                    ? ` · ${payment.payment_method.charAt(0).toUpperCase() + payment.payment_method.slice(1)}`
+                                                                                    : ''}
+                                                                            </p>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-5 sm:pl-0">
+                                                                        <p className="text-xs font-semibold text-gray-800 dark:text-slate-100">
+                                                                            {formatCurrency(
+                                                                                payment.amount,
+                                                                                'PHP',
+                                                                            )}
+                                                                        </p>
+                                                                        {payment.recorded_by && (
+                                                                            <p className="text-[10px] text-gray-500 dark:text-slate-400">
+                                                                                By:{' '}
+                                                                                {
+                                                                                    payment
+                                                                                        .recorded_by
+                                                                                        .username
+                                                                                }
+                                                                            </p>
+                                                                        )}
+                                                                    </div>
+                                                                </div>
+                                                            );
+                                                        },
+                                                    )}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </>
+                            )}
                         </div>
                     )}
                 </div>
@@ -552,7 +548,7 @@ export default function ViewModal({
                         <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => setSelectedPayment(null)}
+                            onClick={() => setSelectedVendor(null)}
                             className="rounded-xl h-9 px-4 text-xs font-semibold"
                         >
                             Close

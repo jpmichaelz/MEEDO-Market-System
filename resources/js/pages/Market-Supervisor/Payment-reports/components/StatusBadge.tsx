@@ -1,5 +1,5 @@
-import { Badge } from '@/components/ui/badge';
 import { AlertTriangle, CheckCircle, Clock } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 export function PaymentStatusBadge({ status }: { status: string }) {
     switch (status) {

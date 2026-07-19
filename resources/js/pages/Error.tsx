@@ -1,6 +1,6 @@
-import { Button } from '@/components/ui/button';
 import { Head } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import { Button } from '@/components/ui/button';
 
 interface ErrorProps {
     status?: number;

@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
+import { downloadVendorQrCard } from '@/utils/downloadVendorQrCard';
 import {
     Download,
     FileText,
@@ -8,7 +9,6 @@ import {
     X,
 } from 'lucide-react';
 import React, { useCallback, useState } from 'react';
-import { downloadVendorQrCard } from '../../Handler/downloadVendorQrCard';
 import type { vendor } from '../../type';
 
 function StatusPill({ status }: { status?: string }) {
@@ -151,12 +151,12 @@ export const DocumentTab = React.memo(function DocumentTab({
                                 <p className="text-xs font-medium text-slate-700 dark:text-slate-300">
                                     {vendor?.created_at
                                         ? new Date(
-                                            vendor.created_at,
-                                        ).toLocaleDateString('en-US', {
-                                            month: 'short',
-                                            day: 'numeric',
-                                            year: 'numeric',
-                                        })
+                                              vendor.created_at,
+                                          ).toLocaleDateString('en-US', {
+                                              month: 'short',
+                                              day: 'numeric',
+                                              year: 'numeric',
+                                          })
                                         : '—'}
                                 </p>
                             </div>
@@ -167,12 +167,12 @@ export const DocumentTab = React.memo(function DocumentTab({
                                 <p className="text-xs font-medium text-slate-700 dark:text-slate-300">
                                     {loi?.created_at
                                         ? new Date(
-                                            loi.created_at,
-                                        ).toLocaleDateString('en-US', {
-                                            month: 'short',
-                                            day: 'numeric',
-                                            year: 'numeric',
-                                        })
+                                              loi.created_at,
+                                          ).toLocaleDateString('en-US', {
+                                              month: 'short',
+                                              day: 'numeric',
+                                              year: 'numeric',
+                                          })
                                         : 'Not yet uploaded'}
                                 </p>
                             </div>
@@ -220,12 +220,13 @@ export const DocumentTab = React.memo(function DocumentTab({
                     <div className="flex flex-col gap-2">
                         {/* Status pill */}
                         <div
-                            className={`rounded-xl border p-3 ${approvalStatus === 'approved'
-                                ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
-                                : approvalStatus === 'rejected'
-                                    ? 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800'
-                                    : 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
-                                }`}
+                            className={`rounded-xl border p-3 ${
+                                approvalStatus === 'approved'
+                                    ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
+                                    : approvalStatus === 'rejected'
+                                      ? 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800'
+                                      : 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
+                            }`}
                         >
                             <div className="flex items-center justify-between mb-2">
                                 <div className="flex items-center gap-1.5">
@@ -235,8 +236,8 @@ export const DocumentTab = React.memo(function DocumentTab({
                                             approvalStatus === 'approved'
                                                 ? 'text-emerald-600'
                                                 : approvalStatus === 'rejected'
-                                                    ? 'text-red-600'
-                                                    : 'text-amber-600'
+                                                  ? 'text-red-600'
+                                                  : 'text-amber-600'
                                         }
                                     />
                                     <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
@@ -294,10 +295,11 @@ export const DocumentTab = React.memo(function DocumentTab({
                                 </div>
                                 <div className="p-3 space-y-2">
                                     <div
-                                        className={`flex items-center justify-between rounded-lg px-3 py-2.5 border ${approvalStatus === 'approved'
-                                            ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
-                                            : 'bg-white border-slate-200 dark:bg-slate-900 dark:border-slate-700'
-                                            }`}
+                                        className={`flex items-center justify-between rounded-lg px-3 py-2.5 border ${
+                                            approvalStatus === 'approved'
+                                                ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
+                                                : 'bg-white border-slate-200 dark:bg-slate-900 dark:border-slate-700'
+                                        }`}
                                     >
                                         <div className="min-w-0 flex-1 pr-3">
                                             <p className="text-xs font-semibold text-slate-800 dark:text-white">

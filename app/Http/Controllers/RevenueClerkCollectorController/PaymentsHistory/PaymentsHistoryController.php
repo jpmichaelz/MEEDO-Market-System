@@ -3,56 +3,116 @@
 namespace App\Http\Controllers\RevenueClerkCollectorController\PaymentsHistory;
 
 use App\Http\Controllers\Controller;
-use App\Models\RentalPayment;
+use App\Models\StallRental;
+use App\Models\Vendor;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class PaymentsHistoryController extends Controller
 {
-    public function index()
+    /**
+     * Display vendors with active stalls and their nested payment history.
+     */
+    public function index(): Response
     {
-        // Get only rental payments with related data (not bills)
-        $transactions = RentalPayment::with([
-            'rental.vendor',
-            'rental.stall.section',
-            'recordedBy',
-        ])
-            ->orderBy('created_at', 'desc')
-            ->get()
-            ->map(function ($payment) {
-                $rental = $payment->rental;
-                $vendor = $rental->vendor;
-                $stall = $rental->stall;
-                $bill = $payment->rentalBill;
+        $activeRentalConstraint = function ($query): void {
+            $query->where('rental_status', 'active')
+                ->whereDate('end_date', '>=', now()->toDateString());
+        };
 
-                // Generate reference number
-                $referenceNumber = 'PAY-'.date('Y').'-'.str_pad($payment->payment_id, 3, '0', STR_PAD_LEFT);
+        $vendors = Vendor::query()
+            ->whereHas('stallRentals', $activeRentalConstraint)
+            ->with([
+                'user',
+                'stallRentals' => function ($query) use ($activeRentalConstraint) {
+                    $activeRentalConstraint($query);
+                    $query->with([
+                        'stall.section',
+                        'stall.establishment',
+                        'rentalPayments' => function ($paymentQuery) {
+                            $paymentQuery->with('recordedBy')
+                                ->orderByDesc('payment_date')
+                                ->orderByDesc('created_at');
+                        },
+                    ]);
+                },
+            ])
+            ->orderBy('last_name')
+            ->orderBy('first_name')
+            ->get();
 
-                return [
-                    'type' => 'payment',
-                    'id' => $payment->payment_id,
-                    'reference' => $referenceNumber,
-                    'vendor' => [
-                        'id' => 'V'.str_pad($vendor->vendor_id, 3, '0', STR_PAD_LEFT),
-                        'name' => $vendor->first_name.' '.$vendor->last_name,
-                        'email' => $vendor->email,
-                    ],
-                    'stallNumber' => $stall->stall_number,
-                    'establishment' => $stall->establishment?->name ?? 'N/A',
-                    'amount' => (float) $payment->amount,
-                    'paymentMethod' => $payment->payment_method ?? 'cash',
-                    'status' => 'completed',
-                    'date' => $payment->payment_date?->toDateString() ?? '',
-                    'billNumber' => $bill?->bill_number,
-                    'recordedBy' => $payment->recordedBy ? [
-                        'id' => $payment->recordedBy->user_id,
-                        'username' => $payment->recordedBy->username,
-                        'role' => $payment->recordedBy->role,
-                    ] : null,
-                    'createdAt' => $payment->created_at ? $payment->created_at->toISOString() : now()->toISOString(),
-                ];
-            });
-
-        return inertia('Revenue-clerk-collector/payments-history/Index', [
-            'transactions' => $transactions,
+        return Inertia::render('Revenue-clerk-collector/payments-history/Index', [
+            'vendors' => $vendors->map(fn(Vendor $vendor) => $this->mapVendor($vendor)),
         ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function mapVendor(Vendor $vendor): array
+    {
+        return [
+            'id' => $vendor->vendor_id,
+            'first_name' => $vendor->first_name,
+            'last_name' => $vendor->last_name,
+            'email' => $vendor->email,
+            'contact_number' => $vendor->contact_number,
+            'account_status' => $vendor->account_status,
+            'approval_status' => $vendor->approval_status,
+            'user' => $vendor->user ? [
+                'id' => $vendor->user->user_id,
+                'username' => $vendor->user->username,
+                'role' => $vendor->user->role,
+            ] : null,
+            'active_stalls' => $vendor->stallRentals
+                ->map(fn(StallRental $rental) => $this->mapActiveStall($rental))
+                ->values(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function mapActiveStall(StallRental $rental): array
+    {
+        $stall = $rental->stall;
+
+        return [
+            'rental_id' => $rental->rental_id,
+            'start_date' => $rental->start_date,
+            'end_date' => $rental->end_date,
+            'monthly_rent' => (float) $rental->monthly_rent,
+            'total_amount' => (float) $rental->total_amount,
+            'payment_status' => $rental->payment_status,
+            'notes' => $rental->notes,
+            'stall' => [
+                'id' => $stall->stall_id,
+                'stall_number' => $stall->stall_number,
+                'rental_rate' => (float) $stall->rental_rate,
+                'status' => $stall->status,
+                'establishment' => $stall->establishment ? [
+                    'id' => $stall->establishment->getKey(),
+                    'name' => $stall->establishment->name,
+                ] : null,
+                'section' => $stall->section ? [
+                    'id' => $stall->section->section_id,
+                    'section_name' => $stall->section->section_name,
+                    'description' => $stall->section->description,
+                ] : null,
+            ],
+            'payments' => $rental->rentalPayments->map(fn($payment) => [
+                'id' => $payment->payment_id,
+                'amount' => (float) $payment->amount,
+                'payment_date' => $payment->payment_date,
+                'payment_method' => $payment->payment_method,
+                'created_at' => $payment->created_at,
+                'notes' => $payment->notes,
+                'recorded_by' => $payment->recordedBy ? [
+                    'id' => $payment->recordedBy->user_id,
+                    'username' => $payment->recordedBy->username,
+                    'role' => $payment->recordedBy->role,
+                ] : null,
+            ])->values(),
+        ];
     }
 }

@@ -1,14 +1,3 @@
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
-import { LoadingStateOverlay } from '@/components/ui/loading';
 import { router } from '@inertiajs/react';
 import {
     AlertCircle,
@@ -22,6 +11,17 @@ import {
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { route } from 'ziggy-js';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { LoadingStateOverlay } from '@/components/ui/loading';
 
 export interface SuccessfulRecord {
     row: number;

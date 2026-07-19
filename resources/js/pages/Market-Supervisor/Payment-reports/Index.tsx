@@ -1,5 +1,3 @@
-import { DataTable } from '@/components/ui/data-table';
-import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import { Head, usePage } from '@inertiajs/react';
 import {
     Download,
@@ -8,6 +6,8 @@ import {
     SlidersHorizontal,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { DataTable } from '@/components/ui/data-table';
+import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import { occupancyColumns, paymentColumns } from './columns';
 import { BulkActions } from './components/BulkActions';
 import { EstablishmentOccupancyChart } from './components/EstablishmentOccupancyChart';
@@ -148,21 +148,19 @@ export default function PaymentReports() {
                             <div className="flex items-center bg-slate-100 dark:bg-gray-800/80 border border-slate-200/50 dark:border-gray-700/50 rounded-full p-1.5 gap-1.5 shadow-inner">
                                 <button
                                     onClick={() => setActiveTab('payments')}
-                                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-300 cursor-pointer ${
-                                        activeTab === 'payments'
+                                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-300 cursor-pointer ${activeTab === 'payments'
                                             ? 'bg-blue-600 text-white shadow-md shadow-blue-600/15 scale-105'
                                             : 'text-slate-600 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
-                                    }`}
+                                        }`}
                                 >
                                     Payments
                                 </button>
                                 <button
                                     onClick={() => setActiveTab('occupancy')}
-                                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-300 cursor-pointer ${
-                                        activeTab === 'occupancy'
+                                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-300 cursor-pointer ${activeTab === 'occupancy'
                                             ? 'bg-blue-600 text-white shadow-md shadow-blue-600/15 scale-105'
                                             : 'text-slate-600 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
-                                    }`}
+                                        }`}
                                 >
                                     Occupancy
                                 </button>
@@ -179,11 +177,10 @@ export default function PaymentReports() {
                                         <button
                                             key={p}
                                             onClick={() => setPeriod(p)}
-                                            className={`px-3 py-1 rounded-full text-xs font-bold capitalize transition-all duration-200 cursor-pointer ${
-                                                period === p
+                                            className={`px-3 py-1 rounded-full text-xs font-bold capitalize transition-all duration-200 cursor-pointer ${period === p
                                                     ? 'bg-indigo-600 text-white shadow-sm'
                                                     : 'text-slate-600 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
-                                            }`}
+                                                }`}
                                         >
                                             {p}
                                         </button>

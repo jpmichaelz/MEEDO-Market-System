@@ -1,6 +1,6 @@
-import { getStallStatusSvg } from '@/utils/stallStatus';
 import { Calendar, MapPin, Store } from 'lucide-react';
 import React from 'react';
+import { getStallStatusSvg } from '@/utils/stallStatus';
 import type { vendor } from '../../type';
 
 function Field({

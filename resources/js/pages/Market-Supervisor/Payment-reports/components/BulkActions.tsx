@@ -1,6 +1,6 @@
 import { Download } from 'lucide-react';
-import { exportSelectedCSV } from '../utils';
 import type { PaymentHistoryItem, Period } from '../type';
+import { exportSelectedCSV } from '../utils';
 
 interface BulkActionsProps {
     selectedRows: PaymentHistoryItem[];

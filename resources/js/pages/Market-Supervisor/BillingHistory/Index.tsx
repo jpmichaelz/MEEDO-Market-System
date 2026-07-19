@@ -1,9 +1,9 @@
-import { Badge } from '@/components/ui/badge';
-import { DataTable } from '@/components/ui/data-table';
-import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import { Head, usePage } from '@inertiajs/react';
 import type { ColumnDef } from '@tanstack/react-table';
 import { FileText } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { DataTable } from '@/components/ui/data-table';
+import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 
 interface Transaction {
     type: 'payment' | 'bill';

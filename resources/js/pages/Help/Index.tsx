@@ -24,8 +24,8 @@ import {
     CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
-import type { BreadcrumbItem } from '@/types';
 import { cn } from '@/lib/utils';
+import type { BreadcrumbItem } from '@/types';
 
 type HelpStep = { title: string; body: string };
 type HelpStatus = { label: string; meaning: string; group: string };

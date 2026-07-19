@@ -248,10 +248,12 @@ if (app()->environment('local')) {
     })->where('code', '[0-9]+');
 
     // Convenience routes for quick testing
-    Route::get('/test-403', fn () => abort(403));
-    Route::get('/test-404', fn () => abort(404));
-    Route::get('/test-500', fn () => abort(500));
-    Route::get('/test-503', fn () => abort(503));
+    Route::get('/test-403', fn() => abort(403));
+    Route::get('/test-404', fn() => abort(404));
+    Route::get('/test-500', fn() => abort(500));
+    Route::get('/test-503', fn() => abort(503));
 }
 
-require __DIR__.'/settings.php';
+
+
+require __DIR__ . '/settings.php';

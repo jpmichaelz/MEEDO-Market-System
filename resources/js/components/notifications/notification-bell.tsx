@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import { Bell } from 'lucide-react';
 
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -9,7 +10,6 @@ import {
 import { useRealTimeNotifications } from '@/hooks/useRealTimeNotifications';
 import { cn } from '@/lib/utils';
 import type { SharedData } from '@/types';
-import { useState } from 'react';
 
 import './notification-bell.css';
 import NotificationDropdown from './notification-dropdown';

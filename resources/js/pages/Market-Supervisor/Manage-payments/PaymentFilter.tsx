@@ -1,17 +1,9 @@
-import { AlertCircle, CheckCircle, XCircle } from 'lucide-react';
-
 import AlphabeticalSortFilter from '@/components/Filters/AlphabeticalSortFilter';
-import DateSortFilter from '@/components/Filters/DateSortFilter';
 import SearchBarFilter from '@/components/Filters/SearchBarFilter';
-import StatusFilter from '@/components/Filters/StatusFilter';
+import type { VendorPaymentFilters } from './payment_types';
 
 interface PaymentFilterProps {
-    filters: {
-        search: string;
-        alphabeticalSort: '' | 'asc' | 'desc';
-        dateSort: '' | 'asc' | 'desc';
-        paymentStatus: string;
-    };
+    filters: VendorPaymentFilters;
     onFilterChange: (key: string, value: string) => void;
 }
 
@@ -34,38 +26,6 @@ export default function PaymentFilter({
                         onFilterChange('alphabeticalSort', value)
                     }
                     className="cursor-pointer"
-                />
-                <DateSortFilter
-                    value={filters.dateSort}
-                    onChange={(value) => onFilterChange('dateSort', value)}
-                    label="Created"
-                    className="cursor-pointer"
-                />
-                <StatusFilter
-                    value={filters.paymentStatus}
-                    className="cursor-pointer"
-                    onChange={(value) => onFilterChange('paymentStatus', value)}
-                    options={[
-                        {
-                            value: 'paid',
-                            label: 'Paid',
-                            icon: <CheckCircle className="w-4 h-4" />,
-                            color: 'green',
-                        },
-                        {
-                            value: 'overdue',
-                            label: 'Overdue',
-                            icon: <XCircle className="w-4 h-4" />,
-                            color: 'red',
-                        },
-                        {
-                            value: 'partial',
-                            label: 'Partial',
-                            icon: <AlertCircle className="w-4 h-4" />,
-                            color: 'yellow',
-                        },
-                    ]}
-                    emptyLabel="Payment Status"
                 />
             </div>
         </div>

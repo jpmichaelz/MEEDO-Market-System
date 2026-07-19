@@ -1,6 +1,6 @@
-import { DropdownMenuContent } from '@/components/ui/dropdown-menu';
 import { Link } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import { DropdownMenuContent } from '@/components/ui/dropdown-menu';
 
 interface Notification {
     id: string;
