@@ -67,16 +67,16 @@ class MyStallController extends Controller
             'vendor_exists' => $vendor ? true : false,
             'qr_code_raw' => $vendor?->qr_code,
             'qr_code_full' => $vendor && $vendor->qr_code
-                ? asset('storage/qrcodes/' . $vendor->qr_code)
+                ? asset('storage/qrcodes/'.$vendor->qr_code)
                 : 'NULL - no qr code',
         ]);
 
         return Inertia::render('Vendor/Stall/MyStall', [
             'stalls' => $stallsData,
             'qr_code' => $vendor && $vendor->qr_code
-                ? asset('storage/qrcodes/' . $vendor->qr_code)
+                ? asset('storage/qrcodes/'.$vendor->qr_code)
                 : null,
-            'vendor_name' => $vendor ? trim($vendor->first_name . ' ' . $vendor->last_name) : '',
+            'vendor_name' => $vendor ? trim($vendor->first_name.' '.$vendor->last_name) : '',
         ]);
     }
 }

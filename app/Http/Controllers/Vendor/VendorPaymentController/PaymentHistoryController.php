@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\StallRental;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
-use Inertia\Response;
 
 class PaymentHistoryController extends Controller
 {
@@ -43,7 +42,7 @@ class PaymentHistoryController extends Controller
             ->get();
 
         return Inertia::render('Vendor/PaymentHistory/PaymentHistory', [
-            'active_stalls' => $stallRentals->map(fn(StallRental $rental) => $this->mapActiveStall($rental)),
+            'active_stalls' => $stallRentals->map(fn (StallRental $rental) => $this->mapActiveStall($rental)),
         ]);
     }
 
@@ -77,7 +76,7 @@ class PaymentHistoryController extends Controller
                     'description' => $stall->section->description,
                 ] : null,
             ],
-            'payments' => $rental->rentalPayments->map(fn($payment) => [
+            'payments' => $rental->rentalPayments->map(fn ($payment) => [
                 'id' => $payment->payment_id,
                 'amount' => (float) $payment->amount,
                 'payment_date' => $payment->payment_date,

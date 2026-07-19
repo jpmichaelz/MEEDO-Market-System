@@ -42,7 +42,7 @@ class PaymentsHistoryController extends Controller
             ->get();
 
         return Inertia::render('Revenue-clerk-collector/payments-history/Index', [
-            'vendors' => $vendors->map(fn(Vendor $vendor) => $this->mapVendor($vendor)),
+            'vendors' => $vendors->map(fn (Vendor $vendor) => $this->mapVendor($vendor)),
         ]);
     }
 
@@ -65,7 +65,7 @@ class PaymentsHistoryController extends Controller
                 'role' => $vendor->user->role,
             ] : null,
             'active_stalls' => $vendor->stallRentals
-                ->map(fn(StallRental $rental) => $this->mapActiveStall($rental))
+                ->map(fn (StallRental $rental) => $this->mapActiveStall($rental))
                 ->values(),
         ];
     }
@@ -100,7 +100,7 @@ class PaymentsHistoryController extends Controller
                     'description' => $stall->section->description,
                 ] : null,
             ],
-            'payments' => $rental->rentalPayments->map(fn($payment) => [
+            'payments' => $rental->rentalPayments->map(fn ($payment) => [
                 'id' => $payment->payment_id,
                 'amount' => (float) $payment->amount,
                 'payment_date' => $payment->payment_date,

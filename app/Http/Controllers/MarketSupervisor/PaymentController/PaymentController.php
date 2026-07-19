@@ -5,8 +5,6 @@ namespace App\Http\Controllers\MarketSupervisor\PaymentController;
 use App\Http\Controllers\Controller;
 use App\Models\StallRental;
 use App\Models\Vendor;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -44,7 +42,7 @@ class PaymentController extends Controller
             ->get();
 
         return Inertia::render('Market-Supervisor/Manage-payments/Index', [
-            'vendors' => $vendors->map(fn(Vendor $vendor) => $this->mapVendor($vendor)),
+            'vendors' => $vendors->map(fn (Vendor $vendor) => $this->mapVendor($vendor)),
         ]);
     }
 
@@ -67,7 +65,7 @@ class PaymentController extends Controller
                 'role' => $vendor->user->role,
             ] : null,
             'active_stalls' => $vendor->stallRentals
-                ->map(fn(StallRental $rental) => $this->mapActiveStall($rental))
+                ->map(fn (StallRental $rental) => $this->mapActiveStall($rental))
                 ->values(),
         ];
     }
@@ -102,7 +100,7 @@ class PaymentController extends Controller
                     'description' => $stall->section->description,
                 ] : null,
             ],
-            'payments' => $rental->rentalPayments->map(fn($payment) => [
+            'payments' => $rental->rentalPayments->map(fn ($payment) => [
                 'id' => $payment->payment_id,
                 'amount' => (float) $payment->amount,
                 'payment_date' => $payment->payment_date,
