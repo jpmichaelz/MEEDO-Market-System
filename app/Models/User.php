@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -50,6 +51,15 @@ class User extends Authenticatable
     ];
 
     /**
+     * The attributes that should be appended.
+     *
+     * @var list<string>
+     */
+    protected $appends = [
+        'email',
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -76,5 +86,35 @@ class User extends Authenticatable
     public function ManageVendors()
     {
         return $this->hasMany(Vendor::class, 'supervisor_id', 'user_id');
+    }
+
+    public function getEmailAttribute()
+    {
+        if ($this->relationLoaded('vendor') && $this->vendor?->email) {
+            return $this->vendor->email;
+        }
+
+        if ($this->relationLoaded('staff') && $this->staff?->email) {
+            return $this->staff->email;
+        }
+
+        if ($this->vendor?->email) {
+            return $this->vendor->email;
+        }
+
+        if ($this->staff?->email) {
+            return $this->staff->email;
+        }
+
+        return null;
+    }
+
+    public function sendPasswordResetNotification($token)
+    {
+        $email = $this->email;
+
+        if ($email) {
+            $this->notify(new ResetPassword($token));
+        }
     }
 }

@@ -21,9 +21,9 @@ export default function AuthSimpleLayout({
                 <div className="absolute inset-0 bg-black/40" />
             </div>
 
-            <div className="relative w-full max-w-md scale-[0.8]">
-                {/* Highlighted login card */}
-                <div className="flex flex-col gap-8 rounded-2xl border border-blue-100 bg-white p-8 shadow-xl shadow-blue-100/80 ring-1 ring-blue-50">
+            <div className="relative w-full max-w-xl scale-[0.8]">
+                {/* Login card - no glowing effects */}
+                <div className="flex flex-col gap-10 rounded-2xl border border-gray-200 bg-white p-12 shadow-lg">
                     <div className="flex flex-col items-center gap-4">
                         <Link
                             href={home()}
@@ -32,18 +32,18 @@ export default function AuthSimpleLayout({
                             <SystemLogo />
                         </Link>
 
-                        <div className="space-y-1 text-center text-slate-900">
+                        <div className="space-y-2 text-center text-slate-900">
                             <h1 className="text-2xl font-semibold">
                                 {title || 'Welcome back'}
                             </h1>
-                            <p className="text-sm text-slate-500">
+                            <p className="text-base text-slate-500">
                                 {description ||
                                     'Enter your email to sign in to your account'}
                             </p>
                         </div>
                     </div>
 
-                    <div className="space-y-6">{children}</div>
+                    <div className="space-y-8">{children}</div>
                 </div>
             </div>
         </div>

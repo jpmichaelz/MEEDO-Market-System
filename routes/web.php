@@ -38,9 +38,11 @@ use App\Http\Controllers\Vendor\RentalApplication\DeleteRentalApplicationControl
 use App\Http\Controllers\Vendor\RentalApplication\ShowRentalApplicationController;
 use App\Http\Controllers\Vendor\RentalApplication\StoreRentalApplicationController;
 use App\Http\Controllers\Vendor\VendorPaymentController\PaymentHistoryController;
-// === SHARED ===
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 
@@ -49,6 +51,10 @@ Route::get('/', function () {
         'canRegister' => Features::enabled(Features::registration()),
     ]);
 })->name('home');
+
+// Override Fortify password reset routes to allow Username or Email
+Route::post('/forgot-password', [\App\Http\Controllers\Auth\PasswordResetLinkController::class, 'store'])->name('password.email');
+Route::post('/reset-password', [\App\Http\Controllers\Auth\NewPasswordController::class, 'store'])->name('password.update');
 
 // User authentication check endpoint
 Route::get('/user', function () {
@@ -248,10 +254,10 @@ if (app()->environment('local')) {
     })->where('code', '[0-9]+');
 
     // Convenience routes for quick testing
-    Route::get('/test-403', fn () => abort(403));
-    Route::get('/test-404', fn () => abort(404));
-    Route::get('/test-500', fn () => abort(500));
-    Route::get('/test-503', fn () => abort(503));
+    Route::get('/test-403', fn() => abort(403));
+    Route::get('/test-404', fn() => abort(404));
+    Route::get('/test-500', fn() => abort(500));
+    Route::get('/test-503', fn() => abort(503));
 }
 
-require __DIR__.'/settings.php';
+require __DIR__ . '/settings.php';
