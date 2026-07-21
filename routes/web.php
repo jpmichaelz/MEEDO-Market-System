@@ -1,17 +1,19 @@
 <?php
 
 use App\Http\Controllers\ActivityLogController;
+use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Head\CreateUserController;
+// === HEAD ===
 use App\Http\Controllers\Head\DashboardController;
 use App\Http\Controllers\Head\DeleteUserController;
-// === HEAD ===
 use App\Http\Controllers\Head\UpdateUserController;
 use App\Http\Controllers\Head\UserManagement\ShowUserController;
 use App\Http\Controllers\Head\UserManagement\ViewUsersController;
 use App\Http\Controllers\HelpSupportController;
+// === VENDOR ===
 use App\Http\Controllers\MarketSupervisor\DashboardController as MarketSupervisorDashboardController;
 use App\Http\Controllers\MarketSupervisor\PaymentController\BillingHistoryController;
-// === VENDOR ===
 use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentController;
 use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentReportsController;
 use App\Http\Controllers\MarketSupervisor\PaymentController\RentBillController;
@@ -19,9 +21,9 @@ use App\Http\Controllers\MarketSupervisor\RentalApplication\UpdateRentalApplicat
 use App\Http\Controllers\MarketSupervisor\RentalApplication\ViewRentalApplicationsController;
 use App\Http\Controllers\MarketSupervisor\StallMappingController;
 use App\Http\Controllers\MarketSupervisor\UpdateApprovalController;
+// === MARKET SUPERVISOR ===
 use App\Http\Controllers\MarketSupervisor\VendorManagement\DeleteVendorController;
 use App\Http\Controllers\MarketSupervisor\VendorManagement\VendorController;
-// === MARKET SUPERVISOR ===
 use App\Http\Controllers\MarketSupervisor\VendorManagement\VendorDetailsController;
 use App\Http\Controllers\MarketSupervisor\VendorManagement\VendorRentBillController;
 use App\Http\Controllers\MarketSupervisor\VendorManagement\WalkIn\WalkInController;
@@ -31,9 +33,9 @@ use App\Http\Controllers\RevenueClerkCollectorController\PaymentsHistory\Payment
 use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\PaymentRecordController;
 use App\Http\Controllers\Vendor\BillingController;
 use App\Http\Controllers\Vendor\LetterOfIntent\LetterOfIntentController;
+// === REVENUE CLERK COLLECTOR ===
 use App\Http\Controllers\Vendor\MyStall\GetQRCodeController;
 use App\Http\Controllers\Vendor\MyStall\MyStallController;
-// === REVENUE CLERK COLLECTOR ===
 use App\Http\Controllers\Vendor\RentalApplication\DeleteRentalApplicationController;
 use App\Http\Controllers\Vendor\RentalApplication\ShowRentalApplicationController;
 use App\Http\Controllers\Vendor\RentalApplication\StoreRentalApplicationController;
@@ -42,7 +44,6 @@ use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 
@@ -53,8 +54,8 @@ Route::get('/', function () {
 })->name('home');
 
 // Override Fortify password reset routes to allow Username or Email
-Route::post('/forgot-password', [\App\Http\Controllers\Auth\PasswordResetLinkController::class, 'store'])->name('password.email');
-Route::post('/reset-password', [\App\Http\Controllers\Auth\NewPasswordController::class, 'store'])->name('password.update');
+Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])->name('password.email');
+Route::post('/reset-password', [NewPasswordController::class, 'store'])->name('password.update');
 
 // User authentication check endpoint
 Route::get('/user', function () {
@@ -254,10 +255,10 @@ if (app()->environment('local')) {
     })->where('code', '[0-9]+');
 
     // Convenience routes for quick testing
-    Route::get('/test-403', fn() => abort(403));
-    Route::get('/test-404', fn() => abort(404));
-    Route::get('/test-500', fn() => abort(500));
-    Route::get('/test-503', fn() => abort(503));
+    Route::get('/test-403', fn () => abort(403));
+    Route::get('/test-404', fn () => abort(404));
+    Route::get('/test-500', fn () => abort(500));
+    Route::get('/test-503', fn () => abort(503));
 }
 
-require __DIR__ . '/settings.php';
+require __DIR__.'/settings.php';
