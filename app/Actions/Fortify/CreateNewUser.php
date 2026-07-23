@@ -37,7 +37,7 @@ class CreateNewUser implements CreatesNewUsers
             'username' => ['required', 'string', 'max:255', 'unique:users'],
             'email' => ['required', 'string', 'email', 'max:255'],
             ...$this->profileRules(),
-            'birthdate' => ['required', 'date', 'before_or_equal:' . now()->subYears(18)->toDateString()],
+            'birthdate' => ['required', 'date', 'before_or_equal:'.now()->subYears(18)->toDateString()],
             'sex' => ['required', 'string', 'in:male,female'],
             'occupation' => ['required', 'string', 'max:255'],
             'contact_number' => ['required', 'string', 'max:255'],

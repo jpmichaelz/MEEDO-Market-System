@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction;
 
 use App\Actions\RecordRentalPayment;
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RevenueClerkCollectorRequest\RecordRentalPaymentRequest;
 use App\Models\RentalBill;
@@ -28,7 +29,7 @@ class PaymentRecordController extends Controller
     public function index()
     {
         // Get vendor rental records for consistent totals
-        $users = User::where('role', \App\Enums\UserRole::VENDOR)
+        $users = User::where('role', UserRole::VENDOR)
             ->whereHas('vendor.stallRentals')
             ->with([
                 'vendor.stallRentals.stall.section',

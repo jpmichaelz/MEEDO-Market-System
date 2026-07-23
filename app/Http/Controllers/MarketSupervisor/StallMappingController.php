@@ -14,6 +14,7 @@ use App\Models\Vendor;
 use App\Services\Cache\ReferenceDataCacheService;
 use App\Services\StallService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class StallMappingController extends Controller
@@ -251,7 +252,7 @@ class StallMappingController extends Controller
             }
 
             // Double-check availability with database lock inside transaction
-            $stall = \Illuminate\Support\Facades\DB::transaction(function () use ($stallId) {
+            $stall = DB::transaction(function () use ($stallId) {
                 return Stall::with('establishment')->lockForUpdate()->find($stallId);
             });
 

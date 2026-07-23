@@ -5,6 +5,7 @@ namespace App\Http\Requests\HeadRequest;
 use App\Enums\UserRole;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 
 class UpdateUserRequest extends FormRequest
 {
@@ -31,7 +32,7 @@ class UpdateUserRequest extends FormRequest
             'email' => 'required|email|unique:staff,email,'.$user->staff?->staff_id.',staff_id',
             'contact_number' => 'required|string|max:255',
             'role' => 'required|in:market_supervisor,revenue_clerk_collector',
-            'password' => ['nullable', 'string', 'confirmed', \Illuminate\Validation\Rules\Password::min(8)->mixedCase()->numbers()], // Optional for update
+            'password' => ['nullable', 'string', 'confirmed', Password::min(8)->mixedCase()->numbers()], // Optional for update
         ];
     }
 }

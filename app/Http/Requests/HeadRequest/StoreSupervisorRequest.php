@@ -5,6 +5,7 @@ namespace App\Http\Requests\HeadRequest;
 use App\Enums\UserRole;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 
 class StoreSupervisorRequest extends FormRequest
 {
@@ -30,7 +31,7 @@ class StoreSupervisorRequest extends FormRequest
             'username' => 'required|string|max:255|unique:users,username',
             'email' => 'required|email|unique:staff,email',
             'contact_number' => 'required|string|max:255',
-            'password' => ['required', 'string', 'confirmed', \Illuminate\Validation\Rules\Password::min(8)->mixedCase()->numbers()],
+            'password' => ['required', 'string', 'confirmed', Password::min(8)->mixedCase()->numbers()],
             'role' => 'required|in:market_supervisor,revenue_clerk_collector',
         ];
     }

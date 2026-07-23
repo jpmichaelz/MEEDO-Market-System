@@ -3,7 +3,6 @@
 namespace App\Http\Middleware;
 
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken as Middleware;
-use Illuminate\Support\Facades\Log;
 
 class VerifyCsrfToken extends Middleware
 {
@@ -22,5 +21,5 @@ class VerifyCsrfToken extends Middleware
         // IMPORTANT: All POST/PUT/DELETE endpoints require CSRF protection
         // 'api/stalls' - CREATE requires CSRF
         // CSRF middleware configuration
-];
+    ];
 }
