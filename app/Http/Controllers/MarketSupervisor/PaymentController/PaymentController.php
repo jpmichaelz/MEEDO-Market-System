@@ -152,4 +152,3 @@ class PaymentController extends Controller
         ];
     }
 }
-
