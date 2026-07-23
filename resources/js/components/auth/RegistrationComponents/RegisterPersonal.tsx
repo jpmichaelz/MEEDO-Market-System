@@ -42,10 +42,17 @@ export default function RegisterPersonal({
     useEffect(() => {
         if (!hasSubmitted) return;
 
-        const step1Fields = ['first_name', 'last_name', 'birthdate', 'sex', 'occupation'];
+        const step1Fields = [
+            'first_name',
+            'last_name',
+            'birthdate',
+            'sex',
+            'occupation',
+        ];
         const allErrors = { ...formErrors, ...errors };
-        const errorEntries = Object.entries(allErrors)
-            .filter(([field, message]) => step1Fields.includes(field) && message);
+        const errorEntries = Object.entries(allErrors).filter(
+            ([field, message]) => step1Fields.includes(field) && message,
+        );
 
         if (errorEntries.length > 0) {
             const errorMessages = errorEntries.map(([field, message]) => {

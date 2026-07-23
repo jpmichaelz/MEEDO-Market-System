@@ -29,6 +29,7 @@ class PaymentController extends Controller
                     $query->with([
                         'stall.section',
                         'stall.establishment',
+                        'rentalBills',
                         'rentalPayments' => function ($paymentQuery) {
                             $paymentQuery->with('recordedBy')
                                 ->orderByDesc('payment_date')
@@ -59,6 +60,7 @@ class PaymentController extends Controller
             'contact_number' => $vendor->contact_number,
             'account_status' => $vendor->account_status,
             'approval_status' => $vendor->approval_status,
+            'payer_rating' => $this->computePayerRating($vendor),
             'user' => $vendor->user ? [
                 'id' => $vendor->user->user_id,
                 'username' => $vendor->user->username,
@@ -68,6 +70,40 @@ class PaymentController extends Controller
                 ->map(fn (StallRental $rental) => $this->mapActiveStall($rental))
                 ->values(),
         ];
+    }
+
+    /**
+     * Compute a payer rating from ALL historical bills across active stall rentals.
+     *
+     * - good:    No overdue bills AND ≥80% of bills are paid
+     * - bad:     Any currently overdue bills OR >50% of bills were overdue
+     * - neutral: Everything else
+     */
+    private function computePayerRating(Vendor $vendor): string
+    {
+        $bills = $vendor->stallRentals->flatMap->rentalBills;
+
+        if ($bills->isEmpty()) {
+            return 'neutral';
+        }
+
+        $total = $bills->count();
+        $paidCount = $bills->where('status', 'paid')->count();
+        $overdueCount = $bills->where('status', 'overdue')->count();
+
+        $hasCurrentOverdue = $overdueCount > 0;
+        $paidRatio = $paidCount / $total;
+        $overdueRatio = $overdueCount / $total;
+
+        if ($hasCurrentOverdue || $overdueRatio > 0.5) {
+            return 'bad';
+        }
+
+        if ($paidRatio >= 0.8) {
+            return 'good';
+        }
+
+        return 'neutral';
     }
 
     /**
@@ -116,3 +152,4 @@ class PaymentController extends Controller
         ];
     }
 }
+

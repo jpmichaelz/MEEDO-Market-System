@@ -90,7 +90,7 @@ Route::middleware(['auth'])->prefix('notifications')->name('notifications.')->gr
 });
 
 // Activity Log Routes
-Route::middleware(['auth', 'role:head,market_supervisor'])->prefix('activity-logs')->name('activity-logs.')->group(function () {
+Route::middleware(['auth', 'role:head,market_supervisor,vendor,revenue_clerk_collector'])->prefix('activity-logs')->name('activity-logs.')->group(function () {
     Route::get('/', [ActivityLogController::class, 'index'])->name('index');
     Route::get('/recent', [ActivityLogController::class, 'recent'])->name('recent');
     Route::get('/export', [ActivityLogController::class, 'export'])->name('export');

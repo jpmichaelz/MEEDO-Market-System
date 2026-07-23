@@ -350,6 +350,44 @@ export default function ViewModal({
                                                         </div>
 
                                                         <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-5 sm:pl-0">
+                                                            <span
+                                                                className={`text-xs font-bold ${
+                                                                    stall.monthly_rent *
+                                                                        12 -
+                                                                        stall.payments.reduce(
+                                                                            (
+                                                                                s,
+                                                                                p,
+                                                                            ) =>
+                                                                                s +
+                                                                                p.amount,
+                                                                            0,
+                                                                        ) >
+                                                                    0
+                                                                        ? 'text-red-600 dark:text-red-400'
+                                                                        : 'text-emerald-600 dark:text-emerald-400'
+                                                                }`}
+                                                            >
+                                                                ₱
+                                                                {(
+                                                                    stall.monthly_rent *
+                                                                        12 -
+                                                                    stall.payments.reduce(
+                                                                        (
+                                                                            s,
+                                                                            p,
+                                                                        ) =>
+                                                                            s +
+                                                                            p.amount,
+                                                                        0,
+                                                                    )
+                                                                ).toLocaleString(
+                                                                    'en-PH',
+                                                                    {
+                                                                        minimumFractionDigits: 2,
+                                                                    },
+                                                                )}
+                                                            </span>
                                                             <StatusPill
                                                                 status={
                                                                     stall.payment_status

@@ -1,11 +1,34 @@
 import AlphabeticalSortFilter from '@/components/Filters/AlphabeticalSortFilter';
 import SearchBarFilter from '@/components/Filters/SearchBarFilter';
+import StatusFilter from '@/components/Filters/StatusFilter';
+import { CheckCircle, MinusCircle, XCircle } from 'lucide-react';
 import type { VendorPaymentFilters } from './payment_types';
 
 interface PaymentFilterProps {
     filters: VendorPaymentFilters;
     onFilterChange: (key: string, value: string) => void;
 }
+
+const payerRatingOptions = [
+    {
+        value: 'good',
+        label: 'Good Payer',
+        icon: <CheckCircle className="w-4 h-4" />,
+        color: 'green' as const,
+    },
+    {
+        value: 'bad',
+        label: 'Bad Payer',
+        icon: <XCircle className="w-4 h-4" />,
+        color: 'red' as const,
+    },
+    {
+        value: 'neutral',
+        label: 'Neutral',
+        icon: <MinusCircle className="w-4 h-4" />,
+        color: 'yellow' as const,
+    },
+];
 
 export default function PaymentFilter({
     filters,
@@ -19,6 +42,13 @@ export default function PaymentFilter({
                     onChange={(value) => onFilterChange('search', value)}
                     placeholder="Search vendors by name or email..."
                     className="w-full"
+                />
+                <StatusFilter
+                    value={filters.payerRating}
+                    onChange={(value) => onFilterChange('payerRating', value)}
+                    options={payerRatingOptions}
+                    emptyLabel="Payer Rating"
+                    className="cursor-pointer"
                 />
                 <AlphabeticalSortFilter
                     value={filters.alphabeticalSort}

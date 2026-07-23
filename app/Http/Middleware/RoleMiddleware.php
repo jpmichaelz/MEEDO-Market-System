@@ -15,7 +15,7 @@ class RoleMiddleware
      * @param  Closure(Request): (Response)  $next
      */
     // app/Http/Middleware/RoleMiddleware.php
-    public function handle(Request $request, Closure $next, ?string $role = null): Response
+    public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         if (! Auth::check()) {
             return redirect()->route('login');
@@ -23,7 +23,7 @@ class RoleMiddleware
 
         $user = Auth::user();
 
-        if ($role !== null && (! $user->role || $user->role->value !== $role)) {
+        if (count($roles) > 0 && (! $user->role || ! in_array($user->role->value, $roles))) {
             abort(403, 'Unauthorized: You do not have the required role.');
         }
 

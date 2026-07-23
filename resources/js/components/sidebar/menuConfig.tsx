@@ -65,7 +65,6 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             href: '/vendor/LetterOfIntent/letter-of-intent',
             icon: FileTextIcon,
         },
-        { label: 'Archive/Logs', href: '/archive', icon: Archive },
         { label: 'Help & Support', href: help().url, icon: CircleHelp },
     ],
 
