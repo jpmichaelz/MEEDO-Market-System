@@ -1,14 +1,25 @@
 import { Input } from '@headlessui/react';
-import { ArrowLeftFromLine, Phone, UserPlus } from 'lucide-react';
+import {
+    ArrowLeftFromLine,
+    ArrowRightFromLine,
+    Mail,
+    Phone,
+} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 
 import InputError from '@/components/input-error';
 import { LocationDropdown } from '@/components/LocationDropdown';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 
 interface RegisterContactProps {
     errors: Record<string, string>;
+    formData: {
+        email: string;
+    };
+    formErrors: Record<string, string>;
+    handleInputChange: (field: string, value: string) => void;
     phone: string;
     phoneError: string;
     handlePhoneChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -16,21 +27,24 @@ interface RegisterContactProps {
     selectedProvince: string;
     selectedCity: string;
     selectedBarangay: string;
-    regions: Array<{ code: string; name: string }>; // ← Changed from value/label to code/name
-    provinces: Array<{ code: string; name: string }>; // ← Changed from value/label to code/name
-    cities: Array<{ code: string; name: string }>; // ← Changed from value/label to code/name
-    barangays: Array<{ code: string; name: string }>; // ← Changed from value/label to code/name
+    regions: Array<{ code: string; name: string }>;
+    provinces: Array<{ code: string; name: string }>;
+    cities: Array<{ code: string; name: string }>;
+    barangays: Array<{ code: string; name: string }>;
     handleRegionChange: (value: string) => void;
     handleProvinceChange: (value: string) => void;
     handleCityChange: (value: string) => void;
     handleBarangayChange: (value: string) => void;
     completeAddress: () => string;
     prevStep: () => void;
-    processing: boolean;
+    nextStep: () => void;
 }
 
 export default function RegisterContact({
     errors,
+    formData,
+    formErrors,
+    handleInputChange,
     phone,
     phoneError,
     handlePhoneChange,
@@ -48,14 +62,123 @@ export default function RegisterContact({
     handleBarangayChange,
     completeAddress,
     prevStep,
-    processing,
+    nextStep,
 }: RegisterContactProps) {
+    const [visualErrors, setVisualErrors] = useState<Record<string, boolean>>(
+        {},
+    );
+    const [hasSubmitted, setHasSubmitted] = useState(false);
+
+    // Show toast notifications only on submission and set visual errors
+    useEffect(() => {
+        if (!hasSubmitted) return;
+
+        const allErrors = {
+            email: formErrors.email || errors.email,
+            phone: phoneError || errors.contact_number,
+        };
+        const errorEntries = Object.entries(allErrors).filter(
+            ([, message]) => message,
+        );
+
+        if (errorEntries.length > 0) {
+            const errorMessages = errorEntries.map(([field, message]) => {
+                const fieldName = field
+                    .replace(/_/g, ' ')
+                    .replace(/\b\w/g, (l) => l.toUpperCase());
+                return `${fieldName}: ${message}`;
+            });
+
+            toast.error(errorMessages.join('\n'), {
+                duration: 5000,
+            });
+
+            const newVisualErrors: Record<string, boolean> = {};
+            errorEntries.forEach(([field]) => {
+                newVisualErrors[field] = true;
+            });
+
+            const visualTimer = setTimeout(() => {
+                setVisualErrors(newVisualErrors);
+            }, 0);
+
+            const timer = setTimeout(() => {
+                setVisualErrors({});
+            }, 3000);
+
+            return () => {
+                clearTimeout(visualTimer);
+                clearTimeout(timer);
+            };
+        }
+    }, [formErrors, errors, phoneError, hasSubmitted]);
+
+    const hasError = (field: string) => {
+        if (field === 'email') {
+            return !!(formErrors.email || errors.email || visualErrors.email);
+        }
+        if (field === 'phone') {
+            return !!(
+                phoneError ||
+                errors.contact_number ||
+                visualErrors.phone
+            );
+        }
+        return false;
+    };
+
+    const handleEmailChangeWithClear = (value: string) => {
+        handleInputChange('email', value);
+        if (visualErrors.email) {
+            setVisualErrors((prev) => {
+                const newErrors = { ...prev };
+                delete newErrors.email;
+                return newErrors;
+            });
+        }
+    };
+
     return (
         <section
             className="space-y-4"
             aria-labelledby="contact-location-heading"
         >
             <div className="space-y-3">
+                {/* Email Address */}
+                <section className="relative">
+                    <Label
+                        htmlFor="email"
+                        className="text-xs font-medium text-slate-700 mb-1 block"
+                    >
+                        Email Address
+                    </Label>
+                    <div className="relative">
+                        <span className="absolute inset-y-0 left-0 flex items-center px-2 border-r border-blue-300 pointer-events-none">
+                            <Mail className="h-4 w-4 text-blue-400" />
+                        </span>
+                        <input
+                            id="email"
+                            type="email"
+                            name="email"
+                            value={formData.email}
+                            onChange={(e) =>
+                                handleEmailChangeWithClear(e.target.value)
+                            }
+                            required
+                            tabIndex={1}
+                            autoComplete="email"
+                            placeholder="email@example.com"
+                            className={`h-10 text-sm border pl-9 w-full rounded-md focus:outline-none focus:ring-1 focus:ring-blue-400 ${
+                                hasError('email')
+                                    ? 'border-red-500 focus:border-red-500 focus:ring-red-500'
+                                    : 'border-gray-300 focus:border-blue-400'
+                            }`}
+                        />
+                    </div>
+                    <InputError message={errors.email} />
+                </section>
+
+                {/* Phone Number */}
                 <section
                     className="relative"
                     aria-labelledby="contact-info-heading"
@@ -80,9 +203,13 @@ export default function RegisterContact({
                             value={phone}
                             onChange={handlePhoneChange}
                             placeholder="0912-345-6789"
-                            className="h-10 text-sm border border-gray-300 focus:border-blue-400 pl-9 w-full rounded-md"
+                            className={`h-10 text-sm border pl-9 w-full rounded-md focus:outline-none focus:ring-1 ${
+                                hasError('phone')
+                                    ? 'border-red-500 focus:ring-red-500'
+                                    : 'border-gray-300 focus:border-blue-400'
+                            }`}
                             required
-                            tabIndex={1}
+                            tabIndex={2}
                             maxLength={13}
                         />
                     </div>
@@ -157,38 +284,23 @@ export default function RegisterContact({
                     onClick={prevStep}
                     variant="outline"
                     className="w-full rounded-md border-1 border-blue-400 hover:bg-blue-700 h-8 text-sm cursor-pointer"
-                    tabIndex={5}
+                    tabIndex={7}
                 >
                     <ArrowLeftFromLine className="mr-1 h-4 w-4" />
                     Previous
                 </Button>
                 <Button
-                    type="submit"
+                    type="button"
+                    onClick={() => {
+                        setHasSubmitted(true);
+                        nextStep();
+                    }}
                     className="w-full rounded-md bg-blue-600 text-white hover:bg-blue-700 h-8 text-sm cursor-pointer"
-                    tabIndex={6}
-                    disabled={processing}
+                    tabIndex={8}
                 >
-                    {processing && <Spinner className="mr-1 h-4 w-4" />}
-                    Create Account
-                    <UserPlus className="ml-1 h-4 w-4" />
+                    Next
+                    <ArrowRightFromLine className="ml-1 h-4 w-4" />
                 </Button>
-
-                {/* Processing overlay - aligned with left panel width */}
-                {processing && (
-                    <div className="fixed top-0 left-0 w-full h-full z-50 flex items-center justify-center bg-black/20 backdrop-blur-[1px]">
-                        <div className="flex flex-col items-center gap-4">
-                            <Spinner className="h-16 w-16 text-blue-500" />
-                            <div className="text-center space-y-1">
-                                <p className="text-white font-semibold text-xl sm:text-2xl">
-                                    Creating Account...
-                                </p>
-                                <p className="text-white/90 text-sm sm:text-md">
-                                    Please wait while we set up your account
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                )}
             </footer>
         </section>
     );

@@ -82,10 +82,11 @@ class VendorController extends Controller
 
         // Apply sorting by vendor's first_name (fallback to username if no vendor record)
         if ($request->sort) {
+            $sortDirection = in_array(strtolower($request->sort), ['asc', 'desc']) ? strtolower($request->sort) : 'asc';
             $query->orderByRaw('CASE 
                 WHEN vendors.first_name IS NOT NULL THEN vendors.first_name 
                 ELSE users.username 
-            END '.$request->sort);
+            END '.$sortDirection);
         }
 
         // Check if this is an API request from our React component

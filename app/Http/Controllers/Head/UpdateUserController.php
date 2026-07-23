@@ -35,29 +35,42 @@ class UpdateUserController extends Controller
         }
 
         try {
-            $validated = $request->validated();
-
-            $updateData = [
-                'first_name' => $validated['first_name'],
-                'last_name' => $validated['last_name'],
-                'email' => $validated['email'],
-                'contact_number' => $validated['contact_number'],
+            // 1. Update user credentials & role
+            $userUpdateData = [
                 'role' => $validated['role'],
             ];
 
-            // Only update password if provided
             if (! empty($validated['password'])) {
-                $updateData['password'] = bcrypt($validated['password']);
+                $userUpdateData['password'] = bcrypt($validated['password']);
             }
 
-            $user->update($updateData);
+            $user->update($userUpdateData);
+
+            // 2. Update staff profile if exists
+            if ($user->staff) {
+                $user->staff->update([
+                    'first_name' => $validated['first_name'],
+                    'last_name' => $validated['last_name'],
+                    'email' => $validated['email'],
+                    'contact_number' => $validated['contact_number'],
+                    'position' => $validated['role'] === 'market_supervisor'
+                                        ? 'Market Supervisor'
+                                        : 'Revenue Clerk Collector',
+                ]);
+            } elseif ($user->vendor) {
+                $user->vendor->update([
+                    'first_name' => $validated['first_name'],
+                    'last_name' => $validated['last_name'],
+                    'email' => $validated['email'],
+                    'contact_number' => $validated['contact_number'],
+                ]);
+            }
 
             return redirect()->route('head.manage-users')->with('success', 'User updated successfully');
         } catch (\Exception $e) {
-            // Log the error for debugging
             \Log::error('User update failed: '.$e->getMessage());
 
-            return redirect()->back()->with('error', 'Failed to update user: '.$e->getMessage());
+            return redirect()->back()->with('error', 'Failed to update user.');
         }
     }
 }

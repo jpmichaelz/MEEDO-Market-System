@@ -5,6 +5,9 @@ interface FormValidationData {
     first_name: string;
     last_name: string;
     email: string;
+    birthdate: string;
+    sex: string;
+    occupation: string;
     username: string;
     password: string;
     password_confirmation: string;
@@ -15,6 +18,8 @@ interface UseStepValidationReturn {
     formErrors: Record<string, string>;
     handleInputChange: (field: string, value: string) => void;
     validateStep1: () => boolean;
+    validateStep2: () => boolean;
+    validateStep3: () => boolean;
     resetForm: () => void;
 }
 
@@ -23,6 +28,9 @@ export function useStepValidation(): UseStepValidationReturn {
         first_name: '',
         last_name: '',
         email: '',
+        birthdate: '',
+        sex: '',
+        occupation: '',
         username: '',
         password: '',
         password_confirmation: ''
@@ -41,6 +49,27 @@ export function useStepValidation(): UseStepValidationReturn {
         email: (value: string) => {
             if (!value.trim()) return 'Email is required';
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return 'Invalid email format';
+            return null;
+        },
+        birthdate: (value: string) => {
+            if (!value.trim()) return 'Birthdate is required';
+            const date = new Date(value);
+            if (isNaN(date.getTime())) return 'Invalid date';
+            const today = new Date();
+            let age = today.getFullYear() - date.getFullYear();
+            const m = today.getMonth() - date.getMonth();
+            if (m < 0 || (m === 0 && today.getDate() < date.getDate())) age--;
+            if (age < 18) return 'Must be at least 18 years old';
+            if (age > 100) return 'Invalid birthdate';
+            return null;
+        },
+        sex: (value: string) => {
+            if (!value.trim()) return 'Sex is required';
+            if (!['male', 'female'].includes(value)) return 'Select a valid option';
+            return null;
+        },
+        occupation: (value: string) => {
+            if (!value.trim()) return 'Occupation is required';
             return null;
         },
         username: (value: string) => {
@@ -73,18 +102,13 @@ export function useStepValidation(): UseStepValidationReturn {
         validateField(field, value);
     };
 
-    const validateStep1 = () => {
-        // Validate all fields immediately (no debounce)
-        const fields = ['first_name', 'last_name', 'email', 'username', 'password', 'password_confirmation'];
-        
-        // Perform immediate validation without debounce
+    const validateFields = (fields: string[]) => {
         const immediateErrors: Record<string, string> = {};
         
         fields.forEach(field => {
             const value = formData[field as keyof FormValidationData];
             let error: string | null = null;
             
-            // Explicit type-safe validation rule lookup
             switch (field) {
                 case 'first_name':
                     error = validationRules.first_name(value);
@@ -94,6 +118,15 @@ export function useStepValidation(): UseStepValidationReturn {
                     break;
                 case 'email':
                     error = validationRules.email(value);
+                    break;
+                case 'birthdate':
+                    error = validationRules.birthdate(value);
+                    break;
+                case 'sex':
+                    error = validationRules.sex(value);
+                    break;
+                case 'occupation':
+                    error = validationRules.occupation(value);
                     break;
                 case 'username':
                     error = validationRules.username(value);
@@ -113,8 +146,19 @@ export function useStepValidation(): UseStepValidationReturn {
             validateField(field, value);
         });
 
-        // Check if there are any immediate errors
         return Object.keys(immediateErrors).length === 0;
+    };
+
+    const validateStep1 = () => {
+        return validateFields(['first_name', 'last_name', 'birthdate', 'sex', 'occupation']);
+    };
+
+    const validateStep2 = () => {
+        return validateFields(['email']);
+    };
+
+    const validateStep3 = () => {
+        return validateFields(['username', 'password', 'password_confirmation']);
     };
 
     const resetForm = () => {
@@ -122,6 +166,9 @@ export function useStepValidation(): UseStepValidationReturn {
             first_name: '',
             last_name: '',
             email: '',
+            birthdate: '',
+            sex: '',
+            occupation: '',
             username: '',
             password: '',
             password_confirmation: ''
@@ -134,6 +181,8 @@ export function useStepValidation(): UseStepValidationReturn {
         formErrors: errors,
         handleInputChange,
         validateStep1,
+        validateStep2,
+        validateStep3,
         resetForm
     };
 }

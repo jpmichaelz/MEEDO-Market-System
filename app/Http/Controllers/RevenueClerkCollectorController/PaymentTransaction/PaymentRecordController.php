@@ -27,14 +27,16 @@ class PaymentRecordController extends Controller
 
     public function index()
     {
-        // Get all rental records (not just current month) for consistent totals
-        $users = User::with([
-            'vendor.stallRentals.stall.section',
-            'vendor.stallRentals.rentalBills',
-            'vendor.stallRentals.rentalPayments' => function ($query) {
-                $query->with('recordedBy');
-            },
-        ])->get();
+        // Get vendor rental records for consistent totals
+        $users = User::where('role', \App\Enums\UserRole::VENDOR)
+            ->whereHas('vendor.stallRentals')
+            ->with([
+                'vendor.stallRentals.stall.section',
+                'vendor.stallRentals.rentalBills',
+                'vendor.stallRentals.rentalPayments' => function ($query) {
+                    $query->with('recordedBy');
+                },
+            ])->get();
 
         $report = [];
         $totalCompletedAmount = 0; // Track actual payments received

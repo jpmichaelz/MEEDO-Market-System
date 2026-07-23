@@ -48,18 +48,10 @@ class WalkInController extends Controller
      */
     public function import(Request $request)
     {
-        Log::info('Walk-in import request received - RAW:', [
+        Log::info('Walk-in import request received', [
             'has_file' => $request->hasFile('file'),
             'file_name' => $request->file('file')?->getClientOriginalName(),
             'file_size' => $request->file('file')?->getSize(),
-            'all_input' => $request->all(),
-            'all_files' => $request->allFiles(),
-            'content_type' => $request->header('Content-Type'),
-            'content_length' => $request->header('Content-Length'),
-            'method' => $request->method(),
-            '_POST' => $_POST,
-            '_FILES' => $_FILES,
-            'all_headers' => $request->headers->all(),
         ]);
 
         $request->validate([

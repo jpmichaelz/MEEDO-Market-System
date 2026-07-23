@@ -1,11 +1,9 @@
 import { router } from '@inertiajs/react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import {
-    convertToLocationItem,
     fetchBarangays,
-    fetchCities,
-    fetchMunicipalities,
+    fetchCitiesMunicipalities,
     fetchProvinces,
     fetchRegions,
     type LocationItem,
@@ -13,8 +11,14 @@ import {
 import { useStepValidation } from './useStepValidation';
 
 export function useRegisterForm() {
-    const { formData, formErrors, handleInputChange, validateStep1 } =
-        useStepValidation();
+    const {
+        formData,
+        formErrors,
+        handleInputChange,
+        validateStep1,
+        validateStep2,
+        validateStep3,
+    } = useStepValidation();
 
     // State declarations
     const [phone, setPhone] = useState('');
@@ -23,52 +27,54 @@ export function useRegisterForm() {
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [processing, setProcessing] = useState(false);
-    const [selectedRegion, setSelectedRegion] = useState('1000000000');
-    const [selectedProvince, setSelectedProvince] = useState('');
+    const [selectedRegion, setSelectedRegion] = useState('100000000');
+    const [selectedProvince, setSelectedProvince] = useState('104300000');
     const [selectedCity, setSelectedCity] = useState('');
     const [selectedBarangay, setSelectedBarangay] = useState('');
     const [regions, setRegions] = useState<LocationItem[]>([]);
-    const [allProvinces, setAllProvinces] = useState<LocationItem[]>([]);
-    const [allCities, setAllCities] = useState<LocationItem[]>([]);
-    const [allMunicipalities, setAllMunicipalities] = useState<LocationItem[]>(
-        [],
-    );
-    const [allBarangays, setAllBarangays] = useState<LocationItem[]>([]);
+    const [provinces, setProvinces] = useState<LocationItem[]>([]);
+    const [cities, setCities] = useState<LocationItem[]>([]);
+    const [barangays, setBarangays] = useState<LocationItem[]>([]);
 
-    // Load location data once
+    // Load regions on mount
     useEffect(() => {
-        const loadLocations = async () => {
-            try {
-                const [r, p, c, m, b] = await Promise.all([
-                    fetchRegions(),
-                    fetchProvinces(),
-                    fetchCities(),
-                    fetchMunicipalities(),
-                    fetchBarangays(),
-                ]);
-
-                setRegions(r.map(convertToLocationItem));
-                setAllProvinces(p.map(convertToLocationItem));
-                setAllCities(c.map(convertToLocationItem));
-                setAllMunicipalities(m.map(convertToLocationItem));
-                setAllBarangays(b.map(convertToLocationItem));
-            } catch (err) {
-                console.error('Failed to load locations:', err);
-            }
-        };
-        loadLocations();
+        fetchRegions()
+            .then(setRegions)
+            .catch((err) => console.error('Failed to load regions:', err));
     }, []);
 
-    // Derived state
-    const provinces = useMemo(() => allProvinces, [allProvinces]);
-    const cities = useMemo(
-        () => (!selectedProvince ? [] : [...allCities, ...allMunicipalities]),
-        [selectedProvince, allCities, allMunicipalities],
-    );
-    const barangays = useMemo(
-        () => (!selectedCity ? [] : allBarangays),
-        [selectedCity, allBarangays],
-    );
+    // Fetch provinces when region changes
+    useEffect(() => {
+        if (!selectedRegion) {
+            setProvinces([]);
+            return;
+        }
+        fetchProvinces(selectedRegion)
+            .then(setProvinces)
+            .catch((err) => console.error('Failed to load provinces:', err));
+    }, [selectedRegion]);
+
+    // Fetch cities/municipalities when province changes
+    useEffect(() => {
+        if (!selectedProvince) {
+            setCities([]);
+            return;
+        }
+        fetchCitiesMunicipalities(selectedProvince)
+            .then(setCities)
+            .catch((err) => console.error('Failed to load cities:', err));
+    }, [selectedProvince]);
+
+    // Fetch barangays when city changes
+    useEffect(() => {
+        if (!selectedCity) {
+            setBarangays([]);
+            return;
+        }
+        fetchBarangays(selectedCity)
+            .then(setBarangays)
+            .catch((err) => console.error('Failed to load barangays:', err));
+    }, [selectedCity]);
 
     // Location handlers
     const handleRegionChange = (code: string) => {
@@ -115,18 +121,12 @@ export function useRegisterForm() {
         (e: React.FormEvent) => {
             e.preventDefault();
 
+            if (!validateStep3()) {
+                return;
+            }
+
             const cleanPhone = phone.replace(/-/g, '');
 
-            if (cleanPhone.length < 11) {
-                setPhoneError('Must be 11 digits starting with 09');
-                return;
-            }
-            if (!cleanPhone.startsWith('09')) {
-                setPhoneError('Must start with 09');
-                return;
-            }
-
-            setPhoneError('');
             setProcessing(true);
 
             router.post(
@@ -135,6 +135,9 @@ export function useRegisterForm() {
                     first_name: formData.first_name,
                     last_name: formData.last_name,
                     email: formData.email,
+                    birthdate: formData.birthdate,
+                    sex: formData.sex,
+                    occupation: formData.occupation,
                     username: formData.username,
                     password: formData.password,
                     password_confirmation: formData.password_confirmation,
@@ -157,7 +160,7 @@ export function useRegisterForm() {
                 },
             );
         },
-        [completeAddress, formData, phone],
+        [completeAddress, formData, phone, validateStep3],
     );
 
     // Step handlers
@@ -165,7 +168,25 @@ export function useRegisterForm() {
         if (currentStep === 1 && !validateStep1()) {
             return; // Don't proceed if validation fails
         }
-        setCurrentStep((s) => Math.min(s + 1, 2));
+        if (currentStep === 2) {
+            // Validate email & contact details
+            const cleanPhone = phone.replace(/-/g, '');
+            let hasPhoneError = false;
+            if (cleanPhone.length < 11) {
+                setPhoneError('Must be 11 digits starting with 09');
+                hasPhoneError = true;
+            } else if (!cleanPhone.startsWith('09')) {
+                setPhoneError('Must start with 09');
+                hasPhoneError = true;
+            } else {
+                setPhoneError('');
+            }
+
+            if (!validateStep2() || hasPhoneError) {
+                return;
+            }
+        }
+        setCurrentStep((s) => Math.min(s + 1, 3));
     };
 
     const prevStep = () => setCurrentStep((s) => Math.max(s - 1, 1));

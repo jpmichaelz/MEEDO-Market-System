@@ -1,9 +1,10 @@
 import { Head } from '@inertiajs/react';
-import { MapPin, User } from 'lucide-react';
+import { Lock, MapPin, User } from 'lucide-react';
 import { useState } from 'react';
 
 import RegisterAccount from '@/components/auth/RegistrationComponents/RegisterAccount';
 import RegisterContact from '@/components/auth/RegistrationComponents/RegisterContact';
+import RegisterPersonal from '@/components/auth/RegistrationComponents/RegisterPersonal';
 import TextLink from '@/components/text-link';
 import { useRegisterForm } from '@/hooks/RegisterHooks/useRegisterForm';
 import AuthSplitLayout from '@/layouts/auth/auth-split-layout';
@@ -52,34 +53,30 @@ export default function Register() {
 
             {/* Register form */}
             <form onSubmit={handleSubmit} className="relative">
-                {/* Step 1: Account (Identity + Security) */}
+                {/* Step 1: Personal Information */}
                 {currentStep === 1 && (
                     <section aria-labelledby="step1-heading">
                         <h2 id="step1-heading" className="sr-only">
-                            Step 1: Account Information
+                            Step 1: Personal Information
                         </h2>
                         <div className="space-y-2 mb-4">
                             <label className="flex items-center text-sm sm:text-sm font-md text-slate-900">
                                 <User className="mr-2 h-4 w-4 text-blue-600" />
-                                Account Information
+                                Personal Information
                             </label>
                             <hr className="border-blue-400" />
                         </div>
-                        <RegisterAccount
+                        <RegisterPersonal
                             errors={serverErrors}
                             formData={formData}
                             formErrors={formErrors}
                             handleInputChange={handleInputChange}
-                            showPassword={showPassword}
-                            setShowPassword={setShowPassword}
-                            showConfirmPassword={showConfirmPassword}
-                            setShowConfirmPassword={setShowConfirmPassword}
                             nextStep={nextStep}
                         />
                     </section>
                 )}
 
-                {/* Step 2: Logistics */}
+                {/* Step 2: Contact & Location */}
                 {currentStep === 2 && (
                     <section aria-labelledby="step2-heading">
                         <h2 id="step2-heading" className="sr-only">
@@ -94,6 +91,9 @@ export default function Register() {
                         </div>
                         <RegisterContact
                             errors={serverErrors}
+                            formData={formData}
+                            formErrors={formErrors}
+                            handleInputChange={handleInputChange}
                             phone={phone}
                             phoneError={phoneError}
                             handlePhoneChange={handlePhoneChange}
@@ -111,6 +111,34 @@ export default function Register() {
                             handleBarangayChange={handleBarangayChange}
                             completeAddress={completeAddress}
                             prevStep={prevStep}
+                            nextStep={nextStep}
+                        />
+                    </section>
+                )}
+
+                {/* Step 3: Account Setup */}
+                {currentStep === 3 && (
+                    <section aria-labelledby="step3-heading">
+                        <h2 id="step3-heading" className="sr-only">
+                            Step 3: Account Setup
+                        </h2>
+                        <div className="space-y-2 mb-4">
+                            <label className="flex items-center text-sm sm:text-sm font-md text-slate-900">
+                                <Lock className="mr-2 h-4 w-4 text-blue-600" />
+                                Account Setup
+                            </label>
+                            <hr className="border-blue-400" />
+                        </div>
+                        <RegisterAccount
+                            errors={serverErrors}
+                            formData={formData}
+                            formErrors={formErrors}
+                            handleInputChange={handleInputChange}
+                            showPassword={showPassword}
+                            setShowPassword={setShowPassword}
+                            showConfirmPassword={showConfirmPassword}
+                            setShowConfirmPassword={setShowConfirmPassword}
+                            prevStep={prevStep}
                             processing={processing}
                         />
                     </section>
@@ -122,7 +150,7 @@ export default function Register() {
                     <TextLink
                         href={login()}
                         className="text-blue-400 hover:text-blue-500 font-medium"
-                        tabIndex={7}
+                        tabIndex={10}
                     >
                         Log in
                     </TextLink>

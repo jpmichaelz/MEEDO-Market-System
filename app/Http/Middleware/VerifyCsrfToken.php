@@ -21,24 +21,6 @@ class VerifyCsrfToken extends Middleware
 
         // IMPORTANT: All POST/PUT/DELETE endpoints require CSRF protection
         // 'api/stalls' - CREATE requires CSRF
-        // 'api/stalls/*' - UPDATE/DELETE require CSRF
-    ];
-
-    public function handle($request, \Closure $next)
-    {
-        Log::info('CSRF CHECK START', [
-            'url' => $request->fullUrl(),
-            'method' => $request->method(),
-            'has_session' => $request->hasSession(),
-            'session_token' => $request->session()->token(),
-            'header_token' => $request->header('X-CSRF-TOKEN'),
-            'input_token' => $request->input('_token'),
-        ]);
-
-        $response = parent::handle($request, $next);
-
-        Log::info('CSRF CHECK END', ['status' => $response->status()]);
-
-        return $response;
-    }
+        // CSRF middleware configuration
+];
 }

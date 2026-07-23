@@ -40,7 +40,7 @@ class DeleteUserController extends Controller
         }
 
         // Prevent deleting yourself
-        if ($auth->id === $user->id) {
+        if ($auth->user_id === $user->user_id) {
             \Log::warning('Attempted self-deletion', ['user_id' => $user->user_id]);
 
             if ($request->expectsJson()) {

@@ -74,9 +74,6 @@ Route::get('/dashboard', function () {
     return Inertia::render('dashboard/index');
 })->middleware('auth')->name('dashboard');
 
-// API Routes (accessible without auth for frontend)
-Route::get('api/stalls/occupied', [StallMappingController::class, 'getOccupiedStalls'])->name('api.stalls.occupied');
-
 // Notification Routes
 Route::middleware(['auth'])->prefix('notifications')->name('notifications.')->group(function () {
     Route::get('/', [NotificationController::class, 'index'])->name('index');
@@ -86,12 +83,14 @@ Route::middleware(['auth'])->prefix('notifications')->name('notifications.')->gr
     Route::get('/unread-count', [NotificationController::class, 'unreadCount'])->name('unread-count');
     Route::patch('/{id}/read', [NotificationController::class, 'markAsRead'])->name('mark-read');
     Route::patch('/{id}', [NotificationController::class, 'delete'])->name('delete');
-    Route::post('/test', [NotificationController::class, 'createTest'])->name('test');
     Route::post('/send-vendor-notification', [NotificationController::class, 'sendVendorNotification'])->name('send-vendor-notification');
+    if (app()->environment('local')) {
+        Route::post('/test', [NotificationController::class, 'createTest'])->name('test');
+    }
 });
 
 // Activity Log Routes
-Route::middleware(['auth'])->prefix('activity-logs')->name('activity-logs.')->group(function () {
+Route::middleware(['auth', 'role:head,market_supervisor'])->prefix('activity-logs')->name('activity-logs.')->group(function () {
     Route::get('/', [ActivityLogController::class, 'index'])->name('index');
     Route::get('/recent', [ActivityLogController::class, 'recent'])->name('recent');
     Route::get('/export', [ActivityLogController::class, 'export'])->name('export');

@@ -1,11 +1,10 @@
 import {
-    ArrowRightFromLine,
+    ArrowLeftFromLine,
     EyeIcon,
     EyeOffIcon,
     Lock,
-    Mail,
-    User,
     UserCircle,
+    UserPlus,
 } from 'lucide-react';
 
 import { useEffect, useState } from 'react';
@@ -14,13 +13,11 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
 
 interface RegisterAccountProps {
     errors: Record<string, string>;
     formData: {
-        first_name: string;
-        last_name: string;
-        email: string;
         username: string;
         password: string;
         password_confirmation: string;
@@ -31,7 +28,8 @@ interface RegisterAccountProps {
     setShowPassword: (show: boolean) => void;
     showConfirmPassword: boolean;
     setShowConfirmPassword: (show: boolean) => void;
-    nextStep: () => void;
+    prevStep: () => void;
+    processing: boolean;
 }
 
 export default function RegisterAccount({
@@ -43,7 +41,8 @@ export default function RegisterAccount({
     setShowPassword,
     showConfirmPassword,
     setShowConfirmPassword,
-    nextStep,
+    prevStep,
+    processing,
 }: RegisterAccountProps) {
     const [visualErrors, setVisualErrors] = useState<Record<string, boolean>>(
         {},
@@ -54,13 +53,13 @@ export default function RegisterAccount({
     useEffect(() => {
         if (!hasSubmitted) return;
 
+        const step3Fields = ['username', 'password', 'password_confirmation'];
         const allErrors = { ...formErrors, ...errors };
         const errorEntries = Object.entries(allErrors).filter(
-            ([, message]) => message,
+            ([field, message]) => step3Fields.includes(field) && message,
         );
 
         if (errorEntries.length > 0) {
-            // Group multiple errors into a single toast
             const errorMessages = errorEntries.map(([field, message]) => {
                 const fieldName = field
                     .replace(/_/g, ' ')
@@ -72,18 +71,15 @@ export default function RegisterAccount({
                 duration: 5000,
             });
 
-            // Set visual errors
             const newVisualErrors: Record<string, boolean> = {};
             errorEntries.forEach(([field]) => {
                 newVisualErrors[field] = true;
             });
 
-            // Defer state update to avoid cascading render warning
             const visualTimer = setTimeout(() => {
                 setVisualErrors(newVisualErrors);
             }, 0);
 
-            // Clear visual errors after 3 seconds
             const timer = setTimeout(() => {
                 setVisualErrors({});
             }, 3000);
@@ -95,17 +91,13 @@ export default function RegisterAccount({
         }
     }, [formErrors, errors, hasSubmitted]);
 
-    // Helper function to determine if an input has errors
     const hasError = (field: string) => {
-        // Only show actual errors, not visual errors after they're cleared
         return !!(formErrors[field] || errors[field] || visualErrors[field]);
     };
 
-    // Handle input changes and clear visual errors for that field
     const handleInputChangeWithClear = (field: string, value: string) => {
         handleInputChange(field, value);
 
-        // Clear visual error for this field immediately when user starts typing
         if (visualErrors[field]) {
             setVisualErrors((prev) => {
                 const newErrors = { ...prev };
@@ -116,124 +108,8 @@ export default function RegisterAccount({
     };
 
     return (
-        <section className="space-y-2">
-            <div className="space-y-6 ">
-                {/* Identity Section - Responsive grid */}
-                <section
-                    className="space-y-2"
-                    aria-labelledby="identity-section-heading"
-                >
-                    <h3 id="identity-section-heading" className="sr-only">
-                        Personal Information
-                    </h3>
-                    <div className="grid gap-2 grid-cols-1 md:grid-cols-2">
-                        <div className="relative">
-                            <Label
-                                htmlFor="first_name"
-                                className="text-xs font-medium text-slate-700 mb-1 block"
-                            >
-                                First Name
-                            </Label>
-
-                            <div className="relative">
-                                <span className="absolute inset-y-0 left-0 flex items-center px-2 border-r border-blue-300 pointer-events-none">
-                                    <User className="h-4 w-4 text-blue-400" />
-                                </span>
-
-                                <Input
-                                    id="first_name"
-                                    name="first_name"
-                                    value={formData.first_name}
-                                    onChange={(e) =>
-                                        handleInputChangeWithClear(
-                                            'first_name',
-                                            e.target.value,
-                                        )
-                                    }
-                                    required
-                                    tabIndex={1}
-                                    autoComplete="first_name"
-                                    placeholder="Enter your first name"
-                                    className={`h-9 text-sm border-blue-200 focus:border-blue-400 pl-10 pr-10 w-full ${
-                                        hasError('first_name')
-                                            ? 'border-red-500 focus:border-red-500'
-                                            : ''
-                                    }`}
-                                />
-                            </div>
-                        </div>
-
-                        <div className="relative">
-                            <Label
-                                htmlFor="last_name"
-                                className="text-xs font-medium text-slate-700 mb-1 block"
-                            >
-                                Last Name
-                            </Label>
-                            <div className="relative">
-                                <span className="absolute inset-y-0 left-0 flex items-center px-2 border-r border-blue-300 pointer-events-none">
-                                    <User className="h-4 w-4 text-blue-400" />
-                                </span>
-                                <Input
-                                    id="last_name"
-                                    name="last_name"
-                                    value={formData.last_name}
-                                    onChange={(e) =>
-                                        handleInputChangeWithClear(
-                                            'last_name',
-                                            e.target.value,
-                                        )
-                                    }
-                                    required
-                                    tabIndex={2}
-                                    autoComplete="last_name"
-                                    placeholder="Enter your last name"
-                                    className={`h-9 text-sm border-blue-200 focus:border-blue-400 pl-10 pr-10 w-full ${
-                                        hasError('last_name')
-                                            ? 'border-red-500 focus:border-red-500'
-                                            : ''
-                                    }`}
-                                />
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="relative">
-                        <Label
-                            htmlFor="email"
-                            className="text-xs font-medium text-slate-700 mb-1 block"
-                        >
-                            Email Address
-                        </Label>
-                        <div className="relative">
-                            <span className="absolute inset-y-0 left-0 flex items-center px-2 border-r border-blue-300 pointer-events-none">
-                                <Mail className="h-4 w-4 text-blue-400" />
-                            </span>
-                            <Input
-                                id="email"
-                                type="email"
-                                name="email"
-                                value={formData.email}
-                                onChange={(e) =>
-                                    handleInputChangeWithClear(
-                                        'email',
-                                        e.target.value,
-                                    )
-                                }
-                                required
-                                tabIndex={3}
-                                autoComplete="email"
-                                placeholder="email@example.com"
-                                className={`h-9 text-sm border-blue-200 focus:border-blue-400 pl-10 ${
-                                    hasError('email')
-                                        ? 'border-red-500 focus:border-red-500'
-                                        : ''
-                                }`}
-                            />
-                        </div>
-                    </div>
-                </section>
-
+        <section className="space-y-4">
+            <div className="space-y-6">
                 {/* Security Section */}
                 <section
                     className="space-y-3"
@@ -264,7 +140,7 @@ export default function RegisterAccount({
                                     )
                                 }
                                 required
-                                tabIndex={4}
+                                tabIndex={1}
                                 autoComplete="username"
                                 placeholder="Choose a unique username"
                                 className={`h-9 text-sm border-blue-200 focus:border-blue-400 pl-10 ${
@@ -276,7 +152,7 @@ export default function RegisterAccount({
                         </div>
                     </div>
 
-                    <div className="grid gap-2 grid-cols-1 md:grid-cols-2">
+                    <div className="space-y-3">
                         <div className="relative">
                             <Label
                                 htmlFor="password"
@@ -300,7 +176,7 @@ export default function RegisterAccount({
                                         )
                                     }
                                     required
-                                    tabIndex={5}
+                                    tabIndex={2}
                                     autoComplete="new-password"
                                     placeholder="Create strong password"
                                     className={`h-9 text-sm pr-8 pl-10 border-blue-200 focus:border-blue-400 w-full ${
@@ -353,7 +229,7 @@ export default function RegisterAccount({
                                         )
                                     }
                                     required
-                                    tabIndex={6}
+                                    tabIndex={3}
                                     autoComplete="new-password"
                                     placeholder="Confirm password"
                                     className={`h-9 text-sm pr-8 pl-10 border-blue-200 focus:border-blue-400 w-full ${
@@ -383,20 +259,44 @@ export default function RegisterAccount({
                 </section>
             </div>
 
-            {/* Full width Next button */}
-            <footer className="pt-2">
+            <footer className="grid grid-cols-2 gap-3 pt-4">
                 <Button
                     type="button"
-                    onClick={() => {
-                        setHasSubmitted(true);
-                        nextStep();
-                    }}
-                    className="w-full rounded-md bg-blue-600 text-white hover:bg-blue-700 h-8 text-sm cursor-pointer"
-                    tabIndex={7}
+                    onClick={prevStep}
+                    variant="outline"
+                    className="w-full rounded-md border-1 border-blue-400 hover:bg-blue-700 h-8 text-sm cursor-pointer"
+                    tabIndex={4}
                 >
-                    Next
-                    <ArrowRightFromLine className="ml-1 h-4 w-4" />
+                    <ArrowLeftFromLine className="mr-1 h-4 w-4" />
+                    Previous
                 </Button>
+                <Button
+                    type="submit"
+                    onClick={() => setHasSubmitted(true)}
+                    className="w-full rounded-md bg-blue-600 text-white hover:bg-blue-700 h-8 text-sm cursor-pointer"
+                    tabIndex={5}
+                    disabled={processing}
+                >
+                    {processing && <Spinner className="mr-1 h-4 w-4" />}
+                    Create Account
+                    <UserPlus className="ml-1 h-4 w-4" />
+                </Button>
+
+                {processing && (
+                    <div className="fixed top-0 left-0 w-full h-full z-50 flex items-center justify-center bg-black/20 backdrop-blur-[1px]">
+                        <div className="flex flex-col items-center gap-4">
+                            <Spinner className="h-16 w-16 text-blue-500" />
+                            <div className="text-center space-y-1">
+                                <p className="text-white font-semibold text-xl sm:text-2xl">
+                                    Creating Account...
+                                </p>
+                                <p className="text-white/90 text-sm sm:text-md">
+                                    Please wait while we set up your account
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                )}
             </footer>
         </section>
     );

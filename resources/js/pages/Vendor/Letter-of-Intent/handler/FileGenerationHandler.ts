@@ -31,7 +31,9 @@ export const handlePrintAction = async (
         const params = new URLSearchParams({
             recipient: data.recipient,
             address: data.address,
+            subject: 'Application to Lease Market Stall',
             body: loiGeneratedBody,
+            section: data.section,
         });
 
         // Simply open the PDF in a new tab - let browser handle print dialog

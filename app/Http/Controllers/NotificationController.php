@@ -252,7 +252,7 @@ class NotificationController extends Controller
      */
     public function markAsRead(Request $request, string $id): JsonResponse
     {
-        $success = $this->notificationService->markAsRead($id);
+        $success = $this->notificationService->markAsRead($id, Auth::user());
 
         if (! $success) {
             return response()->json([
@@ -355,6 +355,11 @@ class NotificationController extends Controller
      */
     public function sendVendorNotification(Request $request)
     {
+        $authUser = Auth::user();
+        if (! $authUser || ! in_array($authUser->role, [UserRole::SUPERVISOR, UserRole::HEAD])) {
+            return response()->json(['error' => 'Unauthorized action.'], 403);
+        }
+
         $validated = $request->validate([
             'application_id' => 'required|integer',
             'vendor_id' => 'required|integer',

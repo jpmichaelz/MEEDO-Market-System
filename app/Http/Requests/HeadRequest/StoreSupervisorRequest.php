@@ -30,7 +30,7 @@ class StoreSupervisorRequest extends FormRequest
             'username' => 'required|string|max:255|unique:users,username',
             'email' => 'required|email|unique:staff,email',
             'contact_number' => 'required|string|max:255',
-            'password' => 'required|string|confirmed',
+            'password' => ['required', 'string', 'confirmed', \Illuminate\Validation\Rules\Password::min(8)->mixedCase()->numbers()],
             'role' => 'required|in:market_supervisor,revenue_clerk_collector',
         ];
     }

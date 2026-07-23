@@ -160,17 +160,19 @@ class LetterOfIntentController extends Controller
 
     public function download(Request $request)
     {
-        $data = [
-            'recipient' => $request->recipient,
-            'address' => $request->address,
-            'subject' => $request->subject,
-            'body' => $request->body,
+        $validated = $request->validate([
+            'recipient' => 'required|string|max:255',
+            'address' => 'required|string|max:500',
+            'subject' => 'required|string|max:255',
+            'body' => 'required|string|max:5000',
+        ]);
+
+        $data = array_merge($validated, [
             'date' => now()->format('F d, Y'),
-        ];
+        ]);
 
         $pdf = Pdf::loadView('pdf.loi_template', $data);
 
-        // Change ->download() to ->stream() for the "Ctrl+P" preview effect
         return $pdf->stream('Letter_of_Intent.pdf');
     }
 
@@ -274,18 +276,19 @@ class LetterOfIntentController extends Controller
 
     public function preview(Request $request)
     {
-        // Capture data from the URL query strings
-        $data = [
-            'recipient' => $request->query('recipient'),
-            'address' => $request->query('address'),
-            'subject' => $request->query('subject'),
-            'body' => $request->query('body'),
+        $validated = $request->validate([
+            'recipient' => 'required|string|max:255',
+            'address' => 'required|string|max:500',
+            'subject' => 'required|string|max:255',
+            'body' => 'required|string|max:5000',
+        ]);
+
+        $data = array_merge($validated, [
             'date' => now()->format('F d, Y'),
-        ];
+        ]);
 
         $pdf = Pdf::loadView('pdf.loi_template', $data);
 
-        // This displays the PDF in the browser
         return $pdf->stream('Letter_of_Intent.pdf');
     }
 }

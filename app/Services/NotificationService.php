@@ -103,11 +103,11 @@ class NotificationService
     }
 
     /**
-     * Mark notification as read
+     * Mark notification as read for a specific user
      */
-    public function markAsRead(string $notificationId): bool
+    public function markAsRead(string $notificationId, User $user): bool
     {
-        $notification = DatabaseNotification::find($notificationId);
+        $notification = $user->notifications()->where('id', $notificationId)->first();
 
         if ($notification && ! $notification->read_at) {
             $notification->markAsRead();

@@ -250,8 +250,10 @@ class StallMappingController extends Controller
                 ], 404);
             }
 
-            // Double-check availability with database lock to prevent race conditions
-            $stall = Stall::with('establishment')->lockForUpdate()->find($stallId);
+            // Double-check availability with database lock inside transaction
+            $stall = \Illuminate\Support\Facades\DB::transaction(function () use ($stallId) {
+                return Stall::with('establishment')->lockForUpdate()->find($stallId);
+            });
 
             $isAvailable = $stall->status === 'available';
 
