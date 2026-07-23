@@ -19,6 +19,9 @@ test('new users can register', function () {
         'contact_number' => '09123456789',
         'password' => 'password',
         'password_confirmation' => 'password',
+        'birthdate' => '1995-05-15',
+        'sex' => 'male',
+        'occupation' => 'Vendor',
     ]);
 
     $this->assertAuthenticated();
@@ -36,6 +39,9 @@ test('new users can register', function () {
         ->and($vendor->last_name)->toBe('User')
         ->and($vendor->address)->toBe('Barangay Test, Test City, Test Province, Region X')
         ->and($vendor->contact_number)->toBe('09123456789')
+        ->and($vendor->birthdate)->toBe('1995-05-15')
+        ->and($vendor->sex)->toBe('male')
+        ->and($vendor->occupation)->toBe('Vendor')
         ->and($vendor->approval_status)->toBe('pending');
 });
 
@@ -49,6 +55,9 @@ test('registration requires all mandatory fields', function () {
         'last_name',
         'password',
         'contact_number',
+        'birthdate',
+        'sex',
+        'occupation',
     ]);
 });
 
@@ -64,6 +73,9 @@ test('registration requires a unique username', function () {
         'contact_number' => '09123456789',
         'password' => 'password',
         'password_confirmation' => 'password',
+        'birthdate' => '1995-05-15',
+        'sex' => 'male',
+        'occupation' => 'Vendor',
     ]);
 
     $response->assertSessionHasErrors('username');
@@ -79,6 +91,9 @@ test('registration requires password confirmation to match', function () {
         'contact_number' => '09123456789',
         'password' => 'password',
         'password_confirmation' => 'different-password',
+        'birthdate' => '1995-05-15',
+        'sex' => 'male',
+        'occupation' => 'Vendor',
     ]);
 
     $response->assertSessionHasErrors('password');
