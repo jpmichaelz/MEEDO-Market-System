@@ -3,6 +3,8 @@
 namespace App\Http\Requests;
 
 use App\Enums\UserRole;
+use App\Models\StallRental;
+use App\Models\Vendor;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -45,12 +47,16 @@ class StoreRentalApplicationRequest extends FormRequest
     {
         $validator->after(function ($validator) {
             $user = Auth::user();
-            if (! $user) return;
+            if (! $user) {
+                return;
+            }
 
-            $vendor = \App\Models\Vendor::where('user_id', $user->user_id)->first();
-            if (! $vendor) return;
+            $vendor = Vendor::where('user_id', $user->user_id)->first();
+            if (! $vendor) {
+                return;
+            }
 
-            $hasBlacklistTermination = \App\Models\StallRental::where('vendor_id', $vendor->vendor_id)
+            $hasBlacklistTermination = StallRental::where('vendor_id', $vendor->vendor_id)
                 ->where('rental_status', 'terminated')
                 ->whereIn('termination_reason', ['non_payment', 'violation'])
                 ->exists();

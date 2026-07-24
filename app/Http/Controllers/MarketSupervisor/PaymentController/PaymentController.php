@@ -93,6 +93,7 @@ class PaymentController extends Controller
                     return 'bad';
                 }
             }
+
             return 'neutral';
         }
 

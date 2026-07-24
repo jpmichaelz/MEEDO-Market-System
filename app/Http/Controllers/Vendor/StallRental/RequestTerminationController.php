@@ -32,16 +32,16 @@ class RequestTerminationController extends Controller
                 notes: $validated['termination_notes'] ?? null
             );
 
-            return back()->with('success', "Termination request submitted successfully. Market Supervisor will review your request.");
+            return back()->with('success', 'Termination request submitted successfully. Market Supervisor will review your request.');
         } catch (\InvalidArgumentException $e) {
             return back()->with('error', $e->getMessage());
         } catch (\Exception $e) {
-            Log::error("Error submitting termination request", [
+            Log::error('Error submitting termination request', [
                 'rental_id' => $rental->rental_id,
                 'error' => $e->getMessage(),
             ]);
 
-            return back()->with('error', "Failed to submit request: " . $e->getMessage());
+            return back()->with('error', 'Failed to submit request: '.$e->getMessage());
         }
     }
 }

@@ -61,17 +61,17 @@ class HandleTerminationRequestController extends Controller
                     'rejected_by' => Auth::user()->user_id,
                 ]);
 
-                return back()->with('success', "Termination request rejected.");
+                return back()->with('success', 'Termination request rejected.');
             }
         } catch (\InvalidArgumentException $e) {
             return back()->with('error', $e->getMessage());
         } catch (\Exception $e) {
-            Log::error("Error handling termination request", [
+            Log::error('Error handling termination request', [
                 'rental_id' => $rental->rental_id,
                 'error' => $e->getMessage(),
             ]);
 
-            return back()->with('error', "Failed to process request: " . $e->getMessage());
+            return back()->with('error', 'Failed to process request: '.$e->getMessage());
         }
     }
 }

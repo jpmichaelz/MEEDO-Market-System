@@ -13,11 +13,6 @@ class RequestStallTermination
     /**
      * Submit a vendor termination request for a stall contract.
      *
-     * @param StallRental $rental
-     * @param User $requestedBy
-     * @param string $reason
-     * @param string|null $notes
-     * @return StallRental
      * @throws \InvalidArgumentException|\Exception
      */
     public function execute(
@@ -30,11 +25,11 @@ class RequestStallTermination
             $rental = StallRental::lockForUpdate()->findOrFail($rental->rental_id);
 
             if (! $rental->canBeTerminated()) {
-                throw new \InvalidArgumentException("Cannot request contract termination for a non-active rental.");
+                throw new \InvalidArgumentException('Cannot request contract termination for a non-active rental.');
             }
 
             if ($rental->hasPendingTerminationRequest()) {
-                throw new \InvalidArgumentException("A termination request is already pending review for this stall rental.");
+                throw new \InvalidArgumentException('A termination request is already pending review for this stall rental.');
             }
 
             $rental->update([
@@ -57,7 +52,7 @@ class RequestStallTermination
                 }
             }
 
-            Log::info("Vendor requested stall rental contract termination", [
+            Log::info('Vendor requested stall rental contract termination', [
                 'rental_id' => $rental->rental_id,
                 'vendor_id' => $rental->vendor_id,
                 'requested_by' => $requestedBy->user_id,

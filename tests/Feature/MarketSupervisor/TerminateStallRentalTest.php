@@ -2,7 +2,7 @@
 
 use App\Enums\UserRole;
 use App\Models\Establishment;
-use App\Models\RentalApplication;
+use App\Models\RentalBill;
 use App\Models\Section;
 use App\Models\Stall;
 use App\Models\StallRental;
@@ -77,7 +77,7 @@ test('market supervisor can terminate an active stall rental contract', function
 });
 
 test('market supervisor cannot terminate rental with unpaid balance without override', function () {
-    \App\Models\RentalBill::create([
+    RentalBill::create([
         'rental_id' => $this->rental->rental_id,
         'bill_number' => 'BILL-TEST-001',
         'billing_month' => now()->startOfMonth()->format('Y-m-d'),
@@ -104,7 +104,7 @@ test('market supervisor cannot terminate rental with unpaid balance without over
 });
 
 test('market supervisor can terminate rental with balance when override and notes are provided', function () {
-    \App\Models\RentalBill::create([
+    RentalBill::create([
         'rental_id' => $this->rental->rental_id,
         'bill_number' => 'BILL-TEST-002',
         'billing_month' => now()->startOfMonth()->format('Y-m-d'),

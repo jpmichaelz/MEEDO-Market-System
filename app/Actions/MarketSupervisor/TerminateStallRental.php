@@ -14,13 +14,12 @@ class TerminateStallRental
     /**
      * Terminate an active stall rental.
      *
-     * @param StallRental $rental
-     * @param User $terminatedBy Market Supervisor or Head
-     * @param string $reason voluntary|non_payment|violation|business_closure|other
-     * @param string|null $notes Additional notes
-     * @param bool $balanceOverride Whether supervisor overrides unpaid balance requirement
-     * @param string|null $balanceOverrideNotes Justification if overriding unpaid balance
-     * @return StallRental
+     * @param  User  $terminatedBy  Market Supervisor or Head
+     * @param  string  $reason  voluntary|non_payment|violation|business_closure|other
+     * @param  string|null  $notes  Additional notes
+     * @param  bool  $balanceOverride  Whether supervisor overrides unpaid balance requirement
+     * @param  string|null  $balanceOverrideNotes  Justification if overriding unpaid balance
+     *
      * @throws \InvalidArgumentException|\Exception
      */
     public function execute(
@@ -50,12 +49,12 @@ class TerminateStallRental
             $outstandingBalance = $rental->calculateOutstandingBalance();
             if ($outstandingBalance > 0 && ! $balanceOverride) {
                 throw new \InvalidArgumentException(
-                    "Cannot terminate stall contract: Stall {$rental->stall->stall_number} has an unpaid balance of ₱" . number_format($outstandingBalance, 2) . ". Clear the balance or provide an override justification."
+                    "Cannot terminate stall contract: Stall {$rental->stall->stall_number} has an unpaid balance of ₱".number_format($outstandingBalance, 2).'. Clear the balance or provide an override justification.'
                 );
             }
 
             if ($balanceOverride && empty(trim((string) $balanceOverrideNotes))) {
-                throw new \InvalidArgumentException("Override justification notes are required when overriding an unpaid balance.");
+                throw new \InvalidArgumentException('Override justification notes are required when overriding an unpaid balance.');
             }
 
             // Update rental record to terminated
@@ -83,7 +82,7 @@ class TerminateStallRental
                 $vendorUser->notify(new ContractTerminatedNotification($rental));
             }
 
-            Log::info("Stall rental contract terminated", [
+            Log::info('Stall rental contract terminated', [
                 'rental_id' => $rental->rental_id,
                 'stall_id' => $rental->stall_id,
                 'vendor_id' => $rental->vendor_id,

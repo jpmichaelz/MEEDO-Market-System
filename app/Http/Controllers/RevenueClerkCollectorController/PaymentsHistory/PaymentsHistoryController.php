@@ -89,6 +89,7 @@ class PaymentsHistoryController extends Controller
                     return 'bad';
                 }
             }
+
             return 'neutral';
         }
 

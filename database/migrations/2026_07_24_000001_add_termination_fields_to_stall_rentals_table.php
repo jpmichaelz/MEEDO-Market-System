@@ -16,12 +16,12 @@ return new class extends Migration
             $table->enum('termination_reason', ['voluntary', 'non_payment', 'violation', 'business_closure', 'other'])->nullable()->after('terminated_at');
             $table->text('termination_notes')->nullable()->after('termination_reason');
             $table->unsignedBigInteger('terminated_by')->nullable()->after('termination_notes');
-            
+
             $table->timestamp('termination_requested_at')->nullable()->after('terminated_by');
             $table->unsignedBigInteger('termination_requested_by')->nullable()->after('termination_requested_at');
             $table->enum('termination_request_status', ['none', 'pending', 'approved', 'rejected'])->default('none')->after('termination_requested_by');
             $table->text('termination_request_rejection_reason')->nullable()->after('termination_request_status');
-            
+
             $table->boolean('balance_override')->default(false)->after('termination_request_rejection_reason');
             $table->text('balance_override_notes')->nullable()->after('balance_override');
 

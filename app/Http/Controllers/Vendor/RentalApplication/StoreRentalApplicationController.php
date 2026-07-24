@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreRentalApplicationRequest;
 use App\Models\RentalApplication;
 use App\Models\Stall;
+use App\Models\StallRental;
 use App\Models\Vendor;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -50,7 +51,7 @@ class StoreRentalApplicationController extends Controller
                 Log::info('✅ Found vendor: '.$vendor->vendor_id.' for user: '.$user->username);
 
                 // Blacklist check: Check if vendor has prior contract termination for non_payment or violation
-                $hasBlacklistTermination = \App\Models\StallRental::where('vendor_id', $vendor->vendor_id)
+                $hasBlacklistTermination = StallRental::where('vendor_id', $vendor->vendor_id)
                     ->where('rental_status', 'terminated')
                     ->whereIn('termination_reason', ['non_payment', 'violation'])
                     ->exists();

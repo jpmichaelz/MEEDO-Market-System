@@ -35,21 +35,21 @@ class TerminateStallRentalController extends Controller
                 balanceOverrideNotes: $validated['balance_override_notes'] ?? null
             );
 
-            return back()->with('success', "Stall rental contract terminated successfully.");
+            return back()->with('success', 'Stall rental contract terminated successfully.');
         } catch (\InvalidArgumentException $e) {
-            Log::warning("Termination failed validation", [
+            Log::warning('Termination failed validation', [
                 'rental_id' => $rental->rental_id,
                 'error' => $e->getMessage(),
             ]);
 
             return back()->with('error', $e->getMessage());
         } catch (\Exception $e) {
-            Log::error("Error terminating stall rental contract", [
+            Log::error('Error terminating stall rental contract', [
                 'rental_id' => $rental->rental_id,
                 'error' => $e->getMessage(),
             ]);
 
-            return back()->with('error', "An unexpected error occurred while terminating the contract: " . $e->getMessage());
+            return back()->with('error', 'An unexpected error occurred while terminating the contract: '.$e->getMessage());
         }
     }
 }
