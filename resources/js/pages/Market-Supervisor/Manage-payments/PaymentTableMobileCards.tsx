@@ -1,33 +1,8 @@
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { avatarRatingStyles, medals, payerCardBg, ratingConfig } from '@/consts/color';
 import { Eye, Phone, Store, Users } from 'lucide-react';
-import type { PayerRating, VendorPaymentRow } from './payment_types';
-
-const ratingConfig: Record<
-    PayerRating,
-    { label: string; dot: string; text: string; bg: string }
-> = {
-    good: {
-        label: 'Good Payer',
-        dot: 'bg-emerald-400',
-        text: 'text-emerald-800 dark:text-emerald-300',
-        bg: 'bg-emerald-50 border-emerald-200 dark:bg-emerald-900/20 dark:border-emerald-700/40',
-    },
-    bad: {
-        label: 'Bad Payer',
-        dot: 'bg-red-400',
-        text: 'text-red-800 dark:text-red-300',
-        bg: 'bg-red-50 border-red-200 dark:bg-red-900/20 dark:border-red-700/40',
-    },
-    neutral: {
-        label: 'Neutral',
-        dot: 'bg-amber-400',
-        text: 'text-amber-800 dark:text-amber-300',
-        bg: 'bg-amber-50 border-amber-200 dark:bg-amber-900/20 dark:border-amber-700/40',
-    },
-};
-
-const medals = ['🥇', '🥈', '🥉'] as const;
+import type { VendorPaymentRow } from './payment_types';
 
 interface PaymentTableMobileCardsProps {
     vendors: VendorPaymentRow[];
@@ -77,14 +52,8 @@ export function PaymentTableMobileCards({
                         ratingConfig[vendor.payer_rating] ??
                         ratingConfig.neutral;
                     const medalIndex = top3Ids.get(vendor.id);
-                    const cardBg: Record<PayerRating, string> = {
-                        good: 'bg-emerald-50/10 border-emerald-100/50 dark:bg-emerald-950/5 dark:border-emerald-900/30',
-                        bad: 'bg-red-50/10 border-red-100/50 dark:bg-red-950/5 dark:border-red-900/30',
-                        neutral:
-                            'bg-amber-50/5 border-amber-100/50 dark:bg-amber-950/2 dark:border-amber-900/20',
-                    };
                     const bgClass =
-                        cardBg[vendor.payer_rating] ??
+                        payerCardBg[vendor.payer_rating] ??
                         'bg-white border-slate-200 dark:bg-slate-900 dark:border-slate-700';
 
                     return (
@@ -97,12 +66,7 @@ export function PaymentTableMobileCards({
                                     <Avatar className="h-8 w-8 border border-gray-200 dark:border-gray-700 shrink-0">
                                         <AvatarFallback
                                             className={`text-xs font-bold ${
-                                                vendor.payer_rating === 'good'
-                                                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
-                                                    : vendor.payer_rating ===
-                                                        'bad'
-                                                      ? 'bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-300'
-                                                      : 'bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
+                                                avatarRatingStyles[vendor.payer_rating] ?? avatarRatingStyles.neutral
                                             }`}
                                         >
                                             {vendor.first_name?.[0] ?? ''}

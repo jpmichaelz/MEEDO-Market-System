@@ -49,6 +49,21 @@ class StoreRentalApplicationController extends Controller
 
                 Log::info('✅ Found vendor: '.$vendor->vendor_id.' for user: '.$user->username);
 
+                // Blacklist check: Check if vendor has prior contract termination for non_payment or violation
+                $hasBlacklistTermination = \App\Models\StallRental::where('vendor_id', $vendor->vendor_id)
+                    ->where('rental_status', 'terminated')
+                    ->whereIn('termination_reason', ['non_payment', 'violation'])
+                    ->exists();
+
+                if ($hasBlacklistTermination) {
+                    Log::error('❌ Vendor is blacklisted due to prior termination for cause: '.$vendor->vendor_id);
+
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'You are ineligible to apply for new stall rentals due to a previous contract termination for non-payment or violation.',
+                    ], 403);
+                }
+
                 // Get stall - use the same logic as StallManagementService
                 $stallId = $request->selectedStall;
                 Log::info('🔍 Looking for stall: '.$stallId);

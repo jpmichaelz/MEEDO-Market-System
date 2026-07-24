@@ -790,3 +790,57 @@ export default {
     getStallFormHeaderTheme,
     getAccountStatusClasses,
 };
+
+// ============================================================================
+// Payer Rating Colors & Config
+// ============================================================================
+
+export type PayerRating = 'good' | 'bad' | 'neutral';
+
+export const ratingConfig: Record<
+    PayerRating,
+    { label: string; dot: string; text: string; bg: string }
+> = {
+    good: {
+        label: 'Good Payer',
+        dot: 'bg-emerald-400',
+        text: 'text-emerald-800 dark:text-emerald-300',
+        bg: 'bg-emerald-50 border-emerald-200 dark:bg-emerald-900/20 dark:border-emerald-700/40',
+    },
+    bad: {
+        label: 'Bad Payer',
+        dot: 'bg-red-400',
+        text: 'text-red-800 dark:text-red-300',
+        bg: 'bg-red-50 border-red-200 dark:bg-red-900/20 dark:border-red-700/40',
+    },
+    neutral: {
+        label: 'Neutral',
+        dot: 'bg-amber-400',
+        text: 'text-amber-800 dark:text-amber-300',
+        bg: 'bg-amber-50 border-amber-200 dark:bg-amber-900/20 dark:border-amber-700/40',
+    },
+};
+
+export const payerCardBg: Record<PayerRating, string> = {
+    good: 'bg-emerald-50/10 border-emerald-100/50 dark:bg-emerald-950/5 dark:border-emerald-900/30',
+    bad: 'bg-red-50/10 border-red-100/50 dark:bg-red-950/5 dark:border-red-900/30',
+    neutral:
+        'bg-amber-50/5 border-amber-100/50 dark:bg-amber-950/2 dark:border-amber-900/20',
+};
+
+export const payerRowBg: Record<PayerRating, string> = {
+    good: 'bg-emerald-50/70 hover:bg-emerald-100/80 dark:bg-emerald-950/30 dark:hover:bg-emerald-900/40 transition-colors duration-150',
+    bad: 'bg-red-50/70 hover:bg-red-100/80 dark:bg-red-950/30 dark:hover:bg-red-900/40 transition-colors duration-150',
+    neutral:
+        'bg-amber-50/50 hover:bg-amber-100/70 dark:bg-amber-950/15 dark:hover:bg-amber-900/30 transition-colors duration-150',
+};
+
+export const avatarRatingStyles: Record<PayerRating, string> = {
+    good: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300',
+    bad: 'bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-300',
+    neutral:
+        'bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300',
+};
+
+export const medals = ['🥇', '🥈', '🥉'] as const;
+

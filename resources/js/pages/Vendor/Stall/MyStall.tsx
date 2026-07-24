@@ -1,12 +1,16 @@
 import { Head, usePage } from '@inertiajs/react';
 import {
+    AlertCircle,
+    AlertTriangle,
     Calendar,
     Download,
     FileText,
     Hash,
     MapPin,
     PhilippinePeso,
+    Send,
     Store,
+    XCircle,
 } from 'lucide-react';
 import { useCallback, useState } from 'react';
 
@@ -15,6 +19,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import { downloadVendorQrCard } from '@/utils/downloadVendorQrCard';
+import { RequestTerminationDialog } from './Dialogs/RequestTerminationDialog';
 import {
     formatRentalRate,
     getStatusClassName,
@@ -38,6 +43,10 @@ export default function MyStall() {
     const [downloadingStallId, setDownloadingStallId] = useState<
         string | number | null
     >(null);
+
+    const [isTerminationDialogOpen, setIsTerminationDialogOpen] = useState(false);
+    const [selectedRentalIdForTermination, setSelectedRentalIdForTermination] = useState<number | null>(null);
+    const [selectedStallNumberForTermination, setSelectedStallNumberForTermination] = useState<string | null>(null);
 
     const downloadQrCode = useCallback(
         async (
@@ -117,107 +126,97 @@ export default function MyStall() {
                                     {stalls.map((stall) => (
                                         <div
                                             key={stall.stall_id}
-                                            className="rounded-xl p-4 bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 shadow-sm hover:shadow-md transition"
+                                            className={`rounded-xl p-4 border shadow-sm transition ${
+                                                stall.rental_status === 'terminated'
+                                                    ? 'bg-slate-100 dark:bg-slate-900/50 border-slate-300 dark:border-slate-800 opacity-90'
+                                                    : 'bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 hover:shadow-md'
+                                            }`}
                                         >
                                             {/* TOP */}
                                             <div className="flex items-start justify-between mb-4">
                                                 <div className="flex items-center gap-2">
-                                                    <div className="p-2 rounded-md bg-blue-100 dark:bg-blue-900/20">
+                                                    <div className={`p-2 rounded-md ${stall.rental_status === 'terminated' ? 'bg-slate-200 dark:bg-slate-800' : 'bg-blue-100 dark:bg-blue-900/20'}`}>
                                                         <Store
                                                             size={16}
-                                                            className="text-blue-600 dark:text-blue-400"
+                                                            className={stall.rental_status === 'terminated' ? 'text-slate-500' : 'text-blue-600 dark:text-blue-400'}
                                                         />
                                                     </div>
-                                                    <h3 className="font-semibold text-slate-800 dark:text-white">
-                                                        {stall.stall_number ||
-                                                            `Stall #${stall.stall_id}`}
-                                                    </h3>
+                                                    <div>
+                                                        <h3 className="font-semibold text-slate-800 dark:text-white">
+                                                            {stall.stall_number ||
+                                                                `Stall #${stall.stall_id}`}
+                                                        </h3>
+                                                        {stall.rental_status === 'terminated' && (
+                                                            <span className="text-xs text-red-600 dark:text-red-400 font-medium">
+                                                                Terminated on {stall.terminated_at} ({stall.termination_reason?.replace('_', ' ')})
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                 </div>
 
-                                                <Badge
-                                                    variant="outline"
-                                                    className={`h-6 px-3 rounded-full text-[10px] font-medium uppercase ${getStatusClassName(
-                                                        stall.status || '',
-                                                        stall.is_active ||
-                                                            false,
-                                                    )}`}
-                                                >
-                                                    {getStatusText(
-                                                        stall.status || '',
-                                                        stall.is_active ||
-                                                            false,
+                                                <div className="flex items-center gap-2">
+                                                    {stall.rental_status === 'terminated' ? (
+                                                        <Badge variant="destructive" className="h-6 px-3 rounded-full text-[10px] font-semibold uppercase">
+                                                            Terminated
+                                                        </Badge>
+                                                    ) : (
+                                                        <Badge
+                                                            variant="outline"
+                                                            className={`h-6 px-3 rounded-full text-[10px] font-medium uppercase ${getStatusClassName(
+                                                                stall.status || '',
+                                                                stall.is_active || false,
+                                                            )}`}
+                                                        >
+                                                            {getStatusText(
+                                                                stall.status || '',
+                                                                stall.is_active || false,
+                                                            )}
+                                                        </Badge>
                                                     )}
-                                                </Badge>
+                                                </div>
                                             </div>
 
                                             {/* STALL CARD CONTENT: TWO COLUMN LAYOUT */}
                                             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                                 {/* LEFT COLUMN: STALL DETAILS (2 COLUMNS × 3 ROWS) */}
-                                                <div className="md:col-span-2">
+                                                <div className="md:col-span-2 space-y-4">
                                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                         <DetailRow
                                                             label="Stall ID"
                                                             value={stall.stall_id?.toString()}
-                                                            icon={
-                                                                <Hash
-                                                                    size={14}
-                                                                />
-                                                            }
+                                                            icon={<Hash size={14} />}
                                                             size="lg"
                                                         />
 
                                                         <DetailRow
                                                             label="Establishment"
-                                                            value={
-                                                                stall.establishment
-                                                            }
-                                                            icon={
-                                                                <MapPin
-                                                                    size={14}
-                                                                />
-                                                            }
+                                                            value={stall.establishment}
+                                                            icon={<MapPin size={14} />}
                                                             size="lg"
                                                         />
 
                                                         <DetailRow
                                                             label="Location"
-                                                            value={
-                                                                stall.location
-                                                            }
-                                                            icon={
-                                                                <MapPin
-                                                                    size={14}
-                                                                />
-                                                            }
+                                                            value={stall.location}
+                                                            icon={<MapPin size={14} />}
                                                             size="lg"
                                                         />
 
                                                         <DetailRow
                                                             label="Rental Rate"
-                                                            value={formatRentalRate(
-                                                                stall.rental_rate,
-                                                            )}
-                                                            icon={
-                                                                <PhilippinePeso
-                                                                    size={14}
-                                                                />
-                                                            }
+                                                            value={formatRentalRate(stall.rental_rate)}
+                                                            icon={<PhilippinePeso size={14} />}
                                                             size="lg"
                                                         />
 
                                                         <DetailRow
                                                             label="Rental Period"
                                                             value={
-                                                                stall.start_date ||
-                                                                stall.end_date
+                                                                stall.start_date || stall.end_date
                                                                     ? `${stall.start_date} - ${stall.end_date}`
                                                                     : 'Not specified'
                                                             }
-                                                            icon={
-                                                                <Calendar
-                                                                    size={14}
-                                                                />
-                                                            }
+                                                            icon={<Calendar size={14} />}
                                                             size="lg"
                                                         />
 
@@ -225,24 +224,58 @@ export default function MyStall() {
                                                             label="Rental Status"
                                                             value={
                                                                 stall.rental_status
-                                                                    ? stall.rental_status
-                                                                          .charAt(
-                                                                              0,
-                                                                          )
-                                                                          .toUpperCase() +
-                                                                      stall.rental_status.slice(
-                                                                          1,
-                                                                      )
+                                                                    ? stall.rental_status.charAt(0).toUpperCase() + stall.rental_status.slice(1)
                                                                     : undefined
                                                             }
-                                                            icon={
-                                                                <FileText
-                                                                    size={14}
-                                                                />
-                                                            }
+                                                            icon={<FileText size={14} />}
                                                             size="lg"
                                                         />
                                                     </div>
+
+                                                    {/* TERMINATION REQUEST ACTION & STATUS BANNER */}
+                                                    {stall.rental_status === 'active' && (
+                                                        <div className="pt-3 border-t border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+                                                            {stall.termination_request_status === 'pending' ? (
+                                                                <div className="flex items-center gap-2 text-xs bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 p-2.5 rounded-lg border border-amber-200 dark:border-amber-800 w-full sm:w-auto">
+                                                                    <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
+                                                                    <span>Contract Termination Request is <strong>Pending Review</strong> by Market Supervisor.</span>
+                                                                </div>
+                                                            ) : stall.termination_request_status === 'rejected' ? (
+                                                                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 w-full bg-red-50 dark:bg-red-950/30 text-red-800 dark:text-red-300 p-2.5 rounded-lg border border-red-200 dark:border-red-900">
+                                                                    <div className="flex items-center gap-2 text-xs">
+                                                                        <XCircle className="h-4 w-4 text-red-600 shrink-0" />
+                                                                        <span>Request Rejected: <em>{stall.termination_request_rejection_reason}</em></span>
+                                                                    </div>
+                                                                    <Button
+                                                                        variant="outline"
+                                                                        size="sm"
+                                                                        className="text-xs h-7 border-red-300 text-red-700 hover:bg-red-100 dark:hover:bg-red-900/40"
+                                                                        onClick={() => {
+                                                                            setSelectedRentalIdForTermination(stall.rental_id || null);
+                                                                            setSelectedStallNumberForTermination(stall.stall_number || null);
+                                                                            setIsTerminationDialogOpen(true);
+                                                                        }}
+                                                                    >
+                                                                        Re-request Termination
+                                                                    </Button>
+                                                                </div>
+                                                            ) : (
+                                                                <Button
+                                                                    variant="outline"
+                                                                    size="sm"
+                                                                    className="text-xs h-8 text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200 dark:border-red-900 dark:hover:bg-red-950/40 font-medium gap-1.5"
+                                                                    onClick={() => {
+                                                                        setSelectedRentalIdForTermination(stall.rental_id || null);
+                                                                        setSelectedStallNumberForTermination(stall.stall_number || null);
+                                                                        setIsTerminationDialogOpen(true);
+                                                                    }}
+                                                                >
+                                                                    <FileText className="h-3.5 w-3.5" />
+                                                                    Request End of Contract
+                                                                </Button>
+                                                            )}
+                                                        </div>
+                                                    )}
                                                 </div>
 
                                                 {/* RIGHT COLUMN: QR CODE */}
@@ -310,6 +343,13 @@ export default function MyStall() {
                     </div>
                 </div>
             </div>
+
+            <RequestTerminationDialog
+                isOpen={isTerminationDialogOpen}
+                onClose={() => setIsTerminationDialogOpen(false)}
+                rentalId={selectedRentalIdForTermination}
+                stallNumber={selectedStallNumberForTermination}
+            />
         </AppSidebarLayout>
     );
 }

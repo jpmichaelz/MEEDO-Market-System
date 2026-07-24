@@ -21,7 +21,8 @@ use App\Http\Controllers\MarketSupervisor\RentalApplication\UpdateRentalApplicat
 use App\Http\Controllers\MarketSupervisor\RentalApplication\ViewRentalApplicationsController;
 use App\Http\Controllers\MarketSupervisor\StallMappingController;
 use App\Http\Controllers\MarketSupervisor\UpdateApprovalController;
-// === MARKET SUPERVISOR ===
+use App\Http\Controllers\MarketSupervisor\StallRental\HandleTerminationRequestController;
+use App\Http\Controllers\MarketSupervisor\StallRental\TerminateStallRentalController;
 use App\Http\Controllers\MarketSupervisor\VendorManagement\DeleteVendorController;
 use App\Http\Controllers\MarketSupervisor\VendorManagement\VendorController;
 use App\Http\Controllers\MarketSupervisor\VendorManagement\VendorDetailsController;
@@ -39,6 +40,7 @@ use App\Http\Controllers\Vendor\MyStall\MyStallController;
 use App\Http\Controllers\Vendor\RentalApplication\DeleteRentalApplicationController;
 use App\Http\Controllers\Vendor\RentalApplication\ShowRentalApplicationController;
 use App\Http\Controllers\Vendor\RentalApplication\StoreRentalApplicationController;
+use App\Http\Controllers\Vendor\StallRental\RequestTerminationController;
 use App\Http\Controllers\Vendor\VendorPaymentController\PaymentHistoryController;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -174,6 +176,10 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
     Route::get('walk-in/export', [WalkInController::class, 'export'])->name('walk-in.export');
     Route::post('walk-in/import', [WalkInController::class, 'import'])->name('walk-in.import');
     Route::post('walk-in/confirm', [WalkInController::class, 'confirmImport'])->name('walk-in.confirm');
+
+    // Contract Termination
+    Route::patch('stall-rentals/{rental}/terminate', TerminateStallRentalController::class)->name('stall-rentals.terminate');
+    Route::patch('stall-rentals/{rental}/termination-request', HandleTerminationRequestController::class)->name('stall-rentals.handle-termination-request');
 });
 
 // For Vendor Routing
@@ -214,6 +220,9 @@ Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->g
     // My Stall and QR Code Routing
     Route::get('mystall', [MyStallController::class, 'index'])->name('mystall.index');
     Route::get('vendorqrcode', GetQRCodeController::class)->name('vendorqrcode.index');
+
+    // Contract Termination Request
+    Route::post('stall-rentals/{rental}/request-termination', RequestTerminationController::class)->name('stall-rentals.request-termination');
 });
 
 // For Revenue Clerk Collector Routing

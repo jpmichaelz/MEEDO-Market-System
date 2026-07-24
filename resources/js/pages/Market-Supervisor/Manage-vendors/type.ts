@@ -11,6 +11,7 @@ export interface vendor extends Record<string, unknown> {
     stall_status?: string;
     establishment?: string;
     rental_status?: string;
+    pending_termination_requests?: number;
     // Fields from vendors table (selected in controller)
     vendor_first_name?: string;
     vendor_last_name?: string;

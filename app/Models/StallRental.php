@@ -26,6 +26,16 @@ class StallRental extends Model
         'notes',
         'current_balance',
         'last_bill_generated_date',
+        'terminated_at',
+        'termination_reason',
+        'termination_notes',
+        'terminated_by',
+        'termination_requested_at',
+        'termination_requested_by',
+        'termination_request_status',
+        'termination_request_rejection_reason',
+        'balance_override',
+        'balance_override_notes',
     ];
 
     protected $casts = [
@@ -33,6 +43,9 @@ class StallRental extends Model
         'start_date' => 'date',
         'end_date' => 'date',
         'last_bill_generated_date' => 'date',
+        'terminated_at' => 'datetime',
+        'termination_requested_at' => 'datetime',
+        'balance_override' => 'boolean',
         'monthly_rent' => 'decimal:2',
         'current_balance' => 'decimal:2',
     ];
@@ -45,6 +58,36 @@ class StallRental extends Model
     public function stall()
     {
         return $this->belongsTo(Stall::class, 'stall_id', 'stall_id');
+    }
+
+    public function terminatedByUser()
+    {
+        return $this->belongsTo(User::class, 'terminated_by', 'user_id');
+    }
+
+    public function terminationRequestedByUser()
+    {
+        return $this->belongsTo(User::class, 'termination_requested_by', 'user_id');
+    }
+
+    public function isTerminated(): bool
+    {
+        return $this->rental_status === 'terminated';
+    }
+
+    public function canBeTerminated(): bool
+    {
+        return $this->rental_status === 'active';
+    }
+
+    public function hasPendingTerminationRequest(): bool
+    {
+        return $this->termination_request_status === 'pending';
+    }
+
+    public function hasOutstandingBalance(): bool
+    {
+        return $this->calculateOutstandingBalance() > 0;
     }
 
     public function rentalApplication()

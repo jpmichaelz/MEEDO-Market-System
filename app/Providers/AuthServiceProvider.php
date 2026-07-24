@@ -4,9 +4,11 @@ namespace App\Providers;
 
 use App\Models\RentalApplication;
 use App\Models\Stall;
+use App\Models\StallRental;
 use App\Models\Vendor;
 use App\Policies\RentalApplicationPolicy;
 use App\Policies\StallPolicy;
+use App\Policies\StallRentalPolicy;
 use App\Policies\VendorPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
@@ -22,6 +24,7 @@ class AuthServiceProvider extends ServiceProvider
         Stall::class => StallPolicy::class,
         Vendor::class => VendorPolicy::class,
         RentalApplication::class => RentalApplicationPolicy::class,
+        StallRental::class => StallRentalPolicy::class,
     ];
 
     /**

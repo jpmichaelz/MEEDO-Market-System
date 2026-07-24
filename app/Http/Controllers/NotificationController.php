@@ -55,16 +55,10 @@ class NotificationController extends Controller
             ];
         });
 
-        // Get role-based static notifications (for demo/backward compatibility)
-        $staticNotifications = $this->getStaticNotificationsByRole($user->role);
-
-        // Merge and return
-        $allNotifications = array_merge($transformedDbNotifications->toArray(), $staticNotifications);
-
         return response()->json([
-            'notifications' => $allNotifications,
+            'notifications' => $transformedDbNotifications,
             'unread_count' => $this->notificationService->getUnreadCount($user),
-            'total' => count($allNotifications),
+            'total' => $transformedDbNotifications->count(),
         ]);
     }
 
@@ -175,76 +169,6 @@ class NotificationController extends Controller
 
         Session::put($sessionKey, $notifications);
         Session::save();
-    }
-
-    /**
-     * Get static notifications based on user role (for demo/backward compatibility)
-     */
-    private function getStaticNotificationsByRole(string|UserRole $role): array
-    {
-        // Convert enum to string if needed
-        $roleValue = $role instanceof UserRole ? $role->value : $role;
-
-        switch ($roleValue) {
-            case 'vendor':
-                return [
-                    [
-                        'id' => uniqid(),
-                        'title' => 'Payment Reminder',
-                        'message' => 'Your monthly rental payment is due in 3 days. Please pay on time to avoid late fees.',
-                        'time' => '2 hours ago',
-                        'type' => 'payment',
-                        'read' => false,
-                    ],
-                    [
-                        'id' => uniqid(),
-                        'title' => 'Market Update',
-                        'message' => 'New market policies have been updated. Please review the changes.',
-                        'time' => 'Yesterday',
-                        'type' => 'system',
-                        'read' => true,
-                    ],
-                ];
-
-            case 'market_supervisor':
-                return [
-                    [
-                        'id' => uniqid(),
-                        'title' => 'System Update',
-                        'message' => 'Market management system has been updated to version 2.1.0.',
-                        'time' => 'Yesterday',
-                        'type' => 'system',
-                        'read' => true,
-                    ],
-                ];
-
-            case 'head':
-                return [
-                    [
-                        'id' => uniqid(),
-                        'title' => 'System Maintenance',
-                        'message' => 'Scheduled system maintenance will occur this weekend from 2AM to 6AM.',
-                        'time' => '3 hours ago',
-                        'type' => 'system',
-                        'read' => false,
-                    ],
-                ];
-
-            case 'revenue_clerk_collector':
-                return [
-                    [
-                        'id' => uniqid(),
-                        'title' => 'Payment Processing Alert',
-                        'message' => '5 payments are pending processing for this month.',
-                        'time' => '1 hour ago',
-                        'type' => 'payment',
-                        'read' => false,
-                    ],
-                ];
-
-            default:
-                return [];
-        }
     }
 
     /**

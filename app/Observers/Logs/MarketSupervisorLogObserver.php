@@ -5,6 +5,7 @@ namespace App\Observers\Logs;
 use App\Models\ActivityLog;
 use App\Models\LetterOfIntent;
 use App\Models\RentalApplication;
+use App\Models\StallRental;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Services\ActivityLogger;
@@ -47,6 +48,28 @@ class MarketSupervisorLogObserver
             subjectType: Vendor::class,
             subjectId: $vendor->vendor_id,
             description: self::vendorActionDescription($vendor, 'rejected'),
+            user: self::resolveUser($reviewedBy)
+        );
+    }
+
+    public static function terminatedStallRental(StallRental $rental, int $reviewedBy): ActivityLog
+    {
+        $rental->loadMissing(['vendor', 'stall']);
+        $vendor = $rental->vendor;
+        $vendorName = $vendor ? self::vendorName($vendor) : 'Unknown vendor';
+        $stallNumber = $rental->stall?->stall_number ?? "Stall #{$rental->stall_id}";
+        $reasonFormatted = ucfirst(str_replace('_', ' ', $rental->termination_reason ?? 'voluntary'));
+
+        $desc = "Terminated stall contract for {$vendorName} ({$stallNumber}). Reason: {$reasonFormatted}";
+        if ($rental->balance_override) {
+            $desc .= " (Balance Override: {$rental->balance_override_notes})";
+        }
+
+        return ActivityLogger::log(
+            action: 'stall_rental_terminated',
+            subjectType: StallRental::class,
+            subjectId: $rental->rental_id,
+            description: $desc,
             user: self::resolveUser($reviewedBy)
         );
     }

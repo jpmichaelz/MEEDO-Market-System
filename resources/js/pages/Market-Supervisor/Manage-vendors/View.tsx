@@ -1,6 +1,6 @@
 import { FileText, Store, User } from 'lucide-react';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import {
     Dialog,
@@ -97,6 +97,17 @@ export function ViewVendorModal({
             .join('');
     }, [fullName]);
 
+    const hasPendingTermination =
+        (vendor?.pending_termination_requests ?? 0) > 0 ||
+        !!(vendor as any)?.pending_termination_request;
+
+    // Auto-switch to stalls tab when vendor has a pending contract termination request
+    useEffect(() => {
+        if (open && hasPendingTermination) {
+            setActiveTab('stalls');
+        }
+    }, [open, hasPendingTermination]);
+
     const resetOnClose = useCallback(
         (newOpen: boolean) => {
             onOpenChange(newOpen);
@@ -143,19 +154,22 @@ export function ViewVendorModal({
                 key: 'profile' as const,
                 label: 'Profile',
                 icon: <User size={11} />,
+                badge: false,
             },
             {
                 key: 'documents' as const,
                 label: 'Docs',
                 icon: <FileText size={11} />,
+                badge: false,
             },
             {
                 key: 'stalls' as const,
                 label: 'Stalls',
                 icon: <Store size={11} />,
+                badge: hasPendingTermination,
             },
         ],
-        [],
+        [hasPendingTermination],
     );
 
     return (
@@ -211,15 +225,19 @@ export function ViewVendorModal({
                                     <button
                                         key={tab.key}
                                         onClick={() => handleTabClick(tab.key)}
-                                        className={`flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-all duration-200 ${activeTab === tab.key
-                                            ? 'bg-white text-blue-700 shadow-sm'
-                                            : 'text-blue-100 hover:bg-white/10 hover:text-white'
-                                            }`}
+                                        className={`relative flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-all duration-200 ${
+                                            activeTab === tab.key
+                                                ? 'bg-white text-blue-700 shadow-sm'
+                                                : 'text-blue-100 hover:bg-white/10 hover:text-white'
+                                        }`}
                                     >
                                         {tab.icon}
                                         <span className="hidden xs:inline sm:inline">
                                             {tab.label}
                                         </span>
+                                        {tab.badge && (
+                                            <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white" />
+                                        )}
                                     </button>
                                 ))}
                             </div>

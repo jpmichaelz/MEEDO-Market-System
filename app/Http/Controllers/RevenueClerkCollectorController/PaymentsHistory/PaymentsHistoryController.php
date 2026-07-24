@@ -29,6 +29,7 @@ class PaymentsHistoryController extends Controller
                     $query->with([
                         'stall.section',
                         'stall.establishment',
+                        'rentalBills',
                         'rentalPayments' => function ($paymentQuery) {
                             $paymentQuery->with('recordedBy')
                                 ->orderByDesc('payment_date')
@@ -59,6 +60,7 @@ class PaymentsHistoryController extends Controller
             'contact_number' => $vendor->contact_number,
             'account_status' => $vendor->account_status,
             'approval_status' => $vendor->approval_status,
+            'payer_rating' => $this->computePayerRating($vendor),
             'user' => $vendor->user ? [
                 'id' => $vendor->user->user_id,
                 'username' => $vendor->user->username,
@@ -68,6 +70,45 @@ class PaymentsHistoryController extends Controller
                 ->map(fn (StallRental $rental) => $this->mapActiveStall($rental))
                 ->values(),
         ];
+    }
+
+    /**
+     * Compute a payer rating from ALL historical bills across active stall rentals.
+     */
+    private function computePayerRating(Vendor $vendor): string
+    {
+        $bills = $vendor->stallRentals->flatMap->rentalBills;
+
+        if ($bills->isEmpty()) {
+            $statuses = $vendor->stallRentals->pluck('payment_status')->map(fn ($s) => strtolower((string) $s));
+            if ($statuses->isNotEmpty()) {
+                if ($statuses->every(fn ($s) => in_array($s, ['paid', 'completed']))) {
+                    return 'good';
+                }
+                if ($statuses->contains(fn ($s) => in_array($s, ['overdue', 'unpaid']))) {
+                    return 'bad';
+                }
+            }
+            return 'neutral';
+        }
+
+        $total = $bills->count();
+        $paidCount = $bills->where('status', 'paid')->count();
+        $overdueCount = $bills->where('status', 'overdue')->count();
+
+        $hasCurrentOverdue = $overdueCount > 0;
+        $paidRatio = $paidCount / $total;
+        $overdueRatio = $overdueCount / $total;
+
+        if ($hasCurrentOverdue || $overdueRatio > 0.5) {
+            return 'bad';
+        }
+
+        if ($paidRatio >= 0.8) {
+            return 'good';
+        }
+
+        return 'neutral';
     }
 
     /**

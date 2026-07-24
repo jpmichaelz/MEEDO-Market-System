@@ -25,7 +25,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-import type { RentalApplication } from '../RentalApplicationTableList';
+import type { RentalApplication } from '../types';
 
 interface ApproveConfirmationDialogProps {
     open: boolean;
@@ -74,10 +74,11 @@ export const ApproveConfirmationDialog: React.FC<
                     <div className="flex items-center justify-center gap-2">
                         {/* Icon with subtle background */}
                         <div
-                            className={`flex h-10 w-10 items-center justify-center rounded-full ${isApproving
-                                ? 'bg-green-100 text-green-600 border border-green-200'
-                                : 'bg-amber-100 text-amber-600 border border-amber-200'
-                                }`}
+                            className={`flex h-10 w-10 items-center justify-center rounded-full ${
+                                isApproving
+                                    ? 'bg-green-100 text-green-600 border border-green-200'
+                                    : 'bg-amber-100 text-amber-600 border border-amber-200'
+                            }`}
                         >
                             {isApproving ? (
                                 <CheckCircle className="h-5 w-5" />
@@ -195,12 +196,13 @@ export const ApproveConfirmationDialog: React.FC<
                                     Notes (Optional)
                                 </Label>
                                 <span
-                                    className={`text-xs font-medium ${notes.length > 800
-                                        ? 'text-red-500'
-                                        : notes.length > 600
-                                            ? 'text-amber-500'
-                                            : 'text-muted-foreground'
-                                        }`}
+                                    className={`text-xs font-medium ${
+                                        notes.length > 800
+                                            ? 'text-red-500'
+                                            : notes.length > 600
+                                              ? 'text-amber-500'
+                                              : 'text-muted-foreground'
+                                    }`}
                                 >
                                     {notes.length}/1000
                                 </span>
@@ -227,10 +229,11 @@ export const ApproveConfirmationDialog: React.FC<
 
                 {/* Action Warning */}
                 <div
-                    className={`rounded-lg border p-3 text-lg ${isApproving
-                        ? 'bg-green-50 border-green-200 text-green-800'
-                        : 'bg-amber-50 border-amber-200 text-amber-800'
-                        }`}
+                    className={`rounded-lg border p-3 text-lg ${
+                        isApproving
+                            ? 'bg-green-50 border-green-200 text-green-800'
+                            : 'bg-amber-50 border-amber-200 text-amber-800'
+                    }`}
                 >
                     <div className="flex items-start gap-2">
                         {isApproving ? (
@@ -264,10 +267,11 @@ export const ApproveConfirmationDialog: React.FC<
 
                     <Button
                         onClick={handleConfirm}
-                        className={`flex-1 font-medium ${isApproving
-                            ? 'bg-green-600 hover:bg-green-700 border-green-600'
-                            : 'bg-amber-600 hover:bg-amber-700 border-amber-600'
-                            } text-white`}
+                        className={`flex-1 font-medium ${
+                            isApproving
+                                ? 'bg-green-600 hover:bg-green-700 border-green-600'
+                                : 'bg-amber-600 hover:bg-amber-700 border-amber-600'
+                        } text-white`}
                     >
                         {isApproving ? (
                             <>

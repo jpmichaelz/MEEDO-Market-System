@@ -32,6 +32,12 @@ class VendorController extends Controller
             ->select('vendor_id', DB::raw('MAX(created_at) as latest_created_at'))
             ->groupBy('vendor_id');
 
+        // Subquery: count of pending termination requests for this vendor
+        $pendingTerminationSub = DB::table('stall_rentals')
+            ->select('vendor_id', DB::raw('COUNT(*) as pending_termination_requests'))
+            ->where('termination_request_status', 'pending')
+            ->groupBy('vendor_id');
+
         $query = User::leftJoin('vendors', 'users.user_id', '=', 'vendors.user_id')
             ->leftJoinSub($latestRentalApps, 'latest_rental_apps', 'latest_rental_apps.vendor_id', '=', 'vendors.vendor_id')
             ->leftJoin('rental_applications', function ($join) {
@@ -40,7 +46,12 @@ class VendorController extends Controller
             })
             ->leftJoin('stalls', 'stalls.stall_id', '=', 'rental_applications.stall_id')
             ->leftJoin('establishments', 'establishments.id', '=', 'stalls.establishment_id')
-            ->with(['vendor', 'vendor.letterOfIntent.reviewer'])
+            ->leftJoinSub($pendingTerminationSub, 'term_counts', 'term_counts.vendor_id', '=', 'vendors.vendor_id')
+            ->with([
+                'vendor',
+                'vendor.letterOfIntent.reviewer',
+                'vendor.stallRentals.stall.establishment',
+            ])
             ->where('role', UserRole::VENDOR)
             ->select(
                 'users.*',
@@ -63,7 +74,8 @@ class VendorController extends Controller
                 'stalls.status as stall_status',
                 'establishments.name as establishment',
                 'rental_applications.application_status as rental_status',
-                DB::raw('TIMESTAMPDIFF(YEAR, vendors.birthdate, CURDATE()) as age')
+                DB::raw('TIMESTAMPDIFF(YEAR, vendors.birthdate, CURDATE()) as age'),
+                DB::raw('COALESCE(term_counts.pending_termination_requests, 0) as pending_termination_requests')
             );
 
         // Apply search filter (search in users table and vendors table)
@@ -89,28 +101,69 @@ class VendorController extends Controller
             END '.$sortDirection);
         }
 
+        $paginated = $query->paginate(10);
+
+        // Transform paginated items to attach active_stalls and pending_termination_request
+        $paginated->getCollection()->transform(function ($u) {
+            $rentals = $u->vendor?->stallRentals ?? collect();
+
+            $activeStalls = $rentals
+                ->where('rental_status', 'active')
+                ->map(function ($sr) {
+                    return [
+                        'rental_id' => $sr->rental_id,
+                        'stall_id' => $sr->stall_id,
+                        'stall_number' => $sr->stall?->stall_number ?? 'N/A',
+                        'establishment_name' => $sr->stall?->establishment?->name ?? 'N/A',
+                        'monthly_rent' => (float) $sr->monthly_rent,
+                        'outstanding_balance' => (float) $sr->current_balance,
+                        'has_balance' => (float) $sr->current_balance > 0,
+                        'start_date' => $sr->start_date ? $sr->start_date->format('M d, Y') : 'N/A',
+                        'end_date' => $sr->end_date ? $sr->end_date->format('M d, Y') : 'N/A',
+                    ];
+                })->values()->toArray();
+
+            $pendingTerm = $rentals
+                ->where('termination_request_status', 'pending')
+                ->first();
+
+            $pendingTerminationRequest = $pendingTerm ? [
+                'rental_id' => $pendingTerm->rental_id,
+                'stall_id' => $pendingTerm->stall_id,
+                'stall_number' => $pendingTerm->stall?->stall_number ?? 'N/A',
+                'vendor_name' => trim(($u->vendor?->first_name ?? $u->first_name ?? '').' '.($u->vendor?->last_name ?? $u->last_name ?? '')),
+                'vendor_id' => $u->vendor?->vendor_id ?? $u->user_id,
+                'requested_at' => $pendingTerm->termination_requested_at ? $pendingTerm->termination_requested_at->format('M d, Y g:i A') : 'N/A',
+                'reason' => $pendingTerm->termination_reason ?? 'voluntary',
+                'notes' => $pendingTerm->termination_notes,
+                'outstanding_balance' => (float) $pendingTerm->current_balance,
+            ] : null;
+
+            $u->active_stalls = $activeStalls;
+            $u->pending_termination_request = $pendingTerminationRequest;
+
+            return $u;
+        });
+
         // Check if this is an API request from our React component
         $isApiRequest = $request->header('X-Requested-With') === 'XMLHttpRequest' &&
             $request->header('Accept') === 'application/json';
-        $hasFilters = $request->hasAny(['search', 'sort', 'approval_status']);
 
         if ($isApiRequest) {
-            $vendors = $query->paginate(10);
-
             return response()->json([
-                'vendors' => $vendors->items(),
+                'vendors' => $paginated->items(),
                 'pagination' => [
-                    'current_page' => $vendors->currentPage(),
-                    'last_page' => $vendors->lastPage(),
-                    'per_page' => $vendors->perPage(),
-                    'total' => $vendors->total(),
+                    'current_page' => $paginated->currentPage(),
+                    'last_page' => $paginated->lastPage(),
+                    'per_page' => $paginated->perPage(),
+                    'total' => $paginated->total(),
                 ],
             ]);
         }
 
         // For regular page requests, return the Inertia page with initial data
         return Inertia::render('Market-Supervisor/Manage-vendors/Index', [
-            'initialVendors' => $query->paginate(10),
+            'initialVendors' => $paginated,
         ]);
     }
 

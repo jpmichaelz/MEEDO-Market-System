@@ -1,14 +1,22 @@
 export type StallDetails = {
+    rental_id?: number;
     stall_id?: number | string;
     stall_number?: string;
     establishment?: string;
     location?: string;
     rental_rate?: number | string;
+    outstanding_balance?: number;
     status?: string;
     rental_status?: string;
     start_date?: string;
     end_date?: string;
     is_active?: boolean;
+    terminated_at?: string;
+    termination_reason?: string;
+    termination_notes?: string;
+    termination_request_status?: 'none' | 'pending' | 'approved' | 'rejected';
+    termination_requested_at?: string;
+    termination_request_rejection_reason?: string;
 };
 
 export type VendorQrCode = {

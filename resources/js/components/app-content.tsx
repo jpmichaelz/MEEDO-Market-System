@@ -1,4 +1,3 @@
-import * as React from 'react';
 import {
     DashboardSkeleton,
     DualPanelSkeleton,
@@ -9,6 +8,7 @@ import {
 } from '@/components/ui/loading/skeleton-patterns';
 import { SidebarInset } from '@/components/ui/sidebar';
 import { useOptimisticNavigation } from '@/lib/optimistic-navigation';
+import * as React from 'react';
 
 type Props = React.ComponentProps<'main'> & {
     variant?: 'header' | 'sidebar';
@@ -64,8 +64,8 @@ export function AppContent({ variant = 'header', children, ...props }: Props) {
 
     if (variant === 'sidebar') {
         return (
-            <SidebarInset className="bg-gray-50" {...props}>
-                <div className="flex-1">{content}</div>
+            <SidebarInset className="bg-gray-50 min-w-0" {...props}>
+                <div className="flex-1 min-w-0">{content}</div>
             </SidebarInset>
         );
     }

@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\UserRole;
 use App\Models\RentalApplication;
 use App\Models\User;
 
@@ -12,7 +13,7 @@ class RentalApplicationPolicy
      */
     public function viewAny(User $user): bool
     {
-        return in_array($user->role, ['market_supervisor', 'head']);
+        return in_array($user->role, [UserRole::SUPERVISOR, UserRole::HEAD], true);
     }
 
     /**
@@ -21,17 +22,17 @@ class RentalApplicationPolicy
     public function view(User $user, RentalApplication $application): bool
     {
         // Vendors can view their own applications
-        if ($user->role === 'vendor' && $application->vendor->user_id === $user->user_id) {
+        if ($user->role === UserRole::VENDOR && $application->vendor->user_id === $user->user_id) {
             return true;
         }
 
         // Market supervisors can view applications for vendors they manage
-        if ($user->role === 'market_supervisor' && $application->vendor->supervisor_id === $user->user_id) {
+        if ($user->role === UserRole::SUPERVISOR && $application->vendor->supervisor_id === $user->user_id) {
             return true;
         }
 
         // Head can view all applications
-        return $user->role === 'head';
+        return $user->role === UserRole::HEAD;
     }
 
     /**
@@ -39,7 +40,7 @@ class RentalApplicationPolicy
      */
     public function create(User $user): bool
     {
-        return $user->role === 'vendor';
+        return $user->role === UserRole::VENDOR;
     }
 
     /**
@@ -48,12 +49,12 @@ class RentalApplicationPolicy
     public function update(User $user, RentalApplication $application): bool
     {
         // Market supervisors can update applications for vendors they manage
-        if ($user->role === 'market_supervisor' && $application->vendor->supervisor_id === $user->user_id) {
+        if ($user->role === UserRole::SUPERVISOR && $application->vendor->supervisor_id === $user->user_id) {
             return true;
         }
 
         // Head can update all applications
-        return $user->role === 'head';
+        return $user->role === UserRole::HEAD;
     }
 
     /**
@@ -62,13 +63,13 @@ class RentalApplicationPolicy
     public function delete(User $user, RentalApplication $application): bool
     {
         // Vendors can delete their own draft applications
-        if ($user->role === 'vendor' &&
+        if ($user->role === UserRole::VENDOR &&
             $application->vendor->user_id === $user->user_id &&
             $application->application_status === 'draft') {
             return true;
         }
 
         // Head can delete any application
-        return $user->role === 'head';
+        return $user->role === UserRole::HEAD;
     }
 }

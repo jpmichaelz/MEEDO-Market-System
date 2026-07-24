@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use App\Models\Vendor;
 
@@ -12,7 +13,7 @@ class VendorPolicy
      */
     public function viewAny(User $user): bool
     {
-        return in_array($user->role, ['market_supervisor', 'head']);
+        return in_array($user->role, [UserRole::SUPERVISOR, UserRole::HEAD], true);
     }
 
     /**
@@ -21,17 +22,17 @@ class VendorPolicy
     public function view(User $user, Vendor $vendor): bool
     {
         // Users can view their own vendor profile
-        if ($user->role === 'vendor' && $vendor->user_id === $user->user_id) {
+        if ($user->role === UserRole::VENDOR && $vendor->user_id === $user->user_id) {
             return true;
         }
 
         // Market supervisors can view vendors they manage
-        if ($user->role === 'market_supervisor' && $vendor->supervisor_id === $user->user_id) {
+        if ($user->role === UserRole::SUPERVISOR && $vendor->supervisor_id === $user->user_id) {
             return true;
         }
 
         // Head can view all vendors
-        return $user->role === 'head';
+        return $user->role === UserRole::HEAD;
     }
 
     /**
@@ -40,12 +41,12 @@ class VendorPolicy
     public function update(User $user, Vendor $vendor): bool
     {
         // Market supervisors can update vendors they manage
-        if ($user->role === 'market_supervisor' && $vendor->supervisor_id === $user->user_id) {
+        if ($user->role === UserRole::SUPERVISOR && $vendor->supervisor_id === $user->user_id) {
             return true;
         }
 
         // Head can update all vendors
-        return $user->role === 'head';
+        return $user->role === UserRole::HEAD;
     }
 
     /**
@@ -53,7 +54,7 @@ class VendorPolicy
      */
     public function approve(User $user, Vendor $vendor): bool
     {
-        return $user->role === 'market_supervisor' && $vendor->supervisor_id === $user->user_id;
+        return $user->role === UserRole::SUPERVISOR && $vendor->supervisor_id === $user->user_id;
     }
 
     /**
@@ -61,7 +62,7 @@ class VendorPolicy
      */
     public function reject(User $user, Vendor $vendor): bool
     {
-        return $user->role === 'market_supervisor' && $vendor->supervisor_id === $user->user_id;
+        return $user->role === UserRole::SUPERVISOR && $vendor->supervisor_id === $user->user_id;
     }
 
     /**
@@ -69,6 +70,6 @@ class VendorPolicy
      */
     public function delete(User $user, Vendor $vendor): bool
     {
-        return $user->role === 'head';
+        return $user->role === UserRole::HEAD;
     }
 }

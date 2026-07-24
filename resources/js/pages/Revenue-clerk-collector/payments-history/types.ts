@@ -38,6 +38,8 @@ export interface ActiveStall {
     payments: StallPayment[];
 }
 
+export type PayerRating = 'good' | 'bad' | 'neutral';
+
 export interface VendorPaymentRow {
     id: number;
     first_name: string;
@@ -46,6 +48,7 @@ export interface VendorPaymentRow {
     contact_number: string;
     account_status: string;
     approval_status: string;
+    payer_rating: PayerRating;
     user: {
         id: number;
         username: string;
@@ -57,6 +60,7 @@ export interface VendorPaymentRow {
 export type VendorPaymentFilters = {
     search: string;
     alphabeticalSort: '' | 'asc' | 'desc';
+    payerRating: '' | PayerRating;
 };
 
 export type PaymentFilters = VendorPaymentFilters;

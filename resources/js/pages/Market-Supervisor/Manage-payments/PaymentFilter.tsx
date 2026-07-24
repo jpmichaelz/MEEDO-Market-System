@@ -36,27 +36,29 @@ export default function PaymentFilter({
 }: PaymentFilterProps) {
     return (
         <div className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3 sm:py-4 transition-colors duration-300">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between flex-wrap gap-3 sm:gap-4">
                 <SearchBarFilter
                     value={filters.search}
                     onChange={(value) => onFilterChange('search', value)}
                     placeholder="Search vendors by name or email..."
-                    className="w-full"
+                    className="w-full sm:w-72 md:w-80 flex-1 sm:flex-none"
                 />
-                <StatusFilter
-                    value={filters.payerRating}
-                    onChange={(value) => onFilterChange('payerRating', value)}
-                    options={payerRatingOptions}
-                    emptyLabel="Payer Rating"
-                    className="cursor-pointer"
-                />
-                <AlphabeticalSortFilter
-                    value={filters.alphabeticalSort}
-                    onChange={(value) =>
-                        onFilterChange('alphabeticalSort', value)
-                    }
-                    className="cursor-pointer"
-                />
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <StatusFilter
+                        value={filters.payerRating}
+                        onChange={(value) => onFilterChange('payerRating', value)}
+                        options={payerRatingOptions}
+                        emptyLabel="Payer Rating"
+                        className="cursor-pointer"
+                    />
+                    <AlphabeticalSortFilter
+                        value={filters.alphabeticalSort}
+                        onChange={(value) =>
+                            onFilterChange('alphabeticalSort', value)
+                        }
+                        className="cursor-pointer"
+                    />
+                </div>
             </div>
         </div>
     );

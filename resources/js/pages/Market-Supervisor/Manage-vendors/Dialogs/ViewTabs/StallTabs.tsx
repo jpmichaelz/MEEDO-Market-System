@@ -1,6 +1,9 @@
-import { Calendar, MapPin, Store } from 'lucide-react';
-import React from 'react';
+import { AlertTriangle, Calendar, FileText, MapPin, Store } from 'lucide-react';
+import React, { useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { getStallStatusSvg } from '@/utils/stallStatus';
+import { TerminateContractDialog, ActiveStallRentalItem } from '../TerminateContractDialog';
+import { TerminationRequestReviewDialog, PendingTerminationRequestItem } from '../TerminationRequestReviewDialog';
 import type { vendor } from '../../type';
 
 function Field({
@@ -49,20 +52,80 @@ interface StallTabsProps {
 export const StallTabs = React.memo(function StallTabs({
     vendor,
 }: StallTabsProps) {
+    const [terminateDialogOpen, setTerminateDialogOpen] = useState(false);
+    const [reviewDialogOpen, setReviewDialogOpen] = useState(false);
+    const [selectedReviewRequest, setSelectedReviewRequest] = useState<PendingTerminationRequestItem | null>(null);
+
     const stallNumber = vendor?.stall_number ?? vendor?.vendor?.stall_number;
     const stallStatus = vendor?.stall_status ?? 'available';
     const isOccupied = stallStatus === 'occupied';
     const stallImagePath = getStallStatusSvg(stallStatus, isOccupied);
 
+    const fullName = [
+        vendor?.vendor_first_name ?? vendor?.vendor?.first_name ?? '',
+        vendor?.vendor_last_name ?? vendor?.vendor?.last_name ?? '',
+    ].filter(Boolean).join(' ') || 'Vendor';
+
+    // Mock/extracted active rentals list for the dialog
+    const activeStallsData: ActiveStallRentalItem[] = (vendor as any)?.active_stalls ?? (
+        stallNumber ? [{
+            rental_id: (vendor as any)?.rental_id ?? 1,
+            stall_id: (vendor as any)?.stall_id ?? 1,
+            stall_number: stallNumber,
+            establishment_name: vendor?.establishment,
+            monthly_rent: (vendor as any)?.rental_rate ?? 0,
+            outstanding_balance: (vendor as any)?.outstanding_balance ?? 0,
+            has_balance: ((vendor as any)?.outstanding_balance ?? 0) > 0,
+            start_date: (vendor as any)?.start_date ?? 'N/A',
+            end_date: (vendor as any)?.end_date ?? 'N/A',
+        }] : []
+    );
+
+    const pendingRequestData: PendingTerminationRequestItem | null = (vendor as any)?.pending_termination_request ?? null;
+
     return (
         <div className="flex flex-col gap-3">
+            {/* Pending Request Alert Banner */}
+            {pendingRequestData && (
+                <div className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/40 p-3 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-amber-900 dark:text-amber-200">
+                        <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
+                        <span>Vendor requested contract termination for <strong>Stall {pendingRequestData.stall_number}</strong>.</span>
+                    </div>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        className="text-xs h-7 bg-amber-600 hover:bg-amber-700 text-white border-none gap-1 font-semibold"
+                        onClick={() => {
+                            setSelectedReviewRequest(pendingRequestData);
+                            setReviewDialogOpen(true);
+                        }}
+                    >
+                        Review Request
+                    </Button>
+                </div>
+            )}
+
             {/* Stall Information Card */}
             <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
-                <div className="flex items-center gap-2 px-4 py-2.5 bg-blue-50 dark:bg-blue-950/30 border-b border-blue-100 dark:border-blue-900/40">
-                    <Store size={13} className="text-blue-500" />
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                        Stall Information
-                    </span>
+                <div className="flex items-center justify-between px-4 py-2.5 bg-blue-50 dark:bg-blue-950/30 border-b border-blue-100 dark:border-blue-900/40">
+                    <div className="flex items-center gap-2">
+                        <Store size={13} className="text-blue-500" />
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                            Stall Information
+                        </span>
+                    </div>
+
+                    {stallNumber && (
+                        <Button
+                            variant="destructive"
+                            size="sm"
+                            className="h-7 text-xs px-2.5 font-semibold gap-1"
+                            onClick={() => setTerminateDialogOpen(true)}
+                        >
+                            <FileText className="h-3.5 w-3.5" /> End Contract
+                        </Button>
+                    )}
                 </div>
 
                 <div className="p-3 sm:p-4">
@@ -113,6 +176,20 @@ export const StallTabs = React.memo(function StallTabs({
                     </p>
                 </div>
             )}
+
+            {/* Dialogs */}
+            <TerminateContractDialog
+                isOpen={terminateDialogOpen}
+                onClose={() => setTerminateDialogOpen(false)}
+                vendorName={fullName}
+                stalls={activeStallsData}
+            />
+
+            <TerminationRequestReviewDialog
+                isOpen={reviewDialogOpen}
+                onClose={() => setReviewDialogOpen(false)}
+                requestItem={selectedReviewRequest}
+            />
         </div>
     );
 });

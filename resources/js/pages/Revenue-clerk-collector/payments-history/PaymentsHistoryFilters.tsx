@@ -1,5 +1,7 @@
 import AlphabeticalSortFilter from '@/components/Filters/AlphabeticalSortFilter';
 import SearchBarFilter from '@/components/Filters/SearchBarFilter';
+import StatusFilter from '@/components/Filters/StatusFilter';
+import { CheckCircle, MinusCircle, XCircle } from 'lucide-react';
 import type { VendorPaymentFilters } from './types';
 
 interface PaymentsHistoryFiltersProps {
@@ -7,26 +9,58 @@ interface PaymentsHistoryFiltersProps {
     onFilterChange: (key: string, value: string) => void;
 }
 
+const payerRatingOptions = [
+    {
+        value: 'good',
+        label: 'Good Payer',
+        icon: <CheckCircle className="w-4 h-4" />,
+        color: 'green' as const,
+    },
+    {
+        value: 'bad',
+        label: 'Bad Payer',
+        icon: <XCircle className="w-4 h-4" />,
+        color: 'red' as const,
+    },
+    {
+        value: 'neutral',
+        label: 'Neutral',
+        icon: <MinusCircle className="w-4 h-4" />,
+        color: 'yellow' as const,
+    },
+];
+
 export default function PaymentsHistoryFilters({
     filters,
     onFilterChange,
 }: PaymentsHistoryFiltersProps) {
     return (
         <div className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3 sm:py-4 transition-colors duration-300">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between flex-wrap gap-3 sm:gap-4">
                 <SearchBarFilter
                     value={filters.search}
                     onChange={(value) => onFilterChange('search', value)}
                     placeholder="Search vendors by name or email..."
-                    className="w-full"
+                    className="w-full sm:w-72 md:w-80 flex-1 sm:flex-none"
                 />
-                <AlphabeticalSortFilter
-                    value={filters.alphabeticalSort}
-                    onChange={(value) =>
-                        onFilterChange('alphabeticalSort', value)
-                    }
-                    className="cursor-pointer"
-                />
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <StatusFilter
+                        value={filters.payerRating}
+                        onChange={(value) =>
+                            onFilterChange('payerRating', value)
+                        }
+                        options={payerRatingOptions}
+                        emptyLabel="Payer Rating"
+                        className="cursor-pointer"
+                    />
+                    <AlphabeticalSortFilter
+                        value={filters.alphabeticalSort}
+                        onChange={(value) =>
+                            onFilterChange('alphabeticalSort', value)
+                        }
+                        className="cursor-pointer"
+                    />
+                </div>
             </div>
         </div>
     );

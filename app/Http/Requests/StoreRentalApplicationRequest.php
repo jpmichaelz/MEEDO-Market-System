@@ -2,11 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\UserRole;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
 
 class StoreRentalApplicationRequest extends FormRequest
 {
@@ -15,10 +14,7 @@ class StoreRentalApplicationRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        Log::info('🔍 StoreRentalApplicationRequest authorize() called');
-        Log::info('User authenticated: '.(Auth::check() ? 'Yes' : 'No'));
-
-        return true;
+        return Auth::check() && Auth::user()->role === UserRole::VENDOR;
     }
 
     /**
@@ -38,16 +34,33 @@ class StoreRentalApplicationRequest extends FormRequest
             'occupation' => 'required|string|max:255',
             'annualGrossIncome' => 'required|numeric|min:0',
             'contact_number' => 'required|string|max:20',
-            'selectedStall' => 'required',
+            'selectedStall' => 'required|integer|exists:stalls,stall_id',
         ];
     }
 
-    protected function failedValidation(Validator $validator)
+    /**
+     * Configure the validator instance.
+     */
+    public function withValidator($validator): void
     {
-        Log::error('🚨 VALIDATION FAILED', [
-            'errors' => $validator->errors()->all(),
-            'request_data' => $this->all(),
-        ]);
-        parent::failedValidation($validator);
+        $validator->after(function ($validator) {
+            $user = Auth::user();
+            if (! $user) return;
+
+            $vendor = \App\Models\Vendor::where('user_id', $user->user_id)->first();
+            if (! $vendor) return;
+
+            $hasBlacklistTermination = \App\Models\StallRental::where('vendor_id', $vendor->vendor_id)
+                ->where('rental_status', 'terminated')
+                ->whereIn('termination_reason', ['non_payment', 'violation'])
+                ->exists();
+
+            if ($hasBlacklistTermination) {
+                $validator->errors()->add(
+                    'selectedStall',
+                    'You are ineligible to apply for new stall rentals due to a previous contract termination for non-payment or violation.'
+                );
+            }
+        });
     }
 }

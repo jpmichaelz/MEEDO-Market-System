@@ -1,18 +1,26 @@
-import { Eye, Phone, Store, Users } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import {
+    avatarRatingStyles,
+    medals,
+    payerCardBg,
+    ratingConfig,
+} from '@/consts/color';
+import { Eye, Phone, Store, Users } from 'lucide-react';
 import type { VendorPaymentRow } from './types';
 
 interface PaymentsHistoryTableMobileCardsProps {
     vendors: VendorPaymentRow[];
     loading?: boolean;
     setSelectedVendor: (vendor: VendorPaymentRow | null) => void;
+    top3Ids?: Map<number, number>;
 }
 
 export function PaymentsHistoryTableMobileCards({
     vendors,
     loading = false,
     setSelectedVendor,
+    top3Ids,
 }: PaymentsHistoryTableMobileCardsProps) {
     return (
         <div className="lg:hidden space-y-3 px-4 pb-4">
@@ -45,30 +53,61 @@ export function PaymentsHistoryTableMobileCards({
                         .slice(0, 2)
                         .map((s) => s.stall.stall_number)
                         .join(', ');
+                    const cfg =
+                        ratingConfig[vendor.payer_rating] ??
+                        ratingConfig.neutral;
+                    const medalIndex = top3Ids?.get(vendor.id);
+                    const bgClass =
+                        payerCardBg[vendor.payer_rating] ??
+                        'bg-white border-slate-200 dark:bg-slate-900 dark:border-slate-700';
 
                     return (
                         <div
                             key={vendor.id}
-                            className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-sm hover:shadow-md transition-all duration-200"
+                            className={`rounded-lg border p-4 shadow-sm hover:shadow-md transition-all duration-200 ${bgClass}`}
                         >
                             <div className="flex items-start justify-between gap-3 mb-3">
                                 <div className="flex items-center gap-2 min-w-0 flex-1">
                                     <Avatar className="h-8 w-8 border border-gray-200 dark:border-gray-700 shrink-0">
-                                        <AvatarFallback className="bg-blue-50 text-blue-700 text-xs font-bold dark:bg-blue-900/30 dark:text-blue-300">
+                                        <AvatarFallback
+                                            className={`text-xs font-bold ${
+                                                avatarRatingStyles[
+                                                    vendor.payer_rating
+                                                ] ?? avatarRatingStyles.neutral
+                                            }`}
+                                        >
                                             {vendor.first_name?.[0] ?? ''}
                                             {vendor.last_name?.[0] ?? ''}
                                         </AvatarFallback>
                                     </Avatar>
                                     <div className="min-w-0">
-                                        <h3 className="font-semibold text-sm text-gray-900 dark:text-gray-100 truncate">
-                                            {vendor.first_name}{' '}
-                                            {vendor.last_name}
+                                        <h3 className="font-semibold text-sm text-gray-900 dark:text-gray-100 flex items-center gap-1 truncate">
+                                            {medalIndex !== undefined && (
+                                                <span
+                                                    className="text-base shrink-0 animate-bounce"
+                                                    title={`Top ${medalIndex + 1} Payer`}
+                                                >
+                                                    {medals[medalIndex]}
+                                                </span>
+                                            )}
+                                            <span>
+                                                {vendor.first_name}{' '}
+                                                {vendor.last_name}
+                                            </span>
                                         </h3>
                                         <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
                                             {vendor.email}
                                         </p>
                                     </div>
                                 </div>
+                                <span
+                                    className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold shrink-0 ${cfg.bg} ${cfg.text}`}
+                                >
+                                    <span
+                                        className={`h-1.5 w-1.5 rounded-full ${cfg.dot}`}
+                                    />
+                                    {cfg.label}
+                                </span>
                             </div>
 
                             <div className="flex items-center justify-between mb-3 gap-3">

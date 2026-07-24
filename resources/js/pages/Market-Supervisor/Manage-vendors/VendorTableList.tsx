@@ -405,14 +405,24 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                 return (
                     <div className="flex justify-center items-center gap-1 opacity-70 group-hover:opacity-100 transition">
                         {/* View */}
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 rounded-md text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-all duration-200 cursor-pointer active:scale-95 focus-visible:ring-2 focus-visible:ring-indigo-500"
-                            onClick={() => handleViewVendor(vendor)}
-                        >
-                            <Eye className="h-4 w-4" />
-                        </Button>
+                        <div className="relative inline-flex">
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 rounded-md text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-all duration-200 cursor-pointer active:scale-95 focus-visible:ring-2 focus-visible:ring-indigo-500"
+                                onClick={() => handleViewVendor(vendor)}
+                            >
+                                <Eye className="h-4 w-4" />
+                            </Button>
+                            {(vendor.pending_termination_requests ?? 0) > 0 && (
+                                <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white ring-2 ring-white dark:ring-slate-900 pointer-events-none">
+                                    {(vendor.pending_termination_requests ??
+                                        0) > 9
+                                        ? '9+'
+                                        : vendor.pending_termination_requests}
+                                </span>
+                            )}
+                        </div>
 
                         {/* Delete */}
                         <Button

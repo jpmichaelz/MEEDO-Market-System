@@ -56,21 +56,11 @@ class ActivityLogController extends Controller
         $user = $request->user();
         $userRole = is_string($user->role) ? UserRole::from($user->role) : $user->role;
 
-        // Debug logging
-        \Log::info('Recent activities request', [
-            'user_id' => $user->user_id,
-            'user_role' => $user->role,
-            'user_role_type' => gettype($user->role),
-            'parsed_role' => $userRole->value,
-        ]);
-
         $logs = ActivityLog::with(['user'])
             ->forUserRole($userRole)
             ->latest('created_at')
             ->take(10)
             ->get();
-
-        \Log::info('Query returned '.$logs->count().' logs');
 
         $logs = $logs->map(function ($log) {
             // Handle null user relationship
