@@ -34,18 +34,20 @@ export default function InstallShortcutButton({
     };
 
     useEffect(() => {
-        // Don't show on desktop devices
-        if (!isMobileDevice()) {
+        // Hide if already running in standalone PWA mode
+        const isStandalone =
+            window.matchMedia('(display-mode: standalone)').matches ||
+            (navigator as unknown as { standalone?: boolean }).standalone === true;
+
+        if (isStandalone) {
+            setVisible(false);
             return;
         }
 
-        // Always show button for testing in development
+        // Always show button immediately for testing in development mode
         if (process.env.NODE_ENV === 'development') {
-            const timer = setTimeout(() => {
-                setIsDevMode(true);
-                setVisible(true);
-            }, 1000);
-            return () => clearTimeout(timer);
+            setIsDevMode(true);
+            setVisible(true);
         }
 
         // Listen for PWA install prompt in production

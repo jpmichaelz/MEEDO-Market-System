@@ -1,5 +1,5 @@
 import { Head } from '@inertiajs/react';
-import { Lock, MapPin, User } from 'lucide-react';
+import { Check, Lock, MapPin, User } from 'lucide-react';
 import { useState } from 'react';
 
 import RegisterAccount from '@/components/auth/RegistrationComponents/RegisterAccount';
@@ -9,6 +9,12 @@ import TextLink from '@/components/text-link';
 import { useRegisterForm } from '@/hooks/RegisterHooks/useRegisterForm';
 import AuthSplitLayout from '@/layouts/auth/auth-split-layout';
 import { login } from '@/routes';
+
+const steps = [
+    { id: 1, name: 'Personal Info' },
+    { id: 2, name: 'Contact & Address' },
+    { id: 3, name: 'Account Setup' },
+];
 
 export default function Register() {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -48,8 +54,50 @@ export default function Register() {
     } = useRegisterForm();
 
     return (
-        <AuthSplitLayout title="Create Account">
+        <AuthSplitLayout title="Create Vendor Account">
             <Head title="Register" />
+
+            {/* Visual Step Progress Stepper */}
+            <div className="mb-6">
+                <div className="flex items-center justify-between relative px-2">
+                    <div className="absolute left-8 right-8 top-4 -translate-y-1/2 h-0.5 bg-slate-200 dark:bg-slate-800 -z-0" />
+                    {steps.map((s) => {
+                        const isCompleted = currentStep > s.id;
+                        const isCurrent = currentStep === s.id;
+                        return (
+                            <div
+                                key={s.id}
+                                className="relative z-10 flex flex-col items-center gap-1 bg-background px-1"
+                            >
+                                <div
+                                    className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold transition-all ${
+                                        isCompleted
+                                            ? 'bg-blue-600 text-white shadow-sm'
+                                            : isCurrent
+                                            ? 'bg-blue-600 text-white ring-4 ring-blue-100 dark:ring-blue-950 shadow-md'
+                                            : 'bg-slate-100 text-slate-400 border border-slate-200 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-500'
+                                    }`}
+                                >
+                                    {isCompleted ? (
+                                        <Check className="h-4 w-4" />
+                                    ) : (
+                                        s.id
+                                    )}
+                                </div>
+                                <span
+                                    className={`text-[11px] font-medium transition-colors ${
+                                        isCurrent || isCompleted
+                                            ? 'text-slate-900 font-semibold dark:text-slate-100'
+                                            : 'text-slate-400 dark:text-slate-500'
+                                    }`}
+                                >
+                                    {s.name}
+                                </span>
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
 
             {/* Register form */}
             <form onSubmit={handleSubmit} className="relative">
@@ -59,12 +107,12 @@ export default function Register() {
                         <h2 id="step1-heading" className="sr-only">
                             Step 1: Personal Information
                         </h2>
-                        <div className="space-y-2 mb-4">
-                            <label className="flex items-center text-sm sm:text-sm font-md text-slate-900">
+                        <div className="space-y-1.5 mb-4">
+                            <label className="flex items-center text-sm font-semibold text-slate-900">
                                 <User className="mr-2 h-4 w-4 text-blue-600" />
                                 Personal Information
                             </label>
-                            <hr className="border-blue-400" />
+                            <hr className="border-blue-500/30" />
                         </div>
                         <RegisterPersonal
                             errors={serverErrors}
@@ -82,12 +130,12 @@ export default function Register() {
                         <h2 id="step2-heading" className="sr-only">
                             Step 2: Contact & Location
                         </h2>
-                        <div className="space-y-2 mb-4">
-                            <label className="flex items-center text-sm sm:text-sm font-md text-slate-900">
+                        <div className="space-y-1.5 mb-4">
+                            <label className="flex items-center text-sm font-semibold text-slate-900">
                                 <MapPin className="mr-2 h-4 w-4 text-blue-600" />
                                 Contact & Location
                             </label>
-                            <hr className="border-blue-400" />
+                            <hr className="border-blue-500/30" />
                         </div>
                         <RegisterContact
                             errors={serverErrors}
@@ -122,12 +170,12 @@ export default function Register() {
                         <h2 id="step3-heading" className="sr-only">
                             Step 3: Account Setup
                         </h2>
-                        <div className="space-y-2 mb-4">
-                            <label className="flex items-center text-sm sm:text-sm font-md text-slate-900">
+                        <div className="space-y-1.5 mb-4">
+                            <label className="flex items-center text-sm font-semibold text-slate-900">
                                 <Lock className="mr-2 h-4 w-4 text-blue-600" />
                                 Account Setup
                             </label>
-                            <hr className="border-blue-400" />
+                            <hr className="border-blue-500/30" />
                         </div>
                         <RegisterAccount
                             errors={serverErrors}
@@ -145,11 +193,11 @@ export default function Register() {
                 )}
 
                 {/* Footer Link */}
-                <div className="text-center text-xs sm:text-sm text-slate-500 pt-4">
+                <div className="text-center text-xs sm:text-sm text-slate-500 pt-5">
                     Already have an account?{' '}
                     <TextLink
                         href={login()}
-                        className="text-blue-400 hover:text-blue-500 font-medium"
+                        className="text-blue-600 hover:text-blue-700 font-semibold"
                         tabIndex={10}
                     >
                         Log in

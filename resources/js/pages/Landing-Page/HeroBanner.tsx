@@ -1,6 +1,9 @@
-import { motion } from 'framer-motion';
-import { Cursor, useTypewriter } from 'react-simple-typewriter';
 import InstallShortcutButton from '@/components/InstallShortcutButton';
+import { register } from '@/routes';
+import { Link } from '@inertiajs/react';
+import { motion } from 'framer-motion';
+import { ArrowRight, Sparkles } from 'lucide-react';
+import { Cursor, useTypewriter } from 'react-simple-typewriter';
 
 export default function HeroBanner() {
     const [text] = useTypewriter({
@@ -19,7 +22,7 @@ export default function HeroBanner() {
                     alt="Marketplace"
                     className="h-full w-full object-cover object-center"
                 />
-                <div className="absolute inset-0 bg-gradient-to-r from-slate-900/95 via-slate-900/80 to-slate-900/40" />
+                <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-900/85 to-slate-900/50 backdrop-blur-[1.5px]" />
             </div>
 
             {/* Modern gradient border bottom with shadow */}
@@ -34,13 +37,13 @@ export default function HeroBanner() {
                     transition={{ duration: 0.8 }}
                     className="max-w-2xl"
                 >
-                    <div className="mb-6 inline-flex items-center rounded-full border border-blue-400/30 bg-blue-400/10 px-3 py-1 text-sm font-medium text-blue-300 backdrop-blur-sm">
-                        <span className="mr-2 flex h-2 w-2 rounded-full bg-blue-400"></span>
-                        Now accepting new vendor applications
+                    <div className="mb-6 inline-flex items-center rounded-full border border-blue-400/30 bg-blue-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-blue-300 backdrop-blur-md shadow-inner">
+                        <Sparkles className="mr-2 h-3.5 w-3.5 text-blue-400 animate-pulse" />
+                        Now Accepting Vendor Applications
                     </div>
-                    <h1 className="mb-6 text-4xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-6xl">
+                    <h1 className="mb-6 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
                         The Future of <br />
-                        <span className="bg-gradient-to-r from-blue-400 to-yellow-400 bg-clip-text text-transparent sm:text-6xl lg:text-7xl">
+                        <span className="bg-gradient-to-r from-blue-400 via-indigo-300 to-yellow-400 bg-clip-text text-transparent sm:text-6xl lg:text-7xl">
                             {text}
                             <Cursor />
                         </span>
@@ -50,7 +53,16 @@ export default function HeroBanner() {
                         compliance for local vendors. Experience a transparent,
                         efficient, and digital marketplace ecosystem.
                     </p>
-                    <InstallShortcutButton className="h-12 px-12 text-lg font-semibold shadow-xl shadow-blue-500/25 hover:shadow-2xl hover:shadow-blue-500/30 transform hover:scale-105 transition-all duration-300" />
+                    <div className="flex flex-wrap items-center gap-4">
+                        <Link
+                            href={register().url}
+                            className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-base font-medium text-white shadow-md transition-colors hover:bg-blue-700"
+                        >
+                            <span>Apply for a Stall</span>
+                            <ArrowRight className="h-5 w-5" />
+                        </Link>
+                        <InstallShortcutButton className="h-[48px] px-6 text-base font-medium border border-slate-700 bg-slate-800/80 text-white shadow-sm transition-colors hover:bg-slate-800 hover:border-slate-600 rounded-lg" />
+                    </div>
                 </motion.div>
             </div>
         </section>

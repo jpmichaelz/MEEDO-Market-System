@@ -112,7 +112,7 @@ export default function RegisterPersonal({
                     <h3 id="identity-section-heading" className="sr-only">
                         Personal Information
                     </h3>
-                    <div className="grid gap-2 grid-cols-1 md:grid-cols-2">
+                    <div className="grid gap-3 grid-cols-1 sm:grid-cols-2">
                         <div className="relative">
                             <Label
                                 htmlFor="first_name"
@@ -192,7 +192,7 @@ export default function RegisterPersonal({
                     <h3 id="demographics-section-heading" className="sr-only">
                         Demographics
                     </h3>
-                    <div className="grid gap-2 grid-cols-1 md:grid-cols-2">
+                    <div className="grid gap-3 grid-cols-1 sm:grid-cols-2">
                         <div className="relative">
                             <Label
                                 htmlFor="birthdate"
@@ -295,18 +295,18 @@ export default function RegisterPersonal({
                 </section>
             </div>
 
-            <footer className="pt-2">
+            <footer className="pt-3">
                 <Button
                     type="button"
                     onClick={() => {
                         setHasSubmitted(true);
                         nextStep();
                     }}
-                    className="w-full rounded-md bg-blue-600 text-white hover:bg-blue-700 h-8 text-sm cursor-pointer"
+                    className="w-full rounded-lg bg-blue-600 text-white hover:bg-blue-700 h-10 text-sm font-medium cursor-pointer shadow-sm transition-colors"
                     tabIndex={6}
                 >
-                    Next
-                    <ArrowRightFromLine className="ml-1 h-4 w-4" />
+                    <span>Next Step</span>
+                    <ArrowRightFromLine className="ml-1.5 h-4 w-4" />
                 </Button>
             </footer>
         </section>

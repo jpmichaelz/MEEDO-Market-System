@@ -230,7 +230,7 @@ export default function RegisterContact({
                         Location Information
                     </h3>
 
-                    <div className="grid gap-3 grid-cols-1 md:grid-cols-2">
+                    <div className="grid gap-3 grid-cols-1 sm:grid-cols-2">
                         <LocationDropdown
                             label="Region"
                             value={selectedRegion}
@@ -251,7 +251,7 @@ export default function RegisterContact({
                         />
                     </div>
 
-                    <div className="grid gap-3 grid-cols-1 md:grid-cols-2">
+                    <div className="grid gap-3 grid-cols-1 sm:grid-cols-2">
                         <LocationDropdown
                             label="City/Municipality"
                             value={selectedCity}
@@ -283,11 +283,11 @@ export default function RegisterContact({
                     type="button"
                     onClick={prevStep}
                     variant="outline"
-                    className="w-full rounded-md border-1 border-blue-400 hover:bg-blue-700 h-8 text-sm cursor-pointer"
+                    className="w-full rounded-lg border border-slate-300 hover:bg-slate-100 h-10 text-sm font-medium cursor-pointer transition-colors"
                     tabIndex={7}
                 >
-                    <ArrowLeftFromLine className="mr-1 h-4 w-4" />
-                    Previous
+                    <ArrowLeftFromLine className="mr-1.5 h-4 w-4" />
+                    <span>Previous</span>
                 </Button>
                 <Button
                     type="button"
@@ -295,11 +295,11 @@ export default function RegisterContact({
                         setHasSubmitted(true);
                         nextStep();
                     }}
-                    className="w-full rounded-md bg-blue-600 text-white hover:bg-blue-700 h-8 text-sm cursor-pointer"
+                    className="w-full rounded-lg bg-blue-600 text-white hover:bg-blue-700 h-10 text-sm font-medium cursor-pointer shadow-sm transition-colors"
                     tabIndex={8}
                 >
-                    Next
-                    <ArrowRightFromLine className="ml-1 h-4 w-4" />
+                    <span>Next Step</span>
+                    <ArrowRightFromLine className="ml-1.5 h-4 w-4" />
                 </Button>
             </footer>
         </section>
