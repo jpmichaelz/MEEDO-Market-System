@@ -1,29 +1,22 @@
 import axios from 'axios';
 import { useCallback } from 'react';
 import type { Stall } from '../types';
+import type { UpdateStallConfig } from './HandlerTypes';
 import type { StallFormData } from './StallActionsHandler';
 
-export const useUpdateStallHandler = (
-    stallMap: Map<string, Stall>,
-    setIsSubmitting: (submitting: boolean) => void,
-    setSubmitError: (error: string | null) => void,
-    setSubmitSuccess: (success: boolean) => void,
-    setDynamicStallMap: (
-        map:
-            | Map<string, Stall>
-            | ((prev: Map<string, Stall>) => Map<string, Stall>),
-    ) => void,
-    svgElementsRef: React.MutableRefObject<Map<string, Element>>,
-    applyStallStyling: (
-        rect: Element,
-        statusPath: string,
-        stallNumber?: string,
-    ) => void,
-    getStallStatusPath: (status: string, isOccupied: boolean) => string,
-    setOccupiedStalls: (
-        stalls: string[] | ((prev: string[]) => string[]),
-    ) => void,
-) => {
+export const useUpdateStallHandler = (config: UpdateStallConfig) => {
+    const { data: handlerData, actions, refs, styling } = config;
+    const { stallMap } = handlerData;
+    const {
+        setIsSubmitting,
+        setSubmitError,
+        setSubmitSuccess,
+        setDynamicStallMap,
+        setOccupiedStalls,
+    } = actions;
+    const { svgElements: svgElementsRef } = refs;
+    const { applyStallStyling, getStallStatusPath } = styling;
+
     const updateStall = useCallback(
         async (data: StallFormData, svgCellId: string): Promise<Stall> => {
             setIsSubmitting(true);

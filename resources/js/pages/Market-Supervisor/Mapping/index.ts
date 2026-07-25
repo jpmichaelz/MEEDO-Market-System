@@ -28,6 +28,4 @@ export { default as MapContainer } from './components/MapContainer';
 export { default as MapLegend } from './components/MapLegend';
 export { default as MapMarker } from './components/MapMarker';
 export { default as ZoomControls } from './components/ZoomControls';
-export { default as LambagoCafeFP } from './LambagoCafeFP';
-export { default as PublicGymnasium } from './PublicGymnasium';
 export { default as StallMap } from './StallMaps';

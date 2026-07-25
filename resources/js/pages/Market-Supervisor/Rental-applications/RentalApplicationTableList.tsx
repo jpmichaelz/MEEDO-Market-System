@@ -6,6 +6,12 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/ui/data-table';
 import { Switch } from '@/components/ui/switch';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { formatFilipinoTime } from '../Manage-vendors/Utils';
 import { ApproveConfirmationDialog } from './Dialog/ApproveConfirmation';
 import { StallAlreadyOccupiedDialog } from './Dialog/StallAlreadyOccupiedDialog';
@@ -277,32 +283,49 @@ export default function RentalApplicationTableList({
             cell: ({ row }) => {
                 const app = row.original;
                 return (
-                    <div className="flex items-center justify-end gap-1">
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 w-8 p-0 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950"
-                            onClick={() => handleViewApplication(app)}
-                        >
-                            <Eye className="h-4 w-4" />
-                            <span className="sr-only">View Details</span>
-                        </Button>
-                        {app.application_status !== 'rejected' && (
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-8 w-8 p-0 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950"
-                                onClick={() => handleRejectApplication(app)}
-                                disabled={
-                                    app.application_status === 'under_review' ||
-                                    app.application_status === 'approved'
-                                }
-                            >
-                                <X className="h-4 w-4" />
-                                <span className="sr-only">Reject</span>
-                            </Button>
-                        )}
-                    </div>
+                    <TooltipProvider>
+                        <div className="flex items-center justify-end gap-1">
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        className="h-8 w-8 p-0 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950"
+                                        onClick={() => handleViewApplication(app)}
+                                    >
+                                        <Eye className="h-4 w-4" />
+                                        <span className="sr-only">View Details</span>
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent side="top">
+                                    View Application
+                                </TooltipContent>
+                            </Tooltip>
+
+                            {app.application_status !== 'rejected' && (
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            className="h-8 w-8 p-0 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950"
+                                            onClick={() => handleRejectApplication(app)}
+                                            disabled={
+                                                app.application_status === 'under_review' ||
+                                                app.application_status === 'approved'
+                                            }
+                                        >
+                                            <X className="h-4 w-4" />
+                                            <span className="sr-only">Reject</span>
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent side="top">
+                                        Reject Application
+                                    </TooltipContent>
+                                </Tooltip>
+                            )}
+                        </div>
+                    </TooltipProvider>
                 );
             },
         },

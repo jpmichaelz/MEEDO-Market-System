@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-// Import grouped handlers
+// Import grouped handlers and types
 import { useBulkActionsHandler } from '../Handler/BulkActionsHandler';
 import { useCreateStallHandler } from '../Handler/CreateStallHandler';
 import {
@@ -96,7 +96,6 @@ export const useStallMapping = ({
 
     // Computed values
     const stallMap = useMemo(() => {
-        // Use dynamic map if it has updates, otherwise use initial data
         return dynamicStallMap;
     }, [dynamicStallMap]);
 
@@ -105,9 +104,28 @@ export const useStallMapping = ({
         [occupiedStalls],
     );
 
+    // Ref mirrors to prevent stale closure in SVG handlers
+    const stallMapRef = useRef<Map<string, Stall>>(stallMap);
+    const occupiedSetRef = useRef<Set<string>>(occupiedSet);
+
+    useEffect(() => {
+        stallMapRef.current = stallMap;
+    }, [stallMap]);
+
+    useEffect(() => {
+        occupiedSetRef.current = occupiedSet;
+    }, [occupiedSet]);
+
     // Initialize visual handler
     const visualHandler = useVisualHandler();
-    const { getStallStatusPath, applyStallStyling } = visualHandler;
+    const {
+        getStallStatusPath,
+        applyStallStyling,
+        hoveredCellId,
+        setHoveredCellId,
+        hoverPosition,
+        setHoverPosition,
+    } = visualHandler;
 
     // Clear selection helper - defined before handlers that use it
     const clearSelection = useCallback(() => {
@@ -121,19 +139,25 @@ export const useStallMapping = ({
     }, []);
 
     // Initialize bulk actions handler
-    const bulkActionsHandler = useBulkActionsHandler(
-        clearSelection,
-        setSelectedStalls,
-        setBulkSubmitError,
-        setBulkSubmitSuccess,
-        setIsBulkEditModalOpen,
-        setIsBulkEditMode,
-        setBulkFormData,
-        setIsBulkSubmitting,
-        svgElementsRef,
-        applyStallStyling,
-        getStallStatusPath,
-    );
+    const bulkActionsHandler = useBulkActionsHandler({
+        actions: {
+            clearSelection,
+            setSelectedStalls,
+            setBulkSubmitError,
+            setBulkSubmitSuccess,
+            setIsBulkEditModalOpen,
+            setIsBulkEditMode,
+            setBulkFormData,
+            setIsBulkSubmitting,
+        },
+        refs: {
+            svgElements: svgElementsRef,
+        },
+        styling: {
+            applyStallStyling,
+            getStallStatusPath,
+        },
+    });
     const {
         isBulkEditModeRef,
         toggleBulkEditMode,
@@ -144,71 +168,97 @@ export const useStallMapping = ({
     } = bulkActionsHandler;
 
     // Initialize stall actions handler
-    const stallActionsHandler = useStallActionsHandler(
-        stallMap,
-        setIsFetchingStall,
-        setSubmitError,
-        setIsSubmitting,
-        setSubmitSuccess,
-        currentEstablishment,
-        setFormData,
-        setSubmitError,
-        setSubmitSuccess,
-        selectedStallData,
-    );
+    const stallActionsHandler = useStallActionsHandler({
+        data: {
+            stallMap,
+            currentEstablishment,
+            selectedStallData,
+        },
+        actions: {
+            setIsFetchingStall,
+            setSubmitError,
+            setIsSubmitting,
+            setSubmitSuccess,
+            setFormData,
+        },
+    });
     const { fetchStallData, handleFormChange, getAutoSectionId } =
         stallActionsHandler;
 
     // Initialize create stall handler
-    const createStallHandler = useCreateStallHandler(
-        setIsSubmitting,
-        setSubmitError,
-        setSubmitSuccess,
-        setDynamicStallMap,
-        svgElementsRef,
-        applyStallStyling,
-        getStallStatusPath,
-        setOccupiedStalls,
-    );
+    const createStallHandler = useCreateStallHandler({
+        actions: {
+            setIsSubmitting,
+            setSubmitError,
+            setSubmitSuccess,
+            setDynamicStallMap,
+            setOccupiedStalls,
+        },
+        refs: {
+            svgElements: svgElementsRef,
+        },
+        styling: {
+            applyStallStyling,
+            getStallStatusPath,
+        },
+    });
     const { createStall } = createStallHandler;
 
     // Initialize update stall handler
-    const updateStallHandler = useUpdateStallHandler(
-        stallMap,
-        setIsSubmitting,
-        setSubmitError,
-        setSubmitSuccess,
-        setDynamicStallMap,
-        svgElementsRef,
-        applyStallStyling,
-        getStallStatusPath,
-        setOccupiedStalls,
-    );
+    const updateStallHandler = useUpdateStallHandler({
+        data: {
+            stallMap,
+        },
+        actions: {
+            setIsSubmitting,
+            setSubmitError,
+            setSubmitSuccess,
+            setDynamicStallMap,
+            setOccupiedStalls,
+        },
+        refs: {
+            svgElements: svgElementsRef,
+        },
+        styling: {
+            applyStallStyling,
+            getStallStatusPath,
+        },
+    });
     const { updateStall } = updateStallHandler;
 
-    // Initialize SVG interaction handler
-    const svgInteractionHandler = useSvgInteractionHandler(
-        mapRef,
-        svgElementsRef,
-        stallMap,
-        occupiedSet,
-        clearSelection,
-        currentEstablishment,
-        toggleStallSelection,
-        isBulkEditModeRef,
-        setMarkerPos,
-        setSelectedStall,
-        setIsDrawerOpen,
-        setSelectedStallData,
-        setFormData,
-        setIsEditMode,
-        getAutoSectionId,
-        applyStallStyling,
-        getStallStatusPath,
-    );
+    // Initialize SVG interaction handler using config object & ref mirrors
+    const svgInteractionHandler = useSvgInteractionHandler({
+        refs: {
+            map: mapRef,
+            svgElements: svgElementsRef,
+            stallMap: stallMapRef,
+            occupiedSet: occupiedSetRef,
+            isBulkEditMode: isBulkEditModeRef,
+        },
+        data: {
+            currentEstablishment,
+        },
+        actions: {
+            clearSelection,
+            toggleStallSelection,
+            setMarkerPos,
+            setSelectedStall,
+            setIsDrawerOpen,
+            setSelectedStallData,
+            setFormData,
+            setIsEditMode,
+            getAutoSectionId,
+            setHoveredCellId,
+            setHoverPosition,
+        },
+        styling: {
+            applyStallStyling,
+            getStallStatusPath,
+        },
+    });
     const { handleSvgLoad } = svgInteractionHandler;
 
-    // Effects - essential ones that can't be moved to handlers
+    // Resize observer
     useEffect(() => {
         const el = mapRef.current;
         if (!el) return;
@@ -226,6 +276,7 @@ export const useStallMapping = ({
         return () => resizeObserver.disconnect();
     }, []);
 
+    // Initial occupied stalls fetch
     useEffect(() => {
         const fetchOccupiedStalls = async () => {
             try {
@@ -255,7 +306,7 @@ export const useStallMapping = ({
         fetchOccupiedStalls();
     }, []);
 
-    // Memoize the stall styling logic to prevent unnecessary re-renders
+    // Update stall visuals when occupied set or stallMap changes
     const updateStallVisuals = useCallback(() => {
         svgElementsRef.current.forEach((el, id) => {
             const rect = el.querySelector('rect');
@@ -274,12 +325,11 @@ export const useStallMapping = ({
         });
     }, [occupiedSet, stallMap, applyStallStyling, getStallStatusPath]);
 
-    // Re-color stalls when occupied list changes
     useEffect(() => {
         updateStallVisuals();
     }, [updateStallVisuals]);
 
-    // Memoize bulk edit visual updates
+    // Bulk edit visual feedback
     const updateBulkEditVisuals = useCallback(() => {
         svgElementsRef.current.forEach((el, id) => {
             const rect = el.querySelector('rect');
@@ -323,7 +373,6 @@ export const useStallMapping = ({
         isBulkEditModeRef,
     ]);
 
-    // Apply visual feedback for selected stalls in bulk edit mode
     useEffect(() => {
         updateBulkEditVisuals();
     }, [updateBulkEditVisuals]);
@@ -337,10 +386,8 @@ export const useStallMapping = ({
             let savedStall: Stall;
 
             if (existingStall) {
-                // Update existing stall
                 savedStall = await updateStall(formData, selectedStall);
             } else {
-                // Create new stall
                 savedStall = await createStall(formData, selectedStall);
             }
 
@@ -376,6 +423,8 @@ export const useStallMapping = ({
         isBulkSubmitting,
         bulkSubmitError,
         bulkSubmitSuccess,
+        hoveredCellId,
+        hoverPosition,
 
         // Refs
         mapRef,

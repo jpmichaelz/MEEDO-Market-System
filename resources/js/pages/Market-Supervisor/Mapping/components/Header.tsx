@@ -1,4 +1,5 @@
 import EstablishmentFilter from './EstablishmentFilter';
+import StallSearchFilter from './StallSearchFilter';
 
 interface HeaderProps {
     isBulkEditMode: boolean;
@@ -9,6 +10,8 @@ interface HeaderProps {
     toggleBulkEditMode: () => void;
     clearBulkSelection: () => void;
     setIsBulkEditModalOpen: (open: boolean) => void;
+    searchQuery: string;
+    setSearchQuery: (query: string) => void;
 }
 
 export default function Header({
@@ -20,6 +23,8 @@ export default function Header({
     toggleBulkEditMode,
     clearBulkSelection,
     setIsBulkEditModalOpen,
+    searchQuery,
+    setSearchQuery,
 }: HeaderProps) {
     return (
         <div className="p-4 border-b border-gray-200 dark:border-gray-700 transition-colors duration-300">
@@ -115,12 +120,18 @@ export default function Header({
                         )}
                     </div>
 
-                    {/* Establishment Filter */}
-                    <EstablishmentFilter
-                        selectedEstablishment={selectedEstablishment}
-                        setSelectedEstablishment={setSelectedEstablishment}
-                        availableEstablishments={availableEstablishments}
-                    />
+                    {/* Search & Filter Controls */}
+                    <div className="flex flex-wrap items-center gap-3">
+                        <StallSearchFilter
+                            searchQuery={searchQuery}
+                            setSearchQuery={setSearchQuery}
+                        />
+                        <EstablishmentFilter
+                            selectedEstablishment={selectedEstablishment}
+                            setSelectedEstablishment={setSelectedEstablishment}
+                            availableEstablishments={availableEstablishments}
+                        />
+                    </div>
                 </div>
             </div>
         </div>

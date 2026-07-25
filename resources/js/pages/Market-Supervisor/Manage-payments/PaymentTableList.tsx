@@ -1,6 +1,12 @@
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/ui/data-table';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 import type { ColumnDef } from '@tanstack/react-table';
 import { Eye, Phone, Store } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -196,16 +202,25 @@ export default function PaymentTableList({
             cell: ({ row }) => {
                 const vendor = row.original;
                 return (
-                    <div className="flex items-center justify-center">
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-9 px-3 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 cursor-pointer"
-                            onClick={() => setSelectedVendor(vendor)}
-                        >
-                            <Eye className="h-4 w-4" />
-                        </Button>
-                    </div>
+                    <TooltipProvider>
+                        <div className="flex items-center justify-center">
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        className="h-9 px-3 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 cursor-pointer"
+                                        onClick={() => setSelectedVendor(vendor)}
+                                    >
+                                        <Eye className="h-4 w-4" />
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent side="top">
+                                    View Payment History
+                                </TooltipContent>
+                            </Tooltip>
+                        </div>
+                    </TooltipProvider>
                 );
             },
         },

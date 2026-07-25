@@ -7,6 +7,8 @@ import Drawer from './components/Drawer';
 import DrawerForm from './components/DrawerForm';
 import Header from './components/Header';
 import MapContainer from './components/MapContainer';
+import MapTooltip from './components/MapTooltip';
+import OccupancySummaryBar from './components/OccupancySummaryBar';
 import StallDrawer from './components/StallDrawer';
 import { useStallMapping } from './hooks/useStallMapping';
 import type { Section, Stall } from './types';
@@ -48,6 +50,9 @@ export default function StallMap({
         );
     }, [selectedEstablishment]);
 
+    const [searchQuery, setSearchQuery] = useState<string>('');
+    const [activeStatusFilter, setActiveStatusFilter] = useState<string | null>(null);
+
     const {
         selectedStall,
         occupiedStalls,
@@ -70,7 +75,11 @@ export default function StallMap({
         isBulkSubmitting,
         bulkSubmitError,
         bulkSubmitSuccess,
+        hoveredCellId,
+        hoverPosition,
         mapRef,
+        stallMap,
+        svgElementsRef,
         setCurrentScale,
         clearSelection,
         handleSvgLoad,
@@ -87,6 +96,54 @@ export default function StallMap({
         currentEstablishment: selectedEstablishment,
     });
 
+    // Hovered stall data lookup
+    const hoveredStall = useMemo(() => {
+        if (!hoveredCellId) return null;
+        return stallMap.get(hoveredCellId) || null;
+    }, [hoveredCellId, stallMap]);
+
+    // Handle search query and status filter on SVG elements
+    useMemo(() => {
+        if (!svgElementsRef.current) return;
+        const query = searchQuery.trim().toLowerCase();
+        const occupiedSet = new Set(occupiedStalls);
+
+        svgElementsRef.current.forEach((el, id) => {
+            const rect = el.querySelector('rect') as SVGRectElement | null;
+            if (!rect) return;
+
+            const stallData = stallMap.get(id);
+            const stallNum = stallData?.stall_number.toLowerCase() || id.toLowerCase();
+            const vendorName = stallData?.vendor?.name?.toLowerCase() || '';
+            const businessName = stallData?.vendor?.business_name?.toLowerCase() || '';
+
+            const isMatchSearch =
+                !query ||
+                stallNum.includes(query) ||
+                vendorName.includes(query) ||
+                businessName.includes(query);
+
+            const isOccupied = occupiedSet.has(id) || stallData?.status === 'occupied';
+            const effectiveStatus = isOccupied ? 'occupied' : (stallData?.status || 'available');
+
+            const isMatchStatus =
+                !activeStatusFilter || effectiveStatus === activeStatusFilter;
+
+            if (isMatchSearch && isMatchStatus) {
+                rect.style.opacity = '1';
+                if (query || activeStatusFilter) {
+                    rect.style.filter = 'drop-shadow(0 0 6px rgba(59, 130, 246, 0.9))';
+                    rect.style.strokeWidth = '2';
+                } else if (!isBulkEditMode) {
+                    rect.style.filter = '';
+                }
+            } else {
+                rect.style.opacity = '0.25';
+                rect.style.filter = '';
+            }
+        });
+    }, [searchQuery, activeStatusFilter, stallMap, occupiedStalls, svgElementsRef, isBulkEditMode]);
+
     // Wrapper function for bulk form submit to match expected signature
     const handleBulkSubmit = () => {
         handleBulkFormSubmit(selectedStalls, bulkFormData);
@@ -102,6 +159,14 @@ export default function StallMap({
         >
             <Head title="Stall Mapping" />
 
+            {/* Hover Tooltip Overlay */}
+            <MapTooltip
+                hoveredCellId={hoveredCellId}
+                position={hoverPosition}
+                stall={hoveredStall}
+                isOccupied={hoveredCellId ? occupiedStalls.includes(hoveredCellId) : false}
+            />
+
             <div className="p-4 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors duration-300">
                 <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden transition-all duration-300">
                     {/* Header */}
@@ -114,7 +179,19 @@ export default function StallMap({
                         toggleBulkEditMode={toggleBulkEditMode}
                         clearBulkSelection={clearBulkSelection}
                         setIsBulkEditModalOpen={setIsBulkEditModalOpen}
+                        searchQuery={searchQuery}
+                        setSearchQuery={setSearchQuery}
                     />
+
+                    {/* Occupancy KPI Summary Bar */}
+                    <div className="px-4 pt-3">
+                        <OccupancySummaryBar
+                            stalls={filteredStalls}
+                            occupiedStalls={occupiedStalls}
+                            activeStatusFilter={activeStatusFilter}
+                            setActiveStatusFilter={setActiveStatusFilter}
+                        />
+                    </div>
 
                     {/* Map Container with Loading and Error States */}
                     <div className="p-3 relative min-h-[350px]">

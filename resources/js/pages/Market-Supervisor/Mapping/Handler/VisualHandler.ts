@@ -1,7 +1,9 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 
+import { getStallNumberPrefix } from '@/consts/establishments';
 import type { Stall } from '../types';
 import { applyStallStyling, getStallStatusSvg } from '../types';
+import type { SvgInteractionConfig } from './HandlerTypes';
 
 export interface StallFormData {
     stall_number: string;
@@ -12,6 +14,9 @@ export interface StallFormData {
 }
 
 export const useVisualHandler = () => {
+    const [hoveredCellId, setHoveredCellId] = useState<string | null>(null);
+    const [hoverPosition, setHoverPosition] = useState<{ x: number; y: number } | null>(null);
+
     // Get SVG path for stall status - memoized
     const getStallStatusPath = useCallback(
         (status: string, isOccupied: boolean): string =>
@@ -22,58 +27,83 @@ export const useVisualHandler = () => {
     return {
         getStallStatusPath,
         applyStallStyling,
+        hoveredCellId,
+        setHoveredCellId,
+        hoverPosition,
+        setHoverPosition,
     };
 };
 
-export const useSvgInteractionHandler = (
-    mapRef: React.RefObject<HTMLDivElement | null>,
-    svgElementsRef: React.RefObject<Map<string, Element> | null>,
-    stallMap: Map<string, Stall>,
-    occupiedSet: Set<string>,
-    clearSelection: () => void,
-    currentEstablishment: string,
-    toggleStallSelection: (svgCellId: string) => void,
-    isBulkEditModeRef: React.RefObject<boolean>,
-    setMarkerPos: (pos: { x: number; y: number } | null) => void,
-    setSelectedStall: (stall: string | null) => void,
-    setIsDrawerOpen: (open: boolean) => void,
-    setSelectedStallData: (data: Stall | null) => void,
-    setFormData: (
-        data: StallFormData | ((prev: StallFormData) => StallFormData),
-    ) => void,
-    setIsEditMode: (edit: boolean) => void,
-    getAutoSectionId: (establishment: string) => number | null,
-    applyStallStyling: (
-        el: Element,
-        svgPath: string,
-        stallNumber?: string,
-    ) => void,
-    getStallStatusPath: (status: string, isOccupied: boolean) => string,
-) => {
-    // Helper function to get stall number prefix based on establishment
-    const getStallNumberPrefix = (establishment: string): string => {
-        const prefixMap: { [key: string]: string } = {
-            public_gymnasium: 'GYM-',
-            lambago_cafe_barangay_6: 'Lambago-',
-            lambago_cafe_barangay_3: 'Lambago-',
-            lambago_cafe: 'Lambago-',
-            public_market: 'PM-',
-            bus_terminal: 'BT-',
-        };
-        // Handle 'all' case by defaulting to public_gymnasium
-        const effectiveEstablishment =
-            establishment === 'all' ? 'public_gymnasium' : establishment;
-        return prefixMap[effectiveEstablishment] || '';
-    };
+export const useSvgInteractionHandler = (config: SvgInteractionConfig) => {
+    const { refs, data, actions, styling } = config;
+    const { map: mapRef, svgElements: svgElementsRef, stallMap: stallMapRef, occupiedSet: occupiedSetRef, isBulkEditMode: isBulkEditModeRef } = refs;
+    const { currentEstablishment } = data;
+    const {
+        clearSelection,
+        toggleStallSelection,
+        setMarkerPos,
+        setSelectedStall,
+        setIsDrawerOpen,
+        setSelectedStallData,
+        setFormData,
+        setIsEditMode,
+        getAutoSectionId,
+        setHoveredCellId,
+        setHoverPosition,
+    } = actions;
+    const { applyStallStyling, getStallStatusPath } = styling;
+
     const handleSvgLoad = useCallback(
         (e: React.SyntheticEvent<HTMLObjectElement>) => {
             const svgDoc = (e.target as HTMLObjectElement).contentDocument;
             if (!svgDoc) return;
 
+            // Hover listener
+            svgDoc.addEventListener('mousemove', (event) => {
+                const target = event.target as SVGElement;
+                const cellElement = target.closest('[data-cell-id]');
+                if (!cellElement) {
+                    if (setHoveredCellId) setHoveredCellId(null);
+                    return;
+                }
+
+                const rect = cellElement.querySelector('rect');
+                if (!rect) {
+                    if (setHoveredCellId) setHoveredCellId(null);
+                    return;
+                }
+
+                const svgCellId = cellElement.getAttribute('data-cell-id');
+                if (svgCellId && setHoveredCellId && setHoverPosition) {
+                    const svgObject = mapRef.current?.querySelector('object');
+                    const objectRect = svgObject?.getBoundingClientRect();
+                    const cellRect = cellElement.getBoundingClientRect();
+
+                    if (objectRect) {
+                        // Position near top-center of the stall rect relative to window viewport
+                        setHoveredCellId(svgCellId);
+                        setHoverPosition({
+                            x: objectRect.left + cellRect.left + cellRect.width / 2,
+                            y: objectRect.top + cellRect.top,
+                        });
+                    } else {
+                        setHoveredCellId(svgCellId);
+                        setHoverPosition({
+                            x: event.clientX,
+                            y: event.clientY,
+                        });
+                    }
+                }
+            });
+
+            svgDoc.addEventListener('mouseleave', () => {
+                if (setHoveredCellId) setHoveredCellId(null);
+            });
+
+            // Click listener
             svgDoc.addEventListener('click', async (event) => {
                 event.stopPropagation();
 
-                // Find the closest element with a data-cell-id
                 const target = event.target as SVGElement;
                 const cellElement = target.closest('[data-cell-id]');
 
@@ -84,7 +114,6 @@ export const useSvgInteractionHandler = (
                     return;
                 }
 
-                // Only respond to elements that contain a <rect> (stall shapes)
                 const rect = cellElement.querySelector('rect');
                 if (!rect) {
                     if (!isBulkEditModeRef.current) {
@@ -96,22 +125,17 @@ export const useSvgInteractionHandler = (
                 const svgCellId = cellElement.getAttribute('data-cell-id');
                 if (!svgCellId) return;
 
-                // Handle bulk selection mode
                 if (isBulkEditModeRef.current) {
                     toggleStallSelection(svgCellId);
                     return;
                 }
 
-                // Normal stall selection mode
                 const svgObject = mapRef.current?.querySelector('object');
                 const objectRect = svgObject?.getBoundingClientRect();
                 const stallRect = cellElement.getBoundingClientRect();
                 const mapRect = mapRef.current?.getBoundingClientRect();
 
                 if (objectRect && mapRect) {
-                    // Drawer doesn't need positioning - it slides in from the right
-
-                    // Marker position (SVG-content-local)
                     setMarkerPos({
                         x: stallRect.left + stallRect.width / 2,
                         y: stallRect.top,
@@ -121,13 +145,11 @@ export const useSvgInteractionHandler = (
                 setSelectedStall(svgCellId);
                 setIsDrawerOpen(true);
 
-                // Use cached stall data first, but also fetch fresh data to ensure consistency
-                const stallData = stallMap.get(svgCellId);
+                const currentStallMap = stallMapRef.current;
+                const stallData = currentStallMap ? currentStallMap.get(svgCellId) : undefined;
                 setSelectedStallData(stallData || null);
 
-                // Initialize form data immediately with cached data
                 if (stallData) {
-                    // Update mode - pre-fill form with existing data
                     setFormData({
                         stall_number: stallData.stall_number,
                         status: stallData.status,
@@ -139,10 +161,8 @@ export const useSvgInteractionHandler = (
                                 : currentEstablishment),
                         section_id: stallData.section_id,
                     });
-                    setIsEditMode(false); // Show view mode first
+                    setIsEditMode(false);
 
-                    // FALLBACK: Fetch fresh data to ensure we have the latest assignment info
-                    // This handles cases where the cache might be stale
                     const fetchFreshData = async () => {
                         try {
                             const url =
@@ -153,7 +173,6 @@ export const useSvgInteractionHandler = (
                             if (response.ok) {
                                 const freshData = await response.json();
                                 setSelectedStallData(freshData);
-                                // Always update the form with fresh data to ensure consistency
                                 setFormData({
                                     stall_number: freshData.stall_number,
                                     status: freshData.status,
@@ -172,12 +191,10 @@ export const useSvgInteractionHandler = (
                                 'Failed to fetch fresh stall data:',
                                 err,
                             );
-                            // Continue with cached data if fetch fails
                         }
                     };
                     fetchFreshData();
                 } else {
-                    // Create mode - empty form with defaults and auto-assigned section
                     const effectiveEstablishment =
                         currentEstablishment === 'all'
                             ? 'public_gymnasium'
@@ -195,40 +212,43 @@ export const useSvgInteractionHandler = (
                         establishment: effectiveEstablishment,
                         section_id: autoSectionId,
                     });
-                    setIsEditMode(true); // Show create form immediately
+                    setIsEditMode(true);
                 }
             });
 
-            // Cache + color all clickable stall elements
-            svgElementsRef.current?.clear();
-            svgDoc.querySelectorAll('[data-cell-id]').forEach((el) => {
-                const id = el.getAttribute('data-cell-id');
-                if (!id) return;
+            // Cache + color elements
+            if (svgElementsRef.current) {
+                svgElementsRef.current.clear();
+                const currentStallMap = stallMapRef.current;
+                const currentOccupiedSet = occupiedSetRef.current;
 
-                // Only cache elements that have a rect child (stall shapes)
-                const rect = el.querySelector('rect');
-                if (!rect) return;
+                svgDoc.querySelectorAll('[data-cell-id]').forEach((el) => {
+                    const id = el.getAttribute('data-cell-id');
+                    if (!id) return;
 
-                svgElementsRef.current?.set(id, el);
-                (el as HTMLElement).style.cursor = 'pointer';
+                    const rect = el.querySelector('rect');
+                    if (!rect) return;
 
-                // If this SVG element is linked to a stall, apply SVG image
-                const stallData = stallMap.get(id);
-                if (stallData) {
-                    applyStallStyling(
-                        rect,
-                        getStallStatusPath(
-                            stallData.status ?? 'available',
-                            occupiedSet.has(id),
-                        ),
-                        stallData.stall_number,
-                    );
-                }
-            });
+                    svgElementsRef.current?.set(id, el);
+                    (el as HTMLElement).style.cursor = 'pointer';
+
+                    const stallData = currentStallMap ? currentStallMap.get(id) : undefined;
+                    if (stallData) {
+                        applyStallStyling(
+                            rect,
+                            getStallStatusPath(
+                                stallData.status ?? 'available',
+                                currentOccupiedSet ? currentOccupiedSet.has(id) : false,
+                            ),
+                            stallData.stall_number,
+                        );
+                    }
+                });
+            }
         },
         [
-            stallMap,
-            occupiedSet,
+            stallMapRef,
+            occupiedSetRef,
             clearSelection,
             currentEstablishment,
             toggleStallSelection,
@@ -244,6 +264,8 @@ export const useSvgInteractionHandler = (
             getStallStatusPath,
             isBulkEditModeRef,
             svgElementsRef,
+            setHoveredCellId,
+            setHoverPosition,
         ],
     );
 
