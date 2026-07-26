@@ -5,6 +5,12 @@ import type { ActiveStall } from './types';
 
 import SearchBarFilter from '@/components/Filters/SearchBarFilter';
 import StatusFilter from '@/components/Filters/StatusFilter';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 
 interface StatusOption {
     value: string;
@@ -151,49 +157,68 @@ export default function PaymentHistoryTable({
                         </p>
                     </div>
                 ) : (
-                    <div className="space-y-2">
-                        {filteredStalls.map((stall) => {
-                            const styles = getStatusStyles(
-                                stall.payment_status,
-                            );
-                            return (
-                                <button
-                                    key={stall.rental_id}
-                                    type="button"
-                                    onClick={() => onSelectStall(stall)}
-                                    className={`w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-4 rounded-xl border ${styles.bg} ${styles.border} ${styles.hover} transition-all duration-200 text-left shadow-sm hover:shadow-md`}
-                                >
-                                    <div className="flex items-center gap-3 min-w-0">
-                                        <div
-                                            className={`w-3 h-3 rounded-full ${styles.indicator} shrink-0`}
-                                        />
-                                        <div className="min-w-0 flex-1">
-                                            <p className="text-sm font-semibold text-gray-900 dark:text-slate-100 truncate">
-                                                Stall {stall.stall.stall_number}
-                                            </p>
-                                            <p className="text-xs text-gray-600 dark:text-slate-400 truncate mt-0.5">
-                                                {
-                                                    stall.stall.establishment
-                                                        ?.name
-                                                }{' '}
-                                                ·{' '}
-                                                {
-                                                    stall.stall.section
-                                                        ?.section_name
+                    <TooltipProvider>
+                        <div className="space-y-2">
+                            {filteredStalls.map((stall) => {
+                                const styles = getStatusStyles(
+                                    stall.payment_status,
+                                );
+                                return (
+                                    <Tooltip key={stall.rental_id}>
+                                        <TooltipTrigger asChild>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    onSelectStall(stall)
                                                 }
-                                            </p>
-                                        </div>
-                                    </div>
+                                                className={`w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-4 rounded-xl border ${styles.bg} ${styles.border} ${styles.hover} transition-all duration-200 text-left shadow-sm hover:shadow-md`}
+                                            >
+                                                <div className="flex items-center gap-3 min-w-0">
+                                                    <div
+                                                        className={`w-3 h-3 rounded-full ${styles.indicator} shrink-0`}
+                                                    />
+                                                    <div className="min-w-0 flex-1">
+                                                        <p className="text-sm font-semibold text-gray-900 dark:text-slate-100 truncate">
+                                                            Stall{' '}
+                                                            {
+                                                                stall.stall
+                                                                    .stall_number
+                                                            }
+                                                        </p>
+                                                        <p className="text-xs text-gray-600 dark:text-slate-400 truncate mt-0.5">
+                                                            {
+                                                                stall.stall
+                                                                    .establishment
+                                                                    ?.name
+                                                            }{' '}
+                                                            ·{' '}
+                                                            {
+                                                                stall.stall
+                                                                    .section
+                                                                    ?.section_name
+                                                            }
+                                                        </p>
+                                                    </div>
+                                                </div>
 
-                                    <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-                                        <StatusPill
-                                            status={stall.payment_status}
-                                        />
-                                    </div>
-                                </button>
-                            );
-                        })}
-                    </div>
+                                                <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                                                    <StatusPill
+                                                        status={
+                                                            stall.payment_status
+                                                        }
+                                                    />
+                                                </div>
+                                            </button>
+                                        </TooltipTrigger>
+                                        <TooltipContent side="top">
+                                            Click to view payment history for
+                                            Stall {stall.stall.stall_number}
+                                        </TooltipContent>
+                                    </Tooltip>
+                                );
+                            })}
+                        </div>
+                    </TooltipProvider>
                 )}
             </div>
         </div>

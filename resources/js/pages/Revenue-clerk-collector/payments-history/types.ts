@@ -3,6 +3,7 @@ export interface StallPayment {
     amount: number;
     payment_date: string | null;
     payment_method: string | null;
+    payment_status?: string | null;
     created_at: string;
     notes?: string | null;
     recorded_by: {

@@ -1,12 +1,16 @@
 import {
+    Banknote,
     Building2,
     Calendar,
+    CheckCircle2,
     CreditCard,
     FileText,
     Mail,
     MapPin,
     PhilippinePeso,
     Phone,
+    QrCode,
+    Receipt,
     ShieldCheck,
     Store,
     User,
@@ -33,33 +37,33 @@ function StatusPill({ status }: { status?: string }) {
     const s = (status ?? 'pending').toLowerCase();
     const cfg = {
         completed: {
-            dot: 'bg-emerald-400',
-            text: 'text-emerald-800',
-            bg: 'bg-emerald-100 border-emerald-300',
-            label: 'Full Paid',
+            dot: 'bg-emerald-500 dark:bg-emerald-400',
+            text: 'text-emerald-700 dark:text-emerald-300',
+            bg: 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800',
+            label: 'Fully Paid',
         },
         partial: {
-            dot: 'bg-amber-400',
-            text: 'text-amber-800',
-            bg: 'bg-amber-100 border-amber-300',
+            dot: 'bg-amber-500 dark:bg-amber-400',
+            text: 'text-amber-700 dark:text-amber-300',
+            bg: 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800',
             label: 'Partial',
         },
         overdue: {
-            dot: 'bg-red-400',
-            text: 'text-red-800',
-            bg: 'bg-red-100 border-red-300',
+            dot: 'bg-red-500 dark:bg-red-400',
+            text: 'text-red-700 dark:text-red-300',
+            bg: 'bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-800',
             label: 'Overdue',
         },
         pending: {
-            dot: 'bg-amber-400',
-            text: 'text-amber-800',
-            bg: 'bg-amber-100 border-amber-300',
+            dot: 'bg-amber-500 dark:bg-amber-400',
+            text: 'text-amber-700 dark:text-amber-300',
+            bg: 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800',
             label: 'Pending',
         },
     }[s] ?? {
-        dot: 'bg-amber-400',
-        text: 'text-amber-800',
-        bg: 'bg-amber-100 border-amber-300',
+        dot: 'bg-amber-500 dark:bg-amber-400',
+        text: 'text-amber-700 dark:text-amber-300',
+        bg: 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800',
         label: 'Pending',
     };
 
@@ -73,20 +77,44 @@ function StatusPill({ status }: { status?: string }) {
     );
 }
 
+function PaymentMethodBadge({ method }: { method?: string }) {
+    if (!method) return <span>—</span>;
+
+    const m = method.toLowerCase();
+    const iconMap: Record<string, { icon: typeof Banknote; label: string; bg: string; text: string }> = {
+        cash: { icon: Banknote, label: 'Cash', bg: 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800', text: 'text-emerald-700 dark:text-emerald-300' },
+        gcash: { icon: QrCode, label: 'GCash', bg: 'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800', text: 'text-blue-700 dark:text-blue-300' },
+        bank_transfer: { icon: Building2, label: 'Bank Transfer', bg: 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-200 dark:border-indigo-800', text: 'text-indigo-700 dark:text-indigo-300' },
+        check: { icon: Receipt, label: 'Check', bg: 'bg-purple-50 dark:bg-purple-950/40 border-purple-200 dark:border-purple-800', text: 'text-purple-700 dark:text-purple-300' },
+    };
+
+    const item = iconMap[m] || { icon: CreditCard, label: method, bg: 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700', text: 'text-slate-700 dark:text-slate-300' };
+    const Icon = item.icon;
+
+    return (
+        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold ${item.bg} ${item.text}`}>
+            <Icon size={13} />
+            {item.label}
+        </span>
+    );
+}
+
 function Field({
     icon,
     label,
     value,
     colSpan,
+    customValue,
 }: {
     icon: React.ReactNode;
     label: string;
     value?: string | null;
     colSpan?: string;
+    customValue?: React.ReactNode;
 }) {
     return (
         <div
-            className={`flex flex-col gap-1 rounded-xl bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 px-3 py-2.5 ${colSpan ?? ''}`}
+            className={`flex flex-col gap-1 rounded-xl bg-white dark:bg-[#11141F] border border-slate-200 dark:border-slate-800 px-3 py-2.5 ${colSpan ?? ''}`}
         >
             <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 <span className="text-slate-400 dark:text-slate-500 shrink-0">
@@ -94,20 +122,24 @@ function Field({
                 </span>
                 {label}
             </span>
-            <span className="text-[13px] font-medium text-slate-800 dark:text-slate-100 leading-snug break-words">
-                {value || '—'}
-            </span>
+            {customValue ? (
+                customValue
+            ) : (
+                <span className="text-[13px] font-medium text-slate-800 dark:text-slate-100 leading-snug break-words">
+                    {value || '—'}
+                </span>
+            )}
         </div>
     );
 }
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
     return (
-        <div className="col-span-2 sm:col-span-3 flex items-center gap-2 pt-1">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-blue-500 dark:text-blue-400 whitespace-nowrap">
+        <div className="col-span-2 sm:col-span-3 flex items-center gap-2 pt-2">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
                 {children}
             </span>
-            <div className="flex-1 h-px bg-blue-100 dark:bg-blue-900/40" />
+            <div className="flex-1 h-px bg-emerald-100 dark:bg-emerald-950/60" />
         </div>
     );
 }
@@ -130,10 +162,16 @@ export default function ViewModal({
         .join('');
 
     const status = payment?.status ?? 'pending';
+    const totalAmount = payment?.amount ?? 0;
+    const balance = payment?.balance ?? 0;
     const amountPaid =
         payment?.amount != null && payment?.balance != null
-            ? payment.amount - payment.balance
-            : null;
+            ? Math.max(0, payment.amount - payment.balance)
+            : totalAmount;
+
+    const paidPercentage = totalAmount > 0
+        ? Math.min(100, Math.round((amountPaid / totalAmount) * 100))
+        : 100;
 
     const resetOnClose = (open: boolean) => {
         if (!open) {
@@ -144,90 +182,83 @@ export default function ViewModal({
 
     const statusCardClass =
         status === 'completed'
-            ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
+            ? 'bg-emerald-50/80 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-900/60'
             : status === 'overdue'
-              ? 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800'
-              : status === 'partial'
-                ? 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
-                : 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800';
+              ? 'bg-red-50/80 border-red-200 dark:bg-red-950/20 dark:border-red-900/60'
+              : 'bg-amber-50/80 border-amber-200 dark:bg-amber-950/20 dark:border-amber-900/60';
 
     const statusIconClass =
         status === 'completed'
-            ? 'text-emerald-600'
+            ? 'text-emerald-600 dark:text-emerald-400'
             : status === 'overdue'
-              ? 'text-red-600'
-              : 'text-amber-600';
+              ? 'text-red-600 dark:text-red-400'
+              : 'text-amber-600 dark:text-amber-400';
 
     return (
         <Dialog open={isOpen} onOpenChange={resetOnClose}>
             <DialogContent
                 className="
                     !p-0 overflow-hidden border-none shadow-2xl flex flex-col
-                    bg-slate-100 dark:bg-slate-950
+                    bg-slate-50 dark:bg-[#0B0D14]
 
                     /* Mobile — full screen */
                     !w-screen !max-w-none !h-[100dvh] !rounded-none !translate-x-0 !translate-y-0 !top-0 !left-0
 
-                    /* sm+ — slide up from bottom as sheet */
-                    sm:!w-[95vw] sm:!max-w-none sm:!h-[95vh] sm:!rounded-2xl sm:!top-1/2 sm:!left-1/2 sm:!-translate-x-1/2 sm:!-translate-y-1/2
-
-                    /* md+ — regular centered dialog */
-                    md:!w-[80vw] md:!max-w-[1240px] md:!h-[90vh]
+                    /* sm+ — slide up centered dialog */
+                    sm:!w-[92vw] sm:!max-w-[760px] sm:!h-[90vh] sm:!rounded-2xl sm:!top-1/2 sm:!left-1/2 sm:!-translate-x-1/2 sm:!-translate-y-1/2
                 "
             >
                 {/* ── Header ── */}
-                <DialogHeader className="relative overflow-hidden flex-shrink-0 px-4 sm:px-6 md:px-8 py-3 sm:py-4 border-b border-blue-100 dark:border-slate-800 bg-gradient-to-r from-blue-500 via-blue-600 to-indigo-600">
+                <DialogHeader className="relative overflow-hidden shrink-0 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-emerald-400/30 dark:border-emerald-800/50 bg-linear-to-r from-emerald-500 via-emerald-600 to-teal-600">
                     <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.18),transparent_35%)]" />
                     <div className="absolute -top-10 right-0 h-32 w-32 rounded-full bg-white/10 blur-3xl" />
-                    <div className="absolute bottom-0 left-10 h-20 w-20 rounded-full bg-cyan-300/10 blur-2xl" />
+                    <div className="absolute bottom-0 left-10 h-20 w-20 rounded-full bg-teal-300/10 blur-2xl" />
 
                     <div className="relative flex items-center justify-between gap-3">
                         {/* Left — Avatar + Name + Status */}
                         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                            <div className="h-9 w-9 sm:h-11 sm:w-11 rounded-xl sm:rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-sm shrink-0">
-                                <span className="text-xs sm:text-sm font-semibold text-white">
+                            <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-xs shrink-0">
+                                <span className="text-xs sm:text-sm font-bold text-white">
                                     {initials || '?'}
                                 </span>
                             </div>
 
-                            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 min-w-0">
-                                <DialogTitle className="text-xs sm:text-sm font-semibold text-white truncate leading-tight">
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2.5 min-w-0">
+                                <DialogTitle className="text-sm sm:text-base font-semibold text-white truncate leading-tight">
                                     {fullName || 'Payment Details'}
                                 </DialogTitle>
-                                <div className="scale-90 origin-left">
+                                <div className="shrink-0">
                                     <StatusPill status={status} />
                                 </div>
                             </div>
                         </div>
 
-                        {/* Tabs */}
+                        {/* Navigation Tabs */}
                         <div className="flex items-center gap-1 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 p-1 shrink-0">
                             {[
                                 {
                                     key: 'overview' as const,
                                     label: 'Overview',
-                                    icon: <CreditCard size={11} />,
+                                    icon: <CreditCard size={12} />,
                                 },
                                 {
                                     key: 'rental' as const,
-                                    label: 'Rental',
-                                    icon: <Store size={11} />,
+                                    label: 'Rental Info',
+                                    icon: <Store size={12} />,
                                 },
                             ].map((tab) => (
                                 <button
                                     key={tab.key}
                                     type="button"
                                     onClick={() => setActiveTab(tab.key)}
-                                    className={`flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-all duration-200 ${
+                                    className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-lg text-xs font-medium transition-all duration-200 ${
                                         activeTab === tab.key
-                                            ? 'bg-white text-blue-700 shadow-sm'
-                                            : 'text-blue-100 hover:bg-white/10 hover:text-white'
+                                            ? 'bg-white text-emerald-800 shadow-xs'
+                                            : 'text-emerald-100 hover:bg-white/10 hover:text-white'
                                     }`}
                                 >
                                     {tab.icon}
-                                    <span className="hidden xs:inline sm:inline">
-                                        {tab.label}
-                                    </span>
+                                    <span>{tab.label}</span>
                                 </button>
                             ))}
                         </div>
@@ -235,209 +266,207 @@ export default function ViewModal({
                 </DialogHeader>
 
                 {/* ── Scrollable Body ── */}
-                <div className="flex-1 overflow-y-auto overscroll-contain p-3 sm:p-4 md:p-5">
+                <div className="flex-1 overflow-y-auto overscroll-contain p-3.5 sm:p-5 space-y-4">
                     {/* ═══ TAB 1: Overview ═══ */}
                     {activeTab === 'overview' && (
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
-                            <SectionLabel>Vendor Information</SectionLabel>
+                        <div className="space-y-4">
+                            {/* Financial Hero Summary Card */}
+                            <div className="bg-white dark:bg-[#11141F] rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-3">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wide">
+                                        Payment Summary
+                                    </span>
+                                    <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                                        {paidPercentage}% Paid
+                                    </span>
+                                </div>
 
-                            <Field
-                                icon={<User size={11} />}
-                                label="Vendor Name"
-                                value={payment?.vendorName}
-                                colSpan="col-span-2 sm:col-span-1"
-                            />
-                            <Field
-                                icon={<Mail size={11} />}
-                                label="Email Address"
-                                value={payment?.vendorEmail}
-                            />
-                            <Field
-                                icon={<Phone size={11} />}
-                                label="Contact Number"
-                                value={payment?.vendorContact}
-                            />
+                                <div className="grid grid-cols-3 gap-2 py-1">
+                                    <div>
+                                        <p className="text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-wide font-medium">
+                                            Total Amount
+                                        </p>
+                                        <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-white mt-0.5">
+                                            {formatCurrency(totalAmount, 'PHP')}
+                                        </p>
+                                    </div>
+                                    <div className="border-l border-slate-100 dark:border-slate-800 pl-3">
+                                        <p className="text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-wide font-medium">
+                                            Amount Paid
+                                        </p>
+                                        <p className="text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                                            {formatCurrency(amountPaid, 'PHP')}
+                                        </p>
+                                    </div>
+                                    <div className="border-l border-slate-100 dark:border-slate-800 pl-3">
+                                        <p className="text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-wide font-medium">
+                                            Balance
+                                        </p>
+                                        <p className={`text-sm sm:text-base font-bold mt-0.5 ${
+                                            balance > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-400'
+                                        }`}>
+                                            {formatCurrency(balance, 'PHP')}
+                                        </p>
+                                    </div>
+                                </div>
 
-                            <Field
-                                icon={<FileText size={11} />}
-                                label="Reference Number"
-                                value={payment?.referenceNumber}
-                                colSpan="col-span-2 sm:col-span-1"
-                            />
-                            <Field
-                                icon={<CreditCard size={11} />}
-                                label="Payment Type"
-                                value="Rental Payment"
-                            />
-                            <Field
-                                icon={<User size={11} />}
-                                label="Vendor ID"
-                                value={payment?.vendorId}
-                            />
+                                {/* Visual Progress Bar */}
+                                <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
+                                    <div
+                                        className="bg-emerald-500 h-full transition-all duration-500 rounded-full"
+                                        style={{ width: `${paidPercentage}%` }}
+                                    />
+                                </div>
+                            </div>
 
-                            <SectionLabel>Payment Details</SectionLabel>
+                            {/* Details Grid */}
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
+                                <SectionLabel>Vendor Information</SectionLabel>
 
-                            <Field
-                                icon={<PhilippinePeso size={11} />}
-                                label="Total Amount"
-                                value={formatCurrency(payment?.amount, 'PHP')}
-                            />
-                            <Field
-                                icon={<PhilippinePeso size={11} />}
-                                label="Amount Paid"
-                                value={
-                                    amountPaid != null
-                                        ? formatCurrency(amountPaid, 'PHP')
-                                        : undefined
-                                }
-                            />
-                            <Field
-                                icon={<PhilippinePeso size={11} />}
-                                label="Balance"
-                                value={formatCurrency(payment?.balance, 'PHP')}
-                            />
+                                <Field
+                                    icon={<User size={12} />}
+                                    label="Vendor Name"
+                                    value={payment?.vendorName}
+                                    colSpan="col-span-2 sm:col-span-1"
+                                />
+                                <Field
+                                    icon={<Mail size={12} />}
+                                    label="Email Address"
+                                    value={payment?.vendorEmail}
+                                />
+                                <Field
+                                    icon={<Phone size={12} />}
+                                    label="Contact Number"
+                                    value={payment?.vendorContact}
+                                />
 
-                            <Field
-                                icon={<CreditCard size={11} />}
-                                label="Payment Method"
-                                value={
-                                    payment?.paymentMethod
-                                        ? payment.paymentMethod
-                                              .charAt(0)
-                                              .toUpperCase() +
-                                          payment.paymentMethod.slice(1)
-                                        : undefined
-                                }
-                            />
-                            <Field
-                                icon={<Calendar size={11} />}
-                                label="Payment Date"
-                                value={formatFilipinoDate(payment?.paymentDate)}
-                            />
-                            <Field
-                                icon={<User size={11} />}
-                                label="Recorded By"
-                                value={payment?.recordedBy?.username}
-                            />
+                                <SectionLabel>Transaction Details</SectionLabel>
 
-                            <SectionLabel>Payment Status</SectionLabel>
+                                <Field
+                                    icon={<FileText size={12} />}
+                                    label="Reference Number"
+                                    value={payment?.referenceNumber}
+                                    colSpan="col-span-2 sm:col-span-1"
+                                />
+                                <Field
+                                    icon={<CreditCard size={12} />}
+                                    label="Payment Method"
+                                    customValue={<PaymentMethodBadge method={payment?.paymentMethod} />}
+                                />
+                                <Field
+                                    icon={<Calendar size={12} />}
+                                    label="Payment Date"
+                                    value={formatFilipinoDate(payment?.paymentDate)}
+                                />
 
-                            {/* Status card — full width */}
+                                <Field
+                                    icon={<User size={12} />}
+                                    label="Recorded By"
+                                    value={payment?.recordedBy?.username}
+                                />
+                                <Field
+                                    icon={<Store size={12} />}
+                                    label="Stall Number"
+                                    value={payment?.stallNumber ? `Stall ${payment.stallNumber}` : 'N/A'}
+                                />
+                                <Field
+                                    icon={<Building2 size={12} />}
+                                    label="Establishment"
+                                    value={payment?.establishment}
+                                />
+                            </div>
+
+                            {/* Payment Status Card */}
                             <div
-                                className={`col-span-2 sm:col-span-3 rounded-xl border p-3.5 ${statusCardClass}`}
+                                className={`rounded-xl border p-3.5 ${statusCardClass}`}
                             >
-                                <div className="flex items-center justify-between mb-2.5">
+                                <div className="flex items-center justify-between mb-2">
                                     <div className="flex items-center gap-2">
                                         <ShieldCheck
-                                            size={14}
+                                            size={16}
                                             className={statusIconClass}
                                         />
                                         <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                                            Payment Status
+                                            Status Overview
                                         </span>
                                     </div>
                                     <StatusPill status={status} />
                                 </div>
 
-                                {status === 'completed' &&
-                                    payment?.paymentDate && (
-                                        <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-8 text-xs text-slate-600 dark:text-slate-400">
-                                            <div>
-                                                Recorded by:{' '}
-                                                <span className="font-semibold text-slate-800 dark:text-slate-200">
-                                                    {payment.recordedBy
-                                                        ?.username ?? '—'}
-                                                </span>
-                                            </div>
-                                            <div>
-                                                Date:{' '}
-                                                <span className="font-semibold text-slate-800 dark:text-slate-200">
-                                                    {formatFilipinoDate(
-                                                        payment.paymentDate,
-                                                    )}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    )}
+                                {status === 'completed' && (
+                                    <p className="text-xs text-emerald-800 dark:text-emerald-300 leading-relaxed">
+                                        Payment has been recorded successfully by{' '}
+                                        <span className="font-semibold">{payment?.recordedBy?.username ?? 'system'}</span>. No outstanding balance remaining.
+                                    </p>
+                                )}
 
                                 {status === 'partial' && (
-                                    <p className="text-xs text-amber-700 dark:text-amber-400">
-                                        Partial payment received. Remaining
-                                        balance:{' '}
-                                        <span className="font-semibold">
-                                            {formatCurrency(
-                                                payment?.balance,
-                                                'PHP',
-                                            )}
-                                        </span>
+                                    <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
+                                        Partial payment received. Remaining balance of{' '}
+                                        <span className="font-semibold">{formatCurrency(payment?.balance, 'PHP')}</span> is pending collection.
                                     </p>
                                 )}
 
                                 {status === 'overdue' && (
-                                    <p className="text-xs text-red-700 dark:text-red-400">
-                                        This rental has overdue bills. Please
-                                        follow up with the vendor for payment.
+                                    <p className="text-xs text-red-800 dark:text-red-300 leading-relaxed">
+                                        This rental billing is overdue. Please coordinate with the vendor for immediate payment.
                                     </p>
                                 )}
 
                                 {status === 'pending' && (
-                                    <p className="text-xs text-amber-700 dark:text-amber-400">
-                                        No payment has been recorded yet for
-                                        this rental period.
+                                    <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
+                                        No payment has been recorded yet for this billing cycle.
                                     </p>
                                 )}
                             </div>
 
                             {payment?.description && (
-                                <>
-                                    <SectionLabel>Notes</SectionLabel>
-                                    <div className="col-span-2 sm:col-span-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 px-3 py-2.5">
-                                        <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">
-                                            <FileText size={11} />
-                                            Description
-                                        </span>
-                                        <p className="text-[13px] font-medium text-slate-800 dark:text-slate-100 leading-snug">
-                                            {payment.description}
-                                        </p>
-                                    </div>
-                                </>
+                                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11141F] px-3.5 py-3">
+                                    <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">
+                                        <FileText size={12} />
+                                        Notes / Description
+                                    </span>
+                                    <p className="text-xs font-medium text-slate-800 dark:text-slate-200 leading-relaxed">
+                                        {payment.description}
+                                    </p>
+                                </div>
                             )}
                         </div>
                     )}
 
-                    {/* ═══ TAB 2: Rental ═══ */}
+                    {/* ═══ TAB 2: Rental Info ═══ */}
                     {activeTab === 'rental' && (
-                        <div className="flex flex-col gap-3">
+                        <div className="flex flex-col gap-3.5">
                             {/* Stall details card */}
-                            <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
-                                <div className="flex items-center gap-2 px-4 py-2.5 bg-blue-50 dark:bg-blue-950/30 border-b border-blue-100 dark:border-blue-900/40">
+                            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11141F] overflow-hidden">
+                                <div className="flex items-center gap-2 px-4 py-2.5 bg-emerald-50/60 dark:bg-emerald-950/30 border-b border-emerald-100 dark:border-emerald-900/40">
                                     <Store
-                                        size={13}
-                                        className="text-blue-500"
+                                        size={14}
+                                        className="text-emerald-600 dark:text-emerald-400"
                                     />
-                                    <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                                        Stall & Location
+                                    <span className="text-xs font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                                        Stall & Location Details
                                     </span>
                                 </div>
 
-                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 p-3 sm:p-4">
+                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 p-3.5">
                                     <Field
-                                        icon={<Store size={11} />}
+                                        icon={<Store size={12} />}
                                         label="Stall Number"
                                         value={payment?.stallNumber}
                                     />
                                     <Field
-                                        icon={<Building2 size={11} />}
+                                        icon={<Building2 size={12} />}
                                         label="Establishment"
                                         value={payment?.establishment}
                                     />
                                     <Field
-                                        icon={<MapPin size={11} />}
+                                        icon={<MapPin size={12} />}
                                         label="Section"
                                         value={payment?.sectionName}
                                     />
                                     <Field
-                                        icon={<PhilippinePeso size={11} />}
+                                        icon={<PhilippinePeso size={12} />}
                                         label="Rental Rate"
                                         value={
                                             payment?.stallRentalRate
@@ -449,7 +478,7 @@ export default function ViewModal({
                                         }
                                     />
                                     <Field
-                                        icon={<Store size={11} />}
+                                        icon={<Store size={12} />}
                                         label="Stall Status"
                                         value={
                                             payment?.stallStatus
@@ -461,7 +490,7 @@ export default function ViewModal({
                                         }
                                     />
                                     <Field
-                                        icon={<FileText size={11} />}
+                                        icon={<FileText size={12} />}
                                         label="Rental Status"
                                         value={
                                             payment?.rentalStatus
@@ -476,33 +505,30 @@ export default function ViewModal({
                             </div>
 
                             {/* Rental period card */}
-                            <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
-                                <div className="px-4 py-2.5 bg-blue-600 dark:bg-blue-800">
-                                    <p className="text-[11px] font-bold uppercase tracking-wider text-white">
-                                        Rental Period
-                                    </p>
-                                    <p className="text-[10px] text-blue-200 mt-0.5">
-                                        Active rental contract details
+                            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11141F] overflow-hidden">
+                                <div className="px-4 py-2.5 bg-emerald-600 dark:bg-emerald-800">
+                                    <p className="text-xs font-semibold uppercase tracking-wider text-white">
+                                        Active Contract Period
                                     </p>
                                 </div>
 
-                                <div className="p-3 sm:p-4">
-                                    <div className="grid grid-cols-2 divide-x divide-slate-100 dark:divide-slate-800 rounded-xl border border-slate-100 dark:border-slate-800 overflow-hidden mb-3">
-                                        <div className="px-3 py-2.5">
+                                <div className="p-3.5 space-y-3">
+                                    <div className="grid grid-cols-2 divide-x divide-slate-100 dark:divide-slate-800 rounded-lg border border-slate-100 dark:border-slate-800 overflow-hidden bg-slate-50 dark:bg-[#0B0D14]">
+                                        <div className="px-3.5 py-2.5">
                                             <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">
                                                 Start Date
                                             </p>
-                                            <p className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                            <p className="text-xs font-medium text-slate-800 dark:text-slate-200">
                                                 {formatFilipinoDate(
                                                     payment?.startDate,
                                                 )}
                                             </p>
                                         </div>
-                                        <div className="px-3 py-2.5">
+                                        <div className="px-3.5 py-2.5">
                                             <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">
                                                 End Date
                                             </p>
-                                            <p className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                            <p className="text-xs font-medium text-slate-800 dark:text-slate-200">
                                                 {formatFilipinoDate(
                                                     payment?.endDate,
                                                 )}
@@ -511,7 +537,7 @@ export default function ViewModal({
                                     </div>
 
                                     {payment?.sectionDescription && (
-                                        <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-3 py-2.5">
+                                        <div className="rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0D14] px-3.5 py-2.5">
                                             <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1">
                                                 Section Description
                                             </p>
@@ -522,7 +548,7 @@ export default function ViewModal({
                                     )}
 
                                     {payment?.rentalNotes && (
-                                        <div className="mt-2 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-3 py-2.5">
+                                        <div className="rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0D14] px-3.5 py-2.5">
                                             <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1">
                                                 Rental Notes
                                             </p>
@@ -533,45 +559,18 @@ export default function ViewModal({
                                     )}
                                 </div>
                             </div>
-
-                            {/* Summary card */}
-                            <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
-                                <div className="flex items-center gap-4 p-4">
-                                    <div className="flex-shrink-0 rounded-xl border border-slate-200 dark:border-slate-700 p-3 bg-blue-50 dark:bg-blue-950/30">
-                                        <PhilippinePeso
-                                            size={24}
-                                            className="text-blue-600 dark:text-blue-400"
-                                        />
-                                    </div>
-                                    <div className="min-w-0">
-                                        <p className="text-sm font-semibold text-slate-800 dark:text-white truncate">
-                                            {formatCurrency(
-                                                payment?.amount,
-                                                'PHP',
-                                            )}{' '}
-                                            total rental
-                                        </p>
-                                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                                            {payment?.balance != null &&
-                                            payment.balance > 0
-                                                ? `${formatCurrency(payment.balance, 'PHP')} remaining balance on stall ${payment?.stallNumber ?? '—'}.`
-                                                : `Fully paid for stall ${payment?.stallNumber ?? '—'}.`}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
                         </div>
                     )}
                 </div>
 
                 {/* ── Footer ── */}
-                <div className="flex-shrink-0 px-4 sm:px-6 py-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                <div className="shrink-0 px-4 sm:px-6 py-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B0D14]">
                     <div className="flex justify-end">
                         <Button
                             variant="outline"
                             size="sm"
                             onClick={onClose}
-                            className="rounded-xl h-9 px-4 text-xs font-semibold"
+                            className="rounded-lg h-9 px-5 text-xs font-semibold"
                         >
                             Close
                         </Button>
@@ -581,3 +580,4 @@ export default function ViewModal({
         </Dialog>
     );
 }
+

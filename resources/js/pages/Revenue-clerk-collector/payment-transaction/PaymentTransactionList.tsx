@@ -20,6 +20,12 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 import ProcessPaymentModal from './Dialogs/ProcessPaymentModal';
 import type { RecordPaymentData } from './handler/RecordPaymentHandler';
 import type { Payment } from './payment_types';
@@ -426,34 +432,54 @@ export default function PaymentTransactionList({
                                                 </div>
                                             </TableCell>
                                             <TableCell className="py-2 sm:py-3 px-2 sm:px-4 text-center pr-2 sm:pr-4">
-                                                <div className="flex items-center justify-center gap-1 sm:gap-2">
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        className="h-6 w-6 sm:h-8 sm:w-8 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 cursor-pointer transition-colors"
-                                                        onClick={() =>
-                                                            handleRecordPayment(
-                                                                payment,
-                                                            )
-                                                        }
-                                                        title="Record Payment"
-                                                    >
-                                                        <Receipt className="h-3 w-3 sm:h-4 sm:w-4 text-blue-600" />
-                                                    </Button>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        className="h-6 w-6 sm:h-8 sm:w-8 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-950 cursor-pointer transition-colors"
-                                                        onClick={() =>
-                                                            setSelectedPayment(
-                                                                payment,
-                                                            )
-                                                        }
-                                                        title="View Details"
-                                                    >
-                                                        <Eye className="h-3 w-3 sm:h-4 sm:w-4 text-green-600" />
-                                                    </Button>
-                                                </div>
+                                                <TooltipProvider>
+                                                    <div className="flex items-center justify-center gap-1 sm:gap-2">
+                                                        {/* Record Payment Button */}
+                                                        <Tooltip>
+                                                            <TooltipTrigger
+                                                                asChild
+                                                            >
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="icon"
+                                                                    className="h-6 w-6 sm:h-8 sm:w-8 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 cursor-pointer transition-colors"
+                                                                    onClick={() =>
+                                                                        handleRecordPayment(
+                                                                            payment,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <Receipt className="h-3 w-3 sm:h-4 sm:w-4 text-blue-600" />
+                                                                </Button>
+                                                            </TooltipTrigger>
+                                                            <TooltipContent side="top">
+                                                                Record Payment
+                                                            </TooltipContent>
+                                                        </Tooltip>
+                                                        {/* View Details Button */}
+                                                        <Tooltip>
+                                                            <TooltipTrigger
+                                                                asChild
+                                                            >
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="icon"
+                                                                    className="h-6 w-6 sm:h-8 sm:w-8 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-950 cursor-pointer transition-colors"
+                                                                    onClick={() =>
+                                                                        setSelectedPayment(
+                                                                            payment,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <Eye className="h-3 w-3 sm:h-4 sm:w-4 text-green-600" />
+                                                                </Button>
+                                                            </TooltipTrigger>
+                                                            <TooltipContent side="top">
+                                                                View Details
+                                                            </TooltipContent>
+                                                        </Tooltip>
+                                                    </div>
+                                                </TooltipProvider>
                                             </TableCell>
                                         </TableRow>
                                     ))

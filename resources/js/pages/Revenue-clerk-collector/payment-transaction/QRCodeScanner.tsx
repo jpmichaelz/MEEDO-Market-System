@@ -1,7 +1,18 @@
 import { Head, Link } from '@inertiajs/react';
 import { Html5Qrcode } from 'html5-qrcode';
-import { ArrowRight, Building2, Clock3, QrCode, Shield } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import {
+    AlertTriangle,
+    ArrowRight,
+    Building2,
+    CheckCircle2,
+    Clock,
+    FlipHorizontal,
+    QrCode,
+    RefreshCw,
+    ShieldCheck,
+    UserCheck,
+} from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
@@ -25,31 +36,73 @@ export default function QRCodeScanner() {
     const [scannedVendor, setScannedVendor] = useState<VendorQrPayload | null>(
         null,
     );
+    const [scanTime, setScanTime] = useState<string | null>(null);
+    const [facingMode, setFacingMode] = useState<'environment' | 'user'>(
+        'user',
+    );
+    const [availableCameras, setAvailableCameras] = useState<
+        Array<{ id: string; label: string }>
+    >([]);
+    const [selectedCameraId, setSelectedCameraId] = useState<string>('');
+
     const scannerRef = useRef<Html5Qrcode | null>(null);
-    const isRunningRef = useRef(false);
 
+    // Fetch cameras on mount
     useEffect(() => {
-        let cancelled = false;
-        let scanner: Html5Qrcode | null = null;
+        Html5Qrcode.getCameras()
+            .then((cameras) => {
+                if (cameras && cameras.length > 0) {
+                    setAvailableCameras(cameras);
+                }
+            })
+            .catch(() => {});
+    }, []);
 
-        const initializeScanner = async () => {
+    const startScanner = useCallback(
+        async (mode: 'environment' | 'user', cameraId?: string) => {
             try {
-                scanner = new Html5Qrcode('qr-reader');
-                scannerRef.current = scanner;
+                setError(null);
                 setStatus('scanning');
+                setScannedVendor(null);
+
+                // Clean up existing scanner instance if any
+                if (scannerRef.current) {
+                    try {
+                        if (scannerRef.current.isScanning) {
+                            await scannerRef.current.stop();
+                        }
+                    } catch {
+                        // Ignore stop error
+                    }
+                    scannerRef.current = null;
+                }
+
+                const scanner = new Html5Qrcode('qr-reader');
+                scannerRef.current = scanner;
 
                 const qrCodeSuccessCallback = (decodedText: string) => {
                     const payload = parseVendorQr(decodedText);
                     if (!payload) {
                         setError(
-                            'Invalid vendor QR code. Please scan a valid vendor QR.',
+                            'Invalid vendor QR code. Please scan a valid MEEDO vendor QR.',
                         );
                         return;
                     }
                     setScannedVendor(payload);
+                    setScanTime(
+                        new Date().toLocaleTimeString([], {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            second: '2-digit',
+                        }),
+                    );
                     setStatus('success');
                     setError(null);
-                    scanner?.stop().catch(() => {});
+
+                    // Safely stop scanner
+                    if (scanner.isScanning) {
+                        scanner.stop().catch(() => {});
+                    }
                 };
 
                 const qrCodeErrorCallback = (errorMessage: string) => {
@@ -65,268 +118,350 @@ export default function QRCodeScanner() {
 
                 const config = {
                     fps: 10,
-                    qrbox: { width: 250, height: 250 },
+                    qrbox: { width: 240, height: 240 },
                     aspectRatio: 1.0,
                 };
 
-                // Try front/user camera first (for desktop/laptop)
-                try {
-                    console.log('Trying user (front) camera...');
+                // Strategy A: If user explicitly selected a camera ID from dropdown
+                if (cameraId) {
                     await scanner.start(
-                        { facingMode: 'user' },
+                        cameraId,
                         config,
                         qrCodeSuccessCallback,
                         qrCodeErrorCallback,
                     );
+                    return;
+                }
+
+                // Strategy B: Try starting with facingMode (user for laptop / environment for mobile)
+                try {
+                    await scanner.start(
+                        { facingMode: mode },
+                        config,
+                        qrCodeSuccessCallback,
+                        qrCodeErrorCallback,
+                    );
+                    return;
                 } catch (e1) {
                     console.log(
-                        'User camera failed, trying environment (back) camera...',
+                        `Facing mode ${mode} failed, trying opposite facing mode...`,
                     );
-                    // Try environment (back) camera for mobile
-                    try {
-                        await scanner.start(
-                            { facingMode: 'environment' },
-                            config,
-                            qrCodeSuccessCallback,
-                            qrCodeErrorCallback,
-                        );
-                    } catch (e2) {
-                        console.log(
-                            'Facing modes failed, trying to get available cameras...',
-                        );
-                        // Fallback to first available camera
-                        const cameras = await Html5Qrcode.getCameras();
-                        if (cancelled) return;
-
-                        if (!cameras || cameras.length === 0) {
-                            throw new Error(
-                                'No camera devices found on this machine.',
-                            );
-                        }
-
-                        await scanner.start(
-                            cameras[0].id,
-                            config,
-                            qrCodeSuccessCallback,
-                            qrCodeErrorCallback,
-                        );
-                    }
                 }
+
+                // Strategy C: Try opposite facing mode
+                const oppositeMode =
+                    mode === 'environment' ? 'user' : 'environment';
+                try {
+                    await scanner.start(
+                        { facingMode: oppositeMode },
+                        config,
+                        qrCodeSuccessCallback,
+                        qrCodeErrorCallback,
+                    );
+                    return;
+                } catch (e2) {
+                    console.log(
+                        'Opposite facing mode failed, querying system camera devices...',
+                    );
+                }
+
+                // Strategy D: Query system devices directly and start first available camera
+                const cameras = await Html5Qrcode.getCameras();
+                if (!cameras || cameras.length === 0) {
+                    throw new Error(
+                        'No camera devices detected on this device/laptop.',
+                    );
+                }
+                setAvailableCameras(cameras);
+
+                await scanner.start(
+                    cameras[0].id,
+                    config,
+                    qrCodeSuccessCallback,
+                    qrCodeErrorCallback,
+                );
             } catch (err: any) {
-                if (cancelled) return;
                 console.error('Scanner initialization failed:', err);
                 setError(
-                    `Camera error: ${err.name ?? 'Error'} - ${err.message ?? String(err)}`,
+                    `Camera access error: ${err.message ?? 'Failed to access camera stream.'}`,
                 );
                 setStatus('idle');
             }
-        };
+        },
+        [],
+    );
 
-        initializeScanner();
+    useEffect(() => {
+        startScanner(facingMode, selectedCameraId);
 
         return () => {
-            cancelled = true;
-            const s = scannerRef.current;
-            scannerRef.current = null;
-            if (s) {
-                s.stop()
-                    .catch(() => {})
-                    .finally(() => {
-                        s.clear();
-                    });
+            if (scannerRef.current) {
+                const instance = scannerRef.current;
+                scannerRef.current = null;
+
+                if (instance.isScanning) {
+                    instance
+                        .stop()
+                        .catch(() => {})
+                        .finally(() => {
+                            instance.clear();
+                        });
+                } else {
+                    try {
+                        instance.clear();
+                    } catch {
+                        // ignore clear error
+                    }
+                }
             }
         };
-    }, []);
+    }, [facingMode, selectedCameraId, startScanner]);
+
+    const handleRescan = () => {
+        startScanner(facingMode, selectedCameraId);
+    };
+
+    const toggleCamera = () => {
+        setSelectedCameraId('');
+        const nextMode = facingMode === 'environment' ? 'user' : 'environment';
+        setFacingMode(nextMode);
+    };
+
+    const handleSelectCamera = (id: string) => {
+        setSelectedCameraId(id);
+    };
 
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Scan Stall QR" />
 
-            <div className="min-h-screen bg-[#f3f4f6] p-3 dark:bg-gray-950">
-                <div className="mx-auto max-w-6xl">
-                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_290px]">
-                        {/* LEFT PANEL */}
-                        <div className="rounded-xl border border-gray-200 bg-[#f8f9fc] p-3 shadow-sm dark:border-gray-700 dark:bg-gray-900">
-                            {/* HEADER */}
-                            <div className="mb-3 flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                    <div className="rounded-md bg-blue-100 p-2 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
-                                        <QrCode className="h-4 w-4" />
+            <div className="min-h-[calc(100vh-4rem)] bg-gray-50 p-3 sm:p-6 dark:bg-[#0B0D14]">
+                <div className="mx-auto max-w-7xl">
+                    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[340px_1fr]">
+                        {/* LEFT COLUMN: Controls & Header Panel */}
+                        <div className="space-y-4">
+                            <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-gray-800 dark:bg-[#11141F] space-y-4">
+                                <div className="flex items-center gap-3">
+                                    <div className="p-3 rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/40 shrink-0">
+                                        <QrCode className="h-6 w-6" />
                                     </div>
-
-                                    <h1 className="text-sm font-semibold text-gray-800 dark:text-white">
-                                        Scan Stall QR
-                                    </h1>
-                                </div>
-
-                                <div className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300">
-                                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                                    VERIFIED
-                                </div>
-                            </div>
-
-                            {/* SCANNER */}
-                            <div className="relative overflow-hidden rounded-xl border border-gray-200 bg-black dark:border-gray-700">
-                                <div className="relative h-[420px] w-full sm:h-[500px] lg:h-[420px]">
-                                    <div
-                                        id="qr-reader"
-                                        className="h-full w-full overflow-hidden rounded-xl"
-                                    />
-
-                                    {/* OVERLAY */}
-                                    <div className="pointer-events-none absolute inset-0 bg-black/35" />
-
-                                    {/* SCAN FRAME */}
-                                    <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                                        <div className="relative h-[260px] w-[260px] sm:h-[300px] sm:w-[300px] lg:h-[230px] lg:w-[230px] rounded-xl border border-white/10">
-                                            {/* CORNERS */}
-                                            <span className="absolute top-0 left-0 h-8 w-8 border-t-4 border-l-4 border-blue-500" />
-                                            <span className="absolute top-0 right-0 h-8 w-8 border-t-4 border-r-4 border-blue-500" />
-                                            <span className="absolute bottom-0 left-0 h-8 w-8 border-b-4 border-l-4 border-blue-500" />
-                                            <span className="absolute right-0 bottom-0 h-8 w-8 border-r-4 border-b-4 border-blue-500" />
-
-                                            {/* CENTER ICON */}
-                                            {!scannedVendor && (
-                                                <div className="absolute inset-0 flex items-center justify-center">
-                                                    <div className="relative flex h-28 w-28 items-center justify-center rounded-full border border-white/20">
-                                                        <QrCode className="h-12 w-12 text-white/90" />
-
-                                                        <div className="absolute inset-0 animate-ping rounded-full border border-blue-400/40" />
-                                                    </div>
-                                                </div>
-                                            )}
-
-                                            {status === 'scanning' && (
-                                                <div className="absolute inset-0 rounded-xl border-2 border-blue-500/40 shadow-[0_0_25px_rgba(59,130,246,0.35)]" />
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    {/* TEXT */}
-                                    <div className="pointer-events-none absolute bottom-3 left-1/2 w-full -translate-x-1/2 px-4 text-center sm:bottom-5">
-                                        <p className="text-[11px] text-white/80">
-                                            Align the vendor QR within the frame
-                                            to load payment records.
+                                    <div>
+                                        <h1 className="text-base font-bold text-gray-900 dark:text-white">
+                                            Stall QR Scanner
+                                        </h1>
+                                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 leading-relaxed">
+                                            Position vendor QR code in the
+                                            camera frame
                                         </p>
                                     </div>
+                                </div>
 
-                                    {/* ERROR / IDLE */}
-                                    {status === 'idle' && (
-                                        <div className="absolute inset-0 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-                                            <p className="px-6 text-center text-sm text-white/80">
-                                                {error ||
-                                                    'Waiting for camera access...'}
-                                            </p>
+                                <div className="pt-3 border-t border-gray-100 dark:border-gray-800/80 space-y-3">
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                                            Scanner Status
+                                        </span>
+                                        <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+                                            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                                            {status === 'scanning'
+                                                ? 'ACTIVE'
+                                                : status.toUpperCase()}
+                                        </div>
+                                    </div>
+
+                                    {/* Camera Selector Dropdown */}
+                                    {availableCameras.length > 1 && (
+                                        <div>
+                                            <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+                                                Select Camera Device
+                                            </label>
+                                            <select
+                                                value={selectedCameraId}
+                                                onChange={(e) =>
+                                                    handleSelectCamera(
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                            >
+                                                <option value="">
+                                                    Auto Select Camera
+                                                </option>
+                                                {availableCameras.map((cam) => (
+                                                    <option
+                                                        key={cam.id}
+                                                        value={cam.id}
+                                                    >
+                                                        {cam.label ||
+                                                            `Camera ${cam.id}`}
+                                                    </option>
+                                                ))}
+                                            </select>
                                         </div>
                                     )}
+
+                                    {/* Switch Facing Mode Button */}
+                                    <button
+                                        type="button"
+                                        onClick={toggleCamera}
+                                        disabled={status === 'idle'}
+                                        className="w-full flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-xs font-semibold text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition-colors"
+                                    >
+                                        <FlipHorizontal className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                                        <span className="capitalize">
+                                            Switch to{' '}
+                                            {facingMode === 'user'
+                                                ? 'Rear'
+                                                : 'Front'}{' '}
+                                            Camera
+                                        </span>
+                                    </button>
                                 </div>
                             </div>
 
-                            {/* ERROR */}
-                            {error && status === 'scanning' && (
-                                <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
-                                    {error}
+                            {/* Validation Error Alert */}
+                            {error && (
+                                <div className="rounded-2xl border border-amber-200/80 bg-amber-50/90 p-4 text-xs dark:border-amber-900/60 dark:bg-amber-950/40 space-y-2 shadow-xs">
+                                    <div className="flex items-center gap-2 font-semibold text-amber-800 dark:text-amber-300">
+                                        <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                                        <span>Scanner Notification</span>
+                                    </div>
+                                    <p className="text-amber-700 dark:text-amber-300/90 leading-relaxed">
+                                        {error}
+                                    </p>
+                                    <div className="pt-1 flex items-center justify-between text-[11px] text-amber-800/80 dark:text-amber-400/80">
+                                        <span>
+                                            • Check browser camera permissions
+                                        </span>
+                                        <span>
+                                            • Try selecting another camera
+                                        </span>
+                                    </div>
                                 </div>
                             )}
 
-                            {/* VENDOR CARD */}
+                            {/* Scanned Vendor Card */}
                             {scannedVendor && (
-                                <div className="mt-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                                    <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                                        <div className="flex items-center gap-3">
-                                            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
-                                                <Building2 className="h-5 w-5" />
-                                            </div>
-
-                                            <div>
-                                                <h2 className="text-sm font-semibold text-gray-800 dark:text-white">
-                                                    {scannedVendor.vendor_name}
-                                                </h2>
-
-                                                <div className="mt-1 flex items-center gap-2 text-[11px] text-gray-500 dark:text-gray-400">
-                                                    <span>
-                                                        ID:
-                                                        {
-                                                            scannedVendor.vendor_id
-                                                        }
-                                                    </span>
-
-                                                    <span className="text-emerald-600 dark:text-emerald-400">
-                                                        • Verified Vendor
-                                                    </span>
-                                                </div>
-                                            </div>
+                                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 shadow-xs dark:border-emerald-900/50 dark:bg-emerald-950/20 space-y-4">
+                                    <div className="flex items-center gap-3.5">
+                                        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500 text-white shadow-xs shrink-0">
+                                            <Building2 className="h-6 w-6" />
                                         </div>
 
+                                        <div className="min-w-0">
+                                            <div className="flex items-center gap-1.5 truncate">
+                                                <h2 className="text-base font-bold text-gray-900 dark:text-white truncate">
+                                                    {scannedVendor.vendor_name}
+                                                </h2>
+                                                <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                                            </div>
+
+                                            <div className="mt-1 flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
+                                                <span className="font-mono bg-white dark:bg-gray-800 px-2 py-0.5 rounded border border-gray-200 dark:border-gray-700">
+                                                    ID: #
+                                                    {scannedVendor.vendor_id}
+                                                </span>
+                                                <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300 font-medium">
+                                                    <UserCheck className="h-3.5 w-3.5" />
+                                                    Verified
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex flex-col gap-2 pt-2">
                                         <Link
-                                            href="/rcc/payment-transaction"
-                                            className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
+                                            href={`/rcc/payment-transaction?search=${encodeURIComponent(scannedVendor.vendor_name)}`}
+                                            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700 transition-colors"
                                         >
                                             View Transactions
                                             <ArrowRight className="h-4 w-4" />
                                         </Link>
+
+                                        <button
+                                            type="button"
+                                            onClick={handleRescan}
+                                            className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-gray-700 shadow-xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition-colors"
+                                        >
+                                            <RefreshCw className="h-3.5 w-3.5" />
+                                            Scan Another QR
+                                        </button>
                                     </div>
 
-                                    {/* INFO */}
-                                    <div className="mt-4 grid grid-cols-3 gap-4 border-t border-gray-100 pt-4 text-xs dark:border-gray-700">
-                                        <div>
-                                            <p className="text-[10px] uppercase tracking-wide text-gray-400">
-                                                Last Scan
-                                            </p>
-
-                                            <p className="mt-1 font-medium text-gray-800 dark:text-white">
-                                                Just now
-                                            </p>
+                                    <div className="flex items-center justify-between pt-3 border-t border-emerald-200/60 dark:border-emerald-900/40 text-[11px] text-emerald-800 dark:text-emerald-300">
+                                        <div className="flex items-center gap-1">
+                                            <Clock className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                                            <span>
+                                                {scanTime ?? 'Just now'}
+                                            </span>
                                         </div>
-
-                                        <div>
-                                            <p className="text-[10px] uppercase tracking-wide text-gray-400">
-                                                Rating
-                                            </p>
-
-                                            <p className="mt-1 font-medium text-gray-800 dark:text-white">
-                                                4.9 / 5.0
-                                            </p>
-                                        </div>
-
-                                        <div>
-                                            <p className="text-[10px] uppercase tracking-wide text-gray-400">
-                                                Zone
-                                            </p>
-
-                                            <p className="mt-1 font-medium text-gray-800 dark:text-white">
-                                                North-East
-                                            </p>
+                                        <div className="flex items-center gap-1">
+                                            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                                            <span>Valid Payload</span>
                                         </div>
                                     </div>
                                 </div>
                             )}
                         </div>
 
-                        {/* RIGHT PANEL */}
-                        <div className="space-y-4">
-                            {/* SECURITY */}
-                            <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900">
-                                <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                                    Terminal Security
-                                </h2>
+                        {/* RIGHT COLUMN: Extra Large Scanner Viewport */}
+                        <div className="relative overflow-hidden rounded-3xl border border-gray-200 bg-black shadow-lg dark:border-gray-800">
+                            <div className="relative h-[480px] sm:h-[580px] lg:h-[620px] w-full">
+                                <div
+                                    id="qr-reader"
+                                    className="h-full w-full overflow-hidden rounded-3xl [&_video]:w-full [&_video]:h-full [&_video]:object-cover"
+                                />
 
-                                <div className="space-y-3 text-[11px] text-gray-600 dark:text-gray-300">
-                                    <div className="flex items-start gap-2">
-                                        <Shield className="mt-0.5 h-4 w-4 text-blue-500" />
+                                {/* Viewfinder Target */}
+                                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                                    <div className="relative h-[260px] w-[260px] sm:h-[320px] sm:w-[320px] rounded-3xl border border-white/30">
+                                        {/* Corner Frame Accents */}
+                                        <span className="absolute -top-0.5 -left-0.5 h-8 w-8 border-t-4 border-l-4 border-emerald-500 rounded-tl-xl" />
+                                        <span className="absolute -top-0.5 -right-0.5 h-8 w-8 border-t-4 border-r-4 border-emerald-500 rounded-tr-xl" />
+                                        <span className="absolute -bottom-0.5 -left-0.5 h-8 w-8 border-b-4 border-l-4 border-emerald-500 rounded-bl-xl" />
+                                        <span className="absolute -bottom-0.5 -right-0.5 h-8 w-8 border-b-4 border-r-4 border-emerald-500 rounded-br-xl" />
 
-                                        <p>
-                                            Encrypted handshakes are performed
-                                            for every QR scan.
-                                        </p>
-                                    </div>
+                                        {/* Subtle Center Icon */}
+                                        {!scannedVendor &&
+                                            status === 'scanning' && (
+                                                <div className="absolute inset-0 flex items-center justify-center">
+                                                    <div className="relative flex h-24 w-24 items-center justify-center rounded-full border border-white/20 bg-black/20 backdrop-blur-xs">
+                                                        <QrCode className="h-10 w-10 text-white/80" />
+                                                        <div className="absolute inset-0 animate-ping rounded-full border border-emerald-400/30" />
+                                                    </div>
+                                                </div>
+                                            )}
 
-                                    <div className="flex items-start gap-2">
-                                        <Clock3 className="mt-0.5 h-4 w-4 text-gray-500" />
-
-                                        <p>Session expires after inactivity.</p>
+                                        {status === 'scanning' && (
+                                            <div className="absolute inset-0 rounded-3xl border-2 border-emerald-500/40 shadow-[0_0_35px_rgba(16,185,129,0.25)]" />
+                                        )}
                                     </div>
                                 </div>
+
+                                {/* Subtitle Helper */}
+                                <div className="pointer-events-none absolute bottom-4 left-1/2 w-full -translate-x-1/2 px-4 text-center">
+                                    <p className="text-xs font-semibold text-white/90 drop-shadow-sm tracking-wide bg-black/30 px-3 py-1 rounded-full inline-block backdrop-blur-xs">
+                                        Hold QR code steady inside the target
+                                        frame
+                                    </p>
+                                </div>
+
+                                {/* Camera Idle / Stopped Overlay */}
+                                {status !== 'scanning' && !scannedVendor && (
+                                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 p-6 text-center backdrop-blur-xs space-y-3">
+                                        <p className="text-sm text-white/80 max-w-md">
+                                            {error || 'Camera feed stopped.'}
+                                        </p>
+                                        <button
+                                            type="button"
+                                            onClick={handleRescan}
+                                            className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors shadow-sm"
+                                        >
+                                            <RefreshCw className="h-4 w-4" />
+                                            Start Camera
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
