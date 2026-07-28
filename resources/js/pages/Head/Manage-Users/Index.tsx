@@ -44,7 +44,8 @@ export default function ManageUsers() {
     const [viewingUser, setViewingUser] = useState<User | null>(null);
 
     // Password reset modal state
-    const [isResetPasswordModalOpen, setIsResetPasswordModalOpen] = useState(false);
+    const [isResetPasswordModalOpen, setIsResetPasswordModalOpen] =
+        useState(false);
     const [resettingUser, setResettingUser] = useState<User | null>(null);
 
     // Pagination state
@@ -112,13 +113,23 @@ export default function ManageUsers() {
     };
 
     const handleDeleteUser = async (user: User) => {
-        if (!confirm(`Are you sure you want to delete ${user.first_name} ${user.last_name}?`)) return;
+        if (
+            !confirm(
+                `Are you sure you want to delete ${user.first_name} ${user.last_name}?`,
+            )
+        )
+            return;
 
         try {
             const response = await fetch(`/head/users/${user.user_id}`, {
                 method: 'DELETE',
                 headers: {
-                    'X-CSRF-TOKEN': (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content || '',
+                    'X-CSRF-TOKEN':
+                        (
+                            document.querySelector(
+                                'meta[name="csrf-token"]',
+                            ) as HTMLMetaElement
+                        )?.content || '',
                     Accept: 'application/json',
                 },
             });
@@ -132,7 +143,15 @@ export default function ManageUsers() {
     };
 
     const handleExportCSV = () => {
-        const headers = ['ID', 'First Name', 'Last Name', 'Email', 'Role', 'Account Status', 'Created At'];
+        const headers = [
+            'ID',
+            'First Name',
+            'Last Name',
+            'Email',
+            'Role',
+            'Account Status',
+            'Created At',
+        ];
         const rows = users.map((u) => [
             u.user_id,
             `"${u.first_name}"`,
@@ -142,7 +161,9 @@ export default function ManageUsers() {
             u.vendor?.account_status || 'active',
             u.created_at,
         ]);
-        const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+        const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join(
+            '\n',
+        );
         const blob = new Blob([csv], { type: 'text/csv' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -179,12 +200,18 @@ export default function ManageUsers() {
                                         </h1>
 
                                         <span className="rounded-md border border-blue-600/30 bg-blue-600/15 px-2.5 py-0.5 text-xs font-semibold text-blue-800 dark:border-blue-400/40 dark:bg-blue-400/20 dark:text-blue-300 transition-colors duration-300">
-                                            {users.length} {users.length === 1 ? 'User' : 'Users'} Shown
+                                            {users.length}{' '}
+                                            {users.length === 1
+                                                ? 'User'
+                                                : 'Users'}{' '}
+                                            Shown
                                         </span>
                                     </div>
 
                                     <p className="mt-0.5 text-xs sm:text-sm font-medium text-blue-700/80 dark:text-blue-300/80">
-                                        View, filter, create, and manage accounts for Supervisors, Collectors, and Market Vendors.
+                                        View, filter, create, and manage
+                                        accounts for Supervisors, Collectors,
+                                        and Market Vendors.
                                     </p>
                                 </div>
 
@@ -200,7 +227,9 @@ export default function ManageUsers() {
                                     </Button>
 
                                     <Button
-                                        onClick={() => setIsCreateModalOpen(true)}
+                                        onClick={() =>
+                                            setIsCreateModalOpen(true)
+                                        }
                                         className="bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-xs hover:shadow-md transition-all gap-2 text-xs sm:text-sm h-9 px-3.5"
                                     >
                                         <UserPlus className="w-4 h-4" />
@@ -242,26 +271,25 @@ export default function ManageUsers() {
             />
 
             <EditUserModal
-                isOpen={isEditModalOpen}
+                open={isEditModalOpen}
+                onOpenChange={(open) => {
+                    setIsEditModalOpen(open);
+                    if (!open) {
+                        setEditingUser(null);
+                        fetchFilteredUsers();
+                    }
+                }}
                 user={editingUser}
-                onClose={() => {
-                    setIsEditModalOpen(false);
-                    setEditingUser(null);
-                }}
-                onSuccess={() => {
-                    setIsEditModalOpen(false);
-                    setEditingUser(null);
-                    fetchFilteredUsers();
-                }}
             />
-
             <ViewUserModal
-                isOpen={isViewModalOpen}
-                user={viewingUser}
-                onClose={() => {
-                    setIsViewModalOpen(false);
-                    setViewingUser(null);
+                open={isViewModalOpen}
+                onOpenChange={(open) => {
+                    setIsViewModalOpen(open);
+                    if (!open) {
+                        setViewingUser(null);
+                    }
                 }}
+                user={viewingUser}
             />
 
             <ResetPasswordModal

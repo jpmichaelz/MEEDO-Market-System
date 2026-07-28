@@ -36,6 +36,8 @@ export default function ManageUsers() {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [editingUser, setEditingUser] = useState<User | null>(null);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [rowsPerPage, setRowsPerPage] = useState(10);
 
     const fetchFilteredUsers = useCallback(async () => {
         const hasFilters = Object.values(filters).some(Boolean);
@@ -210,10 +212,14 @@ export default function ManageUsers() {
                         <UserTableList
                             users={users}
                             loading={loading}
+                            filters={filters}
                             handleEditUser={handleEditUser}
                             handleDeleteUser={handleDeleteUser}
                             handleViewUser={() => {}}
-                            filters={filters}
+                            currentPage={currentPage}
+                            rowsPerPage={rowsPerPage}
+                            onPageChange={setCurrentPage}
+                            onRowsPerPageChange={setRowsPerPage}
                         />
                     </div>
                 </div>

@@ -23,16 +23,16 @@ interface UserTableListProps {
     handleEditUser: (user: User) => void;
     handleDeleteUser: (user: User, event?: React.MouseEvent) => void;
     handleViewUser: (user: User) => void;
-    handleResetPassword: (user: User) => void;
+    handleResetPassword?: (user: User) => void;
     filters: {
         search: string;
         role: string;
         supervisor_id: string;
     };
-    currentPage: number;
-    rowsPerPage: number;
-    onPageChange: (page: number) => void;
-    onRowsPerPageChange: (rows: number) => void;
+    currentPage?: number;
+    rowsPerPage?: number;
+    onPageChange?: (page: number) => void;
+    onRowsPerPageChange?: (rows: number) => void;
 }
 
 export default function UserTableList({
@@ -41,11 +41,11 @@ export default function UserTableList({
     handleEditUser,
     handleDeleteUser,
     handleViewUser,
-    handleResetPassword,
-    currentPage,
-    rowsPerPage,
-    onPageChange,
-    onRowsPerPageChange,
+    handleResetPassword = () => {},
+    currentPage = 1,
+    rowsPerPage = 10,
+    onPageChange = () => {},
+    onRowsPerPageChange = () => {},
 }: UserTableListProps) {
     const totalUsers = users.length;
     const totalPages = Math.ceil(totalUsers / rowsPerPage) || 1;
@@ -94,7 +94,9 @@ export default function UserTableList({
                                 >
                                     <div className="flex flex-col items-center justify-center space-y-2">
                                         <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
-                                        <span className="text-sm">Loading users...</span>
+                                        <span className="text-sm">
+                                            Loading users...
+                                        </span>
                                     </div>
                                 </TableCell>
                             </TableRow>
@@ -130,7 +132,8 @@ export default function UserTableList({
                                     <TableCell className="text-xs py-3">
                                         <div className="space-y-0.5">
                                             <div className="font-semibold text-slate-900 dark:text-white">
-                                                {user.first_name} {user.last_name}
+                                                {user.first_name}{' '}
+                                                {user.last_name}
                                             </div>
                                             <div className="text-slate-500 dark:text-gray-400 break-all text-[11px]">
                                                 {user.email}
@@ -151,7 +154,8 @@ export default function UserTableList({
                                         {user.vendor ? (
                                             <div>
                                                 <div className="text-[11px] font-medium text-slate-800 dark:text-gray-200">
-                                                    {user.vendor.stall_name || '—'}
+                                                    {user.vendor.stall_name ||
+                                                        '—'}
                                                 </div>
                                                 <div className="text-[10px] text-slate-500 dark:text-gray-400">
                                                     {user.vendor.stall_number ||
@@ -159,7 +163,9 @@ export default function UserTableList({
                                                 </div>
                                             </div>
                                         ) : (
-                                            <span className="text-slate-400 dark:text-gray-500">—</span>
+                                            <span className="text-slate-400 dark:text-gray-500">
+                                                —
+                                            </span>
                                         )}
                                     </TableCell>
 
@@ -167,13 +173,15 @@ export default function UserTableList({
                                         {user.vendor ? (
                                             <span
                                                 className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                                                    user.vendor.account_status ===
+                                                    user.vendor
+                                                        .account_status ===
                                                     'active'
                                                         ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                                                         : 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300'
                                                 }`}
                                             >
-                                                {user.vendor.account_status || '—'}
+                                                {user.vendor.account_status ||
+                                                    '—'}
                                             </span>
                                         ) : (
                                             <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
@@ -186,20 +194,24 @@ export default function UserTableList({
                                         {user.vendor ? (
                                             <span
                                                 className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                                                    user.vendor.approval_status ===
+                                                    user.vendor
+                                                        .approval_status ===
                                                     'approved'
                                                         ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                                                         : user.vendor
-                                                                 .approval_status ===
-                                                             'pending'
+                                                                .approval_status ===
+                                                            'pending'
                                                           ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
                                                           : 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300'
                                                 }`}
                                             >
-                                                {user.vendor.approval_status || '—'}
+                                                {user.vendor.approval_status ||
+                                                    '—'}
                                             </span>
                                         ) : (
-                                            <span className="text-slate-400 dark:text-gray-500">—</span>
+                                            <span className="text-slate-400 dark:text-gray-500">
+                                                —
+                                            </span>
                                         )}
                                     </TableCell>
 
@@ -213,7 +225,9 @@ export default function UserTableList({
                                                 variant="ghost"
                                                 size="icon"
                                                 className="h-7 w-7 text-slate-600 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:text-blue-600 dark:hover:text-blue-400"
-                                                onClick={() => handleViewUser(user)}
+                                                onClick={() =>
+                                                    handleViewUser(user)
+                                                }
                                                 title="View Details"
                                             >
                                                 <Eye size={13} />
@@ -223,7 +237,9 @@ export default function UserTableList({
                                                 variant="ghost"
                                                 size="icon"
                                                 className="h-7 w-7 text-slate-600 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:text-blue-600 dark:hover:text-blue-400"
-                                                onClick={() => handleEditUser(user)}
+                                                onClick={() =>
+                                                    handleEditUser(user)
+                                                }
                                                 title="Edit User"
                                             >
                                                 <Edit size={13} />
@@ -233,7 +249,9 @@ export default function UserTableList({
                                                 variant="ghost"
                                                 size="icon"
                                                 className="h-7 w-7 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/50 hover:text-amber-700"
-                                                onClick={() => handleResetPassword(user)}
+                                                onClick={() =>
+                                                    handleResetPassword(user)
+                                                }
                                                 title="Reset Password"
                                             >
                                                 <KeyRound size={13} />
