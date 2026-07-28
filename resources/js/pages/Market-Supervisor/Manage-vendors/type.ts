@@ -47,6 +47,7 @@ export interface vendor extends Record<string, unknown> {
         rejection_reason?: string;
         qr_code?: string | null;
         qr_value?: string | null;
+        loi_uploaded?: boolean;
         letter_of_intent?: {
             loi_id?: number;
             file_path?: string;

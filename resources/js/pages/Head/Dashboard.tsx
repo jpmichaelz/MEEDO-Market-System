@@ -1,19 +1,11 @@
-import { Head, Link } from '@inertiajs/react';
-import {
-    Building,
-    Clock,
-    RefreshCw,
-    SquareArrowOutUpRight,
-    Users,
-} from 'lucide-react';
-
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
-
-import { route } from 'ziggy-js';
+import { Head, usePage } from '@inertiajs/react';
 
 import CompactRecentActivities from '@/components/CompactRecentActivities';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
+import Metrics from './DashboardComponents/Metrics';
+import StallUtilization from './DashboardComponents/StallUtilization';
+import SystemOverview from './DashboardComponents/SystemOverview';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/head/dashboard' },
@@ -31,376 +23,67 @@ interface HeadDashboardProps {
 }
 
 export default function HeadDashboard({ stats }: HeadDashboardProps) {
-    // Update stall utilization data with dynamic stats
-    const stallUtilizationData = [
-        { name: 'Occupied', value: stats.occupied },
-        { name: 'Vacant', value: stats.available },
-    ];
+    const page = usePage<{
+        auth: {
+            user: {
+                first_name: string;
+                last_name: string;
+            };
+        };
+    }>();
+
+    const first_name = page.props.auth?.user
+        ? page.props.auth.user.first_name
+        : 'there';
 
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard" />
 
-            <div className="p-2 md:p-3 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
-                <div className="mx-auto max-w-7xl">
-                    <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-lg dark:shadow-2xl overflow-hidden transition-colors duration-300">
-                        {/* Page Header */}
-                        <div className="p-4 border-b border-slate-200/50 dark:border-gray-700/50">
-                            <h1 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                                <RefreshCw className="w-6 h-6 text-blue-600" />
-                                Dashboard
-                            </h1>
-                            <p className="text-gray-600 mt-1 text-sm">
-                                Head Overview
-                            </p>
-                        </div>
-
+            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-3 md:p-5 transition-colors duration-300 w-full min-w-0">
+                <div className="mx-auto max-w-7xl space-y-4 w-full min-w-0">
+                    {/* Main container */}
+                    <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-lg dark:shadow-2xl overflow-hidden transition-colors duration-300 w-full min-w-0">
                         <div className="p-6 space-y-6">
-                            {/* METRICS - 4 COLUMNS */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                                {/* Card 1: Total Vendors */}
-                                <div className="bg-blue-100 border border-blue-300/50 rounded-lg p-3 shadow-sm hover:shadow-md transition-all duration-200 hover:border-blue-400/60 hover:bg-blue-200">
-                                    <Link
-                                        href={route('head.manage-users')}
-                                        className="float-right p-1 rounded-md bg-white/80 text-blue-700 hover:bg-white transition-colors backdrop-blur-sm"
-                                    >
-                                        <SquareArrowOutUpRight className="w-3 h-3" />
-                                    </Link>
-                                    <div className="flex items-start space-x-2">
-                                        <div className="p-1.5 bg-blue-600 rounded-lg shadow-sm">
-                                            <Users className="w-3.5 h-3.5 text-white" />
-                                        </div>
-                                        <div className="flex-1 min-w-0">
-                                            <p className="text-xs font-medium text-blue-800 uppercase tracking-wide">
-                                                Total Vendors
-                                            </p>
-                                            <p className="text-lg font-bold text-blue-900 mt-0.5">
-                                                {stats.vendors}
-                                            </p>
-                                            <p className="text-xs text-blue-700 mt-0.5">
-                                                Active vendors
-                                            </p>
-                                        </div>
-                                    </div>
+                            {/* Greeting Header */}
+                            <div>
+                                <div className="flex items-center gap-3">
+                                    <h1 className="text-3xl font-bold text-slate-900 dark:text-white [word-spacing:4px]">
+                                        Hi {first_name}!
+                                    </h1>
+                                    <img
+                                        src="/Images/waving-hand.svg"
+                                        alt="Waving Hand"
+                                        className="w-10 h-10 md:w-12 md:h-12"
+                                    />
                                 </div>
-
-                                {/* Card 2: Total Stalls */}
-                                <div className="bg-blue-100/70 border border-blue-300/50 rounded-lg p-3 shadow-sm hover:shadow-md transition-all duration-200 hover:border-blue-400/60 hover:bg-blue-200/80">
-                                    <Link
-                                        href={route('head.reports.index')}
-                                        className="float-right p-1 rounded-md bg-white/80 text-blue-700 hover:bg-white transition-colors backdrop-blur-sm"
-                                    >
-                                        <SquareArrowOutUpRight className="w-3 h-3" />
-                                    </Link>
-                                    <div className="flex items-start space-x-2">
-                                        <div className="p-1.5 bg-blue-600 rounded-lg shadow-sm">
-                                            <Building className="w-3.5 h-3.5 text-white" />
-                                        </div>
-                                        <div className="flex-1 min-w-0">
-                                            <p className="text-xs font-medium text-blue-800 uppercase tracking-wide">
-                                                Total Stalls
-                                            </p>
-                                            <p className="text-lg font-bold text-blue-900 mt-0.5">
-                                                {stats.occupied +
-                                                    stats.available}
-                                            </p>
-                                            <p className="text-xs text-blue-700 mt-0.5">
-                                                Total capacity
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Card 3: Occupied */}
-                                <div className="bg-blue-100/60 border border-blue-300/50 rounded-lg p-3 shadow-sm hover:shadow-md transition-all duration-200 hover:border-blue-400/60 hover:bg-blue-200/70">
-                                    <Link
-                                        href={route('head.reports.index')}
-                                        className="float-right p-1 rounded-md bg-white/80 text-blue-700 hover:bg-white transition-colors backdrop-blur-sm"
-                                    >
-                                        <SquareArrowOutUpRight className="w-3 h-3" />
-                                    </Link>
-                                    <div className="flex items-start space-x-2">
-                                        <div className="p-1.5 bg-blue-600 rounded-lg shadow-sm">
-                                            <Clock className="w-3.5 h-3.5 text-white" />
-                                        </div>
-                                        <div className="flex-1 min-w-0">
-                                            <p className="text-xs font-medium text-blue-800 uppercase tracking-wide">
-                                                Occupied
-                                            </p>
-                                            <p className="text-lg font-bold text-blue-900 mt-0.5">
-                                                {stats.occupied}
-                                            </p>
-                                            <p className="text-xs text-blue-700 mt-0.5">
-                                                Currently active
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Card 4: Vacant */}
-                                <div className="bg-blue-100/50 border border-blue-300/50 rounded-lg p-3 shadow-sm hover:shadow-md transition-all duration-200 hover:border-blue-400/60 hover:bg-blue-200/60">
-                                    <Link
-                                        href={route('head.reports.index')}
-                                        className="float-right p-1 rounded-md bg-white/80 text-blue-700 hover:bg-white transition-colors backdrop-blur-sm"
-                                    >
-                                        <SquareArrowOutUpRight className="w-3 h-3" />
-                                    </Link>
-                                    <div className="flex items-start space-x-2">
-                                        <div className="p-1.5 bg-blue-600 rounded-lg shadow-sm">
-                                            <RefreshCw className="w-3.5 h-3.5 text-white" />
-                                        </div>
-                                        <div className="flex-1 min-w-0">
-                                            <p className="text-xs font-medium text-blue-800 uppercase tracking-wide">
-                                                Vacant
-                                            </p>
-                                            <p className="text-lg font-bold text-blue-900 mt-0.5">
-                                                {stats.available}
-                                            </p>
-                                            <p className="text-xs text-blue-700 mt-0.5">
-                                                Available for rent
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
+                                <p className="text-sm text-slate-600 dark:text-gray-400 mt-1">
+                                    Welcome to the Head Executive Dashboard. Here is an overview of overall market operations and statistics.
+                                </p>
                             </div>
+
+                            {/* 4 METRICS CARDS */}
+                            <Metrics stats={stats} />
 
                             {/* CHARTS ROW */}
-                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-                                {/* System Overview - WIDER */}
-                                <div className="lg:col-span-2 bg-slate-50/80 dark:bg-gray-800/80 p-3 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
-                                    <div className="flex justify-between items-center mb-3">
-                                        <h2 className="font-semibold text-blue-900 dark:text-blue-100">
-                                            System Overview
-                                        </h2>
-                                        <div className="flex items-center gap-2">
-                                            <Link
-                                                href={route(
-                                                    'head.reports.index',
-                                                )}
-                                                className="text-xs text-blue-600 hover:text-blue-800 transition-colors"
-                                            >
-                                                View reports →
-                                            </Link>
-                                        </div>
-                                    </div>
-
-                                    <div className="space-y-1">
-                                        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700 hover:shadow-md transition-all duration-200">
-                                            <div className="flex items-center justify-between">
-                                                <div className="flex-1">
-                                                    <div className="flex items-center gap-3">
-                                                        <div className="flex items-center gap-2">
-                                                            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
-                                                            <span className="font-medium text-gray-900 dark:text-white">
-                                                                System Status
-                                                            </span>
-                                                        </div>
-                                                        <span className="text-xs text-gray-500">
-                                                            • All systems
-                                                            operational
-                                                        </span>
-                                                    </div>
-                                                    <div className="flex items-center gap-1.5 mt-0.5">
-                                                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100/80 text-green-800 dark:bg-green-900/50 dark:text-green-200">
-                                                            Healthy
-                                                        </span>
-                                                        <span className="text-xs text-gray-400">
-                                                            Last checked: Just
-                                                            now
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                                <div className="flex items-center gap-2">
-                                                    <button className="p-1 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-900 dark:text-blue-300 dark:hover:bg-blue-800 transition-colors">
-                                                        <SquareArrowOutUpRight className="w-3 h-3" />
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
-                                            <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
-                                                <div className="flex items-center justify-between">
-                                                    <div>
-                                                        <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
-                                                            Monthly Revenue
-                                                        </p>
-                                                        <p className="text-lg font-bold text-gray-900 dark:text-white">
-                                                            ₱
-                                                            {(
-                                                                stats.revenue /
-                                                                1000
-                                                            ).toFixed(1)}
-                                                            K
-                                                        </p>
-                                                    </div>
-                                                    <div className="p-2 bg-green-100 dark:bg-green-900 rounded-lg">
-                                                        <div className="w-4 h-4 bg-green-500 rounded"></div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
-                                                <div className="flex items-center justify-between">
-                                                    <div>
-                                                        <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
-                                                            Occupancy Rate
-                                                        </p>
-                                                        <p className="text-lg font-bold text-gray-900 dark:text-white">
-                                                            {Math.round(
-                                                                (stats.occupied /
-                                                                    (stats.occupied +
-                                                                        stats.available)) *
-                                                                    100,
-                                                            )}
-                                                            %
-                                                        </p>
-                                                    </div>
-                                                    <div className="p-2 bg-blue-100 dark:bg-blue-900 rounded-lg">
-                                                        <div className="w-4 h-4 bg-blue-500 rounded"></div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                                <div className="lg:col-span-2">
+                                    <SystemOverview
+                                        revenue={stats.revenue}
+                                        occupied={stats.occupied}
+                                        available={stats.available}
+                                    />
                                 </div>
-
-                                {/* Stall Utilization */}
-                                <div className="bg-slate-50/80 dark:bg-gray-800/80 p-3 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
-                                    <h2 className="font-semibold mb-3 text-gray-900 dark:text-white">
-                                        Stall Utilization
-                                    </h2>
-
-                                    <div className="relative h-64">
-                                        <ResponsiveContainer
-                                            width="100%"
-                                            height="100%"
-                                        >
-                                            <PieChart>
-                                                <defs>
-                                                    {/* Blue Gradients */}
-                                                    <linearGradient
-                                                        id="occupiedBlue"
-                                                        x1="0"
-                                                        y1="0"
-                                                        x2="0"
-                                                        y2="1"
-                                                    >
-                                                        <stop
-                                                            offset="0%"
-                                                            stopColor="#3b82f6"
-                                                        />
-                                                        <stop
-                                                            offset="100%"
-                                                            stopColor="#1d4ed8"
-                                                        />
-                                                    </linearGradient>
-
-                                                    <linearGradient
-                                                        id="vacantBlue"
-                                                        x1="0"
-                                                        y1="0"
-                                                        x2="0"
-                                                        y2="1"
-                                                    >
-                                                        <stop
-                                                            offset="0%"
-                                                            stopColor="#93c5fd"
-                                                        />
-                                                        <stop
-                                                            offset="100%"
-                                                            stopColor="#60a5fa"
-                                                        />
-                                                    </linearGradient>
-                                                </defs>
-
-                                                <Pie
-                                                    data={stallUtilizationData}
-                                                    dataKey="value"
-                                                    cx="50%"
-                                                    cy="50%"
-                                                    innerRadius={65} // makes it donut (modern)
-                                                    outerRadius={90}
-                                                    paddingAngle={3}
-                                                    stroke="none"
-                                                >
-                                                    {stallUtilizationData.map(
-                                                        (entry, index) => (
-                                                            <Cell
-                                                                key={index}
-                                                                fill={
-                                                                    index === 0
-                                                                        ? 'url(#occupiedBlue)'
-                                                                        : 'url(#vacantBlue)'
-                                                                }
-                                                                className="hover:opacity-80 transition"
-                                                            />
-                                                        ),
-                                                    )}
-                                                </Pie>
-
-                                                <Tooltip
-                                                    contentStyle={{
-                                                        borderRadius: '10px',
-                                                        border: 'none',
-                                                        boxShadow:
-                                                            '0 8px 20px rgba(0,0,0,0.08)',
-                                                    }}
-                                                />
-                                            </PieChart>
-                                        </ResponsiveContainer>
-
-                                        {/* CENTER LABEL */}
-                                        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                                            <p className="text-2xl font-bold text-gray-900">
-                                                {Math.round(
-                                                    (stallUtilizationData[0]
-                                                        .value /
-                                                        stallUtilizationData.reduce(
-                                                            (sum, item) =>
-                                                                sum +
-                                                                item.value,
-                                                            0,
-                                                        )) *
-                                                        100,
-                                                )}
-                                                %
-                                            </p>
-                                            <p className="text-xs text-gray-500">
-                                                Occupied
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    {/* SIMPLE LEGEND */}
-                                    <div className="flex justify-center gap-6 mt-4">
-                                        {stallUtilizationData.map(
-                                            (item, index) => (
-                                                <div
-                                                    key={item.name}
-                                                    className="flex items-center gap-2"
-                                                >
-                                                    <div
-                                                        className="w-3 h-3 rounded-full"
-                                                        style={{
-                                                            background:
-                                                                index === 0
-                                                                    ? 'linear-gradient(135deg,#3b82f6,#1d4ed8)'
-                                                                    : 'linear-gradient(135deg,#93c5fd,#60a5fa)',
-                                                        }}
-                                                    />
-                                                    <span className="text-sm text-gray-700">
-                                                        {item.name} (
-                                                        {item.value})
-                                                    </span>
-                                                </div>
-                                            ),
-                                        )}
-                                    </div>
+                                <div>
+                                    <StallUtilization
+                                        occupied={stats.occupied}
+                                        available={stats.available}
+                                    />
                                 </div>
                             </div>
 
-                            {/* COMPACT RECENT ACTIVITIES */}
-                            <CompactRecentActivities limit={3} />
+                            {/* RECENT ACTIVITIES */}
+                            <CompactRecentActivities limit={5} />
                         </div>
                     </div>
                 </div>

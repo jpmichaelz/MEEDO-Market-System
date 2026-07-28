@@ -2,7 +2,6 @@ import {
     Banknote,
     Building2,
     Calendar,
-    CheckCircle2,
     CreditCard,
     FileText,
     Mail,
@@ -81,18 +80,48 @@ function PaymentMethodBadge({ method }: { method?: string }) {
     if (!method) return <span>—</span>;
 
     const m = method.toLowerCase();
-    const iconMap: Record<string, { icon: typeof Banknote; label: string; bg: string; text: string }> = {
-        cash: { icon: Banknote, label: 'Cash', bg: 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800', text: 'text-emerald-700 dark:text-emerald-300' },
-        gcash: { icon: QrCode, label: 'GCash', bg: 'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800', text: 'text-blue-700 dark:text-blue-300' },
-        bank_transfer: { icon: Building2, label: 'Bank Transfer', bg: 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-200 dark:border-indigo-800', text: 'text-indigo-700 dark:text-indigo-300' },
-        check: { icon: Receipt, label: 'Check', bg: 'bg-purple-50 dark:bg-purple-950/40 border-purple-200 dark:border-purple-800', text: 'text-purple-700 dark:text-purple-300' },
+    const iconMap: Record<
+        string,
+        { icon: typeof Banknote; label: string; bg: string; text: string }
+    > = {
+        cash: {
+            icon: Banknote,
+            label: 'Cash',
+            bg: 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800',
+            text: 'text-emerald-700 dark:text-emerald-300',
+        },
+        gcash: {
+            icon: QrCode,
+            label: 'GCash',
+            bg: 'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800',
+            text: 'text-blue-700 dark:text-blue-300',
+        },
+        bank_transfer: {
+            icon: Building2,
+            label: 'Bank Transfer',
+            bg: 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-200 dark:border-indigo-800',
+            text: 'text-indigo-700 dark:text-indigo-300',
+        },
+        check: {
+            icon: Receipt,
+            label: 'Check',
+            bg: 'bg-purple-50 dark:bg-purple-950/40 border-purple-200 dark:border-purple-800',
+            text: 'text-purple-700 dark:text-purple-300',
+        },
     };
 
-    const item = iconMap[m] || { icon: CreditCard, label: method, bg: 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700', text: 'text-slate-700 dark:text-slate-300' };
+    const item = iconMap[m] || {
+        icon: CreditCard,
+        label: method,
+        bg: 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700',
+        text: 'text-slate-700 dark:text-slate-300',
+    };
     const Icon = item.icon;
 
     return (
-        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold ${item.bg} ${item.text}`}>
+        <span
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold ${item.bg} ${item.text}`}
+        >
             <Icon size={13} />
             {item.label}
         </span>
@@ -169,9 +198,10 @@ export default function ViewModal({
             ? Math.max(0, payment.amount - payment.balance)
             : totalAmount;
 
-    const paidPercentage = totalAmount > 0
-        ? Math.min(100, Math.round((amountPaid / totalAmount) * 100))
-        : 100;
+    const paidPercentage =
+        totalAmount > 0
+            ? Math.min(100, Math.round((amountPaid / totalAmount) * 100))
+            : 100;
 
     const resetOnClose = (open: boolean) => {
         if (!open) {
@@ -302,9 +332,13 @@ export default function ViewModal({
                                         <p className="text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-wide font-medium">
                                             Balance
                                         </p>
-                                        <p className={`text-sm sm:text-base font-bold mt-0.5 ${
-                                            balance > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-400'
-                                        }`}>
+                                        <p
+                                            className={`text-sm sm:text-base font-bold mt-0.5 ${
+                                                balance > 0
+                                                    ? 'text-amber-600 dark:text-amber-400'
+                                                    : 'text-slate-400'
+                                            }`}
+                                        >
                                             {formatCurrency(balance, 'PHP')}
                                         </p>
                                     </div>
@@ -351,12 +385,18 @@ export default function ViewModal({
                                 <Field
                                     icon={<CreditCard size={12} />}
                                     label="Payment Method"
-                                    customValue={<PaymentMethodBadge method={payment?.paymentMethod} />}
+                                    customValue={
+                                        <PaymentMethodBadge
+                                            method={payment?.paymentMethod}
+                                        />
+                                    }
                                 />
                                 <Field
                                     icon={<Calendar size={12} />}
                                     label="Payment Date"
-                                    value={formatFilipinoDate(payment?.paymentDate)}
+                                    value={formatFilipinoDate(
+                                        payment?.paymentDate,
+                                    )}
                                 />
 
                                 <Field
@@ -367,7 +407,11 @@ export default function ViewModal({
                                 <Field
                                     icon={<Store size={12} />}
                                     label="Stall Number"
-                                    value={payment?.stallNumber ? `Stall ${payment.stallNumber}` : 'N/A'}
+                                    value={
+                                        payment?.stallNumber
+                                            ? `Stall ${payment.stallNumber}`
+                                            : 'N/A'
+                                    }
                                 />
                                 <Field
                                     icon={<Building2 size={12} />}
@@ -395,27 +439,42 @@ export default function ViewModal({
 
                                 {status === 'completed' && (
                                     <p className="text-xs text-emerald-800 dark:text-emerald-300 leading-relaxed">
-                                        Payment has been recorded successfully by{' '}
-                                        <span className="font-semibold">{payment?.recordedBy?.username ?? 'system'}</span>. No outstanding balance remaining.
+                                        Payment has been recorded successfully
+                                        by{' '}
+                                        <span className="font-semibold">
+                                            {payment?.recordedBy?.username ??
+                                                'system'}
+                                        </span>
+                                        . No outstanding balance remaining.
                                     </p>
                                 )}
 
                                 {status === 'partial' && (
                                     <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
-                                        Partial payment received. Remaining balance of{' '}
-                                        <span className="font-semibold">{formatCurrency(payment?.balance, 'PHP')}</span> is pending collection.
+                                        Partial payment received. Remaining
+                                        balance of{' '}
+                                        <span className="font-semibold">
+                                            {formatCurrency(
+                                                payment?.balance,
+                                                'PHP',
+                                            )}
+                                        </span>{' '}
+                                        is pending collection.
                                     </p>
                                 )}
 
                                 {status === 'overdue' && (
                                     <p className="text-xs text-red-800 dark:text-red-300 leading-relaxed">
-                                        This rental billing is overdue. Please coordinate with the vendor for immediate payment.
+                                        This rental billing is overdue. Please
+                                        coordinate with the vendor for immediate
+                                        payment.
                                     </p>
                                 )}
 
                                 {status === 'pending' && (
                                     <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
-                                        No payment has been recorded yet for this billing cycle.
+                                        No payment has been recorded yet for
+                                        this billing cycle.
                                     </p>
                                 )}
                             </div>
@@ -580,4 +639,3 @@ export default function ViewModal({
         </Dialog>
     );
 }
-

@@ -18,12 +18,14 @@ export default function VendorOccupancyView({
     sectionFilter,
     currentUser,
 }: VendorOccupancyViewProps) {
+    // Filter to only include occupied stalls
+    const occupiedData = data.filter((s) => s.status === 'occupied');
     const totalStalls = data.length;
-    const occupiedCount = data.filter((s) => s.status === 'occupied').length;
+    const occupiedCount = occupiedData.length;
     const vacantCount = totalStalls - occupiedCount;
 
-    // Group stalls by section
-    const groupedStalls = data.reduce(
+    // Group occupied stalls by section
+    const groupedStalls = occupiedData.reduce(
         (acc, stall) => {
             const section = stall.section_name || 'N/A';
             if (!acc[section]) {
@@ -66,21 +68,42 @@ export default function VendorOccupancyView({
     };
 
     return (
-        <div className="print-only w-full bg-white text-black p-6 font-serif">
-            {/* Document Header */}
-            <div className="text-center mb-8 border-b border-black pb-4">
-                <h1 className="text-2xl font-bold uppercase tracking-wider">
-                    MEEDO Market System
+        <div className="print-only w-full bg-white text-black p-8 font-serif leading-relaxed">
+            {/* LGU Official Header */}
+            <div className="text-center mb-6 border-b-2 border-black pb-4">
+                <p className="text-[11px] uppercase tracking-widest font-semibold text-gray-700">
+                    Republic of the Philippines
+                </p>
+                <p className="text-[12px] uppercase tracking-wider font-bold text-gray-800">
+                    Province of Bukidnon
+                </p>
+                <p className="text-[13px] uppercase tracking-wider font-bold text-gray-900">
+                    Municipality of Maramag
+                </p>
+                <h1 className="text-sm font-extrabold uppercase tracking-wide mt-1 text-black">
+                    MUNICIPAL ECONOMIC ENTERPRISE DEVELOPMENT OFFICE (MEEDO)
                 </h1>
-                <h2 className="text-lg font-semibold tracking-wide mt-1">
-                    Vendor Occupancy Report
-                </h2>
-                <div className="text-sm mt-2 flex justify-between px-2 font-mono">
-                    <span>
-                        Location:{' '}
-                        <span className="font-bold">{formatLocation()}</span>
-                    </span>
-                    <span>Date Generated: {currentDate}</span>
+                <p className="text-[10px] text-gray-600 italic">Public Market Stall Inventory & Occupancy Audit</p>
+
+                <div className="mt-4 pt-2 border-t border-black/40">
+                    <h2 className="text-base font-black uppercase tracking-wider underline">
+                        OFFICIAL STALL OCCUPANCY & VENDOR REGISTER
+                    </h2>
+                    <p className="text-xs font-medium italic text-gray-700 mt-0.5">
+                        Commercial Space Inventory Audit Report
+                    </p>
+                </div>
+            </div>
+
+            {/* Official Report Metadata Control Box */}
+            <div className="border border-black p-3 mb-6 bg-gray-50/50 text-[11px] font-mono grid grid-cols-2 gap-2">
+                <div>
+                    <p><span className="font-bold">LOCATION SCOPE:</span> {formatLocation()}</p>
+                    <p><span className="font-bold">TOTAL STALLS AUDITED:</span> {totalStalls} STALLS ({occupiedCount} OCCUPIED / {vacantCount} VACANT)</p>
+                </div>
+                <div className="text-right">
+                    <p><span className="font-bold">DATE GENERATED:</span> {currentDate}</p>
+                    <p><span className="font-bold">ISSUING OFFICE:</span> MEEDO STALL MAPPING & AUDIT SECTION</p>
                 </div>
             </div>
 
@@ -202,32 +225,42 @@ export default function VendorOccupancyView({
                 </table>
             </div>
 
-            {/* Signatures Section */}
-            <div className="grid grid-cols-2 gap-16 mt-16 page-break-avoid text-[12px]">
+            {/* Statutory Compliance Certification Clause */}
+            <div className="mb-10 text-[11px] italic leading-tight text-gray-800 border-l-2 border-black pl-3">
+                <p>
+                    <strong>CERTIFICATION OF INVENTORY:</strong> I hereby certify that the stall allocation and occupancy register listed above is a true and accurate reflection of commercial spaces managed by the Municipal Economic Enterprise Development Office (MEEDO).
+                </p>
+            </div>
+
+            {/* Official LGU Signatory Block */}
+            <div className="grid grid-cols-3 gap-6 mt-12 page-break-avoid text-[11px]">
                 <div>
-                    <p className="mb-12">Prepared by:</p>
-                    <div className="border-b border-black w-56 text-center pb-1 font-bold">
+                    <p className="mb-10 font-bold uppercase tracking-wider text-[10px]">Prepared & Submitted By:</p>
+                    <div className="border-b border-black text-center pb-0.5 font-bold uppercase">
                         {supervisorName}
                     </div>
-                    <p className="text-[10px] text-gray-500 mt-1">
-                        Market Supervisor
-                    </p>
+                    <p className="text-[10px] text-gray-700 text-center mt-0.5">Market Supervisor / Auditor</p>
                 </div>
                 <div>
-                    <p className="mb-12">Approved by:</p>
-                    <div className="border-b border-black w-56 text-center pb-1">
-                        &nbsp;
+                    <p className="mb-10 font-bold uppercase tracking-wider text-[10px]">Checked & Inspected By:</p>
+                    <div className="border-b border-black text-center pb-0.5 font-bold uppercase">
+                        _______________________
                     </div>
-                    <p className="text-[10px] text-gray-500 mt-1">
-                        Market Administrator / Head
-                    </p>
+                    <p className="text-[10px] text-gray-700 text-center mt-0.5">Stall Inspector / Section Head</p>
+                </div>
+                <div>
+                    <p className="mb-10 font-bold uppercase tracking-wider text-[10px]">Approved & Noted By:</p>
+                    <div className="border-b border-black text-center pb-0.5 font-bold uppercase">
+                        _______________________
+                    </div>
+                    <p className="text-[10px] text-gray-700 text-center mt-0.5">MEEDO Administrator / Municipal Head</p>
                 </div>
             </div>
 
-            {/* Fixed Print Footer */}
-            <div className="print-footer text-[9px] text-gray-400 mt-12 border-t border-gray-300 pt-2 flex justify-between font-mono">
-                <div>Generated by MEEDO Market System</div>
-                <div className="print-footer-right"></div>
+            {/* Official Footer Branding */}
+            <div className="text-[9px] text-gray-500 mt-12 border-t border-gray-400 pt-2 flex justify-between font-mono">
+                <div>MEEDO Official LGU Report • Municipality of Maramag</div>
+                <div>Page 1 of 1</div>
             </div>
         </div>
     );

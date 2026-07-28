@@ -6,16 +6,19 @@ interface EstablishmentOccupancyChartProps {
 
 export function EstablishmentOccupancyChart({ data }: EstablishmentOccupancyChartProps) {
     return (
-        <div className="lg:col-span-3 bg-white dark:bg-gray-900 p-5 rounded-2xl border border-slate-200/60 dark:border-gray-800/60 shadow-sm space-y-4">
-            <div className="flex items-center gap-2 border-b border-slate-100 dark:border-gray-800 pb-3">
-                <h2 className="font-extrabold text-sm text-slate-800 dark:text-slate-100">
+        <div className="lg:col-span-3 bg-slate-50/80 dark:bg-slate-900/80 p-3.5 rounded-xl border border-slate-200/60 dark:border-slate-800 shadow-xs backdrop-blur-sm transition-colors duration-300 space-y-2">
+            <div className="flex items-center justify-between">
+                <h2 className="font-semibold text-xs uppercase tracking-wide text-slate-700 dark:text-slate-200">
                     Stalls Occupancy Status
                 </h2>
+                <span className="text-[11px] font-medium text-slate-500">
+                    By Establishment
+                </span>
             </div>
-            <div className="h-72">
+            <div className="h-48">
                 <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={data}>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" className="dark:stroke-gray-800" />
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" className="dark:stroke-slate-800" />
                         <XAxis
                             dataKey="name"
                             stroke="#94a3b8"
@@ -27,20 +30,20 @@ export function EstablishmentOccupancyChart({ data }: EstablishmentOccupancyChar
                         <Tooltip
                             contentStyle={{
                                 backgroundColor: '#0f172a',
-                                borderRadius: '12px',
+                                borderRadius: '8px',
                                 border: 'none',
                                 color: '#fff',
-                                boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
+                                fontSize: '12px',
                             }}
                         />
                         <Bar dataKey="Occupied" stackId="a" radius={[4, 4, 0, 0]}>
                             {data.map((_, index) => (
-                                <Cell key={`occupied-${index}`} fill="#10b981" />
+                                <Cell key={`occupied-${index}`} fill="#3b82f6" />
                             ))}
                         </Bar>
                         <Bar dataKey="Vacant" stackId="a" radius={[4, 4, 0, 0]}>
                             {data.map((_, index) => (
-                                <Cell key={`vacant-${index}`} fill="#64748b" />
+                                <Cell key={`vacant-${index}`} fill="#93c5fd" />
                             ))}
                         </Bar>
                     </BarChart>

@@ -276,8 +276,8 @@ export default function BillingHistory() {
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Billing History" />
 
-            <div className="min-h-screen p-2 md:p-3 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
-                <div className="max-w-7xl mx-auto bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 p-4">
+            <div className="min-h-screen p-2 md:p-3 lg:p-4 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
+                <div className="max-w-[1600px] mx-auto bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 p-3 sm:p-4">
                     {/* Header */}
                     <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div className="flex items-center gap-2">

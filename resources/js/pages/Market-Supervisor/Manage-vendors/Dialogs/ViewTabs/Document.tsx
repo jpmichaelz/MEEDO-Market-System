@@ -2,10 +2,14 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { downloadVendorQrCard } from '@/utils/downloadVendorQrCard';
 import {
+    Calendar,
     Download,
     FileText,
     Image as ImageIcon,
+    Maximize2,
+    QrCode,
     ShieldCheck,
+    UserCheck,
     X,
 } from 'lucide-react';
 import React, { useCallback, useState } from 'react';
@@ -15,35 +19,35 @@ function StatusPill({ status }: { status?: string }) {
     const s = (status ?? 'pending').toLowerCase();
     const cfg = {
         approved: {
-            dot: 'bg-emerald-400',
-            text: 'text-emerald-800',
-            bg: 'bg-emerald-100 border-emerald-300',
+            dot: 'bg-emerald-500',
+            text: 'text-emerald-700 dark:text-emerald-300',
+            bg: 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/40 dark:border-emerald-800',
             label: 'Approved',
         },
         rejected: {
-            dot: 'bg-red-400',
-            text: 'text-red-800',
-            bg: 'bg-red-100 border-red-300',
+            dot: 'bg-rose-500',
+            text: 'text-rose-700 dark:text-rose-300',
+            bg: 'bg-rose-50 border-rose-200 dark:bg-rose-950/40 dark:border-rose-800',
             label: 'Rejected',
         },
         pending: {
-            dot: 'bg-amber-400',
-            text: 'text-amber-800',
-            bg: 'bg-amber-100 border-amber-300',
+            dot: 'bg-amber-500',
+            text: 'text-amber-700 dark:text-amber-300',
+            bg: 'bg-amber-50 border-amber-200 dark:bg-amber-950/40 dark:border-amber-800',
             label: 'Pending Review',
         },
     }[s] ?? {
-        dot: 'bg-amber-400',
-        text: 'text-amber-800',
-        bg: 'bg-amber-100 border-amber-300',
+        dot: 'bg-amber-500',
+        text: 'text-amber-700 dark:text-amber-300',
+        bg: 'bg-amber-50 border-amber-200 dark:bg-amber-950/40 dark:border-amber-800',
         label: 'Pending Review',
     };
 
     return (
         <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${cfg.bg} ${cfg.text}`}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${cfg.bg} ${cfg.text}`}
         >
-            <span className={`h-1.5 w-1.5 rounded-full ${cfg.dot}`} />
+            <span className={`h-2 w-2 rounded-full ${cfg.dot} animate-pulse`} />
             {cfg.label}
         </span>
     );
@@ -125,278 +129,228 @@ export const DocumentTab = React.memo(function DocumentTab({
     );
 
     return (
-        <div className="flex flex-col gap-3">
-            {/* Letter of Intent card */}
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
-                <div className="flex items-center gap-2 px-4 py-2.5 bg-blue-50 dark:bg-blue-950/30 border-b border-blue-100 dark:border-blue-900/40">
-                    <FileText size={13} className="text-blue-500" />
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                        Letter of Intent
-                    </span>
+        <div className="space-y-4">
+            {/* ── Section A: Letter of Intent (LOI) Verification ── */}
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B26] overflow-hidden shadow-sm">
+                {/* Section Header */}
+                <div className="flex items-center justify-between px-4 py-3 bg-slate-50/80 dark:bg-slate-900/60 border-b border-slate-200/80 dark:border-slate-800">
+                    <div className="flex items-center gap-2">
+                        <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                            <FileText size={16} />
+                        </div>
+                        <div>
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                                Letter of Intent (LOI)
+                            </h4>
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                Official vendor application document
+                            </p>
+                        </div>
+                    </div>
+
+                    <StatusPill status={approvalStatus} />
                 </div>
 
-                {/*
-                  Mobile: single column stack
-                  md+: two-column grid
-                */}
-                <div className="flex flex-col md:grid md:grid-cols-2 gap-4 p-3 sm:p-4">
-                    {/* Document preview */}
-                    <div className="flex flex-col gap-2">
-                        {/* Submission meta */}
-                        <div className="grid grid-cols-2 divide-x divide-slate-100 dark:divide-slate-800 rounded-xl border border-slate-100 dark:border-slate-800 overflow-hidden">
-                            <div className="px-3 py-2">
-                                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">
-                                    Date Submitted
-                                </p>
-                                <p className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                                    {vendor?.created_at
-                                        ? new Date(
-                                              vendor.created_at,
-                                          ).toLocaleDateString('en-US', {
-                                              month: 'short',
-                                              day: 'numeric',
-                                              year: 'numeric',
-                                          })
-                                        : '—'}
-                                </p>
-                            </div>
-                            <div className="px-3 py-2">
-                                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">
-                                    Doc Uploaded
-                                </p>
-                                <p className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                                    {loi?.created_at
-                                        ? new Date(
-                                              loi.created_at,
-                                          ).toLocaleDateString('en-US', {
-                                              month: 'short',
-                                              day: 'numeric',
-                                              year: 'numeric',
-                                          })
-                                        : 'Not yet uploaded'}
-                                </p>
-                            </div>
+                <div className="p-4 space-y-4">
+                    {/* Submission Metadata Strip */}
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 p-3 rounded-xl bg-slate-50/60 dark:bg-slate-900/40 border border-slate-200/60 dark:border-slate-800 text-xs">
+                        <div>
+                            <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide flex items-center gap-1">
+                                <Calendar size={11} /> Registration Date
+                            </span>
+                            <span className="font-semibold text-slate-800 dark:text-slate-200 block mt-0.5">
+                                {vendor?.created_at
+                                    ? new Date(vendor.created_at).toLocaleDateString('en-US', {
+                                          month: 'short',
+                                          day: 'numeric',
+                                          year: 'numeric',
+                                      })
+                                    : '—'}
+                            </span>
                         </div>
 
-                        {/* Document image */}
-                        <div className="flex items-center justify-center rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 min-h-[160px] sm:min-h-[200px]">
-                            {loiUrl ? (
+                        <div>
+                            <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide flex items-center gap-1">
+                                <FileText size={11} /> Upload Date
+                            </span>
+                            <span className="font-semibold text-slate-800 dark:text-slate-200 block mt-0.5">
+                                {loi?.created_at
+                                    ? new Date(loi.created_at).toLocaleDateString('en-US', {
+                                          month: 'short',
+                                          day: 'numeric',
+                                          year: 'numeric',
+                                      })
+                                    : 'Not yet uploaded'}
+                            </span>
+                        </div>
+
+                        {loi?.reviewer && (
+                            <div className="col-span-2 sm:col-span-1">
+                                <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide flex items-center gap-1">
+                                    <UserCheck size={11} /> Reviewed By
+                                </span>
+                                <span className="font-semibold text-slate-800 dark:text-slate-200 block mt-0.5 truncate">
+                                    {loi.reviewer.first_name} {loi.reviewer.last_name}
+                                </span>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Document Preview Box */}
+                    <div className="relative group flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 min-h-[180px] p-3 overflow-hidden">
+                        {loiUrl ? (
+                            <>
                                 <img
                                     src={loiUrl}
                                     loading="lazy"
-                                    className="max-h-[160px] sm:max-h-[200px] max-w-full object-contain rounded-lg cursor-zoom-in hover:scale-105 transition-transform p-2"
+                                    className="max-h-[220px] max-w-full object-contain rounded-lg shadow-sm cursor-pointer transition-transform duration-200 group-hover:scale-102"
                                     alt="Letter of Intent"
                                     onClick={openImageZoom}
                                 />
-                            ) : (
-                                <div className="text-center py-6">
-                                    <ImageIcon
-                                        size={28}
-                                        className="mx-auto mb-2 text-slate-300 dark:text-slate-600"
-                                    />
-                                    <p className="text-xs font-medium text-slate-400">
-                                        No document uploaded
-                                    </p>
-                                    <p className="text-[11px] text-slate-400 mt-0.5">
-                                        The vendor has not submitted a letter of
-                                        intent yet.
-                                    </p>
-                                </div>
-                            )}
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="secondary"
+                                    onClick={openImageZoom}
+                                    className="absolute top-3 right-3 opacity-90 group-hover:opacity-100 shadow-md bg-slate-900/80 hover:bg-slate-900 text-white text-xs h-7 px-2.5 gap-1.5 rounded-lg"
+                                >
+                                    <Maximize2 size={12} />
+                                    Zoom Preview
+                                </Button>
+                            </>
+                        ) : (
+                            <div className="text-center py-6">
+                                <ImageIcon
+                                    size={32}
+                                    className="mx-auto mb-2 text-slate-300 dark:text-slate-600"
+                                />
+                                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                                    No Document Uploaded
+                                </p>
+                                <p className="text-[11px] text-slate-400 mt-0.5">
+                                    The vendor has not submitted a Letter of Intent yet.
+                                </p>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Download & Rejection Reason Bar */}
+                    {approvalStatus === 'rejected' && vendor?.vendor?.rejection_reason && (
+                        <div className="rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50/60 dark:bg-rose-950/30 p-3 text-xs">
+                            <span className="font-bold text-rose-700 dark:text-rose-400 block mb-1">
+                                Rejection Reason:
+                            </span>
+                            <p className="text-rose-800 dark:text-rose-300">
+                                {vendor.vendor.rejection_reason}
+                            </p>
+                        </div>
+                    )}
+
+                    {loiUrl && (
+                        <Button
+                            onClick={downloadDocument}
+                            variant="outline"
+                            className="w-full rounded-xl border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold h-9 text-xs gap-2"
+                        >
+                            <Download size={13} />
+                            Download Document File
+                        </Button>
+                    )}
+                </div>
+
+                {/* Supervisor Quick Actions Toolbar */}
+                {loiUrl && (
+                    <div className="px-4 py-3 bg-slate-50/80 dark:bg-slate-900/60 border-t border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5 w-full sm:w-auto">
+                            <Switch
+                                checked={approvalStatus === 'approved'}
+                                onCheckedChange={handleApproveToggle}
+                                disabled={isProcessing || approvalStatus === 'approved'}
+                                className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-slate-300 cursor-pointer"
+                            />
+                            <div className="flex flex-col">
+                                <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                                    {approvalStatus === 'approved' ? 'Vendor Approved' : 'Approve Registration'}
+                                </span>
+                                <span className="text-[10px] text-slate-500">
+                                    {approvalStatus === 'approved'
+                                        ? 'Account access is active'
+                                        : 'Toggle switch to approve vendor'}
+                                </span>
+                            </div>
                         </div>
 
-                        {loiUrl && (
+                        {approvalStatus !== 'rejected' && (
                             <Button
-                                onClick={downloadDocument}
-                                className="w-full rounded-xl bg-slate-700 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white border-0 gap-2 font-semibold h-9 text-xs"
+                                variant="outline"
+                                onClick={handleReject}
+                                disabled={isProcessing}
+                                className="w-full sm:w-auto rounded-xl border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/20 dark:border-rose-900/50 dark:text-rose-400 font-semibold gap-1.5 h-8 text-xs px-3"
                             >
-                                <Download size={13} />
-                                Download Document
+                                <X size={13} />
+                                Reject Application
                             </Button>
                         )}
                     </div>
+                )}
+            </div>
 
-                    {/* Status + Actions */}
-                    <div className="flex flex-col gap-2">
-                        {/* Status pill */}
-                        <div
-                            className={`rounded-xl border p-3 ${
-                                approvalStatus === 'approved'
-                                    ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
-                                    : approvalStatus === 'rejected'
-                                      ? 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800'
-                                      : 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
-                            }`}
-                        >
-                            <div className="flex items-center justify-between mb-2">
-                                <div className="flex items-center gap-1.5">
-                                    <ShieldCheck
-                                        size={13}
-                                        className={
-                                            approvalStatus === 'approved'
-                                                ? 'text-emerald-600'
-                                                : approvalStatus === 'rejected'
-                                                  ? 'text-red-600'
-                                                  : 'text-amber-600'
-                                        }
-                                    />
-                                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                                        Application Status
-                                    </span>
-                                </div>
-                                <StatusPill status={approvalStatus} />
-                            </div>
-
-                            {approvalStatus === 'approved' &&
-                                loi?.review_date && (
-                                    <div className="text-[11px] text-slate-600 dark:text-slate-400 space-y-1">
-                                        <div className="flex justify-between">
-                                            <span>Approved by</span>
-                                            <span className="font-semibold text-slate-800 dark:text-slate-200">
-                                                {loi.reviewer?.first_name}{' '}
-                                                {loi.reviewer?.last_name}
-                                            </span>
-                                        </div>
-                                        <div className="flex justify-between">
-                                            <span>Date approved</span>
-                                            <span className="font-semibold text-emerald-700 dark:text-emerald-400">
-                                                {new Date(
-                                                    loi.review_date,
-                                                ).toLocaleDateString('en-US', {
-                                                    month: 'short',
-                                                    day: 'numeric',
-                                                    year: 'numeric',
-                                                })}
-                                            </span>
-                                        </div>
-                                    </div>
-                                )}
-
-                            {approvalStatus === 'rejected' &&
-                                vendor?.vendor?.rejection_reason && (
-                                    <div>
-                                        <p className="text-[10px] font-semibold text-red-600 mb-1">
-                                            Reason for Rejection
-                                        </p>
-                                        <p className="text-[11px] text-red-700 dark:text-red-300 bg-white/70 dark:bg-red-950/30 rounded-lg p-2 border border-red-200/60">
-                                            {vendor.vendor.rejection_reason}
-                                        </p>
-                                    </div>
-                                )}
+            {/* ── Section B: Official Vendor QR Pass Card ── */}
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B26] overflow-hidden shadow-sm">
+                <div className="flex items-center justify-between px-4 py-3 bg-blue-50/60 dark:bg-blue-950/30 border-b border-blue-100 dark:border-blue-900/40">
+                    <div className="flex items-center gap-2">
+                        <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                            <QrCode size={16} />
                         </div>
+                        <div>
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-blue-900 dark:text-blue-200">
+                                Official Vendor Inspection Pass
+                            </h4>
+                            <p className="text-[11px] text-blue-700/80 dark:text-blue-300/80">
+                                Scan QR code for verification & digital inspection
+                            </p>
+                        </div>
+                    </div>
+                </div>
 
-                        {/* Review Actions */}
-                        {loiUrl && (
-                            <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 overflow-hidden">
-                                <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800">
-                                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                        Review Actions
-                                    </span>
-                                </div>
-                                <div className="p-3 space-y-2">
-                                    <div
-                                        className={`flex items-center justify-between rounded-lg px-3 py-2.5 border ${
-                                            approvalStatus === 'approved'
-                                                ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
-                                                : 'bg-white border-slate-200 dark:bg-slate-900 dark:border-slate-700'
-                                        }`}
-                                    >
-                                        <div className="min-w-0 flex-1 pr-3">
-                                            <p className="text-xs font-semibold text-slate-800 dark:text-white">
-                                                Approve Application
-                                            </p>
-                                            <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
-                                                {approvalStatus === 'approved'
-                                                    ? 'This vendor has been approved'
-                                                    : 'Toggle to approve this vendor'}
-                                            </p>
-                                        </div>
-                                        <Switch
-                                            checked={
-                                                approvalStatus === 'approved'
-                                            }
-                                            onCheckedChange={
-                                                handleApproveToggle
-                                            }
-                                            disabled={
-                                                isProcessing ||
-                                                approvalStatus === 'approved'
-                                            }
-                                            className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-slate-300 cursor-pointer shrink-0"
-                                        />
-                                    </div>
-
-                                    {approvalStatus !== 'rejected' && (
-                                        <Button
-                                            variant="outline"
-                                            onClick={handleReject}
-                                            disabled={isProcessing}
-                                            className="w-full rounded-lg border-red-200 bg-red-50 hover:bg-red-100 text-red-600 dark:bg-red-950/20 dark:border-red-800 dark:text-red-400 font-semibold gap-2 h-9 text-xs"
-                                        >
-                                            <X size={13} />
-                                            Reject Application
-                                        </Button>
-                                    )}
-                                </div>
+                <div className="p-4 flex flex-col sm:flex-row items-center gap-4">
+                    <div className="flex-shrink-0 rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 bg-white shadow-sm">
+                        {qr_code ? (
+                            <img
+                                src={qr_code}
+                                loading="lazy"
+                                alt="Vendor QR Code"
+                                className="w-16 h-16 sm:w-20 sm:h-20 object-contain"
+                            />
+                        ) : (
+                            <div className="w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center bg-slate-50 rounded-lg">
+                                <p className="text-[10px] text-center text-slate-400 leading-tight px-1">
+                                    No QR yet
+                                </p>
                             </div>
                         )}
                     </div>
-                </div>
-            </div>
 
-            {/* QR Code card */}
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
-                <div className="px-4 py-2.5 bg-blue-600 dark:bg-blue-800">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-white">
-                        Vendor QR Code
-                    </p>
-                    <p className="text-[10px] text-blue-200 mt-0.5">
-                        For verification and market inspections
-                    </p>
-                </div>
-                <div className="flex flex-col gap-3 p-4">
-                    <div className="flex items-center gap-4">
-                        <div className="flex-shrink-0 rounded-xl border border-slate-200 dark:border-slate-700 p-2 bg-white">
-                            {qr_code ? (
-                                <img
-                                    src={qr_code}
-                                    loading="lazy"
-                                    alt="Vendor QR Code"
-                                    className="w-14 h-14 sm:w-16 sm:h-16 object-contain"
-                                />
-                            ) : (
-                                <div className="w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center bg-slate-50 rounded-lg">
-                                    <p className="text-[10px] text-center text-slate-400 leading-tight px-1">
-                                        No QR yet
-                                    </p>
-                                </div>
-                            )}
-                        </div>
-                        <div className="min-w-0">
-                            <p className="text-sm font-semibold text-slate-800 dark:text-white truncate">
-                                {fullName}
-                            </p>
-                            <p className="text-[11px] font-medium text-blue-600 dark:text-blue-400 mt-0.5">
-                                {stallNumber
-                                    ? `Stall ${stallNumber}`
-                                    : 'Stall not assigned'}
-                            </p>
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                                Download includes vendor name, stall number, and
-                                QR on one printable card.
-                            </p>
-                        </div>
+                    <div className="flex-1 text-center sm:text-left space-y-1">
+                        <h5 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                            {fullName}
+                        </h5>
+                        <p className="text-xs font-semibold text-blue-600 dark:text-blue-400">
+                            {stallNumber ? `Assigned Stall #${stallNumber}` : 'Stall not yet assigned'}
+                        </p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                            Generates a printable ID card containing vendor details and QR badge.
+                        </p>
                     </div>
+
                     {qr_code && (
                         <Button
                             onClick={downloadQrCode}
                             disabled={isDownloadingQr}
-                            className="w-full rounded-xl bg-slate-700 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white border-0 gap-2 font-semibold h-9 text-xs"
+                            className="w-full sm:w-auto shrink-0 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white font-semibold h-9 text-xs px-4 gap-2"
                         >
                             <Download size={13} />
-                            {isDownloadingQr
-                                ? 'Preparing card…'
-                                : 'Download QR Card'}
+                            {isDownloadingQr ? 'Generating Pass…' : 'Download QR Card'}
                         </Button>
                     )}
                 </div>
@@ -405,3 +359,4 @@ export const DocumentTab = React.memo(function DocumentTab({
     );
 });
 DocumentTab.displayName = 'DocumentTab';
+

@@ -12,12 +12,13 @@ import {
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { prepareOptimisticNavigation } from '@/lib/optimistic-navigation';
 import type { NavItem } from '@/types';
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 export function NavMain({ items = [] }: { items: NavItem[] }) {
     const { isCurrentUrl } = useCurrentUrl();
+    const { url } = usePage();
 
     const [expandedItems, setExpandedItems] = useState<Set<string>>(() => {
         try {
@@ -26,7 +27,7 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                 ? new Set<string>(JSON.parse(saved))
                 : new Set<string>();
 
-            // Auto-expand items that have active children
+            // Auto-expand items that have active children on initial load
             items.forEach((item) => {
                 if (
                     item.children?.some(
@@ -50,31 +51,23 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
         );
     }, [expandedItems]);
 
-    // Auto-expand when URL changes
+    // Auto-expand when URL changes to a new route
     useEffect(() => {
-        let changed = false;
-        const newExpanded = new Set(expandedItems);
-
         items.forEach((item) => {
             if (
                 item.children?.some(
                     (child) => child.href && isCurrentUrl(child.href),
-                ) &&
-                !newExpanded.has(item.title)
+                )
             ) {
-                newExpanded.add(item.title);
-                changed = true;
+                setExpandedItems((prev) => {
+                    if (prev.has(item.title)) return prev;
+                    const next = new Set(prev);
+                    next.add(item.title);
+                    return next;
+                });
             }
         });
-
-        if (changed) {
-            // Defer state update to avoid cascading render warning
-            const timer = setTimeout(() => {
-                setExpandedItems(newExpanded);
-            }, 0);
-            return () => clearTimeout(timer);
-        }
-    }, [isCurrentUrl, items, expandedItems]);
+    }, [url]);
 
     const toggleExpanded = (title: string) => {
         setExpandedItems((prev) => {
@@ -107,15 +100,13 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                         : false;
 
                     const buttonClasses = `
-                        flex items-center rounded-lg transition-all duration-200 w-full relative overflow-hidden
+                        flex items-center rounded-lg transition-all duration-200 w-full relative overflow-hidden cursor-pointer
                         ${
                             isActive
                                 ? '!bg-blue-600 !text-white shadow-lg shadow-blue-500/25 border border-blue-500/20'
                                 : 'text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:hover:text-blue-400 hover:shadow-md hover:scale-[1.02] border border-transparent hover:border-blue-200 dark:hover:border-blue-800'
                         }
-                        /* When collapsed: force center, remove padding, remove gap to prevent off-center icons */
                         group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:gap-0
-                        /* When expanded: standard padding and gap */
                         group-data-[state=open]:px-3 group-data-[state=open]:py-2 group-data-[state=open]:gap-2
                         px-3 py-2 gap-2
                     `;
@@ -125,9 +116,11 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                             {hasChildren ? (
                                 <>
                                     <SidebarMenuButton
-                                        onClick={() =>
-                                            toggleExpanded(item.title)
-                                        }
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            toggleExpanded(item.title);
+                                        }}
                                         isActive={isActive}
                                         tooltip={{ children: item.title }}
                                         className={buttonClasses}
@@ -149,9 +142,9 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                                         </div>
                                         <div className="ml-auto group-data-[collapsible=icon]:hidden">
                                             {isExpanded ? (
-                                                <ChevronDown className="h-3 w-3" />
+                                                <ChevronDown className="h-3.5 w-3.5" />
                                             ) : (
-                                                <ChevronRight className="h-3 w-3" />
+                                                <ChevronRight className="h-3.5 w-3.5" />
                                             )}
                                         </div>
                                     </SidebarMenuButton>
@@ -183,7 +176,7 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                                                                     child.href,
                                                                 )
                                                             }
-                                                            className={`px-2 py-1 rounded-md text-xs transition-all duration-200 ${
+                                                            className={`px-2 py-1 rounded-md text-xs transition-all duration-200 flex items-center gap-2 ${
                                                                 child.href &&
                                                                 isCurrentUrl(
                                                                     child.href,
@@ -192,7 +185,10 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                                                                     : 'text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20'
                                                             }`}
                                                         >
-                                                            {child.title}
+                                                            {child.icon && (
+                                                                <child.icon className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                                                            )}
+                                                            <span>{child.title}</span>
                                                         </Link>
                                                     </SidebarMenuSubButton>
                                                 </SidebarMenuSubItem>

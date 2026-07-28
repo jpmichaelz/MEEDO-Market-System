@@ -45,13 +45,15 @@ export default function StallMap({
         }
         return (
             ESTABLISHMENT_MAPS[
-            selectedEstablishment as keyof typeof ESTABLISHMENT_MAPS
+                selectedEstablishment as keyof typeof ESTABLISHMENT_MAPS
             ] || ESTABLISHMENT_MAPS.public_gymnasium
         );
     }, [selectedEstablishment]);
 
     const [searchQuery, setSearchQuery] = useState<string>('');
-    const [activeStatusFilter, setActiveStatusFilter] = useState<string | null>(null);
+    const [activeStatusFilter, setActiveStatusFilter] = useState<string | null>(
+        null,
+    );
 
     const {
         selectedStall,
@@ -113,9 +115,11 @@ export default function StallMap({
             if (!rect) return;
 
             const stallData = stallMap.get(id);
-            const stallNum = stallData?.stall_number.toLowerCase() || id.toLowerCase();
+            const stallNum =
+                stallData?.stall_number.toLowerCase() || id.toLowerCase();
             const vendorName = stallData?.vendor?.name?.toLowerCase() || '';
-            const businessName = stallData?.vendor?.business_name?.toLowerCase() || '';
+            const businessName =
+                stallData?.vendor?.business_name?.toLowerCase() || '';
 
             const isMatchSearch =
                 !query ||
@@ -123,8 +127,11 @@ export default function StallMap({
                 vendorName.includes(query) ||
                 businessName.includes(query);
 
-            const isOccupied = occupiedSet.has(id) || stallData?.status === 'occupied';
-            const effectiveStatus = isOccupied ? 'occupied' : (stallData?.status || 'available');
+            const isOccupied =
+                occupiedSet.has(id) || stallData?.status === 'occupied';
+            const effectiveStatus = isOccupied
+                ? 'occupied'
+                : stallData?.status || 'available';
 
             const isMatchStatus =
                 !activeStatusFilter || effectiveStatus === activeStatusFilter;
@@ -132,7 +139,8 @@ export default function StallMap({
             if (isMatchSearch && isMatchStatus) {
                 rect.style.opacity = '1';
                 if (query || activeStatusFilter) {
-                    rect.style.filter = 'drop-shadow(0 0 6px rgba(59, 130, 246, 0.9))';
+                    rect.style.filter =
+                        'drop-shadow(0 0 6px rgba(59, 130, 246, 0.9))';
                     rect.style.strokeWidth = '2';
                 } else if (!isBulkEditMode) {
                     rect.style.filter = '';
@@ -142,7 +150,14 @@ export default function StallMap({
                 rect.style.filter = '';
             }
         });
-    }, [searchQuery, activeStatusFilter, stallMap, occupiedStalls, svgElementsRef, isBulkEditMode]);
+    }, [
+        searchQuery,
+        activeStatusFilter,
+        stallMap,
+        occupiedStalls,
+        svgElementsRef,
+        isBulkEditMode,
+    ]);
 
     // Wrapper function for bulk form submit to match expected signature
     const handleBulkSubmit = () => {
@@ -164,7 +179,11 @@ export default function StallMap({
                 hoveredCellId={hoveredCellId}
                 position={hoverPosition}
                 stall={hoveredStall}
-                isOccupied={hoveredCellId ? occupiedStalls.includes(hoveredCellId) : false}
+                isOccupied={
+                    hoveredCellId
+                        ? occupiedStalls.includes(hoveredCellId)
+                        : false
+                }
             />
 
             <div className="p-4 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors duration-300">

@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { VendorPaymentFilters, VendorPaymentRow } from './payment_types';
 import PaymentFilter from './PaymentFilter';
+import { PaymentSummaryCards } from './PaymentSummaryCards';
 import PaymentTableList from './PaymentTableList';
 
 const breadcrumbs = [
@@ -25,6 +26,14 @@ export default function ManagePayments() {
 
     const updateFilter = (key: string, value: string) => {
         setFilters((prev) => ({ ...prev, [key]: value }));
+    };
+
+    const resetFilters = () => {
+        setFilters({
+            search: '',
+            alphabeticalSort: '',
+            payerRating: '',
+        });
     };
 
     const filteredVendors = initialVendors.filter((vendor) => {
@@ -67,40 +76,46 @@ export default function ManagePayments() {
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Manage Payments" />
 
-            <div className="min-h-screen bg-slate-50 dark:bg-[#0F111A] text-slate-900 dark:text-white p-4 md:p-6 transition-colors duration-300 w-full min-w-0">
-                <div className="mx-auto max-w-7xl space-y-3 sm:space-y-4 md:space-y-6 w-full min-w-0">
+            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-2 md:p-3 lg:p-4 transition-colors duration-300 w-full min-w-0">
+                <div className="mx-auto max-w-[1600px] w-full min-w-0">
                     {/* Main unified container – everything list-related */}
-                    <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-lg dark:shadow-2xl overflow-hidden transition-colors duration-300 w-full min-w-0">
+                    <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-sm dark:shadow-xl overflow-hidden transition-colors duration-300 w-full min-w-0">
                         {/* Header Section - Responsive padding and sizing */}
-                        <div className="relative border-b border-blue-500/20 dark:border-blue-400/30 bg-blue-50/40 dark:bg-blue-900/10 px-4 py-3.5 sm:px-6 sm:py-4 md:px-8 md:py-5 backdrop-blur-xl transition-colors duration-300">
-                            <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                        <div className="relative border-b border-blue-500/20 dark:border-blue-400/30 bg-blue-50/40 dark:bg-blue-900/10 px-4 py-3.5 backdrop-blur-xl transition-colors duration-300">
+                            <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                 {/* Title + Subtext */}
                                 <div className="flex flex-col">
-                                    <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                                        <h1 className="text-lg sm:text-xl md:text-2xl font-bold tracking-tight text-blue-900 dark:text-blue-100 transition-colors duration-300">
+                                    <div className="flex flex-wrap items-center gap-3">
+                                        <h1 className="text-xl font-bold tracking-tight text-blue-900 dark:text-blue-100 transition-colors duration-300">
                                             Payment Management
                                         </h1>
 
-                                        <span className="rounded-md border border-blue-600/30 bg-blue-600/15 px-2 py-0.5 sm:px-2.5 sm:py-1 text-[10px] sm:text-xs font-semibold text-blue-800 dark:border-blue-400/40 dark:bg-blue-400/20 dark:text-blue-300 transition-colors duration-300">
-                                            {sortedVendors.length} Vendors
+                                        <span className="rounded-md border border-blue-600/30 bg-blue-600/15 px-2.5 py-0.5 text-xs font-semibold text-blue-800 dark:border-blue-400/40 dark:bg-blue-400/20 dark:text-blue-300 transition-colors duration-300">
+                                            {sortedVendors.length} {sortedVendors.length === 1 ? 'Vendor' : 'Vendors'} Shown
                                         </span>
                                     </div>
 
-                                    <p className="mt-1 text-xs sm:text-sm font-medium text-blue-700/80 dark:text-blue-300/80 transition-colors duration-300">
-                                        View payment history per vendor with
-                                        active stalls.
+                                    <p className="mt-0.5 text-xs sm:text-sm font-medium text-blue-700/80 dark:text-blue-300/80 transition-colors duration-300">
+                                        Track vendor stall payment statuses, ratings, and billing records.
                                     </p>
-                                </div>
-
-                                {/* Action Buttons (placeholder for payment-specific actions) */}
-                                <div className="flex items-center gap-2">
-                                    {/* Add payment-specific action buttons here in the future */}
                                 </div>
                             </div>
                         </div>
+
+                        {/* Top KPI Action Summary Cards */}
+                        <PaymentSummaryCards
+                            vendors={initialVendors}
+                            activeRatingFilter={filters.payerRating}
+                            onSelectRatingFilter={(rating) =>
+                                updateFilter('payerRating', rating)
+                            }
+                        />
+
+                        {/* Filter Bar */}
                         <PaymentFilter
                             filters={filters}
                             onFilterChange={updateFilter}
+                            onResetFilters={resetFilters}
                         />
 
                         {/* Payments Table */}

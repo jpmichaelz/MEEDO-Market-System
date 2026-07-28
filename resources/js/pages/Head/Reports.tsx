@@ -403,135 +403,181 @@ export default function HeadReports() {
                 }
             `}</style>
 
-            <div className="min-h-screen p-4 md:p-6 bg-gray-50">
-                {/* ── Header ────────────────────────────────────────────────── */}
-                <div className="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-bold text-gray-900">
-                            Reports & Analytics
-                        </h1>
-                        <p className="text-gray-500 text-sm mt-0.5">
-                            Comprehensive Market Management Analytics
-                        </p>
-                    </div>
+            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-3 md:p-5 transition-colors duration-300 w-full min-w-0">
+                <div className="mx-auto max-w-7xl space-y-4 w-full min-w-0">
+                    <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-lg dark:shadow-2xl overflow-hidden transition-colors duration-300 w-full min-w-0">
+                        {/* Header Banner */}
+                        <div className="relative border-b border-blue-500/20 dark:border-blue-400/30 bg-blue-50/40 dark:bg-blue-900/10 px-4 py-3.5 backdrop-blur-xl transition-colors duration-300">
+                            <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                <div>
+                                    <div className="flex items-center gap-3">
+                                        <h1 className="text-xl font-bold tracking-tight text-blue-900 dark:text-blue-100 flex items-center gap-2">
+                                            <FileText className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                                            Reports & Analytics
+                                        </h1>
+                                        <span className="rounded-md border border-blue-600/30 bg-blue-600/15 px-2.5 py-0.5 text-xs font-semibold text-blue-800 dark:border-blue-400/40 dark:bg-blue-400/20 dark:text-blue-300">
+                                            Executive Insights
+                                        </span>
+                                    </div>
+                                    <p className="mt-0.5 text-xs sm:text-sm font-medium text-blue-700/80 dark:text-blue-300/80">
+                                        Comprehensive Market Management Analytics, Collections, and Compliance Overview.
+                                    </p>
+                                </div>
 
-                    <div className="no-print flex flex-wrap items-center gap-2">
-                        {/* Period toggle */}
-                        <div className="flex items-center bg-white border border-gray-200 rounded-lg p-1 gap-0.5">
-                            {(['weekly', 'monthly', 'yearly'] as Period[]).map(
-                                (p) => (
+                                <div className="no-print flex flex-wrap items-center gap-2">
+                                    {/* Period toggle */}
+                                    <div className="flex items-center bg-white/80 dark:bg-slate-800 border border-slate-200 dark:border-gray-700 rounded-lg p-1 gap-0.5 shadow-2xs">
+                                        {(['weekly', 'monthly', 'yearly'] as Period[]).map(
+                                            (p) => (
+                                                <button
+                                                    key={p}
+                                                    onClick={() => setPeriod(p)}
+                                                    className={`px-3 py-1.5 rounded-md text-xs font-semibold capitalize transition-all ${
+                                                        period === p
+                                                            ? 'bg-blue-600 text-white shadow-xs'
+                                                            : 'text-slate-600 dark:text-gray-400 hover:text-slate-900 dark:hover:text-white'
+                                                    }`}
+                                                >
+                                                    {p}
+                                                </button>
+                                            ),
+                                        )}
+                                    </div>
+
                                     <button
-                                        key={p}
-                                        onClick={() => setPeriod(p)}
-                                        className={`px-3 py-1.5 rounded-md text-xs font-medium capitalize transition-all ${
-                                            period === p
-                                                ? 'bg-blue-600 text-white shadow-sm'
-                                                : 'text-gray-500 hover:text-gray-800'
-                                        }`}
+                                        onClick={handleExportCSV}
+                                        className="flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-gray-700 text-slate-700 dark:text-gray-200 text-xs font-semibold rounded-lg hover:border-blue-400 hover:text-blue-600 dark:hover:text-blue-400 transition-all shadow-2xs"
                                     >
-                                        {p}
+                                        <Download className="w-3.5 h-3.5" />
+                                        Export CSV
                                     </button>
-                                ),
-                            )}
-                        </div>
 
-                        <button
-                            onClick={handleExportCSV}
-                            className="flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-200 text-gray-600 text-xs font-medium rounded-lg hover:border-blue-300 hover:text-blue-600 transition-all"
-                        >
-                            <Download className="w-3.5 h-3.5" />
-                            Export CSV
-                        </button>
-
-                        <button
-                            onClick={handlePrint}
-                            className="flex items-center gap-1.5 px-3 py-2 bg-blue-600 text-white text-xs font-medium rounded-lg hover:bg-blue-700 transition-all"
-                        >
-                            <Printer className="w-3.5 h-3.5" />
-                            Print
-                        </button>
-                    </div>
-                </div>
-
-                {/* ── Printable Area ────────────────────────────────────────── */}
-                <div id="print-area" ref={printRef}>
-                    {/* Print-only header */}
-                    <div className="hidden print:block mb-4 pb-3 border-b border-gray-300">
-                        <h2 className="text-lg font-bold text-gray-900">
-                            Market Management Report
-                        </h2>
-                        <p className="text-xs text-gray-500 mt-0.5">
-                            Period:{' '}
-                            <span className="font-semibold capitalize">
-                                {period}
-                            </span>
-                            &nbsp;&nbsp;|&nbsp;&nbsp; Generated:{' '}
-                            {new Date().toLocaleDateString('en-PH', {
-                                year: 'numeric',
-                                month: 'long',
-                                day: 'numeric',
-                            })}
-                        </p>
-                    </div>
-
-                    {/* METRICS - 4 COLUMNS */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                        {/* Card 1 - Total Revenue */}
-                        <div className="bg-gradient-to-br from-blue-400 to-blue-500 p-4 rounded-lg text-white flex justify-between">
-                            <div>
-                                <p className="text-xs">Total Revenue</p>
-                                <p className="text-xl font-bold">
-                                    {formatPHP(totalRevenue)}
-                                </p>
-                                <p className="text-xs">This period</p>
+                                    <button
+                                        onClick={handlePrint}
+                                        className="flex items-center gap-1.5 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition-all shadow-xs"
+                                    >
+                                        <Printer className="w-3.5 h-3.5" />
+                                        Print
+                                    </button>
+                                </div>
                             </div>
-                            <DollarSign className="w-6 h-6" />
                         </div>
 
-                        {/* Card 2 - Total Vendors */}
-                        <div className="bg-gradient-to-br from-emerald-400 to-emerald-500 p-4 rounded-lg text-white flex justify-between">
-                            <div>
-                                <p className="text-xs">Total Vendors</p>
-                                <p className="text-xl font-bold">
-                                    {totalVendors}
+                        {/* Printable Area Container */}
+                        <div id="print-area" ref={printRef} className="p-5 space-y-5">
+                            {/* Print-only header */}
+                            <div className="hidden print:block mb-4 pb-3 border-b border-gray-300">
+                                <h2 className="text-lg font-bold text-gray-900">
+                                    Market Management Report
+                                </h2>
+                                <p className="text-xs text-gray-500 mt-0.5">
+                                    Period:{' '}
+                                    <span className="font-semibold capitalize">
+                                        {period}
+                                    </span>
+                                    &nbsp;&nbsp;|&nbsp;&nbsp; Generated:{' '}
+                                    {new Date().toLocaleDateString('en-PH', {
+                                        year: 'numeric',
+                                        month: 'long',
+                                        day: 'numeric',
+                                    })}
                                 </p>
-                                <p className="text-xs">Active vendors</p>
                             </div>
-                            <Users className="w-6 h-6" />
-                        </div>
 
-                        {/* Card 3 - Total Stalls */}
-                        <div className="bg-gradient-to-br from-amber-400 to-amber-500 p-4 rounded-lg text-white flex justify-between">
-                            <div>
-                                <p className="text-xs">Total Stalls</p>
-                                <p className="text-xl font-bold">
-                                    {totalStalls}
-                                </p>
-                                <p className="text-xs">Available</p>
+                            {/* METRICS - 4 COLUMNS */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                {/* Card 1 - Total Revenue */}
+                                <div className="relative bg-blue-100/80 dark:bg-blue-950/40 border border-blue-300/50 dark:border-blue-800/40 rounded-xl p-4 shadow-xs overflow-hidden group">
+                                    <div className="absolute top-0 left-0 w-full h-1 bg-blue-600"></div>
+                                    <div className="flex justify-between items-start">
+                                        <div>
+                                            <p className="text-xs font-semibold text-blue-800 dark:text-blue-300 uppercase tracking-wide">
+                                                Total Revenue
+                                            </p>
+                                            <p className="text-2xl font-bold text-blue-950 dark:text-blue-100 mt-1">
+                                                {formatPHP(totalRevenue)}
+                                            </p>
+                                            <p className="text-xs text-blue-700/80 dark:text-blue-400 mt-0.5">
+                                                Revenue this period
+                                            </p>
+                                        </div>
+                                        <div className="p-2.5 bg-blue-600 text-white rounded-lg shadow-xs">
+                                            <DollarSign className="w-5 h-5" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Card 2 - Total Vendors */}
+                                <div className="relative bg-emerald-100/70 dark:bg-emerald-950/40 border border-emerald-300/50 dark:border-emerald-800/40 rounded-xl p-4 shadow-xs overflow-hidden group">
+                                    <div className="absolute top-0 left-0 w-full h-1 bg-emerald-600"></div>
+                                    <div className="flex justify-between items-start">
+                                        <div>
+                                            <p className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 uppercase tracking-wide">
+                                                Total Vendors
+                                            </p>
+                                            <p className="text-2xl font-bold text-emerald-950 dark:text-emerald-100 mt-1">
+                                                {totalVendors}
+                                            </p>
+                                            <p className="text-xs text-emerald-700/80 dark:text-emerald-400 mt-0.5">
+                                                Active registered vendors
+                                            </p>
+                                        </div>
+                                        <div className="p-2.5 bg-emerald-600 text-white rounded-lg shadow-xs">
+                                            <Users className="w-5 h-5" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Card 3 - Total Stalls */}
+                                <div className="relative bg-amber-100/70 dark:bg-amber-950/40 border border-amber-300/50 dark:border-amber-800/40 rounded-xl p-4 shadow-xs overflow-hidden group">
+                                    <div className="absolute top-0 left-0 w-full h-1 bg-amber-600"></div>
+                                    <div className="flex justify-between items-start">
+                                        <div>
+                                            <p className="text-xs font-semibold text-amber-800 dark:text-amber-300 uppercase tracking-wide">
+                                                Total Stalls
+                                            </p>
+                                            <p className="text-2xl font-bold text-amber-950 dark:text-amber-100 mt-1">
+                                                {totalStalls}
+                                            </p>
+                                            <p className="text-xs text-amber-700/80 dark:text-amber-400 mt-0.5">
+                                                Capacity available
+                                            </p>
+                                        </div>
+                                        <div className="p-2.5 bg-amber-600 text-white rounded-lg shadow-xs">
+                                            <Building className="w-5 h-5" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Card 4 - Compliance Rate */}
+                                <div className="relative bg-purple-100/70 dark:bg-purple-950/40 border border-purple-300/50 dark:border-purple-800/40 rounded-xl p-4 shadow-xs overflow-hidden group">
+                                    <div className="absolute top-0 left-0 w-full h-1 bg-purple-600"></div>
+                                    <div className="flex justify-between items-start">
+                                        <div>
+                                            <p className="text-xs font-semibold text-purple-800 dark:text-purple-300 uppercase tracking-wide">
+                                                Compliance Rate
+                                            </p>
+                                            <p className="text-2xl font-bold text-purple-950 dark:text-purple-100 mt-1">
+                                                {complianceRate}%
+                                            </p>
+                                            <p className="text-xs text-purple-700/80 dark:text-purple-400 mt-0.5">
+                                                Payment compliance
+                                            </p>
+                                        </div>
+                                        <div className="p-2.5 bg-purple-600 text-white rounded-lg shadow-xs">
+                                            <CheckCircle className="w-5 h-5" />
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                            <Building className="w-6 h-6" />
-                        </div>
 
-                        {/* Card 4 - Compliance Rate */}
-                        <div className="bg-gradient-to-br from-purple-400 to-purple-500 p-4 rounded-lg text-white flex justify-between">
-                            <div>
-                                <p className="text-xs">Compliance Rate</p>
-                                <p className="text-xl font-bold">
-                                    {complianceRate}%
-                                </p>
-                                <p className="text-xs">Current rate</p>
-                            </div>
-                            <CheckCircle className="w-6 h-6" />
-                        </div>
-                    </div>
-
-                    {/* CHARTS ROW */}
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
-                        {/* Revenue Trend - WIDER */}
-                        <div className="lg:col-span-2 bg-white p-4 rounded-lg shadow-sm">
-                            <h2 className="font-semibold mb-3">
-                                Revenue Trend
-                            </h2>
+                            {/* CHARTS ROW */}
+                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+                                {/* Revenue Trend - WIDER */}
+                                <div className="lg:col-span-2 bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-gray-800 shadow-xs">
+                                    <h2 className="font-semibold mb-3 text-slate-900 dark:text-white">
+                                        Revenue Trend
+                                    </h2>
 
                             <div className="h-72">
                                 <ResponsiveContainer width="100%" height="100%">
@@ -940,6 +986,8 @@ export default function HeadReports() {
                     </div>
                 </div>
                 {/* /print-area */}
+                    </div>
+                </div>
             </div>
         </AppSidebarLayout>
     );

@@ -2,6 +2,8 @@ import type { LucideIcon } from 'lucide-react';
 import {
     Archive,
     CircleHelp,
+    CreditCard,
+    Crown,
     FileChartPie,
     FileCheck,
     FileText,
@@ -9,7 +11,10 @@ import {
     LayoutGrid,
     Map,
     PhilippinePeso,
+    Shield,
     ShoppingCart,
+    Store,
+    Users,
     Users2Icon,
     UsersIcon,
 } from 'lucide-react';
@@ -36,19 +41,32 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             icon: Users2Icon,
             children: [
                 {
-                    label: 'Vendors',
-                    href: manageUsers({ query: { role: 'vendor' } }).url,
+                    label: 'All Users',
+                    href: manageUsers().url,
+                    icon: Users,
                 },
                 {
-                    label: 'Market Supervisors',
+                    label: 'Supervisor',
                     href: manageUsers({ query: { role: 'market_supervisor' } })
                         .url,
+                    icon: Shield,
                 },
                 {
-                    label: 'Revenue Clerk Collector',
+                    label: 'RCC',
                     href: manageUsers({
                         query: { role: 'revenue_clerk_collector' },
                     }).url,
+                    icon: CreditCard,
+                },
+                {
+                    label: 'Vendor',
+                    href: manageUsers({ query: { role: 'vendor' } }).url,
+                    icon: Store,
+                },
+                {
+                    label: 'Head',
+                    href: manageUsers({ query: { role: 'head' } }).url,
+                    icon: Crown,
                 },
             ],
         },

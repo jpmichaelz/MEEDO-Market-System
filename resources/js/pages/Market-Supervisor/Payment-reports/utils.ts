@@ -34,10 +34,64 @@ const yearlyData: ChartDataItem[] = [
     { label: '2024', revenue: 4790000, completed: 580, pending: 25 },
 ];
 
-export const PERIOD_DATA: Record<Period, ChartDataItem[]> = {
-    weekly: weeklyData,
-    monthly: monthlyData,
-    yearly: yearlyData,
+export const calculatePaymentMetricsFromHistory = (
+    history: PaymentHistoryItem[],
+    period: Period,
+) => {
+    let totalRevenue = 0;
+    let totalCompleted = 0;
+    let totalPending = 0;
+
+    const trendMap: Record<string, { revenue: number; completed: number; pending: number }> = {};
+
+    history.forEach((item) => {
+        const itemDate = new Date(item.date);
+        let groupKey = '';
+
+        if (period === 'weekly') {
+            const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            groupKey = days[itemDate.getDay()] || 'Other';
+        } else if (period === 'yearly') {
+            groupKey = itemDate.getFullYear().toString();
+        } else {
+            // monthly default
+            const months = [
+                'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+            ];
+            groupKey = months[itemDate.getMonth()] || 'Other';
+        }
+
+        if (!trendMap[groupKey]) {
+            trendMap[groupKey] = { revenue: 0, completed: 0, pending: 0 };
+        }
+
+        if (item.status === 'Paid' || item.status === 'Paid / Completed') {
+            totalRevenue += Number(item.amount || 0);
+            totalCompleted += 1;
+            trendMap[groupKey].revenue += Number(item.amount || 0);
+            trendMap[groupKey].completed += 1;
+        } else {
+            totalPending += 1;
+            trendMap[groupKey].pending += 1;
+        }
+    });
+
+    const chartData: ChartDataItem[] = Object.keys(trendMap).map((key) => ({
+        label: key,
+        revenue: trendMap[key].revenue,
+        completed: trendMap[key].completed,
+        pending: trendMap[key].pending,
+    }));
+
+    return {
+        totalRevenue,
+        totalCompleted,
+        totalPending,
+        chartData: chartData.length > 0 ? chartData : [
+            { label: period === 'weekly' ? 'Mon' : period === 'yearly' ? new Date().getFullYear().toString() : 'Jan', revenue: totalRevenue, completed: totalCompleted, pending: totalPending },
+        ],
+    };
 };
 
 // Formatting functions

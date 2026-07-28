@@ -372,32 +372,43 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
 
                 return (
                     <div className="flex items-center justify-center">
-                        <div className="flex items-center gap-2 px-2.5 py-1 rounded-full border bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 transition">
-                            {/* Switch */}
-                            <Switch
-                                checked={isApproved}
-                                onCheckedChange={(checked: boolean) => {
-                                    handleApprovalWithLoiCheck(
-                                        vendor,
-                                        checked,
-                                        showLoiDialog,
-                                        proceedWithApproval,
-                                    );
-                                }}
-                                className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-amber-400 scale-90 cursor-pointer"
-                            />
+                        <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <div className="flex items-center gap-2 px-2.5 py-1 rounded-full border bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 transition hover:border-slate-300 dark:hover:border-slate-600">
+                                        {/* Switch */}
+                                        <Switch
+                                            checked={isApproved}
+                                            onCheckedChange={(checked: boolean) => {
+                                                handleApprovalWithLoiCheck(
+                                                    vendor,
+                                                    checked,
+                                                    showLoiDialog,
+                                                    proceedWithApproval,
+                                                );
+                                            }}
+                                            className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-amber-400 scale-90 cursor-pointer"
+                                        />
 
-                            {/* Label */}
-                            <span
-                                className={`text-xs font-medium transition-colors ${
-                                    isApproved
-                                        ? 'text-emerald-600 dark:text-emerald-400'
-                                        : 'text-amber-600 dark:text-amber-400'
-                                }`}
-                            >
-                                {isApproved ? 'Approved' : 'Pending'}
-                            </span>
-                        </div>
+                                        {/* Label */}
+                                        <span
+                                            className={`text-xs font-medium transition-colors ${
+                                                isApproved
+                                                    ? 'text-emerald-600 dark:text-emerald-400'
+                                                    : 'text-amber-600 dark:text-amber-400'
+                                            }`}
+                                        >
+                                            {isApproved ? 'Approved' : 'Pending'}
+                                        </span>
+                                    </div>
+                                </TooltipTrigger>
+                                <TooltipContent side="top">
+                                    {isApproved
+                                        ? 'Click switch to revoke approval'
+                                        : 'Click switch to approve vendor'}
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
                     </div>
                 );
             },

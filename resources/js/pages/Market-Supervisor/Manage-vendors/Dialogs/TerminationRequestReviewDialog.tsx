@@ -6,6 +6,9 @@ import {
     Clock,
     FileText,
     Loader2,
+    ShieldAlert,
+    Store,
+    User,
     XCircle,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -18,6 +21,7 @@ import {
     DialogContent,
     DialogDescription,
     DialogFooter,
+    DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
@@ -87,102 +91,127 @@ export function TerminationRequestReviewDialog({
 
     return (
         <Dialog open={isOpen} onOpenChange={handleClose}>
-            <DialogContent className="max-w-lg p-0 overflow-hidden border shadow-xl rounded-xl">
-                {/* ── Header ── */}
-                <div className="bg-indigo-500/10 border-b border-indigo-500/20 p-5 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-lg bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
-                            <FileText className="h-5 w-5" />
+            <DialogContent className="max-w-lg p-0 overflow-hidden border border-slate-200 dark:border-slate-800 shadow-2xl rounded-2xl bg-white dark:bg-[#161B26]">
+                {/* ── Enhanced Header Banner ── */}
+                <DialogHeader className="bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border-b border-amber-500/20 px-6 py-4">
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                            <div className="h-10 w-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0 shadow-sm">
+                                <ShieldAlert className="h-5 w-5" />
+                            </div>
+                            <div>
+                                <DialogTitle className="text-base font-bold text-slate-900 dark:text-slate-100">
+                                    Review End of Contract Request
+                                </DialogTitle>
+                                <DialogDescription className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                    Submitted for Stall{' '}
+                                    <span className="font-semibold text-slate-900 dark:text-slate-200">
+                                        #{requestItem.stall_number}
+                                    </span>
+                                </DialogDescription>
+                            </div>
                         </div>
-                        <div>
-                            <DialogTitle className="text-base font-bold text-indigo-950 dark:text-indigo-200">
-                                Review Termination Request
-                            </DialogTitle>
-                            <DialogDescription className="text-xs text-indigo-800/80 dark:text-indigo-300/80 mt-0.5">
-                                Termination request submitted for Stall{' '}
-                                <span className="font-semibold text-indigo-950 dark:text-indigo-100">
-                                    #{requestItem.stall_number}
-                                </span>
-                            </DialogDescription>
-                        </div>
+                        <Badge
+                            variant="outline"
+                            className="border-amber-500/30 text-amber-700 dark:text-amber-300 bg-amber-500/10 text-[11px] font-bold px-2.5 py-1 flex items-center gap-1.5 rounded-lg"
+                        >
+                            <Clock className="h-3 w-3 animate-pulse" />
+                            Pending Review
+                        </Badge>
                     </div>
-                    <Badge
-                        variant="outline"
-                        className="border-indigo-500/30 text-indigo-700 dark:text-indigo-300 bg-indigo-500/10 text-xs font-semibold px-2.5 py-1 flex items-center gap-1"
-                    >
-                        <Clock className="h-3 w-3" />
-                        Pending Review
-                    </Badge>
-                </div>
+                </DialogHeader>
 
-                <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
-                    {/* Summary Metadata Card */}
-                    <div className="border rounded-xl p-3.5 bg-muted/20 space-y-2.5 text-xs">
-                        <div className="flex justify-between border-b pb-2">
-                            <span className="text-muted-foreground">
-                                Vendor Name:
-                            </span>
-                            <span className="font-bold text-foreground">
-                                {requestItem.vendor_name}
-                            </span>
+                <div className="px-6 py-4 space-y-4 max-h-[75vh] overflow-y-auto">
+                    {/* Summary Metadata Grid */}
+                    <div className="border border-slate-200/80 dark:border-slate-800 rounded-xl p-4 bg-slate-50/50 dark:bg-slate-900/40 space-y-3 text-xs">
+                        <div className="grid grid-cols-2 gap-3">
+                            <div className="flex items-center gap-2">
+                                <User className="h-4 w-4 text-slate-400 shrink-0" />
+                                <div>
+                                    <span className="text-[11px] text-slate-500 block">
+                                        Vendor Name
+                                    </span>
+                                    <span className="font-semibold text-slate-900 dark:text-slate-100">
+                                        {requestItem.vendor_name}
+                                    </span>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <Store className="h-4 w-4 text-slate-400 shrink-0" />
+                                <div>
+                                    <span className="text-[11px] text-slate-500 block">
+                                        Stall Location
+                                    </span>
+                                    <span className="font-semibold text-slate-900 dark:text-slate-100">
+                                        Stall #{requestItem.stall_number}
+                                    </span>
+                                </div>
+                            </div>
                         </div>
-                        <div className="flex justify-between border-b pb-2">
-                            <span className="text-muted-foreground">
-                                Stall Number:
-                            </span>
-                            <span className="font-bold text-foreground">
-                                Stall #{requestItem.stall_number}
-                            </span>
+
+                        <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-200/60 dark:border-slate-800">
+                            <div className="flex items-center gap-2">
+                                <Calendar className="h-4 w-4 text-slate-400 shrink-0" />
+                                <div>
+                                    <span className="text-[11px] text-slate-500 block">
+                                        Submitted Date
+                                    </span>
+                                    <span className="font-semibold text-slate-800 dark:text-slate-200">
+                                        {requestItem.requested_at}
+                                    </span>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <FileText className="h-4 w-4 text-slate-400 shrink-0" />
+                                <div>
+                                    <span className="text-[11px] text-slate-500 block">
+                                        Stated Reason
+                                    </span>
+                                    <Badge
+                                        variant="outline"
+                                        className="capitalize text-[10px] font-semibold border-amber-200 text-amber-700 bg-amber-50 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800"
+                                    >
+                                        {requestItem.reason.replace(/_/g, ' ')}
+                                    </Badge>
+                                </div>
+                            </div>
                         </div>
-                        <div className="flex justify-between border-b pb-2">
-                            <span className="text-muted-foreground">
-                                Submission Date:
-                            </span>
-                            <span className="font-semibold text-foreground flex items-center gap-1">
-                                <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
-                                {requestItem.requested_at}
-                            </span>
-                        </div>
-                        <div className="flex justify-between border-b pb-2">
-                            <span className="text-muted-foreground">
-                                Stated Reason:
-                            </span>
-                            <Badge
-                                variant="outline"
-                                className="capitalize text-[11px] font-semibold border-indigo-200 text-indigo-700 bg-indigo-50/50 dark:bg-indigo-950/40 dark:text-indigo-300"
-                            >
-                                {requestItem.reason.replace('_', ' ')}
-                            </Badge>
-                        </div>
+
                         {requestItem.notes && (
-                            <div className="pt-1 text-xs">
-                                <span className="text-muted-foreground font-semibold block mb-1">
+                            <div className="pt-2 border-t border-slate-200/60 dark:border-slate-800">
+                                <span className="text-[11px] font-semibold text-slate-500 block mb-1">
                                     Vendor Remarks:
                                 </span>
-                                <p className="italic bg-background p-2.5 rounded-lg border text-muted-foreground">
+                                <p className="italic bg-white dark:bg-slate-900 p-2.5 rounded-lg border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 text-xs">
                                     "{requestItem.notes}"
                                 </p>
                             </div>
                         )}
                     </div>
 
-                    {/* Balance Status */}
+                    {/* Balance Status Section */}
                     {hasBalance ? (
-                        <div className="border-l-4 border-l-red-500 bg-red-500/10 rounded-lg p-3.5 space-y-3">
-                            <div className="flex items-center gap-2 font-bold text-xs text-red-950 dark:text-red-200">
-                                <AlertCircle className="h-4 w-4 text-red-600" />
-                                Outstanding Account Balance: ₱
-                                {Number(
-                                    requestItem.outstanding_balance,
-                                ).toLocaleString('en-US', {
-                                    minimumFractionDigits: 2,
-                                })}
+                        <div className="border border-red-200 dark:border-red-900/50 bg-red-50/60 dark:bg-red-950/30 rounded-xl p-4 space-y-3">
+                            <div className="flex items-center justify-between font-bold text-xs text-red-900 dark:text-red-200">
+                                <div className="flex items-center gap-2">
+                                    <AlertCircle className="h-4 w-4 text-red-600 shrink-0" />
+                                    <span>Outstanding Balance Warning</span>
+                                </div>
+                                <span className="text-sm font-bold text-red-600 dark:text-red-400">
+                                    ₱
+                                    {Number(
+                                        requestItem.outstanding_balance,
+                                    ).toLocaleString('en-US', {
+                                        minimumFractionDigits: 2,
+                                    })}
+                                </span>
                             </div>
-                            <p className="text-xs text-red-800 dark:text-red-300">
-                                Stall has an unpaid balance. Approval requires
-                                balance settlement or supervisor override.
+                            <p className="text-xs text-red-700 dark:text-red-300/90 leading-relaxed">
+                                Vendor has unpaid charges. Settlement or
+                                supervisor override note is required prior to
+                                approval.
                             </p>
-                            <div className="pt-2 border-t border-red-500/20 flex items-start gap-2">
+                            <div className="pt-2 border-t border-red-200 dark:border-red-900/40 flex items-start gap-2.5">
                                 <Checkbox
                                     id="req_balance_override"
                                     checked={data.balance_override}
@@ -192,30 +221,30 @@ export function TerminationRequestReviewDialog({
                                             Boolean(checked),
                                         )
                                     }
-                                    className="mt-0.5 border-red-400"
+                                    className="mt-0.5 border-red-400 data-[state=checked]:bg-red-600"
                                 />
-                                <div className="grid gap-1">
+                                <div className="grid gap-0.5">
                                     <label
                                         htmlFor="req_balance_override"
-                                        className="text-xs font-bold cursor-pointer text-red-950 dark:text-red-100"
+                                        className="text-xs font-bold cursor-pointer text-slate-900 dark:text-slate-100"
                                     >
-                                        Authorize Balance Override
+                                        Authorize Special Supervisor Override
                                     </label>
-                                    <p className="text-[11px] text-red-800 dark:text-red-300">
-                                        Vendor settled balance personally or
-                                        special approval granted.
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                        Check if balance was paid in
+                                        cash/settled directly.
                                     </p>
                                 </div>
                             </div>
 
                             {data.balance_override && (
-                                <div className="space-y-1 pt-1">
-                                    <Label className="text-xs font-bold text-red-950 dark:text-red-100">
-                                        Override Notes *
+                                <div className="space-y-1.5 pt-2">
+                                    <Label className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                                        Override Justification Notes *
                                     </Label>
                                     <textarea
-                                        className="w-full min-h-[55px] p-2.5 text-xs border border-red-300 dark:border-red-800 rounded-md bg-background text-foreground focus:outline-none"
-                                        placeholder="State override justification..."
+                                        className="w-full min-h-[60px] p-2.5 text-xs border border-red-300 dark:border-red-800/80 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-500/20"
+                                        placeholder="Enter explicit reason for approving despite balance..."
                                         value={data.balance_override_notes}
                                         onChange={(e) =>
                                             setData(
@@ -228,25 +257,25 @@ export function TerminationRequestReviewDialog({
                             )}
                         </div>
                     ) : (
-                        <div className="border-l-4 border-l-emerald-500 bg-emerald-500/10 rounded-lg p-3 text-xs text-emerald-950 dark:text-emerald-200 flex items-center gap-2 font-medium">
+                        <div className="border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/60 dark:bg-emerald-950/30 rounded-xl p-3.5 text-xs text-emerald-900 dark:text-emerald-200 flex items-center gap-2.5 font-medium">
                             <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
                             <span>
-                                Account balance is clear (₱0.00). Contract can
-                                be safely terminated.
+                                Account balance is completely clear (₱0.00).
+                                Contract can be safely terminated.
                             </span>
                         </div>
                     )}
 
-                    {/* Rejection reason box when rejecting */}
+                    {/* Rejection Reason Input Box */}
                     {actionType === 'reject' && (
-                        <div className="space-y-1.5 pt-2 border-t border-border">
-                            <Label className="text-xs font-bold text-red-600 flex items-center gap-1">
+                        <div className="space-y-1.5 pt-3 border-t border-slate-200 dark:border-slate-800">
+                            <Label className="text-xs font-bold text-red-600 dark:text-red-400 flex items-center gap-1.5">
                                 <XCircle className="h-4 w-4" />
                                 Rejection Reason *
                             </Label>
                             <textarea
-                                className="w-full min-h-[65px] p-3 text-xs border rounded-lg bg-muted/20 text-foreground focus:ring-2 focus:ring-red-500/20 focus:border-red-500 focus:outline-none transition-all"
-                                placeholder="Explain why the termination request is being rejected..."
+                                className="w-full min-h-[70px] p-3 text-xs border border-slate-300 dark:border-slate-700 rounded-xl bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-red-500/20 focus:border-red-500 focus:outline-none transition-all"
+                                placeholder="State reason why this termination request is rejected..."
                                 value={data.rejection_reason}
                                 onChange={(e) =>
                                     setData('rejection_reason', e.target.value)
@@ -256,13 +285,13 @@ export function TerminationRequestReviewDialog({
                     )}
                 </div>
 
-                <DialogFooter className="p-4 border-t bg-muted/20 flex flex-col-reverse sm:flex-row gap-2">
+                <DialogFooter className="px-6 py-4 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex flex-col-reverse sm:flex-row gap-2">
                     <Button
                         type="button"
                         variant="outline"
                         onClick={handleClose}
                         disabled={processing}
-                        className="rounded-lg text-xs h-9 font-semibold"
+                        className="rounded-xl text-xs h-9 font-semibold"
                     >
                         Cancel
                     </Button>
@@ -272,7 +301,7 @@ export function TerminationRequestReviewDialog({
                             <Button
                                 type="button"
                                 variant="outline"
-                                className="rounded-lg text-xs h-9 font-semibold border-red-200 text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30"
+                                className="rounded-xl text-xs h-9 font-semibold border-red-200 text-red-700 hover:bg-red-50 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/30"
                                 onClick={() => setActionType('reject')}
                                 disabled={processing}
                             >
@@ -282,7 +311,7 @@ export function TerminationRequestReviewDialog({
 
                             <Button
                                 type="button"
-                                className="rounded-lg text-xs h-9 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"
+                                className="rounded-xl text-xs h-9 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"
                                 onClick={() => handleSubmit('approve')}
                                 disabled={processing || !canApprove}
                             >
@@ -294,31 +323,42 @@ export function TerminationRequestReviewDialog({
                                 ) : (
                                     <>
                                         <CheckCircle2 className="h-4 w-4 mr-1.5" />
-                                        Approve & Terminate
+                                        Approve Termination
                                     </>
                                 )}
                             </Button>
                         </>
                     ) : (
-                        <Button
-                            type="button"
-                            variant="destructive"
-                            className="rounded-lg text-xs h-9 font-semibold bg-red-600 hover:bg-red-700 shadow-sm"
-                            onClick={() => handleSubmit('reject')}
-                            disabled={
-                                processing ||
-                                data.rejection_reason.trim().length === 0
-                            }
-                        >
-                            {processing ? (
-                                <>
-                                    <Loader2 className="h-4 w-4 animate-spin mr-1.5" />
-                                    Rejecting...
-                                </>
-                            ) : (
-                                'Confirm Request Rejection'
-                            )}
-                        </Button>
+                        <div className="flex gap-2 w-full sm:w-auto">
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                className="rounded-xl text-xs h-9 font-semibold"
+                                onClick={() => setActionType(null)}
+                                disabled={processing}
+                            >
+                                Back
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="destructive"
+                                className="rounded-xl text-xs h-9 font-semibold bg-red-600 hover:bg-red-700 shadow-sm"
+                                onClick={() => handleSubmit('reject')}
+                                disabled={
+                                    processing ||
+                                    data.rejection_reason.trim().length === 0
+                                }
+                            >
+                                {processing ? (
+                                    <>
+                                        <Loader2 className="h-4 w-4 animate-spin mr-1.5" />
+                                        Rejecting...
+                                    </>
+                                ) : (
+                                    'Confirm Rejection'
+                                )}
+                            </Button>
+                        </div>
                     )}
                 </DialogFooter>
             </DialogContent>

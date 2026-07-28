@@ -844,3 +844,64 @@ export const avatarRatingStyles: Record<PayerRating, string> = {
 
 export const medals = ['🥇', '🥈', '🥉'] as const;
 
+// ============================================================================
+// Summary Action Card Themes
+// ============================================================================
+
+export interface SummaryCardTheme {
+    bgColor: string;
+    borderColor: string;
+    activeBorder: string;
+    textColor: string;
+    iconColor: string;
+}
+
+export const SUMMARY_CARD_THEMES: Record<string, SummaryCardTheme> = {
+    blue: {
+        bgColor:
+            'bg-blue-50/80 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/50',
+        borderColor: 'border-blue-200 dark:border-blue-800/60',
+        activeBorder:
+            'border-blue-600 ring-2 ring-blue-500/30 dark:border-blue-400',
+        textColor: 'text-blue-900 dark:text-blue-200',
+        iconColor: 'text-blue-700 dark:text-blue-300',
+    },
+    amber: {
+        bgColor:
+            'bg-amber-50/80 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50',
+        borderColor: 'border-amber-200 dark:border-amber-800/60',
+        activeBorder:
+            'border-amber-600 ring-2 ring-amber-500/30 dark:border-amber-400',
+        textColor: 'text-amber-900 dark:text-amber-200',
+        iconColor: 'text-amber-700 dark:text-amber-300',
+    },
+    emerald: {
+        bgColor:
+            'bg-emerald-50/80 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50',
+        borderColor: 'border-emerald-200 dark:border-emerald-800/60',
+        activeBorder:
+            'border-emerald-600 ring-2 ring-emerald-500/30 dark:border-emerald-400',
+        textColor: 'text-emerald-900 dark:text-emerald-200',
+        iconColor: 'text-emerald-700 dark:text-emerald-300',
+    },
+    rose: {
+        bgColor:
+            'bg-rose-50/80 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50',
+        borderColor: 'border-rose-200 dark:border-rose-800/60',
+        activeBorder:
+            'border-rose-600 ring-2 ring-rose-500/30 dark:border-rose-400',
+        textColor: 'text-rose-900 dark:text-rose-200',
+        iconColor: 'text-rose-700 dark:text-rose-300',
+    },
+    indigo: {
+        bgColor:
+            'bg-indigo-50/80 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/50',
+        borderColor: 'border-indigo-200 dark:border-indigo-800/60',
+        activeBorder:
+            'border-indigo-600 ring-2 ring-indigo-500/30 dark:border-indigo-400',
+        textColor: 'text-indigo-900 dark:text-indigo-200',
+        iconColor: 'text-indigo-700 dark:text-indigo-300',
+    },
+};
+
+

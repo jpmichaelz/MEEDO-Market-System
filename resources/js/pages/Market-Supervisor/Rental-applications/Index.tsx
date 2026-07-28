@@ -6,6 +6,7 @@ import { route } from 'ziggy-js';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import { RejectApplicationDialog } from './Dialog/RejectApplicationDialog';
 import RentalApplicationFilter from './RentalApplicationFilter';
+import { RentalApplicationSummaryCards } from './RentalApplicationSummaryCards';
 import RentalApplicationTableList from './RentalApplicationTableList';
 import { ViewRentalDetailsModal } from './ViewRentalDetailsModal';
 
@@ -75,6 +76,16 @@ export default function RentalApplicationsIndex() {
             ...prev,
             [key]: value,
         }));
+    };
+
+    const handleResetFilters = () => {
+        setFilters({
+            search: '',
+            alphabeticalSort: '',
+            dateSort: '',
+            applicationStatus: '',
+            establishment: '',
+        });
     };
 
     // Apply filters to applications
@@ -221,7 +232,6 @@ export default function RentalApplicationsIndex() {
                 },
                 onError: (errors) => {
                     console.error('Update failed - errors:', errors);
-                    // Show error toast because Inertia's page props flash message
                 },
             },
         );
@@ -235,32 +245,43 @@ export default function RentalApplicationsIndex() {
     return (
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Rental Applications" />
-            <div className="min-h-screen bg-slate-50 dark:bg-[#0F111A] text-slate-900 dark:text-white p-2 sm:p-3 md:p-4 transition-colors duration-300">
-                <div className="mx-auto max-w-7xl space-y-3 sm:space-y-4">
-                    <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-lg dark:shadow-2xl overflow-hidden transition-colors duration-300">
+            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-2 md:p-3 lg:p-4 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px]">
+                    <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-sm dark:shadow-xl overflow-hidden transition-colors duration-300">
                         {/* Header Section */}
-                        <div className="relative border-b border-blue-500/20 dark:border-blue-400/30 bg-blue-50/40 dark:bg-blue-900/10 px-4 py-3 backdrop-blur-xl transition-colors duration-300">
+                        <div className="relative border-b border-blue-500/20 dark:border-blue-400/30 bg-blue-50/40 dark:bg-blue-900/10 px-4 py-3.5 backdrop-blur-xl transition-colors duration-300">
                             <div className="relative flex items-center justify-between gap-4">
                                 <div className="flex flex-col">
                                     <div className="flex items-center gap-3">
-                                        <h1 className="text-lg font-bold tracking-tight text-blue-900 dark:text-blue-100">
+                                        <h1 className="text-xl font-bold tracking-tight text-blue-900 dark:text-blue-100">
                                             Rental Applications
                                         </h1>
-                                        <span className="rounded-md bg-blue-600/20 dark:bg-blue-400/30 border border-blue-600/30 dark:border-blue-400/40 px-2 py-0.5 text-xs font-bold text-blue-800 dark:text-blue-300">
+                                        <span className="rounded-md bg-blue-600/20 dark:bg-blue-400/30 border border-blue-600/30 dark:border-blue-400/40 px-2.5 py-0.5 text-xs font-semibold text-blue-800 dark:text-blue-300">
                                             {filteredApplications.length}{' '}
-                                            Applications
+                                            {filteredApplications.length === 1 ? 'Application' : 'Applications'} Shown
                                         </span>
                                     </div>
-                                    <p className="text-sm text-blue-700/80 dark:text-blue-300/80 font-medium mt-0.5">
-                                        Review and approve stall rental
-                                        applications from vendors.
+                                    <p className="text-xs sm:text-sm text-blue-700/80 dark:text-blue-300/80 font-medium mt-0.5">
+                                        Review, evaluate, and approve vendor stall rental applications.
                                     </p>
                                 </div>
                             </div>
                         </div>
+
+                        {/* Top KPI Action Summary Cards */}
+                        <RentalApplicationSummaryCards
+                            applications={applications}
+                            activeStatusFilter={filters.applicationStatus}
+                            onSelectStatusFilter={(status) =>
+                                handleFilterChange('applicationStatus', status)
+                            }
+                        />
+
+                        {/* Filter Bar */}
                         <RentalApplicationFilter
                             filters={filters}
                             onFilterChange={handleFilterChange}
+                            onResetFilters={handleResetFilters}
                         />
 
                         <RentalApplicationTableList
