@@ -80,7 +80,7 @@ class MyStallController extends Controller
         ]);
 
         return Inertia::render('Vendor/Stall/MyStall', [
-            'stalls' => $stallsData,
+            'stalls' => Inertia::defer(fn () => $stallsData),
             'qr_code' => $vendor && $vendor->qr_code
                 ? asset('storage/qrcodes/'.$vendor->qr_code)
                 : null,

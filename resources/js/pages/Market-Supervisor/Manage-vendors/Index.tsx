@@ -1,10 +1,11 @@
-import { usePage } from '@inertiajs/react';
+import { Deferred, usePage } from '@inertiajs/react';
 import axios from 'axios';
 import { Download, FileUp, MoreHorizontal } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { route } from 'ziggy-js';
 
+import VendorTableSkeleton from '@/components/skeletons/market-supervisor/VendorTableSkeleton';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -387,32 +388,38 @@ export default function ManageVendors() {
                                 </div>
                             </div>
 
-                            {/* Dynamic KPI Summary Action Cards */}
-                            <VendorSummaryCards
-                                vendors={allVendors}
-                                activeStatusFilter={filters.approvalStatus}
-                                onSelectStatusFilter={(status) =>
-                                    updateFilter('approvalStatus', status)
-                                }
-                            />
+                            {/* Vendors Deferred Content */}
+                            <Deferred
+                                data="initialVendors"
+                                fallback={<VendorTableSkeleton />}
+                            >
+                                {/* Dynamic KPI Summary Action Cards */}
+                                <VendorSummaryCards
+                                    vendors={allVendors}
+                                    activeStatusFilter={filters.approvalStatus}
+                                    onSelectStatusFilter={(status) =>
+                                        updateFilter('approvalStatus', status)
+                                    }
+                                />
 
-                            {/* Filter Bar */}
-                            <VendorFilter
-                                filters={filters}
-                                onFilterChange={updateFilter}
-                                onResetFilters={resetFilters}
-                                vendors={vendors}
-                            />
+                                {/* Filter Bar */}
+                                <VendorFilter
+                                    filters={filters}
+                                    onFilterChange={updateFilter}
+                                    onResetFilters={resetFilters}
+                                    vendors={vendors}
+                                />
 
-                            {/* Vendors Table */}
-                            <VendorTableList
-                                vendors={vendors}
-                                loading={loading}
-                                handleViewVendor={handleViewVendor}
-                                handleDeleteVendor={handleDeleteVendor}
-                                handleToggleApproval={handleToggleApproval}
-                                onUpdateVendors={refreshVendors}
-                            />
+                                {/* Vendors Table */}
+                                <VendorTableList
+                                    vendors={vendors}
+                                    loading={loading}
+                                    handleViewVendor={handleViewVendor}
+                                    handleDeleteVendor={handleDeleteVendor}
+                                    handleToggleApproval={handleToggleApproval}
+                                    onUpdateVendors={refreshVendors}
+                                />
+                            </Deferred>
                         </div>
                     </div>
                 </div>

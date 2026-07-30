@@ -1,6 +1,9 @@
-import { Head, usePage } from '@inertiajs/react';
+import { Deferred, Head, usePage } from '@inertiajs/react';
 
 import CompactRecentActivities from '@/components/CompactRecentActivities';
+import MetricsSkeleton from '@/components/skeletons/market-supervisor/MetricsSkeleton';
+import PendingApplicationsSkeleton from '@/components/skeletons/market-supervisor/PendingApplicationsSkeleton';
+import StallUtilizationSkeleton from '@/components/skeletons/market-supervisor/StallUtilizationSkeleton';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
 import Metrics from './DashboardComponents/Metrics';
@@ -32,8 +35,8 @@ export default function SupervisorDashboard({
     stats,
     pendingApplications,
 }: {
-    stats: DashboardStats;
-    pendingApplications: PendingApplication[];
+    stats?: DashboardStats;
+    pendingApplications?: PendingApplication[];
 }) {
     const page = usePage<{
         auth: {
@@ -76,20 +79,38 @@ export default function SupervisorDashboard({
                                 </div>
                             </div>
                             {/* METRICS - 4 COLUMNS */}
-                            <Metrics stats={stats} />
+                            <Deferred data="stats" fallback={<MetricsSkeleton />}>
+                                {stats && <Metrics stats={stats} />}
+                            </Deferred>
 
                             {/* CHARTS & LISTS ROW */}
                             <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
                                 {/* Pending Applications List */}
-                                <PendingApplicationsList
-                                    pendingApplications={pendingApplications}
-                                />
+                                <Deferred
+                                    data="pendingApplications"
+                                    fallback={<PendingApplicationsSkeleton />}
+                                >
+                                    {pendingApplications && (
+                                        <PendingApplicationsList
+                                            pendingApplications={
+                                                pendingApplications
+                                            }
+                                        />
+                                    )}
+                                </Deferred>
 
                                 {/* Stall Utilization */}
-                                <StallUtilization
-                                    occupied={stats.occupied}
-                                    available={stats.available}
-                                />
+                                <Deferred
+                                    data="stats"
+                                    fallback={<StallUtilizationSkeleton />}
+                                >
+                                    {stats && (
+                                        <StallUtilization
+                                            occupied={stats.occupied}
+                                            available={stats.available}
+                                        />
+                                    )}
+                                </Deferred>
                             </div>
 
                             {/* COMPACT RECENT ACTIVITIES */}
@@ -101,3 +122,4 @@ export default function SupervisorDashboard({
         </AppSidebarLayout>
     );
 }
+

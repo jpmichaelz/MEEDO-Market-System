@@ -188,7 +188,9 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                                                             {child.icon && (
                                                                 <child.icon className="h-3.5 w-3.5 shrink-0 opacity-80" />
                                                             )}
-                                                            <span>{child.title}</span>
+                                                            <span>
+                                                                {child.title}
+                                                            </span>
                                                         </Link>
                                                     </SidebarMenuSubButton>
                                                 </SidebarMenuSubItem>

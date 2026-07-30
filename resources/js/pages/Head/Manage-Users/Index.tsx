@@ -7,6 +7,7 @@ import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import { manageUsers } from '@/routes/head';
 import type { BreadcrumbItem } from '@/types';
 import { CreateUserModal } from './Create';
+import { DeleteUserConfirmModal } from './DeleteUserConfirmModal';
 import { EditUserModal } from './Edit';
 import ManageUsersMetrics from './ManageUsersMetrics';
 import { ResetPasswordModal } from './ResetPasswordModal';
@@ -42,6 +43,10 @@ export default function ManageUsers() {
     const [editingUser, setEditingUser] = useState<User | null>(null);
     const [isViewModalOpen, setIsViewModalOpen] = useState(false);
     const [viewingUser, setViewingUser] = useState<User | null>(null);
+
+    // Delete modal state
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [deletingUser, setDeletingUser] = useState<User | null>(null);
 
     // Password reset modal state
     const [isResetPasswordModalOpen, setIsResetPasswordModalOpen] =
@@ -112,34 +117,9 @@ export default function ManageUsers() {
         setIsResetPasswordModalOpen(true);
     };
 
-    const handleDeleteUser = async (user: User) => {
-        if (
-            !confirm(
-                `Are you sure you want to delete ${user.first_name} ${user.last_name}?`,
-            )
-        )
-            return;
-
-        try {
-            const response = await fetch(`/head/users/${user.user_id}`, {
-                method: 'DELETE',
-                headers: {
-                    'X-CSRF-TOKEN':
-                        (
-                            document.querySelector(
-                                'meta[name="csrf-token"]',
-                            ) as HTMLMetaElement
-                        )?.content || '',
-                    Accept: 'application/json',
-                },
-            });
-
-            if (response.ok) {
-                fetchFilteredUsers();
-            }
-        } catch (err) {
-            console.error('Failed to delete user:', err);
-        }
+    const handleDeleteUserModal = (user: User) => {
+        setDeletingUser(user);
+        setIsDeleteModalOpen(true);
     };
 
     const handleExportCSV = () => {
@@ -252,7 +232,7 @@ export default function ManageUsers() {
                             loading={loading}
                             filters={filters}
                             handleEditUser={handleEditUser}
-                            handleDeleteUser={handleDeleteUser}
+                            handleDeleteUser={handleDeleteUserModal}
                             handleViewUser={handleViewModal}
                             handleResetPassword={handleResetPasswordModal}
                             currentPage={currentPage}
@@ -298,6 +278,18 @@ export default function ManageUsers() {
                 onClose={() => {
                     setIsResetPasswordModalOpen(false);
                     setResettingUser(null);
+                }}
+            />
+
+            <DeleteUserConfirmModal
+                isOpen={isDeleteModalOpen}
+                user={deletingUser}
+                onClose={() => {
+                    setIsDeleteModalOpen(false);
+                    setDeletingUser(null);
+                }}
+                onSuccess={(deletedId) => {
+                    setUsers((prevUsers) => prevUsers.filter((u) => u.user_id !== deletedId));
                 }}
             />
         </AppSidebarLayout>

@@ -1,7 +1,8 @@
-import { Head, usePage } from '@inertiajs/react';
+import { Deferred, Head, usePage } from '@inertiajs/react';
 import { AlertCircle, CheckCircle, Clock, XCircle } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
+import PaymentsTableSkeleton from '@/components/skeletons/market-supervisor/PaymentsTableSkeleton';
 import { normalizePaymentStatus } from '@/consts/color';
 import type { ActiveStall } from './types';
 
@@ -10,12 +11,12 @@ import StallPaymentHistoryDialog from './dialogs/StallPaymentHistoryDialog';
 import PaymentHistoryTable from './PaymentHistoryTable';
 
 interface PageProps {
-    active_stalls: ActiveStall[];
+    active_stalls?: ActiveStall[];
     [key: string]: unknown;
 }
 
 export default function PaymentHistory() {
-    const { active_stalls } = usePage<PageProps>().props;
+    const { active_stalls = [] } = usePage<PageProps>().props;
     const [selectedStall, setSelectedStall] = useState<ActiveStall | null>(
         null,
     );
@@ -50,7 +51,7 @@ export default function PaymentHistory() {
     ];
 
     const filteredStalls = useMemo(() => {
-        return active_stalls.filter((stall) => {
+        return (active_stalls || []).filter((stall) => {
             // Stall search filter
             const matchesSearch =
                 !stallSearch ||
@@ -58,9 +59,10 @@ export default function PaymentHistory() {
                     .toLowerCase()
                     .includes(stallSearch.toLowerCase()) ||
                 (stall.stall.establishment?.name
-                    ?.toLowerCase()
-                    .includes(stallSearch.toLowerCase()) ??
-                    false) ||
+                    ? stall.stall.establishment.name
+                          .toLowerCase()
+                          .includes(stallSearch.toLowerCase())
+                    : false) ||
                 (stall.stall.section?.section_name
                     ?.toLowerCase()
                     .includes(stallSearch.toLowerCase()) ??
@@ -99,22 +101,27 @@ export default function PaymentHistory() {
                                     </p>
                                 </div>
                                 <span className="px-3 py-1 bg-blue-600 text-white rounded-full text-xs sm:text-sm font-medium shadow-lg w-fit sm:w-auto text-center">
-                                    {active_stalls.length} Active Stall
-                                    {active_stalls.length === 1 ? '' : 's'}
+                                    {(active_stalls || []).length} Active Stall
+                                    {(active_stalls || []).length === 1 ? '' : 's'}
                                 </span>
                             </div>
                         </div>
 
-                        <PaymentHistoryTable
-                            active_stalls={active_stalls}
-                            filteredStalls={filteredStalls}
-                            stallSearch={stallSearch}
-                            setStallSearch={setStallSearch}
-                            statusFilter={statusFilter}
-                            setStatusFilter={setStatusFilter}
-                            statusOptions={statusOptions}
-                            onSelectStall={setSelectedStall}
-                        />
+                        <Deferred
+                            data="active_stalls"
+                            fallback={<PaymentsTableSkeleton />}
+                        >
+                            <PaymentHistoryTable
+                                active_stalls={active_stalls || []}
+                                filteredStalls={filteredStalls}
+                                stallSearch={stallSearch}
+                                setStallSearch={setStallSearch}
+                                statusFilter={statusFilter}
+                                setStatusFilter={setStatusFilter}
+                                statusOptions={statusOptions}
+                                onSelectStall={setSelectedStall}
+                            />
+                        </Deferred>
                     </div>
                 </div>
             </div>

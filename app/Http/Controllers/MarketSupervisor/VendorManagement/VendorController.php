@@ -161,9 +161,9 @@ class VendorController extends Controller
             ]);
         }
 
-        // For regular page requests, return the Inertia page with initial data
+        // For regular page requests, return the Inertia page with deferred initial data
         return Inertia::render('Market-Supervisor/Manage-vendors/Index', [
-            'initialVendors' => $paginated,
+            'initialVendors' => Inertia::defer(fn () => $paginated),
         ]);
     }
 

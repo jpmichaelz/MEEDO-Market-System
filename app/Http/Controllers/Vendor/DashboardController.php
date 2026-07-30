@@ -53,7 +53,7 @@ class DashboardController extends Controller
             'auth' => [
                 'user' => $user,
             ],
-            'billing_summary' => $billingSummary,
+            'billing_summary' => Inertia::defer(fn () => $billingSummary),
         ]);
     }
 }

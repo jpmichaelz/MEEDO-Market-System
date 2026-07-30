@@ -15,7 +15,7 @@ import {
   useReactTable,
 } from "@tanstack/react-table"
 import * as React from "react"
-
+import { motion, AnimatePresence } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { PhantomLoader } from "@/components/ui/loading/phantom-loader"
@@ -120,38 +120,37 @@ export function DataTable<TData, TValue>({
 
   return (
     <div className="w-full space-y-4">
-      {hasSelection && BulkActions && (
-        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 p-3 sm:p-4 border border-blue-200/50 dark:border-blue-700/30 shadow-sm">
-          {/* Mobile: Column layout, Desktop: Row layout */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
-            {/* Selection count - always first */}
-            <div className="flex items-center gap-2 sm:gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500 text-white text-sm font-semibold flex-shrink-0">
-                {selectedRowCount}
-              </div>
-              <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
+      <AnimatePresence>
+        {hasSelection && BulkActions && (
+          <motion.div
+            initial={{ opacity: 0, y: -10, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.98 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="sticky top-3 z-30 mb-3"
+          >
+            <div className="bg-white/95 dark:bg-slate-800/95 backdrop-blur-xl text-slate-900 dark:text-slate-100 px-3.5 py-2 rounded-xl shadow-md border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-3 transition-all">
+              {/* Left side: selection count tag */}
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-5 min-w-5 px-1.5 items-center justify-center rounded-full bg-blue-600 text-white text-[11px] font-bold shadow-xs">
+                  {selectedRowCount}
+                </span>
+                <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                   {selectedRowCount} {selectedRowCount === 1 ? "item" : "items"} selected
                 </span>
-                <span className="text-xs text-slate-600 dark:text-slate-400 sm:hidden">
-                  of {table.getFilteredRowModel().rows.length} total
-                </span>
+              </div>
+
+              {/* Right side: compact bulk action buttons */}
+              <div className="flex items-center gap-2">
+                {BulkActions(
+                  table.getFilteredSelectedRowModel().rows.map((row: { original: TData }) => row.original),
+                  () => table.resetRowSelection()
+                )}
               </div>
             </div>
-            
-            {/* Mobile: Bulk actions below, Desktop: on the right */}
-            <div className="flex-1 sm:hidden" />
-            <div className="w-full sm:w-auto sm:flex-1" />
-            
-            <div className="w-full sm:w-auto">
-              {BulkActions && BulkActions(
-                table.getFilteredSelectedRowModel().rows.map(row => row.original),
-                () => table.resetRowSelection()
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <PhantomLoader isLoading={loading} animation="shimmer" duration={1.5}>
         <div className="border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm">

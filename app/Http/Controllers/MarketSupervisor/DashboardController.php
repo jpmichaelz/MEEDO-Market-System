@@ -59,10 +59,10 @@ class DashboardController extends Controller
             ->sortByDesc('submitted_at')
             ->values();
 
-        // Send to frontend (React)
+        // Send to frontend (React) using Inertia v2 Defer
         return Inertia::render('Market-Supervisor/Dashboard', [
-            'stats' => $stats,
-            'pendingApplications' => $allPendingApplications,
+            'stats' => Inertia::defer(fn () => $stats),
+            'pendingApplications' => Inertia::defer(fn () => $allPendingApplications),
         ]);
     }
 }

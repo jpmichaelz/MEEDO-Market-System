@@ -22,10 +22,7 @@ export default function DigitalFileGenerator() {
     });
 
     // Memoized generated body to prevent recalculation
-    const loiGeneratedBody = useMemo(
-        () => generateLoiBody(data),
-        [data],
-    );
+    const loiGeneratedBody = useMemo(() => generateLoiBody(data), [data]);
 
     // Simplified print handler to prevent double opening
     const handlePrint = useCallback(async () => {

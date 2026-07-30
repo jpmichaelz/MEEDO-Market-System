@@ -110,19 +110,6 @@ export default function RentalApplicationTableList({
 
     const columns: ColumnDef<RentalApplication>[] = [
         {
-            accessorKey: 'application_id',
-            header: 'ID',
-            cell: ({ row }) => (
-                <div className="font-mono text-[11px] text-muted-foreground">
-                    #{row.getValue('application_id')}
-                </div>
-            ),
-            // Hide ID column on small screens
-            meta: {
-                className: 'hidden sm:table-cell',
-            },
-        },
-        {
             accessorKey: 'applicant',
             header: 'Applicant',
             cell: ({ row }) => {
@@ -143,11 +130,16 @@ export default function RentalApplicationTableList({
                             <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900"></span>
                         </div>
                         <div className="flex flex-col">
-                            <span className="font-semibold text-sm text-slate-900 dark:text-slate-100 tracking-tight">
-                                {app.vendor?.first_name || ''}{' '}
-                                {app.vendor?.last_name || ''}
-                            </span>
-                            <span className="text-[10px] text-muted-foreground">
+                            <div className="flex items-center gap-2">
+                                <span className="font-semibold text-sm text-slate-900 dark:text-slate-100 tracking-tight">
+                                    {app.vendor?.first_name || ''}{' '}
+                                    {app.vendor?.last_name || ''}
+                                </span>
+                                <span className="text-[10px] font-mono font-medium px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                                    #APP-{String(app.application_id).padStart(4, '0')}
+                                </span>
+                            </div>
+                            <span className="text-[11px] text-muted-foreground">
                                 {app.vendor?.contact_number ||
                                     app.vendor?.email}
                             </span>

@@ -55,6 +55,15 @@ Route::get('/', function () {
     ]);
 })->name('home');
 
+// Public LOI Generator Wizard & Download (Unauthenticated access for guest vendors)
+Route::get('/loi-wizard', function () {
+    return Inertia::render('Landing-Page/LOI/LoiGenerator', [
+        'establishments' => \App\Models\Establishment::select('id', 'name')->get(),
+        'sections' => \App\Models\Section::select('section_id', 'section_name')->get(),
+    ]);
+})->name('public.loi-wizard');
+Route::get('/loi-wizard/download', [LetterOfIntentController::class, 'download'])->name('public.loi-wizard.download');
+
 // Override Fortify password reset routes to allow Username or Email
 Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])->name('password.email');
 Route::post('/reset-password', [NewPasswordController::class, 'store'])->name('password.update');

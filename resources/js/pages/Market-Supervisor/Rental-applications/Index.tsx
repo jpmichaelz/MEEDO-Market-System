@@ -1,7 +1,9 @@
-import { Head, router, usePage } from '@inertiajs/react';
+import { Deferred, Head, router, usePage } from '@inertiajs/react';
 import React, { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { route } from 'ziggy-js';
+
+import ApplicationsListSkeleton from '@/components/skeletons/market-supervisor/ApplicationsListSkeleton';
 
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import { RejectApplicationDialog } from './Dialog/RejectApplicationDialog';
@@ -51,6 +53,13 @@ export default function RentalApplicationsIndex() {
 
     const [applications, setApplications] =
         useState<RentalApplication[]>(initialApplications);
+
+    // Keep local applications state in sync when deferred initialApplications resolves or updates
+    useEffect(() => {
+        if (page.props.initialApplications?.data) {
+            setApplications(page.props.initialApplications.data);
+        }
+    }, [page.props.initialApplications]);
     const [isViewModalOpen, setIsViewModalOpen] = useState(false);
     const [viewingApplication, setViewingApplication] =
         useState<RentalApplication | null>(null);
@@ -268,28 +277,39 @@ export default function RentalApplicationsIndex() {
                             </div>
                         </div>
 
-                        {/* Top KPI Action Summary Cards */}
-                        <RentalApplicationSummaryCards
-                            applications={applications}
-                            activeStatusFilter={filters.applicationStatus}
-                            onSelectStatusFilter={(status) =>
-                                handleFilterChange('applicationStatus', status)
-                            }
-                        />
+                        {/* Deferred Content */}
+                        <Deferred
+                            data="initialApplications"
+                            fallback={<ApplicationsListSkeleton />}
+                        >
+                            {/* Top KPI Action Summary Cards */}
+                            <RentalApplicationSummaryCards
+                                applications={applications}
+                                activeStatusFilter={filters.applicationStatus}
+                                onSelectStatusFilter={(status) =>
+                                    handleFilterChange(
+                                        'applicationStatus',
+                                        status,
+                                    )
+                                }
+                            />
 
-                        {/* Filter Bar */}
-                        <RentalApplicationFilter
-                            filters={filters}
-                            onFilterChange={handleFilterChange}
-                            onResetFilters={handleResetFilters}
-                        />
+                            {/* Filter Bar */}
+                            <RentalApplicationFilter
+                                filters={filters}
+                                onFilterChange={handleFilterChange}
+                                onResetFilters={handleResetFilters}
+                            />
 
-                        <RentalApplicationTableList
-                            applications={filteredApplications}
-                            handleViewApplication={handleViewApplication}
-                            handleToggleApproval={handleToggleApproval}
-                            handleRejectApplication={handleRejectApplication}
-                        />
+                            <RentalApplicationTableList
+                                applications={filteredApplications}
+                                handleViewApplication={handleViewApplication}
+                                handleToggleApproval={handleToggleApproval}
+                                handleRejectApplication={
+                                    handleRejectApplication
+                                }
+                            />
+                        </Deferred>
                     </div>
                 </div>
             </div>
