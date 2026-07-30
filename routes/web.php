@@ -42,6 +42,8 @@ use App\Http\Controllers\Vendor\RentalApplication\ShowRentalApplicationControlle
 use App\Http\Controllers\Vendor\RentalApplication\StoreRentalApplicationController;
 use App\Http\Controllers\Vendor\StallRental\RequestTerminationController;
 use App\Http\Controllers\Vendor\VendorPaymentController\PaymentHistoryController;
+use App\Models\Establishment;
+use App\Models\Section;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
@@ -58,8 +60,8 @@ Route::get('/', function () {
 // Public LOI Generator Wizard & Download (Unauthenticated access for guest vendors)
 Route::get('/loi-wizard', function () {
     return Inertia::render('Landing-Page/LOI/LoiGenerator', [
-        'establishments' => \App\Models\Establishment::select('id', 'name')->get(),
-        'sections' => \App\Models\Section::select('section_id', 'section_name')->get(),
+        'establishments' => Establishment::select('id', 'name')->get(),
+        'sections' => Section::select('section_id', 'section_name')->get(),
     ]);
 })->name('public.loi-wizard');
 Route::get('/loi-wizard/download', [LetterOfIntentController::class, 'download'])->name('public.loi-wizard.download');

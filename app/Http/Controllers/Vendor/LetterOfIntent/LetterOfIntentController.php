@@ -173,6 +173,7 @@ class LetterOfIntentController extends Controller
 
         if ($request->query('format') === 'docx' || $request->query('format') === 'doc') {
             $html = view('pdf.loi_template', $data)->render();
+
             return response($html)
                 ->header('Content-Type', 'application/msword')
                 ->header('Content-Disposition', 'attachment; filename="Letter_of_Intent.doc"');
