@@ -50,20 +50,8 @@ export function AppSidebar() {
             icon: LayoutGrid,
         };
 
-        // Add rental application menu after Letter of Intent
-        const letterOfIntentIndex = menuItems.findIndex(
-            (item) => item.label === 'Letter of Intent',
-        );
-        if (letterOfIntentIndex !== -1) {
-            menuItems.splice(
-                letterOfIntentIndex + 1,
-                0,
-                rentalApplicationMenu,
-                paymentHistoryMenu,
-            );
-        } else {
-            menuItems.push(rentalApplicationMenu, paymentHistoryMenu);
-        }
+        // Add rental application and payment history menus
+        menuItems.push(rentalApplicationMenu, paymentHistoryMenu);
     }
 
     const mainNavItems: NavItem[] = menuItems.map((item) => ({

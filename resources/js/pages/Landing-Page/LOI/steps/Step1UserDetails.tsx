@@ -1,10 +1,10 @@
 import type { LocationItem } from '@/data/locations';
+import type { LoiFormData } from '@/types/loi-types';
 import { CheckCircle2, User } from 'lucide-react';
-import type { FormData } from '../../../Vendor/Letter-of-Intent/type';
 
 interface Step1UserDetailsProps {
-    data: FormData;
-    setData: (key: keyof FormData, value: any) => void;
+    data: LoiFormData;
+    setData: (key: keyof LoiFormData, value: any) => void;
     usePsgc: boolean;
     setUsePsgc: (val: boolean) => void;
     selectedCity: string;

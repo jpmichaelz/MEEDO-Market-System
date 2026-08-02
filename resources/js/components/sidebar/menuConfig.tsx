@@ -78,11 +78,6 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
     vendor: [
         { label: 'Dashboard', href: vendorDashboard().url, icon: LayoutGrid },
         { label: 'My Stall', href: '/vendor/mystall', icon: ShoppingCart },
-        {
-            label: 'Letter of Intent',
-            href: '/vendor/LetterOfIntent/letter-of-intent',
-            icon: FileTextIcon,
-        },
         { label: 'Help & Support', href: help().url, icon: CircleHelp },
     ],
 

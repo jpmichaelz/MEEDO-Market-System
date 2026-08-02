@@ -18,16 +18,7 @@ use Inertia\Inertia;
 
 class LetterOfIntentController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        return Inertia::render('Vendor/Letter-of-Intent/LetterOfIntent', [
-            'establishments' => Establishment::select('id', 'name')->get(),
-            'sections' => Section::select('section_id', 'section_name')->get(),
-        ]);
-    }
+
 
     /**
      * Store a newly created resource in storage.

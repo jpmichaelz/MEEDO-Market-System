@@ -18,6 +18,7 @@ export function useRegisterForm() {
         validateStep1,
         validateStep2,
         validateStep3,
+        validateStep4
     } = useStepValidation();
 
     // State declarations
@@ -35,6 +36,38 @@ export function useRegisterForm() {
     const [provinces, setProvinces] = useState<LocationItem[]>([]);
     const [cities, setCities] = useState<LocationItem[]>([]);
     const [barangays, setBarangays] = useState<LocationItem[]>([]);
+
+    // LOI File State
+    const [loiFile, setLoiFile] = useState<File | null>(null);
+    const [loiFileName, setLoiFileName] = useState('');
+    const [loiError, setLoiError] = useState('');
+
+    const handleLoiFileChange = (file: File | null) => {
+        if (file) {
+            if (file.size > 5 * 1024 * 1024) {
+                setLoiError('File size must not exceed 5MB');
+                toast.error('File size must not exceed 5MB');
+                return;
+            }
+            const validTypes = [
+                'image/jpeg',
+                'image/png',
+                'image/jpg',
+            ];
+            if (!validTypes.includes(file.type)) {
+                setLoiError('File must be a JPG, JPEG, or PNG');
+                toast.error('File must be a JPG, JPEG, or PNG');
+                return;
+            }
+            setLoiFile(file);
+            setLoiFileName(file.name);
+            setLoiError('');
+        } else {
+            setLoiFile(null);
+            setLoiFileName('');
+            setLoiError('');
+        }
+    };
 
     // Load regions on mount
     useEffect(() => {
@@ -116,52 +149,56 @@ export function useRegisterForm() {
         regions,
     ]);
 
+
+
     // Submit handler
-    const handleSubmit = useCallback(
-        (e: React.FormEvent) => {
-            e.preventDefault();
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
 
-            if (!validateStep3()) {
-                return;
-            }
+        if (!validateStep4()) {
+            return;
+        }
 
-            const cleanPhone = phone.replace(/-/g, '');
+        if (!loiFile) {
+            setLoiError('Please upload an approved Letter of Intent image.');
+            toast.error('Please upload an approved Letter of Intent image.');
+            setCurrentStep(3);
+            return;
+        }
 
-            setProcessing(true);
+        const cleanPhone = phone.replace(/-/g, '');
 
-            router.post(
-                '/register',
-                {
-                    first_name: formData.first_name,
-                    last_name: formData.last_name,
-                    email: formData.email,
-                    birthdate: formData.birthdate,
-                    sex: formData.sex,
-                    occupation: formData.occupation,
-                    username: formData.username,
-                    password: formData.password,
-                    password_confirmation: formData.password_confirmation,
-                    address: completeAddress(),
-                    contact_number: cleanPhone,
-                },
-                {
-                    onFinish: () => setProcessing(false),
-                    onSuccess: () => {
-                        toast.success(
-                            'Account created successfully! Welcome to MEEDO Market System.',
-                        );
-                    },
-                    onError: (errors) => {
-                        toast.error(
-                            'Registration failed. Please check your information and try again.',
-                        );
-                        console.error('Registration errors:', errors);
-                    },
-                },
-            );
-        },
-        [completeAddress, formData, phone, validateStep3],
-    );
+        setProcessing(true);
+
+        const payload = new FormData();
+        payload.append('first_name', formData.first_name);
+        payload.append('last_name', formData.last_name);
+        payload.append('email', formData.email);
+        payload.append('birthdate', formData.birthdate);
+        payload.append('sex', formData.sex);
+        payload.append('occupation', formData.occupation);
+        payload.append('username', formData.username);
+        payload.append('password', formData.password);
+        payload.append('password_confirmation', formData.password_confirmation);
+        payload.append('address', completeAddress());
+        payload.append('contact_number', cleanPhone);
+        if (loiFile) {
+            payload.append('loi_file', loiFile);
+        }
+
+        router.post('/register', payload, {
+            onFinish: () => setProcessing(false),
+            onSuccess: () => {
+                toast.success('Account created successfully! Your Letter of Intent is pending approval.');
+            },
+            onError: (errors) => {
+                toast.error('Registration failed. Please check your information and try again.');
+                console.error('Registration errors:', errors);
+            },
+        });
+    };
+
+
 
     // Step handlers
     const nextStep = () => {
@@ -186,7 +223,15 @@ export function useRegisterForm() {
                 return;
             }
         }
-        setCurrentStep((s) => Math.min(s + 1, 3));
+        if (currentStep === 3) {
+            if (!loiFile) {
+                setLoiError('Please upload an approved Letter of Intent image.');
+                toast.error('Please upload your Letter of Intent to proceed.');
+                return;
+            }
+            setLoiError('');
+        }
+        setCurrentStep((s) => Math.min(s + 1, 4));
     };
 
     const prevStep = () => setCurrentStep((s) => Math.max(s - 1, 1));
@@ -231,5 +276,10 @@ export function useRegisterForm() {
         formData,
         formErrors,
         handleInputChange,
+        loiFile,
+        loiFileName,
+        loiError,
+        handleLoiFileChange,
     };
 }
+

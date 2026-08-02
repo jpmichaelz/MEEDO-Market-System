@@ -21,11 +21,17 @@ class LoginResponse implements LoginResponseContract
 
         $role = $user?->role?->value ?? 'default';
 
-        Log::info('MATCHING ROLE: '.$role);
+        $vendorRoute = 'vendor.dashboard';
+        if ($role === 'vendor') {
+            $vendor = $user?->vendor;
+            if (! $vendor || $vendor->approval_status !== 'approved') {
+                $vendorRoute = 'vendor.pending-approval';
+            }
+        }
 
         $redirectTo = match ($role) {
             'head' => route('head.dashboard'),
-            'vendor' => route('vendor.dashboard'),
+            'vendor' => route($vendorRoute),
             'market_supervisor' => route('market-supervisor.dashboard'),
             'revenue_clerk_collector' => route('rcc.dashboard'),
             default => route('dashboard'),
@@ -36,3 +42,4 @@ class LoginResponse implements LoginResponseContract
         return redirect($redirectTo);
     }
 }
+

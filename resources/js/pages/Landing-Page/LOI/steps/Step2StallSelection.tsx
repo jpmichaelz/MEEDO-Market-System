@@ -1,10 +1,10 @@
+import type { LoiFormData } from '@/types/loi-types';
 import { Building2, Info } from 'lucide-react';
-import type { FormData } from '../../../Vendor/Letter-of-Intent/type';
 import { formatName } from '../LoiHandler';
 
 interface Step2StallSelectionProps {
-    data: FormData;
-    setData: (key: keyof FormData, value: any) => void;
+    data: LoiFormData;
+    setData: (key: keyof LoiFormData, value: any) => void;
     establishments: Array<{ id: number; name: string }>;
     sections: Array<{ section_id: number; section_name: string }>;
     isPublicMarket: boolean;

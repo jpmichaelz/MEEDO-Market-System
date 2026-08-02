@@ -1,9 +1,10 @@
 import { Head } from '@inertiajs/react';
-import { Check, Lock, MapPin, User } from 'lucide-react';
+import { Check, FileImage, Lock, MapPin, User } from 'lucide-react';
 import { useState } from 'react';
 
 import RegisterAccount from '@/components/auth/RegistrationComponents/RegisterAccount';
 import RegisterContact from '@/components/auth/RegistrationComponents/RegisterContact';
+import RegisterLoiUpload from '@/components/auth/RegistrationComponents/RegisterLoiUpload';
 import RegisterPersonal from '@/components/auth/RegistrationComponents/RegisterPersonal';
 import TextLink from '@/components/text-link';
 import { useRegisterForm } from '@/hooks/RegisterHooks/useRegisterForm';
@@ -13,7 +14,8 @@ import { login } from '@/routes';
 const steps = [
     { id: 1, name: 'Personal Info' },
     { id: 2, name: 'Contact & Address' },
-    { id: 3, name: 'Account Setup' },
+    { id: 3, name: 'LOI Upload' },
+    { id: 4, name: 'Account Setup' },
 ];
 
 export default function Register() {
@@ -51,6 +53,10 @@ export default function Register() {
         formData,
         formErrors,
         handleInputChange,
+        loiFile,
+        loiFileName,
+        loiError,
+        handleLoiFileChange,
     } = useRegisterForm();
 
     return (
@@ -74,8 +80,8 @@ export default function Register() {
                                         isCompleted
                                             ? 'bg-blue-600 text-white shadow-sm'
                                             : isCurrent
-                                            ? 'bg-blue-600 text-white ring-4 ring-blue-100 dark:ring-blue-950 shadow-md'
-                                            : 'bg-slate-100 text-slate-400 border border-slate-200 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-500'
+                                              ? 'bg-blue-600 text-white ring-4 ring-blue-100 dark:ring-blue-950 shadow-md'
+                                              : 'bg-slate-100 text-slate-400 border border-slate-200 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-500'
                                     }`}
                                 >
                                     {isCompleted ? (
@@ -164,14 +170,39 @@ export default function Register() {
                     </section>
                 )}
 
-                {/* Step 3: Account Setup */}
-                {currentStep === 3 && (
-                    <section aria-labelledby="step3-heading">
-                        <h2 id="step3-heading" className="sr-only">
-                            Step 3: Account Setup
+                {/* Step 3: LOI Upload */}
+                <section
+                    aria-labelledby="step3-heading"
+                    className={currentStep === 3 ? '' : 'hidden'}
+                >
+                    <h2 id="step3-heading" className="sr-only">
+                        Step 3: Letter of Intent Upload
+                    </h2>
+                    <div className="space-y-1.5 mb-4">
+                        <label className="flex items-center text-sm font-semibold text-slate-900 dark:text-slate-100">
+                            <FileImage className="mr-2 h-4 w-4 text-blue-600" />
+                            Letter of Intent (LOI) Upload
+                        </label>
+                        <hr className="border-blue-500/30" />
+                    </div>
+                    <RegisterLoiUpload
+                        loiFile={loiFile}
+                        loiFileName={loiFileName}
+                        onLoiFileChange={handleLoiFileChange}
+                        loiError={loiError}
+                        prevStep={prevStep}
+                        nextStep={nextStep}
+                    />
+                </section>
+
+                {/* Step 4: Account Setup */}
+                {currentStep === 4 && (
+                    <section aria-labelledby="step4-heading">
+                        <h2 id="step4-heading" className="sr-only">
+                            Step 4: Account Setup
                         </h2>
                         <div className="space-y-1.5 mb-4">
-                            <label className="flex items-center text-sm font-semibold text-slate-900">
+                            <label className="flex items-center text-sm font-semibold text-slate-900 dark:text-slate-100">
                                 <Lock className="mr-2 h-4 w-4 text-blue-600" />
                                 Account Setup
                             </label>

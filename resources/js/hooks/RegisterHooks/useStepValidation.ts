@@ -20,8 +20,10 @@ interface UseStepValidationReturn {
     validateStep1: () => boolean;
     validateStep2: () => boolean;
     validateStep3: () => boolean;
+    validateStep4: () => boolean;
     resetForm: () => void;
 }
+
 
 export function useStepValidation(): UseStepValidationReturn {
     const [formData, setFormData] = useState<FormValidationData>({
@@ -158,6 +160,10 @@ export function useStepValidation(): UseStepValidationReturn {
     };
 
     const validateStep3 = () => {
+        return true; // LOI file validation is handled directly by useRegisterForm state
+    };
+
+    const validateStep4 = () => {
         return validateFields(['username', 'password', 'password_confirmation']);
     };
 
@@ -183,6 +189,7 @@ export function useStepValidation(): UseStepValidationReturn {
         validateStep1,
         validateStep2,
         validateStep3,
+        validateStep4,
         resetForm
     };
 }

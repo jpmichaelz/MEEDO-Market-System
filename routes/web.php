@@ -66,6 +66,27 @@ Route::get('/loi-wizard', function () {
 })->name('public.loi-wizard');
 Route::get('/loi-wizard/download', [LetterOfIntentController::class, 'download'])->name('public.loi-wizard.download');
 
+// Custom Register POST route to ensure uploaded files (loi_file) are properly passed to CreateNewUser action
+Route::post('/register', function (Illuminate\Http\Request $request, \App\Actions\Fortify\CreateNewUser $creator) {
+    $input = array_merge($request->all(), $request->allFiles());
+
+    try {
+        $user = $creator->create($input);
+    } catch (\Illuminate\Validation\ValidationException $e) {
+        \Illuminate\Support\Facades\Log::error('REGISTER VALIDATION FAILED', [
+            'errors' => $e->errors(),
+        ]);
+        throw $e;
+    }
+
+    Auth::guard('web')->login($user);
+    if ($request->hasSession()) {
+        $request->session()->regenerate();
+    }
+
+    return redirect()->to(config('fortify.home', '/dashboard'));
+})->middleware(['guest'])->name('register.store');
+
 // Override Fortify password reset routes to allow Username or Email
 Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])->name('password.email');
 Route::post('/reset-password', [NewPasswordController::class, 'store'])->name('password.update');
@@ -193,8 +214,19 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
     Route::patch('stall-rentals/{rental}/termination-request', HandleTerminationRequestController::class)->name('stall-rentals.handle-termination-request');
 });
 
-// For Vendor Routing
+// Vendor Pending Approval Route (accessible to unapproved vendors)
 Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->group(function () {
+    Route::get('/pending-approval', [App\Http\Controllers\Vendor\PendingApprovalController::class, 'index'])->name('pending-approval');
+    
+    // LOI operations accessible while pending approval
+    Route::delete('/letter-of-intent/cancel', [LetterOfIntentController::class, 'cancelLoi'])->name('letter-of-intent.cancel');
+    Route::post('/letter-of-intent/resubmit', [LetterOfIntentController::class, 'resubmitLoi'])->name('letter-of-intent.resubmit');
+    Route::post('/letter-of-intent/upload', [LetterOfIntentController::class, 'upload'])->name('letter-of-intent.upload');
+    Route::get('/letter-of-intent/status', [LetterOfIntentController::class, 'getStatus'])->name('letter-of-intent.status');
+});
+
+// Approved Vendor Portal Routes
+Route::middleware(['auth', 'role:vendor', 'vendor.approved'])->prefix('vendor')->name('vendor.')->group(function () {
 
     Route::get('/dashboard', [App\Http\Controllers\Vendor\DashboardController::class, 'index'])->name('dashboard');
 
@@ -204,21 +236,13 @@ Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->g
     Route::get('/billing/bills/{billId}', [BillingController::class, 'showBill'])->name('billing.show-bill');
     Route::get('/billing/payment-history', [BillingController::class, 'paymentHistory'])->name('billing.payment-history');
 
-    Route::get('LetterOfIntent/letter-of-intent', [LetterOfIntentController::class, 'index'])->name('letter-of-intent.index');
+
 
     // Letter Of Intent Route Process
     // The actual PDF generation route
     Route::get('/letter-of-intent/download', [LetterOfIntentController::class, 'download'])->name('letter-of-intent.download');
     // The PDF preview route
     Route::get('/letter-of-intent/preview', [LetterOfIntentController::class, 'preview'])->name('letter-of-intent.preview');
-    // Get LOI status route
-    Route::get('/letter-of-intent/status', [LetterOfIntentController::class, 'getStatus'])->name('letter-of-intent.status');
-    // File upload route
-    Route::post('/letter-of-intent/upload', [LetterOfIntentController::class, 'upload'])->name('letter-of-intent.upload');
-    // Cancel LOI route
-    Route::delete('/letter-of-intent/cancel', [LetterOfIntentController::class, 'cancelLoi'])->name('letter-of-intent.cancel');
-    // Resubmit LOI route
-    Route::post('/letter-of-intent/resubmit', [LetterOfIntentController::class, 'resubmitLoi'])->name('letter-of-intent.resubmit');
 
     // Application Form and routing
     Route::get('rental-application', ShowRentalApplicationController::class)->name('rental-application.index');
@@ -235,6 +259,7 @@ Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->g
     // Contract Termination Request
     Route::post('stall-rentals/{rental}/request-termination', RequestTerminationController::class)->name('stall-rentals.request-termination');
 });
+
 
 // For Revenue Clerk Collector Routing
 Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name('rcc.')->group(function () {

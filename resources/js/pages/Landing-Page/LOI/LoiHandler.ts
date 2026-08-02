@@ -1,4 +1,4 @@
-import type { FormData } from '../../Vendor/Letter-of-Intent/type';
+import type { LoiFormData } from '@/types/loi-types';
 
 export const formatName = (name: string) => {
     if (!name) return '';
@@ -8,7 +8,7 @@ export const formatName = (name: string) => {
         .join(' ');
 };
 
-export const generateLoiBody = (data: FormData) => {
+export const generateLoiBody = (data: LoiFormData) => {
     if (!data.recipient || !data.address || !data.stallLocation) return '';
 
     const formattedLocation = formatName(data.stallLocation);
@@ -18,7 +18,7 @@ export const generateLoiBody = (data: FormData) => {
 };
 
 export const handlePrintAction = async (
-    data: FormData,
+    data: LoiFormData,
     loiGeneratedBody: string,
     setIsPrinting: (value: boolean) => void,
     format: 'pdf' | 'docx' = 'pdf',
@@ -52,7 +52,7 @@ export const handlePrintAction = async (
     }
 };
 
-export const isFormInvalid = (data: FormData, isPrinting: boolean) => {
+export const isFormInvalid = (data: LoiFormData, isPrinting: boolean) => {
     const isPublicMarket =
         data.stallLocation === 'Balingasag Public Market' ||
         data.stallLocation === 'public_market';

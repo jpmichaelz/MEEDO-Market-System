@@ -1,7 +1,9 @@
 <?php
 
+use App\Models\LetterOfIntent;
 use App\Models\User;
 use App\Models\Vendor;
+use Illuminate\Http\UploadedFile;
 
 test('registration screen can be rendered', function () {
     $response = $this->get(route('register'));
@@ -10,6 +12,8 @@ test('registration screen can be rendered', function () {
 });
 
 test('new users can register', function () {
+    $file = UploadedFile::fake()->image('loi.jpg');
+
     $response = $this->post(route('register.store'), [
         'username' => 'testuser',
         'email' => 'test@example.com',
@@ -22,6 +26,7 @@ test('new users can register', function () {
         'birthdate' => '1995-05-15',
         'sex' => 'male',
         'occupation' => 'Vendor',
+        'loi_file' => $file,
     ]);
 
     $this->assertAuthenticated();
@@ -43,7 +48,14 @@ test('new users can register', function () {
         ->and($vendor->sex)->toBe('male')
         ->and($vendor->occupation)->toBe('Vendor')
         ->and($vendor->approval_status)->toBe('pending');
+
+    // Verify LOI record was created
+    $loi = LetterOfIntent::where('vendor_id', $vendor->vendor_id)->first();
+    expect($loi)->not->toBeNull()
+        ->and($loi->approval_status)->toBe('pending')
+        ->and($loi->file_name)->toBe('loi.jpg');
 });
+
 
 test('registration requires all mandatory fields', function () {
     $response = $this->post(route('register.store'), []);
@@ -58,8 +70,10 @@ test('registration requires all mandatory fields', function () {
         'birthdate',
         'sex',
         'occupation',
+        'loi_file',
     ]);
 });
+
 
 test('registration requires a unique username', function () {
     User::factory()->create(['username' => 'existinguser']);

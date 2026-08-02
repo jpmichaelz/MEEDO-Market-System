@@ -186,7 +186,7 @@ export default function VendorDashboard({
                                         href={
                                             isApproved
                                                 ? '/vendor/rental-application'
-                                                : '/vendor/LetterOfIntent/letter-of-intent'
+                                                : '/loi-wizard'
                                         }
                                         className="relative z-10 float-right p-1 rounded-sm bg-white/80 text-blue-700 hover:bg-white hover:scale-110 transition-all duration-300 backdrop-blur-sm group-hover:shadow-md"
                                     >
@@ -434,26 +434,6 @@ export default function VendorDashboard({
                                             </div>
                                         </Link>
 
-                                        {isApproved && !hasLetterOfIntent && (
-                                            <Link
-                                                href={route(
-                                                    'vendor.letter-of-intent.index',
-                                                )}
-                                                className="flex items-center gap-2 sm:gap-3 p-2.5 sm:p-3 bg-amber-50/80 dark:bg-amber-900/20 rounded-lg border border-amber-200/50 dark:border-amber-800/50 backdrop-blur-sm transition-all duration-200 hover:bg-amber-100/80 dark:hover:bg-amber-900/30 hover:border-amber-300/60 dark:hover:border-amber-700/60"
-                                            >
-                                                <div className="p-1.5 sm:p-2 bg-amber-100/80 dark:bg-amber-900/40 rounded-lg border border-amber-200/30 dark:border-amber-800/30 transition-colors duration-300">
-                                                    <FileText className="h-4 w-4 sm:h-5 sm:w-5 text-amber-600 dark:text-amber-400" />
-                                                </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <p className="text-xs sm:text-sm font-medium text-gray-900 dark:text-white truncate">
-                                                        Letter of Intent
-                                                    </p>
-                                                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                                                        Submit LOI document
-                                                    </p>
-                                                </div>
-                                            </Link>
-                                        )}
                                     </div>
                                 </div>
                             </div>

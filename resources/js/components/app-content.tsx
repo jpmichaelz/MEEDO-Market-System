@@ -38,8 +38,7 @@ const skeletonMap: Record<string, React.FC> = {
     '/stall-mapping': StallMappingSkeleton,
 
     // Form / upload
-    '/letter-of-intent': FormPageSkeleton,
-    '/LetterOfIntent': FormPageSkeleton,
+
 
     // Dual panel (My Stall)
     '/mystall': DualPanelSkeleton,

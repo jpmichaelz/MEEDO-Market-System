@@ -1,3 +1,4 @@
+import type { LoiFormData } from '@/types/loi-types';
 import { Link } from '@inertiajs/react';
 import {
     ArrowRight,
@@ -8,10 +9,9 @@ import {
     FileText,
     Sparkles,
 } from 'lucide-react';
-import type { FormData } from '../../../Vendor/Letter-of-Intent/type';
 
 interface Step3ReviewDownloadProps {
-    data: FormData;
+    data: LoiFormData;
     loiGeneratedBody: string;
     currentDateFormatted: string;
     isPrinting: boolean;

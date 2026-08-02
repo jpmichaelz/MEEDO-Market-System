@@ -76,7 +76,9 @@ class HandleInertiaRequests extends Middleware
                     'vendor' => $user->vendor ? [
                         'address' => $user->vendor->address,
                         'approval_status' => $user->vendor->approval_status,
+                        'loi_status' => $user->vendor->letterOfIntent?->approval_status,
                     ] : null,
+
                 ] : null,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',

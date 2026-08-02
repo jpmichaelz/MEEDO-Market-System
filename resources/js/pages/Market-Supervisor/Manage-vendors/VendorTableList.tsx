@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/tooltip';
 import { useLoiUploaded } from '@/hooks/SupervisorHooks/useLoiUploaded';
 import { VendorBulkActions } from './BulkActions';
+import { ConfirmApprovalDialog } from './Dialogs/ConfirmApprovalDialog';
 import { IsApprovedDialog } from './Dialogs/IsApprovedDialog';
 import type { vendor } from './type';
 
@@ -88,27 +89,25 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
         };
     }, [handleToggleApproval, onUpdateVendors]);
 
+    // State for Approval / Revocation confirmation dialog
+    const [confirmApprovalOpen, setConfirmApprovalOpen] =
+        React.useState(false);
+    const [approvalVendorTarget, setApprovalVendorTarget] =
+        React.useState<vendor | null>(null);
+    const [approvalTargetChecked, setApprovalTargetChecked] =
+        React.useState<boolean>(true);
+
     // Show LOI validation dialog
     const showLoiDialog = (vendor: vendor) => {
         setPendingVendor(vendor);
         setIsApprovalDialogOpen(true);
     };
 
-    // Proceed with normal approval flow (SweetAlert confirmation)
+    // Proceed with approval dialog confirmation
     const proceedWithApproval = (vendor: vendor, checked: boolean) => {
-        Swal.fire({
-            title: checked ? 'Approve Vendor?' : 'Revoke Approval?',
-            text: `Are you sure you want to ${checked ? 'approve' : 'revoke approval for'} this vendor?`,
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonColor: checked ? '#10b981' : '#f59e0b',
-            cancelButtonColor: '#6b7280',
-            confirmButtonText: checked ? 'Yes, approve' : 'Yes, revoke',
-        }).then((result: SweetAlertResult) => {
-            if (result.isConfirmed) {
-                handleToggleApproval(vendor, checked);
-            }
-        });
+        setApprovalVendorTarget(vendor);
+        setApprovalTargetChecked(checked);
+        setConfirmApprovalOpen(true);
     };
 
     const getInitials = (first: string, last: string) => {
@@ -525,6 +524,15 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                 open={isApprovalDialogOpen}
                 onOpenChange={setIsApprovalDialogOpen}
                 vendorName={pendingVendor ? getVendorName(pendingVendor) : ''}
+            />
+
+            {/* Vendor Approval / Revocation Confirmation Dialog */}
+            <ConfirmApprovalDialog
+                open={confirmApprovalOpen}
+                onOpenChange={setConfirmApprovalOpen}
+                vendor={approvalVendorTarget}
+                isApproving={approvalTargetChecked}
+                onConfirm={(v, checked) => handleToggleApproval(v, checked)}
             />
         </div>
     );

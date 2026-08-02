@@ -6,17 +6,15 @@ namespace App\Actions\Fortify;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Enums\UserRole;
+use App\Models\LetterOfIntent;
 use App\Models\User;
 use App\Models\Vendor;
-// Laravel facades: run user + vendor creation in a single DB transaction and validate incoming registration input.
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
-// Fortify hook: this class is the framework’s “create user” implementation for registration.
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
-// QR code (SVG) rendering via BaconQrCode—writer, renderer, backend, and sizing/style helpers for generated images.
 use BaconQrCode\Writer;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
@@ -27,11 +25,13 @@ class CreateNewUser implements CreatesNewUsers
     /**
      * Validate and create a newly registered user.
      *
-     * @param  array<string, string>  $input
+     * @param  array<string, mixed>  $input
      */
     public function create(array $input): User
     {
-        Log::info('REGISTER ATTEMPT RECEIVED', ['input' => $input]);
+        // Fortify passes $request->all() which omits uploaded files.
+        // Retrieve file directly from input or request
+        $input['loi_file'] = $input['loi_file'] ?? request()->file('loi_file');
 
         Validator::make($input, [
             'username' => ['required', 'string', 'max:255', 'unique:users'],
@@ -42,7 +42,9 @@ class CreateNewUser implements CreatesNewUsers
             'occupation' => ['required', 'string', 'max:255'],
             'contact_number' => ['required', 'string', 'max:255'],
             'password' => $this->passwordRules(),
+            'loi_file' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png', 'mimetypes:image/jpeg,image/png', 'max:5120'],
         ])->validate();
+
 
         return DB::transaction(function () use ($input) {
 
@@ -64,6 +66,20 @@ class CreateNewUser implements CreatesNewUsers
                 'approval_status' => 'pending',
                 'contact_number' => $input['contact_number'],
             ]);
+
+            // Save LOI File & DB record
+            if (isset($input['loi_file']) && $input['loi_file'] instanceof UploadedFile) {
+                $loiFile = $input['loi_file'];
+                $filePath = $loiFile->store('letter-of-intent', 'public');
+
+                LetterOfIntent::create([
+                    'vendor_id' => $vendor->vendor_id,
+                    'file_path' => $filePath,
+                    'file_name' => $loiFile->getClientOriginalName(),
+                    'file_size' => $loiFile->getSize(),
+                    'approval_status' => 'pending',
+                ]);
+            }
 
             // QR CODE VALUE
             $qrValue = json_encode([
@@ -98,3 +114,4 @@ class CreateNewUser implements CreatesNewUsers
         });
     }
 }
+

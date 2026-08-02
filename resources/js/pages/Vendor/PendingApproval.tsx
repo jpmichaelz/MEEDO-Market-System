@@ -1,0 +1,600 @@
+import { Head, router } from '@inertiajs/react';
+import {
+    Check,
+    CheckCircle2,
+    Clock,
+    Eye,
+    FileImage,
+    FileText,
+    Info,
+    Loader2,
+    LogOut,
+    ShieldAlert,
+    Trash2,
+    UploadCloud,
+    User,
+    X,
+} from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { toast } from 'sonner';
+
+import { Button } from '@/components/ui/button';
+
+interface LoiData {
+    loi_id: number;
+    file_name: string;
+    file_path: string;
+    file_size: number;
+    image_url: string;
+    approval_status: 'pending' | 'approved' | 'rejected' | 'cancelled';
+    review_date?: string | null;
+}
+
+interface VendorData {
+    first_name: string;
+    last_name: string;
+    email: string;
+    contact_number: string;
+    approval_status: string;
+    rejection_reason?: string | null;
+}
+
+interface PendingApprovalProps {
+    vendor: VendorData;
+    loi: LoiData | null;
+}
+
+export default function PendingApproval({
+    vendor,
+    loi: initialLoi,
+}: PendingApprovalProps) {
+    const [currentLoi, setCurrentLoi] = useState<LoiData | null>(initialLoi);
+    const [vendorStatus, setVendorStatus] = useState<string>(
+        vendor.approval_status,
+    );
+    const [rejectionReason, setRejectionReason] = useState<string | null>(
+        vendor.rejection_reason || null,
+    );
+    const [isCancelling, setIsCancelling] = useState(false);
+    const [isUploading, setIsUploading] = useState(false);
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const [showFullPreview, setShowFullPreview] = useState(false);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    // Logout handler
+    const handleLogout = () => {
+        router.post('/logout');
+    };
+
+    // Cancel LOI Submission handler
+    const handleCancelLoi = async () => {
+        if (
+            !confirm(
+                'Are you sure you want to cancel your LOI submission? The uploaded image file will be deleted from our storage.',
+            )
+        ) {
+            return;
+        }
+
+        setIsCancelling(true);
+        try {
+            const response = await fetch('/vendor/letter-of-intent/cancel', {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN':
+                        (
+                            document.querySelector(
+                                'meta[name="csrf-token"]',
+                            ) as HTMLMetaElement
+                        )?.content || '',
+                },
+            });
+            const data = await response.json();
+
+            if (data.success) {
+                toast.success(
+                    'LOI submission cancelled. You can now upload a new image.',
+                );
+                setCurrentLoi(null);
+                setSelectedFile(null);
+                if (fileInputRef.current) fileInputRef.current.value = '';
+            } else {
+                toast.error(data.message || 'Failed to cancel submission');
+            }
+        } catch (error) {
+            console.error(error);
+            toast.error('An error occurred while cancelling your LOI');
+        } finally {
+            setIsCancelling(false);
+        }
+    };
+
+    // File selection handler
+    const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            if (file.size > 5 * 1024 * 1024) {
+                toast.error('File size must not exceed 5MB');
+                return;
+            }
+            const validTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+            if (!validTypes.includes(file.type)) {
+                toast.error('File must be a JPG, JPEG, or PNG image');
+                return;
+            }
+            setSelectedFile(file);
+        }
+    };
+
+    // Upload / Resubmit Handler
+    const handleUploadNewLoi = async () => {
+        if (!selectedFile) {
+            toast.error('Please select a file to upload.');
+            return;
+        }
+
+        setIsUploading(true);
+        const formData = new FormData();
+        formData.append('file', selectedFile);
+
+        try {
+            const response = await fetch('/vendor/letter-of-intent/upload', {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN':
+                        (
+                            document.querySelector(
+                                'meta[name="csrf-token"]',
+                            ) as HTMLMetaElement
+                        )?.content || '',
+                },
+                body: formData,
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                toast.success('Letter of Intent uploaded successfully!');
+                const newLoi = data.data;
+                setCurrentLoi({
+                    loi_id: newLoi.loi_id,
+                    file_name: newLoi.file_name,
+                    file_path: newLoi.file_path,
+                    file_size: newLoi.file_size,
+                    image_url:
+                        newLoi.image_url || `/storage/${newLoi.file_path}`,
+                    approval_status: 'pending',
+                });
+                setVendorStatus('pending');
+                setRejectionReason(null);
+                setSelectedFile(null);
+                if (fileInputRef.current) fileInputRef.current.value = '';
+            } else {
+                toast.error(data.message || 'Failed to upload file');
+            }
+        } catch (error) {
+            console.error(error);
+            toast.error('An error occurred during upload.');
+        } finally {
+            setIsUploading(false);
+        }
+    };
+
+    const isRejected =
+        vendorStatus === 'rejected' ||
+        (currentLoi && currentLoi.approval_status === 'rejected');
+
+    return (
+        <div className="min-h-screen relative flex flex-col justify-between p-4 sm:p-6 md:p-8 font-sans antialiased selection:bg-blue-600 selection:text-white bg-[#0f172a] overflow-x-hidden">
+            {/* Background: Visible Pattern + Smooth Gradient (Exact Login Page Background) */}
+            <div className="fixed inset-0 pointer-events-none z-0 bg-[#0f172a] overflow-hidden">
+                {/* 1. Gradient: Navy (Bottom) to Royal Blue (Top) */}
+                <div className="absolute inset-0 bg-gradient-to-br from-[#1e3a8a] to-[#2563eb]" />
+
+                {/* 2. Increased Opacity: Makes the pattern stand out clearly */}
+                <div
+                    className="absolute inset-0 opacity-[0.4]"
+                    style={{
+                        backgroundImage: `url('/images/cubes.png')`,
+                        backgroundRepeat: 'repeat',
+                    }}
+                />
+
+                {/* 3. Soft Glow for a modern, premium feel */}
+                <div className="absolute top-0 right-0 h-[600px] w-[600px] rounded-full bg-blue-500/20 blur-[150px]" />
+            </div>
+
+            <Head title="Account Status - MEEDO Market System" />
+
+            {/* Top Floating Header Bar */}
+            <header className="relative z-20 w-full px-4 sm:px-8">
+                <div className="max-w-5xl mx-auto bg-white/95 backdrop-blur-md rounded-2xl border border-white/30 shadow-xl py-3 px-5 flex items-center justify-between gap-4">
+                    {/* MEEDO Logo & System Title */}
+                    <div className="flex items-center gap-3">
+                        <img
+                            src="/Images/Logo.png"
+                            alt="MEEDO Logo"
+                            className="h-10 w-auto object-contain drop-shadow-xs"
+                        />
+                        <span className="font-bold text-slate-900 text-sm sm:text-base tracking-tight">
+                            MEEDO Market System
+                        </span>
+                    </div>
+
+                    {/* Right User Controls */}
+                    <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                        <div className="flex items-center gap-2 px-3 py-1.5 bg-slate-100/90 rounded-xl text-xs font-semibold text-slate-700 border border-slate-200/60 shadow-2xs">
+                            <User className="h-3.5 w-3.5 text-blue-600" />
+                            <span className="hidden sm:inline">
+                                {vendor.first_name} {vendor.last_name}
+                            </span>
+                            <span className="sm:hidden">
+                                {vendor.first_name}
+                            </span>
+                        </div>
+                        <Button
+                            onClick={handleLogout}
+                            variant="outline"
+                            size="sm"
+                            className="border-slate-200 text-slate-700 hover:text-red-600 hover:bg-red-50 flex items-center gap-1.5 rounded-xl text-xs font-semibold transition-colors"
+                        >
+                            <LogOut className="h-3.5 w-3.5" />
+                            <span>Sign Out</span>
+                        </Button>
+                    </div>
+                </div>
+            </header>
+
+            {/* Main Content Area */}
+            <main className="max-w-5xl mx-auto w-full relative z-10 my-auto py-6 sm:py-8 space-y-6">
+                {/* Visual Onboarding Progress Stepper */}
+                <div className="bg-white rounded-2xl border border-slate-200/90 shadow-md p-6 w-full">
+                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest text-center mb-6">
+                        Application Progress
+                    </p>
+                    <div className="relative flex items-center justify-between max-w-2xl mx-auto px-6 sm:px-14">
+                        {/* Connecting Line Backdrop (Active Green for Step 1 -> Step 2, Slate for Step 2 -> Step 3) */}
+                        <div className="absolute left-14 right-14 top-5 h-1 bg-slate-100 rounded-full -z-0">
+                            <div
+                                className={`h-full rounded-full transition-all duration-500 ${isRejected ? 'w-1/2 bg-red-400' : 'w-1/2 bg-emerald-500'}`}
+                            />
+                        </div>
+
+                        {/* Step 1: Registered */}
+                        <div className="relative z-10 flex flex-col items-center gap-2.5 bg-white px-2">
+                            <div className="h-10 w-10 rounded-full bg-emerald-600 text-white font-bold text-sm flex items-center justify-center shadow-md shadow-emerald-500/20 border-2 border-white">
+                                <Check className="h-5 w-5 stroke-[3]" />
+                            </div>
+                            <div className="text-center space-y-0.5">
+                                <span className="block text-xs font-bold text-slate-900">
+                                    1. Registration
+                                </span>
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    <CheckCircle2 className="h-3 w-3" />{' '}
+                                    Completed
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* Step 2: Verification (Active) */}
+                        <div className="relative z-10 flex flex-col items-center gap-2.5 bg-white px-2">
+                            <div
+                                className={`h-10 w-10 rounded-full text-sm font-extrabold flex items-center justify-center border-2 border-white shadow-md ${
+                                    isRejected
+                                        ? 'bg-red-600 text-white shadow-red-500/20 ring-4 ring-red-100'
+                                        : 'bg-amber-500 text-white shadow-amber-500/20 ring-4 ring-amber-100 animate-bounce-subtle'
+                                }`}
+                            >
+                                2
+                            </div>
+                            <div className="text-center space-y-0.5">
+                                <span className="block text-xs font-bold text-slate-900">
+                                    2. LOI Verification
+                                </span>
+                                <span
+                                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                                        isRejected
+                                            ? 'bg-red-50 text-red-700 border-red-200'
+                                            : 'bg-amber-50 text-amber-800 border-amber-200'
+                                    }`}
+                                >
+                                    {isRejected
+                                        ? 'Action Required'
+                                        : 'Under Review'}
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* Step 3: Approval */}
+                        <div className="relative z-10 flex flex-col items-center gap-2.5 bg-white px-2 opacity-75">
+                            <div className="h-10 w-10 rounded-full bg-slate-100 text-slate-600 font-bold text-sm flex items-center justify-center border-2 border-slate-300 shadow-xs">
+                                3
+                            </div>
+                            <div className="text-center space-y-0.5">
+                                <span className="block text-xs font-bold text-slate-700">
+                                    3. Approval
+                                </span>
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-300">
+                                    Pending
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Main Card: 2-Column Grid Layout */}
+                <div className="bg-white rounded-2xl border border-slate-200 shadow-xl p-6 sm:p-8">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                        {/* LEFT COLUMN: Status Banner & Explanatory Callout */}
+                        <div className="space-y-6">
+                            {/* Status Alert Banner */}
+                            {isRejected ? (
+                                <div className="bg-red-50 border border-red-200 rounded-2xl p-5 flex items-start gap-4 shadow-xs">
+                                    <div className="p-3 bg-red-100 text-red-600 rounded-xl shrink-0">
+                                        <ShieldAlert className="h-6 w-6" />
+                                    </div>
+                                    <div className="space-y-1.5">
+                                        <h2 className="text-base font-bold text-red-900">
+                                            LOI Requires Revision
+                                        </h2>
+                                        <p className="text-xs sm:text-sm text-red-700 leading-relaxed">
+                                            {rejectionReason ||
+                                                'Your submitted Letter of Intent was reviewed and requires corrections. Please re-upload a valid, clear image of your approved LOI document on the right.'}
+                                        </p>
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 flex items-start gap-4 shadow-xs">
+                                    <div className="p-3 bg-amber-100 text-amber-700 rounded-xl shrink-0 mt-0.5">
+                                        <Clock className="h-6 w-6 animate-spin-slow" />
+                                    </div>
+                                    <div className="space-y-1.5">
+                                        <h2 className="text-base font-bold text-amber-900">
+                                            Application Pending Verification
+                                        </h2>
+                                        <p className="text-xs sm:text-sm text-amber-800 leading-relaxed">
+                                            Welcome,{' '}
+                                            <span className="font-semibold text-slate-900">
+                                                {vendor.first_name}
+                                            </span>
+                                            ! Your vendor registration and
+                                            submitted Letter of Intent are
+                                            currently being verified by Market
+                                            Supervisors.
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Explanatory Callout */}
+                            <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-slate-600 leading-relaxed space-y-3 shadow-xs">
+                                <div className="flex items-center gap-2 font-bold text-slate-900 text-sm border-b border-slate-200 pb-2">
+                                    <Info className="h-4 w-4 text-blue-600 shrink-0" />
+                                    What happens after approval?
+                                </div>
+                                <p className="leading-relaxed">
+                                    Once the Market Supervisor approves your
+                                    Letter of Intent, your Vendor Account will
+                                    be fully activated. You will gain immediate
+                                    access to:
+                                </p>
+                                <ul className="space-y-1.5 text-xs text-slate-700 font-medium pl-1">
+                                    <li className="flex items-center gap-2">
+                                        <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                                        Interactive Vendor Dashboard & Stall
+                                        Selection
+                                    </li>
+                                    <li className="flex items-center gap-2">
+                                        <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                                        Stall Rental Applications & Contract
+                                        Downloads
+                                    </li>
+                                    <li className="flex items-center gap-2">
+                                        <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                                        Digital Billing, Payment History, and QR
+                                        Codes
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        {/* RIGHT COLUMN: LOI Document Preview & Interactive Actions */}
+                        <div className="space-y-4 lg:border-l lg:border-slate-200 lg:pl-8">
+                            <div className="flex items-center justify-between">
+                                <h3 className="text-xs font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
+                                    <FileText className="h-4 w-4 text-blue-600" />
+                                    Letter of Intent Document
+                                </h3>
+                                {currentLoi && (
+                                    <span
+                                        className={`text-xs px-2.5 py-1 rounded-full font-semibold capitalize border ${
+                                            currentLoi.approval_status ===
+                                            'approved'
+                                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                                : currentLoi.approval_status ===
+                                                    'rejected'
+                                                  ? 'bg-red-50 text-red-700 border-red-200'
+                                                  : 'bg-amber-50 text-amber-700 border-amber-200'
+                                        }`}
+                                    >
+                                        {currentLoi.approval_status}
+                                    </span>
+                                )}
+                            </div>
+
+                            {currentLoi ? (
+                                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+                                    <div className="flex items-center justify-between gap-3">
+                                        <div className="flex items-center gap-3 min-w-0">
+                                            <div className="p-2.5 bg-blue-100 text-blue-600 rounded-xl shrink-0">
+                                                <FileImage className="h-5 w-5" />
+                                            </div>
+                                            <div className="min-w-0">
+                                                <p className="text-sm font-semibold text-slate-900 truncate">
+                                                    {currentLoi.file_name}
+                                                </p>
+                                                <p className="text-xs text-slate-500 mt-0.5">
+                                                    {(
+                                                        currentLoi.file_size /
+                                                        (1024 * 1024)
+                                                    ).toFixed(2)}{' '}
+                                                    MB
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        {/* Action Buttons */}
+                                        <div className="flex items-center gap-2 shrink-0">
+                                            {currentLoi.image_url && (
+                                                <Button
+                                                    onClick={() =>
+                                                        setShowFullPreview(true)
+                                                    }
+                                                    variant="outline"
+                                                    size="sm"
+                                                    className="border-slate-300 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5 text-xs font-semibold rounded-xl"
+                                                >
+                                                    <Eye className="h-3.5 w-3.5" />
+                                                    View Image
+                                                </Button>
+                                            )}
+                                            {currentLoi.approval_status ===
+                                                'pending' && (
+                                                <Button
+                                                    onClick={handleCancelLoi}
+                                                    disabled={isCancelling}
+                                                    variant="outline"
+                                                    size="sm"
+                                                    className="border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300 flex items-center gap-1.5 text-xs font-semibold rounded-xl"
+                                                >
+                                                    {isCancelling ? (
+                                                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                                    ) : (
+                                                        <Trash2 className="h-3.5 w-3.5" />
+                                                    )}
+                                                    Re-upload
+                                                </Button>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {/* Thumbnail Preview */}
+                                    {currentLoi.image_url && (
+                                        <div
+                                            className="relative rounded-xl overflow-hidden border border-slate-200 bg-white max-h-64 sm:max-h-72 flex justify-center items-center group cursor-pointer shadow-xs"
+                                            onClick={() =>
+                                                setShowFullPreview(true)
+                                            }
+                                        >
+                                            <img
+                                                src={currentLoi.image_url}
+                                                alt="Letter of Intent Preview"
+                                                className="max-h-64 sm:max-h-72 object-contain p-2"
+                                                onError={(e) => {
+                                                    (
+                                                        e.target as HTMLImageElement
+                                                    ).style.display = 'none';
+                                                }}
+                                            />
+                                            <div className="absolute inset-0 bg-slate-900/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold gap-1.5 backdrop-blur-xs">
+                                                <Eye className="h-4 w-4" />{' '}
+                                                Click to enlarge preview
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            ) : (
+                                <div className="space-y-4">
+                                    <div
+                                        onClick={() =>
+                                            fileInputRef.current?.click()
+                                        }
+                                        className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all duration-200 ${
+                                            selectedFile
+                                                ? 'border-blue-500 bg-blue-50/50'
+                                                : 'border-slate-300 hover:border-blue-500 bg-slate-50 hover:bg-blue-50/30'
+                                        }`}
+                                    >
+                                        <input
+                                            ref={fileInputRef}
+                                            type="file"
+                                            accept="image/jpeg,image/png,image/jpg"
+                                            onChange={handleFileSelect}
+                                            className="hidden"
+                                        />
+                                        <div className="flex flex-col items-center gap-2">
+                                            <div className="p-3 bg-blue-100 text-blue-600 rounded-full">
+                                                <UploadCloud className="h-6 w-6" />
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-semibold text-slate-800">
+                                                    {selectedFile
+                                                        ? selectedFile.name
+                                                        : 'Click to select or drag & drop your approved LOI image'}
+                                                </p>
+                                                <p className="text-xs text-slate-500 mt-0.5">
+                                                    JPG, PNG, or JPEG (Max 5MB)
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {selectedFile && (
+                                        <Button
+                                            onClick={handleUploadNewLoi}
+                                            disabled={isUploading}
+                                            className="w-full bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center gap-2 py-2.5 rounded-xl font-medium shadow-xs"
+                                        >
+                                            {isUploading ? (
+                                                <Loader2 className="h-4 w-4 animate-spin" />
+                                            ) : (
+                                                <UploadCloud className="h-4 w-4" />
+                                            )}
+                                            Upload & Submit LOI Image
+                                        </Button>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            {/* Full-screen Lightbox Preview Modal */}
+            {showFullPreview && currentLoi?.image_url && (
+                <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+                    <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+                        <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                            <h4 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                                <FileImage className="h-4 w-4 text-blue-600" />
+                                {currentLoi.file_name}
+                            </h4>
+                            <Button
+                                onClick={() => setShowFullPreview(false)}
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 w-8 p-0 rounded-full text-slate-500 hover:bg-slate-200"
+                            >
+                                <X className="h-4 w-4" />
+                            </Button>
+                        </div>
+                        <div className="p-4 overflow-auto flex items-center justify-center bg-slate-100 flex-1">
+                            <img
+                                src={currentLoi.image_url}
+                                alt="Letter of Intent Full View"
+                                className="max-h-[75vh] w-auto object-contain rounded-lg shadow-md"
+                            />
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Footer */}
+            <footer className="relative z-10 py-4 text-center text-xs font-medium text-white/80">
+                MEEDO Market System • Municipal Economic Enterprise Development
+                Office
+            </footer>
+        </div>
+    );
+}

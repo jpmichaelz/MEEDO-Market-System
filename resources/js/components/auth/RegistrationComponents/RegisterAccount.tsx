@@ -187,16 +187,23 @@ export default function RegisterAccount({
                                 />
                                 <button
                                     type="button"
-                                    onClick={() =>
-                                        setShowPassword(!showPassword)
-                                    }
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                                    onClick={() => {
+                                        const newValue = !showPassword;
+                                        setShowPassword(newValue);
+                                        setShowConfirmPassword(newValue);
+                                    }}
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer z-10 p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                                     tabIndex={-1}
+                                    aria-label={
+                                        showPassword
+                                            ? 'Hide password'
+                                            : 'Show password'
+                                    }
                                 >
                                     {showPassword ? (
-                                        <EyeOffIcon className="h-3 w-3" />
+                                        <EyeOffIcon className="h-4 w-4" />
                                     ) : (
-                                        <EyeIcon className="h-3 w-3" />
+                                        <EyeIcon className="h-4 w-4" />
                                     )}
                                 </button>
                             </div>
@@ -240,17 +247,23 @@ export default function RegisterAccount({
                                 />
                                 <button
                                     type="button"
-                                    onClick={() =>
-                                        setShowConfirmPassword(
-                                            !showConfirmPassword,
-                                        )
+                                    onClick={() => {
+                                        const newValue = !showConfirmPassword;
+                                        setShowPassword(newValue);
+                                        setShowConfirmPassword(newValue);
+                                    }}
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer z-10 p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                    tabIndex={-1}
+                                    aria-label={
+                                        showConfirmPassword
+                                            ? 'Hide confirm password'
+                                            : 'Show confirm password'
                                     }
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer z-10"
                                 >
                                     {showConfirmPassword ? (
-                                        <EyeOffIcon className="h-3 w-3" />
+                                        <EyeOffIcon className="h-4 w-4" />
                                     ) : (
-                                        <EyeIcon className="h-3 w-3" />
+                                        <EyeIcon className="h-4 w-4" />
                                     )}
                                 </button>
                             </div>

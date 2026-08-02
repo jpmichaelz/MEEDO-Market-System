@@ -17,7 +17,7 @@ import {
     User,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import type { FormData, PageProps } from '../../Vendor/Letter-of-Intent/type';
+import type { LoiFormData, LoiPageProps } from '@/types/loi-types';
 import { generateLoiBody, handlePrintAction } from './LoiHandler';
 import Step1UserDetails from './steps/Step1UserDetails';
 import Step2StallSelection from './steps/Step2StallSelection';
@@ -48,8 +48,10 @@ const STEPS = [
 ];
 
 export default function LoiGenerator() {
-    const page = usePage<PageProps>();
-    const { auth, establishments = [], sections = [] } = page.props;
+    const page = usePage<LoiPageProps>();
+    const authUser = page.props.auth?.user;
+    const establishments = page.props.establishments || [];
+    const sections = page.props.sections || [];
 
     const [currentStep, setCurrentStep] = useState(1);
     const [isPrinting, setIsPrinting] = useState(false);
@@ -70,10 +72,10 @@ export default function LoiGenerator() {
     const [barangays, setBarangays] = useState<LocationItem[]>([]);
     const [isLoadingLocations, setIsLoadingLocations] = useState(false);
 
-    const { data, setData } = useForm<FormData>({
+    const { data, setData } = useForm<LoiFormData>({
         recipient:
-            `${auth?.user?.first_name || ''} ${auth?.user?.last_name || ''}`.trim(),
-        address: auth?.user?.vendor?.address || '',
+            `${authUser?.first_name || ''} ${authUser?.last_name || ''}`.trim(),
+        address: authUser?.vendor?.address || '',
         stallLocation: establishments.length > 0 ? establishments[0].name : '',
         section: sections.length > 0 ? sections[0].section_name : '',
     });
