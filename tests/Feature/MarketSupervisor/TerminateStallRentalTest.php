@@ -24,6 +24,7 @@ beforeEach(function () {
     $this->vendor = Vendor::factory()->create([
         'user_id' => $this->vendorUser->user_id,
         'supervisor_id' => $this->supervisor->user_id,
+        'approval_status' => 'approved',
     ]);
 
     $this->establishment = Establishment::create([

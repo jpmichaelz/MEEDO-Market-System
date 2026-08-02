@@ -11,7 +11,8 @@ test('login screen can be rendered', function () {
 });
 
 test('users can authenticate using the login screen', function () {
-    $user = User::factory()->create();
+    $vendor = \App\Models\Vendor::factory()->approved()->create();
+    $user = $vendor->user;
 
     $response = $this->post(route('login.store'), [
         'username' => $user->username,
