@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Models\Vendor;
 use Illuminate\Support\Facades\RateLimiter;
 use Laravel\Fortify\Features;
 
@@ -11,7 +12,7 @@ test('login screen can be rendered', function () {
 });
 
 test('users can authenticate using the login screen', function () {
-    $vendor = \App\Models\Vendor::factory()->approved()->create();
+    $vendor = Vendor::factory()->approved()->create();
     $user = $vendor->user;
 
     $response = $this->post(route('login.store'), [
