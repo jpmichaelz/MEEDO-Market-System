@@ -42,4 +42,3 @@ class LoginResponse implements LoginResponseContract
         return redirect($redirectTo);
     }
 }
-

@@ -38,5 +38,4 @@ class StoreLoiUploadImageRequest extends FormRequest
             'file.max' => 'The file size must not exceed 5MB.',
         ];
     }
-
 }

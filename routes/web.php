@@ -1,17 +1,18 @@
 <?php
 
+use App\Actions\Fortify\CreateNewUser;
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
-use App\Http\Controllers\Head\CreateUserController;
 // === HEAD ===
+use App\Http\Controllers\Head\CreateUserController;
 use App\Http\Controllers\Head\DashboardController;
 use App\Http\Controllers\Head\DeleteUserController;
 use App\Http\Controllers\Head\UpdateUserController;
 use App\Http\Controllers\Head\UserManagement\ShowUserController;
 use App\Http\Controllers\Head\UserManagement\ViewUsersController;
-use App\Http\Controllers\HelpSupportController;
 // === VENDOR ===
+use App\Http\Controllers\HelpSupportController;
 use App\Http\Controllers\MarketSupervisor\DashboardController as MarketSupervisorDashboardController;
 use App\Http\Controllers\MarketSupervisor\PaymentController\BillingHistoryController;
 use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentController;
@@ -33,10 +34,11 @@ use App\Http\Controllers\RevenueClerkCollectorController\Dashboard\DashboardCont
 use App\Http\Controllers\RevenueClerkCollectorController\PaymentsHistory\PaymentsHistoryController;
 use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\PaymentRecordController;
 use App\Http\Controllers\Vendor\BillingController;
-use App\Http\Controllers\Vendor\LetterOfIntent\LetterOfIntentController;
 // === REVENUE CLERK COLLECTOR ===
+use App\Http\Controllers\Vendor\LetterOfIntent\LetterOfIntentController;
 use App\Http\Controllers\Vendor\MyStall\GetQRCodeController;
 use App\Http\Controllers\Vendor\MyStall\MyStallController;
+use App\Http\Controllers\Vendor\PendingApprovalController;
 use App\Http\Controllers\Vendor\RentalApplication\DeleteRentalApplicationController;
 use App\Http\Controllers\Vendor\RentalApplication\ShowRentalApplicationController;
 use App\Http\Controllers\Vendor\RentalApplication\StoreRentalApplicationController;
@@ -45,9 +47,12 @@ use App\Http\Controllers\Vendor\VendorPaymentController\PaymentHistoryController
 use App\Models\Establishment;
 use App\Models\Section;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 
@@ -67,13 +72,13 @@ Route::get('/loi-wizard', function () {
 Route::get('/loi-wizard/download', [LetterOfIntentController::class, 'download'])->name('public.loi-wizard.download');
 
 // Custom Register POST route to ensure uploaded files (loi_file) are properly passed to CreateNewUser action
-Route::post('/register', function (Illuminate\Http\Request $request, \App\Actions\Fortify\CreateNewUser $creator) {
+Route::post('/register', function (Request $request, CreateNewUser $creator) {
     $input = array_merge($request->all(), $request->allFiles());
 
     try {
         $user = $creator->create($input);
-    } catch (\Illuminate\Validation\ValidationException $e) {
-        \Illuminate\Support\Facades\Log::error('REGISTER VALIDATION FAILED', [
+    } catch (ValidationException $e) {
+        Log::error('REGISTER VALIDATION FAILED', [
             'errors' => $e->errors(),
         ]);
         throw $e;
@@ -216,8 +221,8 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
 
 // Vendor Pending Approval Route (accessible to unapproved vendors)
 Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->group(function () {
-    Route::get('/pending-approval', [App\Http\Controllers\Vendor\PendingApprovalController::class, 'index'])->name('pending-approval');
-    
+    Route::get('/pending-approval', [PendingApprovalController::class, 'index'])->name('pending-approval');
+
     // LOI operations accessible while pending approval
     Route::delete('/letter-of-intent/cancel', [LetterOfIntentController::class, 'cancelLoi'])->name('letter-of-intent.cancel');
     Route::post('/letter-of-intent/resubmit', [LetterOfIntentController::class, 'resubmitLoi'])->name('letter-of-intent.resubmit');
@@ -235,8 +240,6 @@ Route::middleware(['auth', 'role:vendor', 'vendor.approved'])->prefix('vendor')-
     Route::get('/billing/bills', [BillingController::class, 'bills'])->name('billing.bills');
     Route::get('/billing/bills/{billId}', [BillingController::class, 'showBill'])->name('billing.show-bill');
     Route::get('/billing/payment-history', [BillingController::class, 'paymentHistory'])->name('billing.payment-history');
-
-
 
     // Letter Of Intent Route Process
     // The actual PDF generation route
@@ -259,7 +262,6 @@ Route::middleware(['auth', 'role:vendor', 'vendor.approved'])->prefix('vendor')-
     // Contract Termination Request
     Route::post('stall-rentals/{rental}/request-termination', RequestTerminationController::class)->name('stall-rentals.request-termination');
 });
-
 
 // For Revenue Clerk Collector Routing
 Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name('rcc.')->group(function () {

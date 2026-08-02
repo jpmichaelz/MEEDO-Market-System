@@ -4,9 +4,7 @@ namespace App\Http\Controllers\Vendor\LetterOfIntent;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\VendorRequest\StoreLoiUploadImageRequest;
-use App\Models\Establishment;
 use App\Models\LetterOfIntent;
-use App\Models\Section;
 use App\Models\User;
 use App\Notifications\NewVendorAlert;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -14,12 +12,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Inertia\Inertia;
 
 class LetterOfIntentController extends Controller
 {
-
-
     /**
      * Store a newly created resource in storage.
      */

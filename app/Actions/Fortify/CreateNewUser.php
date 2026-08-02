@@ -45,7 +45,6 @@ class CreateNewUser implements CreatesNewUsers
             'loi_file' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png', 'mimetypes:image/jpeg,image/png', 'max:5120'],
         ])->validate();
 
-
         return DB::transaction(function () use ($input) {
 
             $user = User::create([
@@ -114,4 +113,3 @@ class CreateNewUser implements CreatesNewUsers
         });
     }
 }
-

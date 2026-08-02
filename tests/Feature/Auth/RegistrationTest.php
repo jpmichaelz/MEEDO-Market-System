@@ -56,7 +56,6 @@ test('new users can register', function () {
         ->and($loi->file_name)->toBe('loi.jpg');
 });
 
-
 test('registration requires all mandatory fields', function () {
     $response = $this->post(route('register.store'), []);
 
@@ -73,7 +72,6 @@ test('registration requires all mandatory fields', function () {
         'loi_file',
     ]);
 });
-
 
 test('registration requires a unique username', function () {
     User::factory()->create(['username' => 'existinguser']);
