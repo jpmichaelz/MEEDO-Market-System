@@ -92,6 +92,8 @@ export const useToggleApproval = () => {
                             },
                         );
                     }
+                    // Reload navigation badges
+                    router.reload({ only: ['navigationBadges'] });
                 },
                 onError: (errors) => {
                     console.error('Failed to update approval status:', errors);

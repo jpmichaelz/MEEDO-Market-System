@@ -7,7 +7,6 @@ import {
     FileChartPie,
     FileCheck,
     FileText,
-    FileTextIcon,
     LayoutGrid,
     Map,
     PhilippinePeso,
@@ -30,6 +29,8 @@ export interface MenuItem {
     href?: string;
     icon?: LucideIcon;
     children?: MenuItem[];
+    badgeKey?: string;
+    badgeVariant?: 'urgent' | 'warning' | 'default';
 }
 
 export const sidebarMenus: Record<string, MenuItem[]> = {
@@ -39,6 +40,8 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             label: 'Manage Users',
             href: manageUsers().url,
             icon: Users2Icon,
+            badgeKey: 'manageUsers',
+            badgeVariant: 'warning',
             children: [
                 {
                     label: 'All Users',
@@ -91,11 +94,15 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             label: 'Manage Vendors',
             href: marketSupervisorRoutes.manageVendors.index().url,
             icon: UsersIcon,
+            badgeKey: 'manageVendors',
+            badgeVariant: 'warning',
         },
         {
             label: 'Rental Applications',
             href: '/market-supervisor/rental-applications',
             icon: FileCheck,
+            badgeKey: 'rentalApplications',
+            badgeVariant: 'urgent',
         },
         {
             label: 'Maps',
@@ -111,6 +118,8 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             label: 'Payments History',
             href: marketSupervisorRoutes.payment.index().url,
             icon: PhilippinePeso,
+            badgeKey: 'paymentTransactions',
+            badgeVariant: 'urgent',
         },
         { label: 'Archive/Logs', href: '/archive', icon: Archive },
         { label: 'Help & Support', href: help().url, icon: CircleHelp },
@@ -122,6 +131,8 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             label: 'Payment Transaction',
             href: '/rcc/payment-transaction',
             icon: FileText,
+            badgeKey: 'paymentTransactions',
+            badgeVariant: 'urgent',
         },
         {
             label: 'Payments History',

@@ -165,22 +165,22 @@ export default function ManageUsers() {
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title="Manage Users" />
 
-            <div className="p-4 sm:p-6">
-                <div className="mx-auto max-w-7xl space-y-4">
+            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-3 md:p-5 transition-colors duration-300 w-full min-w-0">
+                <div className="mx-auto max-w-7xl space-y-4 w-full min-w-0">
                     {/* Main unified container – everything list-related */}
-                    <div className="rounded-xl border bg-white shadow-sm overflow-hidden">
+                    <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-lg dark:shadow-2xl overflow-hidden transition-colors duration-300 w-full min-w-0">
                         {/* Header section inside card */}
-                        <div className="border-b bg-gradient-to-r from-blue-600 to-blue-700 px-4 sm:px-6 py-4">
+                        <div className="relative border-b border-blue-500/20 dark:border-blue-400/30 bg-blue-50/40 dark:bg-blue-900/10 px-4 py-3.5 backdrop-blur-xl transition-colors duration-300">
                             <div className="flex flex-col gap-3">
-                                <h1 className="text-xl font-semibold tracking-tight text-white">
+                                <h1 className="text-xl font-bold tracking-tight text-blue-900 dark:text-blue-100 flex items-center gap-2">
                                     Users
                                 </h1>
                                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                                    <div className="text-sm text-blue-100">
+                                    <div className="text-xs sm:text-sm font-medium text-blue-700/80 dark:text-blue-300/80">
                                         Manage system users and their roles
                                     </div>
                                     <Button
-                                        className="gap-2 shadow-sm bg-white text-blue-700 hover:bg-blue-50 border-blue-200 transition-colors w-full sm:w-auto"
+                                        className="bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-xs hover:shadow-md transition-all gap-2 text-xs sm:text-sm h-9 px-3.5"
                                         onClick={() =>
                                             setIsCreateModalOpen(true)
                                         }

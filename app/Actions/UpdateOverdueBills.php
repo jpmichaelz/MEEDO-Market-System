@@ -20,10 +20,42 @@ class UpdateOverdueBills
             ->where('due_date', '<', $today)
             ->get();
 
+        $notificationService = app(\App\Services\NotificationService::class);
+
         foreach ($updatedBills as $bill) {
             $bill->update([
                 'status' => 'overdue',
             ]);
+
+            $stallRental = $bill->stallRental;
+            if (! $stallRental) {
+                continue;
+            }
+
+            $vendor = $stallRental->vendor;
+            $vendorName = $vendor?->full_name ?? 'Vendor';
+            $stallNumber = $stallRental->stall?->stall_number ?? 'Stall';
+            $amountDue = (float) ($bill->amount_due - $bill->amount_paid);
+
+            $notification = new \App\Notifications\PaymentOverdueNotification(
+                $vendorName,
+                $stallNumber,
+                $amountDue
+            );
+
+            // Collect all target recipients (Vendor + All Supervisors + All RCC)
+            $recipients = collect();
+
+            if ($vendor?->user) {
+                $recipients->push($vendor->user);
+            }
+
+            $supervisors = \App\Models\User::where('role', 'market_supervisor')->get();
+            $rccUsers = \App\Models\User::where('role', 'revenue_clerk_collector')->get();
+
+            $allRecipients = $recipients->concat($supervisors)->concat($rccUsers);
+
+            $notificationService->send($notification, $allRecipients);
         }
 
         return $updatedBills;

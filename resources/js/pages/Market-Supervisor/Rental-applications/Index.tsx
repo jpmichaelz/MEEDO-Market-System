@@ -21,7 +21,7 @@ const breadcrumbs = [
     },
 ];
 
-export default function RentalApplicationsIndex() {
+function RentalApplicationsIndex() {
     const page = usePage<{
         initialApplications?: { data: RentalApplication[] };
         auth: { user: { id: number } };
@@ -238,6 +238,7 @@ export default function RentalApplicationsIndex() {
                         ),
                     );
                     console.log('Application updated successfully');
+                    router.reload({ only: ['navigationBadges'] });
                 },
                 onError: (errors) => {
                     console.error('Update failed - errors:', errors);
@@ -252,7 +253,7 @@ export default function RentalApplicationsIndex() {
     };
 
     return (
-        <AppSidebarLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Rental Applications" />
             <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-2 md:p-3 lg:p-4 transition-colors duration-300">
                 <div className="mx-auto max-w-[1600px]">
@@ -352,6 +353,12 @@ export default function RentalApplicationsIndex() {
                     }
                 }}
             />
-        </AppSidebarLayout>
+        </>
     );
 }
+
+RentalApplicationsIndex.layout = (page: React.ReactNode) => (
+    <AppSidebarLayout breadcrumbs={breadcrumbs}>{page}</AppSidebarLayout>
+);
+
+export default RentalApplicationsIndex;

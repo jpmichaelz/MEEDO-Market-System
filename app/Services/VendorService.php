@@ -92,6 +92,9 @@ class VendorService
 
             DB::commit();
 
+            // Send SMS notification to the vendor after successful approval
+            $this->sendApprovalSms($vendor);
+
             return $vendor->fresh();
         } catch (\Exception $e) {
             DB::rollBack();
@@ -101,6 +104,28 @@ class VendorService
             ]);
             throw new \RuntimeException('Failed to approve vendor: '.$e->getMessage());
         }
+    }
+
+    /**
+     * Send an SMS to the vendor notifying them of account approval.
+     * Failure is logged silently and never affects the approval flow.
+     */
+    private function sendApprovalSms(Vendor $vendor): void
+    {
+        if (empty($vendor->contact_number)) {
+            Log::info('VendorService: Skipping SMS — vendor has no contact number.', [
+                'vendor_id' => $vendor->vendor_id,
+            ]);
+
+            return;
+        }
+
+        $firstName = $vendor->first_name ?? 'Vendor';
+        $message = "Hello {$firstName}! 🎉 Your vendor account at MEEDO Market System has been approved by the Market Supervisor. "
+            ."You may now log in to your dashboard and start managing your stall. "
+            ."Welcome aboard!";
+
+        app(HttpSmsService::class)->send($vendor->contact_number, $message);
     }
 
     /**

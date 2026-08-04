@@ -598,3 +598,6 @@ export default function PendingApproval({
         </div>
     );
 }
+
+PendingApproval.layout = (page: React.ReactNode) => page;
+

@@ -9,6 +9,7 @@ use App\Models\Staff;
 use App\Models\User;
 use App\Notifications\VendorApprovedAlert;
 use App\Observers\Logs\MarketSupervisorLogObserver;
+use App\Services\HttpSmsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -67,7 +68,20 @@ class UpdateApprovalController extends Controller
                         );
                     }
 
-                    $vendor->notify(new VendorApprovedAlert($vendorName));
+                    $vendorUser = $vendor->vendor?->user ?? $vendor;
+                    app(\App\Services\NotificationService::class)->send(
+                        new \App\Notifications\LoiApprovedNotification($vendorName),
+                        $vendorUser
+                    );
+
+                    // Send SMS to vendor's registered contact number
+                    if ($vendor->vendor && $vendor->vendor->contact_number) {
+                        $firstName = $vendor->vendor->first_name ?? $vendorName;
+                        $smsMessage = "Hello {$firstName}! Your vendor account at MEEDO Market System "
+                            ."has been approved by the Market Supervisor. "
+                            ."You can now log in and access your dashboard. Welcome aboard!";
+                        app(HttpSmsService::class)->send($vendor->vendor->contact_number, $smsMessage);
+                    }
                 }
             }
         }
@@ -114,6 +128,22 @@ class UpdateApprovalController extends Controller
         $rentalApplication->reviewed_at = now();
         $rentalApplication->reviewed_by = $auth->user_id;
         $rentalApplication->save();
+
+        if ($oldStatus !== $request->application_status && $request->application_status === 'approved') {
+            $vendorUser = $vendor->vendor?->user ?? $vendor;
+            $stallNumber = $rentalApplication->stall?->stall_number ?? 'Stall';
+            $vendorName = $vendor->vendor?->full_name ?? $vendor->name;
+            app(\App\Services\NotificationService::class)->send(
+                new \App\Notifications\ApplicationApprovedNotification($vendorName, $stallNumber),
+                $vendorUser
+            );
+
+            if ($vendor->vendor && $vendor->vendor->contact_number) {
+                $firstName = $vendor->vendor->first_name ?? $vendorName;
+                $smsMessage = "Hello {$firstName}! 🎉 Your rental application for Stall {$stallNumber} at MEEDO Market System has been approved by the Market Supervisor. You can now log in and access your dashboard. Welcome aboard!";
+                app(\App\Services\HttpSmsService::class)->send($vendor->vendor->contact_number, $smsMessage);
+            }
+        }
 
         // For Inertia requests, return back with success message
         if ($request->header('X-Inertia')) {

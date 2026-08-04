@@ -60,10 +60,7 @@ interface VendorDashboardProps {
     };
 }
 
-export default function VendorDashboard({
-    auth,
-    billing_summary,
-}: VendorDashboardProps) {
+function VendorDashboard({ auth, billing_summary }: VendorDashboardProps) {
     const vendor = auth.user.vendor;
     const first_name = vendor?.first_name || 'there';
     const activeRental = vendor?.active_rental;
@@ -106,11 +103,11 @@ export default function VendorDashboard({
     };
 
     return (
-        <AppSidebarLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Dashboard" />
 
-            <div className="p-3 sm:p-4 md:p-6 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
-                <div className="max-w-7xl mx-auto">
+            <div className="p-2 sm:p-3 lg:p-4 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px]">
                     {/* SINGLE CONTAINER - All Dashboard Content */}
                     <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 p-4 sm:p-6 space-y-4 sm:space-y-6 transition-colors duration-300">
                         {/* Status Alert */}
@@ -433,7 +430,6 @@ export default function VendorDashboard({
                                                 </p>
                                             </div>
                                         </Link>
-
                                     </div>
                                 </div>
                             </div>
@@ -649,6 +645,12 @@ export default function VendorDashboard({
                     </div>
                 </div>
             </div>
-        </AppSidebarLayout>
+        </>
     );
 }
+
+VendorDashboard.layout = (page: React.ReactNode) => (
+    <AppSidebarLayout breadcrumbs={breadcrumbs}>{page}</AppSidebarLayout>
+);
+
+export default VendorDashboard;

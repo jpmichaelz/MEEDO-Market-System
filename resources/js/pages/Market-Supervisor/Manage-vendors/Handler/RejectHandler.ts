@@ -1,3 +1,4 @@
+import { router } from '@inertiajs/react';
 import axios from 'axios';
 import { toast } from 'sonner';
 
@@ -31,6 +32,7 @@ export class RejectHandler {
                 toast.success('Letter of Intent rejected successfully!');
                 onDialogClose();
                 onSuccess?.();
+                router.reload({ only: ['navigationBadges'] });
             }
         } catch (error: unknown) {
             console.error('Rejection error:', error);

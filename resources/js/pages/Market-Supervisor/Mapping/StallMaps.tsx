@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
+import { useSidebar } from '@/components/ui/sidebar';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import BulkEditDrawer from './components/BulkEditDrawer';
 import Drawer from './components/Drawer';
@@ -14,6 +15,10 @@ import { useStallMapping } from './hooks/useStallMapping';
 import type { Section, Stall } from './types';
 import { ESTABLISHMENT_MAPS } from './types';
 
+const breadcrumbs = [
+    { title: 'Stall Mapping', href: '/market-supervisor/mapping' },
+];
+
 interface StallMapsProps {
     stalls: Stall[];
     establishments: string[];
@@ -25,6 +30,11 @@ export default function StallMap({
     establishments: availableEstablishments,
     sections,
 }: StallMapsProps) {
+    const { setOpen } = useSidebar();
+
+    useEffect(() => {
+        setOpen(false);
+    }, [setOpen]);
     const [selectedEstablishment, setSelectedEstablishment] =
         useState<string>('all');
 
@@ -165,13 +175,7 @@ export default function StallMap({
     };
 
     return (
-        <AppSidebarLayout
-            breadcrumbs={[
-                { title: 'Dashboard', href: '/dashboard' },
-                { title: 'Market Supervisor', href: '/market-supervisor' },
-                { title: 'Stall Mapping', href: '#' },
-            ]}
-        >
+        <>
             <Head title="Stall Mapping" />
 
             {/* Hover Tooltip Overlay */}
@@ -336,6 +340,10 @@ export default function StallMap({
                     animation: fadeInDown 0.3s ease-out;
                 }
             `}</style>
-        </AppSidebarLayout>
+        </>
     );
 }
+
+StallMap.layout = (page: React.ReactNode) => (
+    <AppSidebarLayout breadcrumbs={breadcrumbs}>{page}</AppSidebarLayout>
+);

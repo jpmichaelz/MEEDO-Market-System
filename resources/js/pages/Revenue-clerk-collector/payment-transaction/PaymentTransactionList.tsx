@@ -20,12 +20,6 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from '@/components/ui/tooltip';
 import ProcessPaymentModal from './Dialogs/ProcessPaymentModal';
 import type { RecordPaymentData } from './handler/RecordPaymentHandler';
 import type { Payment } from './payment_types';
@@ -315,6 +309,9 @@ export default function PaymentTransactionList({
                                         <TableRow
                                             key={payment.id}
                                             className={`group transition-colors duration-200 cursor-pointer ${getPaymentStatusRowClasses(payment.status)}`}
+                                            onClick={() =>
+                                                setSelectedPayment(payment)
+                                            }
                                         >
                                             <TableCell className="py-2 sm:py-3 px-2 sm:px-4">
                                                 <div className="flex items-center gap-2 sm:gap-3">
@@ -431,55 +428,52 @@ export default function PaymentTransactionList({
                                                     )}
                                                 </div>
                                             </TableCell>
-                                            <TableCell className="py-2 sm:py-3 px-2 sm:px-4 text-center pr-2 sm:pr-4">
-                                                <TooltipProvider>
-                                                    <div className="flex items-center justify-center gap-1 sm:gap-2">
-                                                        {/* Record Payment Button */}
-                                                        <Tooltip>
-                                                            <TooltipTrigger
-                                                                asChild
-                                                            >
-                                                                <Button
-                                                                    variant="ghost"
-                                                                    size="icon"
-                                                                    className="h-6 w-6 sm:h-8 sm:w-8 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 cursor-pointer transition-colors"
-                                                                    onClick={() =>
-                                                                        handleRecordPayment(
-                                                                            payment,
-                                                                        )
-                                                                    }
-                                                                >
-                                                                    <Receipt className="h-3 w-3 sm:h-4 sm:w-4 text-blue-600" />
-                                                                </Button>
-                                                            </TooltipTrigger>
-                                                            <TooltipContent side="top">
-                                                                Record Payment
-                                                            </TooltipContent>
-                                                        </Tooltip>
-                                                        {/* View Details Button */}
-                                                        <Tooltip>
-                                                            <TooltipTrigger
-                                                                asChild
-                                                            >
-                                                                <Button
-                                                                    variant="ghost"
-                                                                    size="icon"
-                                                                    className="h-6 w-6 sm:h-8 sm:w-8 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-950 cursor-pointer transition-colors"
-                                                                    onClick={() =>
-                                                                        setSelectedPayment(
-                                                                            payment,
-                                                                        )
-                                                                    }
-                                                                >
-                                                                    <Eye className="h-3 w-3 sm:h-4 sm:w-4 text-green-600" />
-                                                                </Button>
-                                                            </TooltipTrigger>
-                                                            <TooltipContent side="top">
-                                                                View Details
-                                                            </TooltipContent>
-                                                        </Tooltip>
-                                                    </div>
-                                                </TooltipProvider>
+                                            <TableCell
+                                                className="py-2 sm:py-3 px-2 sm:px-4 text-center pr-2 sm:pr-4"
+                                                onClick={(e) =>
+                                                    e.stopPropagation()
+                                                }
+                                            >
+                                                <div className="flex items-center justify-center gap-1.5 sm:gap-2">
+                                                    {/* Record Payment Button */}
+                                                    {payment.status !==
+                                                    'completed' ? (
+                                                        <Button
+                                                            size="sm"
+                                                            variant="outline"
+                                                            className="h-7 sm:h-8 px-2.5 sm:px-3 text-xs font-medium border-emerald-200 text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100 hover:text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/60 rounded-lg transition-colors cursor-pointer"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                handleRecordPayment(
+                                                                    payment,
+                                                                );
+                                                            }}
+                                                        >
+                                                            <Receipt className="h-3.5 w-3.5 mr-1 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                                                            <span>Record</span>
+                                                        </Button>
+                                                    ) : (
+                                                        <span className="inline-flex items-center px-2.5 py-1 text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/60 rounded-lg">
+                                                            Paid
+                                                        </span>
+                                                    )}
+
+                                                    {/* View Details Button - Boxed Style */}
+                                                    <Button
+                                                        size="sm"
+                                                        variant="outline"
+                                                        className="h-7 sm:h-8 px-2.5 sm:px-3 text-xs font-medium border-slate-200 text-slate-700 bg-slate-50/80 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white rounded-lg transition-colors cursor-pointer"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            setSelectedPayment(
+                                                                payment,
+                                                            );
+                                                        }}
+                                                    >
+                                                        <Eye className="h-3.5 w-3.5 mr-1 shrink-0 text-slate-500 dark:text-slate-400" />
+                                                        <span>View</span>
+                                                    </Button>
+                                                </div>
                                             </TableCell>
                                         </TableRow>
                                     ))

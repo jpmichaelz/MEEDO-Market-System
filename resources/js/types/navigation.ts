@@ -13,4 +13,6 @@ export type NavItem = {
     isActive?: boolean;
     children?: NavItem[];
     description?: string;
+    badgeKey?: string;
+    badgeVariant?: 'urgent' | 'warning' | 'default';
 };

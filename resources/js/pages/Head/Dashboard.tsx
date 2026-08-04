@@ -22,7 +22,7 @@ interface HeadDashboardProps {
     stats: DashboardStats;
 }
 
-export default function HeadDashboard({ stats }: HeadDashboardProps) {
+function HeadDashboard({ stats }: HeadDashboardProps) {
     const page = usePage<{
         auth: {
             user: {
@@ -37,11 +37,11 @@ export default function HeadDashboard({ stats }: HeadDashboardProps) {
         : 'there';
 
     return (
-        <AppSidebarLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Dashboard" />
 
-            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-3 md:p-5 transition-colors duration-300 w-full min-w-0">
-                <div className="mx-auto max-w-7xl space-y-4 w-full min-w-0">
+            <div className="p-2 sm:p-3 lg:p-4 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-4">
                     {/* Main container */}
                     <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-lg dark:shadow-2xl overflow-hidden transition-colors duration-300 w-full min-w-0">
                         <div className="p-6 space-y-6">
@@ -88,6 +88,13 @@ export default function HeadDashboard({ stats }: HeadDashboardProps) {
                     </div>
                 </div>
             </div>
-        </AppSidebarLayout>
+        </>
     );
 }
+
+HeadDashboard.layout = (page: React.ReactNode) => (
+    <AppSidebarLayout breadcrumbs={breadcrumbs}>{page}</AppSidebarLayout>
+);
+
+export default HeadDashboard;
+

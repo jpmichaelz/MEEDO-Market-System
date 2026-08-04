@@ -23,7 +23,7 @@ const breadcrumbs = [
     },
 ];
 
-export default function MyStall() {
+function MyStall() {
     const stalls = useStallsData();
     const { qr_code, vendor_name } = usePage().props as {
         qr_code?: string | null;
@@ -67,119 +67,59 @@ export default function MyStall() {
         [qr_code, vendor_name],
     );
 
-    const handleOpenTerminationDialog = (
-        rentalId: number,
-        stallNumber: string,
-    ) => {
-        setSelectedRentalIdForTermination(rentalId);
-        setSelectedStallNumberForTermination(stallNumber);
-        setIsTerminationDialogOpen(true);
-    };
-
     return (
-        <AppSidebarLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="My Stall" />
 
-            <div className="min-h-screen bg-slate-50 dark:bg-[#0F172A] text-slate-900 dark:text-white p-4 md:p-6">
-                <div className="max-w-6xl mx-auto space-y-5">
+            <div className="p-2 sm:p-3 lg:p-4 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px]">
                     <Deferred data="stalls" fallback={<VendorTableSkeleton />}>
-                        <div className="rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 shadow-sm overflow-hidden">
-                            {/* HEADER */}
-                            <div className="border-b border-slate-200 dark:border-white/10 px-5 py-5 bg-blue-600">
-                                <div className="flex items-start justify-between gap-3">
-                                    <div className="flex items-center gap-3">
-                                        <div className="h-10 w-10 rounded-lg bg-white/10 flex items-center justify-center border border-white/20">
-                                            <Store
-                                                size={18}
-                                                className="text-white"
-                                            />
-                                        </div>
-
-                                        <div>
-                                            <h1 className="text-lg font-semibold text-white">
-                                                My Stalls
-                                            </h1>
-                                            <p className="text-sm text-white/80">
-                                                Your stall assignments and
-                                                rental information.
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <Badge
-                                        variant="outline"
-                                        className="h-7 px-3 rounded-full text-[11px] font-medium bg-white/10 text-white border border-white/20"
-                                    >
-                                        {(stalls || []).length}{' '}
-                                        {(stalls || []).length === 1
-                                            ? 'Stall'
-                                            : 'Stalls'}
-                                    </Badge>
+                        <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-sm dark:shadow-xl overflow-hidden transition-colors duration-300">
+                            <div className="p-3 sm:p-4 lg:p-5 space-y-4">
+                                <div className="border-b border-slate-100 dark:border-white/5 pb-3">
+                                    <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+                                        My Stall Details
+                                    </h1>
+                                    <p className="text-xs text-slate-500 dark:text-gray-400 mt-0.5">
+                                        Overview of your stall assignments,
+                                        rental details, and contract info
+                                    </p>
                                 </div>
-                            </div>
 
-                            {/* CONTENT */}
-                            <div className="p-4">
-                                {(stalls || []).length > 0 ? (
+                                {stalls && stalls.length > 0 ? (
                                     <div className="space-y-4">
-                                        {(stalls || []).map((stall) => (
+                                        {stalls.map((stall) => (
                                             <div
                                                 key={stall.stall_id}
-                                                className={`rounded-xl p-4 border shadow-sm transition ${
-                                                    stall.rental_status ===
-                                                    'terminated'
-                                                        ? 'bg-slate-100 dark:bg-slate-900/50 border-slate-300 dark:border-slate-800 opacity-90'
-                                                        : 'bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 hover:shadow-md'
-                                                }`}
+                                                className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-white/5 p-4 sm:p-5 space-y-4 transition-colors"
                                             >
-                                                {/* TOP */}
-                                                <div className="flex items-start justify-between mb-4">
-                                                    <div className="flex items-center gap-2">
-                                                        <div
-                                                            className={`p-2 rounded-md ${
-                                                                stall.rental_status ===
-                                                                'terminated'
-                                                                    ? 'bg-slate-200 dark:bg-slate-800'
-                                                                    : 'bg-blue-100 dark:bg-blue-900/20'
-                                                            }`}
-                                                        >
-                                                            <Store
-                                                                size={16}
-                                                                className={
-                                                                    stall.rental_status ===
-                                                                    'terminated'
-                                                                        ? 'text-slate-500'
-                                                                        : 'text-blue-600 dark:text-blue-400'
-                                                                }
-                                                            />
+                                                {/* Header */}
+                                                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200/60 dark:border-white/10 pb-3">
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
+                                                            <Store size={20} />
                                                         </div>
                                                         <div>
-                                                            <h3 className="font-semibold text-slate-800 dark:text-white">
-                                                                {stall.stall_number ||
-                                                                    `Stall #${stall.stall_id}`}
-                                                            </h3>
-                                                            {stall.rental_status ===
-                                                                'terminated' && (
-                                                                <span className="text-xs text-red-600 dark:text-red-400 font-medium">
-                                                                    Terminated
-                                                                    on{' '}
-                                                                    {
-                                                                        stall.terminated_at
-                                                                    }{' '}
-                                                                    (
-                                                                    {stall.termination_reason?.replace(
-                                                                        '_',
-                                                                        ' ',
-                                                                    )}
-                                                                    )
-                                                                </span>
-                                                            )}
+                                                            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                                                                Stall{' '}
+                                                                {
+                                                                    stall.stall_number
+                                                                }
+                                                            </h2>
+                                                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                                                                {
+                                                                    stall.establishment
+                                                                }{' '}
+                                                                {stall.location
+                                                                    ? `• ${stall.location}`
+                                                                    : ''}
+                                                            </p>
                                                         </div>
                                                     </div>
-
                                                     <Badge
                                                         className={getStatusClassName(
                                                             stall.rental_status ||
+                                                                stall.status ||
                                                                 '',
                                                             Boolean(
                                                                 stall.is_active,
@@ -188,6 +128,7 @@ export default function MyStall() {
                                                     >
                                                         {getStatusText(
                                                             stall.rental_status ||
+                                                                stall.status ||
                                                                 '',
                                                             Boolean(
                                                                 stall.is_active,
@@ -196,11 +137,14 @@ export default function MyStall() {
                                                     </Badge>
                                                 </div>
 
-                                                {/* DETAILS GRID */}
-                                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 py-4 border-t border-b border-slate-100 dark:border-white/10">
+                                                {/* Details Grid */}
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm">
                                                     <DetailRow
                                                         icon={
-                                                            <PhilippinePeso />
+                                                            <PhilippinePeso
+                                                                size={15}
+                                                                className="text-slate-400"
+                                                            />
                                                         }
                                                         label="Monthly Rent"
                                                         value={formatRentalRate(
@@ -208,53 +152,126 @@ export default function MyStall() {
                                                         )}
                                                     />
                                                     <DetailRow
-                                                        icon={<Calendar />}
-                                                        label="Start Date"
+                                                        icon={
+                                                            <Calendar
+                                                                size={15}
+                                                                className="text-slate-400"
+                                                            />
+                                                        }
+                                                        label="Lease Start"
                                                         value={
                                                             stall.start_date ||
                                                             'N/A'
                                                         }
                                                     />
                                                     <DetailRow
-                                                        icon={<Calendar />}
-                                                        label="End Date"
+                                                        icon={
+                                                            <Calendar
+                                                                size={15}
+                                                                className="text-slate-400"
+                                                            />
+                                                        }
+                                                        label="Lease End"
                                                         value={
                                                             stall.end_date ||
                                                             'N/A'
                                                         }
                                                     />
                                                     <DetailRow
-                                                        icon={<Hash />}
+                                                        icon={
+                                                            <Hash
+                                                                size={15}
+                                                                className="text-slate-400"
+                                                            />
+                                                        }
                                                         label="Stall ID"
-                                                        value={`#${stall.stall_id}`}
+                                                        value={
+                                                            stall.stall_id
+                                                                ? `#${stall.stall_id}`
+                                                                : 'N/A'
+                                                        }
                                                     />
                                                 </div>
 
-                                                {/* ACTIONS */}
-                                                <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-                                                    {qr_code && (
-                                                        <Button
-                                                            onClick={() =>
-                                                                downloadQrCode(
-                                                                    stall.stall_number,
-                                                                    stall.stall_id!,
-                                                                )
-                                                            }
-                                                            disabled={
-                                                                downloadingStallId ===
-                                                                stall.stall_id
-                                                            }
-                                                            className="w-full sm:w-auto rounded-lg bg-blue-600 hover:bg-blue-700 text-white border-0 gap-2 font-medium h-9 text-xs"
-                                                        >
-                                                            <Download
-                                                                size={14}
-                                                            />
-                                                            {downloadingStallId ===
-                                                            stall.stall_id
-                                                                ? 'Preparing card…'
-                                                                : 'Download QR Card'}
-                                                        </Button>
-                                                    )}
+                                                {/* Contract Code / Actions */}
+                                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-200/60 dark:border-white/10">
+                                                    <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                                                        <Hash
+                                                            size={14}
+                                                            className="text-slate-400"
+                                                        />
+                                                        <span>
+                                                            Contract ID:
+                                                        </span>
+                                                        <span className="font-mono font-medium text-slate-700 dark:text-slate-300">
+                                                            {stall.rental_id
+                                                                ? `#RENT-${stall.rental_id}`
+                                                                : 'N/A'}
+                                                        </span>
+                                                    </div>
+
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        {stall.termination_request_status ===
+                                                        'pending' ? (
+                                                            <span className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-900/50">
+                                                                Termination
+                                                                Pending Approval
+                                                            </span>
+                                                        ) : (
+                                                            stall.rental_id && (
+                                                                <Button
+                                                                    variant="outline"
+                                                                    size="sm"
+                                                                    className="text-xs text-red-600 dark:text-red-400 border-red-200 dark:border-red-900/50 hover:bg-red-50 dark:hover:bg-red-950/30"
+                                                                    onClick={() => {
+                                                                        setSelectedRentalIdForTermination(
+                                                                            stall.rental_id!,
+                                                                        );
+                                                                        setSelectedStallNumberForTermination(
+                                                                            stall.stall_number ||
+                                                                                null,
+                                                                        );
+                                                                        setIsTerminationDialogOpen(
+                                                                            true,
+                                                                        );
+                                                                    }}
+                                                                >
+                                                                    Request
+                                                                    Contract
+                                                                    Termination
+                                                                </Button>
+                                                            )
+                                                        )}
+
+                                                        {qr_code &&
+                                                            stall.stall_id && (
+                                                                <Button
+                                                                    variant="outline"
+                                                                    size="sm"
+                                                                    className="text-xs text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-900/50 hover:bg-blue-50 dark:hover:bg-blue-950/30 gap-1.5"
+                                                                    disabled={
+                                                                        downloadingStallId ===
+                                                                        stall.stall_id
+                                                                    }
+                                                                    onClick={() =>
+                                                                        downloadQrCode(
+                                                                            stall.stall_number,
+                                                                            stall.stall_id!,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <Download
+                                                                        size={
+                                                                            14
+                                                                        }
+                                                                    />
+                                                                    {downloadingStallId ===
+                                                                    stall.stall_id
+                                                                        ? 'Preparing card…'
+                                                                        : 'Download QR Card'}
+                                                                </Button>
+                                                            )}
+                                                    </div>
                                                 </div>
                                             </div>
                                         ))}
@@ -282,6 +299,12 @@ export default function MyStall() {
                 rentalId={selectedRentalIdForTermination}
                 stallNumber={selectedStallNumberForTermination}
             />
-        </AppSidebarLayout>
+        </>
     );
 }
+
+MyStall.layout = (page: React.ReactNode) => (
+    <AppSidebarLayout breadcrumbs={breadcrumbs}>{page}</AppSidebarLayout>
+);
+
+export default MyStall;

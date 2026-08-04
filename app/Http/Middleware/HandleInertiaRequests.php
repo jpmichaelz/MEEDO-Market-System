@@ -82,6 +82,7 @@ class HandleInertiaRequests extends Middleware
                 ] : null,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'navigationBadges' => Inertia::defer(fn () => app(\App\Services\NavigationBadgeService::class)->getBadgeCounts($user)),
             'flash' => fn () => $this->resolveFlashMessages($request),
         ];
     }

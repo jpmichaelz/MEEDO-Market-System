@@ -122,13 +122,13 @@ class LetterOfIntentController extends Controller
 
                 $letterOfIntent->image_url = asset('storage/'.$letterOfIntent->file_path);
 
-                // Notify all Market Supervisors - optimized to use lazy collection
+                // Notify all Market Supervisors (+ Head)
                 $vendorName = Auth::user()->first_name.' '.Auth::user()->last_name;
-                User::where('role', 'market_supervisor')
-                    ->cursor()
-                    ->each(function ($supervisor) use ($vendorName) {
-                        $supervisor->notify(new NewVendorAlert($vendorName));
-                    });
+                $supervisors = User::where('role', 'market_supervisor')->get();
+                app(\App\Services\NotificationService::class)->send(
+                    new \App\Notifications\LoiSubmittedNotification($vendorName),
+                    $supervisors
+                );
 
                 return response()->json([
                     'success' => true,

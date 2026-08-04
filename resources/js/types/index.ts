@@ -8,5 +8,6 @@ export type SharedData = {
     name: string;
     auth: Auth;
     sidebarOpen: boolean;
+    navigationBadges?: Record<string, number>;
     [key: string]: unknown;
 };

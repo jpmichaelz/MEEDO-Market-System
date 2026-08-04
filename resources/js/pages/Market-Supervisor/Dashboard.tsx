@@ -31,7 +31,7 @@ interface PendingApplication {
     stall_establishment: string;
 }
 
-export default function SupervisorDashboard({
+function SupervisorDashboard({
     stats,
     pendingApplications,
 }: {
@@ -52,7 +52,7 @@ export default function SupervisorDashboard({
         : 'there';
 
     return (
-        <AppSidebarLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Dashboard" />
 
             <div className="p-2 md:p-3 lg:p-4 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
@@ -119,7 +119,14 @@ export default function SupervisorDashboard({
                     </div>
                 </div>
             </div>
-        </AppSidebarLayout>
+        </>
     );
 }
+
+SupervisorDashboard.layout = (page: React.ReactNode) => (
+    <AppSidebarLayout breadcrumbs={breadcrumbs}>{page}</AppSidebarLayout>
+);
+
+export default SupervisorDashboard;
+
 

@@ -1,28 +1,25 @@
-import { Button } from '@/components/ui/button';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 import { Link } from '@inertiajs/react';
-import { ArrowLeftFromLine } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 export default function AuthSplitLayout({ children, title }: AuthLayoutProps) {
     return (
-        <main className="flex min-h-screen flex-col lg:flex-row overflow-hidden">
-            {/* Left Panel - Soft Gray with Form */}
+        <main className="flex min-h-screen flex-col lg:flex-row overflow-hidden relative">
+            {/* Top-Left Back Button with Bluish Background */}
+            <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-20 animate-in fade-in duration-200">
+                <Link
+                    href={home()}
+                    className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-4 py-2 text-xs sm:text-sm font-medium shadow-md shadow-blue-600/25 hover:shadow-lg hover:shadow-blue-600/35 active:scale-95 transition-all duration-200 cursor-pointer"
+                >
+                    <ArrowLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-1" />
+                    <span>Back to Home</span>
+                </Link>
+            </div>
+
+            {/* Left Panel - Soft Gray/Background with Form */}
             <section className="w-full lg:w-1/2 bg-background flex items-center justify-center px-4 py-8 relative">
                 <div className="w-full max-w-xl">
-                    <Link
-                        href={home()}
-                        className="inline-flex items-center text-sm font-medium text-slate-600 hover:text-slate-900 mb-6 transition-colors"
-                    >
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            className="gap-1.5 border-slate-200"
-                        >
-                            <ArrowLeftFromLine className="h-4 w-4" />
-                            <span>Back to Home</span>
-                        </Button>
-                    </Link>
                     <div className="text-center mb-6 flex flex-col items-center">
                         <img
                             src="/Images/Logo.png"

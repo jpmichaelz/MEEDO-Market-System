@@ -60,10 +60,15 @@ class ApplicationProcessorService
      */
     public function notifyMarketSupervisor(Vendor $vendor, RentalApplication $application): void
     {
-        $marketSupervisor = User::where('role', 'market_supervisor')->first();
-        if ($marketSupervisor) {
-            $vendorName = $vendor->first_name.' '.$vendor->last_name;
-            $marketSupervisor->notify(new NewVendorAlert($vendorName));
+        $supervisors = User::where('role', 'market_supervisor')->get();
+        if ($supervisors->isNotEmpty()) {
+            $vendorName = $vendor->full_name;
+            $stallNumber = $application->stall?->stall_number ?? 'Stall';
+            
+            app(\App\Services\NotificationService::class)->send(
+                new \App\Notifications\ApplicationSubmittedNotification($vendorName, $stallNumber),
+                $supervisors
+            );
         }
     }
 }

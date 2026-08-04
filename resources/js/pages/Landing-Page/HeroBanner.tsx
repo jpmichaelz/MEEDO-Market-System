@@ -17,7 +17,7 @@ export default function HeroBanner() {
         <section className="relative overflow-hidden pt-32 pb-20 lg:pt-48 lg:pb-32">
             <div className="absolute inset-0 z-0">
                 <img
-                    src="/Images/herobanner-2.png"
+                    src="/Images/herobanner-2.jpg"
                     alt="Marketplace"
                     className="h-full w-full object-cover object-center"
                 />

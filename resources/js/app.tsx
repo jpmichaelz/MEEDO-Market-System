@@ -28,7 +28,30 @@ createInertiaApp({
         includeCSS: true,
         showSpinner: false,
     },
-    resolve: (name) => resolvePageComponent(`./pages/${name}.tsx`, pages),
+    resolve: async (name) => {
+        const page = (await resolvePageComponent(
+            `./pages/${name}.tsx`,
+            pages,
+        )) as { default: { layout?: unknown } };
+
+        // Exclude unauthenticated auth / public / pending approval pages from default sidebar layout
+        const isPublicOrAuth =
+            name.startsWith('auth/') ||
+            name.startsWith('Landing-Page') ||
+            name === 'welcome' ||
+            name === 'Vendor/PendingApproval';
+
+        if (!isPublicOrAuth && page.default && !page.default.layout) {
+            const AppSidebarLayout = (
+                await import('./layouts/app/app-sidebar-layout')
+            ).default;
+            page.default.layout = (children: React.ReactNode) => (
+                <AppSidebarLayout>{children}</AppSidebarLayout>
+            );
+        }
+
+        return page;
+    },
     setup({ el, App, props }) {
         const root = createRoot(el);
 

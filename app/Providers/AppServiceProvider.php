@@ -36,6 +36,12 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->registerObservers();
         $this->scheduleActivityLogCleanup();
+
+        \Illuminate\Notifications\DatabaseNotification::creating(function ($notification) {
+            if (isset($notification->data['origin_role'])) {
+                $notification->origin_role = $notification->data['origin_role'];
+            }
+        });
     }
 
     protected function configureDefaults(): void
@@ -61,9 +67,14 @@ class AppServiceProvider extends ServiceProvider
     protected function registerObservers(): void
     {
         Vendor::observe(DashboardCacheObserver::class);
+        Vendor::observe(\App\Observers\VendorObserver::class);
         Stall::observe(DashboardCacheObserver::class);
         RentalPayment::observe(DashboardCacheObserver::class);
         StallRental::observe(StallRentalObserver::class);
+
+        \App\Models\LetterOfIntent::observe(\App\Observers\LetterOfIntentObserver::class);
+        \App\Models\RentalApplication::observe(\App\Observers\RentalApplicationObserver::class);
+        \App\Models\RentalBill::observe(\App\Observers\RentalBillObserver::class);
 
         Establishment::observe(ReferenceDataObserver::class);
         Section::observe(ReferenceDataObserver::class);

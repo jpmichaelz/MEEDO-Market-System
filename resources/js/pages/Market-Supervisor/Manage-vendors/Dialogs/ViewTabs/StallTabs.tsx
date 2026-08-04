@@ -1,10 +1,16 @@
-import { AlertTriangle, Calendar, FileText, MapPin, Store } from 'lucide-react';
-import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { getStallStatusSvg } from '@/utils/stallStatus';
-import { TerminateContractDialog, ActiveStallRentalItem } from '../TerminateContractDialog';
-import { TerminationRequestReviewDialog, PendingTerminationRequestItem } from '../TerminationRequestReviewDialog';
+import { AlertTriangle, Calendar, FileText, MapPin, Store } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
 import type { vendor } from '../../type';
+import {
+    ActiveStallRentalItem,
+    TerminateContractDialog,
+} from '../TerminateContractDialog';
+import {
+    PendingTerminationRequestItem,
+    TerminationRequestReviewDialog,
+} from '../TerminationRequestReviewDialog';
 
 function Field({
     icon,
@@ -54,34 +60,53 @@ export const StallTabs = React.memo(function StallTabs({
 }: StallTabsProps) {
     const [terminateDialogOpen, setTerminateDialogOpen] = useState(false);
     const [reviewDialogOpen, setReviewDialogOpen] = useState(false);
-    const [selectedReviewRequest, setSelectedReviewRequest] = useState<PendingTerminationRequestItem | null>(null);
+    const [selectedReviewRequest, setSelectedReviewRequest] =
+        useState<PendingTerminationRequestItem | null>(null);
+
+    const pendingRequestData: PendingTerminationRequestItem | null =
+        (vendor as any)?.pending_termination_request ?? null;
+
+    // Auto-open termination review dialog when vendor has a pending request
+    useEffect(() => {
+        if (pendingRequestData) {
+            setSelectedReviewRequest(pendingRequestData);
+            setReviewDialogOpen(true);
+        }
+    }, [pendingRequestData]);
 
     const stallNumber = vendor?.stall_number ?? vendor?.vendor?.stall_number;
     const stallStatus = vendor?.stall_status ?? 'available';
     const isOccupied = stallStatus === 'occupied';
     const stallImagePath = getStallStatusSvg(stallStatus, isOccupied);
 
-    const fullName = [
-        vendor?.vendor_first_name ?? vendor?.vendor?.first_name ?? '',
-        vendor?.vendor_last_name ?? vendor?.vendor?.last_name ?? '',
-    ].filter(Boolean).join(' ') || 'Vendor';
+    const fullName =
+        [
+            vendor?.vendor_first_name ?? vendor?.vendor?.first_name ?? '',
+            vendor?.vendor_last_name ?? vendor?.vendor?.last_name ?? '',
+        ]
+            .filter(Boolean)
+            .join(' ') || 'Vendor';
 
     // Mock/extracted active rentals list for the dialog
-    const activeStallsData: ActiveStallRentalItem[] = (vendor as any)?.active_stalls ?? (
-        stallNumber ? [{
-            rental_id: (vendor as any)?.rental_id ?? 1,
-            stall_id: (vendor as any)?.stall_id ?? 1,
-            stall_number: stallNumber,
-            establishment_name: vendor?.establishment,
-            monthly_rent: (vendor as any)?.rental_rate ?? 0,
-            outstanding_balance: (vendor as any)?.outstanding_balance ?? 0,
-            has_balance: ((vendor as any)?.outstanding_balance ?? 0) > 0,
-            start_date: (vendor as any)?.start_date ?? 'N/A',
-            end_date: (vendor as any)?.end_date ?? 'N/A',
-        }] : []
-    );
-
-    const pendingRequestData: PendingTerminationRequestItem | null = (vendor as any)?.pending_termination_request ?? null;
+    const activeStallsData: ActiveStallRentalItem[] =
+        (vendor as any)?.active_stalls ??
+        (stallNumber
+            ? [
+                  {
+                      rental_id: (vendor as any)?.rental_id ?? 1,
+                      stall_id: (vendor as any)?.stall_id ?? 1,
+                      stall_number: stallNumber,
+                      establishment_name: vendor?.establishment,
+                      monthly_rent: (vendor as any)?.rental_rate ?? 0,
+                      outstanding_balance:
+                          (vendor as any)?.outstanding_balance ?? 0,
+                      has_balance:
+                          ((vendor as any)?.outstanding_balance ?? 0) > 0,
+                      start_date: (vendor as any)?.start_date ?? 'N/A',
+                      end_date: (vendor as any)?.end_date ?? 'N/A',
+                  },
+              ]
+            : []);
 
     return (
         <div className="flex flex-col gap-3">
@@ -90,7 +115,13 @@ export const StallTabs = React.memo(function StallTabs({
                 <div className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/40 p-3 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2 text-amber-900 dark:text-amber-200">
                         <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
-                        <span>Vendor requested contract termination for <strong>Stall {pendingRequestData.stall_number}</strong>.</span>
+                        <span>
+                            Vendor requested contract termination for{' '}
+                            <strong>
+                                Stall {pendingRequestData.stall_number}
+                            </strong>
+                            .
+                        </span>
                     </div>
                     <Button
                         variant="outline"

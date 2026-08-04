@@ -75,6 +75,16 @@ class RecordRentalPayment
                 ]);
             }
 
+            // Notify Vendor (+ Head) about payment received (Rule 6)
+            $vendorUser = $stallRental->vendor?->user;
+            if ($vendorUser) {
+                $stallNumber = $stallRental->stall?->stall_number ?? 'Stall';
+                app(\App\Services\NotificationService::class)->send(
+                    new \App\Notifications\PaymentReceivedNotification($stallNumber, $amount),
+                    $vendorUser
+                );
+            }
+
             return $payment;
         });
     }

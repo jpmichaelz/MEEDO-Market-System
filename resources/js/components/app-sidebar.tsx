@@ -58,10 +58,14 @@ export function AppSidebar() {
         title: item.label,
         href: item.href,
         icon: item.icon || LayoutGrid,
+        badgeKey: item.badgeKey,
+        badgeVariant: item.badgeVariant,
         children: item.children?.map((child) => ({
             title: child.label,
             href: child.href,
             icon: child.icon,
+            badgeKey: child.badgeKey,
+            badgeVariant: child.badgeVariant,
         })),
     }));
 
@@ -70,7 +74,7 @@ export function AppSidebar() {
             collapsible="icon"
             className="border-r border-sidebar-border bg-sidebar text-sidebar-foreground [&_[data-sidebar=sidebar]]:border-r [&_[data-sidebar=sidebar]]:border-sidebar-border [&_[data-sidebar=sidebar]]:bg-sidebar [&_[data-sidebar=sidebar]]:text-sidebar-foreground"
         >
-            <SidebarHeader className="p-6 mt-4">
+            <SidebarHeader className="p-4 pt-20">
                 {/* Logo - Only show on mobile when sidebar is open */}
                 <div className="flex-shrink-0 py-2 md:hidden">
                     <Link href={home().url}>

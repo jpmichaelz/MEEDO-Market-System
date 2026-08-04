@@ -20,7 +20,7 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Manage Users', href: manageUsers().url },
 ];
 
-export default function ManageUsers() {
+function ManageUsers() {
     const page = usePage<{ initialUsers?: PaginatedUsers }>();
     const initialUsers = useMemo(
         () => page.props.initialUsers?.data || [],
@@ -154,11 +154,11 @@ export default function ManageUsers() {
     };
 
     return (
-        <AppSidebarLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Manage Users" />
 
-            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-3 md:p-5 transition-colors duration-300 w-full min-w-0">
-                <div className="mx-auto max-w-7xl space-y-4 w-full min-w-0">
+            <div className="p-2 sm:p-3 lg:p-4 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-4">
                     {/* Summary Metric Cards */}
                     <ManageUsersMetrics
                         users={users}
@@ -292,6 +292,13 @@ export default function ManageUsers() {
                     setUsers((prevUsers) => prevUsers.filter((u) => u.user_id !== deletedId));
                 }}
             />
-        </AppSidebarLayout>
+        </>
     );
 }
+
+ManageUsers.layout = (page: React.ReactNode) => (
+    <AppSidebarLayout breadcrumbs={breadcrumbs}>{page}</AppSidebarLayout>
+);
+
+export default ManageUsers;
+

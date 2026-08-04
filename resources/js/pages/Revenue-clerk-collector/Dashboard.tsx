@@ -36,10 +36,7 @@ interface RevenueDashboardProps {
     pendingCollection: PendingCollectionItem[];
 }
 
-export default function RevenueDashboard({
-    stats,
-    pendingCollection,
-}: RevenueDashboardProps) {
+function RevenueDashboard({ stats, pendingCollection }: RevenueDashboardProps) {
     const page = usePage<{
         auth: {
             user: {
@@ -75,24 +72,25 @@ export default function RevenueDashboard({
     };
 
     return (
-        <AppSidebarLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Dashboard" />
 
-            <div className="p-2 py-4 md:p-3 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
-                <div className="mx-auto max-w-7xl">
-                    <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-lg dark:shadow-2xl overflow-hidden transition-colors duration-300">
-                        <div className="p-6 space-y-6">
+            <div className="p-2 sm:p-3 lg:p-4 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px]">
+                    <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-sm dark:shadow-xl overflow-hidden transition-colors duration-300">
+                        <div className="p-3 sm:p-4 lg:p-5 space-y-4">
                             <div>
-                                <div className="flex items-center gap-3">
-                                    <h1 className="text-3xl md:text-3xl font-bold text-slate-900 dark:text-white [word-spacing:4px]">
+                                <div className="flex items-center gap-2">
+                                    <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
                                         Hi {first_name}!
                                     </h1>
                                     <img
                                         src="/Images/waving-hand.svg"
-                                        className="w-10 h-10 md:w-12 md:h-12"
+                                        className="w-6 h-6 sm:w-7 sm:h-7"
+                                        alt="Waving hand"
                                     />
                                 </div>
-                                <p className="text-sm text-slate-600 dark:text-gray-400">
+                                <p className="text-xs text-slate-500 dark:text-gray-400 mt-0.5">
                                     Here's an overview of your market operations
                                     today and what you need to attend to.
                                 </p>
@@ -102,7 +100,7 @@ export default function RevenueDashboard({
                                 onExportCSV={handleExportCSV}
                             />
 
-                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
                                 <PendingCollectionList
                                     pendingCollection={pendingCollection}
                                 />
@@ -115,6 +113,12 @@ export default function RevenueDashboard({
                     </div>
                 </div>
             </div>
-        </AppSidebarLayout>
+        </>
     );
 }
+
+RevenueDashboard.layout = (page: React.ReactNode) => (
+    <AppSidebarLayout breadcrumbs={breadcrumbs}>{page}</AppSidebarLayout>
+);
+
+export default RevenueDashboard;

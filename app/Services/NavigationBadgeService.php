@@ -1,0 +1,130 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\LetterOfIntent;
+use App\Models\RentalApplication;
+use App\Models\RentalBill;
+use App\Models\User;
+use App\Models\Vendor;
+use Illuminate\Support\Facades\Cache;
+
+class NavigationBadgeService
+{
+    /**
+     * Cache TTL in seconds (60 seconds).
+     */
+    protected const CACHE_TTL = 60;
+
+    /**
+     * Get sidebar badge counts for a specific user based on their role.
+     *
+     * @return array<string, int>
+     */
+    public function getBadgeCounts(?User $user): array
+    {
+        if (! $user) {
+            return [];
+        }
+
+        $role = $user->role instanceof \BackedEnum ? $user->role->value : (string) $user->role;
+        $cacheKey = "nav_badges_role_{$role}";
+
+        return Cache::remember($cacheKey, self::CACHE_TTL, function () use ($user, $role) {
+            return match ($role) {
+                'market_supervisor', 'supervisor' => $this->getMarketSupervisorBadges(),
+                'head' => $this->getHeadBadges(),
+                'revenue_clerk_collector', 'rcc' => $this->getRccBadges(),
+                'vendor' => $this->getVendorBadges($user),
+                default => [],
+            };
+        });
+    }
+
+    /**
+     * Clear cached navigation badge counts for specific roles.
+     *
+     * @param array<int, string> $roles
+     */
+    public function clearCacheForRoles(array $roles): void
+    {
+        foreach ($roles as $role) {
+            Cache::forget("nav_badges_role_{$role}");
+        }
+    }
+
+    /**
+     * Badge counts for Market Supervisor role.
+     *
+     * @return array<string, int>
+     */
+    protected function getMarketSupervisorBadges(): array
+    {
+        // 1. Pending rental applications needing review/approval
+        $pendingRentalApplications = RentalApplication::query()
+            ->whereIn('application_status', ['pending', 'submitted', 'under_review'])
+            ->count();
+
+        // 2. Payment transactions needing resolution (unpaid, pending, or overdue bills)
+        $pendingPayments = RentalBill::query()
+            ->whereIn('status', ['pending', 'unpaid', 'overdue', 'partial'])
+            ->count();
+
+        // 3. Vendors needing approval or pending Letters of Intent
+        $pendingVendors = Vendor::query()
+            ->where('approval_status', 'pending')
+            ->count();
+
+        $pendingLois = LetterOfIntent::query()
+            ->where('approval_status', 'pending')
+            ->count();
+
+        return [
+            'rentalApplications' => $pendingRentalApplications,
+            'paymentTransactions' => $pendingPayments,
+            'manageVendors' => $pendingVendors + $pendingLois,
+        ];
+    }
+
+    /**
+     * Badge counts for Head role.
+     *
+     * @return array<string, int>
+     */
+    protected function getHeadBadges(): array
+    {
+        $pendingVendors = Vendor::query()
+            ->where('approval_status', 'pending')
+            ->count();
+
+        return [
+            'manageUsers' => $pendingVendors,
+        ];
+    }
+
+    /**
+     * Badge counts for Revenue Clerk Collector role.
+     *
+     * @return array<string, int>
+     */
+    protected function getRccBadges(): array
+    {
+        $unpaidBills = RentalBill::query()
+            ->where('status', 'unpaid')
+            ->count();
+
+        return [
+            'paymentTransactions' => $unpaidBills,
+        ];
+    }
+
+    /**
+     * Badge counts for Vendor role.
+     *
+     * @return array<string, int>
+     */
+    protected function getVendorBadges(User $user): array
+    {
+        return [];
+    }
+}

@@ -48,7 +48,7 @@ type ManageVendorsPageProps = {
     };
 };
 
-export default function ManageVendors() {
+function ManageVendors() {
     const page = usePage<ManageVendorsPageProps>();
     const initialVendors = useMemo(
         () => page.props.initialVendors?.data || [],
@@ -310,7 +310,7 @@ export default function ManageVendors() {
     };
 
     return (
-        <AppSidebarLayout breadcrumbs={breadcrumbs}>
+        <>
             <LoadingStateOverlay
                 isLoading={isExporting}
                 message="Exporting market state..."
@@ -451,6 +451,12 @@ export default function ManageVendors() {
                     setImportResult(null);
                 }}
             />
-        </AppSidebarLayout>
+        </>
     );
 }
+
+ManageVendors.layout = (page: React.ReactNode) => (
+    <AppSidebarLayout breadcrumbs={breadcrumbs}>{page}</AppSidebarLayout>
+);
+
+export default ManageVendors;

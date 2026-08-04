@@ -65,6 +65,15 @@ class UpdateRentalApplicationController extends Controller
                     $validated['occupancy_start_date'],
                     $validated['notes'] ?? null
                 );
+
+                // Send SMS notification to vendor upon rental application approval
+                $vendor = $rentalApplication->vendor;
+                if ($vendor && $vendor->contact_number) {
+                    $firstName = $vendor->first_name ?? $vendor->full_name ?? 'Vendor';
+                    $stallNumber = $rentalApplication->stall?->stall_number ?? 'assigned stall';
+                    $smsMessage = "Hello {$firstName}! 🎉 Your rental application for {$stallNumber} at MEEDO Market System has been approved by the Market Supervisor. Log in to your dashboard to view details.";
+                    app(\App\Services\HttpSmsService::class)->send($vendor->contact_number, $smsMessage);
+                }
             } catch (\Exception $e) {
                 Log::error('Error approving rental application', [
                     'application_id' => $rentalApplication->application_id,

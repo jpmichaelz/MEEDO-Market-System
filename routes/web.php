@@ -120,8 +120,9 @@ Route::middleware(['auth'])->prefix('notifications')->name('notifications.')->gr
         return Inertia::render('Notifications/Index');
     })->name('page');
     Route::get('/unread-count', [NotificationController::class, 'unreadCount'])->name('unread-count');
+    Route::patch('/mark-all-read', [NotificationController::class, 'markAllAsRead'])->name('mark-all-read');
     Route::patch('/{id}/read', [NotificationController::class, 'markAsRead'])->name('mark-read');
-    Route::patch('/{id}', [NotificationController::class, 'delete'])->name('delete');
+    Route::delete('/{id}', [NotificationController::class, 'delete'])->name('delete');
     Route::post('/send-vendor-notification', [NotificationController::class, 'sendVendorNotification'])->name('send-vendor-notification');
     if (app()->environment('local')) {
         Route::post('/test', [NotificationController::class, 'createTest'])->name('test');

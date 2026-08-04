@@ -16,6 +16,10 @@ Schedule::command('billing:update-overdue-bills')
     ->dailyAt('00:00') // Run every day at midnight to check for overdue bills
     ->runInBackground();
 
+Schedule::command('billing:check-due-reminders')
+    ->dailyAt('07:00') // Run every day at 7:00 AM to check 10-day and 5-day due date reminders
+    ->runInBackground();
+
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');

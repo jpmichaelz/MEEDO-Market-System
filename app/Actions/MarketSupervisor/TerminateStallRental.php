@@ -76,10 +76,13 @@ class TerminateStallRental
             // Log activity in ActivityLog / Archive
             MarketSupervisorLogObserver::terminatedStallRental($rental, $terminatedBy->user_id);
 
-            // Send notification to vendor if vendor has a user account
+            // Send notification to vendor (+ Head) if vendor has a user account
             $vendorUser = $rental->vendor?->user;
             if ($vendorUser) {
-                $vendorUser->notify(new ContractTerminatedNotification($rental));
+                app(\App\Services\NotificationService::class)->send(
+                    new ContractTerminatedNotification($rental),
+                    $vendorUser
+                );
             }
 
             Log::info('Stall rental contract terminated', [

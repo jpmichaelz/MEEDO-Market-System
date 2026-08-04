@@ -1,5 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
-import { ArrowLeftFromLine, Eye, EyeOff, Lock, User } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Lock, User } from 'lucide-react';
 import { useState } from 'react';
 
 import LoginProcessing from '@/components/auth/LoginComponents/LoginProcessing';
@@ -40,6 +40,17 @@ export default function Login({
                 />
             </Head>
             <div className="relative flex min-h-svh items-center justify-center overflow-hidden px-2 py-4 sm:px-4 sm:py-6">
+                {/* Modern & Simple Back button */}
+                <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-30 animate-in fade-in duration-200">
+                    <Link
+                        href={home()}
+                        className="group inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-xs sm:text-sm font-medium text-white shadow-sm backdrop-blur-md hover:bg-white/20 hover:border-white/30 active:scale-95 transition-all duration-200 cursor-pointer"
+                    >
+                        <ArrowLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-1" />
+                        <span>Back to Home</span>
+                    </Link>
+                </div>
+
                 <Form {...store.form()} resetOnSuccess={['password']}>
                     {({ processing, errors }) => {
                         const errorMessage = errors.username || errors.password;
@@ -75,24 +86,8 @@ export default function Login({
                                 </div>
 
                                 <div className="relative w-full max-w-4xl scale-[0.85] sm:scale-[0.9] animate-in fade-in zoom-in-95 duration-200">
-                                    {/* Two-column layout */}
+                                    {/* Two-column layout container */}
                                     <div className="shadow-2xl shadow-blue-900/50 flex flex-col gap-4 sm:gap-6 rounded-2xl border border-gray-400 bg-white p-4 sm:p-6 lg:flex-row relative">
-                                        {/* Back button in top left of container */}
-                                        <Link
-                                            href={home()}
-                                            className="absolute top-4 left-4 z-10 sm:top-6 sm:left-6 animate-in fade-in duration-150"
-                                        >
-                                            <Button
-                                                type="button"
-                                                variant="outline"
-                                                className="rounded-lg border border-slate-300 hover:bg-slate-100 h-10 text-sm font-medium cursor-pointer transition-colors px-3 sm:px-4"
-                                            >
-                                                <ArrowLeftFromLine className="mr-1.5 h-4 w-4" />
-                                                <span className="hidden sm:inline">
-                                                    Back
-                                                </span>
-                                            </Button>
-                                        </Link>
                                         {/* Left column - Logo and branding */}
                                         <div className="relative flex flex-1 flex-col items-center justify-center gap-3 sm:gap-4 rounded-l-2xl p-4 sm:p-6 lg:p-8 text-white bg-gradient-to-br from-[#1e3a8a] to-[#2563eb] overflow-hidden lg:rounded-l-2xl rounded-2xl animate-in fade-in duration-200">
                                             <Link

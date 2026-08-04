@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'httpsms' => [
+        'api_key' => env('HTTPSMS_API_KEY'),
+        'phone_number' => env('HTTPSMS_PHONE_NUMBER'),
+    ],
+
 ];

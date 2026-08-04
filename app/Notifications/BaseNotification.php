@@ -28,6 +28,7 @@ class BaseNotification extends Notification
     {
         return array_merge([
             'type' => $this->type,
+            'origin_role' => $this->getOriginRole(),
         ], $this->data, [
             'title' => $this->getTitle(),
             'message' => $this->getMessage(),
@@ -35,6 +36,11 @@ class BaseNotification extends Notification
             'url' => $this->getUrl(),
             'priority' => $this->getPriority(),
         ]);
+    }
+
+    protected function getOriginRole(): ?string
+    {
+        return $this->data['origin_role'] ?? null;
     }
 
     protected function getTitle(): string

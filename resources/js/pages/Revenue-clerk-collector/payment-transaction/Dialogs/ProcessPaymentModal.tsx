@@ -6,7 +6,6 @@ import {
     CreditCard,
     FileText,
     QrCode,
-    Receipt,
     User,
     Wallet,
 } from 'lucide-react';
@@ -34,7 +33,7 @@ interface ProcessPaymentModalProps {
 }
 
 interface MethodOption {
-    id: 'cash' | 'gcash' | 'bank_transfer' | 'check';
+    id: 'cash' | 'gcash' | 'bank_transfer';
     label: string;
     description: string;
     icon: ComponentType<{ className?: string }>;
@@ -58,12 +57,6 @@ const PAYMENT_METHODS: MethodOption[] = [
         label: 'Bank Transfer',
         description: 'Online bank deposit/wire',
         icon: Building2,
-    },
-    {
-        id: 'check',
-        label: 'Check',
-        description: 'Bank cheque payment',
-        icon: Receipt,
     },
 ];
 
@@ -256,7 +249,7 @@ export default function ProcessPaymentModal({
                                 <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">
                                     Payment Method
                                 </label>
-                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                <div className="grid grid-cols-3 gap-2">
                                     {PAYMENT_METHODS.map((method) => {
                                         const Icon = method.icon;
                                         const isSelected =
@@ -272,25 +265,23 @@ export default function ProcessPaymentModal({
                                                         method.id,
                                                     )
                                                 }
-                                                className={`flex flex-col items-start p-3 text-left rounded-xl border transition-all ${
+                                                className={`relative flex flex-col items-center justify-center p-2.5 sm:p-3 text-center rounded-xl border transition-all ${
                                                     isSelected
                                                         ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-500 dark:border-emerald-500 shadow-xs ring-1 ring-emerald-500/30'
                                                         : 'bg-white dark:bg-[#0B0D14] border-gray-200 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700'
                                                 }`}
                                             >
-                                                <div className="flex items-center justify-between w-full mb-1.5">
-                                                    <div
-                                                        className={`p-1.5 rounded-lg ${
-                                                            isSelected
-                                                                ? 'bg-emerald-500 text-white'
-                                                                : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400'
-                                                        }`}
-                                                    >
-                                                        <Icon className="w-4 h-4" />
-                                                    </div>
-                                                    {isSelected && (
-                                                        <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                                                    )}
+                                                {isSelected && (
+                                                    <CheckCircle2 className="absolute top-2 right-2 w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                                )}
+                                                <div
+                                                    className={`p-2 rounded-lg mb-1.5 ${
+                                                        isSelected
+                                                            ? 'bg-emerald-500 text-white'
+                                                            : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400'
+                                                    }`}
+                                                >
+                                                    <Icon className="w-4 h-4" />
                                                 </div>
                                                 <span
                                                     className={`text-xs font-semibold ${
@@ -309,7 +300,7 @@ export default function ProcessPaymentModal({
                                     })}
                                 </div>
                                 {errors.paymentMethod && (
-                                    <p className="text-xs text-red-500 mt-1">
+                                    <p className="text-xs text-red-500 mt-1 text-center">
                                         {errors.paymentMethod}
                                     </p>
                                 )}

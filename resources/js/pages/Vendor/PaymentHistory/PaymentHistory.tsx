@@ -15,7 +15,7 @@ interface PageProps {
     [key: string]: unknown;
 }
 
-export default function PaymentHistory() {
+function PaymentHistory() {
     const { active_stalls = [] } = usePage<PageProps>().props;
     const [selectedStall, setSelectedStall] = useState<ActiveStall | null>(
         null,
@@ -80,14 +80,10 @@ export default function PaymentHistory() {
     }, [active_stalls, stallSearch, statusFilter]);
 
     return (
-        <AppSidebarLayout
-            breadcrumbs={[
-                { title: 'Payment History', href: '/vendor/payment-history' },
-            ]}
-        >
+        <>
             <Head title="Payment History" />
-            <div className="min-h-screen bg-slate-100 dark:bg-gray-900 p-2 sm:p-4 transition-colors duration-300">
-                <div className="mx-auto max-w-7xl space-y-6">
+            <div className="p-2 sm:p-3 lg:p-4 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-6">
                     <div className="rounded-2xl bg-white/90 dark:bg-gray-800/90 p-4 shadow-xl border border-white/20 dark:border-gray-700/30 backdrop-blur-xl transition-all duration-300">
                         <div className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 border border-blue-200 dark:border-blue-700/30 rounded-xl p-4 sm:p-6 mb-4 sm:mb-6">
                             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -131,6 +127,17 @@ export default function PaymentHistory() {
                 selectedStall={selectedStall}
                 onClose={() => setSelectedStall(null)}
             />
-        </AppSidebarLayout>
+        </>
     );
 }
+
+const breadcrumbs = [
+    { title: 'Payment History', href: '/vendor/payment-history' },
+];
+
+PaymentHistory.layout = (page: React.ReactNode) => (
+    <AppSidebarLayout breadcrumbs={breadcrumbs}>{page}</AppSidebarLayout>
+);
+
+export default PaymentHistory;
+

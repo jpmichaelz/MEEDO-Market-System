@@ -1,3 +1,4 @@
+import { NavBadge } from '@/components/sidebar/NavBadge';
 import {
     SidebarGroup,
     SidebarGroupLabel,
@@ -11,14 +12,15 @@ import {
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { prepareOptimisticNavigation } from '@/lib/optimistic-navigation';
-import type { NavItem } from '@/types';
+import type { NavItem, SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 export function NavMain({ items = [] }: { items: NavItem[] }) {
     const { isCurrentUrl } = useCurrentUrl();
-    const { url } = usePage();
+    const { url, props } = usePage<SharedData>();
+    const navigationBadges = props.navigationBadges || {};
 
     const [expandedItems, setExpandedItems] = useState<Set<string>>(() => {
         try {
@@ -98,17 +100,20 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                     const isActive = item.href
                         ? isCurrentUrl(item.href)
                         : false;
+                    const badgeCount = item.badgeKey
+                        ? navigationBadges[item.badgeKey]
+                        : undefined;
 
                     const buttonClasses = `
                         flex items-center rounded-lg transition-all duration-200 w-full relative overflow-hidden cursor-pointer
                         ${
                             isActive
                                 ? '!bg-blue-600 !text-white shadow-lg shadow-blue-500/25 border border-blue-500/20'
-                                : 'text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:hover:text-blue-400 hover:shadow-md hover:scale-[1.02] border border-transparent hover:border-blue-200 dark:hover:border-blue-800'
+                                : 'text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:hover:text-blue-400 hover:shadow-md border border-transparent hover:border-blue-200 dark:hover:border-blue-800'
                         }
                         group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:gap-0
-                        group-data-[state=open]:px-3 group-data-[state=open]:py-2 group-data-[state=open]:gap-2
-                        px-3 py-2 gap-2
+                        group-data-[state=open]:px-2.5 group-data-[state=open]:py-1.5 group-data-[state=open]:gap-1.5
+                        px-2.5 py-1.5 gap-1.5
                     `;
 
                     return (
@@ -125,32 +130,38 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                                         tooltip={{ children: item.title }}
                                         className={buttonClasses}
                                     >
-                                        {item.icon && (
-                                            <item.icon className="h-5 w-5 shrink-0" />
-                                        )}
+                                        <div className="relative inline-flex items-center justify-center shrink-0">
+                                            {item.icon && (
+                                                <item.icon className="h-4 w-4 shrink-0" />
+                                            )}
+                                            <NavBadge
+                                                count={badgeCount}
+                                                variant={item.badgeVariant}
+                                            />
+                                        </div>
                                         <div className="flex flex-col leading-tight text-left group-data-[collapsible=icon]:hidden">
-                                            <span className="font-semibold text-xs leading-none">
+                                            <span className="font-semibold text-[11px] leading-none">
                                                 {item.title}
                                             </span>
                                             {item.description && (
                                                 <span
-                                                    className={`text-[10px] mt-1 ${isActive ? 'text-blue-100' : 'text-slate-500 dark:text-slate-400'}`}
+                                                    className={`text-[9px] mt-0.5 ${isActive ? 'text-blue-100' : 'text-slate-500 dark:text-slate-400'}`}
                                                 >
                                                     {item.description}
                                                 </span>
                                             )}
                                         </div>
-                                        <div className="ml-auto group-data-[collapsible=icon]:hidden">
+                                        <div className="ml-auto flex items-center group-data-[collapsible=icon]:hidden">
                                             {isExpanded ? (
-                                                <ChevronDown className="h-3.5 w-3.5" />
+                                                <ChevronDown className="h-3 w-3" />
                                             ) : (
-                                                <ChevronRight className="h-3.5 w-3.5" />
+                                                <ChevronRight className="h-3 w-3" />
                                             )}
                                         </div>
                                     </SidebarMenuButton>
 
                                     {isExpanded && (
-                                        <SidebarMenuSub className="ml-4 border-l border-blue-200 dark:border-blue-800 pl-2 mt-1 gap-1 group-data-[collapsible=icon]:hidden">
+                                        <SidebarMenuSub className="ml-3 border-l border-blue-200 dark:border-blue-800 pl-1.5 mt-0.5 gap-0.5 group-data-[collapsible=icon]:hidden">
                                             {item.children?.map((child) => (
                                                 <SidebarMenuSubItem
                                                     key={child.title}
@@ -176,18 +187,33 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                                                                     child.href,
                                                                 )
                                                             }
-                                                            className={`px-2 py-1 rounded-md text-xs transition-all duration-200 flex items-center gap-2 ${
+                                                            className={`px-2 py-0.5 rounded-md text-[11px] transition-all duration-200 flex items-center gap-1.5 ${
                                                                 child.href &&
                                                                 isCurrentUrl(
                                                                     child.href,
                                                                 )
-                                                                    ? 'text-blue-600 dark:text-blue-400 font-medium bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800'
+                                                                    ? 'text-blue-600 dark:text-blue-400 font-semibold bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800'
                                                                     : 'text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20'
                                                             }`}
                                                         >
-                                                            {child.icon && (
-                                                                <child.icon className="h-3.5 w-3.5 shrink-0 opacity-80" />
-                                                            )}
+                                                            <div className="relative inline-flex items-center justify-center shrink-0">
+                                                                {child.icon && (
+                                                                    <child.icon className="h-3 w-3 shrink-0 opacity-80" />
+                                                                )}
+                                                                {child.badgeKey && (
+                                                                    <NavBadge
+                                                                        count={
+                                                                            navigationBadges[
+                                                                                child
+                                                                                    .badgeKey
+                                                                            ]
+                                                                        }
+                                                                        variant={
+                                                                            child.badgeVariant
+                                                                        }
+                                                                    />
+                                                                )}
+                                                            </div>
                                                             <span>
                                                                 {child.title}
                                                             </span>
@@ -215,16 +241,22 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                                         }
                                         className="flex items-center w-full justify-start group-data-[collapsible=icon]:justify-center"
                                     >
-                                        {item.icon && (
-                                            <item.icon className="h-5 w-5 shrink-0" />
-                                        )}
+                                        <div className="relative inline-flex items-center justify-center shrink-0">
+                                            {item.icon && (
+                                                <item.icon className="h-4 w-4 shrink-0" />
+                                            )}
+                                            <NavBadge
+                                                count={badgeCount}
+                                                variant={item.badgeVariant}
+                                            />
+                                        </div>
                                         <div className="flex flex-col ml-2 leading-tight text-left group-data-[collapsible=icon]:hidden">
-                                            <span className="font-semibold text-xs leading-none">
+                                            <span className="font-semibold text-[11px] leading-none">
                                                 {item.title}
                                             </span>
                                             {item.description && (
                                                 <span
-                                                    className={`text-[10px] mt-1 ${isActive ? 'text-blue-100' : 'text-slate-500 dark:text-slate-400'}`}
+                                                    className={`text-[9px] mt-0.5 ${isActive ? 'text-blue-100' : 'text-slate-500 dark:text-slate-400'}`}
                                                 >
                                                     {item.description}
                                                 </span>

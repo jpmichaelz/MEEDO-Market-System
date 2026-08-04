@@ -174,18 +174,27 @@ class VendorController extends Controller
     {
         $auth = Auth::user();
 
-        if ($auth->role !== UserRole::SUPERVISOR) {
+        if ($auth->role !== UserRole::SUPERVISOR && $auth->role !== UserRole::HEAD) {
             abort(403, 'Unauthorized action.');
         }
 
-        $vendor = User::with(['vendor', 'vendor.letterOfIntent.reviewer'])
+        $user = User::with([
+            'vendor',
+            'vendor.letterOfIntent.reviewer',
+            'vendor.stallRentals.stall.establishment',
+        ])
             ->leftJoin('vendors', 'users.user_id', '=', 'vendors.user_id')
             ->leftJoin('rental_applications', 'rental_applications.vendor_id', '=', 'vendors.vendor_id')
             ->leftJoin('stalls', 'stalls.stall_id', '=', 'rental_applications.stall_id')
             ->leftJoin('establishments', 'establishments.id', '=', 'stalls.establishment_id')
             ->where('role', UserRole::VENDOR)
+            ->where(function ($query) use ($id) {
+                $query->where('users.user_id', $id)
+                    ->orWhere('vendors.vendor_id', $id);
+            })
             ->select(
                 'users.*',
+                'vendors.vendor_id',
                 'vendors.contact_number',
                 'vendors.first_name as vendor_first_name',
                 'vendors.last_name as vendor_last_name',
@@ -207,9 +216,49 @@ class VendorController extends Controller
                 'rental_applications.application_status as rental_status',
                 DB::raw('TIMESTAMPDIFF(YEAR, vendors.birthdate, CURDATE()) as age')
             )
-            ->findOrFail($id);
+            ->firstOrFail();
 
-        return response()->json($vendor);
+        $rentals = $user->vendor?->stallRentals ?? collect();
+
+        $activeStalls = $rentals
+            ->where('rental_status', 'active')
+            ->map(function ($sr) {
+                return [
+                    'rental_id' => $sr->rental_id,
+                    'stall_id' => $sr->stall_id,
+                    'stall_number' => $sr->stall?->stall_number ?? 'N/A',
+                    'establishment_name' => $sr->stall?->establishment?->name ?? 'N/A',
+                    'monthly_rent' => (float) $sr->monthly_rent,
+                    'outstanding_balance' => (float) $sr->current_balance,
+                    'has_balance' => (float) $sr->current_balance > 0,
+                    'start_date' => $sr->start_date ? $sr->start_date->format('M d, Y') : 'N/A',
+                    'end_date' => $sr->end_date ? $sr->end_date->format('M d, Y') : 'N/A',
+                ];
+            })->values()->toArray();
+
+        $pendingTerm = $rentals
+            ->where('termination_request_status', 'pending')
+            ->first();
+
+        $pendingTerminationRequest = $pendingTerm ? [
+            'rental_id' => $pendingTerm->rental_id,
+            'stall_id' => $pendingTerm->stall_id,
+            'stall_number' => $pendingTerm->stall?->stall_number ?? 'N/A',
+            'vendor_name' => trim(($user->vendor?->first_name ?? $user->first_name ?? '').' '.($user->vendor?->last_name ?? $user->last_name ?? '')),
+            'vendor_id' => $user->vendor?->vendor_id ?? $user->user_id,
+            'requested_at' => $pendingTerm->termination_requested_at ? $pendingTerm->termination_requested_at->format('M d, Y g:i A') : 'N/A',
+            'reason' => $pendingTerm->termination_reason ?? 'voluntary',
+            'notes' => $pendingTerm->termination_notes,
+            'outstanding_balance' => (float) $pendingTerm->current_balance,
+        ] : null;
+
+        $user->active_stalls = $activeStalls;
+        $user->pending_termination_request = $pendingTerminationRequest;
+        if ($request->wantsJson() || $request->ajax() || $request->header('X-Requested-With') === 'XMLHttpRequest') {
+            return response()->json($user);
+        }
+
+        return redirect()->route('market-supervisor.manage-vendors.index', ['viewVendorId' => $id]);
     }
 
     /**

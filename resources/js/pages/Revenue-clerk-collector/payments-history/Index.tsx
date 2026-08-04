@@ -10,7 +10,7 @@ const breadcrumbs = [
     { title: 'Payments History', href: '/rcc/payments-history' },
 ];
 
-export default function PaymentsHistory() {
+function PaymentsHistory() {
     const page = usePage<{ vendors: VendorPaymentRow[] }>();
     const initialVendors = useMemo(
         () => page.props.vendors || [],
@@ -64,11 +64,11 @@ export default function PaymentsHistory() {
     });
 
     return (
-        <AppSidebarLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Payments History" />
 
-            <div className="min-h-screen bg-slate-50 dark:bg-[#0F111A] text-slate-900 dark:text-white p-4 md:p-6 transition-colors duration-300 w-full min-w-0">
-                <div className="mx-auto max-w-7xl space-y-3 sm:space-y-4 md:space-y-6 w-full min-w-0">
+            <div className="bg-slate-50 dark:bg-[#0F111A] text-slate-900 dark:text-white p-2 sm:p-3 md:p-4 transition-colors duration-300 w-full min-w-0">
+                <div className="mx-auto max-w-[1600px] space-y-3 sm:space-y-4 md:space-y-6 w-full min-w-0">
                     {/* Main unified container – everything list-related */}
                     <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-lg dark:shadow-2xl overflow-hidden transition-colors duration-300 w-full min-w-0">
                         {/* Header Section - Responsive padding and sizing */}
@@ -107,6 +107,13 @@ export default function PaymentsHistory() {
                     </div>
                 </div>
             </div>
-        </AppSidebarLayout>
+        </>
     );
 }
+
+PaymentsHistory.layout = (page: React.ReactNode) => (
+    <AppSidebarLayout breadcrumbs={breadcrumbs}>{page}</AppSidebarLayout>
+);
+
+export default PaymentsHistory;
+

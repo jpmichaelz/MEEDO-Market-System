@@ -1,6 +1,6 @@
+import SystemLogo from '@/pages/Landing-Page/SystemLogo';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useEffect } from 'react';
-import SystemLogo from '@/pages/Landing-Page/SystemLogo';
 
 interface LoginProcessingProps {
     processing: boolean;
@@ -31,7 +31,7 @@ export default function LoginProcessing({
 
     return (
         <div
-            className={`${absolute ? 'absolute' : 'fixed'} inset-0 z-100 flex items-center justify-center bg-white/95 backdrop-blur-md animate-in fade-in duration-200`}
+            className={`${absolute ? 'absolute' : 'fixed'} inset-0 z-[100] flex items-center justify-center bg-white/95 backdrop-blur-md animate-in fade-in duration-200`}
         >
             <div className="flex flex-col items-center gap-6 animate-in zoom-in-95 duration-300 max-w-sm px-6 text-center">
                 {/* Logo */}

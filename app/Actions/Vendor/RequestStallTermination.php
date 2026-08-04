@@ -41,16 +41,12 @@ class RequestStallTermination
                 'termination_request_rejection_reason' => null, // reset any previous rejection
             ]);
 
-            // Notify supervisor assigned to vendor, or all market supervisors if unassigned
-            $supervisorUser = $rental->vendor?->supervisor;
-            if ($supervisorUser) {
-                $supervisorUser->notify(new TerminationRequestNotification($rental));
-            } else {
-                $supervisors = User::where('role', 'market_supervisor')->get();
-                foreach ($supervisors as $sup) {
-                    $sup->notify(new TerminationRequestNotification($rental));
-                }
-            }
+            // Notify all market supervisors (+ Head)
+            $supervisors = User::where('role', 'market_supervisor')->get();
+            app(\App\Services\NotificationService::class)->send(
+                new TerminationRequestNotification($rental),
+                $supervisors
+            );
 
             Log::info('Vendor requested stall rental contract termination', [
                 'rental_id' => $rental->rental_id,

@@ -30,7 +30,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 type ScanStatus = 'idle' | 'scanning' | 'success';
 
-export default function QRCodeScanner() {
+function QRCodeScanner() {
     const [status, setStatus] = useState<ScanStatus>('idle');
     const [error, setError] = useState<string | null>(null);
     const [scannedVendor, setScannedVendor] = useState<VendorQrPayload | null>(
@@ -232,11 +232,11 @@ export default function QRCodeScanner() {
     };
 
     return (
-        <AppSidebarLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Scan Stall QR" />
 
-            <div className="min-h-[calc(100vh-4rem)] bg-gray-50 p-3 sm:p-6 dark:bg-[#0B0D14]">
-                <div className="mx-auto max-w-7xl">
+            <div className="p-2 sm:p-3 lg:p-4 bg-slate-100 dark:bg-gray-900 transition-colors duration-300 min-h-[calc(100vh-4rem)]">
+                <div className="mx-auto max-w-[1600px]">
                     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[340px_1fr]">
                         {/* LEFT COLUMN: Controls & Header Panel */}
                         <div className="space-y-4">
@@ -467,6 +467,13 @@ export default function QRCodeScanner() {
                     </div>
                 </div>
             </div>
-        </AppSidebarLayout>
+        </>
     );
 }
+
+QRCodeScanner.layout = (page: React.ReactNode) => (
+    <AppSidebarLayout breadcrumbs={breadcrumbs}>{page}</AppSidebarLayout>
+);
+
+export default QRCodeScanner;
+

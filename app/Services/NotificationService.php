@@ -12,55 +12,36 @@ use Illuminate\Support\Facades\Notification;
 class NotificationService
 {
     /**
-     * Send a notification to specific users
+     * Send notification to recipients and automatically include Head role users.
+     *
+     * @param BaseNotification $notification
+     * @param User|Collection|array $recipients
      */
-    public function sendToUsers(BaseNotification $notification, array $userIds): void
+    public function send(BaseNotification $notification, mixed $recipients): void
     {
-        $users = User::whereIn('user_id', $userIds)->get();
-        Notification::send($users, $notification);
+        $targetUsers = match (true) {
+            $recipients instanceof User => collect([$recipients]),
+            $recipients instanceof Collection => $recipients,
+            is_array($recipients) => collect($recipients),
+            default => collect(),
+        };
+
+        // Always include Head users so Head receives all system notifications
+        $headUsers = User::where('role', 'head')->get();
+        $allNotifiables = $targetUsers->concat($headUsers)->unique('user_id');
+
+        if ($allNotifiables->isNotEmpty()) {
+            Notification::send($allNotifiables, $notification);
+        }
     }
 
     /**
-     * Send notification to users by role
+     * Send notification to all users of a specific role (+ Head).
      */
     public function sendToRole(BaseNotification $notification, string $role): void
     {
         $users = User::where('role', $role)->get();
-        Notification::send($users, $notification);
-    }
-
-    /**
-     * Send notification to multiple roles
-     */
-    public function sendToRoles(BaseNotification $notification, array $roles): void
-    {
-        $users = User::whereIn('role', $roles)->get();
-        Notification::send($users, $notification);
-    }
-
-    /**
-     * Send notification to all users
-     */
-    public function sendToAll(BaseNotification $notification): void
-    {
-        $users = User::all();
-        Notification::send($users, $notification);
-    }
-
-    /**
-     * Send system alert notification
-     */
-    public function sendSystemAlert(array $alertData): void
-    {
-        $notification = new SystemAlertNotification($alertData);
-
-        if (isset($alertData['target_roles'])) {
-            $this->sendToRoles($notification, $alertData['target_roles']);
-        } elseif (isset($alertData['target_users'])) {
-            $this->sendToUsers($notification, $alertData['target_users']);
-        } else {
-            $this->sendToAll($notification);
-        }
+        $this->send($notification, $users);
     }
 
     /**
@@ -72,13 +53,16 @@ class NotificationService
     }
 
     /**
-     * Get notifications for a user with role-based filtering
+     * Get notifications for a user with role & origin_role filtering
      */
     public function getUserNotifications(User $user, int $limit = 20, array $filters = []): Collection
     {
         $query = $user->notifications()->latest();
 
-        // Apply filters
+        if (! empty($filters['origin_role'])) {
+            $query->where('origin_role', $filters['origin_role']);
+        }
+
         if (isset($filters['type'])) {
             $query->where('type', $filters['type']);
         }
@@ -89,14 +73,6 @@ class NotificationService
             } else {
                 $query->whereNull('read_at');
             }
-        }
-
-        if (isset($filters['date_from'])) {
-            $query->where('created_at', '>=', $filters['date_from']);
-        }
-
-        if (isset($filters['date_to'])) {
-            $query->where('created_at', '<=', $filters['date_to']);
         }
 
         return $query->limit($limit)->get();
@@ -124,16 +100,5 @@ class NotificationService
     public function markAllAsRead(User $user): int
     {
         return $user->unreadNotifications()->update(['read_at' => now()]);
-    }
-
-    /**
-     * Delete old notifications (older than specified days)
-     */
-    public function cleanupOldNotifications(int $days = 90): int
-    {
-        $cutoffDate = now()->subDays($days);
-
-        return DatabaseNotification::where('created_at', '<', $cutoffDate)
-            ->delete();
     }
 }

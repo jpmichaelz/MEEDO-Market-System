@@ -1,3 +1,4 @@
+import { router } from '@inertiajs/react';
 import axios from 'axios';
 import { toast } from 'sonner';
 
@@ -23,6 +24,7 @@ export class ApprovalHandler {
             if (response.data.success) {
                 toast.success('Letter of Intent approved successfully!');
                 onSuccess?.();
+                router.reload({ only: ['navigationBadges'] });
             }
         } catch (error) {
             console.error('Approval error:', error);
