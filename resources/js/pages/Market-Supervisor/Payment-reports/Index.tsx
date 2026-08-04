@@ -1,3 +1,5 @@
+import { DataTable } from '@/components/ui/data-table';
+import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import { Head, usePage } from '@inertiajs/react';
 import {
     Download,
@@ -6,8 +8,6 @@ import {
     SlidersHorizontal,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { DataTable } from '@/components/ui/data-table';
-import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import { occupancyColumns, paymentColumns } from './columns';
 import { BulkActions } from './components/BulkActions';
 import { EstablishmentOccupancyChart } from './components/EstablishmentOccupancyChart';
@@ -65,7 +65,7 @@ export default function PaymentReports() {
     }, [stalls, establishmentFilter, sectionFilter]);
 
     return (
-        <AppSidebarLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Reports & Analytics" />
 
             {/* Print Styling Rules */}
@@ -144,7 +144,9 @@ export default function PaymentReports() {
                                         </span>
                                     </div>
                                     <p className="mt-0.5 text-xs sm:text-sm font-medium text-blue-700/80 dark:text-blue-300/80">
-                                        System-wide market revenue, stall occupancy performance, and collection analytics.
+                                        System-wide market revenue, stall
+                                        occupancy performance, and collection
+                                        analytics.
                                     </p>
                                 </div>
 
@@ -247,11 +249,16 @@ export default function PaymentReports() {
                                                     All Establishments
                                                 </option>
                                                 {establishments.map((est) => (
-                                                    <option key={est} value={est}>
+                                                    <option
+                                                        key={est}
+                                                        value={est}
+                                                    >
                                                         {est
                                                             .replace(/_/g, ' ')
-                                                            .replace(/\b\w/g, (c) =>
-                                                                c.toUpperCase(),
+                                                            .replace(
+                                                                /\b\w/g,
+                                                                (c) =>
+                                                                    c.toUpperCase(),
                                                             )}
                                                     </option>
                                                 ))}
@@ -364,6 +371,10 @@ export default function PaymentReports() {
                     </div>
                 </div>
             </div>
-        </AppSidebarLayout>
+        </>
     );
 }
+
+PaymentReports.layout = (page: React.ReactNode) => (
+    <AppSidebarLayout breadcrumbs={breadcrumbs}>{page}</AppSidebarLayout>
+);

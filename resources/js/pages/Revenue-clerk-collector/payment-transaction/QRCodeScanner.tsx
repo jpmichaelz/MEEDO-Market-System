@@ -38,7 +38,7 @@ function QRCodeScanner() {
     );
     const [scanTime, setScanTime] = useState<string | null>(null);
     const [facingMode, setFacingMode] = useState<'environment' | 'user'>(
-        'user',
+        'environment',
     );
     const [availableCameras, setAvailableCameras] = useState<
         Array<{ id: string; label: string }>
@@ -46,185 +46,154 @@ function QRCodeScanner() {
     const [selectedCameraId, setSelectedCameraId] = useState<string>('');
 
     const scannerRef = useRef<Html5Qrcode | null>(null);
+    const activeInvocationRef = useRef<number>(0);
+    const lastInvalidQrRef = useRef<string | null>(null);
 
-    // Fetch cameras on mount
+    // 1. Fetch cameras once on mount to populate available cameras dropdown without causing startCamera re-declarations
     useEffect(() => {
+        let isMounted = true;
         Html5Qrcode.getCameras()
-            .then((cameras) => {
-                if (cameras && cameras.length > 0) {
-                    setAvailableCameras(cameras);
+            .then((devices) => {
+                if (isMounted && devices && devices.length > 0) {
+                    setAvailableCameras(devices);
                 }
             })
             .catch(() => {});
-    }, []);
-
-    const startScanner = useCallback(
-        async (mode: 'environment' | 'user', cameraId?: string) => {
-            try {
-                setError(null);
-                setStatus('scanning');
-                setScannedVendor(null);
-
-                // Clean up existing scanner instance if any
-                if (scannerRef.current) {
-                    try {
-                        if (scannerRef.current.isScanning) {
-                            await scannerRef.current.stop();
-                        }
-                    } catch {
-                        // Ignore stop error
-                    }
-                    scannerRef.current = null;
-                }
-
-                const scanner = new Html5Qrcode('qr-reader');
-                scannerRef.current = scanner;
-
-                const qrCodeSuccessCallback = (decodedText: string) => {
-                    const payload = parseVendorQr(decodedText);
-                    if (!payload) {
-                        setError(
-                            'Invalid vendor QR code. Please scan a valid MEEDO vendor QR.',
-                        );
-                        return;
-                    }
-                    setScannedVendor(payload);
-                    setScanTime(
-                        new Date().toLocaleTimeString([], {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                            second: '2-digit',
-                        }),
-                    );
-                    setStatus('success');
-                    setError(null);
-
-                    // Safely stop scanner
-                    if (scanner.isScanning) {
-                        scanner.stop().catch(() => {});
-                    }
-                };
-
-                const qrCodeErrorCallback = (errorMessage: string) => {
-                    if (
-                        !errorMessage.includes('No QR code found') &&
-                        !errorMessage.includes('NotFoundException') &&
-                        !errorMessage.includes('IndexSizeError') &&
-                        !errorMessage.includes('getImageData')
-                    ) {
-                        console.warn('QR scan error:', errorMessage);
-                    }
-                };
-
-                const config = {
-                    fps: 10,
-                    qrbox: { width: 240, height: 240 },
-                    aspectRatio: 1.0,
-                };
-
-                // Strategy A: If user explicitly selected a camera ID from dropdown
-                if (cameraId) {
-                    await scanner.start(
-                        cameraId,
-                        config,
-                        qrCodeSuccessCallback,
-                        qrCodeErrorCallback,
-                    );
-                    return;
-                }
-
-                // Strategy B: Try starting with facingMode (user for laptop / environment for mobile)
-                try {
-                    await scanner.start(
-                        { facingMode: mode },
-                        config,
-                        qrCodeSuccessCallback,
-                        qrCodeErrorCallback,
-                    );
-                    return;
-                } catch (e1) {
-                    console.log(
-                        `Facing mode ${mode} failed, trying opposite facing mode...`,
-                    );
-                }
-
-                // Strategy C: Try opposite facing mode
-                const oppositeMode =
-                    mode === 'environment' ? 'user' : 'environment';
-                try {
-                    await scanner.start(
-                        { facingMode: oppositeMode },
-                        config,
-                        qrCodeSuccessCallback,
-                        qrCodeErrorCallback,
-                    );
-                    return;
-                } catch (e2) {
-                    console.log(
-                        'Opposite facing mode failed, querying system camera devices...',
-                    );
-                }
-
-                // Strategy D: Query system devices directly and start first available camera
-                const cameras = await Html5Qrcode.getCameras();
-                if (!cameras || cameras.length === 0) {
-                    throw new Error(
-                        'No camera devices detected on this device/laptop.',
-                    );
-                }
-                setAvailableCameras(cameras);
-
-                await scanner.start(
-                    cameras[0].id,
-                    config,
-                    qrCodeSuccessCallback,
-                    qrCodeErrorCallback,
-                );
-            } catch (err: any) {
-                console.error('Scanner initialization failed:', err);
-                setError(
-                    `Camera access error: ${err.message ?? 'Failed to access camera stream.'}`,
-                );
-                setStatus('idle');
-            }
-        },
-        [],
-    );
-
-    useEffect(() => {
-        startScanner(facingMode, selectedCameraId);
 
         return () => {
+            isMounted = false;
+        };
+    }, []);
+
+    const startCamera = useCallback(async () => {
+        const invocationId = ++activeInvocationRef.current;
+        const isCancelled = () => activeInvocationRef.current !== invocationId;
+
+        try {
+            setError(null);
+            setStatus('scanning');
+            lastInvalidQrRef.current = null;
+
+            // 2. Stop and clear existing scanner element before instantiating new one
+            if (scannerRef.current) {
+                try {
+                    if (scannerRef.current.isScanning) {
+                        await scannerRef.current.stop();
+                    }
+                    try {
+                        scannerRef.current.clear();
+                    } catch {}
+                } catch {}
+                scannerRef.current = null;
+            }
+
+            if (isCancelled()) return;
+
+            const scanner = new Html5Qrcode('qr-reader');
+            scannerRef.current = scanner;
+
+            const qrCodeSuccessCallback = (decodedText: string) => {
+                const payload = parseVendorQr(decodedText);
+                if (!payload) {
+                    // Deduplicate invalid QR error spamming across frames
+                    if (lastInvalidQrRef.current !== decodedText) {
+                        lastInvalidQrRef.current = decodedText;
+                        setError('Invalid vendor QR code. Please scan a valid MEEDO vendor QR.');
+                    }
+                    return;
+                }
+                lastInvalidQrRef.current = null;
+                setScannedVendor(payload);
+                setScanTime(
+                    new Date().toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit',
+                    }),
+                );
+                setStatus('success');
+                setError(null);
+
+                if (scanner.isScanning) {
+                    scanner.stop().catch(() => {});
+                }
+            };
+
+            const config = {
+                fps: 10,
+                qrbox: { width: 240, height: 240 },
+                aspectRatio: 1.0,
+            };
+
+            // Use selected camera ID or facing mode (environment/user)
+            const cameraConfig = selectedCameraId
+                ? selectedCameraId
+                : { facingMode: facingMode };
+
+            await scanner.start(
+                cameraConfig,
+                config,
+                qrCodeSuccessCallback,
+                () => {},
+            );
+
+            // Cancellation guard post-start
+            if (isCancelled()) {
+                if (scanner.isScanning) {
+                    await scanner.stop().catch(() => {});
+                    try {
+                        scanner.clear();
+                    } catch {}
+                }
+            }
+        } catch (err: unknown) {
+            if (isCancelled()) return;
+            console.error('Scanner initialization error:', err);
+            const message = err instanceof Error ? err.message : 'Camera permission required. Please allow camera access in your browser settings.';
+            setError(message);
+            setStatus('idle');
+        }
+    }, [facingMode, selectedCameraId]);
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            startCamera();
+        }, 150);
+
+        return () => {
+            activeInvocationRef.current++;
+            clearTimeout(timer);
             if (scannerRef.current) {
                 const instance = scannerRef.current;
                 scannerRef.current = null;
-
                 if (instance.isScanning) {
                     instance
                         .stop()
                         .catch(() => {})
                         .finally(() => {
-                            instance.clear();
+                            try {
+                                instance.clear();
+                            } catch {}
                         });
                 } else {
                     try {
                         instance.clear();
-                    } catch {
-                        // ignore clear error
-                    }
+                    } catch {}
                 }
             }
         };
-    }, [facingMode, selectedCameraId, startScanner]);
+    }, [startCamera]);
 
     const handleRescan = () => {
-        startScanner(facingMode, selectedCameraId);
+        setSelectedCameraId('');
+        startCamera();
     };
 
     const toggleCamera = () => {
         setSelectedCameraId('');
-        const nextMode = facingMode === 'environment' ? 'user' : 'environment';
-        setFacingMode(nextMode);
+        setFacingMode((prev) =>
+            prev === 'environment' ? 'user' : 'environment',
+        );
     };
 
     const handleSelectCamera = (id: string) => {
@@ -270,37 +239,40 @@ function QRCodeScanner() {
                                     </div>
 
                                     {/* Camera Selector Dropdown */}
-                                    {availableCameras.length > 1 && (
-                                        <div>
-                                            <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                                                Select Camera Device
-                                            </label>
-                                            <select
-                                                value={selectedCameraId}
-                                                onChange={(e) =>
-                                                    handleSelectCamera(
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 outline-none focus:ring-2 focus:ring-emerald-500/20"
-                                            >
+                                    <div>
+                                        <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+                                            Select Camera Device
+                                        </label>
+                                        <select
+                                            value={selectedCameraId}
+                                            onChange={(e) =>
+                                                handleSelectCamera(
+                                                    e.target.value,
+                                                )
+                                            }
+                                            className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                        >
+                                            {availableCameras.length === 0 ? (
                                                 <option value="">
-                                                    Auto Select Camera
+                                                    Integrated / Front Webcam
                                                 </option>
-                                                {availableCameras.map((cam) => (
-                                                    <option
-                                                        key={cam.id}
-                                                        value={cam.id}
-                                                    >
-                                                        {cam.label ||
-                                                            `Camera ${cam.id}`}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        </div>
-                                    )}
+                                            ) : (
+                                                availableCameras.map(
+                                                    (cam, idx) => (
+                                                        <option
+                                                            key={cam.id}
+                                                            value={cam.id}
+                                                        >
+                                                            {cam.label ||
+                                                                `Camera ${idx + 1}`}
+                                                        </option>
+                                                    ),
+                                                )
+                                            )}
+                                        </select>
+                                    </div>
 
-                                    {/* Switch Facing Mode Button */}
+                                    {/* Switch Camera Button */}
                                     <button
                                         type="button"
                                         onClick={toggleCamera}
@@ -308,13 +280,7 @@ function QRCodeScanner() {
                                         className="w-full flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-xs font-semibold text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition-colors"
                                     >
                                         <FlipHorizontal className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                                        <span className="capitalize">
-                                            Switch to{' '}
-                                            {facingMode === 'user'
-                                                ? 'Rear'
-                                                : 'Front'}{' '}
-                                            Camera
-                                        </span>
+                                        <span>Switch Camera / Webcam</span>
                                     </button>
                                 </div>
                             </div>
@@ -476,4 +442,3 @@ QRCodeScanner.layout = (page: React.ReactNode) => (
 );
 
 export default QRCodeScanner;
-

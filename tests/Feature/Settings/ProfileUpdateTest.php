@@ -18,6 +18,7 @@ test('profile information can be updated', function () {
     $response = $this
         ->actingAs($user)
         ->patch(route('profile.update'), [
+            'username' => 'testuser',
             'first_name' => 'Test',
             'last_name' => 'User',
             'address' => '123 Test Street',
@@ -37,6 +38,7 @@ test('email verification status is unchanged when the email address is unchanged
     $response = $this
         ->actingAs($user)
         ->patch(route('profile.update'), [
+            'username' => 'testuser',
             'first_name' => 'Test',
             'last_name' => 'User',
             'address' => '123 Test Street',

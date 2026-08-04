@@ -34,7 +34,8 @@ export default function StallMap({
 
     useEffect(() => {
         setOpen(false);
-    }, [setOpen]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
     const [selectedEstablishment, setSelectedEstablishment] =
         useState<string>('all');
 

@@ -73,10 +73,10 @@ export default function ManagePayments() {
     });
 
     return (
-        <AppSidebarLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Manage Payments" />
 
-            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-2 md:p-3 lg:p-4 transition-colors duration-300 w-full min-w-0">
+            <div className="p-2 sm:p-3 lg:p-4 bg-slate-100/90 dark:bg-[#0b0f19] transition-colors duration-300 min-h-screen">
                 <div className="mx-auto max-w-[1600px] w-full min-w-0">
                     {/* Main unified container – everything list-related */}
                     <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-sm dark:shadow-xl overflow-hidden transition-colors duration-300 w-full min-w-0">
@@ -91,12 +91,17 @@ export default function ManagePayments() {
                                         </h1>
 
                                         <span className="rounded-md border border-blue-600/30 bg-blue-600/15 px-2.5 py-0.5 text-xs font-semibold text-blue-800 dark:border-blue-400/40 dark:bg-blue-400/20 dark:text-blue-300 transition-colors duration-300">
-                                            {sortedVendors.length} {sortedVendors.length === 1 ? 'Vendor' : 'Vendors'} Shown
+                                            {sortedVendors.length}{' '}
+                                            {sortedVendors.length === 1
+                                                ? 'Vendor'
+                                                : 'Vendors'}{' '}
+                                            Shown
                                         </span>
                                     </div>
 
                                     <p className="mt-0.5 text-xs sm:text-sm font-medium text-blue-700/80 dark:text-blue-300/80 transition-colors duration-300">
-                                        Track vendor stall payment statuses, ratings, and billing records.
+                                        Track vendor stall payment statuses,
+                                        ratings, and billing records.
                                     </p>
                                 </div>
                             </div>
@@ -123,6 +128,10 @@ export default function ManagePayments() {
                     </div>
                 </div>
             </div>
-        </AppSidebarLayout>
+        </>
     );
 }
+
+ManagePayments.layout = (page: React.ReactNode) => (
+    <AppSidebarLayout breadcrumbs={breadcrumbs}>{page}</AppSidebarLayout>
+);
