@@ -98,7 +98,9 @@ function QRCodeScanner() {
                     // Deduplicate invalid QR error spamming across frames
                     if (lastInvalidQrRef.current !== decodedText) {
                         lastInvalidQrRef.current = decodedText;
-                        setError('Invalid vendor QR code. Please scan a valid MEEDO vendor QR.');
+                        setError(
+                            'Invalid vendor QR code. Please scan a valid MEEDO vendor QR.',
+                        );
                     }
                     return;
                 }
@@ -149,7 +151,10 @@ function QRCodeScanner() {
         } catch (err: unknown) {
             if (isCancelled()) return;
             console.error('Scanner initialization error:', err);
-            const message = err instanceof Error ? err.message : 'Camera permission required. Please allow camera access in your browser settings.';
+            const message =
+                err instanceof Error
+                    ? err.message
+                    : 'Camera permission required. Please allow camera access in your browser settings.';
             setError(message);
             setStatus('idle');
         }

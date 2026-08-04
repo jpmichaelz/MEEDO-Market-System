@@ -104,7 +104,7 @@ const getTypeBadge = (type: string) => {
     }
 };
 
-export default function BillingHistory() {
+function BillingHistory() {
     const { transactions } = usePage<PageProps>().props;
 
     const columns: ColumnDef<Transaction>[] = [
