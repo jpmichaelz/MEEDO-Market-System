@@ -8,10 +8,9 @@ use App\Http\Requests\Settings\ProfileUpdateRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
-
-use Illuminate\Support\Facades\DB;
 
 class ProfileController extends Controller
 {
@@ -76,9 +75,9 @@ class ProfileController extends Controller
                     'civil_status' => $validated['civil_status'] ?? null,
                     'occupation' => $validated['occupation'] ?? null,
                     'annual_gross_income' => $validated['annual_gross_income'] ?? null,
-                ], fn ($val) => !is_null($val));
+                ], fn ($val) => ! is_null($val));
 
-                if (!empty($vendorData)) {
+                if (! empty($vendorData)) {
                     $user->vendor->update($vendorData);
                 }
             } elseif ($user->staff) {
@@ -88,9 +87,9 @@ class ProfileController extends Controller
                     'email' => $validated['email'] ?? null,
                     'contact_number' => $validated['contact_number'] ?? null,
                     'position' => $validated['position'] ?? null,
-                ], fn ($val) => !is_null($val));
+                ], fn ($val) => ! is_null($val));
 
-                if (!empty($staffData)) {
+                if (! empty($staffData)) {
                     $user->staff->update($staffData);
                 }
             }

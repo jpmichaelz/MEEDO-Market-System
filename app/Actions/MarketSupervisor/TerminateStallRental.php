@@ -6,6 +6,7 @@ use App\Models\StallRental;
 use App\Models\User;
 use App\Notifications\ContractTerminatedNotification;
 use App\Observers\Logs\MarketSupervisorLogObserver;
+use App\Services\NotificationService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -79,7 +80,7 @@ class TerminateStallRental
             // Send notification to vendor (+ Head) if vendor has a user account
             $vendorUser = $rental->vendor?->user;
             if ($vendorUser) {
-                app(\App\Services\NotificationService::class)->send(
+                app(NotificationService::class)->send(
                     new ContractTerminatedNotification($rental),
                     $vendorUser
                 );

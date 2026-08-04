@@ -3,6 +3,9 @@
 namespace App\Actions;
 
 use App\Models\RentalBill;
+use App\Models\User;
+use App\Notifications\PaymentOverdueNotification;
+use App\Services\NotificationService;
 use Illuminate\Support\Collection;
 
 class UpdateOverdueBills
@@ -20,7 +23,7 @@ class UpdateOverdueBills
             ->where('due_date', '<', $today)
             ->get();
 
-        $notificationService = app(\App\Services\NotificationService::class);
+        $notificationService = app(NotificationService::class);
 
         foreach ($updatedBills as $bill) {
             $bill->update([
@@ -37,7 +40,7 @@ class UpdateOverdueBills
             $stallNumber = $stallRental->stall?->stall_number ?? 'Stall';
             $amountDue = (float) ($bill->amount_due - $bill->amount_paid);
 
-            $notification = new \App\Notifications\PaymentOverdueNotification(
+            $notification = new PaymentOverdueNotification(
                 $vendorName,
                 $stallNumber,
                 $amountDue
@@ -50,8 +53,8 @@ class UpdateOverdueBills
                 $recipients->push($vendor->user);
             }
 
-            $supervisors = \App\Models\User::where('role', 'market_supervisor')->get();
-            $rccUsers = \App\Models\User::where('role', 'revenue_clerk_collector')->get();
+            $supervisors = User::where('role', 'market_supervisor')->get();
+            $rccUsers = User::where('role', 'revenue_clerk_collector')->get();
 
             $allRecipients = $recipients->concat($supervisors)->concat($rccUsers);
 

@@ -3,16 +3,24 @@
 namespace App\Providers;
 
 use App\Models\Establishment;
+use App\Models\LetterOfIntent;
+use App\Models\RentalApplication;
+use App\Models\RentalBill;
 use App\Models\RentalPayment;
 use App\Models\Section;
 use App\Models\Stall;
 use App\Models\StallRental;
 use App\Models\Vendor;
 use App\Observers\DashboardCacheObserver;
+use App\Observers\LetterOfIntentObserver;
 use App\Observers\ReferenceDataObserver;
+use App\Observers\RentalApplicationObserver;
+use App\Observers\RentalBillObserver;
 use App\Observers\StallRentalObserver;
+use App\Observers\VendorObserver;
 use App\Services\ActivityLogCleanupService;
 use Carbon\CarbonImmutable;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -37,7 +45,7 @@ class AppServiceProvider extends ServiceProvider
         $this->registerObservers();
         $this->scheduleActivityLogCleanup();
 
-        \Illuminate\Notifications\DatabaseNotification::creating(function ($notification) {
+        DatabaseNotification::creating(function ($notification) {
             if (isset($notification->data['origin_role'])) {
                 $notification->origin_role = $notification->data['origin_role'];
             }
@@ -67,14 +75,14 @@ class AppServiceProvider extends ServiceProvider
     protected function registerObservers(): void
     {
         Vendor::observe(DashboardCacheObserver::class);
-        Vendor::observe(\App\Observers\VendorObserver::class);
+        Vendor::observe(VendorObserver::class);
         Stall::observe(DashboardCacheObserver::class);
         RentalPayment::observe(DashboardCacheObserver::class);
         StallRental::observe(StallRentalObserver::class);
 
-        \App\Models\LetterOfIntent::observe(\App\Observers\LetterOfIntentObserver::class);
-        \App\Models\RentalApplication::observe(\App\Observers\RentalApplicationObserver::class);
-        \App\Models\RentalBill::observe(\App\Observers\RentalBillObserver::class);
+        LetterOfIntent::observe(LetterOfIntentObserver::class);
+        RentalApplication::observe(RentalApplicationObserver::class);
+        RentalBill::observe(RentalBillObserver::class);
 
         Establishment::observe(ReferenceDataObserver::class);
         Section::observe(ReferenceDataObserver::class);

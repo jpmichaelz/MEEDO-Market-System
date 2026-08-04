@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\LetterOfIntent;
-use App\Services\NavigationBadgeService;
+use App\Models\Vendor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
@@ -14,10 +14,10 @@ it('clears navigation badge cache when a LetterOfIntent is created or updated', 
 
     expect(Cache::has('nav_badges_role_market_supervisor'))->toBeTrue();
 
-    $vendor = \App\Models\Vendor::factory()->create();
+    $vendor = Vendor::factory()->create();
 
     // Create a new LOI record
-    $loi = new LetterOfIntent();
+    $loi = new LetterOfIntent;
     $loi->vendor_id = $vendor->vendor_id;
     $loi->file_name = 'sample.pdf';
     $loi->file_path = 'sample.pdf';

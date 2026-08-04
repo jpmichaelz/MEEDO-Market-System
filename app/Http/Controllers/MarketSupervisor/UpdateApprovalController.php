@@ -7,9 +7,11 @@ use App\Http\Controllers\Controller;
 use App\Models\RentalApplication;
 use App\Models\Staff;
 use App\Models\User;
-use App\Notifications\VendorApprovedAlert;
+use App\Notifications\ApplicationApprovedNotification;
+use App\Notifications\LoiApprovedNotification;
 use App\Observers\Logs\MarketSupervisorLogObserver;
 use App\Services\HttpSmsService;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -69,8 +71,8 @@ class UpdateApprovalController extends Controller
                     }
 
                     $vendorUser = $vendor->vendor?->user ?? $vendor;
-                    app(\App\Services\NotificationService::class)->send(
-                        new \App\Notifications\LoiApprovedNotification($vendorName),
+                    app(NotificationService::class)->send(
+                        new LoiApprovedNotification($vendorName),
                         $vendorUser
                     );
 
@@ -78,8 +80,8 @@ class UpdateApprovalController extends Controller
                     if ($vendor->vendor && $vendor->vendor->contact_number) {
                         $firstName = $vendor->vendor->first_name ?? $vendorName;
                         $smsMessage = "Hello {$firstName}! Your vendor account at MEEDO Market System "
-                            ."has been approved by the Market Supervisor. "
-                            ."You can now log in and access your dashboard. Welcome aboard!";
+                            .'has been approved by the Market Supervisor. '
+                            .'You can now log in and access your dashboard. Welcome aboard!';
                         app(HttpSmsService::class)->send($vendor->vendor->contact_number, $smsMessage);
                     }
                 }
@@ -133,15 +135,15 @@ class UpdateApprovalController extends Controller
             $vendorUser = $vendor->vendor?->user ?? $vendor;
             $stallNumber = $rentalApplication->stall?->stall_number ?? 'Stall';
             $vendorName = $vendor->vendor?->full_name ?? $vendor->name;
-            app(\App\Services\NotificationService::class)->send(
-                new \App\Notifications\ApplicationApprovedNotification($vendorName, $stallNumber),
+            app(NotificationService::class)->send(
+                new ApplicationApprovedNotification($vendorName, $stallNumber),
                 $vendorUser
             );
 
             if ($vendor->vendor && $vendor->vendor->contact_number) {
                 $firstName = $vendor->vendor->first_name ?? $vendorName;
                 $smsMessage = "Hello {$firstName}! 🎉 Your rental application for Stall {$stallNumber} at MEEDO Market System has been approved by the Market Supervisor. You can now log in and access your dashboard. Welcome aboard!";
-                app(\App\Services\HttpSmsService::class)->send($vendor->vendor->contact_number, $smsMessage);
+                app(HttpSmsService::class)->send($vendor->vendor->contact_number, $smsMessage);
             }
         }
 

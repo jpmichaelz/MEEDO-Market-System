@@ -6,7 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\VendorRequest\StoreLoiUploadImageRequest;
 use App\Models\LetterOfIntent;
 use App\Models\User;
-use App\Notifications\NewVendorAlert;
+use App\Notifications\LoiSubmittedNotification;
+use App\Services\NotificationService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -125,8 +126,8 @@ class LetterOfIntentController extends Controller
                 // Notify all Market Supervisors (+ Head)
                 $vendorName = Auth::user()->first_name.' '.Auth::user()->last_name;
                 $supervisors = User::where('role', 'market_supervisor')->get();
-                app(\App\Services\NotificationService::class)->send(
-                    new \App\Notifications\LoiSubmittedNotification($vendorName),
+                app(NotificationService::class)->send(
+                    new LoiSubmittedNotification($vendorName),
                     $supervisors
                 );
 

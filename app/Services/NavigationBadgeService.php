@@ -44,7 +44,7 @@ class NavigationBadgeService
     /**
      * Clear cached navigation badge counts for specific roles.
      *
-     * @param array<int, string> $roles
+     * @param  array<int, string>  $roles
      */
     public function clearCacheForRoles(array $roles): void
     {

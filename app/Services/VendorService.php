@@ -122,8 +122,8 @@ class VendorService
 
         $firstName = $vendor->first_name ?? 'Vendor';
         $message = "Hello {$firstName}! 🎉 Your vendor account at MEEDO Market System has been approved by the Market Supervisor. "
-            ."You may now log in to your dashboard and start managing your stall. "
-            ."Welcome aboard!";
+            .'You may now log in to your dashboard and start managing your stall. '
+            .'Welcome aboard!';
 
         app(HttpSmsService::class)->send($vendor->contact_number, $message);
     }

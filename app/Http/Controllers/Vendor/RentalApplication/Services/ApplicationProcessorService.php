@@ -7,7 +7,8 @@ use App\Models\Section;
 use App\Models\Stall;
 use App\Models\User;
 use App\Models\Vendor;
-use App\Notifications\NewVendorAlert;
+use App\Notifications\ApplicationSubmittedNotification;
+use App\Services\NotificationService;
 use Carbon\Carbon;
 
 class ApplicationProcessorService
@@ -64,9 +65,9 @@ class ApplicationProcessorService
         if ($supervisors->isNotEmpty()) {
             $vendorName = $vendor->full_name;
             $stallNumber = $application->stall?->stall_number ?? 'Stall';
-            
-            app(\App\Services\NotificationService::class)->send(
-                new \App\Notifications\ApplicationSubmittedNotification($vendorName, $stallNumber),
+
+            app(NotificationService::class)->send(
+                new ApplicationSubmittedNotification($vendorName, $stallNumber),
                 $supervisors
             );
         }

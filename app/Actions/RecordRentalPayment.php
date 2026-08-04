@@ -6,7 +6,9 @@ use App\Models\RentalBill;
 use App\Models\RentalPayment;
 use App\Models\StallRental;
 use App\Models\User;
+use App\Notifications\PaymentReceivedNotification;
 use App\Observers\Logs\RevenueClerkCollectorLogObserver;
+use App\Services\NotificationService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -79,8 +81,8 @@ class RecordRentalPayment
             $vendorUser = $stallRental->vendor?->user;
             if ($vendorUser) {
                 $stallNumber = $stallRental->stall?->stall_number ?? 'Stall';
-                app(\App\Services\NotificationService::class)->send(
-                    new \App\Notifications\PaymentReceivedNotification($stallNumber, $amount),
+                app(NotificationService::class)->send(
+                    new PaymentReceivedNotification($stallNumber, $amount),
                     $vendorUser
                 );
             }

@@ -2,8 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\Establishment;
 use App\Models\RentalApplication;
 use App\Models\RentalBill;
+use App\Models\Section;
+use App\Models\Stall;
+use App\Models\StallRental;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Services\NavigationBadgeService;
@@ -39,15 +43,15 @@ class NavigationBadgeServiceTest extends TestCase
             'account_status' => 'active',
         ]);
 
-        $establishment = \App\Models\Establishment::create([
+        $establishment = Establishment::create([
             'name' => 'public_market',
         ]);
 
-        $section = \App\Models\Section::create([
+        $section = Section::create([
             'section_name' => 'Fish Section',
         ]);
 
-        $stall = \App\Models\Stall::create([
+        $stall = Stall::create([
             'section_id' => $section->section_id,
             'stall_number' => 'ST-001',
             'rental_rate' => 100.00,
@@ -61,7 +65,7 @@ class NavigationBadgeServiceTest extends TestCase
             'submitted_at' => now(),
         ]);
 
-        $stallRental = \App\Models\StallRental::create([
+        $stallRental = StallRental::create([
             'vendor_id' => $vendor->vendor_id,
             'stall_id' => $stall->stall_id,
             'occupancy_start_date' => now(),

@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\MarketSupervisorRequest\UpdateRentalApplicationRequest;
 use App\Models\RentalApplication;
 use App\Models\StallRental;
+use App\Services\HttpSmsService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
@@ -72,7 +73,7 @@ class UpdateRentalApplicationController extends Controller
                     $firstName = $vendor->first_name ?? $vendor->full_name ?? 'Vendor';
                     $stallNumber = $rentalApplication->stall?->stall_number ?? 'assigned stall';
                     $smsMessage = "Hello {$firstName}! 🎉 Your rental application for {$stallNumber} at MEEDO Market System has been approved by the Market Supervisor. Log in to your dashboard to view details.";
-                    app(\App\Services\HttpSmsService::class)->send($vendor->contact_number, $smsMessage);
+                    app(HttpSmsService::class)->send($vendor->contact_number, $smsMessage);
                 }
             } catch (\Exception $e) {
                 Log::error('Error approving rental application', [

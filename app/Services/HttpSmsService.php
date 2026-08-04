@@ -22,9 +22,9 @@ class HttpSmsService
     /**
      * Send an SMS message via httpSMS API.
      *
-     * @param  string  $to       Recipient phone number (local or international format)
+     * @param  string  $to  Recipient phone number (local or international format)
      * @param  string  $message  The SMS body
-     * @return bool  true on success, false on failure
+     * @return bool true on success, false on failure
      */
     public function send(string $to, string $message): bool
     {

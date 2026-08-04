@@ -4,8 +4,6 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Notifications\BaseNotification;
-use App\Notifications\SystemAlertNotification;
-use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Notification;
 
@@ -14,8 +12,7 @@ class NotificationService
     /**
      * Send notification to recipients and automatically include Head role users.
      *
-     * @param BaseNotification $notification
-     * @param User|Collection|array $recipients
+     * @param  User|Collection|array  $recipients
      */
     public function send(BaseNotification $notification, mixed $recipients): void
     {

@@ -5,6 +5,7 @@ namespace App\Actions\Vendor;
 use App\Models\StallRental;
 use App\Models\User;
 use App\Notifications\TerminationRequestNotification;
+use App\Services\NotificationService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -43,7 +44,7 @@ class RequestStallTermination
 
             // Notify all market supervisors (+ Head)
             $supervisors = User::where('role', 'market_supervisor')->get();
-            app(\App\Services\NotificationService::class)->send(
+            app(NotificationService::class)->send(
                 new TerminationRequestNotification($rental),
                 $supervisors
             );
