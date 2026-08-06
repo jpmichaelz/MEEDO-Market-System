@@ -87,15 +87,26 @@ class FortifyServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
+            $username = Str::transliterate(Str::lower((string) $request->input(Fortify::username())));
+            $ip = $request->ip();
 
-            return Limit::perMinute(5)->by($throttleKey);
+            $throttleKey = $username.'|'.$ip;
+
+            return [
+                Limit::perMinute(5)->by($throttleKey),
+                Limit::perMinutes(5, 10)->by('login_user:'.$username),
+                Limit::perMinute(30)->by('login_ip:'.$ip),
+            ];
         });
 
         RateLimiter::for('registration', function (Request $request) {
             return Limit::perMinutes(5, 3)->by($request->ip())->response(function () {
                 return response('Too many registration attempts. Please try again in 5 minutes.', 429);
             });
+        });
+
+        RateLimiter::for('api', function (Request $request) {
+            return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
     }
 }

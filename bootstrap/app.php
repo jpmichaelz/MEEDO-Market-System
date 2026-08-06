@@ -38,6 +38,8 @@ return Application::configure(basePath: dirname(__DIR__))
             TriggersAutoBackup::class,
         ]);
 
+        $middleware->throttleApi('api');
+
         $middleware->api(append: [
             // Use web middleware stack for proper session and CSRF handling
             'web',

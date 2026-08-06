@@ -11,12 +11,15 @@ use App\Http\Controllers\MarketSupervisor\StallMappingController;
 use App\Http\Controllers\Vendor\RentalApplication\GetEstablishmentController;
 use Illuminate\Support\Facades\Route;
 
-// Market Supervisor API Routes
-Route::middleware(['auth', 'role:market_supervisor'])->group(function () {
-    // Stall Management API Routes
+// Read-only Stall Data API Routes (Accessible by Market Supervisor & Vendors)
+Route::middleware(['auth', 'role:market_supervisor,vendor'])->group(function () {
     Route::get('/stalls/occupied', [StallMappingController::class, 'getOccupiedStalls']);
     Route::get('/stalls/by-svg-cell/{svgCellId}', [StallMappingController::class, 'getStallBySvgCellId']);
     Route::get('/stalls/{stall}/availability', [StallMappingController::class, 'checkStallAvailability']);
+});
+
+// Market Supervisor Stall Management API Routes (Create & Modify Stalls)
+Route::middleware(['auth', 'role:market_supervisor'])->group(function () {
     Route::post('/stalls', CreateStallController::class);
     Route::put('/stalls/{stall}', [StallMappingController::class, 'updateStall']);
     Route::put('/stalls/bulk-update', [StallMappingController::class, 'bulkUpdateStalls'])->name('stalls.bulk-update');

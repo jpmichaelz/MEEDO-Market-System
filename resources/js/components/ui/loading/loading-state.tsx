@@ -1,5 +1,6 @@
 import React from 'react';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import SystemLogo from '@/pages/Landing-Page/SystemLogo';
 
 export interface LoadingStateProps {
     isLoading: boolean;
@@ -18,38 +19,50 @@ export interface ImportProgressDialogProps {
 }
 
 /**
- * Reusable Loading State Component
- * Displays a loading spinner with optional message
+ * Reusable Loading State Component matching Login loading style
  */
 export const LoadingState: React.FC<LoadingStateProps> = ({
     isLoading,
     message = 'Loading...',
     className = '',
-    size = 'medium',
 }) => {
     if (!isLoading) return null;
 
-    const sizeClasses = {
-        small: 'h-6 w-6',
-        medium: 'h-12 w-12',
-        large: 'h-16 w-16',
-    };
-
-    const spinnerSize = {
-        small: 'border-2',
-        medium: 'border-4',
-        large: 'border-5',
-    };
-
     return (
         <div
-            className={`fixed inset-0 z-99999 flex items-center justify-center bg-white/95 dark:bg-slate-900/95 backdrop-blur-md ${className}`}
+            className={`fixed inset-0 z-[100] flex items-center justify-center bg-white/95 dark:bg-slate-900/95 backdrop-blur-md animate-in fade-in duration-200 ${className}`}
         >
-            <div className="text-center p-8 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-100 dark:border-slate-700">
-                <div
-                    className={`animate-spin rounded-full ${sizeClasses[size]} ${spinnerSize[size]} border-blue-600 dark:border-blue-500 border-t-transparent mx-auto mb-4`}
-                ></div>
-                <p className="text-base font-semibold text-slate-700 dark:text-slate-200">{message}</p>
+            <div className="flex flex-col items-center gap-6 animate-in zoom-in-95 duration-300 max-w-sm px-6 text-center">
+                {/* Logo */}
+                <div className="relative z-10 scale-110 mb-2">
+                    <SystemLogo />
+                </div>
+
+                {/* Modern Circle Loader (3-dot bounce) */}
+                <div className="flex items-center gap-2 my-2">
+                    <div
+                        className="h-3 w-3 rounded-full bg-blue-600 animate-bounce"
+                        style={{ animationDelay: '0ms' }}
+                    />
+                    <div
+                        className="h-3 w-3 rounded-full bg-blue-600 animate-bounce"
+                        style={{ animationDelay: '150ms' }}
+                    />
+                    <div
+                        className="h-3 w-3 rounded-full bg-blue-600 animate-bounce"
+                        style={{ animationDelay: '300ms' }}
+                    />
+                </div>
+
+                {/* Loading Text */}
+                <div className="space-y-1">
+                    <p className="text-lg font-semibold text-slate-800 dark:text-slate-200">
+                        {message}
+                    </p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">
+                        Please wait a moment
+                    </p>
+                </div>
             </div>
         </div>
     );

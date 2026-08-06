@@ -1,8 +1,24 @@
 import type { Stall } from '../../../types';
 
-export const formatCurrency = (amount: string | number): string => {
-    const numAmount = typeof amount === 'string' ? Number(amount) : amount;
-    return `₱${numAmount.toLocaleString()}`;
+export const formatCurrency = (
+    amount: string | number | null | undefined,
+): string => {
+    if (amount === null || amount === undefined || amount === '') return '—';
+    if (typeof amount === 'number') {
+        return `₱${amount.toLocaleString()}`;
+    }
+    const cleanStr = String(amount).trim();
+    if (cleanStr.startsWith('₱')) return cleanStr;
+
+    const numericOnly = cleanStr.replace(/[^0-9.]/g, '');
+    if (numericOnly.length > 0) {
+        const numericVal = Number(numericOnly);
+        if (!isNaN(numericVal)) {
+            return `₱${numericVal.toLocaleString()}`;
+        }
+    }
+
+    return cleanStr;
 };
 
 export const transformStallData = (stalls: Stall[]) => {

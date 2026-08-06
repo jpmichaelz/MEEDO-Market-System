@@ -3,18 +3,12 @@ import { ArrowLeft } from 'lucide-react';
 import { useEffect } from 'react';
 
 import { Button } from '@/components/ui/button';
-import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 
-import type { BreadcrumbItem } from '@/types';
 import { saveFormProgress } from '../handlers/utils';
 import type { RentalApplicationData, Stall } from '../types';
 import ApplicationSuccessMessage from './ApplicationSuccessMessage';
 import HorizontalStepper from './HorizontalStepper';
 import RentalApplicationDetails from './RentalApplicationDetails';
-
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Rental Applications', href: '/vendor/rental-application' },
-];
 
 interface FormViewProps {
     vendorData?: RentalApplicationData;
@@ -62,15 +56,15 @@ export default function FormView({
     // If submitted, show success state while redirect happens
     if (isSubmitted) {
         return (
-            <AppSidebarLayout breadcrumbs={breadcrumbs}>
+            <>
                 <Head title="Application Submitted Successfully!" />
                 <ApplicationSuccessMessage />
-            </AppSidebarLayout>
+            </>
         );
     }
 
     return (
-        <AppSidebarLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Rental Application" />
 
             <div className="p-3 sm:p-4 md:p-6 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
@@ -166,6 +160,6 @@ export default function FormView({
                     </div>
                 </div>
             </div>
-        </AppSidebarLayout>
+        </>
     );
 }

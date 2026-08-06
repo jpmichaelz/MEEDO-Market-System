@@ -78,7 +78,7 @@ export interface SubmissionData {
     selectedStall: string;
 }
 
-export interface Application {
+export interface RentalApplication {
     id: string;
     applicationNumber: string;
     stallId: string;
@@ -88,10 +88,26 @@ export interface Application {
     status: 'pending' | 'approved' | 'rejected' | 'under_review';
     paymentStatus?: 'full_pay' | 'partial_pay';
     monthlyRent: number;
-    submittedBy: string;
+    submittedBy?: string;
     reviewedBy?: string;
     reviewDate?: string;
     notes?: string;
+}
+
+export type Application = RentalApplication;
+
+export interface RentalApplicationTableProps {
+    applications: RentalApplication[];
+    searchTerm: string;
+    statusFilter: string;
+    onViewDetails: (application: RentalApplication) => void;
+    getStatusBadge: (status: string) => React.ReactNode;
+    onToggleApproval?: (
+        application: RentalApplication,
+        checked: boolean,
+    ) => void;
+    showApprovalToggle?: boolean;
+    onDeleteApplication?: (application: RentalApplication) => void;
 }
 
 export interface Filters {

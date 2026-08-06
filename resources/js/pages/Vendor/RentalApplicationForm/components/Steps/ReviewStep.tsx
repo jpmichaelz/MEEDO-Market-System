@@ -54,11 +54,7 @@ const ReviewStep: React.FC<ReviewStepProps> = ({ vendorData }) => (
                                         opt.value ===
                                         vendorData?.annualGrossIncome,
                                 )?.label ||
-                                (vendorData?.annualGrossIncome
-                                    ? formatCurrency(
-                                          vendorData.annualGrossIncome,
-                                      )
-                                    : '—')
+                                formatCurrency(vendorData?.annualGrossIncome)
                             }
                         />
                         <ReviewItem

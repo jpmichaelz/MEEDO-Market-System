@@ -30,13 +30,13 @@ class StoreRentalApplicationRequest extends FormRequest
             'name' => 'required|string|max:255',
             'address' => 'required|string|max:500',
             'birthdate' => 'required|date',
-            'sex' => 'required|in:male,female',
+            'sex' => 'required|string|max:50',
             'residence' => 'required|string|max:255',
             'civilStatus' => 'required|string|max:100',
             'occupation' => 'required|string|max:255',
             'annualGrossIncome' => 'required|numeric|min:0',
             'contact_number' => 'required|string|max:20',
-            'selectedStall' => 'required|integer|exists:stalls,stall_id',
+            'selectedStall' => 'required|string|max:255',
         ];
     }
 
@@ -46,6 +46,24 @@ class StoreRentalApplicationRequest extends FormRequest
     public function withValidator($validator): void
     {
         $validator->after(function ($validator) {
+            $stallId = $this->selectedStall;
+
+            // Database Existence Validation: verify stall exists in DB by stall_id, stall_number, or svg_cell_id
+            $stallExists = \App\Models\Stall::where('stall_id', $stallId)
+                ->orWhere('stall_number', $stallId)
+                ->orWhere('svg_cell_id', $stallId)
+                ->orWhere('stall_number', 'GYM-'.$stallId)
+                ->exists();
+
+            if (! $stallExists) {
+                $validator->errors()->add(
+                    'selectedStall',
+                    'The selected stall does not exist in our database.'
+                );
+
+                return;
+            }
+
             $user = Auth::user();
             if (! $user) {
                 return;

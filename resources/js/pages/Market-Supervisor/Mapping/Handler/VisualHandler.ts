@@ -77,14 +77,29 @@ export const useSvgInteractionHandler = (config: SvgInteractionConfig) => {
                 if (svgCellId && setHoveredCellId && setHoverPosition) {
                     const svgObject = mapRef.current?.querySelector('object');
                     const objectRect = svgObject?.getBoundingClientRect();
-                    const cellRect = cellElement.getBoundingClientRect();
 
                     if (objectRect) {
-                        // Position near top-center of the stall rect relative to window viewport
+                        const svgDocEl = svgDoc.documentElement;
+                        const svgRect = svgDocEl.getBoundingClientRect();
+
+                        const scaleX =
+                            svgRect.width > 0
+                                ? objectRect.width / svgRect.width
+                                : 1;
+                        const scaleY =
+                            svgRect.height > 0
+                                ? objectRect.height / svgRect.height
+                                : 1;
+
+                        const stallRect = rect.getBoundingClientRect();
+                        const cellCenterX =
+                            stallRect.left - svgRect.left + stallRect.width / 2;
+                        const cellTopY = stallRect.top - svgRect.top;
+
                         setHoveredCellId(svgCellId);
                         setHoverPosition({
-                            x: objectRect.left + cellRect.left + cellRect.width / 2,
-                            y: objectRect.top + cellRect.top,
+                            x: objectRect.left + cellCenterX * scaleX,
+                            y: objectRect.top + cellTopY * scaleY,
                         });
                     } else {
                         setHoveredCellId(svgCellId);

@@ -1,12 +1,13 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
-import { route } from 'ziggy-js';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
+import { route } from 'ziggy-js';
 
 import ApplicationListView from './components/ApplicationListView';
 import FormView from './components/FormView';
+import { LoadingState } from './components/LoadingState';
 import { useRentalApplicationForm } from './handlers/formHandler';
 
 import type {
@@ -37,6 +38,7 @@ export default function RentalApplicationPage({
     usePage<PageProps>();
 
     const [showForm, setShowForm] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const [filters, setFilters] = useState<Filters>({
         search: '',
         statusFilter: '',
@@ -44,6 +46,15 @@ export default function RentalApplicationPage({
     });
 
     const formState = useRentalApplicationForm(vendorData);
+
+    const handleNewApplication = () => {
+        formState.resetForm();
+        setIsLoading(true);
+        setTimeout(() => {
+            setIsLoading(false);
+            setShowForm(true);
+        }, 500);
+    };
 
     const handleDeleteApplication = (applicationId: string) => {
         router.delete(
@@ -73,6 +84,11 @@ export default function RentalApplicationPage({
         <>
             <Head title="Rental Applications" />
 
+            <LoadingState
+                isLoading={isLoading}
+                message="Loading Rental Application..."
+            />
+
             <div className="p-2 sm:p-3 lg:p-4 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
                 <div className="max-w-[1600px] mx-auto">
                     <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 p-4 sm:p-6 space-y-4 sm:space-y-6 transition-colors duration-300">
@@ -80,7 +96,7 @@ export default function RentalApplicationPage({
                             applications={applications}
                             filters={filters}
                             setFilters={setFilters}
-                            onNewApplication={() => setShowForm(true)}
+                            onNewApplication={handleNewApplication}
                             stalls={stalls}
                             onDeleteApplication={handleDeleteApplication}
                         />
@@ -94,4 +110,3 @@ export default function RentalApplicationPage({
 RentalApplicationPage.layout = (page: React.ReactNode) => (
     <AppSidebarLayout breadcrumbs={breadcrumbs}>{page}</AppSidebarLayout>
 );
-

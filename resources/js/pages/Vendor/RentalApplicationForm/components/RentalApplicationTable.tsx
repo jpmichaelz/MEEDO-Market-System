@@ -1,11 +1,4 @@
-import {
-    Calendar,
-    Download,
-    Eye,
-    FileText,
-    MapPin,
-    Trash2,
-} from 'lucide-react';
+import { Calendar, Eye, FileText, MapPin, Trash2 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -19,35 +12,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 
-interface RentalApplication {
-    id: string;
-    applicationNumber: string;
-    stallId: string;
-    stallNumber: string;
-    stallLocation: string;
-    applicationDate: string;
-    status: 'pending' | 'approved' | 'rejected' | 'under_review';
-    paymentStatus?: 'full_pay' | 'partial_pay';
-    monthlyRent: number;
-    submittedBy?: string;
-    reviewedBy?: string;
-    reviewDate?: string;
-    notes?: string;
-}
-
-interface RentalApplicationTableProps {
-    applications: RentalApplication[];
-    searchTerm: string;
-    statusFilter: string;
-    onViewDetails: (application: RentalApplication) => void;
-    getStatusBadge: (status: string) => React.ReactNode;
-    onToggleApproval?: (
-        application: RentalApplication,
-        checked: boolean,
-    ) => void;
-    showApprovalToggle?: boolean;
-    onDeleteApplication?: (application: RentalApplication) => void;
-}
+import type { RentalApplicationTableProps } from '../types';
 
 export default function RentalApplicationTable({
     applications,
@@ -217,14 +182,6 @@ export default function RentalApplicationTable({
                                             <Eye className="h-3 w-3" />
                                         </Button>
 
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            className="h-7 w-7 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"
-                                        >
-                                            <Download className="h-3 w-3" />
-                                        </Button>
-
                                         {onDeleteApplication && (
                                             <Button
                                                 variant="ghost"
@@ -327,13 +284,6 @@ export default function RentalApplicationTable({
                                         }
                                     >
                                         <Eye className="h-4 w-4" />
-                                    </Button>
-                                    <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        className="h-8 w-8 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-950"
-                                    >
-                                        <Download className="h-4 w-4" />
                                     </Button>
                                     {onDeleteApplication && (
                                         <Button

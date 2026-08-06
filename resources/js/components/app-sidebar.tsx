@@ -35,23 +35,36 @@ export function AppSidebar() {
 
     const baseMenuItems: MenuItem[] = sidebarMenus[role] ?? [];
 
-    // Add Rental Application and Payment History menus for approved vendors
-    const menuItems: MenuItem[] = [...baseMenuItems];
-    if (role === 'vendor' && vendorApprovalStatus === 'approved') {
-        const rentalApplicationMenu: MenuItem = {
-            label: 'Rental Application',
-            href: rentalApplication.index().url,
-            icon: FileCheck,
-        };
+    let menuItems: MenuItem[] = [...baseMenuItems];
 
-        const paymentHistoryMenu: MenuItem = {
-            label: 'Payment History',
-            href: PaymentHistory.index().url,
-            icon: LayoutGrid,
-        };
+    if (role === 'vendor') {
+        const helpItem = baseMenuItems.find(
+            (item) => item.label === 'Help & Support',
+        );
+        const itemsWithoutHelp = baseMenuItems.filter(
+            (item) => item.label !== 'Help & Support',
+        );
 
-        // Add rental application and payment history menus
-        menuItems.push(rentalApplicationMenu, paymentHistoryMenu);
+        menuItems = [...itemsWithoutHelp];
+
+        if (vendorApprovalStatus === 'approved') {
+            menuItems.push(
+                {
+                    label: 'Rental Application',
+                    href: rentalApplication.index().url,
+                    icon: FileCheck,
+                },
+                {
+                    label: 'Payment History',
+                    href: PaymentHistory.index().url,
+                    icon: LayoutGrid,
+                },
+            );
+        }
+
+        if (helpItem) {
+            menuItems.push(helpItem);
+        }
     }
 
     const mainNavItems: NavItem[] = menuItems.map((item) => ({

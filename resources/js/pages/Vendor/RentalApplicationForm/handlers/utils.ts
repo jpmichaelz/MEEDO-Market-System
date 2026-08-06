@@ -124,7 +124,7 @@ export const prepareSubmissionData = (
         civilStatus: formData.civilStatus || '',
         occupation: formData.occupation?.trim() || '',
         annualGrossIncome: (() => {
-            if (!formData.annualGrossIncome) return null;
+            if (!formData.annualGrossIncome) return 0;
 
             // Map range values to representative numbers for backend
             switch (formData.annualGrossIncome) {
@@ -139,7 +139,7 @@ export const prepareSubmissionData = (
                     const numericValue = Number(
                         formData.annualGrossIncome.replace(/[^0-9.]/g, ''),
                     );
-                    return isNaN(numericValue) ? null : numericValue;
+                    return isNaN(numericValue) ? 0 : numericValue;
                 }
             }
         })(),

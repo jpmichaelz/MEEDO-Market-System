@@ -84,3 +84,30 @@ test('users are rate limited', function () {
 
     $response->assertTooManyRequests();
 });
+
+test('users are rate limited globally by username across multiple IPs', function () {
+    $user = User::factory()->create();
+
+    RateLimiter::increment(md5('login'.'login_user:'.strtolower($user->username)), amount: 10);
+
+    $response = $this->withServerVariables(['REMOTE_ADDR' => '192.168.1.100'])
+        ->post(route('login.store'), [
+            'username' => $user->username,
+            'password' => 'wrong-password',
+        ]);
+
+    $response->assertTooManyRequests();
+});
+
+test('users are rate limited globally by IP across multiple usernames', function () {
+    RateLimiter::increment(md5('login'.'login_ip:10.0.0.5'), amount: 30);
+
+    $response = $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.5'])
+        ->post(route('login.store'), [
+            'username' => 'random_user',
+            'password' => 'wrong-password',
+        ]);
+
+    $response->assertTooManyRequests();
+});
+

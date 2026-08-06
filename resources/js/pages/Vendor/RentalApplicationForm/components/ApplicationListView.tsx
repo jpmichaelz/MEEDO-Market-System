@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import type { Application, Filters, Stall } from '../types';
 import ApplicationStats from './ApplicationStats';
 import DeleteConfirmation from './dialogs/DeleteConfirmation';
+import ViewDetailsDialog from './dialogs/ViewDetailsDialog';
 import RentalApplicationFilter from './RentalApplicationFilter';
 import RentalApplicationTable from './RentalApplicationTable';
 
@@ -79,10 +80,20 @@ export default function ApplicationListView({
     onNewApplication,
     onDeleteApplication,
 }: ApplicationListViewProps) {
+    const [viewDetailsDialog, setViewDetailsDialog] = useState<{
+        open: boolean;
+        application: Application | null;
+    }>({ open: false, application: null });
+
     const [deleteDialog, setDeleteDialog] = useState<{
         open: boolean;
         application: UnifiedApplication | null;
     }>({ open: false, application: null });
+
+    const handleViewDetails = (application: Application) => {
+        setViewDetailsDialog({ open: true, application });
+    };
+
     const handleDeleteApplication = (application: UnifiedApplication) => {
         setDeleteDialog({ open: true, application });
     };
@@ -160,11 +171,20 @@ export default function ApplicationListView({
                     applications={filteredApplications}
                     searchTerm={filters.search}
                     statusFilter={filters.statusFilter}
-                    onViewDetails={() => {}}
+                    onViewDetails={handleViewDetails}
                     getStatusBadge={getStatusBadge}
                     onDeleteApplication={handleDeleteApplication}
                 />
             </div>
+
+            {/* View Details Dialog */}
+            <ViewDetailsDialog
+                open={viewDetailsDialog.open}
+                onOpenChange={(open) =>
+                    setViewDetailsDialog({ open, application: null })
+                }
+                application={viewDetailsDialog.application}
+            />
 
             {/* Delete Confirmation Dialog */}
             <DeleteConfirmation

@@ -69,29 +69,36 @@ class StoreRentalApplicationController extends Controller
                 $stallId = $request->selectedStall;
                 Log::info('🔍 Looking for stall: '.$stallId);
 
-                // First try to find by stall_id (for direct ID matches)
-                $stall = Stall::find($stallId);
+                // First try to find by stall_id if numeric
+                $stall = is_numeric($stallId) ? Stall::find($stallId) : null;
                 if ($stall) {
                     Log::info('✅ Found by stall_id: '.$stall->stall_id.' ('.$stall->stall_number.')');
                 }
 
-                // If not found, try by stall_number (for gym stalls like "7" -> "GYM-7")
+                // If not found, try by exact stall_number or svg_cell_id match
                 if (! $stall) {
-                    $stallNumber = 'GYM-'.$stallId;
-                    $stall = Stall::where('stall_number', $stallNumber)->first();
-                    Log::info('🔍 Trying stall number: '.$stallNumber);
+                    $stall = Stall::where('stall_number', $stallId)->orWhere('svg_cell_id', $stallId)->first();
                     if ($stall) {
-                        Log::info('✅ Found by stall_number: '.$stall->stall_id.' ('.$stall->stall_number.')');
+                        Log::info('✅ Found by stall_number/svg_cell_id: '.$stall->stall_id.' ('.$stall->stall_number.')');
                     }
                 }
 
-                // If still not found, try exact stall_number match
+                // If still not found, try with "GYM-" prefix
                 if (! $stall) {
-                    $stall = Stall::where('stall_number', $stallId)->first();
-                    Log::info('🔍 Trying exact stall number: '.$stallId);
+                    $stallNumber = 'GYM-'.$stallId;
+                    $stall = Stall::where('stall_number', $stallNumber)->first();
                     if ($stall) {
-                        Log::info('✅ Found by exact stall_number: '.$stall->stall_id.' ('.$stall->stall_number.')');
+                        Log::info('✅ Found by GYM prefix stall_number: '.$stall->stall_id.' ('.$stall->stall_number.')');
                     }
+                }
+
+                if (! $stall) {
+                    Log::error('❌ Stall not found: '.$stallId);
+
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Selected stall was not found. Please re-select a stall from the map.',
+                    ], 404);
                 }
 
                 // Double-check stall availability with database lock
@@ -109,6 +116,28 @@ class StoreRentalApplicationController extends Controller
 
                 Log::info('✅ Found stall: '.$lockedStall->stall_id.' ('.$lockedStall->stall_number.') - Status: '.$lockedStall->status.' - Establishment ID: '.$lockedStall->establishment_id);
 
+                $incomeInput = $request->annualGrossIncome;
+                $numericIncome = null;
+                if (is_numeric($incomeInput)) {
+                    $numericIncome = (float) $incomeInput;
+                } elseif (is_string($incomeInput)) {
+                    switch ($incomeInput) {
+                        case 'below_200k':
+                            $numericIncome = 199999;
+                            break;
+                        case '200k_400k':
+                            $numericIncome = 300000;
+                            break;
+                        case 'above_400k':
+                            $numericIncome = 400001;
+                            break;
+                        default:
+                            $cleaned = preg_replace('/[^0-9.]/', '', $incomeInput);
+                            $numericIncome = $cleaned !== '' ? (float) $cleaned : 0;
+                            break;
+                    }
+                }
+
                 // Update vendor profile with personal details from rental application
                 $vendor->update([
                     'address' => $request->address,
@@ -117,7 +146,7 @@ class StoreRentalApplicationController extends Controller
                     'residence' => $request->residence,
                     'civil_status' => $request->civilStatus,
                     'occupation' => $request->occupation,
-                    'annual_gross_income' => $request->annualGrossIncome,
+                    'annual_gross_income' => $numericIncome ?? $request->annualGrossIncome,
                     'contact_number' => $request->contact_number,
                 ]);
 

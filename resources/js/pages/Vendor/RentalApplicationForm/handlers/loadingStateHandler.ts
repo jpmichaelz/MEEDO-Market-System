@@ -173,6 +173,9 @@ export interface SvgLoadHandlerProps {
         svgCellId: string,
         cellElement: Element,
     ) => void;
+    mapRef?: React.RefObject<HTMLDivElement | null>;
+    setHoveredCellId?: (id: string | null) => void;
+    setHoverPosition?: (pos: { x: number; y: number } | null) => void;
 }
 
 export function useSvgLoadHandler({
@@ -184,6 +187,9 @@ export function useSvgLoadHandler({
     completeSvgLoading,
     completeSvgProcessing,
     onClickHandler,
+    mapRef,
+    setHoveredCellId,
+    setHoverPosition,
 }: SvgLoadHandlerProps) {
     const handleSvgLoad = useCallback(
         (e: React.SyntheticEvent<HTMLObjectElement>) => {
@@ -194,6 +200,63 @@ export function useSvgLoadHandler({
 
             // Mark SVG as loaded
             completeSvgLoading();
+
+            // Hover listener
+            svgDoc.addEventListener('mousemove', (event: MouseEvent) => {
+                const target = event.target as SVGElement;
+                const cellElement = target.closest('[data-cell-id]');
+                if (!cellElement) {
+                    if (setHoveredCellId) setHoveredCellId(null);
+                    return;
+                }
+
+                const rect = cellElement.querySelector('rect');
+                if (!rect) {
+                    if (setHoveredCellId) setHoveredCellId(null);
+                    return;
+                }
+
+                const svgCellId = cellElement.getAttribute('data-cell-id');
+                if (svgCellId && setHoveredCellId && setHoverPosition) {
+                    const svgObject = mapRef?.current?.querySelector('object');
+                    const objectRect = svgObject?.getBoundingClientRect();
+
+                    if (objectRect) {
+                        const svgDocEl = svgDoc.documentElement;
+                        const svgRect = svgDocEl.getBoundingClientRect();
+
+                        const scaleX =
+                            svgRect.width > 0
+                                ? objectRect.width / svgRect.width
+                                : 1;
+                        const scaleY =
+                            svgRect.height > 0
+                                ? objectRect.height / svgRect.height
+                                : 1;
+
+                        const stallRect = rect.getBoundingClientRect();
+                        const cellCenterX =
+                            stallRect.left - svgRect.left + stallRect.width / 2;
+                        const cellTopY = stallRect.top - svgRect.top;
+
+                        setHoveredCellId(svgCellId);
+                        setHoverPosition({
+                            x: objectRect.left + cellCenterX * scaleX,
+                            y: objectRect.top + cellTopY * scaleY,
+                        });
+                    } else {
+                        setHoveredCellId(svgCellId);
+                        setHoverPosition({
+                            x: event.clientX,
+                            y: event.clientY,
+                        });
+                    }
+                }
+            });
+
+            svgDoc.addEventListener('mouseleave', () => {
+                if (setHoveredCellId) setHoveredCellId(null);
+            });
 
             // Wait for SVG to be fully rendered
             setTimeout(() => {

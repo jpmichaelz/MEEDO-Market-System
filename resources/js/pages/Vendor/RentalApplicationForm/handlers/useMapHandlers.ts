@@ -89,7 +89,17 @@ export function useMapHandlers({
         applyStallStyling,
         applySelectedStallStyling,
         resetStallStyling,
+        hoveredCellId,
+        setHoveredCellId,
+        hoverPosition,
+        setHoverPosition,
     } = visualHandler;
+
+    // Hovered stall lookup
+    const hoveredStall = useMemo(() => {
+        if (!hoveredCellId) return null;
+        return stallMap.get(hoveredCellId) || null;
+    }, [hoveredCellId, stallMap]);
 
     // Initialize data fetch handler
     const dataFetchHandler = useDataFetchHandler({
@@ -103,21 +113,44 @@ export function useMapHandlers({
     const updateStallSelectionVisuals = useCallback(
         (newSelectedStallId: string | null) => {
             // Reset previous selection to original status
-            if (previousSelectedStallId) {
-                const previousElement = svgElementsRef.current?.get(
-                    previousSelectedStallId,
-                );
+            if (
+                previousSelectedStallId &&
+                previousSelectedStallId !== newSelectedStallId
+            ) {
+                let previousElement =
+                    svgElementsRef.current?.get(previousSelectedStallId);
+                if (!previousElement) {
+                    for (const [cellId, el] of svgElementsRef.current?.entries() || []) {
+                        const sData = stallMap.get(cellId);
+                        if (
+                            cellId === previousSelectedStallId ||
+                            sData?.stall_number === previousSelectedStallId
+                        ) {
+                            previousElement = el;
+                            break;
+                        }
+                    }
+                }
+
                 if (previousElement) {
                     const rect = previousElement.querySelector('rect');
                     if (rect) {
-                        const previousStallData = stallMap.get(
-                            previousSelectedStallId,
+                        const previousStallData = Array.from(
+                            stallMap.values(),
+                        ).find(
+                            (s) =>
+                                s.svg_cell_id === previousSelectedStallId ||
+                                s.stall_number === previousSelectedStallId,
                         );
                         if (previousStallData) {
                             resetStallStyling(
                                 rect,
                                 previousStallData.status,
-                                occupiedSet.has(previousSelectedStallId),
+                                occupiedSet.has(
+                                    previousStallData.svg_cell_id ||
+                                        previousSelectedStallId,
+                                ),
+                                previousStallData.stall_number,
                             );
                         }
                     }
@@ -126,12 +159,31 @@ export function useMapHandlers({
 
             // Apply selected styling to new selection
             if (newSelectedStallId) {
-                const newElement =
+                let newElement =
                     svgElementsRef.current?.get(newSelectedStallId);
+                if (!newElement) {
+                    for (const [cellId, el] of svgElementsRef.current?.entries() || []) {
+                        const sData = stallMap.get(cellId);
+                        if (
+                            cellId === newSelectedStallId ||
+                            sData?.stall_number === newSelectedStallId ||
+                            sData?.id.toString() === newSelectedStallId
+                        ) {
+                            newElement = el;
+                            break;
+                        }
+                    }
+                }
+
                 if (newElement) {
                     const rect = newElement.querySelector('rect');
                     if (rect) {
-                        applySelectedStallStyling(rect);
+                        const stallData = Array.from(stallMap.values()).find(
+                            (s) =>
+                                s.svg_cell_id === newSelectedStallId ||
+                                s.stall_number === newSelectedStallId,
+                        );
+                        applySelectedStallStyling(rect, stallData?.stall_number);
                     }
                 }
             }
@@ -145,7 +197,6 @@ export function useMapHandlers({
             occupiedSet,
             resetStallStyling,
             applySelectedStallStyling,
-            setPreviousSelectedStallId,
         ],
     );
 
@@ -194,6 +245,9 @@ export function useMapHandlers({
         completeSvgLoading,
         completeSvgProcessing,
         onClickHandler: handleStallClick,
+        mapRef,
+        setHoveredCellId,
+        setHoverPosition,
     });
     const { handleSvgLoad } = svgLoadHandler;
 
@@ -255,20 +309,45 @@ export function useMapHandlers({
     // Synchronize selected stall state with form data
     useEffect(() => {
         if (selectedStall) {
-            // Find the SVG cell ID for the selected stall
-            const selectedStallData = stalls.find(
-                (stall) => stall.stall_number === selectedStall,
+            // Find the matching stall record by stall_number, svg_cell_id, or id
+            const matchedStall = stalls.find(
+                (stall) =>
+                    stall.stall_number === selectedStall ||
+                    stall.svg_cell_id === selectedStall ||
+                    stall.id.toString() === selectedStall ||
+                    stall.stall_number === `GYM-${selectedStall}` ||
+                    `GYM-${stall.stall_number}` === selectedStall,
             );
-            if (selectedStallData?.svg_cell_id) {
-                setSelectedStallId(selectedStallData.svg_cell_id);
-                updateStallSelectionVisuals(selectedStallData.svg_cell_id);
+
+            // Determine the target SVG cell ID
+            let targetSvgCellId = matchedStall?.svg_cell_id || selectedStall;
+
+            // If targetSvgCellId is not directly in svgElementsRef, search entries
+            if (
+                svgElementsRef.current &&
+                !svgElementsRef.current.has(targetSvgCellId)
+            ) {
+                for (const [cellId] of svgElementsRef.current.entries()) {
+                    const sData = stallMap.get(cellId);
+                    if (
+                        cellId === selectedStall ||
+                        sData?.stall_number === selectedStall ||
+                        sData?.id.toString() === selectedStall
+                    ) {
+                        targetSvgCellId = cellId;
+                        break;
+                    }
+                }
             }
+
+            setSelectedStallId(targetSvgCellId);
+            updateStallSelectionVisuals(targetSvgCellId);
         } else {
             // Clear selection if no stall is selected in form
             setSelectedStallId(null);
             updateStallSelectionVisuals(null);
         }
-    }, [selectedStall, stalls, updateStallSelectionVisuals]);
+    }, [selectedStall, stalls, stallMap, updateStallSelectionVisuals]);
 
     // Effects
     useEffect(() => {
@@ -291,6 +370,18 @@ export function useMapHandlers({
             const rect = el.querySelector('rect');
             if (!rect) return;
             const stallData = stallMap.get(id);
+
+            const isSelected =
+                selectedStallId &&
+                (id === selectedStallId ||
+                    stallData?.stall_number === selectedStallId ||
+                    stallData?.svg_cell_id === selectedStallId);
+
+            if (isSelected) {
+                applySelectedStallStyling(rect, stallData?.stall_number);
+                return;
+            }
+
             if (stallData) {
                 applyStallStyling(
                     rect,
@@ -302,7 +393,14 @@ export function useMapHandlers({
                 );
             }
         });
-    }, [occupiedSet, stallMap, applyStallStyling, getStallStatusPath]);
+    }, [
+        occupiedSet,
+        stallMap,
+        applyStallStyling,
+        getStallStatusPath,
+        selectedStallId,
+        applySelectedStallStyling,
+    ]);
 
     // Re-color stalls when occupied list changes
     useEffect(() => {
@@ -322,6 +420,9 @@ export function useMapHandlers({
         selectedStallData,
         selectedStallId,
         isDrawerJustOpened,
+        hoveredCellId,
+        hoverPosition,
+        hoveredStall,
 
         // Refs
         mapRef,
