@@ -110,4 +110,3 @@ test('users are rate limited globally by IP across multiple usernames', function
 
     $response->assertTooManyRequests();
 });
-

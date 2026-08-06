@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\UserRole;
+use App\Models\Stall;
 use App\Models\StallRental;
 use App\Models\Vendor;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -49,7 +50,7 @@ class StoreRentalApplicationRequest extends FormRequest
             $stallId = $this->selectedStall;
 
             // Database Existence Validation: verify stall exists in DB by stall_id, stall_number, or svg_cell_id
-            $stallExists = \App\Models\Stall::where('stall_id', $stallId)
+            $stallExists = Stall::where('stall_id', $stallId)
                 ->orWhere('stall_number', $stallId)
                 ->orWhere('svg_cell_id', $stallId)
                 ->orWhere('stall_number', 'GYM-'.$stallId)
