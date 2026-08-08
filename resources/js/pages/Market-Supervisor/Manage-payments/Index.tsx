@@ -76,21 +76,21 @@ export default function ManagePayments() {
         <>
             <Head title="Manage Payments" />
 
-            <div className="p-2 sm:p-3 lg:p-4 bg-slate-100/90 dark:bg-[#0b0f19] transition-colors duration-300 min-h-screen">
+            <div className="p-1.5 sm:p-2 md:p-2.5 bg-slate-100/90 dark:bg-[#0b0f19] transition-colors duration-300 min-h-screen">
                 <div className="mx-auto max-w-[1600px] w-full min-w-0">
                     {/* Main unified container – everything list-related */}
                     <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-sm dark:shadow-xl overflow-hidden transition-colors duration-300 w-full min-w-0">
                         {/* Header Section - Responsive padding and sizing */}
-                        <div className="relative border-b border-blue-500/20 dark:border-blue-400/30 bg-blue-50/40 dark:bg-blue-900/10 px-4 py-3.5 backdrop-blur-xl transition-colors duration-300">
-                            <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="relative border-b border-blue-500/20 dark:border-blue-400/30 bg-blue-50/40 dark:bg-blue-900/10 px-3 sm:px-3.5 py-2 sm:py-2.5 backdrop-blur-xl transition-colors duration-300">
+                            <div className="relative flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                                 {/* Title + Subtext */}
                                 <div className="flex flex-col">
-                                    <div className="flex flex-wrap items-center gap-3">
-                                        <h1 className="text-xl font-bold tracking-tight text-blue-900 dark:text-blue-100 transition-colors duration-300">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <h1 className="text-base sm:text-lg font-bold tracking-tight text-blue-900 dark:text-blue-100 transition-colors duration-300">
                                             Payment Management
                                         </h1>
 
-                                        <span className="rounded-md border border-blue-600/30 bg-blue-600/15 px-2.5 py-0.5 text-xs font-semibold text-blue-800 dark:border-blue-400/40 dark:bg-blue-400/20 dark:text-blue-300 transition-colors duration-300">
+                                        <span className="rounded-md border border-blue-600/30 bg-blue-600/15 px-2 py-0.5 text-[11px] font-semibold text-blue-800 dark:border-blue-400/40 dark:bg-blue-400/20 dark:text-blue-300 transition-colors duration-300">
                                             {sortedVendors.length}{' '}
                                             {sortedVendors.length === 1
                                                 ? 'Vendor'
@@ -99,7 +99,7 @@ export default function ManagePayments() {
                                         </span>
                                     </div>
 
-                                    <p className="mt-0.5 text-xs sm:text-sm font-medium text-blue-700/80 dark:text-blue-300/80 transition-colors duration-300">
+                                    <p className="mt-0.5 text-[11px] sm:text-xs font-medium text-blue-700/80 dark:text-blue-300/80 transition-colors duration-300">
                                         Track vendor stall payment statuses,
                                         ratings, and billing records.
                                     </p>

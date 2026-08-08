@@ -77,6 +77,8 @@ export default function About() {
                                 <img
                                     src="/Images/Peoples Palace.jpg"
                                     alt="LGU People's Palace"
+                                    loading="lazy"
+                                    decoding="async"
                                     className="h-full w-full object-cover"
                                 />
                             </div>

@@ -100,25 +100,18 @@ const ActivityLogsIndex: React.FC = () => {
     const [endDate, setEndDate] = useState(currentFilters.end_date || '');
     const [showFilters, setShowFilters] = useState(false);
 
-    // Build query string for filters
-    const buildQueryString = () => {
-        const params = new URLSearchParams();
-
-        if (searchTerm) params.set('search', searchTerm);
-        if (selectedAction) params.set('action', selectedAction);
-        if (selectedSubjectType)
-            params.set('subject_type', selectedSubjectType);
-        if (selectedUser) params.set('user_id', selectedUser);
-        if (startDate) params.set('start_date', startDate);
-        if (endDate) params.set('end_date', endDate);
-
-        return params.toString();
-    };
-
-    // Apply filters
+    // Apply filters and redirect
     const applyFilters = () => {
-        const queryString = buildQueryString();
-        window.location.href = `/activity-logs${queryString ? '?' + queryString : ''}`;
+        const queryParams = new URLSearchParams();
+
+        if (searchTerm) queryParams.set('search', searchTerm);
+        if (selectedAction) queryParams.set('action', selectedAction);
+        if (selectedSubjectType) queryParams.set('subject_type', selectedSubjectType);
+        if (selectedUser) queryParams.set('user_id', selectedUser);
+        if (startDate) queryParams.set('start_date', startDate);
+        if (endDate) queryParams.set('end_date', endDate);
+
+        window.location.href = `/activity-logs?${queryParams.toString()}`;
     };
 
     // Clear filters
@@ -134,19 +127,27 @@ const ActivityLogsIndex: React.FC = () => {
 
     // Export logs
     const exportLogs = () => {
-        const queryString = buildQueryString();
-        window.location.href = `/activity-logs/export${queryString ? '?' + queryString : ''}`;
+        const queryParams = new URLSearchParams();
+
+        if (searchTerm) queryParams.set('search', searchTerm);
+        if (selectedAction) queryParams.set('action', selectedAction);
+        if (selectedSubjectType) queryParams.set('subject_type', selectedSubjectType);
+        if (selectedUser) queryParams.set('user_id', selectedUser);
+        if (startDate) queryParams.set('start_date', startDate);
+        if (endDate) queryParams.set('end_date', endDate);
+
+        window.location.href = `/activity-logs/export?${queryParams.toString()}`;
     };
 
     // Clear old logs
     const clearOldLogs = () => {
         if (
             confirm(
-                'Are you sure you want to delete old activity logs? This action cannot be undone.',
+                'Are you sure you want to clear old logs? This action cannot be undone.',
             )
         ) {
             const months = prompt(
-                'Delete logs older than how many months?',
+                'Enter number of months to keep (e.g., 6 for logs older than 6 months):',
                 '6',
             );
             if (months && !isNaN(Number(months))) {
@@ -188,31 +189,33 @@ const ActivityLogsIndex: React.FC = () => {
 
     return (
         <AuthenticatedLayout>
-            <Head title="Activity Logs" />
+            <Head title="Activity Logs / Archive" />
 
-            <div className="py-12">
-                <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                    <div className="mb-8">
-                        <div className="flex justify-between items-center mb-6">
+            <div className="p-1.5 sm:p-2 md:p-2.5 bg-slate-100/80 dark:bg-[#0B0F17] min-h-screen">
+                <div className="max-w-[1600px] mx-auto space-y-2 md:space-y-2.5">
+                    <div className="bg-white dark:bg-[#161B26] rounded-xl border border-slate-200 dark:border-white/5 shadow-xs overflow-hidden p-2.5 sm:p-3">
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-2 mb-2.5">
                             <div>
-                                <h1 className="text-3xl font-bold text-gray-900">
-                                    Activity Logs
+                                <h1 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white flex items-center gap-1.5">
+                                    <Activity className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                                    Archive & Activity Logs
                                 </h1>
-                                <p className="text-gray-600 mt-2">
+                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                                     {permissions.can_view_all
-                                        ? 'View all system activity logs'
+                                        ? 'View all system activity logs and audit trails'
                                         : 'View your activity logs'}
                                 </p>
                             </div>
 
-                            <div className="flex space-x-2">
+                            <div className="flex items-center gap-1.5">
                                 {permissions.can_export && (
                                     <Button
                                         onClick={exportLogs}
                                         variant="outline"
                                         size="sm"
+                                        className="h-7.5 text-xs px-2.5"
                                     >
-                                        <Download className="h-4 w-4 mr-2" />
+                                        <Download className="h-3.5 w-3.5 mr-1" />
                                         Export
                                     </Button>
                                 )}
@@ -221,8 +224,9 @@ const ActivityLogsIndex: React.FC = () => {
                                         onClick={clearOldLogs}
                                         variant="destructive"
                                         size="sm"
+                                        className="h-7.5 text-xs px-2.5"
                                     >
-                                        <Trash2 className="h-4 w-4 mr-2" />
+                                        <Trash2 className="h-3.5 w-3.5 mr-1" />
                                         Clear Old
                                     </Button>
                                 )}
@@ -230,28 +234,29 @@ const ActivityLogsIndex: React.FC = () => {
                         </div>
 
                         {/* Search and Filters */}
-                        <Card>
-                            <CardHeader>
+                        <Card className="mb-2.5 shadow-none border border-slate-200 dark:border-slate-800">
+                            <CardHeader className="p-2.5 pb-1">
                                 <div className="flex justify-between items-center">
-                                    <CardTitle className="text-lg">
+                                    <CardTitle className="text-xs font-semibold uppercase tracking-wide">
                                         Search & Filters
                                     </CardTitle>
                                     <Button
                                         variant="ghost"
                                         size="sm"
+                                        className="h-6 text-xs px-2"
                                         onClick={() =>
                                             setShowFilters(!showFilters)
                                         }
                                     >
-                                        <Filter className="h-4 w-4 mr-2" />
+                                        <Filter className="h-3 w-3 mr-1" />
                                         {showFilters ? 'Hide' : 'Show'} Filters
                                     </Button>
                                 </div>
                             </CardHeader>
-                            <CardContent>
-                                <div className="space-y-4">
+                            <CardContent className="p-2.5 pt-1">
+                                <div className="space-y-2">
                                     {/* Search */}
-                                    <div className="flex space-x-2">
+                                    <div className="flex items-center gap-1.5">
                                         <div className="flex-1">
                                             <Input
                                                 type="text"
@@ -262,15 +267,17 @@ const ActivityLogsIndex: React.FC = () => {
                                                         e.target.value,
                                                     )
                                                 }
-                                                className="w-full"
+                                                className="w-full h-8 text-xs"
                                             />
                                         </div>
-                                        <Button onClick={applyFilters}>
-                                            <Search className="h-4 w-4 mr-2" />
+                                        <Button size="sm" className="h-8 text-xs px-3" onClick={applyFilters}>
+                                            <Search className="h-3.5 w-3.5 mr-1" />
                                             Search
                                         </Button>
                                         <Button
                                             variant="outline"
+                                            size="sm"
+                                            className="h-8 text-xs px-2.5"
                                             onClick={clearFilters}
                                         >
                                             Clear
@@ -279,9 +286,9 @@ const ActivityLogsIndex: React.FC = () => {
 
                                     {/* Advanced Filters */}
                                     {showFilters && (
-                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                                             <div>
-                                                <Label htmlFor="action">
+                                                <Label htmlFor="action" className="text-[11px] font-semibold">
                                                     Action
                                                 </Label>
                                                 <Select
@@ -290,7 +297,7 @@ const ActivityLogsIndex: React.FC = () => {
                                                         setSelectedAction
                                                     }
                                                 >
-                                                    <SelectTrigger>
+                                                    <SelectTrigger className="h-7.5 text-xs">
                                                         <SelectValue placeholder="Select action" />
                                                     </SelectTrigger>
                                                     <SelectContent>
@@ -300,15 +307,10 @@ const ActivityLogsIndex: React.FC = () => {
                                                         {Object.entries(
                                                             filters.actions,
                                                         ).map(
-                                                            ([
-                                                                value,
-                                                                label,
-                                                            ]) => (
+                                                            ([value, label]) => (
                                                                 <SelectItem
                                                                     key={value}
-                                                                    value={
-                                                                        value
-                                                                    }
+                                                                    value={value}
                                                                 >
                                                                     {label}
                                                                 </SelectItem>
@@ -319,8 +321,8 @@ const ActivityLogsIndex: React.FC = () => {
                                             </div>
 
                                             <div>
-                                                <Label htmlFor="subject_type">
-                                                    Module
+                                                <Label htmlFor="subject_type" className="text-[11px] font-semibold">
+                                                    Subject Type
                                                 </Label>
                                                 <Select
                                                     value={selectedSubjectType}
@@ -328,12 +330,12 @@ const ActivityLogsIndex: React.FC = () => {
                                                         setSelectedSubjectType
                                                     }
                                                 >
-                                                    <SelectTrigger>
-                                                        <SelectValue placeholder="Select module" />
+                                                    <SelectTrigger className="h-7.5 text-xs">
+                                                        <SelectValue placeholder="Select type" />
                                                     </SelectTrigger>
                                                     <SelectContent>
                                                         <SelectItem value="">
-                                                            All Modules
+                                                            All Types
                                                         </SelectItem>
                                                         {filters.subject_types.map(
                                                             (type) => (
@@ -353,197 +355,177 @@ const ActivityLogsIndex: React.FC = () => {
                                                 </Select>
                                             </div>
 
-                                            <div>
-                                                <Label htmlFor="user">
-                                                    User
-                                                </Label>
-                                                <Select
-                                                    value={selectedUser}
-                                                    onValueChange={
-                                                        setSelectedUser
-                                                    }
-                                                >
-                                                    <SelectTrigger>
-                                                        <SelectValue placeholder="Select user" />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        <SelectItem value="">
-                                                            All Users
-                                                        </SelectItem>
-                                                        {filters.users.map(
-                                                            (user) => (
-                                                                <SelectItem
-                                                                    key={
-                                                                        user.value
-                                                                    }
-                                                                    value={user.value.toString()}
-                                                                >
-                                                                    {user.label}
-                                                                </SelectItem>
-                                                            ),
-                                                        )}
-                                                    </SelectContent>
-                                                </Select>
-                                            </div>
-
-                                            <div className="space-y-2">
-                                                <Label>Date Range</Label>
-                                                <div className="flex space-x-2">
-                                                    <Input
-                                                        type="date"
-                                                        placeholder="Start date"
-                                                        value={startDate}
-                                                        onChange={(e) =>
-                                                            setStartDate(
-                                                                e.target.value,
-                                                            )
+                                            {permissions.can_view_all && (
+                                                <div>
+                                                    <Label htmlFor="user_id" className="text-[11px] font-semibold">
+                                                        User
+                                                    </Label>
+                                                    <Select
+                                                        value={selectedUser}
+                                                        onValueChange={
+                                                            setSelectedUser
                                                         }
-                                                    />
-                                                    <Input
-                                                        type="date"
-                                                        placeholder="End date"
-                                                        value={endDate}
-                                                        onChange={(e) =>
-                                                            setEndDate(
-                                                                e.target.value,
-                                                            )
-                                                        }
-                                                    />
+                                                    >
+                                                        <SelectTrigger className="h-7.5 text-xs">
+                                                            <SelectValue placeholder="Select user" />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            <SelectItem value="">
+                                                                All Users
+                                                            </SelectItem>
+                                                            {filters.users.map(
+                                                                (user) => (
+                                                                    <SelectItem
+                                                                        key={
+                                                                            user.value
+                                                                        }
+                                                                        value={user.value.toString()}
+                                                                    >
+                                                                        {
+                                                                            user.label
+                                                                        }
+                                                                    </SelectItem>
+                                                                ),
+                                                            )}
+                                                        </SelectContent>
+                                                    </Select>
                                                 </div>
+                                            )}
+
+                                            <div>
+                                                <Label htmlFor="start_date" className="text-[11px] font-semibold">
+                                                    Start Date
+                                                </Label>
+                                                <Input
+                                                    type="date"
+                                                    id="start_date"
+                                                    value={startDate}
+                                                    onChange={(e) =>
+                                                        setStartDate(
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                    className="h-7.5 text-xs"
+                                                />
                                             </div>
                                         </div>
                                     )}
                                 </div>
                             </CardContent>
                         </Card>
-                    </div>
 
-                    {/* Logs Table */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center">
-                                <Activity className="h-5 w-5 mr-2" />
-                                Activity Logs ({logs.total} total)
-                            </CardTitle>
-                            <CardDescription>
-                                Recent system activities filtered by your role
-                                permissions
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="overflow-x-auto">
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead>Date & Time</TableHead>
-                                            <TableHead>User</TableHead>
-                                            <TableHead>Action</TableHead>
-                                            <TableHead>Module</TableHead>
-                                            <TableHead>Description</TableHead>
-                                            <TableHead>Critical</TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {logs.data.length === 0 ? (
+                        {/* Logs Table */}
+                        <Card className="shadow-none border border-slate-200 dark:border-slate-800 overflow-hidden">
+                            <CardContent className="p-0">
+                                <div className="overflow-x-auto">
+                                    <Table>
+                                        <TableHeader className="bg-slate-50 dark:bg-slate-800/60">
                                             <TableRow>
-                                                <TableCell
-                                                    colSpan={6}
-                                                    className="text-center py-8"
-                                                >
-                                                    <div className="text-gray-500">
-                                                        <Activity className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                                                        <p>
-                                                            No activity logs
-                                                            found
-                                                        </p>
-                                                        <p className="text-sm">
-                                                            Try adjusting your
-                                                            filters
-                                                        </p>
-                                                    </div>
-                                                </TableCell>
+                                                <TableHead className="h-8 px-2.5 py-1.5 text-xs font-semibold">
+                                                    Action
+                                                </TableHead>
+                                                <TableHead className="h-8 px-2.5 py-1.5 text-xs font-semibold">
+                                                    User
+                                                </TableHead>
+                                                <TableHead className="h-8 px-2.5 py-1.5 text-xs font-semibold">
+                                                    Description
+                                                </TableHead>
+                                                <TableHead className="h-8 px-2.5 py-1.5 text-xs font-semibold">
+                                                    Date & Time
+                                                </TableHead>
                                             </TableRow>
-                                        ) : (
-                                            logs.data.map((log) => (
-                                                <TableRow
-                                                    key={log.id}
-                                                    className={
-                                                        log.is_critical
-                                                            ? 'bg-red-50'
-                                                            : ''
-                                                    }
-                                                >
-                                                    <TableCell className="font-medium">
-                                                        {new Date(
-                                                            log.created_at,
-                                                        ).toLocaleString()}
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <div className="flex items-center">
-                                                            <User className="h-4 w-4 mr-2 text-gray-400" />
-                                                            {log.user.username}
-                                                        </div>
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <Badge
-                                                            className={getBadgeColorClass(
-                                                                log.action_badge_color,
-                                                            )}
-                                                        >
-                                                            {
-                                                                log.formatted_action
-                                                            }
-                                                        </Badge>
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        {log.subject_name ||
-                                                            'N/A'}
-                                                    </TableCell>
-                                                    <TableCell className="max-w-md">
-                                                        <p className="text-sm text-gray-600 truncate">
-                                                            {log.description}
-                                                        </p>
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        {log.is_critical && (
-                                                            <Badge
-                                                                variant="destructive"
-                                                                className="text-xs"
-                                                            >
-                                                                Critical
-                                                            </Badge>
-                                                        )}
+                                        </TableHeader>
+                                        <TableBody>
+                                            {logs.data.length === 0 ? (
+                                                <TableRow>
+                                                    <TableCell
+                                                        colSpan={4}
+                                                        className="text-center py-6 text-xs text-gray-500"
+                                                    >
+                                                        No activity logs found matching your criteria
                                                     </TableCell>
                                                 </TableRow>
-                                            ))
-                                        )}
-                                    </TableBody>
-                                </Table>
-                            </div>
-
-                            {/* Pagination */}
-                            {logs.last_page > 1 && (
-                                <div className="mt-6 flex justify-center">
-                                    <div className="flex space-x-2">
-                                        {logs.links.map((link, index) => (
-                                            <Link
-                                                key={index}
-                                                href={link.url || '#'}
-                                                className={`px-3 py-2 rounded-md text-sm ${
-                                                    link.active
-                                                        ? 'bg-blue-500 text-white'
-                                                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                                                } ${!link.url ? 'cursor-not-allowed opacity-50' : ''}`}
-                                                dangerouslySetInnerHTML={{
-                                                    __html: link.label,
-                                                }}
-                                            />
-                                        ))}
-                                    </div>
+                                            ) : (
+                                                logs.data.map((log) => (
+                                                    <TableRow
+                                                        key={log.id}
+                                                        className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 text-xs border-b border-slate-100 dark:border-slate-800"
+                                                    >
+                                                        <TableCell className="px-2.5 py-1.5 font-medium">
+                                                            <div className="flex items-center space-x-1.5">
+                                                                <div
+                                                                    className={`w-1.5 h-1.5 rounded-full ${
+                                                                        log.is_critical
+                                                                            ? 'bg-red-500'
+                                                                            : 'bg-blue-500'
+                                                                    }`}
+                                                                />
+                                                                <Badge
+                                                                    variant="outline"
+                                                                    className={`text-[10px] px-1.5 py-0.2 ${getBadgeColorClass(
+                                                                        log.action_badge_color,
+                                                                    )}`}
+                                                                >
+                                                                    {
+                                                                        log.formatted_action
+                                                                    }
+                                                                </Badge>
+                                                            </div>
+                                                        </TableCell>
+                                                        <TableCell className="px-2.5 py-1.5 text-slate-700 dark:text-slate-300">
+                                                            <div className="flex items-center space-x-1">
+                                                                <User className="h-3 w-3 text-gray-400" />
+                                                                <span>
+                                                                    {log.user
+                                                                        ?.username ||
+                                                                        'System'}
+                                                                </span>
+                                                            </div>
+                                                        </TableCell>
+                                                        <TableCell className="px-2.5 py-1.5 text-slate-800 dark:text-slate-200 max-w-md truncate">
+                                                            {log.description}
+                                                        </TableCell>
+                                                        <TableCell className="px-2.5 py-1.5 text-slate-500 text-[11px] whitespace-nowrap">
+                                                            {new Date(
+                                                                log.created_at,
+                                                            ).toLocaleString()}
+                                                        </TableCell>
+                                                    </TableRow>
+                                                ))
+                                            )}
+                                        </TableBody>
+                                    </Table>
                                 </div>
-                            )}
-                        </CardContent>
-                    </Card>
+                            </CardContent>
+                        </Card>
+
+                        {/* Pagination */}
+                        {logs.total > logs.per_page && (
+                            <div className="flex items-center justify-between mt-2.5 text-xs text-slate-500">
+                                <div>
+                                    Showing {logs.data.length} of {logs.total} entries
+                                </div>
+                                <div className="flex items-center space-x-1">
+                                    {logs.links.map((link, index) => (
+                                        <Link
+                                            key={index}
+                                            href={link.url || '#'}
+                                            className={`px-2.5 py-1 rounded text-xs transition-colors ${
+                                                link.active
+                                                    ? 'bg-blue-600 text-white font-medium'
+                                                    : link.url
+                                                      ? 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+                                                      : 'opacity-50 pointer-events-none'
+                                            }`}
+                                            dangerouslySetInnerHTML={{
+                                                __html: link.label,
+                                            }}
+                                        />
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </div>
                 </div>
             </div>
         </AuthenticatedLayout>

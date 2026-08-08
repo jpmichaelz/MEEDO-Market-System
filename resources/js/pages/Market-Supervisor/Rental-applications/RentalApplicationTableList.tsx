@@ -53,7 +53,7 @@ function RentalApplicationBulkActions({
                 variant="outline"
                 size="sm"
                 onClick={handleBulkApprove}
-                className="text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50"
+                className="text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 text-xs px-2.5 py-1 h-7.5"
             >
                 Approve Selected
             </Button>
@@ -61,7 +61,7 @@ function RentalApplicationBulkActions({
                 variant="outline"
                 size="sm"
                 onClick={handleBulkReject}
-                className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                className="text-red-600 hover:text-red-700 hover:bg-red-50 text-xs px-2.5 py-1 h-7.5"
             >
                 Reject Selected
             </Button>
@@ -115,10 +115,10 @@ export default function RentalApplicationTableList({
             cell: ({ row }) => {
                 const app = row.original;
                 return (
-                    <div className="flex items-center gap-3">
-                        <div className="relative">
-                            <Avatar className="h-8 w-8 border border-white shadow-sm ring-1 ring-slate-200 dark:ring-slate-700 dark:border-slate-900 transition-all duration-200 group-hover:scale-105">
-                                <AvatarFallback className="bg-gradient-to-br from-blue-500 to-indigo-500 text-white text-xs font-semibold">
+                    <div className="flex items-center gap-2 py-0.5">
+                        <div className="relative flex-shrink-0">
+                            <Avatar className="h-7 w-7 sm:h-8 sm:w-8 border border-white shadow-xs ring-1 ring-slate-200 dark:ring-slate-700 dark:border-slate-900 transition-all duration-200">
+                                <AvatarFallback className="bg-gradient-to-br from-blue-500 to-indigo-500 text-white text-[10px] sm:text-xs font-semibold">
                                     {getInitials(
                                         app.vendor?.first_name || '',
                                         app.vendor?.last_name || '',
@@ -126,20 +126,23 @@ export default function RentalApplicationTableList({
                                 </AvatarFallback>
                             </Avatar>
 
-                            {/* Optional status dot */}
-                            <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900"></span>
+                            <span className="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-emerald-500 border border-white dark:border-slate-900"></span>
                         </div>
-                        <div className="flex flex-col">
-                            <div className="flex items-center gap-2">
-                                <span className="font-semibold text-sm text-slate-900 dark:text-slate-100 tracking-tight">
+                        <div className="flex flex-col leading-tight min-w-0">
+                            <div className="flex items-center gap-1.5">
+                                <span className="font-semibold text-xs text-slate-900 dark:text-slate-100 tracking-tight truncate">
                                     {app.vendor?.first_name || ''}{' '}
                                     {app.vendor?.last_name || ''}
                                 </span>
-                                <span className="text-[10px] font-mono font-medium px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
-                                    #APP-{String(app.application_id).padStart(4, '0')}
+                                <span className="text-[9px] font-mono font-medium px-1 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                                    #APP-
+                                    {String(app.application_id).padStart(
+                                        4,
+                                        '0',
+                                    )}
                                 </span>
                             </div>
-                            <span className="text-[11px] text-muted-foreground">
+                            <span className="text-[10px] text-muted-foreground truncate">
                                 {app.vendor?.contact_number ||
                                     app.vendor?.email}
                             </span>
@@ -154,7 +157,7 @@ export default function RentalApplicationTableList({
             cell: ({ row }) => {
                 const app = row.original;
                 return (
-                    <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-600 dark:bg-indigo-900/20 dark:text-indigo-400 w-fit">
+                    <span className="inline-flex items-center justify-center px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-50 text-indigo-600 dark:bg-indigo-900/20 dark:text-indigo-400 w-fit">
                         {app.stall?.stall_number || 'N/A'}
                     </span>
                 );
@@ -166,9 +169,9 @@ export default function RentalApplicationTableList({
             cell: ({ row }) => {
                 const app = row.original;
                 return (
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5">
                         <div
-                            className={`w-2 h-2 rounded-full ${
+                            className={`w-1.5 h-1.5 rounded-full ${
                                 app.stall?.establishment === 'bus_terminal'
                                     ? 'bg-blue-500'
                                     : app.stall?.establishment ===
@@ -184,7 +187,7 @@ export default function RentalApplicationTableList({
                                           : 'bg-gray-400'
                             }`}
                         />
-                        <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                        <span className="text-xs font-medium text-slate-700 dark:text-slate-300 truncate">
                             {app.stall?.establishment
                                 ? getEstablishmentDisplay(
                                       app.stall?.establishment,
@@ -202,7 +205,7 @@ export default function RentalApplicationTableList({
                 const app = row.original;
                 return (
                     <Badge
-                        className={`text-[10px] font-bold ${
+                        className={`text-[10px] font-bold px-2 py-0.5 ${
                             app.application_status === 'approved'
                                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-900'
                                 : app.application_status === 'rejected'
@@ -234,6 +237,7 @@ export default function RentalApplicationTableList({
                                 className={`
                                     data-[state=checked]:bg-emerald-500 
                                     data-[state=unchecked]:bg-amber-500 
+                                    scale-85
                                     cursor-pointer
                                     ${
                                         app.application_status === 'rejected'
@@ -260,11 +264,10 @@ export default function RentalApplicationTableList({
             accessorKey: 'submitted_at',
             header: 'Submission Date',
             cell: ({ row }) => (
-                <span className="text-xs text-slate-600 dark:text-slate-400">
+                <span className="text-[11px] text-slate-600 dark:text-slate-400">
                     {formatFilipinoTime(row.getValue('submitted_at'))}
                 </span>
             ),
-            // Hide submission date column on small screens
             meta: {
                 className: 'hidden md:table-cell',
             },
@@ -282,11 +285,15 @@ export default function RentalApplicationTableList({
                                     <Button
                                         variant="ghost"
                                         size="sm"
-                                        className="h-8 w-8 p-0 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950"
-                                        onClick={() => handleViewApplication(app)}
+                                        className="h-7 w-7 p-0 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950"
+                                        onClick={() =>
+                                            handleViewApplication(app)
+                                        }
                                     >
-                                        <Eye className="h-4 w-4" />
-                                        <span className="sr-only">View Details</span>
+                                        <Eye className="h-3.5 w-3.5" />
+                                        <span className="sr-only">
+                                            View Details
+                                        </span>
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent side="top">
@@ -300,15 +307,21 @@ export default function RentalApplicationTableList({
                                         <Button
                                             variant="ghost"
                                             size="sm"
-                                            className="h-8 w-8 p-0 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950"
-                                            onClick={() => handleRejectApplication(app)}
+                                            className="h-7 w-7 p-0 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950"
+                                            onClick={() =>
+                                                handleRejectApplication(app)
+                                            }
                                             disabled={
-                                                app.application_status === 'under_review' ||
-                                                app.application_status === 'approved'
+                                                app.application_status ===
+                                                    'under_review' ||
+                                                app.application_status ===
+                                                    'approved'
                                             }
                                         >
-                                            <X className="h-4 w-4" />
-                                            <span className="sr-only">Reject</span>
+                                            <X className="h-3.5 w-3.5" />
+                                            <span className="sr-only">
+                                                Reject
+                                            </span>
                                         </Button>
                                     </TooltipTrigger>
                                     <TooltipContent side="top">

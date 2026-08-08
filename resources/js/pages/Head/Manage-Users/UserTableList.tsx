@@ -58,28 +58,28 @@ export default function UserTableList({
                 <Table className="w-full">
                     <TableHeader>
                         <TableRow className="bg-slate-50/80 dark:bg-slate-900/60 border-b border-slate-200 dark:border-gray-800">
-                            <TableHead className="w-14 text-xs font-semibold text-left text-slate-700 dark:text-gray-300">
+                            <TableHead className="w-14 text-xs font-semibold text-left text-slate-700 dark:text-gray-300 py-1.5 md:py-2 px-2.5">
                                 ID
                             </TableHead>
-                            <TableHead className="w-56 text-xs font-semibold text-left text-slate-700 dark:text-gray-300">
+                            <TableHead className="w-56 text-xs font-semibold text-left text-slate-700 dark:text-gray-300 py-1.5 md:py-2 px-2.5">
                                 User Details
                             </TableHead>
-                            <TableHead className="w-28 text-xs font-semibold text-left text-slate-700 dark:text-gray-300">
+                            <TableHead className="w-28 text-xs font-semibold text-left text-slate-700 dark:text-gray-300 py-1.5 md:py-2 px-2.5">
                                 Role
                             </TableHead>
-                            <TableHead className="w-24 text-xs font-semibold text-left text-slate-700 dark:text-gray-300">
+                            <TableHead className="w-24 text-xs font-semibold text-left text-slate-700 dark:text-gray-300 py-1.5 md:py-2 px-2.5">
                                 Stall
                             </TableHead>
-                            <TableHead className="w-20 text-xs font-semibold text-center text-slate-700 dark:text-gray-300">
+                            <TableHead className="w-20 text-xs font-semibold text-center text-slate-700 dark:text-gray-300 py-1.5 md:py-2 px-2.5">
                                 Status
                             </TableHead>
-                            <TableHead className="w-28 text-xs font-semibold text-center text-slate-700 dark:text-gray-300">
+                            <TableHead className="w-28 text-xs font-semibold text-center text-slate-700 dark:text-gray-300 py-1.5 md:py-2 px-2.5">
                                 Approval Status
                             </TableHead>
-                            <TableHead className="w-32 text-xs font-semibold text-left text-slate-700 dark:text-gray-300">
+                            <TableHead className="w-32 text-xs font-semibold text-left text-slate-700 dark:text-gray-300 py-1.5 md:py-2 px-2.5">
                                 Created
                             </TableHead>
-                            <TableHead className="w-28 text-xs font-semibold text-center text-slate-700 dark:text-gray-300">
+                            <TableHead className="w-28 text-xs font-semibold text-center text-slate-700 dark:text-gray-300 py-1.5 md:py-2 px-2.5">
                                 Actions
                             </TableHead>
                         </TableRow>
@@ -125,11 +125,11 @@ export default function UserTableList({
                                     key={user.user_id}
                                     className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 border-b border-slate-100 dark:border-gray-800/60 transition-colors"
                                 >
-                                    <TableCell className="text-xs py-3 text-slate-600 dark:text-gray-400 font-mono">
+                                    <TableCell className="text-xs py-1.5 md:py-2 px-2.5 text-slate-600 dark:text-gray-400 font-mono">
                                         #{user.user_id}
                                     </TableCell>
 
-                                    <TableCell className="text-xs py-3">
+                                    <TableCell className="text-xs py-1.5 md:py-2 px-2.5">
                                         <div className="space-y-0.5">
                                             <div className="font-semibold text-slate-900 dark:text-white">
                                                 {user.first_name}{' '}
@@ -141,7 +141,7 @@ export default function UserTableList({
                                         </div>
                                     </TableCell>
 
-                                    <TableCell className="py-3">
+                                    <TableCell className="py-1.5 md:py-2 px-2.5">
                                         <Badge
                                             className={`text-[10px] font-medium px-2 py-0.5 border ${getRoleBadgeColors(user.role)}`}
                                             variant="outline"
@@ -150,7 +150,7 @@ export default function UserTableList({
                                         </Badge>
                                     </TableCell>
 
-                                    <TableCell className="text-xs py-3">
+                                    <TableCell className="text-xs py-1.5 md:py-2 px-2.5">
                                         {user.vendor ? (
                                             <div>
                                                 <div className="text-[11px] font-medium text-slate-800 dark:text-gray-200">
@@ -169,7 +169,7 @@ export default function UserTableList({
                                         )}
                                     </TableCell>
 
-                                    <TableCell className="text-xs py-3 text-center">
+                                    <TableCell className="text-xs py-1.5 md:py-2 px-2.5 text-center">
                                         {user.vendor ? (
                                             <span
                                                 className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${
@@ -190,7 +190,7 @@ export default function UserTableList({
                                         )}
                                     </TableCell>
 
-                                    <TableCell className="text-xs py-3 text-center">
+                                    <TableCell className="text-xs py-1.5 md:py-2 px-2.5 text-center">
                                         {user.vendor ? (
                                             <span
                                                 className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${
@@ -215,11 +215,11 @@ export default function UserTableList({
                                         )}
                                     </TableCell>
 
-                                    <TableCell className="text-xs py-3 text-slate-500 dark:text-gray-400">
+                                    <TableCell className="text-xs py-1.5 md:py-2 px-2.5 text-slate-500 dark:text-gray-400">
                                         {formatFilipinoTime(user.created_at)}
                                     </TableCell>
 
-                                    <TableCell className="py-3">
+                                    <TableCell className="py-1.5 md:py-2 px-2.5">
                                         <div className="flex items-center justify-center gap-1">
                                             <Button
                                                 variant="ghost"

@@ -20,7 +20,7 @@ import { PaymentsHistoryTableMobileCards } from './PaymentsHistoryTableMobileCar
 import type { VendorPaymentRow } from './types';
 import ViewModal from './View';
 
-const cellClass = 'px-4 py-3.5';
+const cellClass = 'px-2.5 py-1.5 md:py-2 text-xs';
 
 interface PaymentsHistoryTableProps {
     vendors: VendorPaymentRow[];

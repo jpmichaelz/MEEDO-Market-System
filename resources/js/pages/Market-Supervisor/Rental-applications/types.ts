@@ -25,6 +25,13 @@ export interface RentalApplication {
         email: string;
         contact_number: string;
         address?: string;
+        birthdate?: string;
+        age?: number;
+        sex?: string;
+        residence?: string;
+        civil_status?: string;
+        occupation?: string;
+        annual_gross_income?: string;
         approval_status: string;
         account_status: string;
     };

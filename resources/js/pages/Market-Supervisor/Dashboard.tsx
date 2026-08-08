@@ -55,36 +55,36 @@ function SupervisorDashboard({
         <>
             <Head title="Dashboard" />
 
-            <div className="p-2 md:p-3 lg:p-4 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
+            <div className="p-1.5 sm:p-2 md:p-2.5 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
                 <div className="mx-auto max-w-[1600px]">
                     <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-sm dark:shadow-xl overflow-hidden transition-colors duration-300">
-                        <div className="p-3 sm:p-4 lg:p-5 space-y-4">
+                        <div className="p-2 sm:p-2.5 md:p-3 space-y-2 md:space-y-2.5">
                             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
                                 <div>
-                                    <div className="flex items-center gap-2">
-                                        <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+                                    <div className="flex items-center gap-1.5">
+                                        <h1 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
                                             Hi {first_name}!
                                         </h1>
                                         <img
                                             src="/Images/waving-hand.svg"
-                                            className="w-6 h-6 sm:w-7 sm:h-7"
+                                            className="w-4 h-4 sm:w-5 sm:h-5"
                                             alt="Waving hand"
                                         />
                                     </div>
-                                    <p className="text-xs text-slate-500 dark:text-gray-400 mt-0.5">
+                                    <p className="text-[11px] text-slate-500 dark:text-gray-400 mt-0.5">
                                         Here's an overview of your market
                                         operations today and what you need to
                                         attend to.
                                     </p>
                                 </div>
                             </div>
-                            {/* METRICS - 4 COLUMNS */}
+                            {/* METRICS - 3 COLUMNS */}
                             <Deferred data="stats" fallback={<MetricsSkeleton />}>
                                 {stats && <Metrics stats={stats} />}
                             </Deferred>
 
                             {/* CHARTS & LISTS ROW */}
-                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+                            <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 gap-2 md:gap-2.5">
                                 {/* Pending Applications List */}
                                 <Deferred
                                     data="pendingApplications"
@@ -114,7 +114,7 @@ function SupervisorDashboard({
                             </div>
 
                             {/* COMPACT RECENT ACTIVITIES */}
-                            <CompactRecentActivities limit={5} />
+                            <CompactRecentActivities limit={4} />
                         </div>
                     </div>
                 </div>
@@ -128,5 +128,3 @@ SupervisorDashboard.layout = (page: React.ReactNode) => (
 );
 
 export default SupervisorDashboard;
-
-

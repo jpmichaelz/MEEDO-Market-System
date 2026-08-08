@@ -112,8 +112,8 @@ export default function PaymentHistoryTable({
     onSelectStall,
 }: PaymentHistoryTableProps) {
     return (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
-            <div className="flex items-center gap-2 px-4 py-2.5 bg-blue-50 dark:bg-blue-950/30 border-b border-blue-100 dark:border-blue-900/40">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
+            <div className="flex items-center gap-2 px-3 py-2 bg-blue-50 dark:bg-blue-950/30 border-b border-blue-100 dark:border-blue-900/40">
                 <Store size={13} className="text-blue-500" />
                 <span className="text-[11px] font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400">
                     Active Stalls
@@ -124,8 +124,8 @@ export default function PaymentHistoryTable({
                 </span>
             </div>
 
-            <div className="px-3 sm:px-4 py-3 border-b border-blue-100 dark:border-blue-900/40 bg-white/50 dark:bg-slate-900/30">
-                <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+            <div className="px-3 py-2 sm:py-2.5 border-b border-blue-100 dark:border-blue-900/40 bg-white/50 dark:bg-slate-900/30">
+                <div className="flex flex-col sm:flex-row gap-2 sm:gap-2.5">
                     <SearchBarFilter
                         value={stallSearch}
                         onChange={setStallSearch}
@@ -141,24 +141,24 @@ export default function PaymentHistoryTable({
                 </div>
             </div>
 
-            <div className="p-3 sm:p-4">
+            <div className="p-2.5 sm:p-3">
                 {active_stalls.length === 0 ? (
-                    <div className="rounded-lg border border-dashed border-gray-200 bg-gray-50 dark:bg-slate-800/40 dark:border-slate-700 py-8 text-center">
-                        <Store className="mx-auto mb-2 h-8 w-8 text-gray-400" />
-                        <p className="text-sm text-gray-500 dark:text-slate-400">
+                    <div className="rounded-lg border border-dashed border-gray-200 bg-gray-50 dark:bg-slate-800/40 dark:border-slate-700 py-6 text-center">
+                        <Store className="mx-auto mb-1.5 h-6 w-6 text-gray-400" />
+                        <p className="text-xs text-gray-500 dark:text-slate-400">
                             No active stalls
                         </p>
                     </div>
                 ) : filteredStalls.length === 0 ? (
-                    <div className="rounded-lg border border-dashed border-gray-200 bg-gray-50 dark:bg-slate-800/40 dark:border-slate-700 py-8 text-center">
-                        <Store className="mx-auto mb-2 h-8 w-8 text-gray-400" />
-                        <p className="text-sm text-gray-500 dark:text-slate-400">
+                    <div className="rounded-lg border border-dashed border-gray-200 bg-gray-50 dark:bg-slate-800/40 dark:border-slate-700 py-6 text-center">
+                        <Store className="mx-auto mb-1.5 h-6 w-6 text-gray-400" />
+                        <p className="text-xs text-gray-500 dark:text-slate-400">
                             No stalls match your filters
                         </p>
                     </div>
                 ) : (
                     <TooltipProvider>
-                        <div className="space-y-2">
+                        <div className="space-y-1.5 sm:space-y-2">
                             {filteredStalls.map((stall) => {
                                 const styles = getStatusStyles(
                                     stall.payment_status,
@@ -171,21 +171,21 @@ export default function PaymentHistoryTable({
                                                 onClick={() =>
                                                     onSelectStall(stall)
                                                 }
-                                                className={`w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-4 rounded-xl border ${styles.bg} ${styles.border} ${styles.hover} transition-all duration-200 text-left shadow-sm hover:shadow-md`}
+                                                className={`w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 sm:p-3 rounded-lg border ${styles.bg} ${styles.border} ${styles.hover} transition-all duration-200 text-left shadow-2xs hover:shadow-xs`}
                                             >
-                                                <div className="flex items-center gap-3 min-w-0">
+                                                <div className="flex items-center gap-2.5 min-w-0">
                                                     <div
-                                                        className={`w-3 h-3 rounded-full ${styles.indicator} shrink-0`}
+                                                        className={`w-2.5 h-2.5 rounded-full ${styles.indicator} shrink-0`}
                                                     />
                                                     <div className="min-w-0 flex-1">
-                                                        <p className="text-sm font-semibold text-gray-900 dark:text-slate-100 truncate">
+                                                        <p className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-slate-100 truncate">
                                                             Stall{' '}
                                                             {
                                                                 stall.stall
                                                                     .stall_number
                                                             }
                                                         </p>
-                                                        <p className="text-xs text-gray-600 dark:text-slate-400 truncate mt-0.5">
+                                                        <p className="text-[11px] text-gray-600 dark:text-slate-400 truncate mt-0.5">
                                                             {
                                                                 stall.stall
                                                                     .establishment
@@ -201,7 +201,7 @@ export default function PaymentHistoryTable({
                                                     </div>
                                                 </div>
 
-                                                <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                                                <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
                                                     <StatusPill
                                                         status={
                                                             stall.payment_status

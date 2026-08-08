@@ -116,7 +116,7 @@ export default function Header() {
                     </div>
 
                     <Link
-                        href={`${home().url}#policies`}
+                        href="/policy"
                         className={`font-medium text-slate-600 transition-all duration-300 hover:text-blue-600 ${scrolled ? 'text-sm' : 'text-md'}`}
                     >
                         Policies
@@ -212,7 +212,7 @@ export default function Header() {
 
                     <div className="pt-4 space-y-3">
                         <Link
-                            href={`${home().url}#policies`}
+                            href="/policy"
                             className="block py-2"
                         >
                             Policies

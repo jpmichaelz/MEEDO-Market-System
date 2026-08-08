@@ -1,8 +1,6 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { Eye, Trash2 } from 'lucide-react';
 import React from 'react';
-import type { SweetAlertResult } from 'sweetalert2';
-import Swal from 'sweetalert2';
 
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -139,10 +137,10 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                 if (vendor.stall_number) {
                     return (
                         <div>
-                            <div className="font-medium">
+                            <div className="font-medium text-xs sm:text-sm">
                                 {vendor.stall_number}
                             </div>
-                            <div className="text-xs text-muted-foreground">
+                            <div className="text-[11px] sm:text-xs text-muted-foreground">
                                 {vendor.establishment}
                             </div>
                         </div>
@@ -224,7 +222,7 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                             table.toggleAllPageRowsSelected(!!value)
                         }
                         aria-label="Select all"
-                        className="w-4 h-4"
+                        className="w-3.5 h-3.5 sm:w-4 sm:h-4"
                     />
                 </div>
             ),
@@ -234,7 +232,7 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                         checked={row.getIsSelected()}
                         onCheckedChange={(value) => row.toggleSelected(!!value)}
                         aria-label="Select row"
-                        className="w-4 h-4"
+                        className="w-3.5 h-3.5 sm:w-4 sm:h-4"
                     />
                 </div>
             ),
@@ -247,10 +245,10 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
             cell: ({ row }) => {
                 const vendor = row.original;
                 return (
-                    <div className="flex items-center gap-3 group">
-                        <div className="relative">
-                            <Avatar className="h-9 w-9 border border-white shadow-sm ring-1 ring-slate-200 dark:ring-slate-700 dark:border-slate-900 transition-all duration-200 group-hover:scale-105">
-                                <AvatarFallback className="bg-gradient-to-br from-indigo-500 via-blue-600 to-indigo-700 text-white text-xs font-semibold">
+                    <div className="flex items-center gap-2 sm:gap-2.5 md:gap-3 group py-0.5">
+                        <div className="relative flex-shrink-0">
+                            <Avatar className="h-7 w-7 sm:h-8 sm:w-8 md:h-8 md:w-8 lg:h-9 lg:w-9 border border-white shadow-sm ring-1 ring-slate-200 dark:ring-slate-700 dark:border-slate-900 transition-all duration-200 group-hover:scale-105">
+                                <AvatarFallback className="bg-gradient-to-br from-indigo-500 via-blue-600 to-indigo-700 text-white text-[10px] sm:text-xs font-semibold">
                                     {getInitials(
                                         vendor.vendor?.first_name ??
                                             vendor.first_name ??
@@ -262,14 +260,14 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                                 </AvatarFallback>
                             </Avatar>
 
-                            <span className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-slate-900 ${
+                            <span className={`absolute bottom-0 right-0 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full border-2 border-white dark:border-slate-900 ${
                                 vendor.vendor?.account_status === 'active' ? 'bg-emerald-500' : 'bg-slate-400'
                             }`}></span>
                         </div>
 
-                        <div className="flex flex-col leading-tight text-left">
-                            <div className="flex items-center gap-2">
-                                <span className="font-semibold text-sm text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                        <div className="flex flex-col leading-tight text-left min-w-0">
+                            <div className="flex items-center gap-1.5 sm:gap-2">
+                                <span className="font-semibold text-xs sm:text-xs md:text-xs lg:text-sm text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors truncate">
                                     {vendor.vendor?.first_name ??
                                         vendor.first_name ??
                                         ''}{' '}
@@ -277,12 +275,12 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                                         vendor.last_name ??
                                         ''}
                                 </span>
-                                <span className="text-[10px] font-mono font-medium px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                                <span className="text-[9px] sm:text-[10px] font-mono font-medium px-1 sm:px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
                                     #VND-{String(vendor.user_id).padStart(4, '0')}
                                 </span>
                             </div>
 
-                            <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                            <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 truncate">
                                 {vendor.email || vendor.contact_number || 'No contact info'}
                             </span>
                         </div>
@@ -294,7 +292,7 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
             accessorKey: 'contact_number',
             header: 'Contact',
             cell: ({ row }) => (
-                <span className="text-sm font-mono text-slate-600 dark:text-slate-300 truncate block max-w-[140px]">
+                <span className="text-xs sm:text-xs md:text-xs lg:text-sm font-mono text-slate-600 dark:text-slate-300 truncate block max-w-[120px] sm:max-w-[140px]">
                     {row.getValue('contact_number') || '—'}
                 </span>
             ),
@@ -307,17 +305,17 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
 
                 return vendor.stall_number ? (
                     <div className="flex flex-col items-center justify-center text-center gap-0.5">
-                        <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200/50 dark:border-indigo-800/40 shadow-2xs">
+                        <span className="inline-flex items-center justify-center px-2 sm:px-2.5 py-0.5 rounded-md text-[11px] sm:text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200/50 dark:border-indigo-800/40 shadow-2xs">
                             Stall #{vendor.stall_number}
                         </span>
 
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[140px]">
+                        <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[120px] sm:max-w-[140px]">
                             {vendor.establishment}
                         </span>
                     </div>
                 ) : (
                     <div className="flex items-center justify-center text-center">
-                        <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                        <span className="inline-flex items-center justify-center px-1.5 sm:px-2 py-0.5 rounded-md text-[11px] sm:text-xs font-medium bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                             Unassigned
                         </span>
                     </div>
@@ -336,7 +334,7 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                         <Badge
                             variant="outline"
                             className={`
-                                px-2.5 py-0.5 rounded-full text-xs font-medium border transition-all duration-200 shadow-2xs
+                                px-2 sm:px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-medium border transition-all duration-200 shadow-2xs
                                 ${
                                     isActive
                                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60'
@@ -370,7 +368,7 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                         <TooltipProvider>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <div className={`flex items-center gap-2 px-3 py-1 rounded-full border transition-all duration-200 cursor-pointer ${
+                                    <div className={`flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border transition-all duration-200 cursor-pointer ${
                                         isApproved
                                             ? 'bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/50 hover:bg-emerald-100/80'
                                             : 'bg-amber-50/80 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/50 hover:bg-amber-100/80'
@@ -385,11 +383,11 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                                                     proceedWithApproval,
                                                 );
                                             }}
-                                            className="data-[state=checked]:bg-emerald-600 data-[state=unchecked]:bg-amber-500 scale-90 cursor-pointer"
+                                            className="data-[state=checked]:bg-emerald-600 data-[state=unchecked]:bg-amber-500 scale-85 sm:scale-90 cursor-pointer"
                                         />
 
                                         <span
-                                            className={`text-xs font-semibold transition-colors ${
+                                            className={`text-[11px] sm:text-xs font-semibold transition-colors ${
                                                 isApproved
                                                     ? 'text-emerald-700 dark:text-emerald-300'
                                                     : 'text-amber-700 dark:text-amber-300'
@@ -418,7 +416,7 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
 
                 return (
                     <TooltipProvider>
-                        <div className="flex justify-center items-center gap-1.5">
+                        <div className="flex justify-center items-center gap-1 sm:gap-1.5">
                             {/* View Details Button */}
                             <Tooltip>
                                 <TooltipTrigger asChild>
@@ -426,16 +424,16 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                                         <Button
                                             variant="ghost"
                                             size="icon"
-                                            className="h-8 w-8 rounded-lg text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:text-indigo-300 dark:hover:bg-indigo-950/50 transition-all duration-200 cursor-pointer active:scale-95 border border-transparent hover:border-indigo-200 dark:hover:border-indigo-800"
+                                            className="h-7 w-7 sm:h-7 sm:w-7 md:h-8 md:w-8 rounded-lg text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:text-indigo-300 dark:hover:bg-indigo-950/50 transition-all duration-200 cursor-pointer active:scale-95 border border-transparent hover:border-indigo-200 dark:hover:border-indigo-800"
                                             onClick={() =>
                                                 handleViewVendor(vendor)
                                             }
                                         >
-                                            <Eye className="h-4 w-4" />
+                                            <Eye className="h-3.5 w-3.5 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4" />
                                         </Button>
                                         {(vendor.pending_termination_requests ??
                                             0) > 0 && (
-                                            <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[9px] font-bold text-white ring-2 ring-white dark:ring-slate-900 animate-pulse pointer-events-none">
+                                            <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-rose-500 text-[8px] font-bold text-white ring-2 ring-white dark:ring-slate-900 animate-pulse pointer-events-none">
                                                 {(vendor.pending_termination_requests ??
                                                     0) > 9
                                                     ? '9+'
@@ -455,12 +453,12 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                                     <Button
                                         variant="ghost"
                                         size="icon"
-                                        className="h-8 w-8 rounded-lg text-slate-500 dark:text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:text-rose-400 dark:hover:bg-rose-950/50 transition-all duration-200 cursor-pointer active:scale-95 border border-transparent hover:border-rose-200 dark:hover:border-rose-800"
+                                        className="h-7 w-7 sm:h-7 sm:w-7 md:h-8 md:w-8 rounded-lg text-slate-500 dark:text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:text-rose-400 dark:hover:bg-rose-950/50 transition-all duration-200 cursor-pointer active:scale-95 border border-transparent hover:border-rose-200 dark:hover:border-rose-800"
                                         onClick={(e) =>
                                             handleDeleteVendor(vendor, e)
                                         }
                                     >
-                                        <Trash2 className="h-4 w-4" />
+                                        <Trash2 className="h-3.5 w-3.5 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4" />
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent side="top">
@@ -475,9 +473,9 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
     ];
 
     return (
-        <div className="space-y-4">
-            {/* Desktop Table View */}
-            <div className="hidden lg:block">
+        <div className="space-y-3 sm:space-y-4">
+            {/* Desktop & Tablet Table View */}
+            <div className="hidden md:block">
                 <DataTable
                     columns={columns}
                     data={vendors}

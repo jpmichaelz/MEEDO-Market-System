@@ -1,6 +1,3 @@
-import { Link } from '@inertiajs/react';
-import { Activity, Clock, ExternalLink, User } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -10,6 +7,10 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { Link } from '@inertiajs/react';
+import { useQuery } from '@tanstack/react-query';
+import { Activity, Clock, ExternalLink, User } from 'lucide-react';
+import React from 'react';
 
 interface ActivityItem {
     id: number;
@@ -33,37 +34,38 @@ interface RecentActivitiesWidgetProps {
     className?: string;
 }
 
+const fetchRecentActivities = async (): Promise<ActivityItem[]> => {
+    const response = await fetch('/activity-logs/recent');
+    if (!response.ok) {
+        throw new Error('Failed to fetch recent activities');
+    }
+    return response.json();
+};
+
 const RecentActivitiesWidget: React.FC<RecentActivitiesWidgetProps> = ({
     title = 'Recent Activities',
     limit = 5,
     showViewAll = true,
     className = '',
 }) => {
-    const [activities, setActivities] = useState<ActivityItem[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    const {
+        data: allActivities = [],
+        isLoading: loading,
+        error: queryError,
+        refetch,
+    } = useQuery({
+        queryKey: ['activity-logs', 'recent'],
+        queryFn: fetchRecentActivities,
+        staleTime: 30 * 1000,
+    });
 
-    const fetchRecentActivities = React.useCallback(async () => {
-        try {
-            setLoading(true);
-            const response = await fetch('/activity-logs/recent');
-
-            if (!response.ok) {
-                throw new Error('Failed to fetch recent activities');
-            }
-
-            const data = await response.json();
-            setActivities(data.slice(0, limit));
-        } catch (err) {
-            setError(err instanceof Error ? err.message : 'An error occurred');
-        } finally {
-            setLoading(false);
-        }
-    }, [limit]);
-
-    useEffect(() => {
-        fetchRecentActivities();
-    }, [fetchRecentActivities]);
+    const activities = allActivities.slice(0, limit);
+    const error =
+        queryError instanceof Error
+            ? queryError.message
+            : queryError
+              ? 'An error occurred'
+              : null;
 
     const getBadgeColorClass = (color: string) => {
         const colorMap: Record<string, string> = {
@@ -140,7 +142,7 @@ const RecentActivitiesWidget: React.FC<RecentActivitiesWidgetProps> = ({
                         <Button
                             variant="outline"
                             size="sm"
-                            onClick={fetchRecentActivities}
+                            onClick={() => refetch()}
                             className="mt-2"
                         >
                             Retry

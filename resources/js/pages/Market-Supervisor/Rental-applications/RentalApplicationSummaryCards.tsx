@@ -85,7 +85,7 @@ export const RentalApplicationSummaryCards: React.FC<
     ];
 
     return (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 px-4 py-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-4 gap-2 md:gap-2.5 px-2.5 sm:px-3 py-2 sm:py-2.5">
             {cards.map((card) => {
                 const IconComponent = card.icon;
                 const isActive = activeStatusFilter === card.filterValue;
@@ -95,42 +95,42 @@ export const RentalApplicationSummaryCards: React.FC<
                         key={card.id}
                         type="button"
                         onClick={() => onSelectStatusFilter(card.filterValue)}
-                        className={`group relative flex flex-col justify-between p-3 rounded-xl border transition-all duration-200 text-left ${card.bgColor} ${
+                        className={`group relative flex flex-col justify-between p-2 sm:p-2.5 md:p-2.5 rounded-lg border transition-all duration-200 text-left ${card.bgColor} ${
                             isActive ? card.activeBorder : card.borderColor
                         }`}
                     >
-                        <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold tracking-wide uppercase text-slate-500 dark:text-slate-400">
+                        <div className="flex items-center justify-between gap-1">
+                            <span className="text-[10px] sm:text-[11px] font-semibold tracking-wide uppercase text-slate-500 dark:text-slate-400 truncate">
                                 {card.label}
                             </span>
                             <div
-                                className={`p-1.5 rounded-lg bg-white/80 dark:bg-slate-900/80 shadow-sm ${card.iconColor}`}
+                                className={`p-1 rounded-md bg-white/80 dark:bg-slate-900/80 shadow-xs flex-shrink-0 ${card.iconColor}`}
                             >
-                                <IconComponent className="h-4 w-4" />
+                                <IconComponent className="h-3.5 w-3.5" />
                             </div>
                         </div>
 
-                        <div className="mt-2 flex items-baseline justify-between">
+                        <div className="mt-1 flex items-baseline justify-between gap-1">
                             <span
-                                className={`text-2xl font-bold tracking-tight ${card.textColor}`}
+                                className={`text-base sm:text-lg md:text-lg font-bold tracking-tight ${card.textColor}`}
                             >
                                 {card.count}
                             </span>
 
                             <span
-                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border ${
+                                className={`inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full text-[9px] sm:text-[10px] font-medium border truncate ${
                                     isActive
                                         ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
                                         : 'bg-white/60 dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 border-slate-200/60 dark:border-slate-800'
                                 }`}
                             >
                                 {card.badgePulse && (
-                                    <span className="relative flex h-1.5 w-1.5">
+                                    <span className="relative flex h-1.5 w-1.5 flex-shrink-0">
                                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                                         <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-amber-500"></span>
                                     </span>
                                 )}
-                                {card.badgeText}
+                                <span className="truncate">{card.badgeText}</span>
                             </span>
                         </div>
                     </button>

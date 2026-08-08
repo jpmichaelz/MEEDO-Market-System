@@ -18,83 +18,95 @@ export function PaymentTableMobileCards({
     top3Ids,
 }: PaymentTableMobileCardsProps) {
     return (
-        <div className="lg:hidden space-y-3 px-4 pb-4">
+        <div className="md:hidden space-y-2 px-3 pb-3">
             {loading ? (
-                <div className="rounded-lg border p-4 shadow-sm">
-                    <div className="animate-pulse space-y-3">
-                        <div className="flex items-center gap-3">
-                            <div className="h-8 w-8 rounded-full bg-slate-200 dark:bg-slate-700" />
-                            <div className="h-4 w-40 rounded bg-slate-200 dark:bg-slate-700" />
+                <div className="rounded-lg border p-3 shadow-xs">
+                    <div className="animate-pulse space-y-2">
+                        <div className="flex items-center gap-2.5">
+                            <div className="h-7 w-7 rounded-full bg-slate-200 dark:bg-slate-700" />
+                            <div className="h-3.5 w-36 rounded bg-slate-200 dark:bg-slate-700" />
                         </div>
-                        <div className="h-3 w-56 rounded bg-slate-200 dark:bg-slate-700" />
-                        <div className="h-9 w-full rounded bg-slate-200 dark:bg-slate-700" />
+                        <div className="h-3 w-48 rounded bg-slate-200 dark:bg-slate-700" />
+                        <div className="h-8 w-full rounded bg-slate-200 dark:bg-slate-700" />
                     </div>
                 </div>
             ) : vendors.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-8 opacity-60">
-                    <div className="bg-gray-100 dark:bg-gray-800 p-4 rounded-full mb-3">
-                        <Users className="h-6 w-6 text-gray-400" />
+                <div className="flex flex-col items-center justify-center py-6 opacity-60">
+                    <div className="bg-gray-100 dark:bg-gray-800 p-3 rounded-full mb-2">
+                        <Users className="h-5 w-5 text-gray-400" />
                     </div>
-                    <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                    <p className="text-xs font-semibold text-gray-900 dark:text-gray-100">
                         No vendors found
                     </p>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
                         Only vendors with active stalls are listed
                     </p>
                 </div>
             ) : (
                 vendors.map((vendor) => {
-                    const stallPreview = vendor.active_stalls
-                        .slice(0, 2)
-                        .map((s) => s.stall.stall_number)
-                        .join(', ');
+                    const medalIndex = top3Ids.get(vendor.id);
                     const cfg =
                         ratingConfig[vendor.payer_rating] ??
                         ratingConfig.neutral;
-                    const medalIndex = top3Ids.get(vendor.id);
-                    const bgClass =
+                    const avatarClass =
+                        avatarRatingStyles[vendor.payer_rating] ??
+                        'bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300';
+                    const cardBgClass =
                         payerCardBg[vendor.payer_rating] ??
-                        'bg-white border-slate-200 dark:bg-slate-900 dark:border-slate-700';
+                        'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800';
+
+                    const stalls = vendor.active_stalls;
+                    const yearlyTotal = stalls.reduce(
+                        (sum, s) => sum + s.monthly_rent * 12,
+                        0,
+                    );
+                    const totalPaid = stalls.reduce(
+                        (sum, s) =>
+                            sum +
+                            s.payments.reduce((ps, p) => ps + p.amount, 0),
+                        0,
+                    );
+                    const balance = yearlyTotal - totalPaid;
+                    const stallPreview = stalls
+                        .map((s) => s.stall.stall_number)
+                        .join(', ');
 
                     return (
                         <div
                             key={vendor.id}
-                            className={`rounded-lg border p-4 shadow-sm hover:shadow-md transition-all duration-200 ${bgClass}`}
+                            className={`rounded-lg border p-2.5 shadow-xs transition-all duration-200 space-y-2 ${cardBgClass}`}
                         >
-                            <div className="flex items-start justify-between gap-3 mb-3">
-                                <div className="flex items-center gap-2 min-w-0 flex-1">
-                                    <Avatar className="h-8 w-8 border border-gray-200 dark:border-gray-700 shrink-0">
-                                        <AvatarFallback
-                                            className={`text-xs font-bold ${
-                                                avatarRatingStyles[vendor.payer_rating] ?? avatarRatingStyles.neutral
-                                            }`}
+                            {/* Top row: Avatar + Name + Medal + Payer Rating */}
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-2">
+                                    {medalIndex !== undefined && (
+                                        <span
+                                            className="text-xl leading-none shrink-0"
+                                            title={`Top ${medalIndex + 1} Payer`}
                                         >
-                                            {vendor.first_name?.[0] ?? ''}
-                                            {vendor.last_name?.[0] ?? ''}
+                                            {medals[medalIndex]}
+                                        </span>
+                                    )}
+                                    <Avatar className="h-7 w-7 border border-slate-200 dark:border-slate-700">
+                                        <AvatarFallback
+                                            className={`${avatarClass} text-xs font-bold`}
+                                        >
+                                            {vendor.first_name[0]}
+                                            {vendor.last_name[0]}
                                         </AvatarFallback>
                                     </Avatar>
-                                    <div className="min-w-0">
-                                        <h3 className="font-semibold text-sm text-gray-900 dark:text-gray-100 flex items-center gap-1 truncate">
-                                            {medalIndex !== undefined && (
-                                                <span
-                                                    className="text-base shrink-0 animate-bounce"
-                                                    title={`Top ${medalIndex + 1} Payer`}
-                                                >
-                                                    {medals[medalIndex]}
-                                                </span>
-                                            )}
-                                            <span>
-                                                {vendor.first_name}{' '}
-                                                {vendor.last_name}
-                                            </span>
+                                    <div>
+                                        <h3 className="font-semibold text-xs text-slate-900 dark:text-slate-100">
+                                            {vendor.first_name}{' '}
+                                            {vendor.last_name}
                                         </h3>
-                                        <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                                        <p className="text-[10px] text-slate-500 dark:text-slate-400">
                                             {vendor.email}
                                         </p>
                                     </div>
                                 </div>
                                 <span
-                                    className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold shrink-0 ${cfg.bg} ${cfg.text}`}
+                                    className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${cfg.bg} ${cfg.text}`}
                                 >
                                     <span
                                         className={`h-1.5 w-1.5 rounded-full ${cfg.dot}`}
@@ -103,43 +115,56 @@ export function PaymentTableMobileCards({
                                 </span>
                             </div>
 
-                            <div className="flex items-center justify-between mb-3 gap-3">
-                                <div className="min-w-0">
-                                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
-                                        Active Stalls
-                                    </p>
-                                    <p className="text-sm font-medium text-gray-900 dark:text-gray-100 inline-flex items-center gap-1 truncate">
-                                        <Store className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-                                        {vendor.active_stalls.length === 0
-                                            ? '—'
-                                            : `${stallPreview}${
-                                                  vendor.active_stalls.length >
-                                                  2
-                                                      ? ` +${vendor.active_stalls.length - 2}`
-                                                      : ''
-                                              } (${vendor.active_stalls.length})`}
-                                    </p>
+                            {/* Middle details grid */}
+                            <div className="grid grid-cols-2 gap-2 text-xs pt-1 border-t border-slate-100 dark:border-slate-800">
+                                <div>
+                                    <span className="text-[10px] text-slate-400 dark:text-slate-500 uppercase font-medium block">
+                                        Stalls ({stalls.length})
+                                    </span>
+                                    <div className="flex items-center gap-1 mt-0.5">
+                                        <Store className="h-3 w-3 text-slate-400 shrink-0" />
+                                        <span className="font-medium text-xs text-slate-800 dark:text-slate-200 truncate">
+                                            {stallPreview || '—'}
+                                        </span>
+                                    </div>
                                 </div>
-                                <div className="text-right shrink-0">
-                                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
-                                        Contact
-                                    </p>
-                                    <p className="text-sm text-gray-600 dark:text-gray-400 inline-flex items-center gap-1">
-                                        <Phone className="h-3.5 w-3.5" />
-                                        {vendor.contact_number || '—'}
-                                    </p>
+
+                                <div>
+                                    <span className="text-[10px] text-slate-400 dark:text-slate-500 uppercase font-medium block">
+                                        Total Balance
+                                    </span>
+                                    <span
+                                        className={`font-bold text-xs ${
+                                            balance > 0
+                                                ? 'text-red-600 dark:text-red-400'
+                                                : 'text-emerald-600 dark:text-emerald-400'
+                                        }`}
+                                    >
+                                        ₱
+                                        {balance.toLocaleString('en-PH', {
+                                            minimumFractionDigits: 2,
+                                        })}
+                                    </span>
                                 </div>
+
+                                {vendor.contact_number && (
+                                    <div className="col-span-2 flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
+                                        <Phone className="h-3 w-3 shrink-0 text-slate-400" />
+                                        <span>{vendor.contact_number}</span>
+                                    </div>
+                                )}
                             </div>
 
-                            <div className="flex items-center justify-end pt-3 border-t border-gray-100 dark:border-gray-700">
+                            {/* Bottom action button */}
+                            <div className="pt-1">
                                 <Button
-                                    variant="ghost"
+                                    variant="outline"
                                     size="sm"
+                                    className="w-full h-7 text-xs flex items-center justify-center gap-1.5 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800 hover:bg-blue-50 dark:hover:bg-blue-950"
                                     onClick={() => setSelectedVendor(vendor)}
-                                    className="h-8 px-3 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 transition-colors"
                                 >
-                                    <Eye className="h-4 w-4 mr-1" />
-                                    View
+                                    <Eye className="h-3.5 w-3.5" />
+                                    View Payment History
                                 </Button>
                             </div>
                         </div>

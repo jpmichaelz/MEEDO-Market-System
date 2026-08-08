@@ -1,10 +1,10 @@
-import { Deferred, Head, usePage } from '@inertiajs/react';
-import type { ColumnDef } from '@tanstack/react-table';
-import { FileText } from 'lucide-react';
 import PaymentsTableSkeleton from '@/components/skeletons/market-supervisor/PaymentsTableSkeleton';
 import { Badge } from '@/components/ui/badge';
 import { DataTable } from '@/components/ui/data-table';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
+import { Deferred, Head, usePage } from '@inertiajs/react';
+import type { ColumnDef } from '@tanstack/react-table';
+import { FileText } from 'lucide-react';
 
 interface Transaction {
     type: 'payment' | 'bill';
@@ -54,34 +54,41 @@ const getStatusBadge = (status: string, type: string) => {
         switch (status) {
             case 'paid':
                 return (
-                    <Badge className="bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300">
+                    <Badge className="bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300 text-[10px] px-2 py-0.5">
                         Paid
                     </Badge>
                 );
             case 'pending':
                 return (
-                    <Badge className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-300">
+                    <Badge className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-300 text-[10px] px-2 py-0.5">
                         Pending
                     </Badge>
                 );
             case 'overdue':
                 return (
-                    <Badge className="bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-300">
+                    <Badge className="bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-300 text-[10px] px-2 py-0.5">
                         Overdue
                     </Badge>
                 );
             case 'partial':
                 return (
-                    <Badge className="bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-300">
+                    <Badge className="bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-300 text-[10px] px-2 py-0.5">
                         Partial
                     </Badge>
                 );
             default:
-                return <Badge variant="secondary">{status}</Badge>;
+                return (
+                    <Badge
+                        variant="secondary"
+                        className="text-[10px] px-2 py-0.5"
+                    >
+                        {status}
+                    </Badge>
+                );
         }
     } else {
         return (
-            <Badge className="bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300">
+            <Badge className="bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300 text-[10px] px-2 py-0.5">
                 Completed
             </Badge>
         );
@@ -91,20 +98,20 @@ const getStatusBadge = (status: string, type: string) => {
 const getTypeBadge = (type: string) => {
     if (type === 'bill') {
         return (
-            <Badge className="bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/20 dark:text-purple-300">
+            <Badge className="bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/20 dark:text-purple-300 text-[10px] px-2 py-0.5">
                 Bill
             </Badge>
         );
     } else {
         return (
-            <Badge className="bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300">
+            <Badge className="bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-300 text-[10px] px-2 py-0.5">
                 Payment
             </Badge>
         );
     }
 };
 
-function BillingHistory() {
+export default function BillingHistory() {
     const { transactions } = usePage<PageProps>().props;
 
     const columns: ColumnDef<Transaction>[] = [
@@ -115,17 +122,22 @@ function BillingHistory() {
         },
         {
             accessorKey: 'reference',
-            header: 'Reference',
+            header: 'Ref / Bill #',
+            cell: ({ row }) => (
+                <span className="font-mono text-xs text-slate-700 dark:text-slate-300">
+                    {row.original.reference || row.original.billNumber || 'N/A'}
+                </span>
+            ),
         },
         {
-            accessorKey: 'vendor.name',
+            accessorKey: 'vendor',
             header: 'Vendor',
             cell: ({ row }) => (
-                <div className="flex flex-col">
-                    <span className="font-semibold text-slate-900 dark:text-slate-100">
+                <div className="flex flex-col leading-tight">
+                    <span className="font-semibold text-xs text-slate-900 dark:text-slate-100">
                         {row.original.vendor.name}
                     </span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                    <span className="text-[10px] text-slate-500 truncate">
                         {row.original.vendor.email}
                     </span>
                 </div>
@@ -134,42 +146,20 @@ function BillingHistory() {
         {
             accessorKey: 'stallNumber',
             header: 'Stall',
-        },
-        {
-            accessorKey: 'establishment',
-            header: 'Establishment',
+            cell: ({ row }) => (
+                <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-600 dark:bg-indigo-900/20 dark:text-indigo-400">
+                    Stall #{row.original.stallNumber}
+                </span>
+            ),
         },
         {
             accessorKey: 'amount',
             header: 'Amount',
             cell: ({ row }) => (
-                <span className="font-semibold text-slate-900 dark:text-slate-100">
+                <span className="font-semibold text-xs text-slate-900 dark:text-slate-100">
                     {formatPHP(row.original.amount)}
                 </span>
             ),
-        },
-        {
-            accessorKey: 'paid',
-            header: 'Paid',
-            cell: ({ row }) => {
-                if (
-                    row.original.type === 'bill' &&
-                    row.original.paid !== undefined
-                ) {
-                    return (
-                        <span className="font-semibold text-green-600 dark:text-green-400">
-                            {formatPHP(row.original.paid)}
-                        </span>
-                    );
-                }
-                return row.original.type === 'payment' ? (
-                    <span className="font-semibold text-green-600 dark:text-green-400">
-                        {formatPHP(row.original.amount)}
-                    </span>
-                ) : (
-                    'N/A'
-                );
-            },
         },
         {
             accessorKey: 'balance',
@@ -181,7 +171,7 @@ function BillingHistory() {
                 ) {
                     return (
                         <span
-                            className={`font-semibold ${row.original.balance <= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}
+                            className={`font-semibold text-xs ${row.original.balance <= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}
                         >
                             {formatPHP(row.original.balance)}
                         </span>
@@ -255,17 +245,17 @@ function BillingHistory() {
         };
 
         return (
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
                 <button
                     onClick={handleExportCSV}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-500 text-white text-xs font-medium rounded-lg hover:bg-blue-600 transition-all"
+                    className="flex items-center gap-1 px-2.5 py-1 bg-blue-600 text-white text-xs font-medium rounded-md hover:bg-blue-700 transition-all h-7.5"
                 >
                     <FileText className="w-3.5 h-3.5" />
                     Export Selected
                 </button>
                 <button
                     onClick={onClearSelection}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-200 text-slate-700 text-xs font-medium rounded-lg hover:bg-slate-300 transition-all dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600"
+                    className="flex items-center gap-1 px-2.5 py-1 bg-slate-200 text-slate-700 text-xs font-medium rounded-md hover:bg-slate-300 transition-all dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600 h-7.5"
                 >
                     Clear Selection
                 </button>
@@ -277,17 +267,17 @@ function BillingHistory() {
         <>
             <Head title="Billing History" />
 
-            <div className="p-2 sm:p-3 lg:p-4 bg-slate-100/90 dark:bg-[#0b0f19] transition-colors duration-300 min-h-screen">
-                <div className="mx-auto max-w-[1600px] bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 p-3 sm:p-4">
+            <div className="p-1.5 sm:p-2 md:p-2.5 bg-slate-100/90 dark:bg-[#0b0f19] transition-colors duration-300 min-h-screen">
+                <div className="mx-auto max-w-[1600px] bg-white dark:bg-[#161B26] rounded-xl shadow-xs border border-slate-200 dark:border-white/5 overflow-hidden p-2.5 sm:p-3">
                     {/* Header */}
-                    <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div className="mb-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 border-b border-slate-200 dark:border-slate-800 pb-2">
                         <div className="flex items-center gap-2">
-                            <FileText className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                            <h1 className="text-xl font-bold text-blue-900 dark:text-blue-100">
+                            <FileText className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                            <h1 className="text-base sm:text-lg font-bold text-blue-900 dark:text-blue-100">
                                 Billing History
                             </h1>
                         </div>
-                        <div className="text-sm text-slate-600 dark:text-slate-400">
+                        <div className="text-xs text-slate-500 dark:text-slate-400">
                             View-only billing and payment history
                         </div>
                     </div>
@@ -319,6 +309,3 @@ function BillingHistory() {
 BillingHistory.layout = (page: React.ReactNode) => (
     <AppSidebarLayout breadcrumbs={breadcrumbs}>{page}</AppSidebarLayout>
 );
-
-export default BillingHistory;
-

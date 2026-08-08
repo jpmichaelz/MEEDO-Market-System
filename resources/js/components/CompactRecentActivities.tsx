@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
+import { useQuery } from '@tanstack/react-query';
 import { Activity, ExternalLink } from 'lucide-react';
-import React, { useCallback, useEffect, useState } from 'react';
+import React from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -25,45 +26,31 @@ interface CompactRecentActivitiesProps {
     className?: string;
 }
 
+const fetchRecentActivities = async (): Promise<ActivityItem[]> => {
+    const response = await fetch('/activity-logs/recent');
+    if (!response.ok) {
+        throw new Error(`Failed to fetch recent activities: ${response.status}`);
+    }
+    return response.json();
+};
+
 const CompactRecentActivities: React.FC<CompactRecentActivitiesProps> = ({
     limit = 3,
     className = '',
 }) => {
-    const [activities, setActivities] = useState<ActivityItem[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    const {
+        data: allActivities = [],
+        isLoading: loading,
+        error: queryError,
+        refetch,
+    } = useQuery({
+        queryKey: ['activity-logs', 'recent'],
+        queryFn: fetchRecentActivities,
+        staleTime: 30 * 1000,
+    });
 
-    const fetchRecentActivities = useCallback(async () => {
-        try {
-            setLoading(true);
-            setError(null);
-
-            console.log('Fetching recent activities...');
-            const response = await fetch('/activity-logs/recent');
-
-            console.log('Response status:', response.status);
-
-            if (!response.ok) {
-                throw new Error(
-                    `Failed to fetch recent activities: ${response.status}`,
-                );
-            }
-
-            const data = await response.json();
-            console.log('Received data:', data);
-
-            setActivities(data.slice(0, limit));
-        } catch (err) {
-            console.error('Error fetching recent activities:', err);
-            setError(err instanceof Error ? err.message : 'An error occurred');
-        } finally {
-            setLoading(false);
-        }
-    }, [limit]);
-
-    useEffect(() => {
-        fetchRecentActivities();
-    }, [fetchRecentActivities]);
+    const activities = allActivities.slice(0, limit);
+    const error = queryError instanceof Error ? queryError.message : queryError ? 'An error occurred' : null;
 
     const getBadgeColorClass = (color: string) => {
         const colorMap: Record<string, string> = {
@@ -95,15 +82,15 @@ const CompactRecentActivities: React.FC<CompactRecentActivitiesProps> = ({
     if (loading) {
         return (
             <div
-                className={`bg-white rounded-lg border border-gray-200 p-4 ${className}`}
+                className={`bg-white rounded-lg border border-gray-200 p-2.5 ${className}`}
             >
-                <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-sm font-semibold text-gray-800 flex items-center">
-                        <Activity className="h-4 w-4 mr-2" />
+                <div className="flex items-center justify-between mb-2">
+                    <h3 className="text-xs font-semibold text-gray-800 flex items-center">
+                        <Activity className="h-3.5 w-3.5 mr-1.5" />
                         Recent Activities
                     </h3>
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                     {[...Array(limit)].map((_, index) => (
                         <div key={index} className="animate-pulse">
                             <div className="h-2 bg-gray-200 rounded w-full mb-1"></div>
@@ -118,22 +105,22 @@ const CompactRecentActivities: React.FC<CompactRecentActivitiesProps> = ({
     if (error) {
         return (
             <div
-                className={`bg-white rounded-lg border border-gray-200 p-4 ${className}`}
+                className={`bg-white rounded-lg border border-gray-200 p-2.5 ${className}`}
             >
-                <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-sm font-semibold text-gray-800 flex items-center">
-                        <Activity className="h-4 w-4 mr-2" />
+                <div className="flex items-center justify-between mb-2">
+                    <h3 className="text-xs font-semibold text-gray-800 flex items-center">
+                        <Activity className="h-3.5 w-3.5 mr-1.5" />
                         Recent Activities
                     </h3>
                 </div>
-                <div className="text-center py-3 sm:py-4">
-                    <Activity className="h-6 w-6 sm:h-8 sm:w-8 mx-auto mb-2 text-gray-300" />
-                    <p className="text-red-500 text-sm">Error: {error}</p>
+                <div className="text-center py-2">
+                    <Activity className="h-5 w-5 mx-auto mb-1 text-gray-300" />
+                    <p className="text-red-500 text-xs">Error: {error}</p>
                     <Button
                         variant="outline"
                         size="sm"
-                        onClick={fetchRecentActivities}
-                        className="mt-2"
+                        onClick={() => refetch()}
+                        className="mt-1 h-6 px-2 text-xs"
                     >
                         Retry
                     </Button>
@@ -144,18 +131,18 @@ const CompactRecentActivities: React.FC<CompactRecentActivitiesProps> = ({
 
     return (
         <div
-            className={`bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3 sm:p-4 ${className}`}
+            className={`bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-2 sm:p-2.5 ${className}`}
         >
-            <div className="flex items-center justify-between mb-3 sm:mb-4">
-                <h3 className="text-sm font-semibold text-gray-800 dark:text-white flex items-center">
-                    <Activity className="h-4 w-4 mr-2" />
+            <div className="flex items-center justify-between mb-1.5 sm:mb-2">
+                <h3 className="text-xs font-semibold text-gray-800 dark:text-white flex items-center">
+                    <Activity className="h-3.5 w-3.5 mr-1.5" />
                     Recent Activities ({activities.length})
                 </h3>
                 <Link href="/activity-logs">
                     <Button
                         variant="ghost"
                         size="sm"
-                        className="h-6 px-2 text-xs"
+                        className="h-5 px-1.5 text-[11px]"
                     >
                         <ExternalLink className="h-3 w-3 mr-1" />
                         <span className="hidden sm:inline">View All</span>
@@ -165,25 +152,25 @@ const CompactRecentActivities: React.FC<CompactRecentActivitiesProps> = ({
             </div>
 
             {activities.length === 0 ? (
-                <div className="text-center py-4 sm:py-6">
-                    <Activity className="h-6 w-6 sm:h-8 sm:w-8 mx-auto mb-2 text-gray-300" />
-                    <p className="text-gray-500 text-sm">
+                <div className="text-center py-3">
+                    <Activity className="h-5 w-5 mx-auto mb-1 text-gray-300" />
+                    <p className="text-gray-500 text-xs">
                         No recent activities
                     </p>
                 </div>
             ) : (
-                <div className="space-y-3">
+                <div className="space-y-2">
                     {/* Mobile Card View */}
                     <div className="sm:hidden">
                         {activities.map((activity) => (
                             <div
                                 key={`mobile-${activity.id}`}
-                                className="bg-gray-50 rounded-lg p-3 border border-gray-200"
+                                className="bg-gray-50 rounded-md p-2 border border-gray-200"
                             >
-                                <div className="flex items-start justify-between mb-2">
-                                    <div className="flex items-center space-x-2 flex-1 min-w-0">
+                                <div className="flex items-start justify-between mb-1">
+                                    <div className="flex items-center space-x-1.5 flex-1 min-w-0">
                                         <div
-                                            className={`w-2 h-2 rounded-full flex-shrink-0 mt-1 ${
+                                            className={`w-1.5 h-1.5 rounded-full flex-shrink-0 mt-0.5 ${
                                                 activity.is_critical
                                                     ? 'bg-red-400'
                                                     : 'bg-blue-400'
@@ -191,22 +178,22 @@ const CompactRecentActivities: React.FC<CompactRecentActivitiesProps> = ({
                                         ></div>
                                         <Badge
                                             variant="outline"
-                                            className={`text-xs px-2 py-1 ${getBadgeColorClass(activity.action_badge_color)}`}
+                                            className={`text-[10px] px-1.5 py-0.2 ${getBadgeColorClass(activity.action_badge_color)}`}
                                         >
                                             {activity.formatted_action}
                                         </Badge>
                                     </div>
-                                    <span className="text-xs text-gray-500 flex-shrink-0 ml-2">
+                                    <span className="text-[10px] text-gray-500 flex-shrink-0 ml-2">
                                         {formatRelativeTime(
                                             activity.created_at,
                                         )}
                                     </span>
                                 </div>
-                                <div className="space-y-1">
+                                <div className="space-y-0.5">
                                     <p className="text-xs text-gray-700 break-words">
                                         {activity.description}
                                     </p>
-                                    <p className="text-xs text-gray-500">
+                                    <p className="text-[10px] text-gray-500">
                                         by{' '}
                                         {activity.user?.username || 'Unknown'}
                                     </p>
@@ -217,42 +204,42 @@ const CompactRecentActivities: React.FC<CompactRecentActivitiesProps> = ({
 
                     {/* Desktop Table View */}
                     <div className="hidden sm:block overflow-x-auto">
-                        <table className="w-full min-w-[600px] table-fixed">
-                            <thead className="bg-gray-50 border-b border-gray-200">
+                        <table className="w-full min-w-[550px] table-fixed">
+                            <thead className="bg-gray-50 dark:bg-gray-700/50 border-b border-gray-200 dark:border-gray-700">
                                 <tr>
                                     <th
-                                        className="text-left px-3 py-2 text-xs font-medium text-gray-500 uppercase"
+                                        className="text-left px-2.5 py-1 text-[11px] font-medium text-gray-500 dark:text-gray-400 uppercase"
                                         style={{ width: '25%' }}
                                     >
                                         Action
                                     </th>
                                     <th
-                                        className="text-left px-3 py-2 text-xs font-medium text-gray-500 uppercase"
+                                        className="text-left px-2.5 py-1 text-[11px] font-medium text-gray-500 dark:text-gray-400 uppercase"
                                         style={{ width: '15%' }}
                                     >
                                         Date
                                     </th>
                                     <th
-                                        className="text-left px-3 py-2 text-xs font-medium text-gray-500 uppercase"
+                                        className="text-left px-2.5 py-1 text-[11px] font-medium text-gray-500 dark:text-gray-400 uppercase"
                                         style={{ width: '20%' }}
                                     >
                                         User
                                     </th>
                                     <th
-                                        className="text-left px-3 py-2 text-xs font-medium text-gray-500 uppercase"
+                                        className="text-left px-2.5 py-1 text-[11px] font-medium text-gray-500 dark:text-gray-400 uppercase"
                                         style={{ width: '40%' }}
                                     >
                                         Description
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-200">
+                            <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
                                 {activities.map((activity) => (
                                     <tr key={`desktop-${activity.id}`}>
-                                        <td className="px-3 py-2">
-                                            <div className="flex items-center space-x-2">
+                                        <td className="px-2.5 py-1.5">
+                                            <div className="flex items-center space-x-1.5">
                                                 <div
-                                                    className={`w-2 h-2 rounded-full flex-shrink-0 ${
+                                                    className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
                                                         activity.is_critical
                                                             ? 'bg-red-400'
                                                             : 'bg-blue-400'
@@ -260,22 +247,22 @@ const CompactRecentActivities: React.FC<CompactRecentActivitiesProps> = ({
                                                 ></div>
                                                 <Badge
                                                     variant="outline"
-                                                    className={`text-xs px-2 py-1 ${getBadgeColorClass(activity.action_badge_color)}`}
+                                                    className={`text-[10px] px-1.5 py-0.2 ${getBadgeColorClass(activity.action_badge_color)}`}
                                                 >
                                                     {activity.formatted_action}
                                                 </Badge>
                                             </div>
                                         </td>
-                                        <td className="px-3 py-2 text-xs text-gray-500">
+                                        <td className="px-2.5 py-1.5 text-xs text-gray-500 dark:text-gray-400">
                                             {formatRelativeTime(
                                                 activity.created_at,
                                             )}
                                         </td>
-                                        <td className="px-3 py-2 text-xs text-gray-500">
+                                        <td className="px-2.5 py-1.5 text-xs text-gray-500 dark:text-gray-400">
                                             {activity.user?.username ||
                                                 'Unknown'}
                                         </td>
-                                        <td className="px-3 py-2 text-xs text-gray-700">
+                                        <td className="px-2.5 py-1.5 text-xs text-gray-700 dark:text-gray-300">
                                             <div
                                                 className="whitespace-normal break-words"
                                                 title={activity.description}

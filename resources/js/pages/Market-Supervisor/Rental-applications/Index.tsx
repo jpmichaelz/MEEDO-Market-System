@@ -1,4 +1,5 @@
 import { Deferred, Head, router, usePage } from '@inertiajs/react';
+import axios from 'axios';
 import React, { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { route } from 'ziggy-js';
@@ -205,27 +206,25 @@ function RentalApplicationsIndex() {
             {
                 onSuccess: () => {
                     if (notificationSent) {
-                        router.post(
-                            route('notifications.send-vendor-notification'),
-                            {
-                                application_id: application.application_id,
-                                vendor_id: application.vendor_id,
-                                type: 'application_approved',
-                                title: 'Application Approved!',
-                                message: `Your rental application for stall ${application.stall?.stall_number || 'N/A'} has been approved!`,
-                            },
-                            {
-                                onSuccess: () =>
-                                    console.log(
-                                        'Notification sent successfully',
-                                    ),
-                                onError: (errors) =>
-                                    console.error(
-                                        'Notification error:',
-                                        errors,
-                                    ),
-                            },
-                        );
+                        // Use axios instead of router.post() because this endpoint
+                        // returns plain JSON (not an Inertia response).
+                        axios
+                            .post(
+                                route('notifications.send-vendor-notification'),
+                                {
+                                    application_id: application.application_id,
+                                    vendor_id: application.vendor_id,
+                                    type: 'application_approved',
+                                    title: 'Application Approved!',
+                                    message: `Your rental application for stall ${application.stall?.stall_number || 'N/A'} has been approved!`,
+                                },
+                            )
+                            .then(() =>
+                                console.log('Notification sent successfully'),
+                            )
+                            .catch((err) =>
+                                console.error('Notification error:', err),
+                            );
                     }
                     toast.success(
                         `Application ${newStatus === 'approved' ? 'approved' : 'set to pending'}`,
@@ -255,24 +254,28 @@ function RentalApplicationsIndex() {
     return (
         <>
             <Head title="Rental Applications" />
-            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-2 md:p-3 lg:p-4 transition-colors duration-300">
+            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1.5 sm:p-2 md:p-2.5 transition-colors duration-300">
                 <div className="mx-auto max-w-[1600px]">
                     <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-sm dark:shadow-xl overflow-hidden transition-colors duration-300">
                         {/* Header Section */}
-                        <div className="relative border-b border-blue-500/20 dark:border-blue-400/30 bg-blue-50/40 dark:bg-blue-900/10 px-4 py-3.5 backdrop-blur-xl transition-colors duration-300">
+                        <div className="relative border-b border-blue-500/20 dark:border-blue-400/30 bg-blue-50/40 dark:bg-blue-900/10 px-3 sm:px-3.5 py-2 sm:py-2.5 backdrop-blur-xl transition-colors duration-300">
                             <div className="relative flex items-center justify-between gap-4">
                                 <div className="flex flex-col">
-                                    <div className="flex items-center gap-3">
-                                        <h1 className="text-xl font-bold tracking-tight text-blue-900 dark:text-blue-100">
+                                    <div className="flex items-center gap-2">
+                                        <h1 className="text-base sm:text-lg font-bold tracking-tight text-blue-900 dark:text-blue-100">
                                             Rental Applications
                                         </h1>
-                                        <span className="rounded-md bg-blue-600/20 dark:bg-blue-400/30 border border-blue-600/30 dark:border-blue-400/40 px-2.5 py-0.5 text-xs font-semibold text-blue-800 dark:text-blue-300">
+                                        <span className="rounded-md bg-blue-600/20 dark:bg-blue-400/30 border border-blue-600/30 dark:border-blue-400/40 px-2 py-0.5 text-[11px] font-semibold text-blue-800 dark:text-blue-300">
                                             {filteredApplications.length}{' '}
-                                            {filteredApplications.length === 1 ? 'Application' : 'Applications'} Shown
+                                            {filteredApplications.length === 1
+                                                ? 'Application'
+                                                : 'Applications'}{' '}
+                                            Shown
                                         </span>
                                     </div>
-                                    <p className="text-xs sm:text-sm text-blue-700/80 dark:text-blue-300/80 font-medium mt-0.5">
-                                        Review, evaluate, and approve vendor stall rental applications.
+                                    <p className="text-[11px] sm:text-xs text-blue-700/80 dark:text-blue-300/80 font-medium mt-0.5">
+                                        Review, evaluate, and approve vendor
+                                        stall rental applications.
                                     </p>
                                 </div>
                             </div>

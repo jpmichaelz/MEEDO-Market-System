@@ -204,99 +204,100 @@ export default function RentalApplicationTable({
                 </Table>
             </div>
 
-            {/* Mobile Card View */}
-            <div className="lg:hidden space-y-4">
+            {/* Mobile Card View (<1024px) */}
+            <div className="lg:hidden space-y-3.5">
                 {applications.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-12 opacity-60">
-                        <div className="bg-slate-100 dark:bg-slate-800 p-4 rounded-full mb-3">
-                            <FileText className="h-8 w-8 text-slate-400" />
+                    <div className="flex flex-col items-center justify-center py-10 p-4 bg-slate-50 dark:bg-slate-900/60 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                        <div className="bg-blue-100 dark:bg-blue-950 p-3.5 rounded-xl text-blue-600 dark:text-blue-400 mb-2.5">
+                            <FileText className="h-6 w-6" />
                         </div>
-                        <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
                             No applications found
                         </p>
-                        <p className="text-xs text-muted-foreground text-center">
+                        <p className="text-xs text-slate-500 dark:text-slate-400 text-center mt-0.5">
                             {searchTerm || statusFilter !== 'all'
                                 ? 'Try adjusting your filters'
-                                : "You haven't submitted any rental applications yet"}
+                                : "You haven't submitted any rental applications yet."}
                         </p>
                     </div>
                 ) : (
                     applications.map((application) => (
                         <div
                             key={application.id}
-                            className="border border-slate-200 dark:border-slate-700 rounded-lg p-4 bg-white dark:bg-slate-900 space-y-3"
+                            className="border border-slate-200/90 dark:border-slate-800 rounded-xl p-4 bg-slate-50/90 dark:bg-[#161C2A] space-y-3 shadow-2xs"
                         >
                             {/* Header with Application Number and Status */}
                             <div className="flex items-start justify-between gap-3">
                                 <div className="flex-1 min-w-0">
-                                    <div className="flex items-center gap-2 mb-1">
-                                        <span className="text-xs font-mono text-muted-foreground">
+                                    <div className="flex items-center gap-1.5 mb-1 flex-wrap">
+                                        <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800">
                                             #{application.applicationNumber}
                                         </span>
                                         {getPaymentStatusBadge(
                                             application.paymentStatus,
                                         )}
                                     </div>
-                                    <div className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate">
-                                        {application.stallNumber}
+                                    <div className="font-bold text-base text-slate-900 dark:text-white truncate">
+                                        Stall {application.stallNumber}
                                     </div>
-                                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                                        <MapPin className="h-3 w-3" />
+                                    <div className="flex items-center gap-1 text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                                        <MapPin className="h-3.5 w-3.5 text-slate-400 shrink-0" />
                                         <span className="truncate">
                                             {application.stallLocation}
                                         </span>
                                     </div>
                                 </div>
-                                <div className="flex flex-col items-end gap-2">
+                                <div className="flex flex-col items-end gap-1.5 shrink-0">
                                     {getStatusBadge(application.status)}
-                                    <div className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-1">
+                                    <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
                                         <Calendar className="h-3 w-3" />
                                         {application.applicationDate}
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Details Grid */}
-                            <div className="grid grid-cols-2 gap-3 text-sm">
-                                <div>
-                                    <span className="text-xs font-medium text-muted-foreground block mb-1">
-                                        Monthly Rent
-                                    </span>
-                                    <span className="font-semibold text-slate-900 dark:text-slate-100">
-                                        ₱
-                                        {application.monthlyRent.toLocaleString()}
-                                    </span>
-                                </div>
+                            {/* Rent & Details Grid */}
+                            <div className="p-3 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-900/40 flex items-center justify-between">
+                                <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+                                    Monthly Rate
+                                </span>
+                                <span className="font-mono font-bold text-slate-900 dark:text-white text-sm sm:text-base">
+                                    ₱{application.monthlyRent.toLocaleString()}
+                                </span>
                             </div>
 
-                            {/* Actions */}
-                            <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-700">
-                                <div className="text-xs text-muted-foreground">
+                            {/* Actions Toolbar */}
+                            <div className="flex items-center justify-between pt-2.5 border-t border-slate-200/80 dark:border-slate-800">
+                                <span className="text-[11px] font-mono text-slate-400">
                                     ID: #{application.id}
-                                </div>
-                                <div className="flex gap-1">
+                                </span>
+                                <div className="flex items-center gap-1.5">
                                     <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        className="h-8 w-8 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950"
+                                        variant="outline"
+                                        size="sm"
+                                        className="h-8 px-2.5 text-xs text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-900/50 hover:bg-blue-50 dark:hover:bg-blue-950/40 gap-1 font-medium cursor-pointer"
                                         onClick={() =>
                                             onViewDetails(application)
                                         }
                                     >
-                                        <Eye className="h-4 w-4" />
+                                        <Eye className="h-3.5 w-3.5" />
+                                        <span>View</span>
                                     </Button>
+
                                     {onDeleteApplication && (
                                         <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            className="h-8 w-8 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950"
+                                            variant="outline"
+                                            size="sm"
+                                            className="h-8 px-2.5 text-xs text-red-600 dark:text-red-400 border-red-200 dark:border-red-900/50 hover:bg-red-50 dark:hover:bg-red-950/40 gap-1 font-medium cursor-pointer"
                                             onClick={() =>
                                                 onDeleteApplication(application)
                                             }
                                         >
-                                            <Trash2 className="h-4 w-4" />
+                                            <Trash2 className="h-3.5 w-3.5" />
+                                            <span>Delete</span>
                                         </Button>
                                     )}
+
                                     {showApprovalToggle && (
                                         <Switch
                                             checked={

@@ -67,18 +67,19 @@ export default function FormView({
         <>
             <Head title="Rental Application" />
 
-            <div className="p-3 sm:p-4 md:p-6 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
-                <div className="max-w-6xl mx-auto">
-                    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 p-4 sm:p-6">
-                        {/* Header */}
-                        <div className="border-b-2 border-blue-500 pb-3 mb-4">
-                            <h1 className="text-lg text-center sm:text-xl font-bold text-blue-600">
-                                Stall Rental Application
-                            </h1>
-                            <p className="text-xs text-blue-400 text-center mt-1">
-                                Please provide your information and select a
-                                stall to apply for a space.
-                            </p>
+            <div className="p-2 sm:p-4 md:p-6 bg-[#F1F5F9] dark:bg-[#0B0F17] min-h-screen text-slate-900 dark:text-slate-100 transition-colors duration-300">
+                <div className="max-w-6xl mx-auto space-y-4">
+                    <div className="bg-white/90 dark:bg-[#111622] rounded-xl sm:rounded-2xl shadow-xs border border-slate-200/90 dark:border-slate-800 p-3 sm:p-6 space-y-4">
+                        {/* Header Banner */}
+                        <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white rounded-xl p-4 sm:p-5 shadow-sm border border-blue-500/30 relative overflow-hidden">
+                            <div className="relative z-10 text-center">
+                                <h1 className="text-lg sm:text-xl font-bold tracking-tight text-white">
+                                    Stall Rental Application
+                                </h1>
+                                <p className="text-xs text-blue-100/90 mt-1">
+                                    Please provide your information and select a stall to apply for a space.
+                                </p>
+                            </div>
                         </div>
 
                         {/* Stepper */}
@@ -87,9 +88,9 @@ export default function FormView({
                             isSubmitted={isSubmitted}
                         />
 
-                        {/* Form */}
+                        {/* Form Body */}
                         <div className="mt-2 flex flex-col">
-                            <div className="bg-gray-50 dark:bg-gray-900 rounded-lg border flex-1 p-2">
+                            <div className="bg-slate-50/80 dark:bg-[#161C2A] rounded-xl border border-slate-200/70 dark:border-slate-800/80 flex-1 p-2 sm:p-4">
                                 <RentalApplicationDetails
                                     currentStep={currentStep}
                                     vendorData={formData}
@@ -99,17 +100,17 @@ export default function FormView({
                                 />
                             </div>
 
-                            {/* Navigation */}
-                            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mt-4 pt-4 border-t flex-shrink-0">
+                            {/* Navigation toolbar - Mobile optimized */}
+                            <div className="flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-3 mt-4 pt-4 border-t border-slate-200/80 dark:border-slate-800 flex-shrink-0">
                                 <div className="w-full sm:w-auto">
                                     <Button
                                         type="button"
                                         variant="outline"
                                         onClick={onBackToList}
-                                        className="flex items-center gap-2 w-full sm:w-auto hover:bg-gray-400 hover:border-gray-400 transition-colors duration-200 cursor-pointer"
+                                        className="flex items-center justify-center gap-2 w-full sm:w-auto text-xs sm:text-sm font-medium border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer h-10 sm:h-9"
                                     >
                                         <ArrowLeft className="w-4 h-4" />
-                                        Back to List
+                                        <span>Back to List</span>
                                     </Button>
                                 </div>
 
@@ -120,8 +121,7 @@ export default function FormView({
                                             variant="outline"
                                             onClick={prevStep}
                                             disabled={isSubmitting}
-                                            size="sm"
-                                            className="text-sm min-w-[140px] hover:bg-gray-100 hover:bg-gray-400 transition-colors duration-200 cursor-pointer"
+                                            className="flex-1 sm:flex-none text-xs sm:text-sm font-medium min-w-0 sm:min-w-[120px] border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer h-10 sm:h-9"
                                         >
                                             Previous
                                         </Button>
@@ -134,10 +134,9 @@ export default function FormView({
                                             disabled={
                                                 !isStepValid() || isSubmitting
                                             }
-                                            className="bg-blue-600 hover:bg-blue-700 min-w-[140px] hover:bg-blue-700 transition-colors duration-200 cursor-pointer"
-                                            size="sm"
+                                            className="flex-1 sm:flex-none text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white min-w-0 sm:min-w-[130px] cursor-pointer shadow-xs h-10 sm:h-9"
                                         >
-                                            Next
+                                            Next Step
                                         </Button>
                                     ) : currentStep === 3 ? (
                                         <Button
@@ -146,8 +145,7 @@ export default function FormView({
                                             disabled={
                                                 isSubmitting || !isStepValid()
                                             }
-                                            className="bg-blue-600 hover:bg-blue-700 min-w-[140px] hover:bg-blue-700 transition-colors duration-200 cursor-pointer"
-                                            size="sm"
+                                            className="flex-1 sm:flex-none text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white min-w-0 sm:min-w-[150px] cursor-pointer shadow-xs h-10 sm:h-9"
                                         >
                                             {isSubmitting
                                                 ? 'Submitting...'

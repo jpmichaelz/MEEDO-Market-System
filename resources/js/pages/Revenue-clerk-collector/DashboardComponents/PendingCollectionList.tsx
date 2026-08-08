@@ -29,14 +29,14 @@ export default function PendingCollectionList({
     pendingCollection,
 }: PendingCollectionListProps) {
     return (
-        <div className="lg:col-span-2 bg-slate-50/80 dark:bg-gray-800/80 p-3 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
-            <div className="flex justify-between items-center mb-3">
-                <h2 className="font-semibold text-blue-900 dark:text-blue-100">
+        <div className="lg:col-span-2 bg-slate-50/80 dark:bg-gray-800/80 p-2.5 sm:p-3 rounded-xl shadow-2xs border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
+            <div className="flex justify-between items-center mb-2">
+                <h2 className="font-bold text-xs sm:text-sm text-blue-900 dark:text-blue-100">
                     Pending Collection
                 </h2>
                 <Link
                     href={route('rcc.payment-transaction.index')}
-                    className="text-xs text-blue-600 hover:text-blue-800 transition-colors"
+                    className="text-xs text-blue-600 hover:text-blue-800 transition-colors font-medium"
                 >
                     View all →
                 </Link>

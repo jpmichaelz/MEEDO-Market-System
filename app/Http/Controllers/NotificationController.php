@@ -137,7 +137,7 @@ class NotificationController extends Controller
     public function sendVendorNotification(Request $request): JsonResponse
     {
         $authUser = Auth::user();
-        if (! $authUser || ! in_array($authUser->role, [UserRole::SUPERVISOR->value, UserRole::HEAD->value])) {
+        if (! $authUser || ! in_array($authUser->role, [UserRole::SUPERVISOR, UserRole::HEAD])) {
             return response()->json(['error' => 'Unauthorized action.'], 403);
         }
 

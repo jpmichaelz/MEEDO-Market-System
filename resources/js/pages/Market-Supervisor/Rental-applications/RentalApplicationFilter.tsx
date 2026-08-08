@@ -1,4 +1,10 @@
-import { AlertCircle, CheckCircle, Clock, FileText, RotateCcw } from 'lucide-react';
+import {
+    AlertCircle,
+    CheckCircle,
+    Clock,
+    FileText,
+    RotateCcw,
+} from 'lucide-react';
 
 import AlphabeticalSortFilter from '@/components/Filters/AlphabeticalSortFilter';
 import DateSortFilter from '@/components/Filters/DateSortFilter';
@@ -32,32 +38,32 @@ export default function RentalApplicationFilter({
         Boolean(filters.establishment);
 
     return (
-        <div className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 px-3 py-2 transition-colors duration-300">
+        <div className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 px-2.5 sm:px-3 py-1.5 sm:py-2 transition-colors duration-300">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-1.5 flex-1">
                     <SearchBarFilter
                         value={filters.search}
                         onChange={(value) => onFilterChange('search', value)}
                         placeholder="Search applicant name or email..."
-                        className="w-full sm:w-56 md:w-64 flex-1 sm:flex-none"
-                        inputClassName="h-8 text-xs pl-9"
+                        className="w-full sm:w-52 md:w-56 lg:w-64 flex-1 sm:flex-none"
+                        inputClassName="h-7.5 sm:h-8 text-xs pl-8"
                     />
                     <AlphabeticalSortFilter
                         value={filters.alphabeticalSort}
                         onChange={(value) =>
                             onFilterChange('alphabeticalSort', value)
                         }
-                        className="h-8 px-2 text-xs hover:text-blue-500"
+                        className="h-7.5 sm:h-8 px-2 text-xs hover:text-blue-500"
                     />
                     <DateSortFilter
                         value={filters.dateSort}
                         onChange={(value) => onFilterChange('dateSort', value)}
                         label="Submitted"
-                        className="h-8 px-2 text-xs hover:text-blue-500"
+                        className="h-7.5 sm:h-8 px-2 text-xs hover:text-blue-500"
                     />
                     <StatusFilter
                         value={filters.applicationStatus}
-                        className="h-8 px-2 text-xs hover:text-blue-500"
+                        className="h-7.5 sm:h-8 px-2 text-xs hover:text-blue-500"
                         onChange={(value) =>
                             onFilterChange('applicationStatus', value)
                         }
@@ -65,25 +71,33 @@ export default function RentalApplicationFilter({
                             {
                                 value: 'draft',
                                 label: 'Draft',
-                                icon: <FileText className="w-3 h-3 text-slate-500" />,
+                                icon: (
+                                    <FileText className="w-3 h-3 text-slate-500" />
+                                ),
                                 color: 'gray',
                             },
                             {
                                 value: 'under_review',
                                 label: 'Under Review',
-                                icon: <Clock className="w-3 h-3 text-blue-500" />,
+                                icon: (
+                                    <Clock className="w-3 h-3 text-blue-500" />
+                                ),
                                 color: 'blue',
                             },
                             {
                                 value: 'pending',
                                 label: 'Pending',
-                                icon: <AlertCircle className="w-3 h-3 text-amber-500" />,
+                                icon: (
+                                    <AlertCircle className="w-3 h-3 text-amber-500" />
+                                ),
                                 color: 'yellow',
                             },
                             {
                                 value: 'approved',
                                 label: 'Approved',
-                                icon: <CheckCircle className="w-3 h-3 text-emerald-500" />,
+                                icon: (
+                                    <CheckCircle className="w-3 h-3 text-emerald-500" />
+                                ),
                                 color: 'green',
                             },
                         ]}
@@ -91,8 +105,10 @@ export default function RentalApplicationFilter({
                     />
                     <EstablishmentFilter
                         value={filters.establishment}
-                        className="h-8 px-2 text-xs hover:text-blue-500"
-                        onChange={(value) => onFilterChange('establishment', value)}
+                        className="h-7.5 sm:h-8 px-2 text-xs hover:text-blue-500"
+                        onChange={(value) =>
+                            onFilterChange('establishment', value)
+                        }
                     />
 
                     {hasActiveFilters && onResetFilters && (
@@ -100,7 +116,7 @@ export default function RentalApplicationFilter({
                             variant="ghost"
                             size="sm"
                             onClick={onResetFilters}
-                            className="h-8 px-2 text-xs text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                            className="h-7.5 sm:h-8 px-2 text-xs text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                         >
                             <RotateCcw className="w-3 h-3 mr-1" />
                             Reset Filters

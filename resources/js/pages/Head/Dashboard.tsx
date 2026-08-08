@@ -40,24 +40,24 @@ function HeadDashboard({ stats }: HeadDashboardProps) {
         <>
             <Head title="Dashboard" />
 
-            <div className="p-2 sm:p-3 lg:p-4 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
-                <div className="mx-auto max-w-[1600px] space-y-4">
+            <div className="p-1.5 sm:p-2 md:p-2.5 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-3">
                     {/* Main container */}
-                    <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-lg dark:shadow-2xl overflow-hidden transition-colors duration-300 w-full min-w-0">
-                        <div className="p-6 space-y-6">
+                    <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-xs dark:shadow-2xl overflow-hidden transition-colors duration-300 w-full min-w-0">
+                        <div className="p-3 sm:p-4 space-y-3.5 sm:space-y-4">
                             {/* Greeting Header */}
                             <div>
-                                <div className="flex items-center gap-3">
-                                    <h1 className="text-3xl font-bold text-slate-900 dark:text-white [word-spacing:4px]">
+                                <div className="flex items-center gap-2.5">
+                                    <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white [word-spacing:3px]">
                                         Hi {first_name}!
                                     </h1>
                                     <img
                                         src="/Images/waving-hand.svg"
                                         alt="Waving Hand"
-                                        className="w-10 h-10 md:w-12 md:h-12"
+                                        className="w-8 h-8 sm:w-9 sm:h-9"
                                     />
                                 </div>
-                                <p className="text-sm text-slate-600 dark:text-gray-400 mt-1">
+                                <p className="text-xs sm:text-sm text-slate-600 dark:text-gray-400 mt-0.5">
                                     Welcome to the Head Executive Dashboard. Here is an overview of overall market operations and statistics.
                                 </p>
                             </div>
@@ -66,7 +66,7 @@ function HeadDashboard({ stats }: HeadDashboardProps) {
                             <Metrics stats={stats} />
 
                             {/* CHARTS ROW */}
-                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-3.5">
                                 <div className="lg:col-span-2">
                                     <SystemOverview
                                         revenue={stats.revenue}

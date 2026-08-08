@@ -29,12 +29,12 @@ export default function PaymentDistribution({
             : 0;
 
     return (
-        <div className="bg-slate-50/80 dark:bg-gray-800/80 p-3 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
-            <h2 className="font-semibold mb-3 text-gray-900 dark:text-white">
+        <div className="bg-slate-50/80 dark:bg-gray-800/80 p-2.5 sm:p-3 rounded-xl shadow-2xs border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
+            <h2 className="font-bold text-xs sm:text-sm mb-2 text-gray-900 dark:text-white">
                 Payment Distribution
             </h2>
 
-            <div className="relative h-64">
+            <div className="relative h-44 md:h-48">
                 <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                         <defs>
@@ -77,8 +77,8 @@ export default function PaymentDistribution({
                             dataKey="value"
                             cx="50%"
                             cy="50%"
-                            innerRadius={65}
-                            outerRadius={90}
+                            innerRadius={50}
+                            outerRadius={70}
                             paddingAngle={3}
                             stroke="none"
                         >
@@ -108,34 +108,63 @@ export default function PaymentDistribution({
                 </ResponsiveContainer>
 
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                    <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                    <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
                         {paidRate}%
                     </p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                    <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400">
                         Paid Rate
                     </p>
                 </div>
             </div>
 
-            <div className="flex flex-wrap justify-center gap-6 mt-4">
-                {paymentDistributionData.map((item, index) => (
-                    <div key={item.name} className="flex items-center gap-2">
-                        <div
-                            className="w-3 h-3 rounded-full"
-                            style={{
-                                background:
-                                    index === 0
-                                        ? 'linear-gradient(135deg,#10b981,#059669)'
-                                        : index === 1
-                                          ? 'linear-gradient(135deg,#f59e0b,#d97706)'
-                                          : 'linear-gradient(135deg,#f87171,#ef4444)',
-                            }}
-                        />
-                        <span className="text-sm text-gray-700 dark:text-gray-300">
-                            {item.name} ({item.value})
-                        </span>
-                    </div>
-                ))}
+            {/* Structured Summary Breakdown Table */}
+            <div className="mt-2.5 overflow-hidden rounded-lg border border-slate-200/80 dark:border-gray-700/80 bg-white dark:bg-gray-900/60">
+                <table className="w-full text-[11px] text-left">
+                    <thead className="bg-slate-100/70 dark:bg-gray-800/60 text-slate-600 dark:text-gray-400 font-semibold border-b border-slate-200/60 dark:border-gray-700/60">
+                        <tr>
+                            <th className="px-2.5 py-1.5">Status</th>
+                            <th className="px-2.5 py-1.5 text-center">Count</th>
+                            <th className="px-2.5 py-1.5 text-right">Share</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-gray-800">
+                        {paymentDistributionData.map((item, index) => {
+                            const pct =
+                                total > 0
+                                    ? Math.round((item.value / total) * 100)
+                                    : 0;
+                            return (
+                                <tr
+                                    key={item.name}
+                                    className="hover:bg-slate-50/50 dark:hover:bg-gray-800/40 transition-colors"
+                                >
+                                    <td className="px-2.5 py-1.5 font-medium text-slate-800 dark:text-gray-200">
+                                        <div className="flex items-center gap-1.5">
+                                            <span
+                                                className="w-2 h-2 rounded-full shrink-0"
+                                                style={{
+                                                    background:
+                                                        index === 0
+                                                            ? '#10b981'
+                                                            : index === 1
+                                                              ? '#f59e0b'
+                                                              : '#ef4444',
+                                                }}
+                                            />
+                                            <span>{item.name}</span>
+                                        </div>
+                                    </td>
+                                    <td className="px-2.5 py-1.5 text-center font-bold text-slate-900 dark:text-white">
+                                        {item.value}
+                                    </td>
+                                    <td className="px-2.5 py-1.5 text-right font-mono font-semibold text-slate-600 dark:text-gray-300">
+                                        {pct}%
+                                    </td>
+                                </tr>
+                            );
+                        })}
+                    </tbody>
+                </table>
             </div>
         </div>
     );

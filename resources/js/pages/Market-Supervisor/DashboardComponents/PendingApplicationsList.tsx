@@ -31,17 +31,17 @@ export default function PendingApplicationsList({
     });
 
     return (
-        <div className="lg:col-span-2 bg-slate-50/80 dark:bg-gray-800/80 p-3 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
-            <div className="flex justify-between items-center mb-3">
-                <h2 className="font-semibold text-blue-900 dark:text-blue-100">
+        <div className="md:col-span-2 lg:col-span-2 bg-slate-50/80 dark:bg-gray-800/80 p-2 sm:p-2.5 md:p-3 lg:p-4 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
+            <div className="flex justify-between items-center mb-2 md:mb-2.5">
+                <h2 className="text-xs md:text-xs lg:text-sm font-semibold text-blue-900 dark:text-blue-100">
                     Pending Applications
                 </h2>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 md:gap-2">
                     {/* Filter Buttons */}
-                    <div className="flex bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-1">
+                    <div className="flex bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-0.5">
                         <button
                             onClick={() => setFilter('all')}
-                            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                            className={`px-2 py-0.5 md:px-2.5 md:py-1 text-xs font-medium rounded-md transition-colors ${
                                 filter === 'all'
                                     ? 'bg-blue-600 text-white'
                                     : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
@@ -51,7 +51,7 @@ export default function PendingApplicationsList({
                         </button>
                         <button
                             onClick={() => setFilter('loi')}
-                            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                            className={`px-2 py-0.5 md:px-2.5 md:py-1 text-xs font-medium rounded-md transition-colors ${
                                 filter === 'loi'
                                     ? 'bg-blue-600 text-white'
                                     : 'text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-200'
@@ -61,7 +61,7 @@ export default function PendingApplicationsList({
                         </button>
                         <button
                             onClick={() => setFilter('rental')}
-                            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                            className={`px-2 py-0.5 md:px-2.5 md:py-1 text-xs font-medium rounded-md transition-colors ${
                                 filter === 'rental'
                                     ? 'bg-blue-600 text-white'
                                     : 'text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-200'
@@ -86,7 +86,7 @@ export default function PendingApplicationsList({
                     filteredApplications.map((application) => (
                         <div
                             key={application.application_id}
-                            className={`rounded-lg p-2 border transition-all duration-200
+                            className={`rounded-lg p-1.5 md:p-2 border transition-all duration-200
                                 ${
                                     application.application_status === 'pending'
                                         ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-300/70 dark:border-amber-600/50'
@@ -97,22 +97,22 @@ export default function PendingApplicationsList({
                                 }`}
                         >
                             <div className="flex items-center justify-between">
-                                <div className="flex-1">
-                                    <div className="flex items-center gap-3">
-                                        <div className="flex items-center gap-2">
-                                            <div className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></div>
-                                            <span className="font-medium text-gray-900 dark:text-white">
+                                <div className="flex-1 min-w-0">
+                                    <div className="flex flex-wrap items-center gap-1.5 md:gap-2">
+                                        <div className="flex items-center gap-1.5">
+                                            <div className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></div>
+                                            <span className="text-xs font-medium text-gray-900 dark:text-white truncate">
                                                 {application.vendor_name}
                                             </span>
                                         </div>
                                         {application.application_type ===
                                         'rental' ? (
                                             <>
-                                                <span className="text-xs text-gray-500">
+                                                <span className="text-[10px] md:text-[11px] text-gray-500">
                                                     • Stall{' '}
                                                     {application.stall_number}
                                                 </span>
-                                                <span className="text-xs text-blue-500/60">
+                                                <span className="text-[10px] md:text-[11px] text-blue-500/60 truncate">
                                                     •{' '}
                                                     {
                                                         application.stall_establishment
@@ -120,14 +120,14 @@ export default function PendingApplicationsList({
                                                 </span>
                                             </>
                                         ) : (
-                                            <span className="text-xs text-purple-500/60">
+                                            <span className="text-[10px] md:text-[11px] text-purple-500/60">
                                                 • Letter of Intent
                                             </span>
                                         )}
                                     </div>
                                     <div className="flex items-center gap-1.5 mt-0.5">
                                         <span
-                                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
+                                            className={`inline-flex items-center px-1.5 py-0.2 rounded-full text-[10px] md:text-[11px] font-medium ${
                                                 application.application_status ===
                                                 'pending'
                                                     ? 'bg-amber-100/80 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200'
@@ -145,28 +145,28 @@ export default function PendingApplicationsList({
                                                   ? 'Under Review'
                                                   : 'Submitted'}
                                         </span>
-                                        <span className="text-xs text-gray-400">
+                                        <span className="text-[10px] md:text-[11px] text-gray-400">
                                             {application.submitted_at}
                                         </span>
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-1.5 ml-2">
                                     <button className="p-1 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-900 dark:text-blue-300 dark:hover:bg-blue-800 transition-colors cursor-pointer">
-                                        <SquareArrowOutUpRight className="w-4 h-4" />
+                                        <SquareArrowOutUpRight className="w-3.5 h-3.5" />
                                     </button>
                                 </div>
                             </div>
                         </div>
                     ))
                 ) : (
-                    <div className="text-center py-6 text-gray-500 dark:text-gray-400">
-                        <div className="w-10 h-10 mx-auto mb-2 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
-                            <Users className="w-5 h-5 text-gray-400" />
+                    <div className="text-center py-4 md:py-5 text-gray-500 dark:text-gray-400">
+                        <div className="w-8 h-8 md:w-9 md:h-9 mx-auto mb-1.5 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
+                            <Users className="w-4 h-4 text-gray-400" />
                         </div>
-                        <p className="text-sm font-medium text-gray-900 dark:text-white">
+                        <p className="text-xs font-medium text-gray-900 dark:text-white">
                             No pending applications
                         </p>
-                        <p className="text-xs mt-1 text-gray-500 dark:text-gray-400">
+                        <p className="text-[10px] md:text-[11px] mt-0.5 text-gray-500 dark:text-gray-400">
                             All rental applications have been reviewed
                         </p>
                     </div>

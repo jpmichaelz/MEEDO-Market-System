@@ -15,7 +15,7 @@ import type { VendorPaymentRow } from './payment_types';
 import { PaymentTableMobileCards } from './PaymentTableMobileCards';
 import ViewModal from './View';
 
-const cellClass = 'px-4 py-3.5';
+const cellClass = 'px-2.5 py-1.5 md:py-2 text-xs';
 
 interface PaymentTableListProps {
     vendors: VendorPaymentRow[];
@@ -62,28 +62,28 @@ export default function PaymentTableList({
                     'bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300';
 
                 return (
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2 sm:gap-2.5">
                         {medalIndex !== undefined && (
                             <span
-                                className="text-2xl leading-none shrink-0 animate-bounce"
+                                className="text-lg sm:text-xl leading-none shrink-0 animate-bounce"
                                 title={`Top ${medalIndex + 1} Payer`}
                             >
                                 {medals[medalIndex]}
                             </span>
                         )}
-                        <Avatar className="h-8 w-8 border border-slate-200 dark:border-slate-700">
+                        <Avatar className="h-7 w-7 sm:h-8 sm:w-8 border border-slate-200 dark:border-slate-700">
                             <AvatarFallback
-                                className={`${avatarClass} text-xs font-bold`}
+                                className={`${avatarClass} text-[10px] sm:text-xs font-bold`}
                             >
                                 {vendor.first_name[0]}
                                 {vendor.last_name[0]}
                             </AvatarFallback>
                         </Avatar>
                         <div className="min-w-0">
-                            <span className="font-semibold text-sm text-slate-900 dark:text-slate-100 block truncate">
+                            <span className="font-semibold text-xs text-slate-900 dark:text-slate-100 block truncate">
                                 {vendor.first_name} {vendor.last_name}
                             </span>
-                            <span className="text-xs text-slate-500 dark:text-slate-400 truncate block">
+                            <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 truncate block">
                                 {vendor.email}
                             </span>
                         </div>
@@ -104,12 +104,12 @@ export default function PaymentTableList({
                 const extra = stalls.length > 2 ? ` +${stalls.length - 2}` : '';
 
                 return (
-                    <div className="flex items-center gap-2">
-                        <Store className="h-4 w-4 text-slate-400 shrink-0" />
-                        <span className="text-sm text-center font-medium text-slate-900 dark:text-slate-100">
+                    <div className="flex items-center gap-1.5">
+                        <Store className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                        <span className="text-xs font-medium text-slate-900 dark:text-slate-100">
                             {stalls.length === 0 ? '—' : `${preview}${extra}`}
                         </span>
-                        <span className="text-xs text-slate-500 dark:text-slate-400">
+                        <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">
                             ({stalls.length})
                         </span>
                     </div>
@@ -136,7 +136,7 @@ export default function PaymentTableList({
                 return (
                     <div className="flex flex-col">
                         <span
-                            className={`text-sm font-bold ${
+                            className={`text-xs sm:text-xs font-bold ${
                                 balance > 0
                                     ? 'text-red-600 dark:text-red-400'
                                     : 'text-emerald-600 dark:text-emerald-400'
@@ -147,7 +147,7 @@ export default function PaymentTableList({
                                 minimumFractionDigits: 2,
                             })}
                         </span>
-                        <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                        <span className="text-[10px] text-slate-400 dark:text-slate-500">
                             of ₱
                             {yearlyTotal.toLocaleString('en-PH', {
                                 minimumFractionDigits: 2,
@@ -168,9 +168,9 @@ export default function PaymentTableList({
                     ratingConfig[vendor.payer_rating] ?? ratingConfig.neutral;
 
                 return (
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5">
                         <span
-                            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${cfg.bg} ${cfg.text}`}
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold ${cfg.bg} ${cfg.text}`}
                         >
                             <span
                                 className={`h-1.5 w-1.5 rounded-full ${cfg.dot}`}
@@ -188,7 +188,7 @@ export default function PaymentTableList({
             cell: ({ row }) => {
                 const vendor = row.original;
                 return (
-                    <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+                    <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
                         <Phone className="h-3.5 w-3.5 shrink-0" />
                         <span>{vendor.contact_number || '—'}</span>
                     </div>
@@ -209,10 +209,10 @@ export default function PaymentTableList({
                                     <Button
                                         variant="ghost"
                                         size="sm"
-                                        className="h-9 px-3 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 cursor-pointer"
+                                        className="h-7 w-7 sm:h-8 sm:w-8 p-0 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 cursor-pointer"
                                         onClick={() => setSelectedVendor(vendor)}
                                     >
-                                        <Eye className="h-4 w-4" />
+                                        <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent side="top">
@@ -234,7 +234,7 @@ export default function PaymentTableList({
                 setSelectedVendor={setSelectedVendor}
                 top3Ids={top3Ids}
             />
-            <div className="hidden lg:block bg-blue-50/70 dark:bg-blue-900/20 p-4 md:p-5 overflow-x-auto">
+            <div className="hidden md:block bg-blue-50/70 dark:bg-blue-900/20 p-2 sm:p-2.5 md:p-3 overflow-x-auto">
                 <DataTable
                     columns={columns}
                     data={vendors}

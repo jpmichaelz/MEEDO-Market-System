@@ -19,13 +19,16 @@ export default function StallUtilization({
         { name: 'Vacant', value: available },
     ];
 
+    const total = stallUtilizationData.reduce((sum, item) => sum + item.value, 0);
+    const occupancyPercentage = total > 0 ? Math.round((stallUtilizationData[0].value / total) * 100) : 0;
+
     return (
-        <div className="bg-slate-50/80 dark:bg-gray-800/80 p-3 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
-            <h2 className="font-semibold mb-3 text-gray-900 dark:text-white">
+        <div className="bg-slate-50/80 dark:bg-gray-800/80 p-2 md:p-2.5 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300 flex flex-col justify-between">
+            <h2 className="text-xs md:text-xs font-semibold mb-1.5 text-gray-900 dark:text-white">
                 Stall Utilization
             </h2>
 
-            <div className="relative h-64">
+            <div className="relative h-36 md:h-40">
                 <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                         <defs>
@@ -58,8 +61,8 @@ export default function StallUtilization({
                             dataKey="value"
                             cx="50%"
                             cy="50%"
-                            innerRadius={65} // makes it donut (modern)
-                            outerRadius={90}
+                            innerRadius={36}
+                            outerRadius={54}
                             paddingAngle={3}
                             stroke="none"
                         >
@@ -78,9 +81,11 @@ export default function StallUtilization({
 
                         <Tooltip
                             contentStyle={{
-                                borderRadius: '10px',
+                                borderRadius: '8px',
                                 border: 'none',
-                                boxShadow: '0 8px 20px rgba(0,0,0,0.08)',
+                                boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+                                fontSize: '11px',
+                                padding: '4px 8px',
                             }}
                         />
                     </PieChart>
@@ -88,27 +93,19 @@ export default function StallUtilization({
 
                 {/* CENTER LABEL */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                    <p className="text-2xl font-bold text-gray-900">
-                        {Math.round(
-                            (stallUtilizationData[0].value /
-                                stallUtilizationData.reduce(
-                                    (sum, item) => sum + item.value,
-                                    0,
-                                )) *
-                                100,
-                        )}
-                        %
+                    <p className="text-base md:text-lg font-bold text-gray-900 dark:text-white leading-none">
+                        {occupancyPercentage}%
                     </p>
-                    <p className="text-xs text-gray-500">Occupied</p>
+                    <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">Occupied</p>
                 </div>
             </div>
 
             {/* SIMPLE LEGEND */}
-            <div className="flex justify-center gap-6 mt-4">
+            <div className="flex justify-center gap-3 mt-1.5">
                 {stallUtilizationData.map((item, index) => (
-                    <div key={item.name} className="flex items-center gap-2">
+                    <div key={item.name} className="flex items-center gap-1.5">
                         <div
-                            className="w-3 h-3 rounded-full"
+                            className="w-2 h-2 rounded-full"
                             style={{
                                 background:
                                     index === 0
@@ -116,7 +113,7 @@ export default function StallUtilization({
                                         : 'linear-gradient(135deg,#93c5fd,#60a5fa)',
                             }}
                         />
-                        <span className="text-sm text-gray-700">
+                        <span className="text-[11px] text-gray-700 dark:text-gray-300">
                             {item.name} ({item.value})
                         </span>
                     </div>

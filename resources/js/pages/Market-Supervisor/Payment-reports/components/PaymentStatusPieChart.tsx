@@ -19,12 +19,12 @@ export function PaymentStatusPieChart({
     ];
 
     return (
-        <div className="bg-slate-50/80 dark:bg-slate-900/80 p-3 rounded-xl border border-slate-200/60 dark:border-slate-800 shadow-xs backdrop-blur-sm transition-colors duration-300 flex flex-col justify-between">
-            <h2 className="font-semibold text-xs uppercase tracking-wide text-slate-700 dark:text-slate-200">
+        <div className="bg-slate-50/80 dark:bg-slate-900/80 p-2.5 rounded-lg border border-slate-200/60 dark:border-slate-800 shadow-xs backdrop-blur-sm transition-colors duration-300 flex flex-col justify-between">
+            <h2 className="font-semibold text-[11px] uppercase tracking-wide text-slate-700 dark:text-slate-200">
                 Payment Status
             </h2>
 
-            <div className="relative h-44 my-1">
+            <div className="relative h-36 md:h-40 my-0.5">
                 <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                         <defs>
@@ -56,8 +56,8 @@ export function PaymentStatusPieChart({
                             dataKey="value"
                             cx="50%"
                             cy="50%"
-                            innerRadius={50}
-                            outerRadius={70}
+                            innerRadius={36}
+                            outerRadius={54}
                             paddingAngle={3}
                             stroke="none"
                         >
@@ -79,7 +79,8 @@ export function PaymentStatusPieChart({
                                 borderRadius: '8px',
                                 border: 'none',
                                 boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-                                fontSize: '12px',
+                                fontSize: '11px',
+                                padding: '4px 8px',
                             }}
                         />
                     </PieChart>
@@ -87,21 +88,21 @@ export function PaymentStatusPieChart({
 
                 {/* CENTER LABEL */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                    <p className="text-xl font-bold text-slate-900 dark:text-white">
+                    <p className="text-base md:text-lg font-bold text-slate-900 dark:text-white leading-none">
                         {completionRate}%
                     </p>
-                    <p className="text-[10px] text-slate-500 font-medium uppercase tracking-wider">
+                    <p className="text-[9px] text-slate-500 font-medium uppercase tracking-wider mt-0.5">
                         Collected
                     </p>
                 </div>
             </div>
 
             {/* COMPACT LEGEND */}
-            <div className="flex justify-center gap-4 pt-1">
+            <div className="flex justify-center gap-3 pt-0.5">
                 {data.map((item, index) => (
                     <div key={item.name} className="flex items-center gap-1.5">
                         <div
-                            className="w-2.5 h-2.5 rounded-full"
+                            className="w-2 h-2 rounded-full"
                             style={{
                                 background:
                                     index === 0

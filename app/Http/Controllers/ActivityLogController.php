@@ -28,13 +28,46 @@ class ActivityLogController extends Controller
         // Apply filters
         $query = $this->applyFilters($query, $request);
 
+        // Get filter options BEFORE pagination
+        $filters = $this->getFilterOptions($userRole);
+
         // Get paginated results
         $logs = $query->paginate(20)->withQueryString();
 
-        // Get filter options
-        $filters = $this->getFilterOptions($query, $userRole);
-
         return Inertia::render('ActivityLogs/Index', [
+            'logs' => $logs,
+            'filters' => $filters,
+            'currentFilters' => $request->only([
+                'action', 'subject_type', 'user_id', 'start_date', 'end_date', 'search',
+            ]),
+            'permissions' => [
+                'can_view_all' => $userRole === UserRole::HEAD,
+                'can_export' => in_array($userRole, [UserRole::HEAD, UserRole::SUPERVISOR]),
+                'can_clear_logs' => $userRole === UserRole::HEAD,
+            ],
+        ]);
+    }
+
+    /**
+     * Display the dedicated archive repository page.
+     */
+    public function archive(Request $request): Response
+    {
+        $user = $request->user();
+        $userRole = is_string($user->role) ? UserRole::from($user->role) : $user->role;
+
+        $query = ActivityLog::with(['user'])
+            ->forUserRole($userRole)
+            ->latest('created_at');
+
+        $query = $this->applyFilters($query, $request);
+
+        // Get filter options BEFORE pagination
+        $filters = $this->getFilterOptions($userRole);
+
+        $logs = $query->paginate(20)->withQueryString();
+
+        return Inertia::render('Archive/Index', [
             'logs' => $logs,
             'filters' => $filters,
             'currentFilters' => $request->only([
@@ -207,10 +240,12 @@ class ActivityLogController extends Controller
     /**
      * Get filter options for the frontend.
      */
-    private function getFilterOptions($query, UserRole $userRole): array
+    private function getFilterOptions(UserRole $userRole): array
     {
+        $baseQuery = ActivityLog::forUserRole($userRole);
+
         // Get available actions
-        $actions = $query->clone()
+        $actions = $baseQuery->clone()
             ->select('action')
             ->distinct()
             ->pluck('action')
@@ -220,7 +255,7 @@ class ActivityLogController extends Controller
             ->toArray();
 
         // Get available subject types
-        $subjectTypes = $query->clone()
+        $subjectTypes = $baseQuery->clone()
             ->select('subject_type')
             ->whereNotNull('subject_type')
             ->distinct()
@@ -247,7 +282,7 @@ class ActivityLogController extends Controller
             ->map(function ($user) {
                 return [
                     'value' => $user->user_id,
-                    'label' => $user->username.' ('.ucfirst($user->role).')',
+                    'label' => $user->username.' ('.ucfirst(is_string($user->role) ? $user->role : $user->role->value).')',
                 ];
             })
             ->toArray();

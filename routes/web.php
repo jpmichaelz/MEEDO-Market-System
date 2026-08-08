@@ -129,13 +129,16 @@ Route::middleware(['auth'])->prefix('notifications')->name('notifications.')->gr
     }
 });
 
-// Activity Log Routes
+// Activity Log & Archive Routes
 Route::middleware(['auth', 'role:head,market_supervisor,vendor,revenue_clerk_collector'])->prefix('activity-logs')->name('activity-logs.')->group(function () {
     Route::get('/', [ActivityLogController::class, 'index'])->name('index');
     Route::get('/recent', [ActivityLogController::class, 'recent'])->name('recent');
     Route::get('/export', [ActivityLogController::class, 'export'])->name('export');
     Route::post('/clear', [ActivityLogController::class, 'clear'])->name('clear');
 });
+
+// Dedicated Archive Route (matches sidebar href: '/archive')
+Route::middleware(['auth', 'role:head,market_supervisor,vendor,revenue_clerk_collector'])->get('/archive', [ActivityLogController::class, 'archive'])->name('archive');
 
 // Help & Support (role-specific content)
 Route::middleware(['auth'])->get('/help', HelpSupportController::class)->name('help');
@@ -194,9 +197,6 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
 
     // Payments Reports and routing
     Route::get('payment-reports', [PaymentReportsController::class, 'index'])->name('payment-reports.index');
-
-    // Billing History (View Only)
-    Route::get('billing-history', [BillingHistoryController::class, 'index'])->name('billing-history.index');
 
     // Rent Bills (All)
     Route::get('rent-bills', [RentBillController::class, 'index'])->name('rent-bills.index');
@@ -294,6 +294,9 @@ Route::get('/vision', function () {
 Route::get('/about', function () {
     return Inertia::render('Landing-Page/About');
 })->name('about');
+Route::get('/policy', function () {
+    return Inertia::render('Landing-Page/Policy');
+})->name('policy');
 
 // Error UI Test Routes (only available in local environment)
 if (app()->environment('local')) {

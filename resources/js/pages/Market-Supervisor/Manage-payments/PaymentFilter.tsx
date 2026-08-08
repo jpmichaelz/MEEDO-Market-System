@@ -43,7 +43,7 @@ export default function PaymentFilter({
         Boolean(filters.payerRating);
 
     return (
-        <div className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 px-3 py-2 transition-colors duration-300">
+        <div className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 px-2.5 sm:px-3 py-1.5 sm:py-2 transition-colors duration-300">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-1.5 flex-1">
                     <SearchBarFilter
@@ -51,21 +51,21 @@ export default function PaymentFilter({
                         onChange={(value) => onFilterChange('search', value)}
                         placeholder="Search vendor name or email..."
                         className="w-full sm:w-56 md:w-64 flex-1 sm:flex-none"
-                        inputClassName="h-8 text-xs pl-9"
+                        inputClassName="h-7.5 sm:h-8 text-xs pl-8"
                     />
                     <StatusFilter
                         value={filters.payerRating}
                         onChange={(value) => onFilterChange('payerRating', value)}
                         options={payerRatingOptions}
                         emptyLabel="All Payer Ratings"
-                        className="h-8 px-2 text-xs hover:text-blue-500"
+                        className="h-7.5 sm:h-8 px-2 text-xs hover:text-blue-500"
                     />
                     <AlphabeticalSortFilter
                         value={filters.alphabeticalSort}
                         onChange={(value) =>
                             onFilterChange('alphabeticalSort', value)
                         }
-                        className="h-8 px-2 text-xs hover:text-blue-500"
+                        className="h-7.5 sm:h-8 px-2 text-xs hover:text-blue-500"
                     />
 
                     {hasActiveFilters && onResetFilters && (
@@ -73,7 +73,7 @@ export default function PaymentFilter({
                             variant="ghost"
                             size="sm"
                             onClick={onResetFilters}
-                            className="h-8 px-2 text-xs text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                            className="h-7.5 sm:h-8 px-2 text-xs text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                         >
                             <RotateCcw className="w-3 h-3 mr-1" />
                             Reset Filters

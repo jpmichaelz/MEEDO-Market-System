@@ -86,23 +86,23 @@ export default function ProcessPaymentModal({
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="max-w-2xl w-[calc(100vw-1.5rem)] sm:w-[95vw] max-h-[92vh] sm:max-h-[90vh] overflow-hidden mx-3 sm:mx-4 bg-gray-50 dark:bg-[#0B0D14] p-0 gap-0 rounded-xl flex flex-col [&>button]:text-white [&>button]:hover:bg-white/20 [&>button]:hover:opacity-100">
+            <DialogContent className="max-w-xl w-[calc(100vw-1rem)] sm:w-[95vw] max-h-[94vh] sm:max-h-[88vh] overflow-hidden mx-2 sm:mx-4 bg-gray-50 dark:bg-[#0B0D14] p-0 gap-0 rounded-t-2xl sm:rounded-xl flex flex-col [&>button]:text-white [&>button]:hover:bg-white/20 [&>button]:hover:opacity-100">
                 {/* Fixed Header */}
-                <DialogHeader className="relative overflow-hidden shrink-0 z-10 px-3.5 sm:px-6 py-3.5 sm:py-4 border-b border-emerald-400/30 dark:border-emerald-800/50 bg-linear-to-r from-emerald-500 via-emerald-600 to-teal-600">
+                <DialogHeader className="relative overflow-hidden shrink-0 z-10 px-3 sm:px-5 py-2.5 sm:py-3.5 border-b border-emerald-400/30 dark:border-emerald-800/50 bg-linear-to-r from-emerald-500 via-emerald-600 to-teal-600">
                     <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.18),transparent_40%)]" />
                     <div className="absolute -top-8 right-6 h-24 w-24 rounded-full bg-white/10 blur-2xl" />
                     <div className="absolute bottom-0 left-8 h-16 w-16 rounded-full bg-teal-300/15 blur-xl" />
 
-                    <div className="relative flex items-start sm:items-center justify-between gap-3">
-                        <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
-                            <div className="p-2 sm:p-2.5 bg-white/15 backdrop-blur-md border border-white/20 rounded-xl shadow-sm shrink-0">
-                                <CreditCard className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                    <div className="relative flex items-center justify-between gap-2.5">
+                        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                            <div className="p-1.5 sm:p-2 bg-white/15 backdrop-blur-md border border-white/20 rounded-lg shadow-2xs shrink-0">
+                                <CreditCard className="w-4 h-4 text-white" />
                             </div>
                             <div className="min-w-0">
-                                <DialogTitle className="text-base sm:text-xl font-semibold text-white leading-tight">
+                                <DialogTitle className="text-sm sm:text-base font-bold text-white leading-tight">
                                     Record Payment
                                 </DialogTitle>
-                                <p className="text-xs sm:text-sm text-emerald-100 truncate mt-0.5">
+                                <p className="text-[11px] sm:text-xs text-emerald-100 truncate mt-0.5">
                                     {payment.vendorName}
                                     {payment.stallNumber
                                         ? ` · Stall ${payment.stallNumber}`
@@ -111,12 +111,12 @@ export default function ProcessPaymentModal({
                             </div>
                         </div>
 
-                        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 bg-white/10 backdrop-blur-md border border-white/15 rounded-full px-2.5 sm:px-3 py-1 sm:py-1.5">
-                            <span className="relative flex h-2 w-2">
+                        <div className="flex items-center gap-1.5 shrink-0 bg-white/10 backdrop-blur-md border border-white/15 rounded-full px-2 sm:px-2.5 py-0.5 sm:py-1">
+                            <span className="relative flex h-1.5 w-1.5">
                                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-200 opacity-75" />
-                                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-200" />
+                                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-200" />
                             </span>
-                            <span className="text-[10px] sm:text-[11px] font-medium text-white whitespace-nowrap">
+                            <span className="text-[10px] font-medium text-white whitespace-nowrap">
                                 Recording
                             </span>
                         </div>
@@ -127,47 +127,45 @@ export default function ProcessPaymentModal({
                     onSubmit={handleSubmit}
                     className="flex flex-col flex-1 min-h-0"
                 >
-                    <div className="flex-1 overflow-y-auto overscroll-contain p-3.5 sm:p-6 space-y-3.5 sm:space-y-4">
+                    <div className="flex-1 overflow-y-auto overscroll-contain p-2.5 sm:p-4 space-y-2.5 sm:space-y-3">
                         {/* Payment Summary Card */}
-                        <section className="bg-white dark:bg-[#11141F] rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm dark:shadow-none p-3.5 sm:p-5 space-y-3 sm:space-y-4">
+                        <section className="bg-white dark:bg-[#11141F] rounded-lg border border-gray-200 dark:border-gray-800 shadow-2xs p-2.5 sm:p-3.5 space-y-2 sm:space-y-3">
                             <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                    <div className="p-1.5 bg-emerald-50 dark:bg-emerald-900/20 rounded-md">
-                                        <User className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                                <div className="flex items-center gap-1.5">
+                                    <div className="p-1 bg-emerald-50 dark:bg-emerald-900/20 rounded-md">
+                                        <User className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                                     </div>
-                                    <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
+                                    <h3 className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-white">
                                         Payment Details
                                     </h3>
                                 </div>
-                                <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                                <span className="text-[10px] sm:text-xs font-medium text-gray-500 dark:text-gray-400">
                                     ID: #{payment.id}
                                 </span>
                             </div>
 
-                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
-                                <div className="bg-gray-50 dark:bg-[#0B0D14] rounded-lg px-2.5 sm:px-3 py-2 sm:py-2.5 border border-gray-100 dark:border-gray-800 min-w-0">
-                                    <p className="text-[10px] sm:text-[11px] uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-0.5">
+                            <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
+                                <div className="bg-gray-50 dark:bg-[#0B0D14] rounded-md px-2 py-1.5 sm:px-2.5 sm:py-2 border border-gray-100 dark:border-gray-800 min-w-0">
+                                    <p className="text-[9px] sm:text-[10px] uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-0.5">
                                         Vendor
                                     </p>
-                                    <p className="text-xs sm:text-sm font-medium text-gray-900 dark:text-white truncate">
+                                    <p className="text-[11px] sm:text-xs font-medium text-gray-900 dark:text-white truncate">
                                         {payment.vendorName}
                                     </p>
                                 </div>
-                                <div className="bg-gray-50 dark:bg-[#0B0D14] rounded-lg px-2.5 sm:px-3 py-2 sm:py-2.5 border border-gray-100 dark:border-gray-800 min-w-0">
-                                    <p className="text-[10px] sm:text-[11px] uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-0.5">
+                                <div className="bg-gray-50 dark:bg-[#0B0D14] rounded-md px-2 py-1.5 sm:px-2.5 sm:py-2 border border-gray-100 dark:border-gray-800 min-w-0">
+                                    <p className="text-[9px] sm:text-[10px] uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-0.5">
                                         Stall
                                     </p>
-                                    <p className="text-xs sm:text-sm font-medium text-gray-900 dark:text-white truncate">
+                                    <p className="text-[11px] sm:text-xs font-medium text-gray-900 dark:text-white truncate">
                                         {payment.stallNumber || 'N/A'}
                                     </p>
                                 </div>
-                                <div className="col-span-2 sm:col-span-1 bg-gray-50 dark:bg-[#0B0D14] rounded-lg px-2.5 sm:px-3 py-2 sm:py-2.5 border border-gray-100 dark:border-gray-800 min-w-0">
-                                    <p className="text-[10px] sm:text-[11px] uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-0.5">
-                                        {hasBalance
-                                            ? 'Outstanding Balance'
-                                            : 'Amount Due'}
+                                <div className="bg-gray-50 dark:bg-[#0B0D14] rounded-md px-2 py-1.5 sm:px-2.5 sm:py-2 border border-gray-100 dark:border-gray-800 min-w-0">
+                                    <p className="text-[9px] sm:text-[10px] uppercase tracking-wide text-gray-400 dark:text-gray-500 mb-0.5 truncate">
+                                        {hasBalance ? 'Balance' : 'Amount Due'}
                                     </p>
-                                    <p className="text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400 truncate">
+                                    <p className="text-[11px] sm:text-xs font-bold text-emerald-600 dark:text-emerald-400 truncate">
                                         ₱
                                         {maxAmount.toLocaleString('en-PH', {
                                             minimumFractionDigits: 2,
@@ -178,13 +176,13 @@ export default function ProcessPaymentModal({
                         </section>
 
                         {/* Payment Input Card */}
-                        <section className="bg-white dark:bg-[#11141F] rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm dark:shadow-none p-3.5 sm:p-5 space-y-3 sm:space-y-4">
+                        <section className="bg-white dark:bg-[#11141F] rounded-lg border border-gray-200 dark:border-gray-800 shadow-2xs p-2.5 sm:p-3.5 space-y-2.5 sm:space-y-3">
                             <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                    <div className="p-1.5 bg-emerald-50 dark:bg-emerald-900/20 rounded-md">
-                                        <Wallet className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                                <div className="flex items-center gap-1.5">
+                                    <div className="p-1 bg-emerald-50 dark:bg-emerald-900/20 rounded-md">
+                                        <Wallet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                                     </div>
-                                    <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
+                                    <h3 className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-white">
                                         Payment Entry
                                     </h3>
                                 </div>
@@ -192,29 +190,29 @@ export default function ProcessPaymentModal({
 
                             {/* Payment Amount & Presets */}
                             <div>
-                                <div className="flex items-center justify-between mb-1.5">
-                                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400">
+                                <div className="flex items-center justify-between mb-1">
+                                    <label className="block text-[11px] sm:text-xs font-medium text-gray-600 dark:text-gray-400">
                                         Payment Amount
                                     </label>
                                     <div className="flex items-center gap-1">
                                         <button
                                             type="button"
                                             onClick={() => setPresetAmount(1)}
-                                            className="px-2 py-0.5 text-[11px] font-medium rounded bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800 transition-colors"
+                                            className="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800 transition-colors"
                                         >
                                             Full (₱{maxAmount.toLocaleString()})
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => setPresetAmount(0.5)}
-                                            className="px-2 py-0.5 text-[11px] font-medium rounded bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                                            className="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
                                         >
                                             50%
                                         </button>
                                     </div>
                                 </div>
                                 <div className="relative">
-                                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-semibold text-gray-400 dark:text-gray-500 text-base pointer-events-none select-none">
+                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 font-semibold text-gray-400 dark:text-gray-500 text-sm pointer-events-none select-none">
                                         ₱
                                     </span>
                                     <input
@@ -228,7 +226,7 @@ export default function ProcessPaymentModal({
                                                 e.target.value,
                                             )
                                         }
-                                        className={`w-full pl-8 pr-3 py-2.5 text-base sm:text-lg font-bold border rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white placeholder:text-gray-400 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none transition-all ${
+                                        className={`w-full pl-7 pr-3 py-1.5 sm:py-2 text-sm sm:text-base font-bold border rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white placeholder:text-gray-400 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none transition-all ${
                                             errors.amount
                                                 ? 'border-red-500'
                                                 : 'border-gray-200 dark:border-gray-700'
@@ -238,7 +236,7 @@ export default function ProcessPaymentModal({
                                     />
                                 </div>
                                 {errors.amount && (
-                                    <p className="text-xs text-red-500 mt-1">
+                                    <p className="text-[11px] text-red-500 mt-0.5">
                                         {errors.amount}
                                     </p>
                                 )}
@@ -246,10 +244,10 @@ export default function ProcessPaymentModal({
 
                             {/* Visual Payment Method Cards */}
                             <div>
-                                <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">
+                                <label className="block text-[11px] sm:text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">
                                     Payment Method
                                 </label>
-                                <div className="grid grid-cols-3 gap-2">
+                                <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                                     {PAYMENT_METHODS.map((method) => {
                                         const Icon = method.icon;
                                         const isSelected =
@@ -265,26 +263,26 @@ export default function ProcessPaymentModal({
                                                         method.id,
                                                     )
                                                 }
-                                                className={`relative flex flex-col items-center justify-center p-2.5 sm:p-3 text-center rounded-xl border transition-all ${
+                                                className={`relative flex flex-col items-center justify-center p-2 sm:p-2.5 text-center rounded-lg border transition-all ${
                                                     isSelected
-                                                        ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-500 dark:border-emerald-500 shadow-xs ring-1 ring-emerald-500/30'
+                                                        ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-500 dark:border-emerald-500 shadow-2xs ring-1 ring-emerald-500/30'
                                                         : 'bg-white dark:bg-[#0B0D14] border-gray-200 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700'
                                                 }`}
                                             >
                                                 {isSelected && (
-                                                    <CheckCircle2 className="absolute top-2 right-2 w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                                    <CheckCircle2 className="absolute top-1.5 right-1.5 w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                                                 )}
                                                 <div
-                                                    className={`p-2 rounded-lg mb-1.5 ${
+                                                    className={`p-1.5 rounded-md mb-1 ${
                                                         isSelected
                                                             ? 'bg-emerald-500 text-white'
                                                             : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400'
                                                     }`}
                                                 >
-                                                    <Icon className="w-4 h-4" />
+                                                    <Icon className="w-3.5 h-3.5" />
                                                 </div>
                                                 <span
-                                                    className={`text-xs font-semibold ${
+                                                    className={`text-[11px] sm:text-xs font-semibold ${
                                                         isSelected
                                                             ? 'text-emerald-900 dark:text-emerald-200'
                                                             : 'text-gray-800 dark:text-gray-200'
@@ -292,7 +290,7 @@ export default function ProcessPaymentModal({
                                                 >
                                                     {method.label}
                                                 </span>
-                                                <span className="text-[10px] text-gray-400 dark:text-gray-500 line-clamp-1 mt-0.5">
+                                                <span className="text-[9px] text-gray-400 dark:text-gray-500 hidden sm:block truncate mt-0.5">
                                                     {method.description}
                                                 </span>
                                             </button>
@@ -300,75 +298,76 @@ export default function ProcessPaymentModal({
                                     })}
                                 </div>
                                 {errors.paymentMethod && (
-                                    <p className="text-xs text-red-500 mt-1 text-center">
+                                    <p className="text-[11px] text-red-500 mt-0.5 text-center">
                                         {errors.paymentMethod}
                                     </p>
                                 )}
                             </div>
 
-                            {/* Payment Date */}
-                            <div>
-                                <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">
-                                    Payment Date
-                                </label>
-                                <div className="relative">
-                                    <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
+                            {/* Payment Date & Notes Grid on desktop, stacked on mobile */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5">
+                                <div>
+                                    <label className="block text-[11px] sm:text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+                                        Payment Date
+                                    </label>
+                                    <div className="relative">
+                                        <Calendar className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
+                                        <input
+                                            type="date"
+                                            value={formData.paymentDate}
+                                            onChange={(e) =>
+                                                handleInputChange(
+                                                    'paymentDate',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            className={`w-full pl-8 pr-2.5 py-1.5 text-xs sm:text-sm border rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none transition-shadow ${
+                                                errors.paymentDate
+                                                    ? 'border-red-500'
+                                                    : 'border-gray-200 dark:border-gray-700'
+                                            }`}
+                                        />
+                                    </div>
+                                    {errors.paymentDate && (
+                                        <p className="text-[11px] text-red-500 mt-0.5">
+                                            {errors.paymentDate}
+                                        </p>
+                                    )}
+                                </div>
+
+                                <div>
+                                    <label className="flex items-center gap-1 text-[11px] sm:text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+                                        <FileText className="w-3 h-3" />
+                                        Ref / Notes (Optional)
+                                    </label>
                                     <input
-                                        type="date"
-                                        value={formData.paymentDate}
+                                        type="text"
+                                        value={formData.notes}
                                         onChange={(e) =>
                                             handleInputChange(
-                                                'paymentDate',
+                                                'notes',
                                                 e.target.value,
                                             )
                                         }
-                                        className={`w-full pl-9 pr-3 py-2 text-sm border rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none transition-shadow ${
-                                            errors.paymentDate
-                                                ? 'border-red-500'
-                                                : 'border-gray-200 dark:border-gray-700'
-                                        }`}
+                                        className="w-full px-2.5 py-1.5 text-xs sm:text-sm border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white placeholder:text-gray-400 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none transition-shadow"
+                                        placeholder={
+                                            formData.paymentMethod === 'cash'
+                                                ? 'Optional notes...'
+                                                : `Enter ${formData.paymentMethod.toUpperCase()} ref #`
+                                        }
                                     />
                                 </div>
-                                {errors.paymentDate && (
-                                    <p className="text-xs text-red-500 mt-1">
-                                        {errors.paymentDate}
-                                    </p>
-                                )}
-                            </div>
-
-                            {/* Notes Field */}
-                            <div>
-                                <label className="flex items-center gap-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">
-                                    <FileText className="w-3.5 h-3.5" />
-                                    Notes / Reference No. (Optional)
-                                </label>
-                                <textarea
-                                    value={formData.notes}
-                                    onChange={(e) =>
-                                        handleInputChange(
-                                            'notes',
-                                            e.target.value,
-                                        )
-                                    }
-                                    rows={2}
-                                    className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white placeholder:text-gray-400 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none transition-shadow resize-none"
-                                    placeholder={
-                                        formData.paymentMethod === 'cash'
-                                            ? 'Add optional payment notes...'
-                                            : `Enter ${formData.paymentMethod.toUpperCase()} reference/transaction number or notes...`
-                                    }
-                                />
                             </div>
                         </section>
 
                         {/* Enhanced Dynamic Summary & Remaining Balance Strip */}
                         {currentAmount > 0 && (
-                            <div className="bg-emerald-50/80 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-800/40 rounded-xl p-3.5 sm:p-4 space-y-2">
-                                <div className="flex items-center justify-between text-xs sm:text-sm">
+                            <div className="bg-emerald-50/80 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-800/40 rounded-lg p-2.5 sm:p-3 space-y-1.5">
+                                <div className="flex items-center justify-between text-xs">
                                     <span className="font-medium text-emerald-800 dark:text-emerald-300">
                                         Amount to Process
                                     </span>
-                                    <span className="font-bold text-emerald-700 dark:text-emerald-400 text-sm sm:text-base">
+                                    <span className="font-bold text-emerald-700 dark:text-emerald-400 text-xs sm:text-sm">
                                         ₱
                                         {currentAmount.toLocaleString('en-PH', {
                                             minimumFractionDigits: 2,
@@ -376,9 +375,9 @@ export default function ProcessPaymentModal({
                                         })}
                                     </span>
                                 </div>
-                                <div className="pt-2 border-t border-emerald-200/60 dark:border-emerald-800/40 flex items-center justify-between text-xs">
+                                <div className="pt-1.5 border-t border-emerald-200/60 dark:border-emerald-800/40 flex items-center justify-between text-[11px]">
                                     <span className="text-gray-600 dark:text-gray-400">
-                                        Remaining Balance After Payment
+                                        Remaining Balance
                                     </span>
                                     <span
                                         className={`font-semibold ${
@@ -403,22 +402,22 @@ export default function ProcessPaymentModal({
                     </div>
 
                     {/* Form Actions */}
-                    <div className="shrink-0 flex flex-col sm:flex-row justify-end gap-2 sm:gap-3 border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-[#0B0D14] px-3.5 sm:px-6 py-3 sm:py-4">
+                    <div className="shrink-0 flex flex-row items-center justify-end gap-2 border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-[#0B0D14] px-3 sm:px-5 py-2.5 sm:py-3">
                         <Button
                             type="button"
                             variant="outline"
                             onClick={handleClose}
                             disabled={loading}
-                            className="w-full sm:w-auto order-2 sm:order-1"
+                            className="flex-1 sm:flex-initial h-9 sm:h-9 text-xs font-semibold"
                         >
                             Cancel
                         </Button>
                         <Button
                             type="submit"
                             disabled={loading}
-                            className="w-full sm:w-auto order-1 sm:order-2 bg-emerald-600 hover:bg-emerald-700 font-medium"
+                            className="flex-1 sm:flex-initial h-9 sm:h-9 text-xs font-bold bg-emerald-600 hover:bg-emerald-700"
                         >
-                            <CreditCard className="w-4 h-4 mr-2" />
+                            <CreditCard className="w-3.5 h-3.5 mr-1.5" />
                             {loading ? 'Recording...' : 'Record Payment'}
                         </Button>
                     </div>

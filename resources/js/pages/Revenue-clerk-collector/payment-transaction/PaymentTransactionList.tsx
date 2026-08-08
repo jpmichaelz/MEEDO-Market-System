@@ -231,7 +231,7 @@ export default function PaymentTransactionList({
                         <Table className="w-full min-w-150">
                             <TableHeader className="bg-gray-50 dark:bg-gray-900/50 sticky top-0 z-10">
                                 <TableRow className="hover:bg-transparent">
-                                    <TableHead className="min-w-[150px] xs:min-w-[180px] text-xs font-semibold text-gray-700 dark:text-gray-300 py-2 sm:py-3 px-2 sm:px-4">
+                                    <TableHead className="min-w-[150px] xs:min-w-[180px] text-xs font-semibold text-gray-700 dark:text-gray-300 py-1.5 md:py-2 px-2.5">
                                         <span className="hidden xs:inline">
                                             Vendor Name
                                         </span>
@@ -239,10 +239,10 @@ export default function PaymentTransactionList({
                                             Vendor
                                         </span>
                                     </TableHead>
-                                    <TableHead className="min-w-[80px] xs:min-w-[100px] text-xs font-semibold text-gray-700 dark:text-gray-300 py-2 sm:py-3 px-2 sm:px-4">
+                                    <TableHead className="min-w-[80px] xs:min-w-[100px] text-xs font-semibold text-gray-700 dark:text-gray-300 py-1.5 md:py-2 px-2.5">
                                         Stall
                                     </TableHead>
-                                    <TableHead className="min-w-[120px] xs:min-w-[150px] text-xs font-semibold text-gray-700 dark:text-gray-300 py-2 sm:py-3 px-2 sm:px-4">
+                                    <TableHead className="min-w-[120px] xs:min-w-[150px] text-xs font-semibold text-gray-700 dark:text-gray-300 py-1.5 md:py-2 px-2.5">
                                         <span className="hidden sm:inline">
                                             Establishment
                                         </span>
@@ -250,13 +250,13 @@ export default function PaymentTransactionList({
                                             Estab.
                                         </span>
                                     </TableHead>
-                                    <TableHead className="min-w-[100px] xs:min-w-[120px] text-xs font-semibold text-gray-700 dark:text-gray-300 text-center py-2 sm:py-3 px-2 sm:px-4">
+                                    <TableHead className="min-w-[100px] xs:min-w-[120px] text-xs font-semibold text-gray-700 dark:text-gray-300 text-center py-1.5 md:py-2 px-2.5">
                                         Amount
                                     </TableHead>
-                                    <TableHead className="min-w-[80px] xs:min-w-[100px] text-xs font-semibold text-gray-700 dark:text-gray-300 text-center py-2 sm:py-3 px-2 sm:px-4">
+                                    <TableHead className="min-w-[80px] xs:min-w-[100px] text-xs font-semibold text-gray-700 dark:text-gray-300 text-center py-1.5 md:py-2 px-2.5">
                                         Status
                                     </TableHead>
-                                    <TableHead className="text-center pr-2 sm:pr-4 min-w-[100px] xs:min-w-[120px] text-xs font-semibold text-gray-700 dark:text-gray-300 py-2 sm:py-3 px-2 sm:px-4">
+                                    <TableHead className="text-center pr-2 sm:pr-4 min-w-[100px] xs:min-w-[120px] text-xs font-semibold text-gray-700 dark:text-gray-300 py-1.5 md:py-2 px-2.5">
                                         <span className="hidden xs:inline">
                                             Actions
                                         </span>
@@ -313,9 +313,9 @@ export default function PaymentTransactionList({
                                                 setSelectedPayment(payment)
                                             }
                                         >
-                                            <TableCell className="py-2 sm:py-3 px-2 sm:px-4">
+                                            <TableCell className="py-1.5 md:py-2 px-2.5">
                                                 <div className="flex items-center gap-2 sm:gap-3">
-                                                    <Avatar className="h-6 w-6 sm:h-8 sm:w-8 border border-gray-200 dark:border-gray-700">
+                                                    <Avatar className="h-6 w-6 sm:h-7 sm:w-7 border border-gray-200 dark:border-gray-700">
                                                         <AvatarFallback className="bg-blue-50 text-blue-700 text-[10px] sm:text-xs font-bold dark:bg-blue-900/30 dark:text-blue-300">
                                                             {payment
                                                                 .vendorName[0] ||
@@ -330,18 +330,18 @@ export default function PaymentTransactionList({
                                                     </span>
                                                 </div>
                                             </TableCell>
-                                            <TableCell className="py-2 sm:py-3 px-2 sm:px-4">
+                                            <TableCell className="py-1.5 md:py-2 px-2.5">
                                                 <span className="text-xs sm:text-sm font-medium text-gray-900 dark:text-gray-100">
                                                     {payment.stallNumber}
                                                 </span>
                                             </TableCell>
-                                            <TableCell className="py-2 sm:py-3 px-2 sm:px-4">
+                                            <TableCell className="py-1.5 md:py-2 px-2.5">
                                                 <span className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 truncate block max-w-[100px] xs:max-w-none">
                                                     {payment.establishment ||
                                                         'Main Market'}
                                                 </span>
                                             </TableCell>
-                                            <TableCell className="py-2 sm:py-3 px-2 sm:px-4 text-center">
+                                            <TableCell className="py-1.5 md:py-2 px-2.5 text-center">
                                                 <div className="flex items-center justify-center gap-1 sm:gap-2">
                                                     <PhilippinePeso className="h-3 w-3 sm:h-4 sm:w-4 text-gray-400" />
                                                     <span className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100">
@@ -352,7 +352,7 @@ export default function PaymentTransactionList({
                                                     </span>
                                                 </div>
                                             </TableCell>
-                                            <TableCell className="py-2 sm:py-3 px-2 sm:px-4 text-center">
+                                            <TableCell className="py-1.5 md:py-2 px-2.5 text-center">
                                                 <div className="flex flex-col sm:flex-row sm:items-center justify-center gap-1 sm:gap-2">
                                                     {payment.status ===
                                                     'completed' ? (
@@ -429,7 +429,7 @@ export default function PaymentTransactionList({
                                                 </div>
                                             </TableCell>
                                             <TableCell
-                                                className="py-2 sm:py-3 px-2 sm:px-4 text-center pr-2 sm:pr-4"
+                                                className="py-1.5 md:py-2 px-2.5 text-center pr-2 sm:pr-4"
                                                 onClick={(e) =>
                                                     e.stopPropagation()
                                                 }

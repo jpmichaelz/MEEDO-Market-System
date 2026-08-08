@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { FileText, Plus } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -123,24 +123,32 @@ export default function ApplicationListView({
 
     return (
         <>
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-                        Rental Applications
-                    </h1>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                        View and manage your rental application submissions.
-                    </p>
-                </div>
-                <div className="flex items-center gap-2">
-                    <Button
-                        onClick={onNewApplication}
-                        className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700"
-                    >
-                        <Plus className="w-4 h-4" />
-                        New Application
-                    </Button>
+            {/* Header with Rich Blue Gradient Theme */}
+            <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white rounded-xl p-4 sm:p-5 shadow-sm border border-blue-500/30 relative overflow-hidden">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative z-10">
+                    <div className="flex items-center gap-3.5">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 backdrop-blur-md text-white border border-white/20 shadow-sm shrink-0">
+                            <FileText className="h-5 w-5 sm:h-6 sm:w-6" />
+                        </div>
+                        <div>
+                            <h1 className="text-lg sm:text-xl font-bold text-white tracking-tight">
+                                Rental Applications
+                            </h1>
+                            <p className="text-xs text-blue-100/90 mt-0.5">
+                                View and manage your stall rental application submissions.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        <Button
+                            onClick={onNewApplication}
+                            className="w-full sm:w-auto flex items-center justify-center gap-2 bg-white text-blue-700 hover:bg-blue-50 font-bold text-xs sm:text-sm px-4 py-2 rounded-lg cursor-pointer shadow-xs"
+                        >
+                            <Plus className="w-4 h-4 shrink-0" />
+                            <span>New Application</span>
+                        </Button>
+                    </div>
                 </div>
             </div>
 

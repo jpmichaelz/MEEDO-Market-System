@@ -157,8 +157,8 @@ function ManageUsers() {
         <>
             <Head title="Manage Users" />
 
-            <div className="p-2 sm:p-3 lg:p-4 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
-                <div className="mx-auto max-w-[1600px] space-y-4">
+            <div className="p-1.5 sm:p-2 md:p-2.5 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-3">
                     {/* Summary Metric Cards */}
                     <ManageUsersMetrics
                         users={users}
@@ -167,19 +167,19 @@ function ManageUsers() {
                     />
 
                     {/* Main unified container */}
-                    <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-lg dark:shadow-2xl overflow-hidden transition-colors duration-300 w-full min-w-0">
+                    <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-xs dark:shadow-2xl overflow-hidden transition-colors duration-300 w-full min-w-0">
                         {/* Header Section */}
-                        <div className="relative border-b border-blue-500/20 dark:border-blue-400/30 bg-blue-50/40 dark:bg-blue-900/10 px-4 py-3.5 backdrop-blur-xl transition-colors duration-300">
-                            <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="relative border-b border-blue-500/20 dark:border-blue-400/30 bg-blue-50/40 dark:bg-blue-900/10 px-3.5 py-2.5 sm:px-4 sm:py-3 backdrop-blur-xl transition-colors duration-300">
+                            <div className="relative flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                                 {/* Title + Subtext */}
                                 <div className="flex flex-col">
-                                    <div className="flex flex-wrap items-center gap-3">
-                                        <h1 className="text-xl font-bold tracking-tight text-blue-900 dark:text-blue-100 flex items-center gap-2">
-                                            <Users className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                                    <div className="flex flex-wrap items-center gap-2.5">
+                                        <h1 className="text-base sm:text-lg font-bold tracking-tight text-blue-900 dark:text-blue-100 flex items-center gap-2">
+                                            <Users className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                                             User Management
                                         </h1>
 
-                                        <span className="rounded-md border border-blue-600/30 bg-blue-600/15 px-2.5 py-0.5 text-xs font-semibold text-blue-800 dark:border-blue-400/40 dark:bg-blue-400/20 dark:text-blue-300 transition-colors duration-300">
+                                        <span className="rounded-md border border-blue-600/30 bg-blue-600/15 px-2 py-0.5 text-[11px] font-semibold text-blue-800 dark:border-blue-400/40 dark:bg-blue-400/20 dark:text-blue-300 transition-colors duration-300">
                                             {users.length}{' '}
                                             {users.length === 1
                                                 ? 'User'
@@ -188,10 +188,8 @@ function ManageUsers() {
                                         </span>
                                     </div>
 
-                                    <p className="mt-0.5 text-xs sm:text-sm font-medium text-blue-700/80 dark:text-blue-300/80">
-                                        View, filter, create, and manage
-                                        accounts for Supervisors, Collectors,
-                                        and Market Vendors.
+                                    <p className="mt-0.5 text-xs font-medium text-blue-700/80 dark:text-blue-300/80">
+                                        View, filter, create, and manage accounts for Supervisors, Collectors, and Market Vendors.
                                     </p>
                                 </div>
 
@@ -200,7 +198,7 @@ function ManageUsers() {
                                     <Button
                                         onClick={handleExportCSV}
                                         variant="outline"
-                                        className="bg-white dark:bg-slate-800 border-slate-200 dark:border-gray-700 text-slate-700 dark:text-gray-200 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold h-9 px-3 gap-1.5 shadow-2xs"
+                                        className="bg-white dark:bg-slate-800 border-slate-200 dark:border-gray-700 text-slate-700 dark:text-gray-200 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold h-8 px-2.5 gap-1.5 shadow-2xs"
                                     >
                                         <Download className="w-3.5 h-3.5" />
                                         <span>Export CSV</span>
@@ -210,9 +208,9 @@ function ManageUsers() {
                                         onClick={() =>
                                             setIsCreateModalOpen(true)
                                         }
-                                        className="bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-xs hover:shadow-md transition-all gap-2 text-xs sm:text-sm h-9 px-3.5"
+                                        className="bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-2xs hover:shadow-xs transition-all gap-1.5 text-xs h-8 px-3"
                                     >
-                                        <UserPlus className="w-4 h-4" />
+                                        <UserPlus className="w-3.5 h-3.5" />
                                         <span>Add New User</span>
                                     </Button>
                                 </div>

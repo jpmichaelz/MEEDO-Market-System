@@ -182,6 +182,8 @@ export default function FeatureStall() {
                                             <img
                                                 src={section.image}
                                                 alt={section.type}
+                                                loading="lazy"
+                                                decoding="async"
                                                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                                             />
                                             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent" />

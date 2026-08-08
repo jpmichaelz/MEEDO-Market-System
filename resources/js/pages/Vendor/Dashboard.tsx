@@ -8,7 +8,6 @@ import {
     Clock,
     DollarSign,
     FileText,
-    Plus,
     Receipt,
     SquareArrowOutUpRight,
     Store,
@@ -106,20 +105,20 @@ function VendorDashboard({ auth, billing_summary }: VendorDashboardProps) {
         <>
             <Head title="Dashboard" />
 
-            <div className="p-2 sm:p-3 lg:p-4 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
+            <div className="p-1.5 sm:p-2 md:p-2.5 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
                 <div className="mx-auto max-w-[1600px]">
                     {/* SINGLE CONTAINER - All Dashboard Content */}
-                    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 p-4 sm:p-6 space-y-4 sm:space-y-6 transition-colors duration-300">
+                    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xs border border-slate-200/50 dark:border-gray-700/50 p-3 sm:p-4 space-y-3 sm:space-y-4 transition-colors duration-300">
                         {/* Status Alert */}
                         {!isApproved && (
-                            <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 sm:p-4">
-                                <div className="flex items-start sm:items-center gap-3">
-                                    <AlertCircle className="h-5 w-5 text-orange-600 shrink-0 mt-0.5 sm:mt-0" />
+                            <div className="bg-orange-50 border border-orange-200 rounded-lg p-2.5 sm:p-3">
+                                <div className="flex items-start sm:items-center gap-2.5">
+                                    <AlertCircle className="h-4.5 w-4.5 text-orange-600 shrink-0 mt-0.5 sm:mt-0" />
                                     <div className="flex-1 min-w-0">
-                                        <h3 className="font-medium text-orange-800 text-sm sm:text-base">
+                                        <h3 className="font-semibold text-orange-800 text-xs sm:text-sm">
                                             Account Pending Approval
                                         </h3>
-                                        <p className="text-xs sm:text-sm text-orange-700 mt-1">
+                                        <p className="text-[11px] sm:text-xs text-orange-700 mt-0.5">
                                             Your account is currently{' '}
                                             {vendor?.approval_status ||
                                                 'pending'}
@@ -132,14 +131,14 @@ function VendorDashboard({ auth, billing_summary }: VendorDashboardProps) {
                         )}
 
                         {isApproved && !activeRental && (
-                            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 sm:p-4">
-                                <div className="flex items-start sm:items-center gap-3">
-                                    <Store className="h-5 w-5 text-blue-600 shrink-0 mt-0.5 sm:mt-0" />
+                            <div className="bg-blue-50 border border-blue-200 rounded-lg p-2.5 sm:p-3">
+                                <div className="flex items-start sm:items-center gap-2.5">
+                                    <Store className="h-4.5 w-4.5 text-blue-600 shrink-0 mt-0.5 sm:mt-0" />
                                     <div className="flex-1 min-w-0">
-                                        <h3 className="font-medium text-blue-800 text-sm sm:text-base">
+                                        <h3 className="font-semibold text-blue-800 text-xs sm:text-sm">
                                             Ready to Apply for Stall
                                         </h3>
-                                        <p className="text-xs sm:text-sm text-blue-700 mt-1">
+                                        <p className="text-[11px] sm:text-xs text-blue-700 mt-0.5">
                                             Your account is approved! Apply for
                                             a stall rental to start your
                                             business.
@@ -150,244 +149,228 @@ function VendorDashboard({ auth, billing_summary }: VendorDashboardProps) {
                         )}
 
                         <div>
-                            <div className="flex items-center gap-3">
-                                <h1 className="text-3xl md:text-3xl font-bold text-slate-900 dark:text-white [word-spacing:4px]">
+                            <div className="flex items-center gap-2.5">
+                                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white [word-spacing:3px]">
                                     Hi {first_name}!
                                 </h1>
                                 <img
                                     src="/Images/waving-hand.svg"
-                                    className="w-10 h-10 md:w-12 md:h-12"
+                                    className="w-8 h-8 sm:w-9 sm:h-9"
                                 />
                             </div>
-                            <p className="text-sm text-slate-600 dark:text-gray-400">
+                            <p className="text-xs sm:text-sm text-slate-600 dark:text-gray-400 mt-0.5">
                                 Here's an overview of your market operations
                                 today and what you need to attend to.
                             </p>
                         </div>
 
-                        {/* METRICS - 4 COLUMNS */}
+                        {/* METRICS - 2x2 GRID ON MOBILE, 4 COLUMNS ON DESKTOP */}
                         <Deferred
                             data="billing_summary"
                             fallback={<VendorDashboardSkeleton />}
                         >
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                                {/* Card 1: Rental Applications */}
-                                <div className="relative bg-blue-100 border border-blue-300/50 rounded-lg p-3 shadow-sm hover:shadow-xl hover:scale-102 transition-all duration-300 ease-out hover:border-blue-400/60 hover:bg-blue-200 overflow-hidden group">
-                                    {/* Accent Bar */}
+                            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+                                {/* Card 1: Applications */}
+                                <div className="relative bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/50 rounded-xl p-2.5 sm:p-3 shadow-2xs hover:shadow-md transition-all duration-200 overflow-hidden group flex flex-col justify-between min-h-[96px] sm:min-h-[104px]">
                                     <div className="absolute top-0 left-0 w-full h-1 bg-blue-600"></div>
+                                    <FileText className="absolute -bottom-3 -right-3 w-14 h-14 sm:w-16 sm:h-16 text-blue-500/10 pointer-events-none transition-transform group-hover:scale-110" />
 
-                                    {/* Background Icon */}
-                                    <FileText className="absolute top-6 -right-2 w-20 h-20 text-blue-500 opacity-10 transition-all duration-300 group-hover:scale-110 group-hover:opacity-20" />
+                                    <div className="flex items-center justify-between gap-1 z-10">
+                                        <div className="p-1 rounded-md bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 shrink-0">
+                                            <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                                        </div>
+                                        <Link
+                                            href={
+                                                isApproved
+                                                    ? '/vendor/rental-application'
+                                                    : '/loi-wizard'
+                                            }
+                                            className="p-1 rounded-md bg-white/80 dark:bg-gray-800/80 text-blue-700 dark:text-blue-300 hover:bg-white dark:hover:bg-gray-800 transition-colors shadow-2xs shrink-0"
+                                            title="View Applications"
+                                        >
+                                            <SquareArrowOutUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                                        </Link>
+                                    </div>
 
-                                    <Link
-                                        href={
-                                            isApproved
-                                                ? '/vendor/rental-application'
-                                                : '/loi-wizard'
-                                        }
-                                        className="relative z-10 float-right p-1 rounded-sm bg-white/80 text-blue-700 hover:bg-white hover:scale-110 transition-all duration-300 backdrop-blur-sm group-hover:shadow-md"
-                                    >
-                                        <SquareArrowOutUpRight className="w-4 h-4" />
-                                    </Link>
-
-                                    <div className="relative z-10 flex items-start space-x-2 mt-1">
-                                        <div className="flex-1 min-w-0">
-                                            <p className="text-xs font-medium text-blue-800 uppercase tracking-wide">
-                                                Applications
-                                            </p>
-                                            <p className="text-lg font-bold text-blue-900 mt-0.5">
+                                    <div className="z-10 mt-1.5">
+                                        <p className="text-[10px] sm:text-[11px] font-semibold text-blue-800 dark:text-blue-300 uppercase tracking-wider">
+                                            Applications
+                                        </p>
+                                        <div className="flex items-baseline gap-1 mt-0.5">
+                                            <p className="text-lg sm:text-xl font-bold text-blue-950 dark:text-white">
                                                 {rentalApplications}
                                             </p>
-                                            <p className="text-xs text-blue-700 mt-0.5">
-                                                {isApproved
-                                                    ? 'Rental apps'
-                                                    : 'LOI pending'}
-                                            </p>
                                         </div>
+                                        <p className="text-[10px] sm:text-[11px] text-blue-700 dark:text-blue-300/80 mt-0.5 truncate">
+                                            {isApproved
+                                                ? 'Rental applications'
+                                                : 'LOI pending'}
+                                        </p>
                                     </div>
                                 </div>
 
-                                {/* Card 2: Active Stalls */}
-                                <div className="relative bg-purple-100/70 border border-purple-300/50 rounded-lg p-3 shadow-sm hover:shadow-xl hover:scale-102 transition-all duration-300 ease-out hover:border-purple-400/60 hover:bg-purple-200/80 overflow-hidden group">
-                                    {/* Accent Bar */}
+                                {/* Card 2: Active Stall */}
+                                <div className="relative bg-purple-50/80 dark:bg-purple-950/30 border border-purple-200/80 dark:border-purple-900/50 rounded-xl p-2.5 sm:p-3 shadow-2xs hover:shadow-md transition-all duration-200 overflow-hidden group flex flex-col justify-between min-h-[96px] sm:min-h-[104px]">
                                     <div className="absolute top-0 left-0 w-full h-1 bg-purple-600"></div>
+                                    <Store className="absolute -bottom-3 -right-3 w-14 h-14 sm:w-16 sm:h-16 text-purple-500/10 pointer-events-none transition-transform group-hover:scale-110" />
 
-                                    {/* Background Icon */}
-                                    <Store className="absolute top-6 -right-2 w-20 h-20 text-purple-500 opacity-10 transition-all duration-300 group-hover:scale-110 group-hover:opacity-20" />
+                                    <div className="flex items-center justify-between gap-1 z-10">
+                                        <div className="p-1 rounded-md bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 shrink-0">
+                                            <Store className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                                        </div>
+                                        {activeRental && (
+                                            <Link
+                                                href="/vendor/stall-details"
+                                                className="p-1 rounded-md bg-white/80 dark:bg-gray-800/80 text-purple-700 dark:text-purple-300 hover:bg-white dark:hover:bg-gray-800 transition-colors shadow-2xs shrink-0"
+                                                title="View Stall Details"
+                                            >
+                                                <SquareArrowOutUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                                            </Link>
+                                        )}
+                                    </div>
 
-                                    {activeRental && (
-                                        <Link
-                                            href="/vendor/stall-details"
-                                            className="relative z-10 float-right p-1 rounded-sm bg-white/80 text-purple-700 hover:bg-white hover:scale-110 transition-all duration-300 backdrop-blur-sm group-hover:shadow-md"
-                                        >
-                                            <SquareArrowOutUpRight className="w-4 h-4" />
-                                        </Link>
-                                    )}
-
-                                    <div className="relative z-10 flex items-start space-x-2 mt-1">
-                                        <div className="flex-1 min-w-0">
-                                            <p className="text-xs font-medium text-purple-800 uppercase tracking-wide">
-                                                Active Stalls
-                                            </p>
-                                            <p className="text-lg font-bold text-purple-900 mt-0.5">
+                                    <div className="z-10 mt-1.5">
+                                        <p className="text-[10px] sm:text-[11px] font-semibold text-purple-800 dark:text-purple-300 uppercase tracking-wider">
+                                            Active Stall
+                                        </p>
+                                        <div className="flex items-baseline gap-1 mt-0.5">
+                                            <p className="text-lg sm:text-xl font-bold text-purple-950 dark:text-white">
                                                 {activeStalls}
                                             </p>
-                                            <p className="text-xs text-purple-700 mt-0.5 truncate">
-                                                {activeRental
-                                                    ? `Stall ${activeRental.stall_number}`
-                                                    : 'No active stall'}
-                                            </p>
                                         </div>
+                                        <p className="text-[10px] sm:text-[11px] text-purple-700 dark:text-purple-300/80 mt-0.5 truncate">
+                                            {activeRental
+                                                ? `Stall #${activeRental.stall_number}`
+                                                : 'No active stall'}
+                                        </p>
                                     </div>
                                 </div>
 
                                 {/* Card 3: Current Balance */}
-                                <div className="relative bg-linear-to-br from-amber-50 to-amber-100 border border-amber-400/60 rounded-lg p-3 shadow-sm hover:shadow-xl hover:scale-102 transition-all duration-300 ease-out hover:border-amber-500/70 hover:from-amber-100 hover:to-amber-200 overflow-hidden group">
-                                    {/* Accent Bar */}
-                                    <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-amber-600 to-amber-700"></div>
+                                <div className="relative bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/50 rounded-xl p-2.5 sm:p-3 shadow-2xs hover:shadow-md transition-all duration-200 overflow-hidden group flex flex-col justify-between min-h-[96px] sm:min-h-[104px]">
+                                    <div className="absolute top-0 left-0 w-full h-1 bg-amber-600"></div>
+                                    <DollarSign className="absolute -bottom-3 -right-3 w-14 h-14 sm:w-16 sm:h-16 text-amber-500/10 pointer-events-none transition-transform group-hover:scale-110" />
 
-                                    {/* Background Icon */}
-                                    <DollarSign className="absolute top-6 -right-2 w-20 h-20 text-amber-600 opacity-15 transition-all duration-300 group-hover:scale-110 group-hover:opacity-25" />
+                                    <div className="flex items-center justify-between gap-1 z-10">
+                                        <div className="p-1 rounded-md bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 shrink-0">
+                                            <DollarSign className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                                        </div>
+                                        <Link
+                                            href={route(
+                                                'vendor.payment-history.index',
+                                            )}
+                                            className="p-1 rounded-md bg-white/80 dark:bg-gray-800/80 text-amber-800 dark:text-amber-300 hover:bg-white dark:hover:bg-gray-800 transition-colors shadow-2xs shrink-0"
+                                            title="View Payment History"
+                                        >
+                                            <SquareArrowOutUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                                        </Link>
+                                    </div>
 
-                                    <Link
-                                        href={route(
-                                            'vendor.payment-history.index',
-                                        )}
-                                        className="relative z-10 float-right p-1 rounded-sm bg-white/90 text-amber-800 hover:bg-amber-50 hover:scale-110 transition-all duration-300 backdrop-blur-sm group-hover:shadow-md group-hover:text-amber-900"
-                                    >
-                                        <SquareArrowOutUpRight className="w-4 h-4" />
-                                    </Link>
-
-                                    <div className="relative z-10 flex items-start space-x-2 mt-1">
-                                        <div className="flex-1 min-w-0">
-                                            <p className="text-xs font-bold text-amber-900 uppercase tracking-wide">
-                                                Current Balance
-                                            </p>
-                                            <p className="text-lg font-black text-amber-950 mt-0.5">
+                                    <div className="z-10 mt-1.5">
+                                        <p className="text-[10px] sm:text-[11px] font-semibold text-amber-800 dark:text-amber-300 uppercase tracking-wider">
+                                            Current Balance
+                                        </p>
+                                        <div className="flex items-baseline gap-1 mt-0.5">
+                                            <p className="text-base sm:text-lg font-bold text-amber-950 dark:text-white truncate">
                                                 ₱
                                                 {(
                                                     billing_summary?.current_balance ??
                                                     0
                                                 ).toLocaleString()}
                                             </p>
-                                            <p className="text-xs font-medium text-amber-800 mt-0.5">
-                                                Outstanding amount
-                                            </p>
                                         </div>
+                                        <p className="text-[10px] sm:text-[11px] text-amber-700 dark:text-amber-300/80 mt-0.5 truncate">
+                                            Unpaid amount
+                                        </p>
                                     </div>
                                 </div>
 
                                 {/* Card 4: Overdue Bills */}
-                                <div className="relative bg-linear-to-br from-red-50 to-red-100 border border-red-400/60 rounded-lg p-3 shadow-sm hover:shadow-xl hover:scale-102 transition-all duration-300 ease-out hover:border-red-500/70 hover:from-red-100 hover:to-red-200 overflow-hidden group">
-                                    {/* Accent Bar */}
-                                    <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-red-600 to-red-700"></div>
+                                <div className="relative bg-red-50/80 dark:bg-red-950/30 border border-red-200/80 dark:border-red-900/50 rounded-xl p-2.5 sm:p-3 shadow-2xs hover:shadow-md transition-all duration-200 overflow-hidden group flex flex-col justify-between min-h-[96px] sm:min-h-[104px]">
+                                    <div className="absolute top-0 left-0 w-full h-1 bg-red-600"></div>
+                                    <AlertTriangle className="absolute -bottom-3 -right-3 w-14 h-14 sm:w-16 sm:h-16 text-red-500/10 pointer-events-none transition-transform group-hover:scale-110" />
 
-                                    {/* Background Icon */}
-                                    <AlertTriangle className="absolute top-6 -right-2 w-20 h-20 text-red-600 opacity-15 transition-all duration-300 group-hover:scale-110 group-hover:opacity-25" />
+                                    <div className="flex items-center justify-between gap-1 z-10">
+                                        <div className="p-1 rounded-md bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300 shrink-0">
+                                            <AlertTriangle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                                        </div>
+                                        {activeRental && (
+                                            <Link
+                                                href={route(
+                                                    'vendor.payment-history.index',
+                                                )}
+                                                className="p-1 rounded-md bg-white/80 dark:bg-gray-800/80 text-red-700 dark:text-red-300 hover:bg-white dark:hover:bg-gray-800 transition-colors shadow-2xs shrink-0"
+                                                title="View Overdue Bills"
+                                            >
+                                                <SquareArrowOutUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                                            </Link>
+                                        )}
+                                    </div>
 
-                                    {activeRental && (
-                                        <Link
-                                            href={route(
-                                                'vendor.payment-history.index',
-                                            )}
-                                            className="relative z-10 float-right p-1 rounded-sm bg-white/90 text-red-800 hover:bg-red-50 hover:scale-110 transition-all duration-300 backdrop-blur-sm group-hover:shadow-md group-hover:text-red-900"
-                                        >
-                                            <SquareArrowOutUpRight className="w-4 h-4" />
-                                        </Link>
-                                    )}
-
-                                    <div className="relative z-10 flex items-start space-x-2 mt-1">
-                                        <div className="flex-1 min-w-0">
-                                            <p className="text-xs font-bold text-red-900 uppercase tracking-wide">
-                                                Overdue Bills
-                                            </p>
-                                            <p className="text-lg font-black text-red-950 mt-0.5">
+                                    <div className="z-10 mt-1.5">
+                                        <p className="text-[10px] sm:text-[11px] font-semibold text-red-800 dark:text-red-300 uppercase tracking-wider">
+                                            Overdue Bills
+                                        </p>
+                                        <div className="flex items-baseline gap-1 mt-0.5">
+                                            <p className="text-lg sm:text-xl font-bold text-red-950 dark:text-white">
                                                 {billing_summary?.overdue_bills_count ??
                                                     0}
                                             </p>
-                                            <p className="text-xs font-medium text-red-800 mt-0.5">
-                                                {(billing_summary?.overdue_bills_count ??
-                                                    0) > 0
-                                                    ? 'Need attention'
-                                                    : 'All clear'}
-                                            </p>
                                         </div>
+                                        <p className="text-[10px] sm:text-[11px] text-red-700 dark:text-red-300/80 mt-0.5 truncate">
+                                            {(billing_summary?.overdue_bills_count ??
+                                                0) > 0
+                                                ? 'Needs payment'
+                                                : 'All clear'}
+                                        </p>
                                     </div>
                                 </div>
                             </div>
 
                             {/* CONTENT ROWS */}
-                            <div className="space-y-4">
-                                {/* Quick Actions - FULL WIDTH */}
-                                <div className="bg-slate-50/80 dark:bg-gray-800/80 p-3 sm:p-4 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
-                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                                        <h2 className="font-semibold text-gray-900 dark:text-white text-sm sm:text-base">
+                            <div className="space-y-3">
+                                {/* Quick Actions - 2x2 GRID ON MOBILE */}
+                                <div className="bg-slate-50/80 dark:bg-gray-800/80 p-2.5 sm:p-3 rounded-xl shadow-2xs border border-slate-200/60 dark:border-gray-700/60 backdrop-blur-sm transition-colors duration-300">
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                                        <h2 className="font-bold text-gray-900 dark:text-white text-xs sm:text-sm">
                                             Quick Actions
                                         </h2>
-                                        <div className="flex flex-wrap gap-2">
-                                            {!isApproved && (
-                                                <Link
-                                                    href="/vendor/LetterOfIntent/letter-of-intent"
-                                                    className="px-2.5 py-1.5 sm:px-3 sm:py-1.5 bg-orange-600 text-white text-xs sm:text-sm rounded-lg hover:bg-orange-700 transition-colors"
-                                                >
-                                                    <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4 inline mr-1" />
-                                                    <span className="hidden sm:inline">
-                                                        Submit LOI
-                                                    </span>
-                                                    <span className="sm:hidden">
-                                                        LOI
-                                                    </span>
-                                                </Link>
-                                            )}
-                                            {isApproved && !activeRental && (
-                                                <Link
-                                                    href="/vendor/rental-application"
-                                                    className="px-2.5 py-1.5 sm:px-3 sm:py-1.5 bg-indigo-600 text-white text-xs sm:text-sm rounded-lg hover:bg-indigo-700 transition-colors"
-                                                >
-                                                    <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 inline mr-1" />
-                                                    <span className="hidden sm:inline">
-                                                        Apply for Stall
-                                                    </span>
-                                                    <span className="sm:hidden">
-                                                        Apply
-                                                    </span>
-                                                </Link>
-                                            )}
-                                        </div>
                                     </div>
 
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
+                                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5">
                                         {!isApproved && (
-                                            <div className="flex items-center gap-2 sm:gap-3 p-2.5 sm:p-3 bg-orange-50/80 dark:bg-orange-900/20 rounded-lg border border-orange-200/50 dark:border-orange-800/50 backdrop-blur-sm transition-colors duration-300">
-                                                <div className="p-1.5 sm:p-2 bg-orange-100/80 dark:bg-orange-900/40 rounded-lg border border-orange-200/30 dark:border-orange-800/30 transition-colors duration-300">
-                                                    <Upload className="h-4 w-4 sm:h-5 sm:w-5 text-orange-600" />
+                                            <Link
+                                                href="/vendor/LetterOfIntent/letter-of-intent"
+                                                className="flex items-center gap-2 p-2.5 bg-orange-50/90 dark:bg-orange-950/30 rounded-lg border border-orange-200/70 dark:border-orange-900/50 hover:bg-orange-100/90 transition-all cursor-pointer min-h-[40px]"
+                                            >
+                                                <div className="p-1 bg-orange-100 dark:bg-orange-900/50 text-orange-600 dark:text-orange-400 rounded-md shrink-0">
+                                                    <Upload className="h-3.5 w-3.5" />
                                                 </div>
                                                 <div className="flex-1 min-w-0">
-                                                    <p className="font-medium text-gray-900 text-xs sm:text-sm truncate">
-                                                        Submit Letter of Intent
+                                                    <p className="font-semibold text-gray-900 dark:text-white text-xs truncate">
+                                                        Submit LOI
                                                     </p>
-                                                    <p className="text-xs text-gray-500">
-                                                        Complete your
-                                                        application
+                                                    <p className="text-[10px] text-slate-500 dark:text-gray-400 truncate">
+                                                        Letter of Intent
                                                     </p>
                                                 </div>
-                                            </div>
+                                            </Link>
                                         )}
 
                                         {isApproved && !activeRental && (
                                             <Link
                                                 href="/vendor/rental-application"
-                                                className="flex items-center gap-2 sm:gap-3 p-2.5 sm:p-3 bg-indigo-50/80 dark:bg-indigo-900/20 rounded-lg border border-indigo-200/50 dark:border-indigo-800/50 backdrop-blur-sm transition-colors duration-300"
+                                                className="flex items-center gap-2 p-2.5 bg-indigo-50/90 dark:bg-indigo-950/30 rounded-lg border border-indigo-200/70 dark:border-indigo-900/50 hover:bg-indigo-100/90 transition-all cursor-pointer min-h-[40px]"
                                             >
-                                                <div className="p-1.5 sm:p-2 bg-indigo-100/80 dark:bg-indigo-900/40 rounded-lg border border-indigo-200/30 dark:border-indigo-800/30 transition-colors duration-300">
-                                                    <Store className="h-4 w-4 sm:h-5 sm:w-5 text-indigo-600" />
+                                                <div className="p-1 bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 rounded-md shrink-0">
+                                                    <Store className="h-3.5 w-3.5" />
                                                 </div>
                                                 <div className="flex-1 min-w-0">
-                                                    <p className="text-xs sm:text-sm font-medium text-gray-900 dark:text-white truncate">
+                                                    <p className="font-semibold text-gray-900 dark:text-white text-xs truncate">
                                                         Apply for Stall
                                                     </p>
-                                                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                                                        Start rental application
+                                                    <p className="text-[10px] text-slate-500 dark:text-gray-400 truncate">
+                                                        Rental application
                                                     </p>
                                                 </div>
                                             </Link>
@@ -395,20 +378,18 @@ function VendorDashboard({ auth, billing_summary }: VendorDashboardProps) {
 
                                         {isApproved && (
                                             <Link
-                                                href={route(
-                                                    'vendor.payment-history.index',
-                                                )}
-                                                className="flex items-center gap-2 sm:gap-3 p-2.5 sm:p-3 bg-green-50/80 dark:bg-green-900/20 rounded-lg border border-green-200/50 dark:border-green-800/50 backdrop-blur-sm transition-all duration-200 hover:bg-green-100/80 dark:hover:bg-green-900/30 hover:border-green-300/60 dark:hover:border-green-700/60"
+                                                href={route('vendor.payment-history.index')}
+                                                className="flex items-center gap-2 p-2.5 bg-emerald-50/90 dark:bg-emerald-950/30 rounded-lg border border-emerald-200/70 dark:border-emerald-900/50 hover:bg-emerald-100/90 transition-all cursor-pointer min-h-[40px]"
                                             >
-                                                <div className="p-1.5 sm:p-2 bg-green-100/80 dark:bg-green-900/40 rounded-lg border border-green-200/30 dark:border-green-800/30 transition-colors duration-300">
-                                                    <Receipt className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 dark:text-green-400" />
+                                                <div className="p-1 bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 rounded-md shrink-0">
+                                                    <Receipt className="h-3.5 w-3.5" />
                                                 </div>
                                                 <div className="flex-1 min-w-0">
-                                                    <p className="text-xs sm:text-sm font-medium text-gray-900 dark:text-white truncate">
+                                                    <p className="font-semibold text-gray-900 dark:text-white text-xs truncate">
                                                         Payment History
                                                     </p>
-                                                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                                                        View payment records
+                                                    <p className="text-[10px] text-slate-500 dark:text-gray-400 truncate">
+                                                        View billing records
                                                     </p>
                                                 </div>
                                             </Link>
@@ -416,17 +397,17 @@ function VendorDashboard({ auth, billing_summary }: VendorDashboardProps) {
 
                                         <Link
                                             href={route('vendor.mystall.index')}
-                                            className="flex items-center gap-2 sm:gap-3 p-2.5 sm:p-3 bg-purple-50/80 dark:bg-purple-900/20 rounded-lg border border-purple-200/50 dark:border-purple-800/50 backdrop-blur-sm transition-all duration-200 hover:bg-purple-100/80 dark:hover:bg-purple-900/30 hover:border-purple-300/60 dark:hover:border-purple-700/60"
+                                            className="flex items-center gap-2 p-2.5 bg-purple-50/90 dark:bg-purple-950/30 rounded-lg border border-purple-200/70 dark:border-purple-900/50 hover:bg-purple-100/90 transition-all cursor-pointer min-h-[40px]"
                                         >
-                                            <div className="p-1.5 sm:p-2 bg-purple-100/80 dark:bg-purple-900/40 rounded-lg border border-purple-200/30 dark:border-purple-800/30 transition-colors duration-300">
-                                                <Store className="h-4 w-4 sm:h-5 sm:w-5 text-purple-600 dark:text-purple-400" />
+                                            <div className="p-1 bg-purple-100 dark:bg-purple-900/50 text-purple-600 dark:text-purple-400 rounded-md shrink-0">
+                                                <Store className="h-3.5 w-3.5" />
                                             </div>
                                             <div className="flex-1 min-w-0">
-                                                <p className="text-xs sm:text-sm font-medium text-gray-900 dark:text-white truncate">
+                                                <p className="font-semibold text-gray-900 dark:text-white text-xs truncate">
                                                     My Stall
                                                 </p>
-                                                <p className="text-xs text-gray-500 dark:text-gray-400">
-                                                    Manage your stall
+                                                <p className="text-[10px] text-slate-500 dark:text-gray-400 truncate">
+                                                    Stall workspace
                                                 </p>
                                             </div>
                                         </Link>
@@ -434,18 +415,17 @@ function VendorDashboard({ auth, billing_summary }: VendorDashboardProps) {
                                 </div>
                             </div>
 
-                            {/* RENTAL DETAILS - FULL WIDTH ENHANCED SECTION */}
+                            {/* RENTAL DETAILS - 2x2 GRID ON MOBILE */}
                             {activeRental && (
-                                <div className="relative overflow-hidden rounded-xl border border-slate-200/80 dark:border-gray-700/80 bg-gradient-to-br from-white via-slate-50/60 to-slate-100/40 dark:from-gray-800 dark:via-gray-800/95 dark:to-gray-900/90 shadow-sm transition-all duration-300">
-                                    {/* Top Decorative Accent Line */}
+                                <div className="relative overflow-hidden rounded-xl border border-slate-200/80 dark:border-gray-700/80 bg-white dark:bg-gray-800 shadow-2xs transition-all duration-300">
                                     <div className="h-1 w-full bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-600" />
 
-                                    <div className="p-4 sm:p-5 md:p-6 space-y-4">
+                                    <div className="p-3 sm:p-4 space-y-3">
                                         {/* Header */}
-                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 dark:border-gray-700/60 pb-3.5">
-                                            <div className="flex items-center gap-3">
-                                                <div className="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-800/50 shadow-xs">
-                                                    <Store className="h-5 w-5" />
+                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-200/80 dark:border-gray-700/60 pb-2.5">
+                                            <div className="flex items-center gap-2.5">
+                                                <div className="p-2 rounded-lg bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-800/50 shrink-0">
+                                                    <Store className="h-4 w-4" />
                                                 </div>
                                                 <div>
                                                     <div className="flex items-center gap-2 flex-wrap">
@@ -461,35 +441,28 @@ function VendorDashboard({ auth, billing_summary }: VendorDashboardProps) {
                                                                 ? activeRental.rental_status
                                                                       .charAt(0)
                                                                       .toUpperCase() +
-                                                                  activeRental.rental_status.slice(
-                                                                      1,
-                                                                  )
+                                                                  activeRental.rental_status.slice(1)
                                                                 : 'Active Lease'}
                                                         </span>
                                                     </div>
                                                     <p className="text-xs text-slate-500 dark:text-gray-400 mt-0.5">
-                                                        Overview of your
-                                                        assigned stall and
-                                                        active lease agreement
+                                                        Overview of your assigned stall and active contract
                                                     </p>
                                                 </div>
                                             </div>
 
-                                            <div className="flex items-center gap-2 shrink-0">
+                                            {/* Action Buttons Toolbar - Touch Friendly */}
+                                            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto shrink-0">
                                                 <Link
-                                                    href={route(
-                                                        'vendor.mystall.index',
-                                                    )}
-                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg text-slate-700 dark:text-gray-200 bg-white dark:bg-gray-700/80 hover:bg-slate-100 dark:hover:bg-gray-700 border border-slate-200 dark:border-gray-600 transition-all duration-200 shadow-xs"
+                                                    href={route('vendor.mystall.index')}
+                                                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg text-slate-700 dark:text-gray-200 bg-slate-100 dark:bg-gray-700 hover:bg-slate-200 dark:hover:bg-gray-600 transition-all shadow-2xs min-h-[38px]"
                                                 >
                                                     <span>View Details</span>
                                                     <ArrowRight className="w-3.5 h-3.5" />
                                                 </Link>
                                                 <Link
-                                                    href={route(
-                                                        'vendor.payment-history.index',
-                                                    )}
-                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 shadow-xs"
+                                                    href={route('vendor.payment-history.index')}
+                                                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 transition-all shadow-2xs min-h-[38px]"
                                                 >
                                                     <Receipt className="w-3.5 h-3.5" />
                                                     <span>Payment History</span>
@@ -497,140 +470,112 @@ function VendorDashboard({ auth, billing_summary }: VendorDashboardProps) {
                                             </div>
                                         </div>
 
-                                        {/* Stat Cards Grid */}
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                                        {/* Stat Cards Grid - 2x2 ON MOBILE */}
+                                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
                                             {/* Stall Number Card */}
-                                            <div className="group relative p-3.5 sm:p-4 rounded-xl bg-white dark:bg-gray-800/90 border border-slate-200/90 dark:border-gray-700/80 shadow-xs hover:shadow-md hover:border-blue-300 dark:hover:border-blue-500/50 transition-all duration-200">
+                                            <div className="group relative p-2.5 sm:p-3 rounded-xl bg-slate-50/70 dark:bg-gray-800/90 border border-slate-200/80 dark:border-gray-700/80 shadow-2xs">
                                                 <div className="flex items-start justify-between">
-                                                    <span className="text-xs font-medium text-slate-500 dark:text-gray-400">
+                                                    <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider">
                                                         Stall Number
                                                     </span>
-                                                    <div className="p-2 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform duration-200">
-                                                        <Store className="w-4 h-4" />
+                                                    <div className="p-1 rounded-md bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
+                                                        <Store className="w-3.5 h-3.5" />
                                                     </div>
                                                 </div>
-                                                <div className="mt-2">
-                                                    <p className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-                                                        {
-                                                            activeRental.stall_number
-                                                        }
+                                                <div className="mt-1">
+                                                    <p className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+                                                        {activeRental.stall_number}
                                                     </p>
-                                                    <p className="text-[11px] font-medium text-blue-600 dark:text-blue-400 mt-0.5 flex items-center gap-1">
-                                                        <CheckCircle2 className="w-3 h-3" />{' '}
-                                                        Assigned & Active
+                                                    <p className="text-[10px] sm:text-[11px] font-medium text-blue-600 dark:text-blue-400 mt-0.5 flex items-center gap-1">
+                                                        <CheckCircle2 className="w-3 h-3 shrink-0" /> Assigned & Active
                                                     </p>
                                                 </div>
                                             </div>
 
                                             {/* Monthly Rent Card */}
-                                            <div className="group relative p-3.5 sm:p-4 rounded-xl bg-white dark:bg-gray-800/90 border border-slate-200/90 dark:border-gray-700/80 shadow-xs hover:shadow-md hover:border-emerald-300 dark:hover:border-emerald-500/50 transition-all duration-200">
+                                            <div className="group relative p-2.5 sm:p-3 rounded-xl bg-slate-50/70 dark:bg-gray-800/90 border border-slate-200/80 dark:border-gray-700/80 shadow-2xs">
                                                 <div className="flex items-start justify-between">
-                                                    <span className="text-xs font-medium text-slate-500 dark:text-gray-400">
+                                                    <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider">
                                                         Monthly Rent
                                                     </span>
-                                                    <div className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform duration-200">
-                                                        <DollarSign className="w-4 h-4" />
+                                                    <div className="p-1 rounded-md bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400">
+                                                        <DollarSign className="w-3.5 h-3.5" />
                                                     </div>
                                                 </div>
-                                                <div className="mt-2">
-                                                    <p className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-                                                        ₱
-                                                        {Number(
-                                                            activeRental.monthly_rent ||
-                                                                0,
-                                                        ).toLocaleString(
-                                                            undefined,
-                                                            {
-                                                                minimumFractionDigits: 2,
-                                                                maximumFractionDigits: 2,
-                                                            },
-                                                        )}
+                                                <div className="mt-1">
+                                                    <p className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight truncate">
+                                                        ₱{Number(activeRental.monthly_rent || 0).toLocaleString(undefined, {
+                                                            minimumFractionDigits: 2,
+                                                            maximumFractionDigits: 2,
+                                                        })}
                                                     </p>
-                                                    <p className="text-[11px] text-slate-500 dark:text-gray-400 mt-0.5">
+                                                    <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-gray-400 mt-0.5 truncate">
                                                         Recurring monthly rate
                                                     </p>
                                                 </div>
                                             </div>
 
                                             {/* End Date Card */}
-                                            <div className="group relative p-3.5 sm:p-4 rounded-xl bg-white dark:bg-gray-800/90 border border-slate-200/90 dark:border-gray-700/80 shadow-xs hover:shadow-md hover:border-purple-300 dark:hover:border-purple-500/50 transition-all duration-200">
+                                            <div className="group relative p-2.5 sm:p-3 rounded-xl bg-slate-50/70 dark:bg-gray-800/90 border border-slate-200/80 dark:border-gray-700/80 shadow-2xs">
                                                 <div className="flex items-start justify-between">
-                                                    <span className="text-xs font-medium text-slate-500 dark:text-gray-400">
+                                                    <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider">
                                                         Lease End Date
                                                     </span>
-                                                    <div className="p-2 rounded-lg bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 group-hover:scale-110 transition-transform duration-200">
-                                                        <Calendar className="w-4 h-4" />
+                                                    <div className="p-1 rounded-md bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400">
+                                                        <Calendar className="w-3.5 h-3.5" />
                                                     </div>
                                                 </div>
-                                                <div className="mt-2">
-                                                    <p className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-                                                        {formatDate(
-                                                            activeRental.end_date,
-                                                        )}
+                                                <div className="mt-1">
+                                                    <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight truncate">
+                                                        {formatDate(activeRental.end_date)}
                                                     </p>
-                                                    {getDaysRemaining(
-                                                        activeRental.end_date,
-                                                    ) && (
-                                                        <p className="text-[11px] font-medium text-purple-600 dark:text-purple-400 mt-0.5 flex items-center gap-1">
-                                                            <Clock className="w-3 h-3" />{' '}
-                                                            {getDaysRemaining(
-                                                                activeRental.end_date,
-                                                            )}
+                                                    {getDaysRemaining(activeRental.end_date) && (
+                                                        <p className="text-[10px] sm:text-[11px] font-medium text-purple-600 dark:text-purple-400 mt-0.5 flex items-center gap-1 truncate">
+                                                            <Clock className="w-3 h-3 shrink-0" /> {getDaysRemaining(activeRental.end_date)}
                                                         </p>
                                                     )}
                                                 </div>
                                             </div>
 
                                             {/* Payment Status Card */}
-                                            <div className="group relative p-3.5 sm:p-4 rounded-xl bg-white dark:bg-gray-800/90 border border-slate-200/90 dark:border-gray-700/80 shadow-xs hover:shadow-md hover:border-amber-300 dark:hover:border-amber-500/50 transition-all duration-200">
+                                            <div className="group relative p-2.5 sm:p-3 rounded-xl bg-slate-50/70 dark:bg-gray-800/90 border border-slate-200/80 dark:border-gray-700/80 shadow-2xs">
                                                 <div className="flex items-start justify-between">
-                                                    <span className="text-xs font-medium text-slate-500 dark:text-gray-400">
+                                                    <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider">
                                                         Payment Status
                                                     </span>
-                                                    <div className="p-2 rounded-lg bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 group-hover:scale-110 transition-transform duration-200">
-                                                        <Receipt className="w-4 h-4" />
+                                                    <div className="p-1 rounded-md bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400">
+                                                        <Receipt className="w-3.5 h-3.5" />
                                                     </div>
                                                 </div>
-                                                <div className="mt-2 flex flex-col items-start gap-1">
+                                                <div className="mt-1 flex flex-col items-start gap-1">
                                                     <span
-                                                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
-                                                            activeRental.payment_status?.toLowerCase() ===
-                                                            'paid'
-                                                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-800/60'
-                                                                : activeRental.payment_status?.toLowerCase() ===
-                                                                    'partial'
-                                                                  ? 'bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-950/60 dark:text-amber-400 dark:border-amber-800/60'
-                                                                  : 'bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-950/60 dark:text-rose-400 dark:border-rose-800/60'
+                                                        className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
+                                                            activeRental.payment_status?.toLowerCase() === 'paid'
+                                                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-400'
+                                                                : activeRental.payment_status?.toLowerCase() === 'partial'
+                                                                  ? 'bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-950/60 dark:text-amber-400'
+                                                                  : 'bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-950/60 dark:text-rose-400'
                                                         }`}
                                                     >
                                                         <span
                                                             className={`w-1.5 h-1.5 rounded-full ${
-                                                                activeRental.payment_status?.toLowerCase() ===
-                                                                'paid'
+                                                                activeRental.payment_status?.toLowerCase() === 'paid'
                                                                     ? 'bg-emerald-500'
-                                                                    : activeRental.payment_status?.toLowerCase() ===
-                                                                        'partial'
+                                                                    : activeRental.payment_status?.toLowerCase() === 'partial'
                                                                       ? 'bg-amber-500'
                                                                       : 'bg-rose-500'
                                                             }`}
                                                         />
                                                         {activeRental.payment_status
-                                                            ? activeRental.payment_status
-                                                                  .charAt(0)
-                                                                  .toUpperCase() +
-                                                              activeRental.payment_status.slice(
-                                                                  1,
-                                                              )
+                                                            ? activeRental.payment_status.charAt(0).toUpperCase() + activeRental.payment_status.slice(1)
                                                             : 'Unpaid'}
                                                     </span>
-                                                    <p className="text-[11px] text-slate-500 dark:text-gray-400">
-                                                        {activeRental.payment_status?.toLowerCase() ===
-                                                        'paid'
-                                                            ? 'Account in good standing'
-                                                            : activeRental.payment_status?.toLowerCase() ===
-                                                                'partial'
+                                                    <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-gray-400 truncate">
+                                                        {activeRental.payment_status?.toLowerCase() === 'paid'
+                                                            ? 'Fully paid'
+                                                            : activeRental.payment_status?.toLowerCase() === 'partial'
                                                               ? 'Partial payment received'
-                                                              : 'Pending settlement'}
+                                                              : 'Payment due'}
                                                     </p>
                                                 </div>
                                             </div>

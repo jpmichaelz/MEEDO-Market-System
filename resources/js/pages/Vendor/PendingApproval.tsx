@@ -186,7 +186,7 @@ export default function PendingApproval({
         (currentLoi && currentLoi.approval_status === 'rejected');
 
     return (
-        <div className="min-h-screen relative flex flex-col justify-between p-4 sm:p-6 md:p-8 font-sans antialiased selection:bg-blue-600 selection:text-white bg-[#0f172a] overflow-x-hidden">
+        <div className="min-h-screen relative flex flex-col justify-between p-3 sm:p-4 md:p-6 font-sans antialiased selection:bg-blue-600 selection:text-white bg-[#0f172a] overflow-x-hidden">
             {/* Background: Visible Pattern + Smooth Gradient (Exact Login Page Background) */}
             <div className="fixed inset-0 pointer-events-none z-0 bg-[#0f172a] overflow-hidden">
                 {/* 1. Gradient: Navy (Bottom) to Royal Blue (Top) */}
@@ -247,10 +247,10 @@ export default function PendingApproval({
             </header>
 
             {/* Main Content Area */}
-            <main className="max-w-5xl mx-auto w-full relative z-10 my-auto py-6 sm:py-8 space-y-6">
+            <main className="max-w-5xl mx-auto w-full relative z-10 my-auto py-4 sm:py-5 space-y-4">
                 {/* Visual Onboarding Progress Stepper */}
-                <div className="bg-white rounded-2xl border border-slate-200/90 shadow-md p-6 w-full">
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest text-center mb-6">
+                <div className="bg-white rounded-2xl border border-slate-200/90 shadow-md p-4 sm:p-5 w-full">
+                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest text-center mb-4">
                         Application Progress
                     </p>
                     <div className="relative flex items-center justify-between max-w-2xl mx-auto px-6 sm:px-14">

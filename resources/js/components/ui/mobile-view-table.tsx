@@ -73,7 +73,7 @@ export function MobileViewTable<T extends Record<string, unknown>>({
     };
 
     return (
-        <div className={`lg:hidden ${className}`}>
+        <div className={`md:hidden ${className}`}>
             {/* Mobile Bulk Actions */}
             {selectedItems.size > 0 && BulkActionsComponent && (
                 <div className="mb-4 flex items-center gap-3 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 p-4 rounded-xl border border-blue-200/50 dark:border-blue-700/30 shadow-sm">

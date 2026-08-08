@@ -18,19 +18,19 @@ export default function StallUtilization({
     ];
 
     return (
-        <div className="rounded-xl border border-slate-200/80 dark:border-white/5 bg-white dark:bg-[#161B26] p-5 shadow-sm transition-colors duration-300">
-            <div className="flex items-center justify-between mb-2">
+        <div className="rounded-xl border border-slate-200/80 dark:border-white/5 bg-white dark:bg-[#161B26] p-3 sm:p-4 shadow-2xs transition-colors duration-300">
+            <div className="flex items-center justify-between mb-1.5">
                 <div>
-                    <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+                    <h2 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                         Stall Utilization
                     </h2>
-                    <p className="text-xs text-slate-500 dark:text-gray-400">
+                    <p className="text-[11px] text-slate-500 dark:text-gray-400">
                         Breakdown of active vs vacant market stalls
                     </p>
                 </div>
             </div>
 
-            <div className="relative h-56 my-2">
+            <div className="relative h-40 sm:h-44 my-1">
                 <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                         <defs>
@@ -62,8 +62,8 @@ export default function StallUtilization({
                             dataKey="value"
                             cx="50%"
                             cy="50%"
-                            innerRadius={65}
-                            outerRadius={88}
+                            innerRadius={50}
+                            outerRadius={70}
                             paddingAngle={4}
                             stroke="none"
                         >
@@ -93,24 +93,24 @@ export default function StallUtilization({
                 </ResponsiveContainer>
 
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                    <span className="text-3xl font-bold text-slate-900 dark:text-white">
+                    <span className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
                         {occupiedPercent}%
                     </span>
-                    <span className="text-xs font-medium text-slate-500 dark:text-gray-400">
+                    <span className="text-[10px] sm:text-xs font-medium text-slate-500 dark:text-gray-400">
                         Occupied
                     </span>
                 </div>
             </div>
 
-            <div className="flex justify-center items-center gap-6 pt-3 border-t border-slate-100 dark:border-gray-800">
-                <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 rounded-full bg-blue-600"></div>
+            <div className="flex justify-center items-center gap-5 pt-2 border-t border-slate-100 dark:border-gray-800">
+                <div className="flex items-center gap-1.5">
+                    <div className="w-2.5 h-2.5 rounded-full bg-blue-600"></div>
                     <span className="text-xs font-medium text-slate-700 dark:text-gray-300">
                         Occupied ({occupied})
                     </span>
                 </div>
-                <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 rounded-full bg-blue-300"></div>
+                <div className="flex items-center gap-1.5">
+                    <div className="w-2.5 h-2.5 rounded-full bg-blue-300"></div>
                     <span className="text-xs font-medium text-slate-700 dark:text-gray-300">
                         Vacant ({available})
                     </span>

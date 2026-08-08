@@ -10,27 +10,31 @@ export default function ApplicationStats({
     applications,
 }: ApplicationStatsProps) {
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+            <div className="bg-blue-50/70 dark:bg-blue-950/30 p-3 sm:p-4 rounded-xl border border-blue-200/80 dark:border-blue-900/50 shadow-2xs">
                 <div className="flex items-center gap-2">
-                    <FileText className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                    <span className="text-sm font-medium text-blue-800 dark:text-blue-200">
+                    <div className="p-1.5 rounded-lg bg-blue-600 text-white shrink-0">
+                        <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                    </div>
+                    <span className="text-xs font-semibold text-blue-900 dark:text-blue-200 truncate">
                         Total Applications
                     </span>
                 </div>
-                <p className="text-2xl font-bold text-blue-900 dark:text-blue-100 mt-1">
+                <p className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-2 font-mono">
                     {applications.length}
                 </p>
             </div>
 
-            <div className="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg border border-yellow-200 dark:border-yellow-800">
+            <div className="bg-amber-50/70 dark:bg-amber-950/30 p-3 sm:p-4 rounded-xl border border-amber-200/80 dark:border-amber-900/50 shadow-2xs">
                 <div className="flex items-center gap-2">
-                    <FileText className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
-                    <span className="text-sm font-medium text-yellow-800 dark:text-yellow-200">
+                    <div className="p-1.5 rounded-lg bg-amber-500 text-white shrink-0">
+                        <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                    </div>
+                    <span className="text-xs font-semibold text-amber-900 dark:text-amber-200 truncate">
                         Pending
                     </span>
                 </div>
-                <p className="text-2xl font-bold text-yellow-900 dark:text-yellow-100 mt-1">
+                <p className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-2 font-mono">
                     {
                         applications.filter(
                             (app: Application) => app.status === 'pending',
@@ -39,14 +43,16 @@ export default function ApplicationStats({
                 </p>
             </div>
 
-            <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg border border-green-200 dark:border-green-800">
+            <div className="bg-emerald-50/70 dark:bg-emerald-950/30 p-3 sm:p-4 rounded-xl border border-emerald-200/80 dark:border-emerald-900/50 shadow-2xs">
                 <div className="flex items-center gap-2">
-                    <FileText className="w-5 h-5 text-green-600 dark:text-green-400" />
-                    <span className="text-sm font-medium text-green-800 dark:text-green-200">
+                    <div className="p-1.5 rounded-lg bg-emerald-600 text-white shrink-0">
+                        <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                    </div>
+                    <span className="text-xs font-semibold text-emerald-900 dark:text-emerald-200 truncate">
                         Approved
                     </span>
                 </div>
-                <p className="text-2xl font-bold text-green-900 dark:text-green-100 mt-1">
+                <p className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-2 font-mono">
                     {
                         applications.filter(
                             (app: Application) => app.status === 'approved',
@@ -55,14 +61,16 @@ export default function ApplicationStats({
                 </p>
             </div>
 
-            <div className="bg-red-50 dark:bg-red-900/20 p-4 rounded-lg border border-red-200 dark:border-red-800">
+            <div className="bg-rose-50/70 dark:bg-rose-950/30 p-3 sm:p-4 rounded-xl border border-rose-200/80 dark:border-rose-900/50 shadow-2xs">
                 <div className="flex items-center gap-2">
-                    <FileText className="w-5 h-5 text-red-600 dark:text-red-400" />
-                    <span className="text-sm font-medium text-red-800 dark:text-red-200">
+                    <div className="p-1.5 rounded-lg bg-rose-600 text-white shrink-0">
+                        <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                    </div>
+                    <span className="text-xs font-semibold text-rose-900 dark:text-rose-200 truncate">
                         Rejected
                     </span>
                 </div>
-                <p className="text-2xl font-bold text-red-900 dark:text-red-100 mt-1">
+                <p className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-2 font-mono">
                     {
                         applications.filter(
                             (app: Application) => app.status === 'rejected',

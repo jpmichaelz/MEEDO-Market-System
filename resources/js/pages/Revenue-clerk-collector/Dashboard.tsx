@@ -75,13 +75,13 @@ function RevenueDashboard({ stats, pendingCollection }: RevenueDashboardProps) {
         <>
             <Head title="Dashboard" />
 
-            <div className="p-2 sm:p-3 lg:p-4 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
+            <div className="p-1.5 sm:p-2 md:p-2.5 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
                 <div className="mx-auto max-w-[1600px]">
-                    <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-sm dark:shadow-xl overflow-hidden transition-colors duration-300">
-                        <div className="p-3 sm:p-4 lg:p-5 space-y-4">
+                    <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-xs dark:shadow-xl overflow-hidden transition-colors duration-300">
+                        <div className="p-3 sm:p-4 space-y-3">
                             <div>
                                 <div className="flex items-center gap-2">
-                                    <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+                                    <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
                                         Hi {first_name}!
                                     </h1>
                                     <img
@@ -100,7 +100,7 @@ function RevenueDashboard({ stats, pendingCollection }: RevenueDashboardProps) {
                                 onExportCSV={handleExportCSV}
                             />
 
-                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
                                 <PendingCollectionList
                                     pendingCollection={pendingCollection}
                                 />
