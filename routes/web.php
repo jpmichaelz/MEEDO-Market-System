@@ -14,7 +14,6 @@ use App\Http\Controllers\Head\UserManagement\ViewUsersController;
 // === VENDOR ===
 use App\Http\Controllers\HelpSupportController;
 use App\Http\Controllers\MarketSupervisor\DashboardController as MarketSupervisorDashboardController;
-use App\Http\Controllers\MarketSupervisor\PaymentController\BillingHistoryController;
 use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentController;
 use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentReportsController;
 use App\Http\Controllers\MarketSupervisor\PaymentController\RentBillController;
