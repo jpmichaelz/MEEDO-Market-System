@@ -1,0 +1,259 @@
+<?php
+
+use App\Actions\ApproveRentalApplicationAndCreateTenancy;
+use App\Actions\RecordRentalPayment;
+use App\Actions\RecordSecurityDeposit;
+use App\Models\Establishment;
+use App\Models\RentalApplication;
+use App\Models\RentalBill;
+use App\Models\Section;
+use App\Models\Stall;
+use App\Models\StallRental;
+use App\Models\User;
+use App\Models\Vendor;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->section = Section::factory()->create();
+    $this->establishment = Establishment::factory()->create();
+    $this->stall = Stall::factory()->create([
+        'section_id' => $this->section->section_id,
+        'establishment_id' => $this->establishment->id,
+        'status' => 'available',
+        'rental_rate' => 1500.00,
+        'stall_number' => 'GYM-TEST-100',
+    ]);
+});
+
+test('multiple vendors can apply for the same stall without reserving it prematurely', function () {
+    $user1 = User::factory()->create(['role' => 'vendor']);
+    $vendor1 = Vendor::factory()->create(['user_id' => $user1->user_id, 'approval_status' => 'approved']);
+
+    $user2 = User::factory()->create(['role' => 'vendor']);
+    $vendor2 = Vendor::factory()->create(['user_id' => $user2->user_id, 'approval_status' => 'approved']);
+
+    // Vendor 1 applies
+    $response1 = $this->actingAs($user1)->postJson(route('vendor.rental-application.store'), [
+        'name' => 'Vendor One',
+        'address' => 'Sample Address 1',
+        'birthdate' => '1990-01-01',
+        'sex' => 'male',
+        'residence' => 'Town 1',
+        'civilStatus' => 'Single',
+        'occupation' => 'Trader',
+        'annualGrossIncome' => 150000,
+        'contact_number' => '09171111111',
+        'selectedStall' => (string) $this->stall->stall_id,
+    ]);
+
+    $response1->assertStatus(200)->assertJsonPath('success', true);
+
+    // Stall must STILL be available after Vendor 1 applies
+    expect($this->stall->fresh()->status)->toBe('available');
+
+    // Vendor 2 applies for the EXACT same stall
+    $response2 = $this->actingAs($user2)->postJson(route('vendor.rental-application.store'), [
+        'name' => 'Vendor Two',
+        'address' => 'Sample Address 2',
+        'birthdate' => '1992-02-02',
+        'sex' => 'female',
+        'residence' => 'Town 2',
+        'civilStatus' => 'Married',
+        'occupation' => 'Merchant',
+        'annualGrossIncome' => 200000,
+        'contact_number' => '09172222222',
+        'selectedStall' => (string) $this->stall->stall_id,
+    ]);
+
+    $response2->assertStatus(200)->assertJsonPath('success', true);
+
+    // Stall must STILL be available
+    expect($this->stall->fresh()->status)->toBe('available');
+
+    // Both applications must exist with pending status
+    expect(RentalApplication::where('stall_id', $this->stall->stall_id)->where('application_status', 'pending')->count())->toBe(2);
+});
+
+test('same vendor cannot submit two active applications for the exact same stall', function () {
+    $user = User::factory()->create(['role' => 'vendor']);
+    $vendor = Vendor::factory()->create(['user_id' => $user->user_id, 'approval_status' => 'approved']);
+
+    // First application
+    $this->actingAs($user)->postJson(route('vendor.rental-application.store'), [
+        'name' => 'Vendor One',
+        'address' => 'Sample Address 1',
+        'birthdate' => '1990-01-01',
+        'sex' => 'male',
+        'residence' => 'Town 1',
+        'civilStatus' => 'Single',
+        'occupation' => 'Trader',
+        'annualGrossIncome' => 150000,
+        'contact_number' => '09171111111',
+        'selectedStall' => (string) $this->stall->stall_id,
+    ])->assertStatus(200);
+
+    // Second application by same vendor for same stall
+    $response2 = $this->actingAs($user)->postJson(route('vendor.rental-application.store'), [
+        'name' => 'Vendor One',
+        'address' => 'Sample Address 1',
+        'birthdate' => '1990-01-01',
+        'sex' => 'male',
+        'residence' => 'Town 1',
+        'civilStatus' => 'Single',
+        'occupation' => 'Trader',
+        'annualGrossIncome' => 150000,
+        'contact_number' => '09171111111',
+        'selectedStall' => (string) $this->stall->stall_id,
+    ]);
+
+    $response2->assertStatus(409)->assertJsonPath('success', false);
+});
+
+test('supervisor approval sets stall status to reserved, creates pending rental, and auto-cancels competing applications', function () {
+    $supervisor = User::factory()->create(['role' => 'market_supervisor']);
+
+    $user1 = User::factory()->create(['role' => 'vendor']);
+    $vendor1 = Vendor::factory()->create(['user_id' => $user1->user_id]);
+
+    $user2 = User::factory()->create(['role' => 'vendor']);
+    $vendor2 = Vendor::factory()->create(['user_id' => $user2->user_id]);
+
+    $app1 = RentalApplication::create([
+        'vendor_id' => $vendor1->vendor_id,
+        'stall_id' => $this->stall->stall_id,
+        'application_status' => 'pending',
+        'submitted_at' => now(),
+    ]);
+
+    $app2 = RentalApplication::create([
+        'vendor_id' => $vendor2->vendor_id,
+        'stall_id' => $this->stall->stall_id,
+        'application_status' => 'pending',
+        'submitted_at' => now(),
+    ]);
+
+    $action = new ApproveRentalApplicationAndCreateTenancy;
+    $result = $action->execute($app1, $supervisor, '2026-09-01', 'Approved via raffle');
+
+    // Winning application must be approved
+    expect($app1->fresh()->application_status)->toBe('approved');
+
+    // Stall status must be RESERVED (not occupied yet)
+    expect($this->stall->fresh()->status)->toBe('reserved');
+
+    // StallRental created with pending status, intended_start_date set, security_deposit_due_at set
+    $rental = $result['stallRental'];
+    expect($rental->rental_status)->toBe('pending');
+    expect($rental->intended_start_date->toDateString())->toBe('2026-09-01');
+    expect($rental->occupancy_start_date)->toBeNull();
+    expect($rental->security_deposit_due_at)->not->toBeNull();
+
+    // No bill should be generated at approval time
+    expect(RentalBill::where('rental_id', $rental->rental_id)->count())->toBe(0);
+
+    // Competing application app2 must be CANCELLED
+    expect($app2->fresh()->application_status)->toBe('cancelled');
+    expect($app2->fresh()->rejection_reason)->toContain('raffle');
+});
+
+test('recording security deposit activates tenancy, sets stall to occupied, and generates first rental bill', function () {
+    $rcc = User::factory()->create(['role' => 'revenue_clerk_collector']);
+    $user = User::factory()->create(['role' => 'vendor']);
+    $vendor = Vendor::factory()->create(['user_id' => $user->user_id]);
+
+    $rental = StallRental::create([
+        'vendor_id' => $vendor->vendor_id,
+        'stall_id' => $this->stall->stall_id,
+        'intended_start_date' => '2026-09-01',
+        'start_date' => '2026-09-01',
+        'end_date' => '2026-10-01',
+        'rental_status' => 'pending',
+        'security_deposit_due_at' => now()->addDays(5),
+        'monthly_rent' => $this->stall->rental_rate,
+        'total_amount' => $this->stall->rental_rate,
+        'current_balance' => $this->stall->rental_rate,
+    ]);
+
+    $this->stall->update(['status' => 'reserved']);
+
+    $action = new RecordSecurityDeposit;
+    $payment = $action->execute($rental, $rcc, '2026-09-01', '2026-08-10', 'OR#12345', 'cash');
+
+    // Payment recorded as security deposit
+    expect($payment->payment_type)->toBe('security_deposit');
+    expect((float) $payment->amount)->toBe((float) $this->stall->rental_rate);
+
+    // Stall rental is now active and occupancy_start_date set
+    expect($rental->fresh()->rental_status)->toBe('active');
+    expect($rental->fresh()->occupancy_start_date->toDateString())->toBe('2026-09-01');
+    expect($rental->fresh()->security_deposit_due_at)->toBeNull();
+
+    // Stall status is now occupied
+    expect($this->stall->fresh()->status)->toBe('occupied');
+
+    // First monthly bill generated
+    expect(RentalBill::where('rental_id', $rental->rental_id)->count())->toBe(1);
+});
+
+test('monthly rental payment is blocked before security deposit is paid', function () {
+    $rcc = User::factory()->create(['role' => 'revenue_clerk_collector']);
+    $user = User::factory()->create(['role' => 'vendor']);
+    $vendor = Vendor::factory()->create(['user_id' => $user->user_id]);
+
+    $rental = StallRental::create([
+        'vendor_id' => $vendor->vendor_id,
+        'stall_id' => $this->stall->stall_id,
+        'intended_start_date' => '2026-09-01',
+        'start_date' => '2026-09-01',
+        'end_date' => '2026-10-01',
+        'rental_status' => 'pending',
+        'security_deposit_due_at' => now()->addDays(5),
+        'monthly_rent' => $this->stall->rental_rate,
+        'total_amount' => $this->stall->rental_rate,
+    ]);
+
+    $action = new RecordRentalPayment;
+
+    expect(fn () => $action->execute($rental, 1500.00, $rcc))
+        ->toThrow(\Exception::class, 'Monthly rental payments can only be recorded for active tenancies');
+});
+
+test('artisan command stalls:expire-pending-deposits expires unpaid approved rentals and resets stall to available', function () {
+    $user = User::factory()->create(['role' => 'vendor']);
+    $vendor = Vendor::factory()->create(['user_id' => $user->user_id]);
+
+    $app = RentalApplication::create([
+        'vendor_id' => $vendor->vendor_id,
+        'stall_id' => $this->stall->stall_id,
+        'application_status' => 'approved',
+        'submitted_at' => now()->subDays(10),
+    ]);
+
+    $rental = StallRental::create([
+        'vendor_id' => $vendor->vendor_id,
+        'stall_id' => $this->stall->stall_id,
+        'application_id' => $app->application_id,
+        'intended_start_date' => '2026-09-01',
+        'start_date' => '2026-09-01',
+        'end_date' => '2026-10-01',
+        'rental_status' => 'pending',
+        'security_deposit_due_at' => now()->subHours(1), // Expiry past
+        'monthly_rent' => $this->stall->rental_rate,
+        'total_amount' => $this->stall->rental_rate,
+    ]);
+
+    $this->stall->update(['status' => 'reserved']);
+
+    $this->artisan('stalls:expire-pending-deposits')->assertExitCode(0);
+
+    // Application marked as rejected
+    expect($app->fresh()->application_status)->toBe('rejected');
+
+    // Rental marked as terminated
+    expect($rental->fresh()->rental_status)->toBe('terminated');
+
+    // Stall restored to available
+    expect($this->stall->fresh()->status)->toBe('available');
+});

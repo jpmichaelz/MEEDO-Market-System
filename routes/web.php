@@ -271,6 +271,7 @@ Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name
     // Payment Transaction Routes for RCC
     Route::get('/payment-transaction', [PaymentRecordController::class, 'index'])->name('payment-transaction.index');
     Route::post('/vendors/{vendorId}/record-payment', [PaymentRecordController::class, 'recordPayment'])->name('vendors.record-payment');
+    Route::post('/vendors/{vendorId}/record-security-deposit', [PaymentRecordController::class, 'recordSecurityDeposit'])->name('vendors.record-security-deposit');
 
     Route::get('/payment-transaction/scan-qr', function () {
         return Inertia::render('Revenue-clerk-collector/payment-transaction/QRCodeScanner');

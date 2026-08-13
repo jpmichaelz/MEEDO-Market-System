@@ -34,12 +34,14 @@ createInertiaApp({
             pages,
         )) as { default: { layout?: unknown } };
 
-        // Exclude unauthenticated auth / public / pending approval pages from default sidebar layout
+        // Exclude unauthenticated auth / public / pending approval / error pages from default sidebar layout
         const isPublicOrAuth =
             name.startsWith('auth/') ||
             name.startsWith('Landing-Page') ||
             name === 'welcome' ||
-            name === 'Vendor/PendingApproval';
+            name === 'Vendor/PendingApproval' ||
+            name === 'Error' ||
+            name.startsWith('Error');
 
         if (!isPublicOrAuth && page.default && !page.default.layout) {
             const AppSidebarLayout = (

@@ -72,7 +72,7 @@ class UpdateRentalApplicationController extends Controller
                 if ($vendor && $vendor->contact_number) {
                     $firstName = $vendor->first_name ?? $vendor->full_name ?? 'Vendor';
                     $stallNumber = $rentalApplication->stall?->stall_number ?? 'assigned stall';
-                    $smsMessage = "Hello {$firstName}! 🎉 Your rental application for {$stallNumber} at MEEDO Market System has been approved by the Market Supervisor. Log in to your dashboard to view details.";
+                    $smsMessage = "Hello {$firstName}! 🎉 Your rental application for {$stallNumber} has been approved by the Market Supervisor! Please pay your security deposit within 5 days to confirm your stall occupancy.";
                     app(HttpSmsService::class)->send($vendor->contact_number, $smsMessage);
                 }
             } catch (\Exception $e) {

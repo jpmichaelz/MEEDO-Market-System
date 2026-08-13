@@ -3,19 +3,20 @@
 namespace App\Actions;
 
 use App\Models\RentalApplication;
-use App\Models\RentalBill;
 use App\Models\StallRental;
 use App\Models\User;
 use App\Observers\Logs\MarketSupervisorLogObserver;
+use App\Services\HttpSmsService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class ApproveRentalApplicationAndCreateTenancy
 {
     /**
-     * Approve a rental application, set occupancy start date, create stall rental, and generate first bill.
+     * Approve a rental application, set intended start date and security deposit due date,
+     * reserve the stall, create pending stall rental, and auto-cancel competing applications.
      *
-     * @return array{stallRental: StallRental, firstBill: RentalBill}
+     * @return array{stallRental: StallRental}
      */
     public function execute(
         RentalApplication $application,
@@ -25,13 +26,12 @@ class ApproveRentalApplicationAndCreateTenancy
     ): array {
         return DB::transaction(function () use ($application, $reviewer, $occupancyStartDate, $notes) {
             // Refresh stall data to get latest status
-            $application->load('stall', 'stallRental');
+            $application->load('stall', 'stallRental', 'vendor');
             $stall = $application->stall;
 
-            // Check if stall is available
+            // Check if stall is available or reserved/occupied
             $existingStallRental = $application->stallRental;
 
-            // Debug logging to see what's happening
             Log::info('=== APPROVAL CHECK START ===', [
                 'application_id' => $application->application_id,
                 'stall_id' => $stall->stall_id,
@@ -41,37 +41,30 @@ class ApproveRentalApplicationAndCreateTenancy
                 'existing_stall_rental_status' => $existingStallRental?->rental_status,
             ]);
 
-            // Check 1: Is stall marked as occupied?
-            $isStallOccupied = $stall->status === 'occupied';
-            Log::info('Check 1 - Stall occupied:', ['result' => $isStallOccupied]);
+            // Check 1: Is stall marked as occupied or reserved?
+            if (in_array($stall->status, ['occupied', 'reserved', 'maintenance'])) {
+                // Check if it's already reserved by THIS application
+                if (! ($stall->status === 'reserved' && $existingStallRental && $existingStallRental->rental_status === 'pending')) {
+                    Log::error('APPROVAL BLOCKED - Stall is occupied, reserved, or under maintenance!', [
+                        'stall_status' => $stall->status,
+                    ]);
+                    throw new \Exception("Stall {$stall->stall_number} is currently {$stall->status}!");
+                }
+            }
 
-            // Check 2: Does ANY other vendor have an active rental for this stall?
+            // Check 2: Does ANY other vendor have an active or pending rental for this stall?
             $otherActiveRentals = StallRental::where('stall_id', $stall->stall_id)
-                ->where('rental_status', 'active')
+                ->whereIn('rental_status', ['active', 'pending'])
                 ->when($existingStallRental, function ($query) use ($existingStallRental) {
                     return $query->where('rental_id', '!=', $existingStallRental->rental_id);
                 })
                 ->get();
 
-            $hasOtherActiveRental = $otherActiveRentals->count() > 0;
-            Log::info('Check 2 - Other active rentals:', [
-                'count' => $otherActiveRentals->count(),
-                'rentals' => $otherActiveRentals->map(function ($r) {
-                    return [
-                        'rental_id' => $r->rental_id,
-                        'vendor_id' => $r->vendor_id,
-                        'status' => $r->rental_status,
-                    ];
-                })->toArray(),
-            ]);
-
-            if ($isStallOccupied || $hasOtherActiveRental) {
-                Log::error('APPROVAL BLOCKED - Stall is occupied!', [
-                    'is_stall_occupied' => $isStallOccupied,
-                    'has_other_active_rental' => $hasOtherActiveRental,
+            if ($otherActiveRentals->count() > 0) {
+                Log::error('APPROVAL BLOCKED - Other active/pending rentals exist!', [
                     'other_rentals' => $otherActiveRentals->toArray(),
                 ]);
-                throw new \Exception("Stall {$stall->stall_number} is currently occupied by another vendor!");
+                throw new \Exception("Stall {$stall->stall_number} already has an active or pending rental with another vendor!");
             }
 
             // Mark application as approved
@@ -79,73 +72,74 @@ class ApproveRentalApplicationAndCreateTenancy
 
             MarketSupervisorLogObserver::approvedRentalApplication($application, $reviewer->user_id);
 
+            $depositDueDate = now()->addDays(5);
+
             if ($existingStallRental) {
-                // Reactivate the existing stall rental
+                // Update existing stall rental to pending with deposit due date
                 $stallRental = $existingStallRental;
                 $stallRental->update([
-                    'occupancy_start_date' => $occupancyStartDate,
+                    'intended_start_date' => $occupancyStartDate,
+                    'occupancy_start_date' => null,
                     'start_date' => $occupancyStartDate,
                     'end_date' => now()->parse($occupancyStartDate)->addMonth(),
-                    'rental_status' => 'active',
+                    'rental_status' => 'pending',
+                    'security_deposit_due_at' => $depositDueDate,
                     'monthly_rent' => $application->stall->rental_rate,
                     'total_amount' => $application->stall->rental_rate,
                     'current_balance' => $application->stall->rental_rate,
                 ]);
             } else {
-                // Create a new stall rental record if none exists
+                // Create a new stall rental record in pending status
                 $stallRental = StallRental::create([
                     'vendor_id' => $application->vendor_id,
                     'stall_id' => $application->stall_id,
                     'application_id' => $application->application_id,
-                    'occupancy_start_date' => $occupancyStartDate,
+                    'intended_start_date' => $occupancyStartDate,
+                    'occupancy_start_date' => null,
                     'start_date' => $occupancyStartDate,
                     'end_date' => now()->parse($occupancyStartDate)->addMonth(),
-                    'rental_status' => 'active',
+                    'rental_status' => 'pending',
+                    'security_deposit_due_at' => $depositDueDate,
                     'monthly_rent' => $application->stall->rental_rate,
                     'total_amount' => $application->stall->rental_rate,
                     'current_balance' => $application->stall->rental_rate,
                 ]);
             }
 
-            // Update stall status to occupied
-            $application->stall()->update(['status' => 'occupied']);
+            // Update stall status to reserved (not occupied until security deposit paid)
+            $application->stall()->update(['status' => 'reserved']);
 
-            // Generate first rental bill
-            $firstBill = $this->generateFirstBill($stallRental);
+            // Auto-cancel all other pending/under_review applications for this stall
+            $competingApplications = RentalApplication::with('vendor')
+                ->where('stall_id', $stall->stall_id)
+                ->where('application_id', '!=', $application->application_id)
+                ->whereIn('application_status', ['pending', 'under_review'])
+                ->get();
+
+            foreach ($competingApplications as $competingApp) {
+                $competingApp->update([
+                    'application_status' => 'cancelled',
+                    'reviewed_at' => now(),
+                    'reviewed_by' => $reviewer->user_id,
+                    'rejection_reason' => 'Another applicant was selected via raffle.',
+                ]);
+
+                // Send SMS notification to losing vendor
+                if ($competingApp->vendor && $competingApp->vendor->contact_number) {
+                    $losingName = $competingApp->vendor->first_name ?? $competingApp->vendor->full_name ?? 'Vendor';
+                    $stallNum = $stall->stall_number;
+                    $cancelSms = "Hello {$losingName}, your rental application for Stall {$stallNum} at MEEDO Market System was not selected as another applicant was chosen via raffle. Thank you for applying.";
+                    try {
+                        app(HttpSmsService::class)->send($competingApp->vendor->contact_number, $cancelSms);
+                    } catch (\Exception $e) {
+                        Log::error('Failed sending cancellation SMS to losing vendor: '.$e->getMessage());
+                    }
+                }
+            }
 
             return [
                 'stallRental' => $stallRental,
-                'firstBill' => $firstBill,
             ];
         });
-    }
-
-    /**
-     * Generate the first rental bill for a new tenancy.
-     */
-    protected function generateFirstBill(StallRental $stallRental): RentalBill
-    {
-        $occupancyDate = now()->parse($stallRental->occupancy_start_date);
-        $billingMonth = $occupancyDate->addMonth()->format('Y-m-01');
-        $dueDate = now()->parse($stallRental->occupancy_start_date)->addMonth();
-
-        $billNumber = 'BILL-'.$stallRental->rental_id.'-'.now()->format('YmdHis');
-
-        $bill = RentalBill::create([
-            'rental_id' => $stallRental->rental_id,
-            'bill_number' => $billNumber,
-            'billing_month' => $billingMonth,
-            'due_date' => $dueDate,
-            'amount_due' => $stallRental->monthly_rent,
-            'amount_paid' => 0,
-            'status' => 'pending',
-        ]);
-
-        // Update last bill generated date on stall rental
-        $stallRental->update([
-            'last_bill_generated_date' => $billingMonth,
-        ]);
-
-        return $bill;
     }
 }

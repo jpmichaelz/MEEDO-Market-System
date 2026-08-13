@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCircle2, FileWarning, Users } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Users } from 'lucide-react';
 import React from 'react';
 
 import { SUMMARY_CARD_THEMES } from '@/consts/color';
@@ -25,10 +25,6 @@ export const VendorSummaryCards: React.FC<VendorSummaryCardsProps> = ({
         (v) => v.vendor?.approval_status === 'approved',
     ).length;
 
-    const missingLoiCount = vendors.filter(
-        (v) => !v.vendor?.loi_uploaded && !v.vendor?.letter_of_intent,
-    ).length;
-
     interface CardItem {
         id: string;
         label: string;
@@ -42,6 +38,7 @@ export const VendorSummaryCards: React.FC<VendorSummaryCardsProps> = ({
         activeBorder: string;
         textColor: string;
         iconColor: string;
+        activeBadge: string;
     }
 
     const cards: CardItem[] = [
@@ -73,19 +70,10 @@ export const VendorSummaryCards: React.FC<VendorSummaryCardsProps> = ({
             ...SUMMARY_CARD_THEMES.emerald,
             badgeText: 'Active market stalls',
         },
-        {
-            id: 'missing_loi',
-            label: 'Missing LOI Doc',
-            count: missingLoiCount,
-            icon: FileWarning,
-            filterValue: 'missing_loi',
-            ...SUMMARY_CARD_THEMES.rose,
-            badgeText: 'Compliance check',
-        },
     ];
 
     return (
-        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-4 gap-2 md:gap-2.5 px-2.5 sm:px-3 py-2 sm:py-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 gap-2.5 sm:gap-3 px-2.5 sm:px-3 py-2 sm:py-2.5">
             {cards.map((card) => {
                 const IconComponent = card.icon;
                 const isActive = activeStatusFilter === card.filterValue;
@@ -95,12 +83,14 @@ export const VendorSummaryCards: React.FC<VendorSummaryCardsProps> = ({
                         key={card.id}
                         type="button"
                         onClick={() => onSelectStatusFilter(card.filterValue)}
-                        className={`group relative flex flex-col justify-between p-2 sm:p-2.5 md:p-2.5 rounded-lg border transition-all duration-200 text-left ${card.bgColor} ${
+                        className={`group relative flex flex-col justify-between p-2.5 sm:p-3 rounded-lg border transition-all duration-200 text-left ${card.bgColor} ${
                             isActive ? card.activeBorder : card.borderColor
                         }`}
                     >
                         <div className="flex items-center justify-between gap-1">
-                            <span className="text-[10px] sm:text-[11px] font-semibold tracking-wide uppercase text-slate-500 dark:text-slate-400 truncate">
+                            <span
+                                className={`text-[10px] sm:text-[11px] font-medium tracking-wide uppercase truncate ${card.textColor}`}
+                            >
                                 {card.label}
                             </span>
                             <div
@@ -112,7 +102,7 @@ export const VendorSummaryCards: React.FC<VendorSummaryCardsProps> = ({
 
                         <div className="mt-1 flex items-baseline justify-between gap-1">
                             <span
-                                className={`text-base sm:text-lg md:text-lg font-bold tracking-tight ${card.textColor}`}
+                                className={`text-base sm:text-lg font-medium tracking-tight ${card.textColor}`}
                             >
                                 {card.count}
                             </span>
@@ -120,8 +110,8 @@ export const VendorSummaryCards: React.FC<VendorSummaryCardsProps> = ({
                             <span
                                 className={`inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full text-[9px] sm:text-[10px] font-medium border truncate ${
                                     isActive
-                                        ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                                        : 'bg-white/60 dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 border-slate-200/60 dark:border-slate-800'
+                                        ? card.activeBadge
+                                        : `${card.textColor} bg-white/75 dark:bg-slate-900/60 border-current/25`
                                 }`}
                             >
                                 {card.badgePulse && (
@@ -130,7 +120,9 @@ export const VendorSummaryCards: React.FC<VendorSummaryCardsProps> = ({
                                         <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-amber-500"></span>
                                     </span>
                                 )}
-                                <span className="truncate">{card.badgeText}</span>
+                                <span className="truncate">
+                                    {card.badgeText}
+                                </span>
                             </span>
                         </div>
                     </button>

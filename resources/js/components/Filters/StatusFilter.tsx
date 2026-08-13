@@ -98,7 +98,7 @@ export default function StatusFilter({
             ) : (
                 <CheckCircle className="w-4 h-4 opacity-50" />
             )}
-            <span className="font-semibold">
+            <span className="font-medium">
                 {currentOption ? currentOption.label : emptyLabel}
             </span>
         </Button>

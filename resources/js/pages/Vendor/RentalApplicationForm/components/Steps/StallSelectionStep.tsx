@@ -164,7 +164,9 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
         error,
         checkingStall,
         isDrawerOpen,
+        setIsDrawerOpen,
         selectedStallData,
+        setSelectedStallData,
         clearSelection,
         updateStallSelectionVisuals,
         occupiedStalls,
@@ -295,6 +297,19 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
                             <StallSearchFilter
                                 searchQuery={searchQuery}
                                 setSearchQuery={setSearchQuery}
+                                stalls={filteredStalls}
+                                selectedStall={selectedStall}
+                                onSelectStall={(stall) => {
+                                    const identifier =
+                                        stall.stall_number ||
+                                        stall.svg_cell_id ||
+                                        stall.id.toString();
+                                    onStallSelect(identifier);
+                                    onMapInteraction?.();
+                                    setSelectedStallData(stall);
+                                    setIsDrawerOpen(true);
+                                }}
+                                occupiedStalls={occupiedStalls}
                             />
                             <EstablishmentFilter
                                 selectedEstablishment={selectedEstablishment}

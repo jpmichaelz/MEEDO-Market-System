@@ -67,16 +67,70 @@ class ViewRentalApplicationsController extends Controller
 
         $applications->setCollection($transformed);
 
+        // Compute conflict groups: stalls with 2+ pending or under_review applications
+        $conflictGroups = RentalApplication::with(['vendor', 'stall.establishment'])
+            ->whereIn('application_status', ['pending', 'under_review'])
+            ->get()
+            ->groupBy('stall_id')
+            ->filter(fn ($apps) => $apps->count() >= 2)
+            ->map(function ($apps, $stallId) {
+                $firstApp = $apps->first();
+
+                return [
+                    'stall_id' => $stallId,
+                    'stall_number' => $firstApp->stall->stall_number ?? 'N/A',
+                    'establishment' => $firstApp->stall->establishment->name ?? 'N/A',
+                    'competing_count' => $apps->count(),
+                    'applications' => $apps->map(fn ($app) => [
+                        'application_id' => $app->application_id,
+                        'application_status' => $app->application_status,
+                        'submitted_at' => $app->submitted_at,
+                        'notes' => $app->notes,
+                        'vendor' => [
+                            'vendor_id' => $app->vendor->vendor_id,
+                            'user_id' => $app->vendor->user_id,
+                            'first_name' => $app->vendor->first_name,
+                            'last_name' => $app->vendor->last_name,
+                            'email' => $app->vendor->email,
+                            'contact_number' => $app->vendor->contact_number,
+                            'address' => $app->vendor->address,
+                            'birthdate' => $app->vendor->birthdate,
+                            'age' => $app->vendor->age,
+                            'sex' => $app->vendor->sex,
+                            'residence' => $app->vendor->residence,
+                            'civil_status' => $app->vendor->civil_status,
+                            'occupation' => $app->vendor->occupation,
+                            'annual_gross_income' => $app->vendor->annual_gross_income,
+                            'approval_status' => $app->vendor->approval_status,
+                            'account_status' => $app->vendor->account_status,
+                        ],
+                        'stall' => [
+                            'stall_id' => $app->stall->stall_id,
+                            'stall_number' => $app->stall->stall_number,
+                            'rental_rate' => $app->stall->rental_rate,
+                            'establishment' => $app->stall->establishment->name ?? 'N/A',
+                            'status' => $app->stall->status,
+                        ],
+                    ])->values()->toArray(),
+                ];
+            })
+            ->values()
+            ->toArray();
+
         // Check if this is a paginated AJAX request from frontend filtering
         $isAjaxRequest = $request->header('X-Requested-With') === 'XMLHttpRequest' &&
             $request->has('page');
 
         if ($isAjaxRequest) {
-            return response()->json($applications);
+            return response()->json([
+                'applications' => $applications,
+                'conflictGroups' => $conflictGroups,
+            ]);
         }
 
         return Inertia::render('Market-Supervisor/Rental-applications/Index', [
             'initialApplications' => Inertia::defer(fn () => $applications),
+            'conflictGroups' => $conflictGroups,
         ]);
     }
 }

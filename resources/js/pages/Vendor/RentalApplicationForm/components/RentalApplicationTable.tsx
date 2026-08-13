@@ -11,6 +11,10 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import {
+    getApplicationStatusCardClasses,
+    getApplicationStatusRowClasses,
+} from '@/consts/color';
 
 import type { RentalApplicationTableProps } from '../types';
 
@@ -54,6 +58,7 @@ export default function RentalApplicationTable({
             </Badge>
         );
     };
+
     return (
         <>
             {/* Desktop Table View */}
@@ -97,7 +102,9 @@ export default function RentalApplicationTable({
                         {applications.map((application) => (
                             <TableRow
                                 key={application.id}
-                                className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50/70 dark:hover:bg-slate-900/40 transition-colors"
+                                className={`border-b border-slate-100 dark:border-slate-800 transition-colors ${getApplicationStatusRowClasses(
+                                    application.status,
+                                )}`}
                             >
                                 {/* APPLICATION NUMBER */}
                                 <TableCell className="px-3 py-3 align-middle">
@@ -174,7 +181,7 @@ export default function RentalApplicationTable({
                                         <Button
                                             variant="ghost"
                                             size="icon"
-                                            className="h-7 w-7 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"
+                                            className="h-7 w-7 rounded-full text-blue-600 hover:bg-blue-100 hover:text-blue-700 dark:text-blue-400 dark:hover:bg-blue-900 dark:hover:text-blue-300"
                                             onClick={() =>
                                                 onViewDetails(application)
                                             }
@@ -186,7 +193,7 @@ export default function RentalApplicationTable({
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
-                                                className="h-7 w-7 rounded-full hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950"
+                                                className="h-7 w-7 rounded-full text-red-600 hover:bg-red-100 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-900 dark:hover:text-red-300"
                                                 onClick={() =>
                                                     onDeleteApplication(
                                                         application,
@@ -224,7 +231,9 @@ export default function RentalApplicationTable({
                     applications.map((application) => (
                         <div
                             key={application.id}
-                            className="border border-slate-200/90 dark:border-slate-800 rounded-xl p-4 bg-slate-50/90 dark:bg-[#161C2A] space-y-3 shadow-2xs"
+                            className={`rounded-xl p-4 space-y-3 shadow-2xs transition-colors ${getApplicationStatusCardClasses(
+                                application.status,
+                            )}`}
                         >
                             {/* Header with Application Number and Status */}
                             <div className="flex items-start justify-between gap-3">

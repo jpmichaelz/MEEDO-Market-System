@@ -87,7 +87,7 @@ export function AppSidebar() {
             collapsible="icon"
             className="border-r border-sidebar-border bg-sidebar text-sidebar-foreground [&_[data-sidebar=sidebar]]:border-r [&_[data-sidebar=sidebar]]:border-sidebar-border [&_[data-sidebar=sidebar]]:bg-sidebar [&_[data-sidebar=sidebar]]:text-sidebar-foreground"
         >
-            <SidebarHeader className="p-4 pt-20">
+            <SidebarHeader className="p-4 pt-15">
                 {/* Logo - Only show on mobile when sidebar is open */}
                 <div className="flex-shrink-0 py-2 md:hidden">
                     <Link href={home().url}>

@@ -70,19 +70,15 @@ class NavigationBadgeService
             ->whereIn('status', ['pending', 'unpaid', 'overdue', 'partial'])
             ->count();
 
-        // 3. Vendors needing approval or pending Letters of Intent
+        // 3. Vendors needing approval
         $pendingVendors = Vendor::query()
-            ->where('approval_status', 'pending')
-            ->count();
-
-        $pendingLois = LetterOfIntent::query()
             ->where('approval_status', 'pending')
             ->count();
 
         return [
             'rentalApplications' => $pendingRentalApplications,
             'paymentTransactions' => $pendingPayments,
-            'manageVendors' => $pendingVendors + $pendingLois,
+            'manageVendors' => $pendingVendors,
         ];
     }
 

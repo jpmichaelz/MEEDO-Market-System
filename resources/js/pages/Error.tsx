@@ -29,7 +29,7 @@ const errorConfigs = {
         buttonText: 'Reload Page',
     },
     429: {
-        label: 'EERROR_RATE_LIMITED',
+        label: 'ERROR_RATE_LIMITED',
         title: 'Too Many Requests',
         description:
             'You have exceeded the request limit. Please wait a moment before trying again.',

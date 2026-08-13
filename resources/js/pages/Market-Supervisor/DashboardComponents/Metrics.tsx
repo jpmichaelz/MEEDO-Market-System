@@ -1,10 +1,6 @@
+import { PesoSign } from '@/components/CurrencyIcon';
 import { Link } from '@inertiajs/react';
-import {
-    Building,
-    DollarSign,
-    SquareArrowOutUpRight,
-    Users,
-} from 'lucide-react';
+import { Building, SquareArrowOutUpRight, Users } from 'lucide-react';
 import { useState } from 'react';
 import { route } from 'ziggy-js';
 
@@ -93,7 +89,7 @@ export default function Metrics({ stats }: DashboardMetricsProps) {
                     <div className="absolute top-0 left-0 w-full h-1 bg-green-600"></div>
 
                     {/* Background Icon */}
-                    <DollarSign className="absolute top-3 -right-1 w-10 h-10 text-green-500 opacity-10 transition-all duration-200 group-hover:scale-110" />
+                    <PesoSign className="absolute top-3 -right-1 w-10 h-10 text-green-500 opacity-10 transition-all duration-200 group-hover:scale-110" />
 
                     <Link
                         href={route('market-supervisor.payment-reports.index')}
@@ -108,7 +104,7 @@ export default function Metrics({ stats }: DashboardMetricsProps) {
                                 Revenue
                             </p>
                             <p className="text-base md:text-lg font-bold text-green-900 mt-0.5 leading-tight">
-                                ${stats.revenue.toLocaleString()}
+                                ₱{stats.revenue.toLocaleString()}
                             </p>
 
                             <div className="mt-1">

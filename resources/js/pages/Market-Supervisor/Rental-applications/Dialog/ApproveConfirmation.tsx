@@ -3,7 +3,6 @@ import {
     Building2,
     Calendar,
     CheckCircle2,
-    DollarSign,
     FileText,
     Info,
     Mail,
@@ -15,6 +14,7 @@ import {
 } from 'lucide-react';
 import React from 'react';
 
+import { PesoSign } from '@/components/CurrencyIcon';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { formatAnnualGrossIncome } from '@/utils/currency';
 
 import type { RentalApplication } from '../types';
 
@@ -212,7 +213,9 @@ export const ApproveConfirmationDialog: React.FC<
                                         Address
                                     </span>
                                     <span className="font-semibold text-slate-800 dark:text-slate-200 truncate block">
-                                        {application.vendor?.address || 'N/A'}
+                                        {application.vendor?.address ||
+                                            application.vendor?.residence ||
+                                            'N/A'}
                                     </span>
                                 </div>
                             </div>
@@ -282,14 +285,16 @@ export const ApproveConfirmationDialog: React.FC<
                             </div>
 
                             <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900/80 p-2.5 rounded-lg border border-blue-50 dark:border-slate-800 min-w-0">
-                                <DollarSign className="h-3.5 w-3.5 text-blue-500 shrink-0" />
+                                <PesoSign className="h-3.5 w-3.5 text-blue-500 shrink-0" />
                                 <div className="min-w-0 flex-1">
                                     <span className="text-[10px] text-slate-400 font-medium block uppercase">
                                         Annual Gross Income
                                     </span>
                                     <span className="font-semibold text-slate-800 dark:text-slate-200 truncate block">
-                                        {application.vendor
-                                            ?.annual_gross_income || 'N/A'}
+                                        {formatAnnualGrossIncome(
+                                            application.vendor
+                                                ?.annual_gross_income,
+                                        )}
                                     </span>
                                 </div>
                             </div>

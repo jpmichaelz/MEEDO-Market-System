@@ -25,6 +25,7 @@ const breadcrumbs = [
 function RentalApplicationsIndex() {
     const page = usePage<{
         initialApplications?: { data: RentalApplication[] };
+        conflictGroups?: import('./StallConflictSection').ConflictGroup[];
         auth: { user: { id: number } };
         flash: { success?: string; error?: string };
     }>();
@@ -307,6 +308,7 @@ function RentalApplicationsIndex() {
 
                             <RentalApplicationTableList
                                 applications={filteredApplications}
+                                conflictGroups={page.props.conflictGroups}
                                 handleViewApplication={handleViewApplication}
                                 handleToggleApproval={handleToggleApproval}
                                 handleRejectApplication={

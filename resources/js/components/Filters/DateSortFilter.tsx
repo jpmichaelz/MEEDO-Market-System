@@ -69,7 +69,7 @@ export default function DateSortFilter({
         >
             <Calendar className="w-4 h-4" />
             {getSortIcon()}
-            <span className="font-semibold">{getSortText()}</span>
+            <span className="font-medium">{getSortText()}</span>
         </Button>
     );
 }

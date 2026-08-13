@@ -15,13 +15,23 @@ class DashboardController extends Controller
         // Get cached dashboard stats
         $stats = $dashboardCache->getStats();
 
-        // Get pending rental applications (limit 4)
+        // Get stall IDs that have multiple active/pending applications (Stall Conflict)
+        $conflictingStallCounts = RentalApplication::whereIn('application_status', ['pending', 'submitted', 'under_review'])
+            ->selectRaw('stall_id, COUNT(application_id) as total')
+            ->groupBy('stall_id')
+            ->havingRaw('COUNT(application_id) > 1')
+            ->pluck('total', 'stall_id')
+            ->toArray();
+
+        // Get pending rental applications (limit 6)
         $pendingApplications = RentalApplication::with(['vendor', 'stall.establishment'])
             ->whereIn('application_status', ['pending', 'submitted', 'under_review'])
             ->orderBy('submitted_at', 'desc')
-            ->limit(4)
+            ->limit(6)
             ->get()
-            ->map(function ($application) {
+            ->map(function ($application) use ($conflictingStallCounts) {
+                $competingCount = $conflictingStallCounts[$application->stall_id] ?? 1;
+
                 return [
                     'application_id' => $application->application_id,
                     'application_type' => 'rental',
@@ -30,6 +40,8 @@ class DashboardController extends Controller
                     'vendor_name' => $application->vendor->first_name.' '.$application->vendor->last_name,
                     'stall_number' => $application->stall->stall_number,
                     'stall_establishment' => $application->stall->establishment->name ?? 'N/A',
+                    'has_conflict' => $competingCount > 1,
+                    'competing_count' => $competingCount,
                 ];
             });
 
@@ -51,6 +63,8 @@ class DashboardController extends Controller
                     'vendor_name' => $vendor->first_name.' '.$vendor->last_name,
                     'stall_number' => 'N/A',
                     'stall_establishment' => 'Letter of Intent',
+                    'has_conflict' => false,
+                    'competing_count' => 1,
                 ];
             });
 

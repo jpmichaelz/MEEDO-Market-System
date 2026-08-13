@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction;
 
 use App\Actions\RecordRentalPayment;
+use App\Actions\RecordSecurityDeposit;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RevenueClerkCollectorRequest\RecordRentalPaymentRequest;
+use App\Http\Requests\RevenueClerkCollectorRequest\RecordSecurityDepositRequest;
 use App\Models\RentalBill;
 use App\Models\StallRental;
 use App\Models\User;
@@ -18,7 +20,6 @@ class PaymentRecordController extends Controller
     {
         return match ($establishment) {
             'public_market' => 'Public Market',
-
             'public_gymnasium' => 'Public Gymnasium',
             'lambago_cafe' => 'Lambago Cafe',
             'bus_terminal' => 'Bus Terminal',
@@ -30,12 +31,19 @@ class PaymentRecordController extends Controller
     {
         // Get vendor rental records for consistent totals
         $users = User::where('role', UserRole::VENDOR)
-            ->whereHas('vendor.stallRentals')
+            ->whereHas('vendor.stallRentals', function ($q) {
+                $q->whereIn('rental_status', ['active', 'pending']);
+            })
             ->with([
-                'vendor.stallRentals.stall.section',
-                'vendor.stallRentals.rentalBills',
-                'vendor.stallRentals.rentalPayments' => function ($query) {
-                    $query->with('recordedBy');
+                'vendor.stallRentals' => function ($query) {
+                    $query->whereIn('rental_status', ['active', 'pending'])
+                        ->with([
+                            'stall.section',
+                            'rentalBills',
+                            'rentalPayments' => function ($pq) {
+                                $pq->with('recordedBy');
+                            },
+                        ]);
                 },
             ])->get();
 
@@ -48,26 +56,39 @@ class PaymentRecordController extends Controller
             }
 
             foreach ($user->vendor->stallRentals as $rental) {
-                $currentMonthBill = $rental->rentalBills
-                    ->first(fn ($bill) => $bill->billing_month?->isSameMonth(now()));
+                $isPendingDeposit = $rental->rental_status === 'pending';
 
-                $monthlyAmount = (float) ($currentMonthBill?->amount_due ?? $rental->monthly_rent ?? 0);
-                $balance = $currentMonthBill
-                    ? ($currentMonthBill->status === 'paid'
-                        ? 0
-                        : (float) $currentMonthBill->calculateRemainingBalance())
-                    : (float) ($rental->current_balance ?? $rental->monthly_rent ?? 0);
+                if ($isPendingDeposit) {
+                    $monthlyAmount = (float) ($rental->stall?->rental_rate ?? $rental->monthly_rent ?? 0);
+                    $balance = $monthlyAmount;
+                    $paymentStatus = 'pending';
+                    $latestPayment = null;
+                    $paymentMethod = 'cash';
+                    $paymentDate = null;
+                    $description = 'Security deposit payment (1-month rental)';
+                } else {
+                    $currentMonthBill = $rental->rentalBills
+                        ->first(fn ($bill) => $bill->billing_month?->isSameMonth(now()));
 
-                $paymentStatus = $this->resolvePaymentStatus($rental, $currentMonthBill);
+                    $monthlyAmount = (float) ($currentMonthBill?->amount_due ?? $rental->monthly_rent ?? 0);
+                    $balance = $currentMonthBill
+                        ? ($currentMonthBill->status === 'paid'
+                            ? 0
+                            : (float) $currentMonthBill->calculateRemainingBalance())
+                        : (float) ($rental->current_balance ?? $rental->monthly_rent ?? 0);
 
-                if ($paymentStatus === 'completed') {
-                    $totalCompletedAmount += $monthlyAmount;
+                    $paymentStatus = $this->resolvePaymentStatus($rental, $currentMonthBill);
+
+                    if ($paymentStatus === 'completed') {
+                        $totalCompletedAmount += $monthlyAmount;
+                    }
+
+                    // Latest payment info
+                    $latestPayment = $rental->rentalPayments->sortByDesc('payment_date')->first();
+                    $paymentMethod = $latestPayment->payment_method ?? 'cash';
+                    $paymentDate = $latestPayment?->payment_date?->toDateString() ?? null;
+                    $description = 'Monthly rental payment';
                 }
-
-                // Latest payment info
-                $latestPayment = $rental->rentalPayments->sortByDesc('payment_date')->first();
-                $paymentMethod = $latestPayment->payment_method ?? 'cash';
-                $paymentDate = $latestPayment?->payment_date?->toDateString() ?? null;
 
                 $report[] = [
                     'id' => $rental->rental_id,
@@ -79,12 +100,16 @@ class PaymentRecordController extends Controller
                     'vendorAccountStatus' => $user->vendor->account_status ?? 'active',
                     'vendorApprovalStatus' => $user->vendor->approval_status ?? 'approved',
                     'paymentType' => 'rental',
+                    'isPendingSecurityDeposit' => $isPendingDeposit,
+                    'intendedStartDate' => $rental->intended_start_date?->toDateString() ?? null,
+                    'securityDepositDueAt' => $rental->security_deposit_due_at?->toISOString() ?? null,
+                    'daysRemaining' => $rental->daysUntilDepositExpiry(),
                     'amount' => $monthlyAmount,
                     'balance' => (float) $balance,
                     'paymentMethod' => $paymentMethod,
                     'status' => $paymentStatus,
                     'paymentDate' => $paymentDate,
-                    'description' => 'Monthly rental payment',
+                    'description' => $description,
                     'stallNumber' => $rental->stall->stall_number ?? '-',
                     'stallRentalRate' => (float) ($rental->stall->rental_rate ?? 0),
                     'stallStatus' => $rental->stall->status ?? 'available',
@@ -108,7 +133,7 @@ class PaymentRecordController extends Controller
 
         return inertia('Revenue-clerk-collector/payment-transaction/Index', [
             'payments' => $report,
-            'totalCompleted' => $totalCompletedAmount, // Pass the actual total
+            'totalCompleted' => $totalCompletedAmount,
         ]);
     }
 
@@ -132,6 +157,26 @@ class PaymentRecordController extends Controller
         );
 
         return back()->with('success', 'Payment recorded successfully!');
+    }
+
+    /**
+     * Record a security deposit payment for a pending rental.
+     */
+    public function recordSecurityDeposit(RecordSecurityDepositRequest $request, $vendorId, RecordSecurityDeposit $action)
+    {
+        $vendor = Vendor::findOrFail($vendorId);
+        $stallRental = $vendor->stallRentals()->findOrFail($request->rental_id);
+
+        $action->execute(
+            $stallRental,
+            Auth::user(),
+            $request->occupancy_start_date,
+            $request->payment_date,
+            $request->notes,
+            $request->payment_method
+        );
+
+        return back()->with('success', 'Security deposit recorded successfully! Stall is now occupied.');
     }
 
     private function resolvePaymentStatus(StallRental $rental, ?RentalBill $currentMonthBill): string

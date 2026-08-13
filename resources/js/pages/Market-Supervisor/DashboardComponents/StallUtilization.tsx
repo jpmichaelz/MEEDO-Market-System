@@ -19,8 +19,14 @@ export default function StallUtilization({
         { name: 'Vacant', value: available },
     ];
 
-    const total = stallUtilizationData.reduce((sum, item) => sum + item.value, 0);
-    const occupancyPercentage = total > 0 ? Math.round((stallUtilizationData[0].value / total) * 100) : 0;
+    const total = stallUtilizationData.reduce(
+        (sum, item) => sum + item.value,
+        0,
+    );
+    const occupancyPercentage =
+        total > 0
+            ? Math.round((stallUtilizationData[0].value / total) * 100)
+            : 0;
 
     return (
         <div className="bg-slate-50/80 dark:bg-gray-800/80 p-2 md:p-2.5 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300 flex flex-col justify-between">
@@ -96,7 +102,9 @@ export default function StallUtilization({
                     <p className="text-base md:text-lg font-bold text-gray-900 dark:text-white leading-none">
                         {occupancyPercentage}%
                     </p>
-                    <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">Occupied</p>
+                    <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">
+                        Occupied
+                    </p>
                 </div>
             </div>
 

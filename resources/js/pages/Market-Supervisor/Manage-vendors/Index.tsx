@@ -184,18 +184,10 @@ function ManageVendors() {
 
         // Apply status filter
         if (filters.approvalStatus) {
-            if (filters.approvalStatus === 'missing_loi') {
-                filtered = filtered.filter(
-                    (v) =>
-                        !v.vendor?.loi_uploaded && !v.vendor?.letter_of_intent,
-                );
-            } else {
-                filtered = filtered.filter(
-                    (vendor) =>
-                        vendor.vendor?.approval_status ===
-                        filters.approvalStatus,
-                );
-            }
+            filtered = filtered.filter(
+                (vendor) =>
+                    vendor.vendor?.approval_status === filters.approvalStatus,
+            );
         }
 
         // Apply alphabetical sort

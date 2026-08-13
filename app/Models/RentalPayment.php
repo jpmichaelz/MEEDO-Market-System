@@ -15,6 +15,7 @@ class RentalPayment extends Model
         'rental_id',
         'bill_id',
         'payment_tracking_number',
+        'payment_type',
         'amount',
         'payment_date',
         'payment_method',
@@ -26,6 +27,11 @@ class RentalPayment extends Model
         'amount' => 'decimal:2',
         'payment_date' => 'date',
     ];
+
+    public function isSecurityDeposit(): bool
+    {
+        return $this->payment_type === 'security_deposit';
+    }
 
     public function rental()
     {

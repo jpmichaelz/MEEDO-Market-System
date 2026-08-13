@@ -107,10 +107,10 @@ test('rental application succeeds for available stall', function () {
             'message' => 'Application submitted successfully!',
         ]);
 
-    // Verify stall status changed to reserved
+    // Verify stall status remains available after submission (allows competing applications)
     $this->assertDatabaseHas('stalls', [
         'stall_id' => $stall->stall_id,
-        'status' => 'reserved',
+        'status' => 'available',
     ]);
 
     // Verify rental application was created

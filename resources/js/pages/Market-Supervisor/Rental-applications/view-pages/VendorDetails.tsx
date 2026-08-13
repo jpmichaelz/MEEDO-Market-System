@@ -11,11 +11,7 @@ import {
 
 import type { RentalApplicationProps } from '../types';
 import { STATUS_LABELS } from '../types';
-import {
-    ApplicationStatusCard,
-    Field,
-    SectionLabel,
-} from './DetailFields';
+import { ApplicationStatusCard, Field, SectionLabel } from './DetailFields';
 
 export function VendorDetails({ application }: RentalApplicationProps) {
     const fullName = [
@@ -84,7 +80,10 @@ export function VendorDetails({ application }: RentalApplicationProps) {
             <Field
                 icon={<MapPin size={11} />}
                 label="Home Address"
-                value={application?.vendor?.address}
+                value={
+                    application?.vendor?.address ||
+                    application?.vendor?.residence
+                }
                 colSpan="col-span-2 sm:col-span-2"
             />
             <Field

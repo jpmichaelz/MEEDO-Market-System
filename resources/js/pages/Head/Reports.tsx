@@ -3,7 +3,6 @@ import {
     AlertTriangle,
     Building,
     CheckCircle,
-    DollarSign,
     Download,
     FileText,
     PhilippinePeso,
@@ -494,7 +493,7 @@ function HeadReports() {
                                             </p>
                                         </div>
                                         <div className="p-2.5 bg-blue-600 text-white rounded-lg shadow-xs">
-                                            <DollarSign className="w-5 h-5" />
+                                            <PhilippinePeso className="w-5 h-5" />
                                         </div>
                                     </div>
                                 </div>

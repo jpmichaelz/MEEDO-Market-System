@@ -45,7 +45,7 @@ export default function VendorStallDrawer({
 
     return (
         <>
-            <div className="flex flex-col h-full animate-slideIn">
+            <div className="flex flex-col h-full min-h-0 overflow-hidden">
                 {/* Header */}
                 <div
                     className={`flex items-center justify-between p-4 border-b shadow-sm animate-fadeInDown transition-all duration-300 ${headerTheme.background}`}
@@ -148,8 +148,7 @@ export default function VendorStallDrawer({
                                     <div
                                         className="w-3 h-3 rounded-full"
                                         style={{
-                                            background:
-                                                statusColors.fill,
+                                            background: statusColors.fill,
                                             border: `1px solid ${statusColors.stroke}`,
                                         }}
                                     />

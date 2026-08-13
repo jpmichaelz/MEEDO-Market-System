@@ -443,5 +443,7 @@ export function useMapHandlers({
         resetStallStyling,
         getSelectedStallId,
         setIsDrawerJustOpened,
+        setIsDrawerOpen,
+        setSelectedStallData,
     };
 }

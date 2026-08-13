@@ -13,6 +13,10 @@ export interface Payment {
     vendorAccountStatus?: string;
     vendorApprovalStatus?: string;
     paymentType: 'rental';
+    isPendingSecurityDeposit?: boolean;
+    intendedStartDate?: string | null;
+    securityDepositDueAt?: string | null;
+    daysRemaining?: number;
     amount: number;
     balance?: number;
     paymentMethod: 'cash';

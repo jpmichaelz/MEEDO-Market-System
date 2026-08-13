@@ -225,7 +225,7 @@ export default function StallDrawer({
                             Rate
                         </p>
                         <p className="text-lg font-bold text-gray-900 dark:text-white">
-                            ${Number(stall.rental_rate || 0).toLocaleString()}
+                            ₱{Number(stall.rental_rate || 0).toLocaleString()}
                         </p>
                     </div>
                 </div>

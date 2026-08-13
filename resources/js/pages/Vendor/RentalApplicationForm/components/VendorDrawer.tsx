@@ -31,7 +31,7 @@ export default function VendorDrawer({
         <>
             {/* Overlay */}
             <div
-                className={`fixed inset-0 bg-black/50 z-[9998] transition-opacity duration-300 ${
+                className={`fixed inset-0 bg-black/60 backdrop-blur-xs z-[9998] transition-opacity duration-300 ${
                     isOpen
                         ? 'opacity-100 pointer-events-auto'
                         : 'opacity-0 pointer-events-none'
@@ -40,27 +40,25 @@ export default function VendorDrawer({
                 aria-hidden="true"
             />
 
-            {/* Drawer */}
+            {/* Drawer Container */}
             <div
                 className={`
-                fixed z-[9999] bg-white dark:bg-gray-800 shadow-2xl
-                transition-transform duration-400 ease-out
-                transform-gpu
-                w-full sm:w-[400px] md:w-[450px]
-                max-h-full
-                flex flex-col
-                bottom-0 right-0
-                sm:top-0 sm:bottom-0
-                rounded-t-2xl sm:rounded-t-none sm:rounded-l-2xl
-                will-change-transform
-                ${isOpen ? 'translate-x-0' : 'translate-x-full'}
-            `}
-                style={{
-                    transform: isOpen ? 'translateX(0)' : 'translateX(100%)',
-                    transition:
-                        'transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
-                }}
+                    fixed z-[9999] bg-white dark:bg-gray-900 shadow-2xl
+                    transition-transform duration-300 ease-out transform-gpu
+                    flex flex-col overflow-hidden
+                    inset-x-0 bottom-0 max-h-[88vh] rounded-t-3xl border-t border-gray-200 dark:border-gray-800
+                    sm:inset-x-auto sm:top-0 sm:bottom-0 sm:right-0 sm:left-auto sm:w-[420px] md:w-[450px] sm:max-h-full sm:rounded-t-none sm:rounded-l-2xl sm:border-t-0 sm:border-l
+                    will-change-transform
+                    ${
+                        isOpen
+                            ? 'translate-y-0 sm:translate-y-0 sm:translate-x-0'
+                            : 'translate-y-full sm:translate-y-0 sm:translate-x-full'
+                    }
+                `}
             >
+                {/* Mobile Bottom Sheet Pull Bar */}
+                <div className="w-12 h-1 bg-gray-300 dark:bg-gray-700 rounded-full mx-auto my-2.5 shrink-0 sm:hidden" />
+
                 {children}
             </div>
         </>

@@ -4,7 +4,6 @@ import {
     Calendar,
     CheckCircle2,
     Clock,
-    DollarSign,
     FileText,
     Heart,
     Home,
@@ -16,6 +15,7 @@ import {
     UserCheck,
     XCircle,
 } from 'lucide-react';
+import { PesoSign } from '@/components/CurrencyIcon';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -187,7 +187,7 @@ export default function ViewDetailsDialog({
                         />
 
                         <Field
-                            icon={<DollarSign className="w-3.5 h-3.5" />}
+                            icon={<PesoSign className="w-3.5 h-3.5" />}
                             label="Monthly Rent"
                             value={`₱${application.monthlyRent.toLocaleString('en-US')}`}
                         />
@@ -247,7 +247,7 @@ export default function ViewDetailsDialog({
                         />
 
                         <Field
-                            icon={<DollarSign className="w-3.5 h-3.5" />}
+                            icon={<PesoSign className="w-3.5 h-3.5" />}
                             label="Annual Gross Income"
                             value={formatIncome(parsedNotes.annualGrossIncome)}
                             colSpan="col-span-2 sm:col-span-2"

@@ -103,27 +103,27 @@ export default function RegisterPersonal({
     };
 
     return (
-        <section className="space-y-4">
-            <div className="space-y-6">
+        <section className="space-y-2.5 sm:space-y-3">
+            <div className="space-y-3 sm:space-y-3.5">
                 <section
-                    className="space-y-2"
+                    className="space-y-1.5"
                     aria-labelledby="identity-section-heading"
                 >
                     <h3 id="identity-section-heading" className="sr-only">
                         Personal Information
                     </h3>
-                    <div className="grid gap-3 grid-cols-1 sm:grid-cols-2">
+                    <div className="grid gap-2 sm:gap-2.5 grid-cols-1 sm:grid-cols-2">
                         <div className="relative">
                             <Label
                                 htmlFor="first_name"
-                                className="text-xs font-medium text-slate-700 mb-1 block"
+                                className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-0.5 block"
                             >
                                 First Name
                             </Label>
 
                             <div className="relative">
                                 <span className="absolute inset-y-0 left-0 flex items-center px-2 border-r border-blue-300 pointer-events-none">
-                                    <User className="h-4 w-4 text-blue-400" />
+                                    <User className="h-3.5 w-3.5 text-blue-400" />
                                 </span>
 
                                 <Input
@@ -140,7 +140,7 @@ export default function RegisterPersonal({
                                     tabIndex={1}
                                     autoComplete="first_name"
                                     placeholder="Enter your first name"
-                                    className={`h-9 text-sm border-blue-200 focus:border-blue-400 pl-10 pr-10 w-full ${
+                                    className={`h-8 sm:h-8.5 text-xs sm:text-sm border-blue-200 focus:border-blue-400 pl-9 pr-8 w-full ${
                                         hasError('first_name')
                                             ? 'border-red-500 focus:border-red-500'
                                             : ''
@@ -152,13 +152,13 @@ export default function RegisterPersonal({
                         <div className="relative">
                             <Label
                                 htmlFor="last_name"
-                                className="text-xs font-medium text-slate-700 mb-1 block"
+                                className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-0.5 block"
                             >
                                 Last Name
                             </Label>
                             <div className="relative">
                                 <span className="absolute inset-y-0 left-0 flex items-center px-2 border-r border-blue-300 pointer-events-none">
-                                    <User className="h-4 w-4 text-blue-400" />
+                                    <User className="h-3.5 w-3.5 text-blue-400" />
                                 </span>
                                 <Input
                                     id="last_name"
@@ -174,7 +174,7 @@ export default function RegisterPersonal({
                                     tabIndex={2}
                                     autoComplete="last_name"
                                     placeholder="Enter your last name"
-                                    className={`h-9 text-sm border-blue-200 focus:border-blue-400 pl-10 pr-10 w-full ${
+                                    className={`h-8 sm:h-8.5 text-xs sm:text-sm border-blue-200 focus:border-blue-400 pl-9 pr-8 w-full ${
                                         hasError('last_name')
                                             ? 'border-red-500 focus:border-red-500'
                                             : ''
@@ -192,17 +192,17 @@ export default function RegisterPersonal({
                     <h3 id="demographics-section-heading" className="sr-only">
                         Demographics
                     </h3>
-                    <div className="grid gap-3 grid-cols-1 sm:grid-cols-2">
+                    <div className="grid gap-2 sm:gap-2.5 grid-cols-1 sm:grid-cols-2">
                         <div className="relative">
                             <Label
                                 htmlFor="birthdate"
-                                className="text-xs font-medium text-slate-700 mb-1 block"
+                                className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-0.5 block"
                             >
                                 Birthdate
                             </Label>
                             <div className="relative">
                                 <span className="absolute inset-y-0 left-0 flex items-center px-2 border-r border-blue-300 pointer-events-none">
-                                    <Calendar className="h-4 w-4 text-blue-400" />
+                                    <Calendar className="h-3.5 w-3.5 text-blue-400" />
                                 </span>
                                 <Input
                                     id="birthdate"
@@ -216,7 +216,7 @@ export default function RegisterPersonal({
                                         )
                                     }
                                     required
-                                    className={`h-9 text-sm border-blue-200 focus:border-blue-400 pl-10 w-full ${
+                                    className={`h-8 sm:h-8.5 text-xs sm:text-sm border-blue-200 focus:border-blue-400 pl-9 w-full ${
                                         hasError('birthdate')
                                             ? 'border-red-500 focus:border-red-500'
                                             : ''
@@ -228,13 +228,13 @@ export default function RegisterPersonal({
                         <div className="relative">
                             <Label
                                 htmlFor="sex"
-                                className="text-xs font-medium text-slate-700 mb-1 block"
+                                className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-0.5 block"
                             >
                                 Sex
                             </Label>
                             <div className="relative">
                                 <span className="absolute inset-y-0 left-0 flex items-center px-2 border-r border-blue-300 pointer-events-none">
-                                    <Users className="h-4 w-4 text-blue-400" />
+                                    <Users className="h-3.5 w-3.5 text-blue-400" />
                                 </span>
                                 <select
                                     id="sex"
@@ -247,7 +247,7 @@ export default function RegisterPersonal({
                                         )
                                     }
                                     required
-                                    className={`h-9 text-sm border border-blue-200 focus:border-blue-400 pl-10 pr-3 w-full rounded-md bg-white ${
+                                    className={`h-8 sm:h-8.5 text-xs sm:text-sm border border-blue-200 focus:border-blue-400 pl-9 pr-3 w-full rounded-md bg-white dark:bg-[#0F111A] dark:text-white ${
                                         hasError('sex')
                                             ? 'border-red-500 focus:border-red-500'
                                             : ''
@@ -264,13 +264,13 @@ export default function RegisterPersonal({
                     <div className="relative">
                         <Label
                             htmlFor="occupation"
-                            className="text-xs font-medium text-slate-700 mb-1 block"
+                            className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-0.5 block"
                         >
                             Occupation
                         </Label>
                         <div className="relative">
                             <span className="absolute inset-y-0 left-0 flex items-center px-2 border-r border-blue-300 pointer-events-none">
-                                <Briefcase className="h-4 w-4 text-blue-400" />
+                                <Briefcase className="h-3.5 w-3.5 text-blue-400" />
                             </span>
                             <Input
                                 id="occupation"
@@ -284,7 +284,7 @@ export default function RegisterPersonal({
                                 }
                                 required
                                 placeholder="e.g. Vendor, Farmer, etc."
-                                className={`h-9 text-sm border-blue-200 focus:border-blue-400 pl-10 ${
+                                className={`h-8 sm:h-8.5 text-xs sm:text-sm border-blue-200 focus:border-blue-400 pl-9 ${
                                     hasError('occupation')
                                         ? 'border-red-500 focus:border-red-500'
                                         : ''
@@ -295,18 +295,18 @@ export default function RegisterPersonal({
                 </section>
             </div>
 
-            <footer className="pt-3">
+            <footer className="pt-2 sm:pt-2.5">
                 <Button
                     type="button"
                     onClick={() => {
                         setHasSubmitted(true);
                         nextStep();
                     }}
-                    className="w-full rounded-lg bg-blue-600 text-white hover:bg-blue-700 h-10 text-sm font-medium cursor-pointer shadow-sm transition-colors"
+                    className="w-full rounded-lg bg-blue-600 text-white hover:bg-blue-700 h-8.5 sm:h-9 text-xs sm:text-sm font-semibold cursor-pointer shadow-2xs transition-colors"
                     tabIndex={6}
                 >
                     <span>Next Step</span>
-                    <ArrowRightFromLine className="ml-1.5 h-4 w-4" />
+                    <ArrowRightFromLine className="ml-1.5 h-3.5 w-3.5" />
                 </Button>
             </footer>
         </section>

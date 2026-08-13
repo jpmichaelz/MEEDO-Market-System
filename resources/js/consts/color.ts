@@ -378,18 +378,30 @@ export const PAYMENT_STATUS_COLORS: Record<string, StatusColor> = {
  */
 export const APPLICATION_STATUS_COLORS: Record<string, StatusColor> = {
     pending: {
-        bg: 'bg-yellow-100 dark:bg-yellow-900/20',
-        text: 'text-yellow-800 dark:text-yellow-400',
-        border: 'border-yellow-500',
+        bg: 'bg-amber-100 dark:bg-amber-900/20',
+        text: 'text-amber-800 dark:text-amber-400',
+        border: 'border-amber-500',
         hex: '#eab308',
     },
     approved: {
-        bg: 'bg-green-100 dark:bg-green-900/20',
-        text: 'text-green-800 dark:text-green-400',
-        border: 'border-green-500',
+        bg: 'bg-emerald-100 dark:bg-emerald-900/20',
+        text: 'text-emerald-800 dark:text-emerald-400',
+        border: 'border-emerald-500',
         hex: '#22c55e',
     },
     rejected: {
+        bg: 'bg-red-100 dark:bg-red-900/20',
+        text: 'text-red-800 dark:text-red-400',
+        border: 'border-red-500',
+        hex: '#ef4444',
+    },
+    cancelled: {
+        bg: 'bg-red-100 dark:bg-red-900/20',
+        text: 'text-red-800 dark:text-red-400',
+        border: 'border-red-500',
+        hex: '#ef4444',
+    },
+    canceled: {
         bg: 'bg-red-100 dark:bg-red-900/20',
         text: 'text-red-800 dark:text-red-400',
         border: 'border-red-500',
@@ -608,13 +620,59 @@ export function getPaymentStatusRowClasses(
 
 /**
  * Get application status color object
- * @param status - Application status (pending, approved, rejected, under_review)
+ * @param status - Application status (pending, approved, rejected, under_review, cancelled)
  * @returns StatusColor object with Tailwind classes and HEX value
  */
-export function getApplicationStatusColor(status: string): StatusColor {
+export function getApplicationStatusColor(
+    status: string | undefined | null,
+): StatusColor {
+    if (!status) return APPLICATION_STATUS_COLORS.pending;
     return (
-        APPLICATION_STATUS_COLORS[status] || APPLICATION_STATUS_COLORS.pending
+        APPLICATION_STATUS_COLORS[status.toLowerCase()] ||
+        APPLICATION_STATUS_COLORS.pending
     );
+}
+
+/**
+ * Subtle row background classes based on rental application status
+ */
+export function getApplicationStatusRowClasses(
+    status: string | undefined | null,
+): string {
+    switch (status?.toLowerCase()) {
+        case 'approved':
+            return 'bg-emerald-50/60 dark:bg-emerald-950/20 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/30';
+        case 'rejected':
+        case 'cancelled':
+        case 'canceled':
+            return 'bg-red-50/60 dark:bg-red-950/20 hover:bg-red-100/70 dark:hover:bg-red-900/30';
+        case 'under_review':
+            return 'bg-blue-50/50 dark:bg-blue-950/20 hover:bg-blue-100/60 dark:hover:bg-blue-900/30';
+        case 'pending':
+        default:
+            return 'bg-amber-50/40 dark:bg-amber-950/20 hover:bg-amber-100/50 dark:hover:bg-amber-900/30';
+    }
+}
+
+/**
+ * Card background classes based on rental application status for mobile cards
+ */
+export function getApplicationStatusCardClasses(
+    status: string | undefined | null,
+): string {
+    switch (status?.toLowerCase()) {
+        case 'approved':
+            return 'border border-emerald-200/80 dark:border-emerald-900/50 bg-emerald-50/40 dark:bg-emerald-950/20';
+        case 'rejected':
+        case 'cancelled':
+        case 'canceled':
+            return 'border border-red-200/80 dark:border-red-900/50 bg-red-50/40 dark:bg-red-950/20';
+        case 'under_review':
+            return 'border border-blue-200/80 dark:border-blue-900/50 bg-blue-50/40 dark:bg-blue-950/20';
+        case 'pending':
+        default:
+            return 'border border-amber-200/80 dark:border-amber-900/50 bg-amber-50/30 dark:bg-amber-950/20';
+    }
 }
 
 /**
@@ -781,6 +839,8 @@ export default {
     normalizePaymentStatus,
     getPaymentStatusRowClasses,
     getApplicationStatusColor,
+    getApplicationStatusRowClasses,
+    getApplicationStatusCardClasses,
     getRoleColor,
     getChartColor,
     getStallDrawerStatusTheme,
@@ -854,6 +914,7 @@ export interface SummaryCardTheme {
     activeBorder: string;
     textColor: string;
     iconColor: string;
+    activeBadge: string;
 }
 
 export const SUMMARY_CARD_THEMES: Record<string, SummaryCardTheme> = {
@@ -863,8 +924,10 @@ export const SUMMARY_CARD_THEMES: Record<string, SummaryCardTheme> = {
         borderColor: 'border-blue-200 dark:border-blue-800/60',
         activeBorder:
             'border-blue-600 ring-2 ring-blue-500/30 dark:border-blue-400',
-        textColor: 'text-blue-900 dark:text-blue-200',
+        textColor: 'text-blue-700 dark:text-blue-300',
         iconColor: 'text-blue-700 dark:text-blue-300',
+        activeBadge:
+            'bg-blue-600 text-white border-blue-600 dark:bg-blue-500 dark:text-white shadow-xs',
     },
     amber: {
         bgColor:
@@ -872,8 +935,10 @@ export const SUMMARY_CARD_THEMES: Record<string, SummaryCardTheme> = {
         borderColor: 'border-amber-200 dark:border-amber-800/60',
         activeBorder:
             'border-amber-600 ring-2 ring-amber-500/30 dark:border-amber-400',
-        textColor: 'text-amber-900 dark:text-amber-200',
+        textColor: 'text-amber-700 dark:text-amber-300',
         iconColor: 'text-amber-700 dark:text-amber-300',
+        activeBadge:
+            'bg-amber-600 text-white border-amber-600 dark:bg-amber-500 dark:text-white shadow-xs',
     },
     emerald: {
         bgColor:
@@ -881,8 +946,10 @@ export const SUMMARY_CARD_THEMES: Record<string, SummaryCardTheme> = {
         borderColor: 'border-emerald-200 dark:border-emerald-800/60',
         activeBorder:
             'border-emerald-600 ring-2 ring-emerald-500/30 dark:border-emerald-400',
-        textColor: 'text-emerald-900 dark:text-emerald-200',
+        textColor: 'text-emerald-700 dark:text-emerald-300',
         iconColor: 'text-emerald-700 dark:text-emerald-300',
+        activeBadge:
+            'bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-white shadow-xs',
     },
     rose: {
         bgColor:
@@ -890,8 +957,10 @@ export const SUMMARY_CARD_THEMES: Record<string, SummaryCardTheme> = {
         borderColor: 'border-rose-200 dark:border-rose-800/60',
         activeBorder:
             'border-rose-600 ring-2 ring-rose-500/30 dark:border-rose-400',
-        textColor: 'text-rose-900 dark:text-rose-200',
+        textColor: 'text-rose-700 dark:text-rose-300',
         iconColor: 'text-rose-700 dark:text-rose-300',
+        activeBadge:
+            'bg-rose-600 text-white border-rose-600 dark:bg-rose-500 dark:text-white shadow-xs',
     },
     indigo: {
         bgColor:
@@ -899,8 +968,10 @@ export const SUMMARY_CARD_THEMES: Record<string, SummaryCardTheme> = {
         borderColor: 'border-indigo-200 dark:border-indigo-800/60',
         activeBorder:
             'border-indigo-600 ring-2 ring-indigo-500/30 dark:border-indigo-400',
-        textColor: 'text-indigo-900 dark:text-indigo-200',
+        textColor: 'text-indigo-700 dark:text-indigo-300',
         iconColor: 'text-indigo-700 dark:text-indigo-300',
+        activeBadge:
+            'bg-indigo-600 text-white border-indigo-600 dark:bg-indigo-500 dark:text-white shadow-xs',
     },
 };
 

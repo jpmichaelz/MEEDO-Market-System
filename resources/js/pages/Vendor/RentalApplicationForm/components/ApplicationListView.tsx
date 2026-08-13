@@ -2,6 +2,7 @@ import { FileText, Plus } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { getApplicationStatusColor } from '@/consts/color';
 
 import type { Application, Filters, Stall } from '../types';
 import ApplicationStats from './ApplicationStats';
@@ -24,32 +25,26 @@ type UnifiedApplication = Omit<Application, 'submittedBy'> & {
     submittedBy?: string;
 };
 
-// Status badge utility
+// Status badge utility using centralized color constants
 const getStatusBadge = (status: string) => {
-    const statusConfig = {
-        pending: { variant: 'secondary' as const, label: 'Pending' },
-        approved: { variant: 'default' as const, label: 'Approved' },
-        rejected: { variant: 'destructive' as const, label: 'Rejected' },
-        under_review: { variant: 'outline' as const, label: 'Under Review' },
+    const statusColor = getApplicationStatusColor(status);
+    const labelMap: Record<string, string> = {
+        approved: 'Approved',
+        rejected: 'Rejected',
+        cancelled: 'Cancelled',
+        canceled: 'Cancelled',
+        under_review: 'Under Review',
+        pending: 'Pending',
     };
 
-    const config =
-        statusConfig[status as keyof typeof statusConfig] ||
-        statusConfig.pending;
+    const label =
+        labelMap[status?.toLowerCase()] || status || 'Pending';
 
     return (
         <span
-            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                config.variant === 'secondary'
-                    ? 'bg-yellow-100 text-yellow-800'
-                    : config.variant === 'default'
-                      ? 'bg-green-100 text-green-800'
-                      : config.variant === 'destructive'
-                        ? 'bg-red-100 text-red-800'
-                        : 'bg-blue-100 text-blue-800'
-            }`}
+            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${statusColor.bg} ${statusColor.text} ${statusColor.border}`}
         >
-            {config.label}
+            {label}
         </span>
     );
 };

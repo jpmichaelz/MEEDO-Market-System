@@ -152,6 +152,22 @@ class StoreRentalApplicationController extends Controller
 
                 Log::info('✅ Vendor profile updated with personal details');
 
+                // Check if vendor already has an active application for this exact stall
+                $alreadyApplied = RentalApplication::where('vendor_id', $vendor->vendor_id)
+                    ->where('stall_id', $lockedStall->stall_id)
+                    ->whereIn('application_status', ['pending', 'under_review'])
+                    ->exists();
+
+                if ($alreadyApplied) {
+                    Log::error('❌ Vendor already has an active application for this stall: '.$vendor->vendor_id.' - Stall: '.$lockedStall->stall_id);
+
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'You already have an active application submitted for this stall.',
+                        'stall_id' => $stallId,
+                    ], 409);
+                }
+
                 // Create rental application with all form details
                 $application = RentalApplication::create([
                     'vendor_id' => $vendor->vendor_id,
@@ -174,10 +190,6 @@ class StoreRentalApplicationController extends Controller
                 ]);
 
                 Log::info('✅✅✅ RENTAL APPLICATION CREATED: '.$application->application_id.' ✅✅✅');
-
-                // Update stall status to reserved
-                $lockedStall->update(['status' => 'reserved']);
-                Log::info('✅ Stall status updated to reserved');
 
                 // Return JSON response for modal
                 return response()->json([

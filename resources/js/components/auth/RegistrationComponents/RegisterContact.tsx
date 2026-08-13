@@ -38,6 +38,7 @@ interface RegisterContactProps {
     completeAddress: () => string;
     prevStep: () => void;
     nextStep: () => void;
+    isLoadingLocations?: boolean;
 }
 
 export default function RegisterContact({
@@ -63,6 +64,7 @@ export default function RegisterContact({
     completeAddress,
     prevStep,
     nextStep,
+    isLoadingLocations = false,
 }: RegisterContactProps) {
     const [visualErrors, setVisualErrors] = useState<Record<string, boolean>>(
         {},
@@ -140,21 +142,21 @@ export default function RegisterContact({
 
     return (
         <section
-            className="space-y-4"
+            className="space-y-2.5 sm:space-y-3"
             aria-labelledby="contact-location-heading"
         >
-            <div className="space-y-3">
+            <div className="space-y-2.5 sm:space-y-3">
                 {/* Email Address */}
                 <section className="relative">
                     <Label
                         htmlFor="email"
-                        className="text-xs font-medium text-slate-700 mb-1 block"
+                        className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-0.5 block"
                     >
                         Email Address
                     </Label>
                     <div className="relative">
                         <span className="absolute inset-y-0 left-0 flex items-center px-2 border-r border-blue-300 pointer-events-none">
-                            <Mail className="h-4 w-4 text-blue-400" />
+                            <Mail className="h-3.5 w-3.5 text-blue-400" />
                         </span>
                         <input
                             id="email"
@@ -168,10 +170,10 @@ export default function RegisterContact({
                             tabIndex={1}
                             autoComplete="email"
                             placeholder="email@example.com"
-                            className={`h-10 text-sm border pl-9 w-full rounded-md focus:outline-none focus:ring-1 focus:ring-blue-400 ${
+                            className={`h-8 sm:h-8.5 text-xs sm:text-sm border pl-9 pr-3 w-full rounded-md focus:outline-none focus:ring-1 focus:ring-blue-400 dark:bg-[#0F111A] dark:text-white ${
                                 hasError('email')
                                     ? 'border-red-500 focus:border-red-500 focus:ring-red-500'
-                                    : 'border-gray-300 focus:border-blue-400'
+                                    : 'border-gray-300 dark:border-gray-700 focus:border-blue-400'
                             }`}
                         />
                     </div>
@@ -188,13 +190,13 @@ export default function RegisterContact({
                     </h3>
                     <Label
                         htmlFor="phone_number"
-                        className="text-xs font-medium text-slate-700 mb-1 block"
+                        className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-0.5 block"
                     >
                         Phone Number (PH)
                     </Label>
                     <div className="relative w-full">
                         <span className="absolute inset-y-0 left-0 flex items-center px-2 border-r border-blue-300 pointer-events-none">
-                            <Phone className="h-4 w-4 text-blue-400" />
+                            <Phone className="h-3.5 w-3.5 text-blue-400" />
                         </span>
                         <Input
                             id="contact_number"
@@ -203,10 +205,10 @@ export default function RegisterContact({
                             value={phone}
                             onChange={handlePhoneChange}
                             placeholder="0912-345-6789"
-                            className={`h-10 text-sm border pl-9 w-full rounded-md focus:outline-none focus:ring-1 ${
+                            className={`h-8 sm:h-8.5 text-xs sm:text-sm border pl-9 w-full rounded-md focus:outline-none focus:ring-1 ${
                                 hasError('phone')
                                     ? 'border-red-500 focus:ring-red-500'
-                                    : 'border-gray-300 focus:border-blue-400'
+                                    : 'border-gray-300 dark:border-gray-700 focus:border-blue-400'
                             }`}
                             required
                             tabIndex={2}
@@ -215,7 +217,7 @@ export default function RegisterContact({
                     </div>
 
                     {phoneError && (
-                        <p className="text-red-500 text-xs mt-1">
+                        <p className="text-red-500 text-[11px] mt-0.5">
                             {phoneError}
                         </p>
                     )}
@@ -223,14 +225,14 @@ export default function RegisterContact({
                 </section>
 
                 <section
-                    className="space-y-3"
+                    className="space-y-2 sm:space-y-2.5"
                     aria-labelledby="location-info-heading"
                 >
                     <h3 id="location-info-heading" className="sr-only">
                         Location Information
                     </h3>
 
-                    <div className="grid gap-3 grid-cols-1 sm:grid-cols-2">
+                    <div className="grid gap-2 sm:gap-2.5 grid-cols-1 sm:grid-cols-2">
                         <LocationDropdown
                             label="Region"
                             value={selectedRegion}
@@ -238,6 +240,7 @@ export default function RegisterContact({
                             options={regions}
                             placeholder="Select Region"
                             tabIndex={3}
+                            isLoading={isLoadingLocations}
                         />
 
                         <LocationDropdown
@@ -251,7 +254,7 @@ export default function RegisterContact({
                         />
                     </div>
 
-                    <div className="grid gap-3 grid-cols-1 sm:grid-cols-2">
+                    <div className="grid gap-2 sm:gap-2.5 grid-cols-1 sm:grid-cols-2">
                         <LocationDropdown
                             label="City/Municipality"
                             value={selectedCity}
@@ -278,15 +281,15 @@ export default function RegisterContact({
             {/* Hidden field for complete address */}
             <input type="hidden" name="address" value={completeAddress()} />
 
-            <footer className="grid grid-cols-2 gap-3 pt-4">
+            <footer className="grid grid-cols-2 gap-2 sm:gap-2.5 pt-2 sm:pt-2.5">
                 <Button
                     type="button"
                     onClick={prevStep}
                     variant="outline"
-                    className="w-full rounded-lg border border-slate-300 hover:bg-slate-100 h-10 text-sm font-medium cursor-pointer transition-colors"
+                    className="w-full rounded-lg border border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800 h-8.5 sm:h-9 text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                     tabIndex={7}
                 >
-                    <ArrowLeftFromLine className="mr-1.5 h-4 w-4" />
+                    <ArrowLeftFromLine className="mr-1.5 h-3.5 w-3.5" />
                     <span>Previous</span>
                 </Button>
                 <Button
@@ -295,11 +298,11 @@ export default function RegisterContact({
                         setHasSubmitted(true);
                         nextStep();
                     }}
-                    className="w-full rounded-lg bg-blue-600 text-white hover:bg-blue-700 h-10 text-sm font-medium cursor-pointer shadow-sm transition-colors"
+                    className="w-full rounded-lg bg-blue-600 text-white hover:bg-blue-700 h-8.5 sm:h-9 text-xs sm:text-sm font-semibold cursor-pointer shadow-2xs transition-colors"
                     tabIndex={8}
                 >
                     <span>Next Step</span>
-                    <ArrowRightFromLine className="ml-1.5 h-4 w-4" />
+                    <ArrowRightFromLine className="ml-1.5 h-3.5 w-3.5" />
                 </Button>
             </footer>
         </section>

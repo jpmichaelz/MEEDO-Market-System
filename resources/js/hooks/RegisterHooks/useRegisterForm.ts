@@ -28,14 +28,18 @@ export function useRegisterForm() {
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [processing, setProcessing] = useState(false);
-    const [selectedRegion, setSelectedRegion] = useState('100000000');
-    const [selectedProvince, setSelectedProvince] = useState('104300000');
+    // Start empty — no pre-seeded defaults to avoid firing PSGC API calls on mount
+    const [selectedRegion, setSelectedRegion] = useState('');
+    const [selectedProvince, setSelectedProvince] = useState('');
     const [selectedCity, setSelectedCity] = useState('');
     const [selectedBarangay, setSelectedBarangay] = useState('');
     const [regions, setRegions] = useState<LocationItem[]>([]);
     const [provinces, setProvinces] = useState<LocationItem[]>([]);
     const [cities, setCities] = useState<LocationItem[]>([]);
     const [barangays, setBarangays] = useState<LocationItem[]>([]);
+    // Tracks whether Step 2 address data has started loading
+    const [hasEnteredStep2, setHasEnteredStep2] = useState(false);
+    const [isLoadingLocations, setIsLoadingLocations] = useState(false);
 
     // LOI File State
     const [loiFile, setLoiFile] = useState<File | null>(null);
@@ -69,14 +73,19 @@ export function useRegisterForm() {
         }
     };
 
-    // Load regions on mount
+    // Load regions only when the user first reaches Step 2 (Contact & Address).
+    // This avoids firing external PSGC API calls on the initial page mount.
     useEffect(() => {
+        if (currentStep !== 2 || hasEnteredStep2) return;
+        setHasEnteredStep2(true);
+        setIsLoadingLocations(true);
         fetchRegions()
             .then(setRegions)
-            .catch((err) => console.error('Failed to load regions:', err));
-    }, []);
+            .catch((err) => console.error('Failed to load regions:', err))
+            .finally(() => setIsLoadingLocations(false));
+    }, [currentStep, hasEnteredStep2]);
 
-    // Fetch provinces when region changes
+    // Fetch provinces when region changes (only after Step 2 has been entered)
     useEffect(() => {
         if (!selectedRegion) {
             setProvinces([]);
@@ -280,6 +289,7 @@ export function useRegisterForm() {
         loiFileName,
         loiError,
         handleLoiFileChange,
+        isLoadingLocations,
     };
 }
 

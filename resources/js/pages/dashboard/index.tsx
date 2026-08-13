@@ -3,7 +3,6 @@ import {
     CheckCircle,
     ClipboardList,
     Clock,
-    DollarSign,
     FileText,
     Home,
     MapPinned,
@@ -13,6 +12,7 @@ import {
     UsersRound,
     XCircle,
 } from 'lucide-react';
+import { PesoSign } from '@/components/CurrencyIcon';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
@@ -145,14 +145,14 @@ export default function Dashboard() {
                                         Total Revenue
                                     </p>
                                     <p className="text-2xl font-bold text-gray-900">
-                                        $45,678
+                                        ₱45,678
                                     </p>
                                     <p className="mt-1 text-xs text-green-600">
                                         +18% from last month
                                     </p>
                                 </div>
                                 <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-yellow-100">
-                                    <DollarSign className="h-6 w-6 text-yellow-600" />
+                                    <PesoSign className="h-6 w-6 text-yellow-600" />
                                 </div>
                             </div>
                         </CardContent>

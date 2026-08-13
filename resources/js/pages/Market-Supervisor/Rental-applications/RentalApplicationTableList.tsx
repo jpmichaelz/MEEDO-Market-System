@@ -19,8 +19,14 @@ import { useApproveConfirmation } from './Handler/ApproveConfirmation';
 
 import type { RentalApplication } from './types';
 
+import {
+    StallConflictSection,
+    type ConflictGroup,
+} from './StallConflictSection';
+
 interface RentalApplicationTableListProps {
     applications: RentalApplication[];
+    conflictGroups?: ConflictGroup[];
     loading?: boolean;
     handleViewApplication: (application: RentalApplication) => void;
     handleToggleApproval: (
@@ -71,6 +77,7 @@ function RentalApplicationBulkActions({
 
 export default function RentalApplicationTableList({
     applications,
+    conflictGroups,
     loading = false,
     handleViewApplication,
     handleToggleApproval,
@@ -338,6 +345,15 @@ export default function RentalApplicationTableList({
 
     return (
         <>
+            {conflictGroups && conflictGroups.length > 0 && (
+                <StallConflictSection
+                    conflictGroups={conflictGroups}
+                    onSelectWinnerToApprove={(winner) =>
+                        showConfirmationDialog(winner, true)
+                    }
+                />
+            )}
+
             <DataTable
                 columns={columns}
                 data={applications}

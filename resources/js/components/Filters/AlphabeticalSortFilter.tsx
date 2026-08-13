@@ -66,7 +66,7 @@ export default function AlphabeticalSortFilter({
             className={`h-9 px-3 ${getButtonStyles()} ${className}`}
         >
             {getSortIcon()}
-            <span className="font-semibold">{getSortText()}</span>
+            <span className="font-medium">{getSortText()}</span>
         </Button>
     );
 }

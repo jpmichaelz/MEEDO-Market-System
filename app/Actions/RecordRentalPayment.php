@@ -39,6 +39,10 @@ class RecordRentalPayment
             $paymentMethod,
             $paymentDate
         ) {
+            if ($stallRental->rental_status !== 'active') {
+                throw new \Exception("Monthly rental payments can only be recorded for active tenancies. Current status: {$stallRental->rental_status}");
+            }
+
             $remainingAmount = $amount;
             $billsToPay = $this->resolveBillsToPay($stallRental, $targetBill);
             $primaryBill = $billsToPay->first();
@@ -46,6 +50,7 @@ class RecordRentalPayment
             $payment = RentalPayment::create([
                 'rental_id' => $stallRental->rental_id,
                 'bill_id' => $primaryBill?->bill_id,
+                'payment_type' => 'monthly_rental',
                 'amount' => $amount,
                 'payment_date' => $paymentDate ?? now()->toDateString(),
                 'payment_method' => $paymentMethod ?? 'cash',

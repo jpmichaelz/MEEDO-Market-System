@@ -159,6 +159,11 @@
         overflow-x: hidden;
     }
 
+    body[data-scroll-locked] {
+        padding-right: 0px !important;
+        margin-right: 0px !important;
+    }
+
     html {
         scroll-behavior: smooth;
     }

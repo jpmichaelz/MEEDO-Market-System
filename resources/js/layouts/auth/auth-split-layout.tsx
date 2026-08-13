@@ -7,26 +7,26 @@ export default function AuthSplitLayout({ children, title }: AuthLayoutProps) {
     return (
         <main className="flex min-h-screen flex-col lg:flex-row overflow-hidden relative">
             {/* Top-Left Back Button with Bluish Background */}
-            <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-20 animate-in fade-in duration-200">
+            <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-20 animate-in fade-in duration-200">
                 <Link
                     href={home()}
-                    className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-4 py-2 text-xs sm:text-sm font-medium shadow-md shadow-blue-600/25 hover:shadow-lg hover:shadow-blue-600/35 active:scale-95 transition-all duration-200 cursor-pointer"
+                    className="group inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-3 py-1.5 text-xs font-medium shadow-md shadow-blue-600/25 hover:shadow-lg hover:shadow-blue-600/35 active:scale-95 transition-all duration-200 cursor-pointer"
                 >
-                    <ArrowLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-1" />
+                    <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-1" />
                     <span>Back to Home</span>
                 </Link>
             </div>
 
             {/* Left Panel - Soft Gray/Background with Form */}
-            <section className="w-full lg:w-1/2 bg-background flex items-center justify-center px-4 py-8 relative">
-                <div className="w-full max-w-xl">
-                    <div className="text-center mb-6 flex flex-col items-center">
+            <section className="w-full lg:w-1/2 bg-background flex items-center justify-center px-3 py-4 sm:px-6 sm:py-6 relative">
+                <div className="w-full max-w-lg">
+                    <div className="text-center mb-3.5 sm:mb-4 flex flex-col items-center">
                         <img
                             src="/Images/Logo.png"
                             alt="Meedo Logo"
-                            className="relative max-w-28 mb-3"
+                            className="relative max-w-24 sm:max-w-26 mb-2"
                         />
-                        <h1 className="text-gray-900 text-xl sm:text-2xl font-bold tracking-tight">
+                        <h1 className="text-gray-900 dark:text-white text-lg sm:text-xl font-bold tracking-tight">
                             {title || 'Create your account to get started'}
                         </h1>
                     </div>

@@ -16,21 +16,21 @@ export function AppSidebarHeader({
     return (
         <header
             data-fixed-compensate="true"
-            className="bg-white dark:bg-gray-900 flex h-18 items-center gap-4 border-b border-slate-200 dark:border-gray-800 px-4 sm:px-6 w-full fixed top-0 left-0 right-0 z-50 transition-colors duration-300"
+            className="bg-white dark:bg-gray-900 flex h-18 items-center gap-4 border-b-3 border-b-blue-600 dark:border-b-blue-500 px-4 sm:px-6 w-full fixed top-0 left-0 right-0 z-50 transition-colors duration-300 shadow-xs"
         >
             {/* Sidebar Trigger (Hamburger Icon) - Visible only on mobile */}
             <SidebarTrigger className="shrink-0 md:hidden" />
 
-            {/* Logo - Removed fixed h-10 w-10 */}
+            {/* Logo */}
             <div className="shrink-0 py-2">
                 <Link href={home().url}>
                     <SystemLogoAdminSide />
                 </Link>
             </div>
 
-            {/* Breadcrumbs — grows to fill remaining space */}
+            {/* Vertical Blue Border Separator & Breadcrumbs */}
             {breadcrumbs.length > 0 && (
-                <div className="flex items-center min-w-0 flex-grow border-l border-slate-200 dark:border-slate-800 pl-4 hidden md:flex">
+                <div className="flex items-center min-w-0 flex-grow border-l-2 border-l-blue-600/70 dark:border-l-blue-500/70 pl-4 hidden md:flex h-7">
                     <Breadcrumbs breadcrumbs={breadcrumbs} />
                 </div>
             )}

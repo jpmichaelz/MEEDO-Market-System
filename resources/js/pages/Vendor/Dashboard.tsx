@@ -6,13 +6,13 @@ import {
     Calendar,
     CheckCircle2,
     Clock,
-    DollarSign,
     FileText,
     Receipt,
     SquareArrowOutUpRight,
     Store,
     Upload,
 } from 'lucide-react';
+import { PesoSign } from '@/components/CurrencyIcon';
 
 import { route } from 'ziggy-js';
 
@@ -20,6 +20,7 @@ import CompactRecentActivities from '@/components/CompactRecentActivities';
 import VendorDashboardSkeleton from '@/components/skeletons/vendor/VendorDashboardSkeleton';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
+import VendorApprovalModal from './components/VendorApprovalModal';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/vendor/dashboard' },
@@ -104,6 +105,12 @@ function VendorDashboard({ auth, billing_summary }: VendorDashboardProps) {
     return (
         <>
             <Head title="Dashboard" />
+
+            {/* Welcome Celebration Modal for newly approved vendors */}
+            <VendorApprovalModal
+                vendor={vendor}
+                hasActiveRental={!!activeRental}
+            />
 
             <div className="p-1.5 sm:p-2 md:p-2.5 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
                 <div className="mx-auto max-w-[1600px]">
@@ -249,11 +256,11 @@ function VendorDashboard({ auth, billing_summary }: VendorDashboardProps) {
                                 {/* Card 3: Current Balance */}
                                 <div className="relative bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/50 rounded-xl p-2.5 sm:p-3 shadow-2xs hover:shadow-md transition-all duration-200 overflow-hidden group flex flex-col justify-between min-h-[96px] sm:min-h-[104px]">
                                     <div className="absolute top-0 left-0 w-full h-1 bg-amber-600"></div>
-                                    <DollarSign className="absolute -bottom-3 -right-3 w-14 h-14 sm:w-16 sm:h-16 text-amber-500/10 pointer-events-none transition-transform group-hover:scale-110" />
+                                    <PesoSign className="absolute -bottom-3 -right-3 w-14 h-14 sm:w-16 sm:h-16 text-amber-500/10 pointer-events-none transition-transform group-hover:scale-110" />
 
                                     <div className="flex items-center justify-between gap-1 z-10">
                                         <div className="p-1 rounded-md bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 shrink-0">
-                                            <DollarSign className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                                            <PesoSign className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                                         </div>
                                         <Link
                                             href={route(
@@ -499,7 +506,7 @@ function VendorDashboard({ auth, billing_summary }: VendorDashboardProps) {
                                                         Monthly Rent
                                                     </span>
                                                     <div className="p-1 rounded-md bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400">
-                                                        <DollarSign className="w-3.5 h-3.5" />
+                                                        <PesoSign className="w-3.5 h-3.5" />
                                                     </div>
                                                 </div>
                                                 <div className="mt-1">

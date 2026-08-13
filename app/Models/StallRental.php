@@ -16,6 +16,8 @@ class StallRental extends Model
         'vendor_id',
         'stall_id',
         'occupancy_start_date',
+        'intended_start_date',
+        'security_deposit_due_at',
         'application_id',
         'start_date',
         'end_date',
@@ -40,6 +42,8 @@ class StallRental extends Model
 
     protected $casts = [
         'occupancy_start_date' => 'date',
+        'intended_start_date' => 'date',
+        'security_deposit_due_at' => 'datetime',
         'start_date' => 'date',
         'end_date' => 'date',
         'last_bill_generated_date' => 'date',
@@ -49,6 +53,32 @@ class StallRental extends Model
         'monthly_rent' => 'decimal:2',
         'current_balance' => 'decimal:2',
     ];
+
+    public function hasSecurityDepositPaid(): bool
+    {
+        return $this->rentalPayments()->where('payment_type', 'security_deposit')->exists();
+    }
+
+    public function isSecurityDepositExpired(): bool
+    {
+        return $this->rental_status === 'pending'
+            && $this->security_deposit_due_at !== null
+            && $this->security_deposit_due_at < now();
+    }
+
+    public function daysUntilDepositExpiry(): int
+    {
+        if (! $this->security_deposit_due_at) {
+            return 0;
+        }
+
+        return max(0, (int) now()->diffInDays($this->security_deposit_due_at, false));
+    }
+
+    public function getSecurityDepositAmount(): float
+    {
+        return (float) ($this->stall?->rental_rate ?? $this->monthly_rent);
+    }
 
     public function vendor()
     {
