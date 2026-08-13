@@ -217,7 +217,7 @@ test('monthly rental payment is blocked before security deposit is paid', functi
     $action = new RecordRentalPayment;
 
     expect(fn () => $action->execute($rental, 1500.00, $rcc))
-        ->toThrow(\Exception::class, 'Monthly rental payments can only be recorded for active tenancies');
+        ->toThrow(Exception::class, 'Monthly rental payments can only be recorded for active tenancies');
 });
 
 test('artisan command stalls:expire-pending-deposits expires unpaid approved rentals and resets stall to available', function () {

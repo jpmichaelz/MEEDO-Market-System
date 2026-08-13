@@ -86,10 +86,10 @@ test('system alert notification is sent to target role only when target_roles is
 
     // shouldSend checks: in_array($user->role, $target_roles)
     // $user->role is a UserRole enum, so we compare against enum values
-    $supervisorRoleValue = $this->supervisor->role instanceof \BackedEnum
+    $supervisorRoleValue = $this->supervisor->role instanceof BackedEnum
         ? $this->supervisor->role->value
         : (string) $this->supervisor->role;
-    $vendorRoleValue = $this->vendorUser->role instanceof \BackedEnum
+    $vendorRoleValue = $this->vendorUser->role instanceof BackedEnum
         ? $this->vendorUser->role->value
         : (string) $this->vendorUser->role;
 

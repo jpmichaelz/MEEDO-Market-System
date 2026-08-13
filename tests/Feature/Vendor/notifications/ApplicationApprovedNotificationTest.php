@@ -1,6 +1,5 @@
 <?php
 
-use App\Actions\ApproveRentalApplicationAndCreateTenancy;
 use App\Enums\UserRole;
 use App\Models\Establishment;
 use App\Models\RentalApplication;
@@ -9,6 +8,7 @@ use App\Models\Stall;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Notifications\ApplicationApprovedNotification;
+use App\Services\NotificationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 
@@ -54,7 +54,7 @@ test('vendor receives ApplicationApprovedNotification when NotificationService d
     $stallNumber = $this->stall->stall_number;
 
     // The UpdateApprovalController sends this notification on approval
-    app(\App\Services\NotificationService::class)->send(
+    app(NotificationService::class)->send(
         new ApplicationApprovedNotification($vendorName, $stallNumber),
         $this->vendorUser
     );

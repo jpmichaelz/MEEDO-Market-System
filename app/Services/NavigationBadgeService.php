@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\LetterOfIntent;
 use App\Models\RentalApplication;
 use App\Models\RentalBill;
 use App\Models\User;

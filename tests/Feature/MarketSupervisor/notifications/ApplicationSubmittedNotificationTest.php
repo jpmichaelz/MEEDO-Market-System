@@ -3,6 +3,7 @@
 use App\Enums\UserRole;
 use App\Http\Controllers\Vendor\RentalApplication\Services\ApplicationProcessorService;
 use App\Models\Establishment;
+use App\Models\RentalApplication;
 use App\Models\Section;
 use App\Models\Stall;
 use App\Models\User;
@@ -45,7 +46,7 @@ test('market supervisor receives notification when vendor submits a rental appli
 
     // Directly test the service's notification dispatch (avoids gym stall lookup complexity)
     $service = new ApplicationProcessorService;
-    $service->notifyMarketSupervisor($this->vendor, \App\Models\RentalApplication::create([
+    $service->notifyMarketSupervisor($this->vendor, RentalApplication::create([
         'vendor_id' => $this->vendor->vendor_id,
         'stall_id' => $this->stall->stall_id,
         'application_status' => 'pending',
@@ -89,7 +90,7 @@ test('all market supervisors are notified when a rental application is submitted
 
     $supervisor2 = User::factory()->create(['role' => UserRole::SUPERVISOR]);
 
-    $application = \App\Models\RentalApplication::create([
+    $application = RentalApplication::create([
         'vendor_id' => $this->vendor->vendor_id,
         'stall_id' => $this->stall->stall_id,
         'application_status' => 'pending',
@@ -108,7 +109,7 @@ test('NotificationService also includes Head users when sending to supervisor', 
 
     $head = User::factory()->create(['role' => UserRole::HEAD]);
 
-    $application = \App\Models\RentalApplication::create([
+    $application = RentalApplication::create([
         'vendor_id' => $this->vendor->vendor_id,
         'stall_id' => $this->stall->stall_id,
         'application_status' => 'pending',
