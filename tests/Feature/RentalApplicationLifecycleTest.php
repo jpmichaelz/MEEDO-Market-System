@@ -132,6 +132,7 @@ test('supervisor approval sets stall status to reserved, creates pending rental,
         'stall_id' => $this->stall->stall_id,
         'application_status' => 'pending',
         'submitted_at' => now(),
+        'scheduled_raffle_at' => now()->subMinute(),
     ]);
 
     $action = new ApproveRentalApplicationAndCreateTenancy;
