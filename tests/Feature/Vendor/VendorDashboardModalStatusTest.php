@@ -1,10 +1,10 @@
 <?php
 
+use App\Models\RentalApplication;
+use App\Models\Stall;
+use App\Models\StallRental;
 use App\Models\User;
 use App\Models\Vendor;
-use App\Models\Stall;
-use App\Models\RentalApplication;
-use App\Models\StallRental;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);

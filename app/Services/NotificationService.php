@@ -36,12 +36,12 @@ class NotificationService
      * Send notification to all users of a specific role (+ Head).
      */
     public function sendToRole(BaseNotification $notification, string $role): void
-{
-    // 1. Fetch ALL users where the 'role' column matches $role (e.g. 'market_supervisor')
-    $users = User::where('role', $role)->get();
-    // 2. Dispatch the notification to every fetched user
-    $this->send($notification, $users);
-}
+    {
+        // 1. Fetch ALL users where the 'role' column matches $role (e.g. 'market_supervisor')
+        $users = User::where('role', $role)->get();
+        // 2. Dispatch the notification to every fetched user
+        $this->send($notification, $users);
+    }
 
     /**
      * Get unread notifications count for a user
