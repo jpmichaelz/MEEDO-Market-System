@@ -140,13 +140,15 @@ export const formatFilipinoDate = (
 ): string => {
     if (!dateString) return '—';
 
-    const date = new Date(dateString);
+    // If string is YYYY-MM-DD, append T00:00:00 to prevent timezone shift off-by-one day
+    const cleanStr = dateString.includes('T') ? dateString : `${dateString}T00:00:00`;
+
+    const date = new Date(cleanStr);
     if (isNaN(date.getTime())) return 'Invalid date';
 
-    return date.toLocaleDateString('en-PH', {
-        timeZone: 'Asia/Manila',
+    return date.toLocaleDateString('en-US', {
         year: 'numeric',
-        month: 'short',
+        month: 'long',
         day: 'numeric',
     });
 };

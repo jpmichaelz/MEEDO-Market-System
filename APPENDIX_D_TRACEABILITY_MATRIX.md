@@ -20,8 +20,8 @@ The Traceability Matrix establishes a bidirectional link between system requirem
 | **FR-014** | Business Rule / Automation | `App\Console\Commands\GenerateMonthlyBills`, `App\Actions\GenerateRentalBill` | TC-BIL-001 |
 | **FR-015** | User Story / Supervisor & Vendor | `App\Http\Controllers\MarketSupervisor\PaymentController\RentBillController`, `App\Http\Controllers\Vendor\BillingController` | TC-BIL-002 |
 | **FR-016** | System Requirement | `App\Console\Commands\UpdateOverdueBillsCommand`, `App\Enums\RentBillStatus` | TC-BIL-003 |
-| **FR-017** | User Story / RCC | `App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\PaymentRecordController`, `App\Actions\RecordRentalPayment` | TC-PAY-001 |
-| **FR-018** | Stakeholder Request | `resources/js/Pages/Revenue-clerk-collector/payment-transaction/QRCodeScanner.tsx`, `PaymentRecordController` | TC-PAY-002 |
+| **FR-017** | User Story / RCC | `App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\RecordPaymentController`, `App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\IndexPaymentRecordController`, `App\Actions\RecordRentalPayment` | TC-PAY-001 |
+| **FR-018** | Stakeholder Request | `resources/js/Pages/Revenue-clerk-collector/payment-transaction/QRCodeScanner.tsx`, `GetVendorPaymentsController` | TC-PAY-002 |
 | **FR-019** | User Story / RCC & Supervisor | `App\Http\Controllers\RevenueClerkCollectorController\PaymentsHistory\PaymentsHistoryController`, `App\Http\Controllers\MarketSupervisor\PaymentController\BillingHistoryController` | TC-PAY-003 |
 | **FR-020** | User Story / Vendor | `App\Http\Controllers\Vendor\StallRental\RequestTerminationController`, `App\Models\StallRental` | TC-TRM-001 |
 | **FR-021** | Business Rule / Supervisor | `App\Http\Controllers\MarketSupervisor\StallRental\TerminateStallRentalController`, `App\Http\Controllers\MarketSupervisor\StallRental\HandleTerminationRequestController` | TC-TRM-002 |

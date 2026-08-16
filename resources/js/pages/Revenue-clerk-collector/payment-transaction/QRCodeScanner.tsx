@@ -19,6 +19,9 @@ import type { BreadcrumbItem } from '@/types';
 
 import { parseVendorQr, type VendorQrPayload } from './handler/QRcodeHandler';
 
+import PaymentTransactionList from './PaymentTransactionList';
+import type { Payment } from './payment_types';
+
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/rcc/dashboard' },
     { title: 'Payment Transactions', href: '/rcc/payment-transaction' },
@@ -45,11 +48,42 @@ function QRCodeScanner() {
     >([]);
     const [selectedCameraId, setSelectedCameraId] = useState<string>('');
 
+    // Inline vendor payments state
+    const [vendorPayments, setVendorPayments] = useState<Payment[]>([]);
+    const [isFetchingPayments, setIsFetchingPayments] = useState(false);
+    const [hasPendingSecurityDeposit, setHasPendingSecurityDeposit] = useState(false);
+    const [resolvedVendorName, setResolvedVendorName] = useState<string>('');
+
     const scannerRef = useRef<Html5Qrcode | null>(null);
     const activeInvocationRef = useRef<number>(0);
     const lastInvalidQrRef = useRef<string | null>(null);
 
-    // 1. Fetch cameras once on mount to populate available cameras dropdown without causing startCamera re-declarations
+    const fetchVendorPayments = useCallback(async (vendorId: number) => {
+        setIsFetchingPayments(true);
+        try {
+            const res = await fetch(`/rcc/vendors/${vendorId}/payments`, {
+                headers: {
+                    Accept: 'application/json',
+                },
+            });
+            if (res.ok) {
+                const data = await res.json();
+                setVendorPayments(data.payments || []);
+                setHasPendingSecurityDeposit(!!data.hasPendingSecurityDeposit);
+                if (data.vendor?.vendor_name) {
+                    setResolvedVendorName(data.vendor.vendor_name);
+                }
+            } else {
+                setVendorPayments([]);
+            }
+        } catch {
+            setVendorPayments([]);
+        } finally {
+            setIsFetchingPayments(false);
+        }
+    }, []);
+
+    // 1. Fetch cameras once on mount
     useEffect(() => {
         let isMounted = true;
         Html5Qrcode.getCameras()
@@ -74,7 +108,6 @@ function QRCodeScanner() {
             setStatus('scanning');
             lastInvalidQrRef.current = null;
 
-            // 2. Stop and clear existing scanner element before instantiating new one
             if (scannerRef.current) {
                 try {
                     if (scannerRef.current.isScanning) {
@@ -95,7 +128,6 @@ function QRCodeScanner() {
             const qrCodeSuccessCallback = (decodedText: string) => {
                 const payload = parseVendorQr(decodedText);
                 if (!payload) {
-                    // Deduplicate invalid QR error spamming across frames
                     if (lastInvalidQrRef.current !== decodedText) {
                         lastInvalidQrRef.current = decodedText;
                         setError(
@@ -106,6 +138,7 @@ function QRCodeScanner() {
                 }
                 lastInvalidQrRef.current = null;
                 setScannedVendor(payload);
+                setResolvedVendorName(payload.vendor_name);
                 setScanTime(
                     new Date().toLocaleTimeString([], {
                         hour: '2-digit',
@@ -115,6 +148,8 @@ function QRCodeScanner() {
                 );
                 setStatus('success');
                 setError(null);
+
+                fetchVendorPayments(payload.vendor_id);
 
                 if (scanner.isScanning) {
                     scanner.stop().catch(() => {});
@@ -127,7 +162,6 @@ function QRCodeScanner() {
                 aspectRatio: 1.0,
             };
 
-            // Use selected camera ID or facing mode (environment/user)
             const cameraConfig = selectedCameraId
                 ? selectedCameraId
                 : { facingMode: facingMode };
@@ -139,7 +173,6 @@ function QRCodeScanner() {
                 () => {},
             );
 
-            // Cancellation guard post-start
             if (isCancelled()) {
                 if (scanner.isScanning) {
                     await scanner.stop().catch(() => {});
@@ -158,7 +191,7 @@ function QRCodeScanner() {
             setError(message);
             setStatus('idle');
         }
-    }, [facingMode, selectedCameraId]);
+    }, [facingMode, selectedCameraId, fetchVendorPayments]);
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -191,6 +224,9 @@ function QRCodeScanner() {
 
     const handleRescan = () => {
         setSelectedCameraId('');
+        setScannedVendor(null);
+        setVendorPayments([]);
+        setHasPendingSecurityDeposit(false);
         startCamera();
     };
 
@@ -209,7 +245,7 @@ function QRCodeScanner() {
         <>
             <Head title="Scan Stall QR" />
 
-            <div className="p-2 sm:p-3 lg:p-4 bg-slate-100 dark:bg-gray-900 transition-colors duration-300 min-h-[calc(100vh-4rem)]">
+            <div className="p-2 sm:p-3 lg:p-4 bg-slate-100 dark:bg-gray-900 transition-colors duration-300 min-h-[calc(100vh-4rem)] space-y-5">
                 <div className="mx-auto max-w-[1600px]">
                     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[340px_1fr]">
                         {/* LEFT COLUMN: Controls & Header Panel */}
@@ -224,8 +260,7 @@ function QRCodeScanner() {
                                             Stall QR Scanner
                                         </h1>
                                         <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 leading-relaxed">
-                                            Position vendor QR code in the
-                                            camera frame
+                                            Position vendor QR code in the camera frame
                                         </p>
                                     </div>
                                 </div>
@@ -322,15 +357,14 @@ function QRCodeScanner() {
                                         <div className="min-w-0">
                                             <div className="flex items-center gap-1.5 truncate">
                                                 <h2 className="text-base font-bold text-gray-900 dark:text-white truncate">
-                                                    {scannedVendor.vendor_name}
+                                                    {resolvedVendorName || scannedVendor.vendor_name}
                                                 </h2>
                                                 <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                                             </div>
 
                                             <div className="mt-1 flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
                                                 <span className="font-mono bg-white dark:bg-gray-800 px-2 py-0.5 rounded border border-gray-200 dark:border-gray-700">
-                                                    ID: #
-                                                    {scannedVendor.vendor_id}
+                                                    ID: #{scannedVendor.vendor_id}
                                                 </span>
                                                 <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300 font-medium">
                                                     <UserCheck className="h-3.5 w-3.5" />
@@ -340,19 +374,20 @@ function QRCodeScanner() {
                                         </div>
                                     </div>
 
-                                    <div className="flex flex-col gap-2 pt-2">
-                                        <Link
-                                            href={`/rcc/payment-transaction?search=${encodeURIComponent(scannedVendor.vendor_name)}`}
-                                            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700 transition-colors"
-                                        >
-                                            View Transactions
-                                            <ArrowRight className="h-4 w-4" />
-                                        </Link>
+                                    {hasPendingSecurityDeposit && (
+                                        <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 text-xs text-amber-800 dark:text-amber-300 font-medium flex items-center gap-2">
+                                            <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
+                                            <span>
+                                                Mandatory Security Deposit is pending. Deposit must be paid first before rental payments.
+                                            </span>
+                                        </div>
+                                    )}
 
+                                    <div className="flex flex-col gap-2 pt-2">
                                         <button
                                             type="button"
                                             onClick={handleRescan}
-                                            className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-gray-700 shadow-xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition-colors"
+                                            className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-xs font-semibold text-gray-700 shadow-xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition-colors"
                                         >
                                             <RefreshCw className="h-3.5 w-3.5" />
                                             Scan Another QR
@@ -412,8 +447,7 @@ function QRCodeScanner() {
                                 {/* Subtitle Helper */}
                                 <div className="pointer-events-none absolute bottom-4 left-1/2 w-full -translate-x-1/2 px-4 text-center">
                                     <p className="text-xs font-semibold text-white/90 drop-shadow-sm tracking-wide bg-black/30 px-3 py-1 rounded-full inline-block backdrop-blur-xs">
-                                        Hold QR code steady inside the target
-                                        frame
+                                        Hold QR code steady inside the target frame
                                     </p>
                                 </div>
 
@@ -436,6 +470,30 @@ function QRCodeScanner() {
                             </div>
                         </div>
                     </div>
+
+                    {/* INLINE SCANNED VENDOR TRANSACTIONS SECTION */}
+                    {scannedVendor && (
+                        <div className="mt-6 rounded-2xl bg-white dark:bg-gray-800 p-4 sm:p-5 border border-gray-200 dark:border-gray-700 shadow-sm space-y-4">
+                            <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-700/60 pb-3">
+                                <div>
+                                    <h2 className="text-base font-bold text-gray-900 dark:text-white">
+                                        Payment Records for {resolvedVendorName || scannedVendor.vendor_name}
+                                    </h2>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                                        Recorded stall rentals and active payment statuses
+                                    </p>
+                                </div>
+                            </div>
+
+                            <PaymentTransactionList
+                                payments={vendorPayments}
+                                loading={isFetchingPayments}
+                                hasPendingSecurityDeposit={hasPendingSecurityDeposit}
+                                onScanNext={handleRescan}
+                                autoOpenFirstOnLoad={true}
+                            />
+                        </div>
+                    )}
                 </div>
             </div>
         </>

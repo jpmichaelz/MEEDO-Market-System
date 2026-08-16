@@ -69,12 +69,16 @@ export default function FormView({
             <Head title="Rental Application" />
 
             <div className="p-2 sm:p-4 md:p-6 bg-[#F1F5F9] dark:bg-[#0B0F17] min-h-screen text-slate-900 dark:text-slate-100 transition-colors duration-300">
-                <div className={`mx-auto space-y-4 transition-all duration-300 ${currentStep === 2 ? 'max-w-[1600px]' : 'max-w-6xl'}`}>
-                    <div className={`transition-all duration-300 space-y-4 ${
-                        currentStep === 2
-                            ? 'bg-transparent border-0 p-0 shadow-none'
-                            : 'bg-white/90 dark:bg-[#111622] rounded-xl sm:rounded-2xl shadow-xs border border-slate-200/90 dark:border-slate-800 p-3 sm:p-6'
-                    }`}>
+                <div
+                    className={`mx-auto space-y-4 transition-all duration-300 ${currentStep === 2 ? 'max-w-[1600px]' : 'max-w-6xl'}`}
+                >
+                    <div
+                        className={`transition-all duration-300 space-y-4 ${
+                            currentStep === 2
+                                ? 'bg-transparent border-0 p-0 shadow-none'
+                                : 'bg-white/90 dark:bg-[#111622] rounded-xl sm:rounded-2xl shadow-xs border border-slate-200/90 dark:border-slate-800 p-3 sm:p-6'
+                        }`}
+                    >
                         {/* Header Banner */}
                         <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white rounded-xl p-4 sm:p-5 shadow-sm border border-blue-500/30 relative overflow-hidden">
                             <div className="relative z-10 text-center">
@@ -82,13 +86,20 @@ export default function FormView({
                                     Stall Rental Application
                                 </h1>
                                 <p className="text-xs text-blue-100/90 mt-1">
-                                    Please provide your information and select a stall to apply for a space.
+                                    Please provide your information and select a
+                                    stall to apply for a space.
                                 </p>
                             </div>
                         </div>
 
                         {/* Stepper */}
-                        <div className={currentStep === 2 ? 'bg-white/90 dark:bg-[#111622] rounded-xl p-3 sm:p-4 border border-slate-200/90 dark:border-slate-800 shadow-xs' : ''}>
+                        <div
+                            className={
+                                currentStep === 2
+                                    ? 'bg-white/90 dark:bg-[#111622] rounded-xl p-3 sm:p-4 border border-slate-200/90 dark:border-slate-800 shadow-xs'
+                                    : ''
+                            }
+                        >
                             <HorizontalStepper
                                 currentStep={isSubmitted ? 5 : currentStep}
                                 isSubmitted={isSubmitted}
@@ -97,7 +108,9 @@ export default function FormView({
 
                         {/* Form Body */}
                         <div className="mt-2 flex flex-col">
-                            <div className={`flex-1 rounded-xl transition-all duration-300 ${currentStep === 2 ? 'p-0 bg-transparent border-0' : 'bg-slate-50/80 dark:bg-[#161C2A] border border-slate-200/70 dark:border-slate-800/80 p-2 sm:p-4'}`}>
+                            <div
+                                className={`flex-1 rounded-xl transition-all duration-300 ${currentStep === 2 ? 'p-0 bg-transparent border-0' : 'bg-slate-50/80 dark:bg-[#161C2A] border border-slate-200/70 dark:border-slate-800/80 p-2 sm:p-4'}`}
+                            >
                                 <RentalApplicationDetails
                                     currentStep={currentStep}
                                     vendorData={formData}
@@ -108,11 +121,13 @@ export default function FormView({
                             </div>
 
                             {/* Navigation toolbar - Mobile optimized */}
-                            <div className={`flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-3 mt-4 pt-4 flex-shrink-0 ${
-                                currentStep === 2
-                                    ? 'bg-white/90 dark:bg-[#111622] p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-xs'
-                                    : 'border-t border-slate-200/80 dark:border-slate-800'
-                            }`}>
+                            <div
+                                className={`flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-3 mt-4 pt-4 flex-shrink-0 ${
+                                    currentStep === 2
+                                        ? 'bg-white/90 dark:bg-[#111622] p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-xs'
+                                        : 'border-t border-slate-200/80 dark:border-slate-800'
+                                }`}
+                            >
                                 <div className="w-full sm:w-auto">
                                     <Button
                                         type="button"

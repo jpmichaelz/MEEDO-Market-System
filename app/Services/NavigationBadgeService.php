@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\RentalApplication;
 use App\Models\RentalBill;
+use App\Models\StallRental;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Support\Facades\Cache;
@@ -74,10 +75,15 @@ class NavigationBadgeService
             ->where('approval_status', 'pending')
             ->count();
 
+        // 4. Stall contract termination requests awaiting supervisor action
+        $pendingTerminations = StallRental::query()
+            ->where('termination_request_status', 'pending')
+            ->count();
+
         return [
             'rentalApplications' => $pendingRentalApplications,
             'paymentTransactions' => $pendingPayments,
-            'manageVendors' => $pendingVendors,
+            'manageVendors' => $pendingVendors + $pendingTerminations,
         ];
     }
 

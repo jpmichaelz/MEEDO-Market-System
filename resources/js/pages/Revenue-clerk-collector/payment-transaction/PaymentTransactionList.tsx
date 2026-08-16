@@ -7,9 +7,9 @@ import {
     PhilippinePeso,
     Receipt,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
-import { recordPayment } from '@/actions/App/Http/Controllers/RevenueClerkCollectorController/PaymentTransaction/PaymentRecordController';
+import RecordPaymentController from '@/actions/App/Http/Controllers/RevenueClerkCollectorController/PaymentTransaction/RecordPaymentController';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -20,6 +20,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import PaymentSuccessModal from './Dialogs/PaymentSuccessModal';
 import ProcessPaymentModal from './Dialogs/ProcessPaymentModal';
 import ProcessSecurityDepositModal from './Dialogs/ProcessSecurityDepositModal';
 import type { RecordPaymentData } from './handler/RecordPaymentHandler';
@@ -34,11 +35,17 @@ import ViewModal from './View';
 interface PaymentTransactionListProps {
     payments: Payment[];
     loading?: boolean;
+    hasPendingSecurityDeposit?: boolean;
+    onScanNext?: () => void;
+    autoOpenFirstOnLoad?: boolean;
 }
 
 export default function PaymentTransactionList({
     payments,
     loading = false,
+    hasPendingSecurityDeposit = false,
+    onScanNext,
+    autoOpenFirstOnLoad = false,
 }: PaymentTransactionListProps) {
     const [selectedPayment, setSelectedPayment] = useState<Payment | null>(
         null,
@@ -54,11 +61,72 @@ export default function PaymentTransactionList({
         useState<Payment | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
+    // Track whether auto open has fired for current payments batch
+    const [hasAutoOpened, setHasAutoOpened] = useState(false);
+
+    // Success Receipt state
+    const [successModalOpen, setSuccessModalOpen] = useState(false);
+    const [successPaymentData, setSuccessPaymentData] = useState<{
+        payment: Payment;
+        amountPaid: number;
+        paymentMethod: string;
+        paymentDate: string;
+        notes?: string;
+        isSecurityDeposit: boolean;
+    } | null>(null);
+
+    // Check if vendor has ANY pending security deposit record in the provided payments list or prop
+    const vendorHasPendingDeposit = useMemo(() => {
+        return (
+            hasPendingSecurityDeposit ||
+            payments.some((p) => p.isPendingSecurityDeposit)
+        );
+    }, [hasPendingSecurityDeposit, payments]);
+
+    // Automatically launch payment process modal when autoOpenFirstOnLoad is true and payments finish loading
+    useEffect(() => {
+        if (
+            !autoOpenFirstOnLoad ||
+            loading ||
+            payments.length === 0 ||
+            hasAutoOpened
+        ) {
+            return;
+        }
+
+        // Find pending security deposit record first, or first unpaid/partial rental record
+        const depositRecord = payments.find((p) => p.isPendingSecurityDeposit);
+        const unpaidRecord = payments.find((p) => p.status !== 'completed');
+
+        const target = depositRecord || unpaidRecord;
+        if (target) {
+            setHasAutoOpened(true);
+            if (target.isPendingSecurityDeposit) {
+                setDepositPaymentToProcess(target);
+                setSecurityDepositModalOpen(true);
+            } else {
+                setPaymentToProcess(target);
+                setProcessPaymentModalOpen(true);
+            }
+        }
+    }, [autoOpenFirstOnLoad, loading, payments, hasAutoOpened]);
+
+    // Reset auto-open flag if payments empty out
+    useEffect(() => {
+        if (payments.length === 0) {
+            setHasAutoOpened(false);
+        }
+    }, [payments]);
+
     const handleRecordPayment = (payment: Payment) => {
         if (payment.isPendingSecurityDeposit) {
             setDepositPaymentToProcess(payment);
             setSecurityDepositModalOpen(true);
         } else {
+            // Guard: If security deposit is pending, require paying security deposit first!
+            if (vendorHasPendingDeposit) {
+                return;
+            }
             setPaymentToProcess(payment);
             setProcessPaymentModalOpen(true);
         }
@@ -71,8 +139,10 @@ export default function PaymentTransactionList({
 
         setIsSubmitting(true);
 
+        const currentPayment = paymentToProcess;
+
         router.post(
-            recordPayment.url(paymentToProcess.vendorId),
+            RecordPaymentController.url(paymentToProcess.vendorId),
             {
                 rental_id: paymentToProcess.id,
                 amount: parseFloat(data.amount),
@@ -85,6 +155,15 @@ export default function PaymentTransactionList({
                 onSuccess: () => {
                     setProcessPaymentModalOpen(false);
                     setPaymentToProcess(null);
+                    setSuccessPaymentData({
+                        payment: currentPayment,
+                        amountPaid: parseFloat(data.amount),
+                        paymentMethod: data.paymentMethod,
+                        paymentDate: data.paymentDate,
+                        notes: data.notes,
+                        isSecurityDeposit: false,
+                    });
+                    setSuccessModalOpen(true);
                 },
                 onFinish: () => setIsSubmitting(false),
             },
@@ -363,89 +442,95 @@ export default function PaymentTransactionList({
                                                 </div>
                                             </TableCell>
                                             <TableCell className="py-1.5 md:py-2 px-2.5 text-center">
-                                                 <div className="flex flex-col sm:flex-row sm:items-center justify-center gap-1 sm:gap-2">
-                                                     {payment.isPendingSecurityDeposit ? (
-                                                         <>
-                                                             <AlertTriangle className="h-3.5 w-3.5 text-amber-500 shrink-0" />
-                                                             <div className="flex flex-col items-center sm:items-start">
-                                                                 <span className="text-xs sm:text-sm font-bold text-amber-600 dark:text-amber-400">
-                                                                     Deposit Due
-                                                                 </span>
-                                                                 <span className="text-[10px] text-amber-700/80 dark:text-amber-300/80 font-semibold">
-                                                                     {payment.daysRemaining !== undefined
-                                                                         ? `${payment.daysRemaining} days left`
-                                                                         : '5 days max'}
-                                                                 </span>
-                                                             </div>
-                                                         </>
-                                                     ) : payment.status === 'completed' ? (
-                                                         <>
-                                                             <CheckCircle className="h-3 w-3 sm:h-4 sm:w-4 text-blue-500" />
-                                                             <div className="flex flex-col items-center sm:items-start">
-                                                                 <span className="text-xs sm:text-sm font-medium text-blue-600">
-                                                                     <span className="hidden sm:inline">
-                                                                         Full Paid
-                                                                     </span>
-                                                                 </span>
-                                                                 <span className="text-[10px] text-gray-500 dark:text-gray-400">
-                                                                     {formatFilipinoDate(
-                                                                         payment.paymentDate,
-                                                                     )}
-                                                                 </span>
-                                                             </div>
-                                                         </>
-                                                     ) : payment.status === 'partial' ? (
-                                                         <>
-                                                             <Clock className="h-3 w-3 sm:h-4 sm:w-4 text-yellow-500" />
-                                                             <div className="flex flex-col items-center sm:items-start">
-                                                                 <span className="text-xs sm:text-sm font-medium text-yellow-600">
-                                                                     <span className="hidden sm:inline">
-                                                                         Partial Pay
-                                                                     </span>
-                                                                     <span className="sm:inline">
-                                                                         Partial
-                                                                     </span>
-                                                                 </span>
-                                                                 <span className="text-[10px] text-gray-500 dark:text-gray-400">
-                                                                     Due{' '}
-                                                                     {formatFilipinoDate(
-                                                                         payment.endDate,
-                                                                     )}
-                                                                 </span>
-                                                             </div>
-                                                         </>
-                                                     ) : payment.status === 'overdue' ? (
-                                                         <>
-                                                             <AlertTriangle className="h-3 w-3 sm:h-4 sm:w-4 text-red-500" />
-                                                             <div className="flex flex-col items-center sm:items-start">
-                                                                 <span className="text-xs sm:text-sm font-medium text-red-600">
-                                                                     Overdue
-                                                                 </span>
-                                                                 <span className="text-[10px] text-gray-500 dark:text-gray-400">
-                                                                     Since{' '}
-                                                                     {formatFilipinoDate(
-                                                                         payment.endDate,
-                                                                     )}
-                                                                 </span>
-                                                             </div>
-                                                         </>
-                                                     ) : (
-                                                         <>
-                                                             <Clock className="h-3 w-3 sm:h-4 sm:w-4 text-yellow-500" />
-                                                             <div className="flex flex-col items-center sm:items-start">
-                                                                 <span className="text-xs sm:text-sm font-medium text-yellow-600">
-                                                                     Pending
-                                                                 </span>
-                                                                 <span className="text-[10px] text-gray-500 dark:text-gray-400">
-                                                                     Due{' '}
-                                                                     {formatFilipinoDate(
-                                                                         payment.endDate,
-                                                                     )}
-                                                                 </span>
-                                                             </div>
-                                                         </>
-                                                     )}
-                                                 </div>
+                                                <div className="flex flex-col sm:flex-row sm:items-center justify-center gap-1 sm:gap-2">
+                                                    {payment.isPendingSecurityDeposit ? (
+                                                        <>
+                                                            <AlertTriangle className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+                                                            <div className="flex flex-col items-center sm:items-start">
+                                                                <span className="text-xs sm:text-sm font-bold text-amber-600 dark:text-amber-400">
+                                                                    Deposit Due
+                                                                </span>
+                                                                <span className="text-[10px] text-amber-700/80 dark:text-amber-300/80 font-semibold">
+                                                                    {payment.daysRemaining !==
+                                                                    undefined
+                                                                        ? `${payment.daysRemaining} days left`
+                                                                        : '5 days max'}
+                                                                </span>
+                                                            </div>
+                                                        </>
+                                                    ) : payment.status ===
+                                                      'completed' ? (
+                                                        <>
+                                                            <CheckCircle className="h-3 w-3 sm:h-4 sm:w-4 text-blue-500" />
+                                                            <div className="flex flex-col items-center sm:items-start">
+                                                                <span className="text-xs sm:text-sm font-medium text-blue-600">
+                                                                    <span className="hidden sm:inline">
+                                                                        Full
+                                                                        Paid
+                                                                    </span>
+                                                                </span>
+                                                                <span className="text-[10px] text-gray-500 dark:text-gray-400">
+                                                                    {formatFilipinoDate(
+                                                                        payment.paymentDate,
+                                                                    )}
+                                                                </span>
+                                                            </div>
+                                                        </>
+                                                    ) : payment.status ===
+                                                      'partial' ? (
+                                                        <>
+                                                            <Clock className="h-3 w-3 sm:h-4 sm:w-4 text-yellow-500" />
+                                                            <div className="flex flex-col items-center sm:items-start">
+                                                                <span className="text-xs sm:text-sm font-medium text-yellow-600">
+                                                                    <span className="hidden sm:inline">
+                                                                        Partial
+                                                                        Pay
+                                                                    </span>
+                                                                    <span className="sm:inline">
+                                                                        Partial
+                                                                    </span>
+                                                                </span>
+                                                                <span className="text-[10px] text-gray-500 dark:text-gray-400">
+                                                                    Due{' '}
+                                                                    {formatFilipinoDate(
+                                                                        payment.endDate,
+                                                                    )}
+                                                                </span>
+                                                            </div>
+                                                        </>
+                                                    ) : payment.status ===
+                                                      'overdue' ? (
+                                                        <>
+                                                            <AlertTriangle className="h-3 w-3 sm:h-4 sm:w-4 text-red-500" />
+                                                            <div className="flex flex-col items-center sm:items-start">
+                                                                <span className="text-xs sm:text-sm font-medium text-red-600">
+                                                                    Overdue
+                                                                </span>
+                                                                <span className="text-[10px] text-gray-500 dark:text-gray-400">
+                                                                    Since{' '}
+                                                                    {formatFilipinoDate(
+                                                                        payment.endDate,
+                                                                    )}
+                                                                </span>
+                                                            </div>
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <Clock className="h-3 w-3 sm:h-4 sm:w-4 text-yellow-500" />
+                                                            <div className="flex flex-col items-center sm:items-start">
+                                                                <span className="text-xs sm:text-sm font-medium text-yellow-600">
+                                                                    Pending
+                                                                </span>
+                                                                <span className="text-[10px] text-gray-500 dark:text-gray-400">
+                                                                    Due{' '}
+                                                                    {formatFilipinoDate(
+                                                                        payment.endDate,
+                                                                    )}
+                                                                </span>
+                                                            </div>
+                                                        </>
+                                                    )}
+                                                </div>
                                             </TableCell>
                                             <TableCell
                                                 className="py-1.5 md:py-2 px-2.5 text-center pr-2 sm:pr-4"
@@ -454,26 +539,11 @@ export default function PaymentTransactionList({
                                                 }
                                             >
                                                 <div className="flex items-center justify-center gap-1.5 sm:gap-2">
-                                                     {/* Record Payment / Deposit Button */}
-                                                     {payment.isPendingSecurityDeposit ? (
-                                                         <Button
-                                                             size="sm"
-                                                             className="h-7 sm:h-8 px-2.5 sm:px-3 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs rounded-lg transition-colors cursor-pointer"
-                                                             onClick={(e) => {
-                                                                 e.stopPropagation();
-                                                                 handleRecordPayment(
-                                                                     payment,
-                                                                 );
-                                                             }}
-                                                         >
-                                                             <Receipt className="h-3.5 w-3.5 mr-1" />
-                                                             Record Deposit
-                                                         </Button>
-                                                     ) : payment.status !== 'completed' ? (
+                                                    {/* Record Payment / Deposit Button */}
+                                                    {payment.isPendingSecurityDeposit ? (
                                                         <Button
                                                             size="sm"
-                                                            variant="outline"
-                                                            className="h-7 sm:h-8 px-2.5 sm:px-3 text-xs font-medium border-emerald-200 text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100 hover:text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/60 rounded-lg transition-colors cursor-pointer"
+                                                            className="h-7 sm:h-8 px-2.5 sm:px-3 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs rounded-lg transition-colors cursor-pointer"
                                                             onClick={(e) => {
                                                                 e.stopPropagation();
                                                                 handleRecordPayment(
@@ -482,7 +552,37 @@ export default function PaymentTransactionList({
                                                             }}
                                                         >
                                                             <Receipt className="h-3.5 w-3.5 mr-1" />
-                                                            Record Payment
+                                                            Record Deposit
+                                                        </Button>
+                                                    ) : payment.status !==
+                                                      'completed' ? (
+                                                        <Button
+                                                            size="sm"
+                                                            variant="outline"
+                                                            disabled={
+                                                                vendorHasPendingDeposit
+                                                            }
+                                                            title={
+                                                                vendorHasPendingDeposit
+                                                                    ? 'Security deposit must be paid first'
+                                                                    : ''
+                                                            }
+                                                            className={`h-7 sm:h-8 px-2.5 sm:px-3 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
+                                                                vendorHasPendingDeposit
+                                                                    ? 'opacity-50 cursor-not-allowed border-gray-200 text-gray-400 dark:border-gray-800 dark:text-gray-600'
+                                                                    : 'border-emerald-200 text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100 hover:text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/60'
+                                                            }`}
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                handleRecordPayment(
+                                                                    payment,
+                                                                );
+                                                            }}
+                                                        >
+                                                            <Receipt className="h-3.5 w-3.5 mr-1" />
+                                                            {vendorHasPendingDeposit
+                                                                ? 'Deposit Required First'
+                                                                : 'Record Payment'}
                                                         </Button>
                                                     ) : (
                                                         <span className="inline-flex items-center px-2.5 py-1 text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/60 rounded-lg">
@@ -542,7 +642,36 @@ export default function PaymentTransactionList({
                     setDepositPaymentToProcess(null);
                 }}
                 payment={depositPaymentToProcess}
+                onSuccess={(payment, amount, method, date, notes) => {
+                    setDepositPaymentToProcess(null);
+                    setSuccessPaymentData({
+                        payment,
+                        amountPaid: amount,
+                        paymentMethod: method,
+                        paymentDate: date,
+                        notes,
+                        isSecurityDeposit: true,
+                    });
+                    setSuccessModalOpen(true);
+                }}
             />
+
+            {successPaymentData && (
+                <PaymentSuccessModal
+                    isOpen={successModalOpen}
+                    onClose={() => {
+                        setSuccessModalOpen(false);
+                        setSuccessPaymentData(null);
+                    }}
+                    payment={successPaymentData.payment}
+                    amountPaid={successPaymentData.amountPaid}
+                    paymentMethod={successPaymentData.paymentMethod}
+                    paymentDate={successPaymentData.paymentDate}
+                    notes={successPaymentData.notes}
+                    isSecurityDeposit={successPaymentData.isSecurityDeposit}
+                    onScanNext={onScanNext}
+                />
+            )}
         </>
     );
 }

@@ -43,7 +43,8 @@ class DashboardController extends Controller
             $pendingRental = $vendor->stallRentals()
                 ->with(['stall.establishment', 'stall.section'])
                 ->where('rental_status', 'pending')
-                ->where('security_deposit_due_at', '>=', now())
+                ->whereNotNull('security_deposit_due_at')
+                ->latest('rental_id')
                 ->first();
 
             // Get latest pending/under-review application, or recent cancelled/rejected application
@@ -81,7 +82,30 @@ class DashboardController extends Controller
                 ];
             }
 
-            if ($activeRental) {
+            if ($pendingRental) {
+                $currentStatus = 'application_approved_pending_deposit';
+
+                $dueAt = $pendingRental->security_deposit_due_at;
+                $hoursRemaining = $dueAt ? max(0, now()->diffInHours($dueAt, false)) : 0;
+                $daysRemaining = $dueAt ? max(0, now()->diffInDays($dueAt, false)) : 0;
+
+                $statusDetails = [
+                    'rental_id' => $pendingRental->rental_id,
+                    'stall_number' => $pendingRental->stall->stall_number ?? 'Unknown',
+                    'establishment_name' => $pendingRental->stall->establishment->name ?? 'Market',
+                    'section_name' => $pendingRental->stall->section->section_name ?? 'N/A',
+                    'monthly_rent' => (float) $pendingRental->monthly_rent,
+                    'security_deposit_due_at' => $dueAt ? $dueAt->toDateTimeString() : null,
+                    'hours_remaining' => $hoursRemaining,
+                    'days_remaining' => $daysRemaining,
+                ];
+
+                // Also record active rental billing summary if vendor has active rental
+                if ($activeRental) {
+                    $billingSummary['current_balance'] = (float) $activeRental->current_balance;
+                    $billingSummary['overdue_bills_count'] = $activeRental->getOverdueBills()->count();
+                }
+            } elseif ($activeRental) {
                 $currentStatus = 'occupied_active_lease';
 
                 // Get next bill due date if exists
@@ -105,23 +129,6 @@ class DashboardController extends Controller
                 // Get billing summary
                 $billingSummary['current_balance'] = (float) $activeRental->current_balance;
                 $billingSummary['overdue_bills_count'] = $activeRental->getOverdueBills()->count();
-            } elseif ($pendingRental) {
-                $currentStatus = 'application_approved_pending_deposit';
-
-                $dueAt = $pendingRental->security_deposit_due_at;
-                $hoursRemaining = $dueAt ? max(0, now()->diffInHours($dueAt, false)) : 0;
-                $daysRemaining = $dueAt ? max(0, now()->diffInDays($dueAt, false)) : 0;
-
-                $statusDetails = [
-                    'rental_id' => $pendingRental->rental_id,
-                    'stall_number' => $pendingRental->stall->stall_number ?? 'Unknown',
-                    'establishment_name' => $pendingRental->stall->establishment->name ?? 'Market',
-                    'section_name' => $pendingRental->stall->section->section_name ?? 'N/A',
-                    'monthly_rent' => (float) $pendingRental->monthly_rent,
-                    'security_deposit_due_at' => $dueAt ? $dueAt->toDateTimeString() : null,
-                    'hours_remaining' => $hoursRemaining,
-                    'days_remaining' => $daysRemaining,
-                ];
             } elseif ($pendingApplicationDetails) {
                 $appStatus = $pendingApplicationDetails['application_status'];
                 $currentStatus = in_array($appStatus, ['cancelled', 'rejected']) ? $appStatus : 'application_pending';

@@ -23,6 +23,7 @@ import {
     useRecordPaymentHandler,
 } from '../handler/RecordPaymentHandler';
 import type { Payment } from '../payment_types';
+import { formatFilipinoDate } from '../utils';
 
 interface ProcessPaymentModalProps {
     isOpen: boolean;
