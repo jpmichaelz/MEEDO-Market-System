@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import InputError from '@/components/input-error';
 
 interface RegisterAccountProps {
     errors: Record<string, string>;
@@ -150,6 +151,7 @@ export default function RegisterAccount({
                                 }`}
                             />
                         </div>
+                        <InputError message={errors.username || formErrors.username} className="mt-1" />
                     </div>
 
                     <div className="space-y-2 sm:space-y-2.5">
@@ -207,6 +209,7 @@ export default function RegisterAccount({
                                     )}
                                 </button>
                             </div>
+                            <InputError message={errors.password || formErrors.password} className="mt-1" />
                         </div>
 
                         <div className="relative">
@@ -267,6 +270,7 @@ export default function RegisterAccount({
                                     )}
                                 </button>
                             </div>
+                            <InputError message={errors.password_confirmation || formErrors.password_confirmation} className="mt-1" />
                         </div>
                     </div>
                 </section>

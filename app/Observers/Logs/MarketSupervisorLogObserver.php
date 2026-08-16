@@ -12,18 +12,21 @@ use App\Services\ActivityLogger;
 
 class MarketSupervisorLogObserver
 {
-    public static function approvedRentalApplication(RentalApplication $application, int $reviewedBy): ActivityLog
+    public static function approvedRentalApplication(RentalApplication $application, int $reviewedBy, bool $overrodeScheduledRaffle = false): ActivityLog
     {
         $application->loadMissing('vendor');
         $vendor = $application->vendor;
         $name = $vendor ? self::vendorName($vendor) : 'Unknown vendor';
         $reference = 'APP-'.str_pad((string) $application->application_id, 6, '0', STR_PAD_LEFT);
 
+        $action = $overrodeScheduledRaffle ? 'rental_application_approved_manual_override' : 'rental_application_approved';
+        $overrideSuffix = $overrodeScheduledRaffle ? ' — Manually overrode scheduled raffle draw' : '';
+
         return ActivityLogger::log(
-            action: 'rental_application_approved',
+            action: $action,
             subjectType: RentalApplication::class,
             subjectId: $application->application_id,
-            description: "Approved {$name} rental application ({$reference})",
+            description: "Approved {$name} rental application ({$reference}){$overrideSuffix}",
             user: self::resolveUser($reviewedBy)
         );
     }

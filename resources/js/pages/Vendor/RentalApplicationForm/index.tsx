@@ -5,6 +5,9 @@ import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
 import { route } from 'ziggy-js';
 
+import { toast } from 'sonner';
+
+import ApplicationUnselectedModal from '../components/ApplicationUnselectedModal';
 import ApplicationListView from './components/ApplicationListView';
 import FormView from './components/FormView';
 import { LoadingState } from './components/LoadingState';
@@ -49,11 +52,7 @@ export default function RentalApplicationPage({
 
     const handleNewApplication = () => {
         formState.resetForm();
-        setIsLoading(true);
-        setTimeout(() => {
-            setIsLoading(false);
-            setShowForm(true);
-        }, 500);
+        setShowForm(true);
     };
 
     const handleDeleteApplication = (applicationId: string) => {
@@ -61,7 +60,10 @@ export default function RentalApplicationPage({
             route('vendor.rental-application.destroy', applicationId),
             {
                 onSuccess: () => {
-                    // Inertia will automatically refresh the page
+                    toast.success('Rental application deleted successfully.');
+                },
+                onError: () => {
+                    toast.error('Failed to delete application.');
                 },
             },
         );
@@ -84,11 +86,6 @@ export default function RentalApplicationPage({
         <>
             <Head title="Rental Applications" />
 
-            <LoadingState
-                isLoading={isLoading}
-                message="Loading Rental Application..."
-            />
-
             <div className="p-3 sm:p-4 lg:p-6 bg-[#F1F5F9] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-300">
                 <div className="max-w-[1600px] mx-auto">
                     <div className="bg-white/90 dark:bg-[#111622] rounded-xl sm:rounded-2xl shadow-xs border border-slate-200/90 dark:border-slate-800 p-3.5 sm:p-6 space-y-4 sm:space-y-6 transition-colors duration-300">
@@ -103,6 +100,26 @@ export default function RentalApplicationPage({
                     </div>
                 </div>
             </div>
+
+            {applications.find((app) => app.status?.toLowerCase() === 'rejected') && (
+                <ApplicationUnselectedModal
+                    vendor={vendorData ? { vendor_id: 0, first_name: vendorData.name } : undefined}
+                    statusDetails={(() => {
+                        const rejApp = applications.find((app) => app.status?.toLowerCase() === 'rejected');
+                        return rejApp ? {
+                            application_id: Number(rejApp.id),
+                            stall_number: rejApp.stallNumber,
+                            establishment_name: rejApp.stallLocation || 'Market',
+                            application_status: 'rejected',
+                            rejection_reason: (rejApp as any).rejection_reason || 'Application was rejected by the Market Supervisor.',
+                        } : null;
+                    })()}
+                    onDismissAndApply={() => {
+                        const rejApp = applications.find((app) => app.status?.toLowerCase() === 'rejected');
+                        if (rejApp) handleDeleteApplication(rejApp.id);
+                    }}
+                />
+            )}
         </>
     );
 }

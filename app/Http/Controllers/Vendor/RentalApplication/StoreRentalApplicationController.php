@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers\Vendor\RentalApplication;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreRentalApplicationRequest;
 use App\Models\RentalApplication;
 use App\Models\Stall;
 use App\Models\StallRental;
 use App\Models\Vendor;
+use App\Notifications\ApplicationSubmittedNotification;
+use App\Services\NotificationService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -19,10 +22,6 @@ class StoreRentalApplicationController extends Controller
      */
     public function __invoke(StoreRentalApplicationRequest $request)
     {
-        Log::info('🔥🔥🔥 RENTAL APPLICATION CONTROLLER CALLED 🔥🔥🔥');
-        Log::info('User: '.(Auth::user() ? Auth::user()->username : 'Not authenticated'));
-        Log::info('Request data: '.json_encode($request->all()));
-
         // Use database transaction to prevent race conditions
         return DB::transaction(function () use ($request) {
             try {
@@ -189,7 +188,14 @@ class StoreRentalApplicationController extends Controller
                     ]),
                 ]);
 
-                Log::info('✅✅✅ RENTAL APPLICATION CREATED: '.$application->application_id.' ✅✅✅');
+                // Notify all Market Supervisors (+ Head) about the new application
+                $vendorName = $vendor->full_name ?: ($request->name ?? $user->username);
+                $stallNumber = $lockedStall->stall_number;
+
+                app(NotificationService::class)->sendToRole(
+                    new ApplicationSubmittedNotification($vendorName, $stallNumber),
+                    UserRole::SUPERVISOR->value
+                );
 
                 // Return JSON response for modal
                 return response()->json([

@@ -296,7 +296,7 @@ export default function VendorStallDrawer({
                     <div className="flex gap-3">
                         <button
                             onClick={onClose}
-                            className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-200"
+                            className="flex-1 px-4 h-12 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-200 font-semibold"
                         >
                             Close
                         </button>
@@ -360,7 +360,7 @@ export default function VendorStallDrawer({
                         {isOccupied && (
                             <button
                                 disabled
-                                className="flex-1 px-4 py-2 bg-gray-400 text-white rounded-lg cursor-not-allowed opacity-60 font-medium"
+                                className="flex-1 px-4 h-12 bg-gray-400 text-white rounded-lg cursor-not-allowed opacity-60 font-semibold"
                             >
                                 Occupied
                             </button>
@@ -368,7 +368,7 @@ export default function VendorStallDrawer({
                         {isReserved && (
                             <button
                                 disabled
-                                className="flex-1 px-4 py-2 bg-amber-500 text-white rounded-lg cursor-not-allowed opacity-60 font-medium"
+                                className="flex-1 px-4 h-12 bg-amber-500 text-white rounded-lg cursor-not-allowed opacity-60 font-semibold"
                             >
                                 Reserved
                             </button>
@@ -376,7 +376,7 @@ export default function VendorStallDrawer({
                         {isMaintenance && (
                             <button
                                 disabled
-                                className="flex-1 px-4 py-2 bg-gray-500 text-white rounded-lg cursor-not-allowed opacity-60 font-medium"
+                                className="flex-1 px-4 h-12 bg-gray-500 text-white rounded-lg cursor-not-allowed opacity-60 font-semibold"
                             >
                                 Under Maintenance
                             </button>

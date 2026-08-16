@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import { useScrollbarCompensation } from '@/hooks/use-scrollbar-compensation';
 
@@ -16,6 +16,11 @@ export default function VendorDrawer({
     // Use proper scrollbar compensation instead of manual overflow handling
     useScrollbarCompensation(isOpen);
 
+    const [translateY, setTranslateY] = useState(0);
+    const [isDragging, setIsDragging] = useState(false);
+    const startYRef = React.useRef(0);
+    const contentRef = React.useRef<HTMLDivElement>(null);
+
     useEffect(() => {
         const handleEscape = (e: KeyboardEvent) => {
             if (e.key === 'Escape' && isOpen) {
@@ -26,6 +31,51 @@ export default function VendorDrawer({
         document.addEventListener('keydown', handleEscape);
         return () => document.removeEventListener('keydown', handleEscape);
     }, [isOpen, onClose]);
+
+    // Reset translation when opened/closed
+    useEffect(() => {
+        if (!isOpen) {
+            setTranslateY(0);
+        }
+    }, [isOpen]);
+
+    const handleTouchStart = (e: React.TouchEvent) => {
+        // Only swipe down on mobile
+        if (window.innerWidth >= 768) return;
+        
+        // Find the scrollable container inside the drawer
+        const scrollContainer = contentRef.current?.querySelector('.overflow-y-auto');
+        if (scrollContainer && scrollContainer.scrollTop > 0) return;
+
+        startYRef.current = e.touches[0].clientY;
+        setIsDragging(true);
+    };
+
+    const handleTouchMove = (e: React.TouchEvent) => {
+        if (!isDragging) return;
+        const currentY = e.touches[0].clientY;
+        const diff = currentY - startYRef.current;
+
+        if (diff > 0) {
+            setTranslateY(diff);
+        }
+    };
+
+    const handleTouchEnd = () => {
+        if (!isDragging) return;
+        setIsDragging(false);
+
+        if (translateY > 120) {
+            onClose();
+        }
+        setTranslateY(0);
+    };
+
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+    const inlineStyle = (isMobile && isOpen) ? {
+        transform: `translateY(${translateY}px)`,
+        transition: isDragging ? 'none' : 'transform 200ms ease-out'
+    } : {};
 
     return (
         <>
@@ -42,6 +92,11 @@ export default function VendorDrawer({
 
             {/* Drawer Container */}
             <div
+                ref={contentRef}
+                onTouchStart={handleTouchStart}
+                onTouchMove={handleTouchMove}
+                onTouchEnd={handleTouchEnd}
+                style={inlineStyle}
                 className={`
                     fixed z-[9999] bg-white dark:bg-gray-900 shadow-2xl
                     transition-transform duration-300 ease-out transform-gpu

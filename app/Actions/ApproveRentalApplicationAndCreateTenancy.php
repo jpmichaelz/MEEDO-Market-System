@@ -70,7 +70,10 @@ class ApproveRentalApplicationAndCreateTenancy
             // Mark application as approved
             $application->markAsApproved($reviewer->user_id, $notes);
 
-            MarketSupervisorLogObserver::approvedRentalApplication($application, $reviewer->user_id);
+            // Check if approval is a manual override before scheduled raffle
+            $wasRaffleScheduledInFuture = ! empty($application->scheduled_raffle_at) && now()->lt($application->scheduled_raffle_at);
+
+            MarketSupervisorLogObserver::approvedRentalApplication($application, $reviewer->user_id, $wasRaffleScheduledInFuture);
 
             $depositDueDate = now()->addDays(5);
 
@@ -117,18 +120,22 @@ class ApproveRentalApplicationAndCreateTenancy
                 ->get();
 
             foreach ($competingApplications as $competingApp) {
+                $wasRaffleScheduled = ! empty($competingApp->scheduled_raffle_at);
+                $isRafflePassed = $wasRaffleScheduled && now()->gte($competingApp->scheduled_raffle_at);
+                $selectionMethodText = $isRafflePassed ? 'via raffle' : 'by the Market Supervisor';
+
                 $competingApp->update([
                     'application_status' => 'cancelled',
                     'reviewed_at' => now(),
                     'reviewed_by' => $reviewer->user_id,
-                    'rejection_reason' => 'Another applicant was selected via raffle.',
+                    'rejection_reason' => "Another applicant was selected {$selectionMethodText}.",
                 ]);
 
                 // Send SMS notification to losing vendor
                 if ($competingApp->vendor && $competingApp->vendor->contact_number) {
                     $losingName = $competingApp->vendor->first_name ?? $competingApp->vendor->full_name ?? 'Vendor';
                     $stallNum = $stall->stall_number;
-                    $cancelSms = "Hello {$losingName}, your rental application for Stall {$stallNum} at MEEDO Market System was not selected as another applicant was chosen via raffle. Thank you for applying.";
+                    $cancelSms = "Hello {$losingName}, your rental application for Stall {$stallNum} at MEEDO Market System was not selected as another applicant was chosen {$selectionMethodText}. Thank you for applying.";
                     try {
                         app(HttpSmsService::class)->send($competingApp->vendor->contact_number, $cancelSms);
                     } catch (\Exception $e) {

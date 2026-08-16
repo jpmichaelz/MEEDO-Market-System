@@ -21,9 +21,21 @@ export const STALL_STATUS = {
 } as const;
 
 export const ESTABLISHMENT_MAPS = {
-    public_gymnasium: '/FloorPlanMaps/Public_Gymnasium_Floor_Plan.svg',
+    public_gymnasium: '/FloorPlanMaps/Public_Gymnasium_Floor_Plan2.svg',
     lambago_cafe_barangay_6: '/FloorPlanMaps/Lambago_Cafe_BG6.svg',
+    public_market: '/FloorPlanMaps/Public_Market_Floor_Plan.svg',
 } as const;
+
+/**
+ * Natural SVG dimensions (width x height in px) for each establishment.
+ * Used to calculate the correct initial zoom so the map starts at a
+ * Google Maps–like overview instead of being squished by object-contain.
+ */
+export const ESTABLISHMENT_SVG_DIMENSIONS: Record<string, { width: number; height: number }> = {
+    public_gymnasium: { width: 2062, height: 944 },
+    lambago_cafe_barangay_6: { width: 2062, height: 944 }, // update if different
+    public_market: { width: 15066, height: 6056 },
+};
 
 /**
  * Get SVG path for stall based on status and occupation
@@ -100,8 +112,14 @@ export const applyStallStyling = (
 
     // Hide the original rect fill
     rect.style.fill = 'transparent';
-    rect.style.stroke = '#374151';
-    rect.style.strokeWidth = '1';
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+        rect.style.stroke = 'transparent';
+        rect.style.strokeWidth = '12px';
+        rect.style.paintOrder = 'stroke fill';
+    } else {
+        rect.style.stroke = '#374151';
+        rect.style.strokeWidth = '1';
+    }
 };
 
 /**

@@ -5,15 +5,21 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { router } from '@inertiajs/react';
 import {
+    Calendar,
+    CalendarCheck,
     CheckCircle2,
     Dices,
+    Edit3,
     Hand,
     Sparkles,
     Trophy,
     UserCheck,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
+import { route } from 'ziggy-js';
 import type { RentalApplication } from '../types';
 
 interface RaffleDrawModalProps {
@@ -43,17 +49,117 @@ export function RaffleDrawModal({
     const [isManualSelect, setIsManualSelect] = useState(false);
     const winnerCardRef = useRef<HTMLDivElement | null>(null);
 
+    // Raffle scheduling state
+    const [scheduleDate, setScheduleDate] = useState('');
+    const [scheduleDay, setScheduleDay] = useState('');
+    const [scheduleTime, setScheduleTime] = useState('');
+    const [isScheduling, setIsScheduling] = useState(false);
+    const [isRescheduling, setIsRescheduling] = useState(false);
+
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    const setQuickSchedule = (daysFromNow: number, timeStr: string) => {
+        const target = new Date();
+        target.setDate(target.getDate() + daysFromNow);
+        const pad = (num: number) => String(num).padStart(2, '0');
+        const dayFormatted = `${target.getFullYear()}-${pad(target.getMonth() + 1)}-${pad(target.getDate())}`;
+        setScheduleDay(dayFormatted);
+        setScheduleTime(timeStr);
+        setScheduleDate(`${dayFormatted}T${timeStr}`);
+    };
+
+    const currentScheduledDate = applications[0]?.scheduled_raffle_at;
+
     useEffect(() => {
         if (!open) {
             setIsSpinning(false);
             setHighlightedIndex(null);
             setWinner(null);
             setIsManualSelect(defaultManualMode);
+            setScheduleDate('');
+            setScheduleDay('');
+            setScheduleTime('');
+            setIsScheduling(false);
+            setIsRescheduling(false);
         } else {
-            // When opening in manual mode, pre-set the flag
             setIsManualSelect(defaultManualMode);
+            setIsRescheduling(false);
+            if (applications[0]?.scheduled_raffle_at) {
+                try {
+                    const d = new Date(applications[0].scheduled_raffle_at);
+                    const pad = (num: number) => String(num).padStart(2, '0');
+                    const dayFormatted = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+                    const timeFormatted = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+                    setScheduleDay(dayFormatted);
+                    setScheduleTime(timeFormatted);
+                    setScheduleDate(`${dayFormatted}T${timeFormatted}`);
+                } catch (e) {
+                    const today = new Date();
+                    const pad = (num: number) => String(num).padStart(2, '0');
+                    const defaultDay = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+                    setScheduleDay(defaultDay);
+                    setScheduleTime('');
+                    setScheduleDate('');
+                }
+            } else {
+                const today = new Date();
+                const pad = (num: number) => String(num).padStart(2, '0');
+                const defaultDay = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+                setScheduleDay(defaultDay);
+                setScheduleTime('');
+                setScheduleDate('');
+            }
         }
-    }, [open, defaultManualMode]);
+    }, [open, defaultManualMode, applications]);
+
+    const handleDayChange = (val: string) => {
+        setScheduleDay(val);
+        if (scheduleTime) {
+            setScheduleDate(`${val}T${scheduleTime}`);
+        } else {
+            setScheduleDate(val);
+        }
+    };
+
+    const handleTimeChange = (val: string) => {
+        setScheduleTime(val);
+        if (scheduleDay) {
+            setScheduleDate(`${scheduleDay}T${val}`);
+        }
+    };
+
+    const handleSaveSchedule = () => {
+        if (!scheduleDate) return;
+        setIsScheduling(true);
+
+        const stallId = applications[0]?.stall_id;
+
+        router.post(
+            route('market-supervisor.rental-applications.schedule-raffle'),
+            {
+                stall_id: stallId,
+                scheduled_raffle_at: scheduleDate,
+            },
+            {
+                onSuccess: () => {
+                    setIsScheduling(false);
+                    setIsRescheduling(false);
+                    toast.success(
+                        isRescheduling
+                            ? 'Raffle Draw Rescheduled Successfully'
+                            : 'Raffle Draw Scheduled Successfully',
+                    );
+                },
+                onError: (errors) => {
+                    setIsScheduling(false);
+                    const errorMsg =
+                        Object.values(errors)[0] ||
+                        'Failed to schedule raffle draw.';
+                    toast.error(errorMsg);
+                },
+            },
+        );
+    };
 
     if (!applications || applications.length < 2) {
         return null;
@@ -256,6 +362,174 @@ export function RaffleDrawModal({
                             })}
                         </div>
                     </div>
+
+                    {/* Schedule Raffle Section */}
+                    {!winner && !isSpinning && (
+                        <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700/85 space-y-3 shadow-2xs">
+                            <div className="flex items-center justify-between">
+                                <h5 className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                                    <Calendar className="w-4 h-4 text-blue-600" />{' '}
+                                    Schedule Raffle Event
+                                </h5>
+                                {currentScheduledDate && isRescheduling && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsRescheduling(false)}
+                                        className="text-[11px] font-bold text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 underline cursor-pointer"
+                                    >
+                                        Cancel Rescheduling
+                                    </button>
+                                )}
+                            </div>
+
+                            {currentScheduledDate && !isRescheduling ? (
+                                /* Locked Read-Only State */
+                                <div className="p-3.5 rounded-lg bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <div className="flex items-center gap-3">
+                                        <div className="p-2 rounded-lg bg-blue-600 text-white shrink-0">
+                                            <CalendarCheck className="w-5 h-5" />
+                                        </div>
+                                        <div>
+                                            <p className="text-xs font-black text-blue-950 dark:text-blue-100">
+                                                Confirmed Raffle Schedule
+                                            </p>
+                                            <p className="text-xs font-extrabold text-blue-700 dark:text-blue-300 mt-0.5">
+                                                {new Date(
+                                                    currentScheduledDate,
+                                                ).toLocaleString('en-US', {
+                                                    weekday: 'short',
+                                                    month: 'long',
+                                                    day: 'numeric',
+                                                    year: 'numeric',
+                                                    hour: 'numeric',
+                                                    minute: '2-digit',
+                                                    hour12: true,
+                                                })}
+                                            </p>
+                                            <p className="text-[10px] text-blue-600/80 dark:text-blue-400/80 font-medium">
+                                                Status: Locked • Competing
+                                                vendors notified
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => setIsRescheduling(true)}
+                                        className="border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/60 font-bold text-xs h-8 px-3 shrink-0 rounded-lg cursor-pointer transition-colors"
+                                    >
+                                        <Edit3 className="w-3.5 h-3.5 mr-1.5" />
+                                        Reschedule Event
+                                    </Button>
+                                </div>
+                            ) : (
+                                /* Unlocked Edit / Initial Schedule State */
+                                <div className="space-y-2.5 pt-1">
+                                    {isRescheduling ? (
+                                        <div className="p-2 rounded bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/50 text-[11px] font-medium text-amber-800 dark:text-amber-300">
+                                            ⚠️ Rescheduling will update the
+                                            event date and send an updated
+                                            notification to competing vendors.
+                                        </div>
+                                    ) : (
+                                        <p className="text-[11px] text-slate-500">
+                                            No raffle event scheduled yet.
+                                            Setting a date will lock the
+                                            schedule and notify all competing
+                                            vendors.
+                                        </p>
+                                    )}
+
+                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                        <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
+                                            Quick Presets:
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setQuickSchedule(1, '10:00')
+                                            }
+                                            className="px-2 py-0.5 text-[10px] font-bold rounded bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 transition-colors"
+                                        >
+                                            Tomorrow 10 AM
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setQuickSchedule(2, '14:00')
+                                            }
+                                            className="px-2 py-0.5 text-[10px] font-bold rounded bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 transition-colors"
+                                        >
+                                            In 2 Days 2 PM
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setQuickSchedule(7, '10:00')
+                                            }
+                                            className="px-2 py-0.5 text-[10px] font-bold rounded bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 transition-colors"
+                                        >
+                                            Next Week 10 AM
+                                        </button>
+                                    </div>
+
+                                    <div className="flex flex-col sm:flex-row items-end gap-3">
+                                        <div className="flex-1 grid grid-cols-2 gap-3 w-full">
+                                            <div className="flex flex-col gap-1">
+                                                <label className="text-[10px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                                    Raffle Date
+                                                </label>
+                                                <input
+                                                    type="date"
+                                                    min={todayStr}
+                                                    value={scheduleDay}
+                                                    onChange={(e) =>
+                                                        handleDayChange(
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                    className="w-full text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 h-9 focus:outline-none focus:ring-1 focus:ring-blue-500 text-slate-900 dark:text-white"
+                                                />
+                                            </div>
+                                            <div className="flex flex-col gap-1">
+                                                <label className="text-[10px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                                    Raffle Time
+                                                </label>
+                                                <input
+                                                    type="time"
+                                                    value={scheduleTime}
+                                                    onChange={(e) =>
+                                                        handleTimeChange(
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                    className="w-full text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg px-3 h-9 focus:outline-none focus:ring-1 focus:ring-blue-500 text-slate-900 dark:text-white"
+                                                />
+                                            </div>
+                                        </div>
+                                        <Button
+                                            type="button"
+                                            onClick={handleSaveSchedule}
+                                            disabled={
+                                                !scheduleDay ||
+                                                !scheduleTime ||
+                                                isScheduling
+                                            }
+                                            className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs h-9 px-5 shrink-0 rounded-lg cursor-pointer transition-colors w-full sm:w-auto"
+                                        >
+                                            {isScheduling
+                                                ? 'Saving...'
+                                                : isRescheduling
+                                                  ? 'Update Schedule'
+                                                  : 'Save Schedule'}
+                                        </Button>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    )}
 
                     {/* Winner Confirmation Card */}
                     {winner && (

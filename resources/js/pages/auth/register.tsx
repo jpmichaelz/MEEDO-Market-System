@@ -19,11 +19,6 @@ const steps = [
 ];
 
 export default function Register() {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const [serverErrors, setServerErrors] = useState<Record<string, string>>(
-        {},
-    );
-
     const {
         currentStep,
         nextStep,
@@ -58,6 +53,7 @@ export default function Register() {
         loiError,
         handleLoiFileChange,
         isLoadingLocations,
+        serverErrors,
     } = useRegisterForm();
 
     return (
@@ -191,7 +187,7 @@ export default function Register() {
                         loiFile={loiFile}
                         loiFileName={loiFileName}
                         onLoiFileChange={handleLoiFileChange}
-                        loiError={loiError}
+                        loiError={loiError || serverErrors.loi_file}
                         prevStep={prevStep}
                         nextStep={nextStep}
                     />

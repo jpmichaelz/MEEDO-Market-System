@@ -74,6 +74,7 @@ class ShowRentalApplicationController extends Controller
                 'submittedBy' => $application->vendor?->first_name.' '.$application->vendor?->last_name ?? 'Unknown',
                 'reviewedBy' => $application->reviewed_by,
                 'reviewDate' => $application->reviewed_at?->format('M d, Y'),
+                'rejection_reason' => $application->rejection_reason,
                 'notes' => $application->notes,
             ]);
         }

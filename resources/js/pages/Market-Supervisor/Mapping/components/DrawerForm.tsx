@@ -64,8 +64,10 @@ export default function DrawerForm({
         if (!hasContent(formData.establishment)) return false;
 
         // Check section requirement for public_market
-        if (formData.establishment === 'public_market' && !formData.section_id)
-            return false;
+        const isPublicMarket =
+            formData.establishment === 'public_market' ||
+            currentEstablishment === 'public_market';
+        if (isPublicMarket && !formData.section_id) return false;
 
         // Check rental rate - allow 0, undefined, or positive numbers
         const rate = formData.rental_rate;
@@ -336,7 +338,8 @@ export default function DrawerForm({
                                 )}
                             </div>
 
-                            {formData.establishment === 'public_market' && (
+                            {(formData.establishment === 'public_market' ||
+                                currentEstablishment === 'public_market') && (
                                 <div className="col-span-2">
                                     <label className="mb-2 block text-sm font-bold text-gray-700 dark:text-gray-300">
                                         Section{' '}

@@ -20,6 +20,7 @@ export interface MobileTableAction<T = Record<string, unknown>> {
     onClick: (item: T, event?: React.MouseEvent) => void;
     variant?: 'ghost' | 'destructive' | 'default';
     className?: string;
+    show?: (item: T) => boolean;
 }
 
 export interface MobileTableStatus<T = Record<string, unknown>> {
@@ -169,6 +170,9 @@ export function MobileViewTable<T extends Record<string, unknown>>({
                                 </div>
                                 <div className="flex gap-1">
                                     {actions.map((action) => {
+                                        if (action.show && !action.show(item)) {
+                                            return null;
+                                        }
                                         const Icon = action.icon;
                                         return (
                                             <Button

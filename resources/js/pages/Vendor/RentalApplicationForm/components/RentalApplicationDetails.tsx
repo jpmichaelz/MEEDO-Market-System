@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from 'framer-motion';
 import type { RentalApplicationData, Stall } from '../types';
 import PersonalInfoStep from './Steps/PersonalInfoStep';
 import ProcessingStep from './Steps/ProcessingStep';
@@ -28,17 +29,23 @@ export default function RentalApplicationDetails({
         onInputChange?.(field, value);
     };
 
-    const renderStep = () => {
-        switch (currentStep) {
-            case 1:
-                return (
+    return (
+        <AnimatePresence mode="wait">
+            <motion.div
+                key={currentStep}
+                initial={{ opacity: 0, x: 15, scale: 0.99 }}
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                exit={{ opacity: 0, x: -15, scale: 0.99 }}
+                transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                className="w-full"
+            >
+                {currentStep === 1 && (
                     <PersonalInfoStep
                         vendorData={vendorData}
                         onChange={handleChange}
                     />
-                );
-            case 2:
-                return (
+                )}
+                {currentStep === 2 && (
                     <StallSelectionStep
                         stalls={stalls}
                         selectedStall={vendorData?.selectedStall}
@@ -47,15 +54,10 @@ export default function RentalApplicationDetails({
                         }
                         onMapInteraction={onMapInteraction}
                     />
-                );
-            case 3:
-                return <ReviewStep vendorData={vendorData} />;
-            case 4:
-                return <ProcessingStep />;
-            default:
-                return null;
-        }
-    };
-
-    return <>{renderStep()}</>;
+                )}
+                {currentStep === 3 && <ReviewStep vendorData={vendorData} />}
+                {currentStep === 4 && <ProcessingStep />}
+            </motion.div>
+        </AnimatePresence>
+    );
 }

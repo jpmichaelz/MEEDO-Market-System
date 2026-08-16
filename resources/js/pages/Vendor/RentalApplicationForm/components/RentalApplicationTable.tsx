@@ -126,6 +126,29 @@ export default function RentalApplicationTable({
                                                 {application.stallLocation}
                                             </span>
                                         </div>
+
+                                        {application.scheduled_raffle_at && (
+                                            <div className="mt-1.5 text-[10px] leading-snug text-purple-700 dark:text-purple-300 font-semibold bg-purple-50/50 dark:bg-purple-950/20 px-2 py-1 rounded border border-purple-100 dark:border-purple-900/40">
+                                                A digital raffle for Stall #
+                                                {application.stallNumber} is
+                                                scheduled on{' '}
+                                                {new Date(
+                                                    application.scheduled_raffle_at,
+                                                ).toLocaleDateString('en-US', {
+                                                    month: 'short',
+                                                    day: 'numeric',
+                                                    year: 'numeric',
+                                                })}{' '}
+                                                at{' '}
+                                                {new Date(
+                                                    application.scheduled_raffle_at,
+                                                ).toLocaleTimeString('en-US', {
+                                                    hour: 'numeric',
+                                                    minute: '2-digit',
+                                                })}
+                                                .
+                                            </div>
+                                        )}
                                     </div>
                                 </TableCell>
 
@@ -141,7 +164,13 @@ export default function RentalApplicationTable({
 
                                 {/* STATUS */}
                                 <TableCell className="px-3 py-3 text-center align-middle">
-                                    {getStatusBadge(application.status)}
+                                    {application.scheduled_raffle_at ? (
+                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/40 dark:text-purple-400 dark:border-purple-900/60">
+                                            Raffle Scheduled
+                                        </span>
+                                    ) : (
+                                        getStatusBadge(application.status)
+                                    )}
                                 </TableCell>
 
                                 {/* RENT */}
@@ -257,13 +286,41 @@ export default function RentalApplicationTable({
                                     </div>
                                 </div>
                                 <div className="flex flex-col items-end gap-1.5 shrink-0">
-                                    {getStatusBadge(application.status)}
+                                    {application.scheduled_raffle_at ? (
+                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/40 dark:text-purple-400 dark:border-purple-900/60">
+                                            Raffle Scheduled
+                                        </span>
+                                    ) : (
+                                        getStatusBadge(application.status)
+                                    )}
                                     <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
                                         <Calendar className="h-3 w-3" />
                                         {application.applicationDate}
                                     </div>
                                 </div>
                             </div>
+
+                            {application.scheduled_raffle_at && (
+                                <div className="p-2.5 rounded-lg bg-purple-50/55 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/40 text-[11px] leading-relaxed text-purple-700 dark:text-purple-300 font-semibold">
+                                    A digital raffle for Stall #
+                                    {application.stallNumber} is scheduled on{' '}
+                                    {new Date(
+                                        application.scheduled_raffle_at,
+                                    ).toLocaleDateString('en-US', {
+                                        month: 'short',
+                                        day: 'numeric',
+                                        year: 'numeric',
+                                    })}{' '}
+                                    at{' '}
+                                    {new Date(
+                                        application.scheduled_raffle_at,
+                                    ).toLocaleTimeString('en-US', {
+                                        hour: 'numeric',
+                                        minute: '2-digit',
+                                    })}
+                                    .
+                                </div>
+                            )}
 
                             {/* Rent & Details Grid */}
                             <div className="p-3 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-900/40 flex items-center justify-between">

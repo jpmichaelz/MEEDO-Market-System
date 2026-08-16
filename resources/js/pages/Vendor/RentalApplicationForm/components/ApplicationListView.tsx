@@ -37,8 +37,7 @@ const getStatusBadge = (status: string) => {
         pending: 'Pending',
     };
 
-    const label =
-        labelMap[status?.toLowerCase()] || status || 'Pending';
+    const label = labelMap[status?.toLowerCase()] || status || 'Pending';
 
     return (
         <span
@@ -130,7 +129,8 @@ export default function ApplicationListView({
                                 Rental Applications
                             </h1>
                             <p className="text-xs text-blue-100/90 mt-0.5">
-                                View and manage your stall rental application submissions.
+                                View and manage your stall rental application
+                                submissions.
                             </p>
                         </div>
                     </div>

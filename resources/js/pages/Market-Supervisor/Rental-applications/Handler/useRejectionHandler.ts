@@ -53,7 +53,7 @@ export function useRejectionHandler({ onSuccess }: UseRejectionHandlerProps = {}
 
         try {
             await router.patch(
-                route('market-supervisor.rental-applications.update', pendingRejection.application_id),
+                route('market-supervisor.rental-applications.reject', pendingRejection.application_id),
                 {
                     application_status: 'rejected',
                     rejection_reason: rejectionReason.trim(),

@@ -22,8 +22,20 @@ class ViewRentalApplicationsController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        // Get all rental applications with eager loaded relationships
+        // Compute conflict groups: stalls with 2+ pending or under_review applications
+        $conflictGroupsQuery = RentalApplication::with(['vendor', 'stall.establishment'])
+            ->whereIn('application_status', ['pending', 'under_review'])
+            ->get()
+            ->groupBy('stall_id')
+            ->filter(fn ($apps) => $apps->count() >= 2);
+
+        $conflictStallIds = $conflictGroupsQuery->keys()->toArray();
+
+        // Get rental applications with eager loaded relationships (excluding conflict stalls)
         $applications = RentalApplication::with(['vendor.user', 'stall.section', 'stall.establishment'])
+            ->when(! empty($conflictStallIds), function ($query) use ($conflictStallIds) {
+                $query->whereNotIn('stall_id', $conflictStallIds);
+            })
             ->orderBy('submitted_at', 'desc')
             ->paginate(10);
 
@@ -36,6 +48,7 @@ class ViewRentalApplicationsController extends Controller
                 'reviewed_at' => $app->reviewed_at,
                 'reviewed_by' => $app->reviewed_by,
                 'rejection_reason' => $app->rejection_reason,
+                'scheduled_raffle_at' => $app->scheduled_raffle_at ? $app->scheduled_raffle_at->toIso8601String() : null,
                 'notes' => $app->notes,
                 'vendor' => [
                     'vendor_id' => $app->vendor->vendor_id,
@@ -67,12 +80,7 @@ class ViewRentalApplicationsController extends Controller
 
         $applications->setCollection($transformed);
 
-        // Compute conflict groups: stalls with 2+ pending or under_review applications
-        $conflictGroups = RentalApplication::with(['vendor', 'stall.establishment'])
-            ->whereIn('application_status', ['pending', 'under_review'])
-            ->get()
-            ->groupBy('stall_id')
-            ->filter(fn ($apps) => $apps->count() >= 2)
+        $conflictGroups = $conflictGroupsQuery
             ->map(function ($apps, $stallId) {
                 $firstApp = $apps->first();
 
@@ -83,8 +91,10 @@ class ViewRentalApplicationsController extends Controller
                     'competing_count' => $apps->count(),
                     'applications' => $apps->map(fn ($app) => [
                         'application_id' => $app->application_id,
+                        'stall_id' => $app->stall_id,
                         'application_status' => $app->application_status,
                         'submitted_at' => $app->submitted_at,
+                        'scheduled_raffle_at' => $app->scheduled_raffle_at ? $app->scheduled_raffle_at->toIso8601String() : null,
                         'notes' => $app->notes,
                         'vendor' => [
                             'vendor_id' => $app->vendor->vendor_id,

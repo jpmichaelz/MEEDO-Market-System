@@ -1,4 +1,3 @@
-import { LoadingAndErrorState } from '@/components/ui/loading';
 import { ESTABLISHMENT_MAPS } from '@/utils/stallStatus';
 import axios from 'axios';
 import { useEffect, useMemo, useState } from 'react';
@@ -91,18 +90,6 @@ const MapContent: React.FC<MapContentProps> = ({
                     position={markerPos || undefined}
                     isVisible={!!selectedStall}
                 />
-
-                {/* Checking indicator */}
-                {checkingStall && (
-                    <div className="absolute top-4 right-4 bg-blue-50 dark:bg-blue-950/80 border border-blue-200 dark:border-blue-800 rounded-lg p-3 z-40 shadow-md">
-                        <div className="flex items-center gap-2">
-                            <div className="animate-spin rounded-full h-4 w-4 border-2 border-blue-600 border-t-transparent"></div>
-                            <span className="text-sm text-blue-700 dark:text-blue-300 font-medium">
-                                Checking availability...
-                            </span>
-                        </div>
-                    </div>
-                )}
             </TransformComponent>
         </>
     );
@@ -233,12 +220,7 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
     ]);
 
     return (
-        <LoadingAndErrorState
-            isLoading={!isFullyLoaded}
-            error={error}
-            loadingMessage="Loading stall data..."
-            className="min-h-[500px] bg-gray-50 dark:bg-gray-900 rounded-xl p-4 transition-colors duration-300"
-        >
+        <>
             {/* Hover Tooltip Overlay */}
             <MapTooltip
                 hoveredCellId={hoveredCellId}
@@ -335,7 +317,7 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
                 {/* Map Viewport Container */}
                 <div
                     ref={mapRef}
-                    className="h-[55vh] min-h-[400px] max-h-[700px] p-2 relative overflow-hidden bg-slate-100 dark:bg-gray-900/90 rounded-b-xl"
+                    className="h-[60vh] min-h-[460px] max-h-[780px] p-2 relative overflow-hidden bg-slate-100 dark:bg-gray-900/90 rounded-b-xl"
                 >
                     <TransformWrapper
                         minScale={0.3}
@@ -374,7 +356,7 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
                     />
                 )}
             </VendorDrawer>
-        </LoadingAndErrorState>
+        </>
     );
 };
 

@@ -177,7 +177,7 @@ export default function RegisterContact({
                             }`}
                         />
                     </div>
-                    <InputError message={errors.email} />
+                    <InputError message={errors.email || formErrors.email} className="mt-1" />
                 </section>
 
                 {/* Phone Number */}
@@ -221,7 +221,7 @@ export default function RegisterContact({
                             {phoneError}
                         </p>
                     )}
-                    <InputError message={errors.contact_number} />
+                    <InputError message={errors.contact_number} className="mt-1" />
                 </section>
 
                 <section

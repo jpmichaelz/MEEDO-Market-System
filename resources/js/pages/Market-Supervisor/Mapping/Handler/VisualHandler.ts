@@ -61,6 +61,11 @@ export const useSvgInteractionHandler = (config: SvgInteractionConfig) => {
             // Hover listener
             svgDoc.addEventListener('mousemove', (event) => {
                 const target = event.target as SVGElement;
+                if (target.tagName.toLowerCase() !== 'rect') {
+                    if (setHoveredCellId) setHoveredCellId(null);
+                    return;
+                }
+
                 const cellElement = target.closest('[data-cell-id]');
                 if (!cellElement) {
                     if (setHoveredCellId) setHoveredCellId(null);
@@ -115,11 +120,18 @@ export const useSvgInteractionHandler = (config: SvgInteractionConfig) => {
                 if (setHoveredCellId) setHoveredCellId(null);
             });
 
-            // Click listener
+            // Click listener — strictly restrict interaction to <rect> shapes
             svgDoc.addEventListener('click', async (event) => {
                 event.stopPropagation();
 
                 const target = event.target as SVGElement;
+                if (target.tagName.toLowerCase() !== 'rect') {
+                    if (!isBulkEditModeRef.current) {
+                        clearSelection();
+                    }
+                    return;
+                }
+
                 const cellElement = target.closest('[data-cell-id]');
 
                 if (!cellElement) {
@@ -245,7 +257,7 @@ export const useSvgInteractionHandler = (config: SvgInteractionConfig) => {
                     if (!rect) return;
 
                     svgElementsRef.current?.set(id, el);
-                    (el as HTMLElement).style.cursor = 'pointer';
+                    (rect as unknown as HTMLElement).style.cursor = 'pointer';
 
                     const stallData = currentStallMap ? currentStallMap.get(id) : undefined;
                     if (stallData) {

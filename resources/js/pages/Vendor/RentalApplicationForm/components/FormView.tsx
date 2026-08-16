@@ -51,6 +51,7 @@ export default function FormView({
 
     useEffect(() => {
         saveFormProgress(currentStep, formData, isSubmitted);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }, [currentStep, formData, isSubmitted]);
 
     // If submitted, show success state while redirect happens
@@ -68,8 +69,12 @@ export default function FormView({
             <Head title="Rental Application" />
 
             <div className="p-2 sm:p-4 md:p-6 bg-[#F1F5F9] dark:bg-[#0B0F17] min-h-screen text-slate-900 dark:text-slate-100 transition-colors duration-300">
-                <div className="max-w-6xl mx-auto space-y-4">
-                    <div className="bg-white/90 dark:bg-[#111622] rounded-xl sm:rounded-2xl shadow-xs border border-slate-200/90 dark:border-slate-800 p-3 sm:p-6 space-y-4">
+                <div className={`mx-auto space-y-4 transition-all duration-300 ${currentStep === 2 ? 'max-w-[1600px]' : 'max-w-6xl'}`}>
+                    <div className={`transition-all duration-300 space-y-4 ${
+                        currentStep === 2
+                            ? 'bg-transparent border-0 p-0 shadow-none'
+                            : 'bg-white/90 dark:bg-[#111622] rounded-xl sm:rounded-2xl shadow-xs border border-slate-200/90 dark:border-slate-800 p-3 sm:p-6'
+                    }`}>
                         {/* Header Banner */}
                         <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white rounded-xl p-4 sm:p-5 shadow-sm border border-blue-500/30 relative overflow-hidden">
                             <div className="relative z-10 text-center">
@@ -83,14 +88,16 @@ export default function FormView({
                         </div>
 
                         {/* Stepper */}
-                        <HorizontalStepper
-                            currentStep={isSubmitted ? 5 : currentStep}
-                            isSubmitted={isSubmitted}
-                        />
+                        <div className={currentStep === 2 ? 'bg-white/90 dark:bg-[#111622] rounded-xl p-3 sm:p-4 border border-slate-200/90 dark:border-slate-800 shadow-xs' : ''}>
+                            <HorizontalStepper
+                                currentStep={isSubmitted ? 5 : currentStep}
+                                isSubmitted={isSubmitted}
+                            />
+                        </div>
 
                         {/* Form Body */}
                         <div className="mt-2 flex flex-col">
-                            <div className="bg-slate-50/80 dark:bg-[#161C2A] rounded-xl border border-slate-200/70 dark:border-slate-800/80 flex-1 p-2 sm:p-4">
+                            <div className={`flex-1 rounded-xl transition-all duration-300 ${currentStep === 2 ? 'p-0 bg-transparent border-0' : 'bg-slate-50/80 dark:bg-[#161C2A] border border-slate-200/70 dark:border-slate-800/80 p-2 sm:p-4'}`}>
                                 <RentalApplicationDetails
                                     currentStep={currentStep}
                                     vendorData={formData}
@@ -101,13 +108,17 @@ export default function FormView({
                             </div>
 
                             {/* Navigation toolbar - Mobile optimized */}
-                            <div className="flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-3 mt-4 pt-4 border-t border-slate-200/80 dark:border-slate-800 flex-shrink-0">
+                            <div className={`flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-3 mt-4 pt-4 flex-shrink-0 ${
+                                currentStep === 2
+                                    ? 'bg-white/90 dark:bg-[#111622] p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-xs'
+                                    : 'border-t border-slate-200/80 dark:border-slate-800'
+                            }`}>
                                 <div className="w-full sm:w-auto">
                                     <Button
                                         type="button"
                                         variant="outline"
                                         onClick={onBackToList}
-                                        className="flex items-center justify-center gap-2 w-full sm:w-auto text-xs sm:text-sm font-medium border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer h-10 sm:h-9"
+                                        className="flex items-center justify-center gap-2 w-full sm:w-auto text-xs sm:text-sm font-semibold border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer h-12 sm:h-10"
                                     >
                                         <ArrowLeft className="w-4 h-4" />
                                         <span>Back to List</span>
@@ -121,7 +132,7 @@ export default function FormView({
                                             variant="outline"
                                             onClick={prevStep}
                                             disabled={isSubmitting}
-                                            className="flex-1 sm:flex-none text-xs sm:text-sm font-medium min-w-0 sm:min-w-[120px] border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer h-10 sm:h-9"
+                                            className="flex-1 sm:flex-none text-xs sm:text-sm font-semibold min-w-0 sm:min-w-[120px] border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer h-12 sm:h-10"
                                         >
                                             Previous
                                         </Button>
@@ -134,7 +145,7 @@ export default function FormView({
                                             disabled={
                                                 !isStepValid() || isSubmitting
                                             }
-                                            className="flex-1 sm:flex-none text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white min-w-0 sm:min-w-[130px] cursor-pointer shadow-xs h-10 sm:h-9"
+                                            className="flex-1 sm:flex-none text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white min-w-0 sm:min-w-[130px] cursor-pointer shadow-xs h-12 sm:h-10"
                                         >
                                             Next Step
                                         </Button>
@@ -145,7 +156,7 @@ export default function FormView({
                                             disabled={
                                                 isSubmitting || !isStepValid()
                                             }
-                                            className="flex-1 sm:flex-none text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white min-w-0 sm:min-w-[150px] cursor-pointer shadow-xs h-10 sm:h-9"
+                                            className="flex-1 sm:flex-none text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white min-w-0 sm:min-w-[150px] cursor-pointer shadow-xs h-12 sm:h-10"
                                         >
                                             {isSubmitting
                                                 ? 'Submitting...'

@@ -17,6 +17,9 @@ use App\Http\Controllers\MarketSupervisor\DashboardController as MarketSuperviso
 use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentController;
 use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentReportsController;
 use App\Http\Controllers\MarketSupervisor\PaymentController\RentBillController;
+use App\Http\Controllers\MarketSupervisor\RentalApplication\ApproveRentalApplicationController;
+use App\Http\Controllers\MarketSupervisor\RentalApplication\RejectRentalApplicationController;
+use App\Http\Controllers\MarketSupervisor\RentalApplication\ScheduleRaffleController;
 use App\Http\Controllers\MarketSupervisor\RentalApplication\UpdateRentalApplicationController;
 use App\Http\Controllers\MarketSupervisor\RentalApplication\ViewRentalApplicationsController;
 use App\Http\Controllers\MarketSupervisor\StallMappingController;
@@ -205,9 +208,11 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
     Route::get('stall-mapping', [StallMappingController::class, 'index'])->name('stall-mapping');
     Route::get('stall-mapping/vendor-payment/{userId}', [StallMappingController::class, 'getVendorPayment'])->name('stall-mapping.vendor-payment');
 
-    // Rental Applications
     Route::get('rental-applications', ViewRentalApplicationsController::class)->name('rental-applications.index');
     Route::patch('rental-applications/{id}', [UpdateRentalApplicationController::class, '__invoke'])->name('rental-applications.update');
+    Route::patch('rental-applications/{id}/approve', ApproveRentalApplicationController::class)->name('rental-applications.approve');
+    Route::patch('rental-applications/{id}/reject', RejectRentalApplicationController::class)->name('rental-applications.reject');
+    Route::post('rental-applications/schedule-raffle', ScheduleRaffleController::class)->name('rental-applications.schedule-raffle');
 
     // Walk-in Feature
     Route::get('walk-in/export', [WalkInController::class, 'export'])->name('walk-in.export');

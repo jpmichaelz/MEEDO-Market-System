@@ -23,6 +23,7 @@ export const createInitialFormData = (
         contact_number: vendorData?.contact_number || '',
         selectedStall: '', // Always start with no selection to prevent auto-selection
         hasInteractedWithMap: false,
+        isConfirmed: 'false',
     };
 };
 
@@ -94,7 +95,8 @@ export const validateStep = (
             hasCivilStatus &&
             hasOccupation &&
             hasIncome &&
-            hasContact
+            hasContact &&
+            formData.isConfirmed === 'true'
         );
     }
     if (step === 2) {
@@ -167,5 +169,6 @@ export const resetFormData = (
         contact_number: vendorData?.contact_number || '',
         selectedStall: '', // Always clear selection on reset
         hasInteractedWithMap: false,
+        isConfirmed: 'false',
     };
 };

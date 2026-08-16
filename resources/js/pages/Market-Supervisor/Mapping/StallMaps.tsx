@@ -13,7 +13,7 @@ import OccupancySummaryBar from './components/OccupancySummaryBar';
 import StallDrawer from './components/StallDrawer';
 import { useStallMapping } from './hooks/useStallMapping';
 import type { Section, Stall } from './types';
-import { ESTABLISHMENT_MAPS } from './types';
+import { ESTABLISHMENT_MAPS, ESTABLISHMENT_SVG_DIMENSIONS } from './types';
 
 const breadcrumbs = [
     { title: 'Stall Mapping', href: '/market-supervisor/mapping' },
@@ -49,7 +49,7 @@ export default function StallMap({
         );
     }, [initialStalls, selectedEstablishment]);
 
-    // Get current map based on selected establishment
+    // Get current map + natural SVG dimensions based on selected establishment
     const currentMap = useMemo(() => {
         if (selectedEstablishment === 'all') {
             return ESTABLISHMENT_MAPS.public_gymnasium; // Default to public gymnasium
@@ -61,10 +61,65 @@ export default function StallMap({
         );
     }, [selectedEstablishment]);
 
+    /**
+     * Calculate the initial zoom and minimum zoom for the map container.
+     *
+     * For small SVGs (gymnasium ~2000px): start at scale 1, user zooms in for detail.
+     * For large SVGs (public market ~15000px): start zoomed OUT to fit the full
+     * overview in the container — exactly like Google Maps opening on a city.
+     * Users can then zoom in to individual stalls.
+     *
+     * Container height is ~73vh ≈ 600px on most screens.
+     * Container width is roughly window.innerWidth minus sidebar (~1000px).
+     */
+    const mapZoomParams = useMemo(() => {
+        const effective =
+            selectedEstablishment === 'all'
+                ? 'public_gymnasium'
+                : selectedEstablishment;
+        const dims = ESTABLISHMENT_SVG_DIMENSIONS[effective];
+
+        if (!dims) {
+            // Unknown establishment — use safe defaults
+            return { initialScale: 1, minScale: 0.1, svgNaturalWidth: undefined, svgNaturalHeight: undefined };
+        }
+
+        // Estimate the visible container dimensions (sidebar ~56px, padding ~20px)
+        const containerW = Math.max(600, (typeof window !== 'undefined' ? window.innerWidth : 1200) - 80);
+        const containerH = Math.max(400, (typeof window !== 'undefined' ? window.innerHeight * 0.73 : 600));
+
+        // Scale needed to fit the FULL SVG into the container (fit-overview)
+        const scaleToFitW = containerW / dims.width;
+        const scaleToFitH = containerH / dims.height;
+        const fitScale = Math.min(scaleToFitW, scaleToFitH);
+
+        // For small maps (fit already >= 0.8): start at 1 (full detail)
+        // For large maps: start at fitScale so user sees the whole floor plan first
+        const initialScale = fitScale >= 0.8 ? 1 : parseFloat(fitScale.toFixed(3));
+
+        // minScale = slightly smaller than fit so user can zoom out a bit more
+        const minScale = parseFloat((fitScale * 0.6).toFixed(3));
+
+        return {
+            initialScale,
+            minScale: Math.max(minScale, 0.01),
+            svgNaturalWidth: dims.width,
+            svgNaturalHeight: dims.height,
+        };
+    }, [selectedEstablishment]);
+
     const [searchQuery, setSearchQuery] = useState<string>('');
     const [activeStatusFilter, setActiveStatusFilter] = useState<string | null>(
         null,
     );
+    const [selectedSectionId, setSelectedSectionId] = useState<number | null>(
+        null,
+    );
+
+    // Reset section filter when establishment changes
+    useEffect(() => {
+        setSelectedSectionId(null);
+    }, [selectedEstablishment]);
 
     const {
         selectedStall,
@@ -115,7 +170,7 @@ export default function StallMap({
         return stallMap.get(hoveredCellId) || null;
     }, [hoveredCellId, stallMap]);
 
-    // Handle search query and status filter on SVG elements
+    // Handle search query, status filter, and section filter on SVG elements
     useMemo(() => {
         if (!svgElementsRef.current) return;
         const query = searchQuery.trim().toLowerCase();
@@ -147,9 +202,12 @@ export default function StallMap({
             const isMatchStatus =
                 !activeStatusFilter || effectiveStatus === activeStatusFilter;
 
-            if (isMatchSearch && isMatchStatus) {
+            const isMatchSection =
+                !selectedSectionId || stallData?.section_id === selectedSectionId;
+
+            if (isMatchSearch && isMatchStatus && isMatchSection) {
                 rect.style.opacity = '1';
-                if (query || activeStatusFilter) {
+                if (query || activeStatusFilter || selectedSectionId) {
                     rect.style.filter =
                         'drop-shadow(0 0 6px rgba(59, 130, 246, 0.9))';
                     rect.style.strokeWidth = '2';
@@ -164,6 +222,7 @@ export default function StallMap({
     }, [
         searchQuery,
         activeStatusFilter,
+        selectedSectionId,
         stallMap,
         occupiedStalls,
         svgElementsRef,
@@ -205,6 +264,9 @@ export default function StallMap({
                         setIsBulkEditModalOpen={setIsBulkEditModalOpen}
                         searchQuery={searchQuery}
                         setSearchQuery={setSearchQuery}
+                        sections={sections}
+                        selectedSectionId={selectedSectionId}
+                        setSelectedSectionId={setSelectedSectionId}
                     />
 
                     {/* Occupancy KPI Summary Bar */}
@@ -260,6 +322,11 @@ export default function StallMap({
                                 handleSvgLoad={handleSvgLoad}
                                 markerPos={markerPos}
                                 selectedStall={selectedStall}
+                                initialScale={mapZoomParams.initialScale}
+                                minScale={mapZoomParams.minScale}
+                                svgNaturalWidth={mapZoomParams.svgNaturalWidth}
+                                svgNaturalHeight={mapZoomParams.svgNaturalHeight}
+                                establishmentName={selectedEstablishment}
                             />
                         )}
                     </div>

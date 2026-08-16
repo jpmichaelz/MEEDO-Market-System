@@ -56,6 +56,7 @@ export interface RentalApplicationData {
     contact_number: string;
     selectedStall: string;
     hasInteractedWithMap: boolean;
+    isConfirmed?: string;
 }
 
 export interface RentalApplicationModalProps {
@@ -92,6 +93,7 @@ export interface RentalApplication {
     reviewedBy?: string;
     reviewDate?: string;
     notes?: string;
+    scheduled_raffle_at?: string | null;
 }
 
 export type Application = RentalApplication;

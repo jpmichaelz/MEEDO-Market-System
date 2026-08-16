@@ -55,9 +55,6 @@ export function useRentalApplicationForm(vendorData?: RentalApplicationData) {
         setIsSubmitting(true);
 
         try {
-            // Simulate processing
-            await new Promise((resolve) => setTimeout(resolve, 2000));
-
             const submissionData = prepareSubmissionData(formData);
             const isSessionValid = await ApiHandler.refreshSession();
             

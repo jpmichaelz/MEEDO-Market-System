@@ -72,6 +72,7 @@ export const MODAL_OFFSET = 16;
 
 import {
     ESTABLISHMENT_MAPS,
+    ESTABLISHMENT_SVG_DIMENSIONS,
     STALL_STATUS,
     STATUS_COLORS,
     type StallColors,
@@ -81,6 +82,7 @@ import {
 
 export {
     ESTABLISHMENT_MAPS,
+    ESTABLISHMENT_SVG_DIMENSIONS,
     STALL_STATUS,
     STATUS_COLORS,
     applyStallStyling,

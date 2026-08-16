@@ -26,11 +26,13 @@ class RentalApplication extends Model
         'reviewed_by',
         'rejection_reason',
         'notes',
+        'scheduled_raffle_at',
     ];
 
     protected $casts = [
         'submitted_at' => 'datetime',
         'reviewed_at' => 'datetime',
+        'scheduled_raffle_at' => 'datetime',
     ];
 
     /**

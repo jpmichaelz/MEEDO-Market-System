@@ -149,7 +149,7 @@ class UpdateRentalApplicationController extends Controller
         }
 
         // Log that we successfully updated everything
-        Log::info('Rental application updated successfully');
+        Log::info('Rental application updated successfully');   
 
         // Go back to the previous page (no flash message to avoid duplicates)
         return back();

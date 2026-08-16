@@ -330,18 +330,66 @@ export default function PendingApproval({
                         <div className="space-y-6">
                             {/* Status Alert Banner */}
                             {isRejected ? (
-                                <div className="bg-red-50 border border-red-200 rounded-2xl p-5 flex items-start gap-4 shadow-xs">
-                                    <div className="p-3 bg-red-100 text-red-600 rounded-xl shrink-0">
-                                        <ShieldAlert className="h-6 w-6" />
+                                <div className="space-y-4">
+                                    <div className="bg-red-50 border border-red-200/80 rounded-2xl p-5 flex items-start gap-4 shadow-xs">
+                                        <div className="p-3 bg-red-100 text-red-600 rounded-xl shrink-0">
+                                            <ShieldAlert className="h-6 w-6" />
+                                        </div>
+                                        <div className="space-y-1.5">
+                                            <h2 className="text-base font-bold text-red-900">
+                                                Letter of Intent (LOI) Rejected
+                                            </h2>
+                                            <p className="text-xs sm:text-sm font-semibold text-red-800 leading-relaxed">
+                                                Reason for rejection:
+                                            </p>
+                                            <div className="bg-white/80 dark:bg-slate-900/40 rounded-xl p-3 border border-red-200/50 text-xs text-red-700 font-mono leading-relaxed whitespace-pre-line">
+                                                {rejectionReason ||
+                                                    'No specific comments provided by the supervisor. Please upload a clear image of your official LOI document.'}
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div className="space-y-1.5">
-                                        <h2 className="text-base font-bold text-red-900">
-                                            LOI Requires Revision
-                                        </h2>
-                                        <p className="text-xs sm:text-sm text-red-700 leading-relaxed">
-                                            {rejectionReason ||
-                                                'Your submitted Letter of Intent was reviewed and requires corrections. Please re-upload a valid, clear image of your approved LOI document on the right.'}
-                                        </p>
+
+                                    {/* Guidelines Card */}
+                                    <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 space-y-3 shadow-xs">
+                                        <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                            <CheckCircle2 className="h-4 w-4 text-blue-600" />
+                                            Correction Checklist:
+                                        </h3>
+                                        <ul className="space-y-2 text-xs text-slate-600">
+                                            <li className="flex items-start gap-2">
+                                                <span className="h-1.5 w-1.5 rounded-full bg-slate-400 mt-1.5 shrink-0" />
+                                                <span>
+                                                    <strong>Legibility:</strong>{' '}
+                                                    Ensure all text, signatures,
+                                                    and stamps on your LOI are
+                                                    clear and fully readable
+                                                    (not blurry).
+                                                </span>
+                                            </li>
+                                            <li className="flex items-start gap-2">
+                                                <span className="h-1.5 w-1.5 rounded-full bg-slate-400 mt-1.5 shrink-0" />
+                                                <span>
+                                                    <strong>
+                                                        Format & Size:
+                                                    </strong>{' '}
+                                                    The upload must be an image
+                                                    file (JPG, JPEG, or PNG) and
+                                                    under 5MB in size.
+                                                </span>
+                                            </li>
+                                            <li className="flex items-start gap-2">
+                                                <span className="h-1.5 w-1.5 rounded-full bg-slate-400 mt-1.5 shrink-0" />
+                                                <span>
+                                                    <strong>
+                                                        Details Match:
+                                                    </strong>{' '}
+                                                    Verify that the name and
+                                                    details on the LOI match
+                                                    your registered account
+                                                    profile.
+                                                </span>
+                                            </li>
+                                        </ul>
                                     </div>
                                 </div>
                             ) : (
@@ -396,6 +444,35 @@ export default function PendingApproval({
                                         Codes
                                     </li>
                                 </ul>
+                            </div>
+
+                            {/* Offline Fallback Callout */}
+                            <div className="p-5 rounded-2xl bg-blue-50/50 border border-blue-100 text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2.5 shadow-xs">
+                                <div className="flex items-center gap-2 font-bold text-slate-900 text-sm border-b border-blue-200 pb-2">
+                                    <Info className="h-4 w-4 text-blue-600 shrink-0" />
+                                    Need Help or Offline Submission?
+                                </div>
+                                <p className="leading-relaxed text-[11px] sm:text-xs">
+                                    If you cannot upload your document or need
+                                    assistance, you can submit your Letter of
+                                    Intent physically:
+                                </p>
+                                <div className="space-y-1.5 pl-1">
+                                    <p className="text-[11px] sm:text-xs font-semibold text-slate-800 flex items-center gap-1.5">
+                                        📍 Office Location:
+                                    </p>
+                                    <p className="text-[11px] sm:text-xs text-slate-600 pl-4">
+                                        Municipal Economic Enterprise
+                                        Development Office (MEEDO), Ground
+                                        Floor, Municipal Gymnasium Building.
+                                    </p>
+                                    <p className="text-[11px] sm:text-xs font-semibold text-slate-800 flex items-center gap-1.5 mt-2">
+                                        ⏰ Operating Hours:
+                                    </p>
+                                    <p className="text-[11px] sm:text-xs text-slate-600 pl-4">
+                                        Monday to Friday, 8:00 AM – 5:00 PM
+                                    </p>
+                                </div>
                             </div>
                         </div>
 
@@ -503,6 +580,68 @@ export default function PendingApproval({
                                             </div>
                                         </div>
                                     )}
+
+                                    {/* Inline Replacement Upload Dropzone for Rejected LOIs */}
+                                    {currentLoi.approval_status ===
+                                        'rejected' && (
+                                        <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-4">
+                                            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                                                <UploadCloud className="h-4 w-4 text-blue-600" />
+                                                <span>
+                                                    Upload Revised LOI Image
+                                                </span>
+                                            </div>
+
+                                            <div
+                                                onClick={() =>
+                                                    fileInputRef.current?.click()
+                                                }
+                                                className={`border-2 border-dashed rounded-2xl p-5 text-center cursor-pointer transition-all duration-200 ${
+                                                    selectedFile
+                                                        ? 'border-blue-500 bg-blue-50/50'
+                                                        : 'border-slate-300 hover:border-blue-500 bg-slate-50 hover:bg-blue-50/20'
+                                                }`}
+                                            >
+                                                <input
+                                                    ref={fileInputRef}
+                                                    type="file"
+                                                    accept="image/jpeg,image/png,image/jpg"
+                                                    onChange={handleFileSelect}
+                                                    className="hidden"
+                                                />
+                                                <div className="flex flex-col items-center gap-1.5">
+                                                    <UploadCloud className="h-6 w-6 text-slate-400" />
+                                                    <div>
+                                                        <p className="text-xs font-semibold text-slate-800">
+                                                            {selectedFile
+                                                                ? selectedFile.name
+                                                                : 'Click to select or drag & drop replacement image'}
+                                                        </p>
+                                                        <p className="text-[10px] text-slate-500 mt-0.5">
+                                                            JPG, PNG, or JPEG
+                                                            (Max 5MB)
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {selectedFile && (
+                                                <Button
+                                                    onClick={handleUploadNewLoi}
+                                                    disabled={isUploading}
+                                                    className="w-full bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center gap-2 py-2.5 rounded-xl font-medium shadow-xs"
+                                                >
+                                                    {isUploading ? (
+                                                        <Loader2 className="h-4 w-4 animate-spin" />
+                                                    ) : (
+                                                        <UploadCloud className="h-4 w-4" />
+                                                    )}
+                                                    Upload & Submit Replacement
+                                                    LOI
+                                                </Button>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
                             ) : (
                                 <div className="space-y-4">
@@ -600,4 +739,3 @@ export default function PendingApproval({
 }
 
 PendingApproval.layout = (page: React.ReactNode) => page;
-

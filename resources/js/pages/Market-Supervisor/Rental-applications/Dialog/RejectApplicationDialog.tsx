@@ -57,7 +57,7 @@ export function RejectApplicationDialog({
         try {
             await router.patch(
                 route(
-                    'market-supervisor.rental-applications.update',
+                    'market-supervisor.rental-applications.reject',
                     application.application_id,
                 ),
                 {

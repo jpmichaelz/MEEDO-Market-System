@@ -14,7 +14,7 @@ export function useRegisterForm() {
     const {
         formData,
         formErrors,
-        handleInputChange,
+        handleInputChange: baseHandleInputChange,
         validateStep1,
         validateStep2,
         validateStep3,
@@ -22,6 +22,7 @@ export function useRegisterForm() {
     } = useStepValidation();
 
     // State declarations
+    const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
     const [phone, setPhone] = useState('');
     const [phoneError, setPhoneError] = useState('');
     const [currentStep, setCurrentStep] = useState(1);
@@ -45,6 +46,18 @@ export function useRegisterForm() {
     const [loiFile, setLoiFile] = useState<File | null>(null);
     const [loiFileName, setLoiFileName] = useState('');
     const [loiError, setLoiError] = useState('');
+
+    const handleInputChange = useCallback((field: string, value: string) => {
+        baseHandleInputChange(field, value);
+        setServerErrors(prev => {
+            if (prev[field]) {
+                const updated = { ...prev };
+                delete updated[field];
+                return updated;
+            }
+            return prev;
+        });
+    }, [baseHandleInputChange]);
 
     const handleLoiFileChange = (file: File | null) => {
         if (file) {
@@ -71,6 +84,15 @@ export function useRegisterForm() {
             setLoiFileName('');
             setLoiError('');
         }
+
+        setServerErrors(prev => {
+            if (prev.loi_file) {
+                const updated = { ...prev };
+                delete updated.loi_file;
+                return updated;
+            }
+            return prev;
+        });
     };
 
     // Load regions only when the user first reaches Step 2 (Contact & Address).
@@ -198,11 +220,27 @@ export function useRegisterForm() {
         router.post('/register', payload, {
             onFinish: () => setProcessing(false),
             onSuccess: () => {
+                setServerErrors({});
                 toast.success('Account created successfully! Your Letter of Intent is pending approval.');
             },
             onError: (errors) => {
+                setServerErrors(errors);
                 toast.error('Registration failed. Please check your information and try again.');
                 console.error('Registration errors:', errors);
+
+                // Find the first error and navigate to the step where it belongs
+                const firstErrorField = Object.keys(errors)[0];
+                if (firstErrorField) {
+                    if (['first_name', 'last_name', 'birthdate', 'sex', 'occupation'].includes(firstErrorField)) {
+                        setCurrentStep(1);
+                    } else if (['email', 'contact_number'].includes(firstErrorField)) {
+                        setCurrentStep(2);
+                    } else if (['loi_file'].includes(firstErrorField)) {
+                        setCurrentStep(3);
+                    } else if (['username', 'password', 'password_confirmation'].includes(firstErrorField)) {
+                        setCurrentStep(4);
+                    }
+                }
             },
         });
     };
@@ -254,6 +292,15 @@ export function useRegisterForm() {
             value = `${value.slice(0, 4)}-${value.slice(4, 7)}-${value.slice(7, 11)}`;
 
         setPhone(value);
+
+        setServerErrors((prev) => {
+            if (prev.contact_number) {
+                const updated = { ...prev };
+                delete updated.contact_number;
+                return updated;
+            }
+            return prev;
+        });
     };
 
     return {
@@ -290,6 +337,7 @@ export function useRegisterForm() {
         loiError,
         handleLoiFileChange,
         isLoadingLocations,
+        serverErrors,
     };
 }
 

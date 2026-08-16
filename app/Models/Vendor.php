@@ -55,6 +55,11 @@ class Vendor extends Model
         return $this->hasMany(StallRental::class, 'vendor_id', 'vendor_id');
     }
 
+    public function rentalApplications()
+    {
+        return $this->hasMany(RentalApplication::class, 'vendor_id', 'vendor_id');
+    }
+
     public function activeRental()
     {
         return $this->hasOne(StallRental::class, 'vendor_id', 'vendor_id')
@@ -67,7 +72,7 @@ class Vendor extends Model
     {
         // If the relationship is already loaded, use it
         if ($this->relationLoaded('activeRental')) {
-            return $this->activeRental;
+            return $this->getRelation('activeRental');
         }
 
         // If stallRentals are already loaded, filter from the collection

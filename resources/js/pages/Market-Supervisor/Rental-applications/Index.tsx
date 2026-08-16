@@ -99,9 +99,23 @@ function RentalApplicationsIndex() {
         });
     };
 
+    const conflictStallIds = useMemo(() => {
+        const groups = page.props.conflictGroups || [];
+        return new Set(groups.map((g) => g.stall_id));
+    }, [page.props.conflictGroups]);
+
     // Apply filters to applications
     const filteredApplications = useMemo(() => {
         let filtered = [...applications];
+
+        // Exclude applications for stalls with conflicts (they are shown in the Conflict section)
+        if (conflictStallIds.size > 0) {
+            filtered = filtered.filter(
+                (app) =>
+                    !conflictStallIds.has(app.stall_id) &&
+                    !conflictStallIds.has(app.stall?.stall_id),
+            );
+        }
 
         // Search filter
         if (filters.search) {
@@ -153,7 +167,7 @@ function RentalApplicationsIndex() {
         }
 
         return filtered;
-    }, [applications, filters]);
+    }, [applications, filters, conflictStallIds]);
 
     const handleToggleApproval = (
         application: RentalApplication,

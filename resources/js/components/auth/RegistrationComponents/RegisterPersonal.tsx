@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import InputError from '@/components/input-error';
 
 interface RegisterPersonalProps {
     errors: Record<string, string>;
@@ -147,6 +148,7 @@ export default function RegisterPersonal({
                                     }`}
                                 />
                             </div>
+                            <InputError message={errors.first_name || formErrors.first_name} className="mt-1" />
                         </div>
 
                         <div className="relative">
@@ -181,6 +183,7 @@ export default function RegisterPersonal({
                                     }`}
                                 />
                             </div>
+                            <InputError message={errors.last_name || formErrors.last_name} className="mt-1" />
                         </div>
                     </div>
                 </section>
@@ -223,6 +226,7 @@ export default function RegisterPersonal({
                                     }`}
                                 />
                             </div>
+                            <InputError message={errors.birthdate || formErrors.birthdate} className="mt-1" />
                         </div>
 
                         <div className="relative">
@@ -258,6 +262,7 @@ export default function RegisterPersonal({
                                     <option value="female">Female</option>
                                 </select>
                             </div>
+                            <InputError message={errors.sex || formErrors.sex} className="mt-1" />
                         </div>
                     </div>
 
@@ -291,6 +296,7 @@ export default function RegisterPersonal({
                                 }`}
                             />
                         </div>
+                        <InputError message={errors.occupation || formErrors.occupation} className="mt-1" />
                     </div>
                 </section>
             </div>

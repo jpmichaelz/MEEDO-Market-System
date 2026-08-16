@@ -29,7 +29,9 @@ interface CompactRecentActivitiesProps {
 const fetchRecentActivities = async (): Promise<ActivityItem[]> => {
     const response = await fetch('/activity-logs/recent');
     if (!response.ok) {
-        throw new Error(`Failed to fetch recent activities: ${response.status}`);
+        throw new Error(
+            `Failed to fetch recent activities: ${response.status}`,
+        );
     }
     return response.json();
 };
@@ -50,7 +52,12 @@ const CompactRecentActivities: React.FC<CompactRecentActivitiesProps> = ({
     });
 
     const activities = allActivities.slice(0, limit);
-    const error = queryError instanceof Error ? queryError.message : queryError ? 'An error occurred' : null;
+    const error =
+        queryError instanceof Error
+            ? queryError.message
+            : queryError
+              ? 'An error occurred'
+              : null;
 
     const getBadgeColorClass = (color: string) => {
         const colorMap: Record<string, string> = {
@@ -131,20 +138,20 @@ const CompactRecentActivities: React.FC<CompactRecentActivitiesProps> = ({
 
     return (
         <div
-            className={`bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-2 sm:p-2.5 ${className}`}
+            className={`bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-4 sm:p-5 shadow-2xs transition-colors duration-300 ${className}`}
         >
-            <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-                <h3 className="text-xs font-semibold text-gray-800 dark:text-white flex items-center">
-                    <Activity className="h-3.5 w-3.5 mr-1.5" />
+            <div className="flex items-center justify-between mb-3">
+                <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center tracking-tight">
+                    <Activity className="h-4 w-4 mr-2 text-blue-600 dark:text-blue-400" />
                     Recent Activities ({activities.length})
                 </h3>
                 <Link href="/activity-logs">
                     <Button
                         variant="ghost"
                         size="sm"
-                        className="h-5 px-1.5 text-[11px]"
+                        className="h-7 px-2.5 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-400"
                     >
-                        <ExternalLink className="h-3 w-3 mr-1" />
+                        <ExternalLink className="h-3.5 w-3.5 mr-1.5" />
                         <span className="hidden sm:inline">View All</span>
                         <span className="sm:hidden">All</span>
                     </Button>

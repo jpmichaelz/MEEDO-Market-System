@@ -13,6 +13,7 @@ export interface RentalApplication {
     reviewed_by?: number;
     rejection_reason?: string;
     notes?: string;
+    scheduled_raffle_at?: string | null;
     created_at: string;
     updated_at: string;
 
