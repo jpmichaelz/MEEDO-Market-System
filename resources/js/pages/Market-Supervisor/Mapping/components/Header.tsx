@@ -1,3 +1,4 @@
+import type { Section } from '../types';
 import EstablishmentFilter from './EstablishmentFilter';
 import StallSearchFilter from './StallSearchFilter';
 
@@ -12,6 +13,9 @@ interface HeaderProps {
     setIsBulkEditModalOpen: (open: boolean) => void;
     searchQuery: string;
     setSearchQuery: (query: string) => void;
+    sections?: Section[];
+    selectedSectionId?: number | null;
+    setSelectedSectionId?: (id: number | null) => void;
 }
 
 export default function Header({
@@ -25,6 +29,9 @@ export default function Header({
     setIsBulkEditModalOpen,
     searchQuery,
     setSearchQuery,
+    sections,
+    selectedSectionId,
+    setSelectedSectionId,
 }: HeaderProps) {
     return (
         <div className="px-3 sm:px-3.5 py-2 sm:py-2.5 border-b border-gray-200 dark:border-gray-700 transition-colors duration-300">

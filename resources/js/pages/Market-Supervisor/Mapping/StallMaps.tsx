@@ -81,12 +81,23 @@ export default function StallMap({
 
         if (!dims) {
             // Unknown establishment — use safe defaults
-            return { initialScale: 1, minScale: 0.1, svgNaturalWidth: undefined, svgNaturalHeight: undefined };
+            return {
+                initialScale: 1,
+                minScale: 0.1,
+                svgNaturalWidth: undefined,
+                svgNaturalHeight: undefined,
+            };
         }
 
         // Estimate the visible container dimensions (sidebar ~56px, padding ~20px)
-        const containerW = Math.max(600, (typeof window !== 'undefined' ? window.innerWidth : 1200) - 80);
-        const containerH = Math.max(400, (typeof window !== 'undefined' ? window.innerHeight * 0.73 : 600));
+        const containerW = Math.max(
+            600,
+            (typeof window !== 'undefined' ? window.innerWidth : 1200) - 80,
+        );
+        const containerH = Math.max(
+            400,
+            typeof window !== 'undefined' ? window.innerHeight * 0.73 : 600,
+        );
 
         // Scale needed to fit the FULL SVG into the container (fit-overview)
         const scaleToFitW = containerW / dims.width;
@@ -95,7 +106,8 @@ export default function StallMap({
 
         // For small maps (fit already >= 0.8): start at 1 (full detail)
         // For large maps: start at fitScale so user sees the whole floor plan first
-        const initialScale = fitScale >= 0.8 ? 1 : parseFloat(fitScale.toFixed(3));
+        const initialScale =
+            fitScale >= 0.8 ? 1 : parseFloat(fitScale.toFixed(3));
 
         // minScale = slightly smaller than fit so user can zoom out a bit more
         const minScale = parseFloat((fitScale * 0.6).toFixed(3));
@@ -203,7 +215,8 @@ export default function StallMap({
                 !activeStatusFilter || effectiveStatus === activeStatusFilter;
 
             const isMatchSection =
-                !selectedSectionId || stallData?.section_id === selectedSectionId;
+                !selectedSectionId ||
+                stallData?.section_id === selectedSectionId;
 
             if (isMatchSearch && isMatchStatus && isMatchSection) {
                 rect.style.opacity = '1';
@@ -325,7 +338,9 @@ export default function StallMap({
                                 initialScale={mapZoomParams.initialScale}
                                 minScale={mapZoomParams.minScale}
                                 svgNaturalWidth={mapZoomParams.svgNaturalWidth}
-                                svgNaturalHeight={mapZoomParams.svgNaturalHeight}
+                                svgNaturalHeight={
+                                    mapZoomParams.svgNaturalHeight
+                                }
                                 establishmentName={selectedEstablishment}
                             />
                         )}
