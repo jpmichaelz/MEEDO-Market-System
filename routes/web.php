@@ -120,21 +120,8 @@ Route::get('/user', function () {
     return response()->json(['authenticated' => false], 401);
 })->middleware('auth');
 
-// General Dashboard Route with Role & Approval Aware Redirects
+// General Dashboard Route
 Route::get('/dashboard', function () {
-    $user = Auth::user();
-    $role = $user->role->value ?? $user->role ?? null;
-
-    if ($role === 'vendor') {
-        return redirect()->route('vendor.dashboard');
-    } elseif ($role === 'market_supervisor') {
-        return redirect()->route('market-supervisor.dashboard');
-    } elseif ($role === 'head') {
-        return redirect()->route('head.dashboard');
-    } elseif ($role === 'revenue_clerk_collector') {
-        return redirect()->route('rcc.dashboard');
-    }
-
     return Inertia::render('dashboard/index');
 })->middleware('auth')->name('dashboard');
 
@@ -166,7 +153,7 @@ Route::middleware(['auth', 'role:head,market_supervisor,vendor,revenue_clerk_col
 Route::middleware(['auth', 'role:head,market_supervisor,vendor,revenue_clerk_collector', 'vendor.approved'])->get('/archive', [ActivityLogController::class, 'archive'])->name('archive');
 
 // Help & Support
-Route::middleware(['auth', 'vendor.approved'])->get('/help', HelpSupportController::class)->name('help');
+Route::middleware(['auth'])->get('/help', HelpSupportController::class)->name('help');
 
 // For Head Routing
 Route::middleware(['auth', 'role:head'])->prefix('head')->name('head.')->group(function () {
