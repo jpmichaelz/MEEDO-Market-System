@@ -5,7 +5,6 @@ namespace App\Console\Commands;
 use App\Models\Vendor;
 use App\Notifications\VendorNotification;
 use App\Services\NotificationService;
-
 use Illuminate\Console\Command;
 
 class SendLoiReminders extends Command
