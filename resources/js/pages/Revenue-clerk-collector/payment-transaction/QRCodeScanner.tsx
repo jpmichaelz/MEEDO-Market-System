@@ -19,8 +19,8 @@ import type { BreadcrumbItem } from '@/types';
 
 import { parseVendorQr, type VendorQrPayload } from './handler/QRcodeHandler';
 
-import PaymentTransactionList from './PaymentTransactionList';
 import type { Payment } from './payment_types';
+import PaymentTransactionList from './PaymentTransactionList';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/rcc/dashboard' },

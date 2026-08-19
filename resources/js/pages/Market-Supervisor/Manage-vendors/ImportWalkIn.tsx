@@ -1,14 +1,19 @@
 import {
     AlertCircle,
+    CheckCircle2,
+    FileSpreadsheet,
     FileText,
     FileUp,
     Loader2,
+    Sparkles,
     Upload,
+    UploadCloud,
     X,
 } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { route } from 'ziggy-js';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -18,6 +23,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import axios from '@/lib/axios';
 import type { ImportResultData } from './Dialogs/ImportResultDialog';
 
 interface ImportWalkInProps {
@@ -25,6 +31,13 @@ interface ImportWalkInProps {
     onOpenChange: (open: boolean) => void;
     onValidated?: (result: ImportResultData) => void;
 }
+
+const VALIDATION_STEPS = [
+    'Reading spreadsheet data...',
+    'Validating email formats & duplicates...',
+    'Checking database stall availability...',
+    'Preparing validation summary...',
+];
 
 export default function ImportWalkIn({
     open,
@@ -35,25 +48,32 @@ export default function ImportWalkIn({
     const [isDragging, setIsDragging] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
     const [progress, setProgress] = useState(0);
+    const [currentStepIndex, setCurrentStepIndex] = useState(0);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
-    // Simulate progress while processing
+    // Dynamic progress & step text simulation
     useEffect(() => {
         let interval: NodeJS.Timeout | null = null;
 
         if (isUploading) {
             setProgress(0);
+            setCurrentStepIndex(0);
+
             interval = setInterval(() => {
                 setProgress((prev) => {
-                    if (prev >= 90) {
+                    const next = prev + Math.random() * 12 + 3;
+                    if (next >= 90) {
                         if (interval) clearInterval(interval);
-                        return prev;
+                        return 90;
                     }
-                    return prev + Math.random() * 10;
+                    if (next > 65) setCurrentStepIndex(2);
+                    else if (next > 30) setCurrentStepIndex(1);
+                    return next;
                 });
-            }, 300);
+            }, 250);
         } else {
             setProgress(100);
+            setCurrentStepIndex(3);
             const timeout = setTimeout(() => setProgress(0), 500);
             return () => clearTimeout(timeout);
         }
@@ -65,7 +85,7 @@ export default function ImportWalkIn({
 
     const validateFile = (selectedFile: File): boolean => {
         if (!selectedFile.name.match(/\.(xlsx|csv)$/i)) {
-            toast.error('Please upload an Excel or CSV file');
+            toast.error('Invalid file type! Please upload an Excel (.xlsx) or CSV (.csv) file.');
             return false;
         }
         return true;
@@ -96,47 +116,35 @@ export default function ImportWalkIn({
         setIsUploading(true);
 
         try {
-            const response = await fetch(
+            const response = await axios.post(
                 route('market-supervisor.walk-in.import'),
+                formData,
                 {
-                    method: 'POST',
-                    body: formData,
                     headers: {
-                        'X-Requested-With': 'XMLHttpRequest',
-                        Accept: 'application/json',
-                        'X-CSRF-Token':
-                            document.querySelector<HTMLMetaElement>(
-                                'meta[name="csrf-token"]',
-                            )?.content || '',
+                        'Content-Type': 'multipart/form-data',
                     },
-                    credentials: 'same-origin',
                 },
             );
 
-            if (response.ok) {
-                const data = await response.json();
+            const data = response.data;
 
-                // Complete the progress bar before transitioning
-                setProgress(100);
-                await new Promise((resolve) => setTimeout(resolve, 400));
+            setProgress(100);
+            setCurrentStepIndex(3);
+            await new Promise((resolve) => setTimeout(resolve, 400));
 
-                setFile(null);
-                onOpenChange(false);
+            setFile(null);
+            onOpenChange(false);
 
-                // Pass the parsed result directly to the parent
-                if (data.importResult && onValidated) {
-                    onValidated(data.importResult);
-                }
-            } else {
-                const errorData = await response.json();
-                console.error('Validation error:', errorData);
-                toast.error(
-                    errorData.errors?.file || 'Failed to validate the file',
-                );
+            if (data.importResult && onValidated) {
+                onValidated(data.importResult);
             }
-        } catch (error) {
+        } catch (error: any) {
             console.error('Import error:', error);
-            toast.error('Failed to validate the file');
+            const errorMessage =
+                error.response?.data?.errors?.file ||
+                error.response?.data?.message ||
+                'Failed to validate the file. Please try again.';
+            toast.error(errorMessage);
         } finally {
             setIsUploading(false);
         }
@@ -144,65 +152,79 @@ export default function ImportWalkIn({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="overflow-hidden border-none bg-white p-0 shadow-2xl ring-1 ring-black/5 sm:max-w-110 dark:bg-[#161B22] dark:ring-white/5">
+            <DialogContent className="overflow-hidden border-none bg-white p-0 shadow-2xl ring-1 ring-black/5 sm:max-w-[480px] dark:bg-[#111827] dark:ring-white/10">
                 <div className="relative overflow-hidden">
-                    {/* Subtle Background Glow */}
-                    <div className="absolute -top-24 -right-24 h-48 w-48 rounded-full bg-blue-500/10 blur-3xl" />
-                    <div className="absolute -bottom-24 -left-24 h-48 w-48 rounded-full bg-indigo-500/10 blur-3xl" />
+                    {/* Glowing Accent Orbs */}
+                    <div className="pointer-events-none absolute -top-20 -right-20 h-48 w-48 rounded-full bg-blue-500/15 blur-3xl" />
+                    <div className="pointer-events-none absolute -bottom-20 -left-20 h-48 w-48 rounded-full bg-indigo-500/15 blur-3xl" />
 
-                    {/* Loading Overlay — covers the dialog content */}
+                    {/* Validating Process Overlay */}
                     {isUploading && (
-                        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-white/90 backdrop-blur-sm dark:bg-[#161B22]/90">
-                            {/* Animated rings */}
-                            <div className="relative mb-6 flex h-20 w-20 items-center justify-center">
-                                <div className="absolute inset-0 animate-ping rounded-full bg-blue-500/20" />
-                                <div className="absolute inset-2 animate-[spin_3s_linear_infinite] rounded-full border-[3px] border-blue-500/30 border-t-blue-500" />
-                                <div className="absolute inset-4 animate-[spin_2s_linear_infinite_reverse] rounded-full border-[3px] border-indigo-500/30 border-t-indigo-500" />
-                                <Loader2 className="h-6 w-6 animate-spin text-blue-600 dark:text-blue-400" />
+                        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-white/95 backdrop-blur-md dark:bg-[#111827]/95">
+                            {/* Multi-ring Spinner */}
+                            <div className="relative mb-6 flex h-24 w-24 items-center justify-center">
+                                <div className="absolute inset-0 animate-ping rounded-full bg-blue-500/20 duration-1000" />
+                                <div className="absolute inset-1 animate-[spin_2.5s_linear_infinite] rounded-full border-[3px] border-blue-500/20 border-t-blue-600" />
+                                <div className="absolute inset-3 animate-[spin_1.8s_linear_infinite_reverse] rounded-full border-[3px] border-indigo-500/20 border-t-indigo-500" />
+                                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/30">
+                                    <Sparkles className="h-6 w-6 animate-pulse" />
+                                </div>
                             </div>
 
-                            {/* Title & subtitle */}
-                            <p className="mb-1 text-base font-extrabold tracking-tight text-slate-900 dark:text-white">
-                                Validating File
-                            </p>
-                            <p className="mb-5 text-xs font-medium text-slate-500">
-                                Checking rows for errors…
+                            <h4 className="mb-1 text-lg font-black tracking-tight text-slate-900 dark:text-white">
+                                Validating Vendor Records
+                            </h4>
+                            <p className="mb-6 h-5 text-xs font-semibold text-blue-600 dark:text-blue-400">
+                                {VALIDATION_STEPS[currentStepIndex]}
                             </p>
 
-                            {/* Progress bar */}
-                            <div className="w-56 space-y-2">
-                                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                            {/* Progress bar container */}
+                            <div className="w-64 space-y-2">
+                                <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100 p-0.5 shadow-inner dark:bg-slate-800">
                                     <div
-                                        className="h-full rounded-full bg-linear-to-r from-blue-600 to-indigo-600 transition-all duration-300 ease-out"
+                                        className="h-full rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 transition-all duration-300 ease-out"
                                         style={{
                                             width: `${Math.round(progress)}%`,
                                         }}
                                     />
                                 </div>
-                                <p className="text-center text-[11px] font-bold tabular-nums text-slate-500">
-                                    {Math.round(progress)}%
-                                </p>
+                                <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
+                                    <span>Progress</span>
+                                    <span className="font-mono text-slate-700 dark:text-slate-300">
+                                        {Math.round(progress)}%
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     )}
 
-                    <div className="relative space-y-6 p-6">
+                    <div className="relative space-y-5 p-6">
+                        {/* Header */}
                         <DialogHeader className="space-y-2 text-left">
-                            <div className="flex items-center gap-3">
-                                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-linear-to-br from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-500/20">
-                                    <FileUp className="h-5 w-5" />
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/25">
+                                        <FileUp className="h-5 w-5" />
+                                    </div>
+                                    <div>
+                                        <DialogTitle className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
+                                            Import Vendors List
+                                        </DialogTitle>
+                                        <DialogDescription className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                                            Bulk add walk-in vendor records
+                                        </DialogDescription>
+                                    </div>
                                 </div>
-                                <div>
-                                    <DialogTitle className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                                        Import Vendors
-                                    </DialogTitle>
-                                    <DialogDescription className="text-sm font-medium text-slate-500">
-                                        Add walk-in vendors via spreadsheet
-                                    </DialogDescription>
-                                </div>
+                                <Badge
+                                    variant="outline"
+                                    className="border-blue-500/20 bg-blue-500/5 px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400"
+                                >
+                                    CSV / XLSX
+                                </Badge>
                             </div>
                         </DialogHeader>
 
+                        {/* File Upload Zone */}
                         <div className="space-y-4">
                             {!file ? (
                                 <div
@@ -215,7 +237,11 @@ export default function ImportWalkIn({
                                     onClick={() =>
                                         fileInputRef.current?.click()
                                     }
-                                    className={`group relative flex h-44 cursor-pointer flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed transition-all duration-300 ${isDragging ? 'scale-[1.02] border-blue-500 bg-blue-500/5' : 'border-slate-200 hover:border-blue-400 hover:bg-slate-50/50 dark:border-slate-800 dark:hover:border-blue-400/50 dark:hover:bg-slate-800/30'}`}
+                                    className={`group relative flex h-52 cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl border-2 border-dashed transition-all duration-300 ${
+                                        isDragging
+                                            ? 'scale-[1.01] border-blue-500 bg-blue-500/10 shadow-xl shadow-blue-500/10'
+                                            : 'border-slate-200/90 bg-gradient-to-b from-slate-50/80 to-slate-100/40 hover:border-blue-500/60 hover:bg-blue-500/5 dark:border-slate-800 dark:from-slate-900/50 dark:to-slate-900/20 dark:hover:border-blue-500/50'
+                                    }`}
                                 >
                                     <input
                                         type="file"
@@ -224,49 +250,95 @@ export default function ImportWalkIn({
                                         accept=".xlsx,.csv"
                                         onChange={handleFileSelect}
                                     />
-                                    <div className="rounded-full bg-slate-100 p-4 text-slate-400 transition-all duration-300 group-hover:bg-blue-500/10 group-hover:text-blue-500 dark:bg-slate-800 dark:group-hover:bg-blue-500/20">
-                                        <Upload className="h-7 w-7" />
+
+                                    {/* Modern File Icon Container with Floating Upload Badge */}
+                                    <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-blue-200/60 bg-gradient-to-br from-blue-50 to-indigo-50/80 text-blue-600 shadow-md transition-all duration-300 group-hover:scale-110 group-hover:from-blue-600 group-hover:to-indigo-600 group-hover:text-white dark:border-slate-700/60 dark:from-slate-800 dark:to-slate-800/80 dark:text-blue-400">
+                                        <FileSpreadsheet className="h-8 w-8 transition-colors group-hover:text-white" />
+                                        <div className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-indigo-600 text-white shadow-sm ring-2 ring-white dark:ring-slate-900">
+                                            <UploadCloud className="h-3.5 w-3.5" />
+                                        </div>
                                     </div>
+
+                                    {/* Clear & Responsive Text Instructions */}
                                     <div className="px-4 text-center">
-                                        <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
-                                            Drop your file here
+                                        <p className="text-sm font-extrabold text-slate-800 dark:text-slate-200">
+                                            Drop your vendor spreadsheet here
                                         </p>
-                                        <p className="mt-1 text-xs font-medium text-slate-500">
-                                            or click to browse Excel/CSV
+                                        <p className="mt-1 text-xs font-semibold text-slate-400">
+                                            or{' '}
+                                            <span className="font-bold text-blue-600 underline underline-offset-3 dark:text-blue-400">
+                                                browse file
+                                            </span>{' '}
+                                            from device
                                         </p>
+
+                                        {/* File Format Pills */}
+                                        <div className="mt-2.5 flex items-center justify-center gap-1.5">
+                                            <span className="rounded-md border border-blue-500/20 bg-blue-500/10 px-2 py-0.5 font-mono text-[10px] font-black text-blue-600 dark:bg-blue-500/20 dark:text-blue-300">
+                                                .XLSX
+                                            </span>
+                                            <span className="rounded-md border border-indigo-500/20 bg-indigo-500/10 px-2 py-0.5 font-mono text-[10px] font-black text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300">
+                                                .CSV
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
                             ) : (
-                                <div className="animate-in fade-in zoom-in-95 flex items-center gap-4 rounded-2xl border border-blue-500/20 bg-blue-500/5 p-4 duration-200">
-                                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-blue-600 shadow-sm dark:bg-slate-800">
-                                        <FileText className="h-6 w-6" />
+                                <div className="animate-in fade-in zoom-in-95 flex items-center gap-4 rounded-2xl border border-blue-500/30 bg-gradient-to-r from-blue-500/10 via-indigo-500/5 to-transparent p-4 duration-200">
+                                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md">
+                                        <FileSpreadsheet className="h-6 w-6" />
                                     </div>
                                     <div className="min-w-0 flex-1">
-                                        <p className="truncate text-sm font-bold text-slate-900 dark:text-white">
-                                            {file.name}
-                                        </p>
-                                        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                                            {(file.size / 1024).toFixed(1)} KB •
-                                            Ready
+                                        <div className="flex items-center gap-2">
+                                            <p className="truncate text-sm font-extrabold text-slate-900 dark:text-white">
+                                                {file.name}
+                                            </p>
+                                            <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-black uppercase text-emerald-600 dark:text-emerald-400">
+                                                Ready
+                                            </span>
+                                        </div>
+                                        <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                                            {(file.size / 1024).toFixed(1)} KB •{' '}
+                                            {file.name
+                                                .split('.')
+                                                .pop()
+                                                ?.toUpperCase()}
                                         </p>
                                     </div>
                                     <Button
                                         variant="ghost"
                                         size="icon"
                                         onClick={() => setFile(null)}
-                                        className="h-9 w-9 rounded-full text-slate-400 transition-colors hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-500/10"
+                                        className="h-9 w-9 rounded-xl text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10"
                                     >
                                         <X className="h-4 w-4" />
                                     </Button>
                                 </div>
                             )}
 
-                            <div className="flex items-start gap-3 rounded-xl border border-amber-500/10 bg-amber-500/5 p-3.5 text-amber-600 dark:text-amber-500">
-                                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                                <p className="text-[11px] font-bold uppercase leading-relaxed tracking-tight">
-                                    Format check: Ensure Name, Email, and Stall
-                                    Type columns are correctly mapped.
-                                </p>
+                            {/* Guidelines Box */}
+                            <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-900/60">
+                                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
+                                <div className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
+                                    <span className="font-bold text-slate-900 dark:text-slate-200">
+                                        Required Columns:
+                                    </span>{' '}
+                                    <code className="rounded bg-slate-200/60 px-1 py-0.5 font-mono font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+                                        first_name
+                                    </code>
+                                    ,{' '}
+                                    <code className="rounded bg-slate-200/60 px-1 py-0.5 font-mono font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+                                        last_name
+                                    </code>
+                                    ,{' '}
+                                    <code className="rounded bg-slate-200/60 px-1 py-0.5 font-mono font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+                                        email
+                                    </code>
+                                    ,{' '}
+                                    <code className="rounded bg-slate-200/60 px-1 py-0.5 font-mono font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+                                        stall_number
+                                    </code>
+                                </div>
                             </div>
                         </div>
 
@@ -275,22 +347,22 @@ export default function ImportWalkIn({
                                 variant="ghost"
                                 onClick={() => onOpenChange(false)}
                                 disabled={isUploading}
-                                className="h-12 flex-1 rounded-xl font-bold text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                                className="h-11 flex-1 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
                             >
                                 Cancel
                             </Button>
                             <Button
                                 onClick={handleValidate}
                                 disabled={!file || isUploading}
-                                className="h-12 flex-[1.5] rounded-xl bg-linear-to-r from-blue-600 to-indigo-600 font-black text-white shadow-xl shadow-blue-500/25 transition-all hover:scale-[1.02] hover:from-blue-700 hover:to-indigo-700 active:scale-[0.98] disabled:opacity-50 disabled:grayscale"
+                                className="h-11 flex-[1.5] rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-xs font-black text-white shadow-xl shadow-blue-500/25 transition-all hover:scale-[1.02] hover:from-blue-700 hover:to-indigo-700 active:scale-[0.98] disabled:opacity-50 disabled:grayscale"
                             >
                                 {isUploading ? (
                                     <span className="flex items-center gap-2">
-                                        <Upload className="h-4 w-4 animate-bounce" />
+                                        <Loader2 className="h-4 w-4 animate-spin" />
                                         Validating...
                                     </span>
                                 ) : (
-                                    'Validate File'
+                                    'Validate Spreadsheet'
                                 )}
                             </Button>
                         </DialogFooter>

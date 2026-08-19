@@ -36,6 +36,7 @@ interface VendorData {
     email: string;
     contact_number: string;
     approval_status: string;
+    record_source?: string;
     rejection_reason?: string | null;
 }
 

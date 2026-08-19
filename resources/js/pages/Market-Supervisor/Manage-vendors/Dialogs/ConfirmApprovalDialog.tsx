@@ -1,10 +1,3 @@
-import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogTitle,
-} from '@/components/ui/dialog';
 import {
     AlertTriangle,
     Calendar,
@@ -16,6 +9,13 @@ import {
     Store,
 } from 'lucide-react';
 import React from 'react';
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import type { vendor } from '../type';
 
 interface ConfirmApprovalDialogProps {

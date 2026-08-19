@@ -6,8 +6,8 @@ import {
     Download,
     SquareArrowOutUpRight,
 } from 'lucide-react';
-import { PesoSign } from '@/components/CurrencyIcon';
 import { route } from 'ziggy-js';
+import { PesoSign } from '@/components/CurrencyIcon';
 
 interface DashboardStats {
     totalRevenue: number;

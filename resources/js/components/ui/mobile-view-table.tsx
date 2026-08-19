@@ -121,10 +121,10 @@ export function MobileViewTable<T extends Record<string, unknown>>({
                     return (
                         <div
                             key={id}
-                            className={`group border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-4 shadow-sm transition-all duration-200
+                            className={`group rounded-2xl p-4 space-y-4 shadow-2xs transition-all duration-200
                             ${isSelected
-                                    ? 'ring-2 ring-indigo-500/30 bg-indigo-50/40 dark:bg-indigo-900/20'
-                                    : 'bg-white dark:bg-slate-900 hover:shadow-md hover:border-slate-300 dark:hover:border-slate-600'
+                                    ? 'ring-2 ring-blue-500/40 bg-blue-50/50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800'
+                                    : 'bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 hover:shadow-md hover:-translate-y-0.5 hover:border-blue-200 dark:hover:border-blue-900/60'
                                 }`}
                         >
                             {/* Header with Checkbox, ID, Name, and Actions */}

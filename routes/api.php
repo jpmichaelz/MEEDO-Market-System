@@ -25,8 +25,8 @@ Route::middleware(['auth', 'role:market_supervisor'])->group(function () {
     Route::put('/stalls/bulk-update', [StallMappingController::class, 'bulkUpdateStalls'])->name('stalls.bulk-update');
 });
 
-// Vendor API Routes
-Route::middleware(['auth', 'role:vendor'])->group(function () {
+// Vendor API Routes (Requires Approved Vendor)
+Route::middleware(['auth', 'role:vendor', 'vendor.approved'])->group(function () {
     Route::get('/vendor/establishments', [GetEstablishmentController::class, 'getEstablishment']);
 });
 

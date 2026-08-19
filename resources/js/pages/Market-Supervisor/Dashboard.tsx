@@ -57,69 +57,63 @@ function SupervisorDashboard({
         <>
             <Head title="Dashboard" />
 
-            <div className="p-1.5 sm:p-2 md:p-2.5 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
-                <div className="mx-auto max-w-[1600px]">
-                    <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-sm dark:shadow-xl overflow-hidden transition-colors duration-300">
-                        <div className="p-2 sm:p-2.5 md:p-3 space-y-2 md:space-y-2.5">
-                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-1.5">
-                                <div>
-                                    <div className="flex items-center gap-2.5">
-                                        <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-                                            Hi&nbsp;{first_name}!
-                                        </h1>
-                                        <img
-                                            src="/Images/waving-hand.svg"
-                                            className="w-6 h-6 sm:w-7 sm:h-7 shrink-0"
-                                            alt="Waving hand"
-                                        />
-                                    </div>
-                                    <p className="text-xs sm:text-sm text-slate-500 dark:text-gray-400 mt-1.5 font-medium">
-                                        Here's an overview of your market operations today and pending authorization queues.
-                                    </p>
-                                </div>
+            <div className="p-3 sm:p-5 md:p-6 bg-slate-100 dark:bg-zinc-950 min-h-screen transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-5 sm:space-y-6">
+                    {/* Page Header */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
+                        <div>
+                            <div className="flex items-center gap-2.5">
+                                <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight [word-spacing:2px]">
+                                    Hi {first_name}!
+                                </h1>
+                                <img
+                                    src="/Images/waving-hand.svg"
+                                    className="w-8 h-8 sm:w-9 sm:h-9 animate-bounce duration-1000"
+                                    alt="Waving hand"
+                                />
                             </div>
-                            {/* METRICS - 3 COLUMNS */}
-                            <Deferred
-                                data="stats"
-                                fallback={<MetricsSkeleton />}
-                            >
-                                {stats && <Metrics stats={stats} />}
-                            </Deferred>
-
-                            {/* CHARTS & LISTS ROW */}
-                            <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 gap-2 md:gap-2.5">
-                                {/* Pending Applications List */}
-                                <Deferred
-                                    data="pendingApplications"
-                                    fallback={<PendingApplicationsSkeleton />}
-                                >
-                                    {pendingApplications && (
-                                        <PendingApplicationsList
-                                            pendingApplications={
-                                                pendingApplications
-                                            }
-                                        />
-                                    )}
-                                </Deferred>
-
-                                {/* Stall Utilization */}
-                                <Deferred
-                                    data="stats"
-                                    fallback={<StallUtilizationSkeleton />}
-                                >
-                                    {stats && (
-                                        <StallUtilization
-                                            occupied={stats.occupied}
-                                            available={stats.available}
-                                        />
-                                    )}
-                                </Deferred>
-                            </div>
-
-                            {/* COMPACT RECENT ACTIVITIES */}
-                            <CompactRecentActivities limit={4} />
+                            <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 mt-1 font-medium">
+                                Here's an overview of your market operations
+                                today and pending authorization queues.
+                            </p>
                         </div>
                     </div>
+
+                    {/* METRICS - 3 COLUMNS */}
+                    <Deferred data="stats" fallback={<MetricsSkeleton />}>
+                        {stats && <Metrics stats={stats} />}
+                    </Deferred>
+
+                    {/* CHARTS & LISTS ROW */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 gap-2 md:gap-2.5">
+                        {/* Pending Applications List */}
+                        <Deferred
+                            data="pendingApplications"
+                            fallback={<PendingApplicationsSkeleton />}
+                        >
+                            {pendingApplications && (
+                                <PendingApplicationsList
+                                    pendingApplications={pendingApplications}
+                                />
+                            )}
+                        </Deferred>
+
+                        {/* Stall Utilization */}
+                        <Deferred
+                            data="stats"
+                            fallback={<StallUtilizationSkeleton />}
+                        >
+                            {stats && (
+                                <StallUtilization
+                                    occupied={stats.occupied}
+                                    available={stats.available}
+                                />
+                            )}
+                        </Deferred>
+                    </div>
+
+                    {/* COMPACT RECENT ACTIVITIES */}
+                    <CompactRecentActivities limit={4} />
                 </div>
             </div>
         </>

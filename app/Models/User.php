@@ -35,6 +35,7 @@ class User extends Authenticatable
         'password',
         'role',
         'email_verified_at',
+        'must_change_password',
     ];
 
     /**
@@ -67,6 +68,7 @@ class User extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'must_change_password' => 'boolean',
             'two_factor_confirmed_at' => 'datetime',
             'role' => UserRole::class,
         ];

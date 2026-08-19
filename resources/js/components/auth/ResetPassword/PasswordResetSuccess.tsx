@@ -1,10 +1,10 @@
-import { Button } from '@/components/ui/button';
-import SystemLogo from '@/pages/Landing-Page/SystemLogo';
-import { login } from '@/routes';
 import { router } from '@inertiajs/react';
 import { CheckCircle2, Mail } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Button } from '@/components/ui/button';
+import SystemLogo from '@/pages/Landing-Page/SystemLogo';
+import { login } from '@/routes';
 
 interface PasswordResetSuccessProps {
     show: boolean;

@@ -1,3 +1,7 @@
+import { Link } from '@inertiajs/react';
+import { useQuery } from '@tanstack/react-query';
+import { Activity, Clock, ExternalLink, User } from 'lucide-react';
+import React from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -7,10 +11,6 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { Link } from '@inertiajs/react';
-import { useQuery } from '@tanstack/react-query';
-import { Activity, Clock, ExternalLink, User } from 'lucide-react';
-import React from 'react';
 
 interface ActivityItem {
     id: number;

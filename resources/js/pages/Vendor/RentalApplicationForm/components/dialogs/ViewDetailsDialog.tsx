@@ -1,4 +1,3 @@
-import React from 'react';
 import {
     Briefcase,
     Calendar,
@@ -15,6 +14,7 @@ import {
     UserCheck,
     XCircle,
 } from 'lucide-react';
+import React from 'react';
 import { PesoSign } from '@/components/CurrencyIcon';
 import { Button } from '@/components/ui/button';
 import {

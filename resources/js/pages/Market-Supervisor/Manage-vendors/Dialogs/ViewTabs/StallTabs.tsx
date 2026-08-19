@@ -1,14 +1,16 @@
-import { Button } from '@/components/ui/button';
-import { getStallStatusSvg } from '@/utils/stallStatus';
 import { AlertTriangle, Calendar, FileText, MapPin, Store } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { getStallStatusSvg } from '@/utils/stallStatus';
 import type { vendor } from '../../type';
+import type {
+    ActiveStallRentalItem} from '../TerminateContractDialog';
 import {
-    ActiveStallRentalItem,
     TerminateContractDialog,
 } from '../TerminateContractDialog';
+import type {
+    PendingTerminationRequestItem} from '../TerminationRequestReviewDialog';
 import {
-    PendingTerminationRequestItem,
     TerminationRequestReviewDialog,
 } from '../TerminationRequestReviewDialog';
 

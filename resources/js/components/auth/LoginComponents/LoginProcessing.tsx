@@ -1,9 +1,9 @@
-import SystemLogo from '@/pages/Landing-Page/SystemLogo';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useEffect } from 'react';
+import SystemLogo from '@/pages/Landing-Page/SystemLogo';
 
 interface LoginProcessingProps {
-    processing: boolean;
+    processing?: boolean;
     error?: string | null;
     success?: boolean;
     onDismissError?: () => void;
@@ -11,13 +11,13 @@ interface LoginProcessingProps {
 }
 
 export default function LoginProcessing({
-    processing,
+    processing = false,
     error = null,
     success = false,
     onDismissError,
     absolute = false,
 }: LoginProcessingProps) {
-    // Auto dismiss error after 2 seconds
+    // Auto dismiss error after 2 seconds if error is passed
     useEffect(() => {
         if (error && onDismissError) {
             const timer = setTimeout(() => {
@@ -42,7 +42,7 @@ export default function LoginProcessing({
                 {/* State Icons / Loaders */}
                 {error ? (
                     <div className="flex flex-col items-center gap-3 animate-in zoom-in-90 duration-200">
-                        <div className="rounded-full bg-red-100 p-3 text-red-600">
+                        <div className="rounded-full bg-red-100 p-3 text-red-600 shadow-sm">
                             <AlertCircle className="h-10 w-10 animate-bounce" />
                         </div>
                         <div className="space-y-1">
@@ -58,21 +58,23 @@ export default function LoginProcessing({
                         </div>
                     </div>
                 ) : success ? (
+                    /* Step 2: Second loading state (Login Processing / Going to Dashboard) */
                     <div className="flex flex-col items-center gap-3 animate-in zoom-in-90 duration-200">
-                        <div className="rounded-full bg-emerald-100 p-3 text-emerald-600">
+                        <div className="rounded-full bg-emerald-100 p-3 text-emerald-600 shadow-sm ring-4 ring-emerald-50">
                             <CheckCircle2 className="h-10 w-10 animate-pulse" />
                         </div>
                         <div className="space-y-1">
                             <p className="text-lg font-bold text-slate-900">
-                                Welcome Back!
+                                Credentials Verified!
                             </p>
-                            <p className="text-sm text-slate-500">
-                                Redirecting to your dashboard...
+                            <p className="text-sm text-slate-600 font-medium">
+                                Login processing... Redirecting to dashboard...
                             </p>
                         </div>
                     </div>
                 ) : (
-                    <>
+                    /* Step 1: First loading state (Validating Credentials) */
+                    <div className="flex flex-col items-center gap-3 animate-in zoom-in-90 duration-200">
                         {/* Modern Circle Loader */}
                         <div className="flex items-center gap-2 my-2">
                             <div
@@ -92,13 +94,13 @@ export default function LoginProcessing({
                         {/* Loading Text */}
                         <div className="space-y-1">
                             <p className="text-lg font-semibold text-slate-800">
-                                Verifying credentials...
+                                Validating credentials...
                             </p>
                             <p className="text-sm text-slate-500">
-                                Please wait a moment
+                                Checking your username and password...
                             </p>
                         </div>
-                    </>
+                    </div>
                 )}
             </div>
         </div>

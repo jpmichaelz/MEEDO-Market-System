@@ -1,7 +1,7 @@
+import { CheckCircle, MinusCircle, XCircle } from 'lucide-react';
 import AlphabeticalSortFilter from '@/components/Filters/AlphabeticalSortFilter';
 import SearchBarFilter from '@/components/Filters/SearchBarFilter';
 import StatusFilter from '@/components/Filters/StatusFilter';
-import { CheckCircle, MinusCircle, XCircle } from 'lucide-react';
 import type { VendorPaymentFilters } from './types';
 
 interface PaymentsHistoryFiltersProps {

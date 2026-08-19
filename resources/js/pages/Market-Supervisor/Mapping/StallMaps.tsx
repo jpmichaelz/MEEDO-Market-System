@@ -1,5 +1,6 @@
 import { Head } from '@inertiajs/react';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactZoomPanPinchContentRef } from 'react-zoom-pan-pinch';
 
 import { useSidebar } from '@/components/ui/sidebar';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
@@ -31,6 +32,7 @@ export default function StallMap({
     sections,
 }: StallMapsProps) {
     const { setOpen } = useSidebar();
+    const transformRef = useRef<ReactZoomPanPinchContentRef | null>(null);
 
     useEffect(() => {
         setOpen(false);
@@ -111,10 +113,12 @@ export default function StallMap({
 
         // minScale = slightly smaller than fit so user can zoom out a bit more
         const minScale = parseFloat((fitScale * 0.6).toFixed(3));
+        const maxScale = fitScale >= 0.8 ? 3.0 : 2.5;
 
         return {
             initialScale,
-            minScale: Math.max(minScale, 0.01),
+            minScale: Math.max(minScale, 0.02),
+            maxScale,
             svgNaturalWidth: dims.width,
             svgNaturalHeight: dims.height,
         };
@@ -176,6 +180,53 @@ export default function StallMap({
         currentEstablishment: selectedEstablishment,
     });
 
+    // Auto-focus camera on target stall (zoom to stall)
+    const zoomToStall = useCallback(
+        (svgCellId: string) => {
+            if (!transformRef.current || !svgElementsRef.current) return;
+            const cellEl = svgElementsRef.current.get(svgCellId);
+            if (!cellEl) return;
+            const rect = cellEl.querySelector('rect') as SVGRectElement | null;
+            if (!rect) return;
+
+            try {
+                const bbox = rect.getBBox();
+                const centerX = bbox.x + bbox.width / 2;
+                const centerY = bbox.y + bbox.height / 2;
+
+                const wrapperW = mapRef.current?.clientWidth || 1000;
+                const wrapperH = mapRef.current?.clientHeight || 600;
+
+                const currentZoom =
+                    transformRef.current.instance?.transformState?.scale ||
+                    mapZoomParams.initialScale ||
+                    1;
+                const targetScale = currentZoom < 0.6 ? 0.8 : currentZoom;
+
+                const targetX = -(centerX * targetScale) + wrapperW / 2;
+                const targetY = -(centerY * targetScale) + wrapperH / 2;
+
+                transformRef.current.setTransform(
+                    targetX,
+                    targetY,
+                    targetScale,
+                    400,
+                    'easeOut',
+                );
+            } catch (e) {
+                console.warn('Failed to auto-focus camera on stall:', e);
+            }
+        },
+        [mapRef, svgElementsRef, mapZoomParams.initialScale],
+    );
+
+    // Auto-focus on selected stall when selectedStall changes
+    useEffect(() => {
+        if (selectedStall) {
+            zoomToStall(selectedStall);
+        }
+    }, [selectedStall, zoomToStall]);
+
     // Hovered stall data lookup
     const hoveredStall = useMemo(() => {
         if (!hoveredCellId) return null;
@@ -183,10 +234,11 @@ export default function StallMap({
     }, [hoveredCellId, stallMap]);
 
     // Handle search query, status filter, and section filter on SVG elements
-    useMemo(() => {
+    useEffect(() => {
         if (!svgElementsRef.current) return;
         const query = searchQuery.trim().toLowerCase();
         const occupiedSet = new Set(occupiedStalls);
+        const matchedCellIds: string[] = [];
 
         svgElementsRef.current.forEach((el, id) => {
             const rect = el.querySelector('rect') as SVGRectElement | null;
@@ -219,6 +271,7 @@ export default function StallMap({
                 stallData?.section_id === selectedSectionId;
 
             if (isMatchSearch && isMatchStatus && isMatchSection) {
+                matchedCellIds.push(id);
                 rect.style.opacity = '1';
                 if (query || activeStatusFilter || selectedSectionId) {
                     rect.style.filter =
@@ -232,6 +285,11 @@ export default function StallMap({
                 rect.style.filter = '';
             }
         });
+
+        // Auto-focus camera if exactly 1 stall matches search
+        if (query && matchedCellIds.length === 1) {
+            zoomToStall(matchedCellIds[0]);
+        }
     }, [
         searchQuery,
         activeStatusFilter,
@@ -240,6 +298,7 @@ export default function StallMap({
         occupiedStalls,
         svgElementsRef,
         isBulkEditMode,
+        zoomToStall,
     ]);
 
     // Wrapper function for bulk form submit to match expected signature
@@ -263,88 +322,84 @@ export default function StallMap({
                 }
             />
 
-            <div className="p-1.5 sm:p-2 md:p-2.5 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors duration-300">
-                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xs border border-gray-200 dark:border-gray-700 overflow-hidden transition-all duration-300">
-                    {/* Header */}
-                    <Header
-                        selectedEstablishment={selectedEstablishment}
-                        setSelectedEstablishment={setSelectedEstablishment}
-                        availableEstablishments={availableEstablishments}
-                        isBulkEditMode={isBulkEditMode}
-                        selectedStalls={selectedStalls}
-                        toggleBulkEditMode={toggleBulkEditMode}
-                        clearBulkSelection={clearBulkSelection}
-                        setIsBulkEditModalOpen={setIsBulkEditModalOpen}
-                        searchQuery={searchQuery}
-                        setSearchQuery={setSearchQuery}
-                        sections={sections}
-                        selectedSectionId={selectedSectionId}
-                        setSelectedSectionId={setSelectedSectionId}
-                    />
+            <div className="h-full w-full flex-1 relative overflow-hidden bg-slate-950 flex flex-col">
+                {/* Floating Header */}
+                <Header
+                    selectedEstablishment={selectedEstablishment}
+                    setSelectedEstablishment={setSelectedEstablishment}
+                    availableEstablishments={availableEstablishments}
+                    isBulkEditMode={isBulkEditMode}
+                    selectedStalls={selectedStalls}
+                    toggleBulkEditMode={toggleBulkEditMode}
+                    clearBulkSelection={clearBulkSelection}
+                    setIsBulkEditModalOpen={setIsBulkEditModalOpen}
+                    searchQuery={searchQuery}
+                    setSearchQuery={setSearchQuery}
+                    sections={sections}
+                    selectedSectionId={selectedSectionId}
+                    setSelectedSectionId={setSelectedSectionId}
+                />
 
-                    {/* Occupancy KPI Summary Bar */}
-                    <div className="px-2.5 sm:px-3 pt-2">
-                        <OccupancySummaryBar
-                            stalls={filteredStalls}
-                            occupiedStalls={occupiedStalls}
-                            activeStatusFilter={activeStatusFilter}
-                            setActiveStatusFilter={setActiveStatusFilter}
+                {/* Floating Occupancy KPI Summary Capsule (Bottom-Center) */}
+                <OccupancySummaryBar
+                    stalls={filteredStalls}
+                    occupiedStalls={occupiedStalls}
+                    activeStatusFilter={activeStatusFilter}
+                    setActiveStatusFilter={setActiveStatusFilter}
+                />
+
+                {/* Map Container with Loading and Error States */}
+                <div className="w-full h-full flex-1 relative">
+                    {isLoading ? (
+                        <div className="flex items-center justify-center h-full bg-slate-900">
+                            <div className="text-center">
+                                <div className="animate-spin rounded-full h-8 w-8 border-3 border-blue-500 border-t-transparent mx-auto mb-2"></div>
+                                <p className="text-xs text-gray-300 font-medium">
+                                    Loading stall data...
+                                </p>
+                            </div>
+                        </div>
+                    ) : error ? (
+                        <div className="flex items-center justify-center h-full bg-slate-900">
+                            <div className="text-center max-w-sm mx-4">
+                                <div className="text-red-500 mb-2">
+                                    <svg
+                                        className="w-8 h-8 mx-auto"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                    >
+                                        <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth={2}
+                                            d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                        />
+                                    </svg>
+                                </div>
+                                <p className="text-xs text-gray-300 font-medium">
+                                    {error}
+                                </p>
+                            </div>
+                        </div>
+                    ) : (
+                        <MapContainer
+                            mapRef={mapRef}
+                            currentMap={currentMap}
+                            currentScale={currentScale}
+                            setCurrentScale={setCurrentScale}
+                            handleSvgLoad={handleSvgLoad}
+                            markerPos={markerPos}
+                            selectedStall={selectedStall}
+                            initialScale={mapZoomParams.initialScale}
+                            minScale={mapZoomParams.minScale}
+                            maxScale={mapZoomParams.maxScale}
+                            svgNaturalWidth={mapZoomParams.svgNaturalWidth}
+                            svgNaturalHeight={mapZoomParams.svgNaturalHeight}
+                            establishmentName={selectedEstablishment}
+                            transformComponentRef={transformRef}
                         />
-                    </div>
-
-                    {/* Map Container with Loading and Error States */}
-                    <div className="p-2 sm:p-2.5 relative min-h-[300px] md:min-h-[350px]">
-                        {isLoading ? (
-                            <div className="flex items-center justify-center h-[300px] md:h-[350px] bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
-                                <div className="text-center">
-                                    <div className="animate-spin rounded-full h-7 w-7 border-3 border-blue-600 border-t-transparent mx-auto mb-2"></div>
-                                    <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
-                                        Loading stall data...
-                                    </p>
-                                </div>
-                            </div>
-                        ) : error ? (
-                            <div className="flex items-center justify-center h-[300px] md:h-[350px] bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
-                                <div className="text-center max-w-sm mx-4">
-                                    <div className="text-red-600 mb-2">
-                                        <svg
-                                            className="w-7 h-7 mx-auto"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            viewBox="0 0 24 24"
-                                        >
-                                            <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                strokeWidth={2}
-                                                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                                            />
-                                        </svg>
-                                    </div>
-                                    <p className="text-xs text-gray-600 dark:text-gray-400 font-medium">
-                                        {error}
-                                    </p>
-                                </div>
-                            </div>
-                        ) : (
-                            <MapContainer
-                                mapRef={mapRef}
-                                currentMap={currentMap}
-                                currentScale={currentScale}
-                                setCurrentScale={setCurrentScale}
-                                handleSvgLoad={handleSvgLoad}
-                                markerPos={markerPos}
-                                selectedStall={selectedStall}
-                                initialScale={mapZoomParams.initialScale}
-                                minScale={mapZoomParams.minScale}
-                                svgNaturalWidth={mapZoomParams.svgNaturalWidth}
-                                svgNaturalHeight={
-                                    mapZoomParams.svgNaturalHeight
-                                }
-                                establishmentName={selectedEstablishment}
-                            />
-                        )}
-                    </div>
+                    )}
                 </div>
             </div>
 

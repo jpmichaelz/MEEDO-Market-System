@@ -53,9 +53,9 @@ export default function AlphabeticalSortFilter({
             'rounded-lg border text-xs sm:text-sm flex items-center gap-1 sm:gap-2 transition-colors';
 
         if (value === 'asc' || value === 'desc') {
-            return `${baseStyles} bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-950 border-blue-300 dark:border-blue-700`;
+            return `${baseStyles} bg-blue-100 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 hover:bg-blue-600 dark:hover:bg-blue-950 border-blue-300 dark:border-blue-700`;
         } else {
-            return `${baseStyles} bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 border-slate-300 dark:border-slate-700`;
+            return `${baseStyles} bg-white dark:bg-slate-800 text-blue-700 dark:text-slate-300 hover:bg-blue-600 dark:hover:bg-slate-700 border-slate-300 dark:border-slate-700`;
         }
     };
 

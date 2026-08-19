@@ -2,7 +2,11 @@ import { Link, usePage } from '@inertiajs/react';
 import { FileCheck, LayoutGrid, PhilippinePeso } from 'lucide-react';
 
 import type { MenuItem } from '@/components/sidebar/menuConfig';
-import { sidebarMenus } from '@/components/sidebar/menuConfig';
+import {
+    defaultSupportMenu,
+    sidebarMenus,
+    supportMenus,
+} from '@/components/sidebar/menuConfig';
 import {
     Sidebar,
     SidebarContent,
@@ -35,45 +39,47 @@ export function AppSidebar() {
     const vendorApprovalStatus = auth.user.vendor?.approval_status;
 
     const baseMenuItems: MenuItem[] = sidebarMenus[role] ?? [];
-
     let menuItems: MenuItem[] = [...baseMenuItems];
 
-    if (role === 'vendor') {
-        const helpItem = baseMenuItems.find(
-            (item) => item.label === 'Help & Support',
+    if (role === 'vendor' && vendorApprovalStatus === 'approved') {
+        menuItems.push(
+            {
+                label: 'Rental Application',
+                href: rentalApplication.index().url,
+                icon: FileCheck,
+            },
+            {
+                label: 'Bills & Payments',
+                href: billing.dashboard().url,
+                icon: PhilippinePeso,
+            },
+            {
+                label: 'Payment History',
+                href: PaymentHistory.index().url,
+                icon: LayoutGrid,
+            },
         );
-        const itemsWithoutHelp = baseMenuItems.filter(
-            (item) => item.label !== 'Help & Support',
-        );
-
-        menuItems = [...itemsWithoutHelp];
-
-        if (vendorApprovalStatus === 'approved') {
-            menuItems.push(
-                {
-                    label: 'Rental Application',
-                    href: rentalApplication.index().url,
-                    icon: FileCheck,
-                },
-                {
-                    label: 'Bills & Payments',
-                    href: billing.dashboard().url,
-                    icon: PhilippinePeso,
-                },
-                {
-                    label: 'Payment History',
-                    href: PaymentHistory.index().url,
-                    icon: LayoutGrid,
-                },
-            );
-        }
-
-        if (helpItem) {
-            menuItems.push(helpItem);
-        }
     }
 
+    const baseSupportItems: MenuItem[] =
+        supportMenus[role] ?? defaultSupportMenu;
+
     const mainNavItems: NavItem[] = menuItems.map((item) => ({
+        title: item.label,
+        href: item.href,
+        icon: item.icon || LayoutGrid,
+        badgeKey: item.badgeKey,
+        badgeVariant: item.badgeVariant,
+        children: item.children?.map((child) => ({
+            title: child.label,
+            href: child.href,
+            icon: child.icon,
+            badgeKey: child.badgeKey,
+            badgeVariant: child.badgeVariant,
+        })),
+    }));
+
+    const supportNavItems: NavItem[] = baseSupportItems.map((item) => ({
         title: item.label,
         href: item.href,
         icon: item.icon || LayoutGrid,
@@ -102,9 +108,9 @@ export function AppSidebar() {
                 </div>
             </SidebarHeader>
 
-            <SidebarContent className="px-2">
+            <SidebarContent className="px-2 flex flex-col flex-1">
                 {/* We pass the items to NavMain where the actual styling happens */}
-                <NavMain items={mainNavItems} />
+                <NavMain items={mainNavItems} supportItems={supportNavItems} />
             </SidebarContent>
         </Sidebar>
     );

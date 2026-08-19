@@ -1,5 +1,5 @@
-import type { LoiFormData } from '@/types/loi-types';
 import { Building2, Info } from 'lucide-react';
+import type { LoiFormData } from '@/types/loi-types';
 import { formatName } from '../LoiHandler';
 
 interface Step2StallSelectionProps {

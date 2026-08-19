@@ -11,9 +11,9 @@ import { RejectApplicationDialog } from './Dialog/RejectApplicationDialog';
 import RentalApplicationFilter from './RentalApplicationFilter';
 import { RentalApplicationSummaryCards } from './RentalApplicationSummaryCards';
 import RentalApplicationTableList from './RentalApplicationTableList';
+import type { RentalApplication } from './types';
 import { ViewRentalDetailsModal } from './ViewRentalDetailsModal';
 
-import type { RentalApplication } from './types';
 
 const breadcrumbs = [
     {

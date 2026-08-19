@@ -14,8 +14,8 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table"
-import * as React from "react"
 import { motion, AnimatePresence } from "framer-motion"
+import * as React from "react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { PhantomLoader } from "@/components/ui/loading/phantom-loader"
@@ -32,6 +32,7 @@ interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
   onSelectionChange?: (selectedRows: TData[]) => void
+  onRowClick?: (row: TData) => void
   bulkActions?: (selectedRows: TData[], onClearSelection: () => void) => React.ReactNode
   enableRowSelection?: boolean
   loading?: boolean
@@ -43,6 +44,7 @@ export function DataTable<TData, TValue>({
   columns,
   data,
   onSelectionChange,
+  onRowClick,
   bulkActions: BulkActions,
   enableRowSelection = true,
   loading = false,
@@ -155,13 +157,13 @@ export function DataTable<TData, TValue>({
       </AnimatePresence>
 
       <PhantomLoader isLoading={loading} animation="shimmer" duration={1.5}>
-        <div className="border border-slate-200 dark:border-slate-700 overflow-hidden shadow-xs rounded-lg">
-          {/* Responsive table container with horizontal scroll */}
+        <div className="border border-slate-200/90 dark:border-zinc-800 rounded-2xl bg-white dark:bg-zinc-900 shadow-xs overflow-hidden">
+          {/* Responsive table container with single clean horizontal scroll if needed */}
           <div className="overflow-x-auto">
             <Table>
-            <TableHeader>
+            <TableHeader className="sticky top-0 z-20 bg-slate-50/95 dark:bg-zinc-900/95 backdrop-blur-md shadow-2xs border-b border-slate-200/80 dark:border-zinc-700/80">
               {table.getHeaderGroups().map((headerGroup) => (
-                <TableRow key={headerGroup.id} className="bg-slate-50/70 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-700">
+                <TableRow key={headerGroup.id} className="border-b border-slate-200/80 dark:border-zinc-700/80 hover:bg-transparent hover:shadow-none">
                   {headerGroup.headers.map((header) => {
                       const headerText = typeof header.column.columnDef.header === 'string' 
                         ? header.column.columnDef.header 
@@ -172,7 +174,7 @@ export function DataTable<TData, TValue>({
                       return (
                         <TableHead 
                           key={header.id} 
-                          className={`h-8 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 ${
+                          className={`h-9.5 px-3 py-2 text-xs font-bold text-slate-700 dark:text-zinc-300 ${
                             isVendorColumn ? 'text-left' : 'text-center'
                           } ${columnMeta?.className || ''}`}
                         >
@@ -191,10 +193,10 @@ export function DataTable<TData, TValue>({
             <TableBody>
               {loading ? (
                 Array.from({ length: 5 }).map((_, rowIndex) => (
-                  <TableRow key={`skeleton-row-${rowIndex}`} className="border-b border-slate-100 dark:border-slate-800">
+                  <TableRow key={`skeleton-row-${rowIndex}`} className="border-b border-slate-100 dark:border-zinc-800 hover:shadow-none">
                     {enhancedColumns.map((_, colIndex) => (
-                      <TableCell key={`skeleton-cell-${rowIndex}-${colIndex}`} className="p-2">
-                        <div className="h-3.5 bg-slate-200/50 dark:bg-slate-700/50 rounded w-2/3 mx-auto" />
+                      <TableCell key={`skeleton-cell-${rowIndex}-${colIndex}`} className="p-2.5">
+                        <div className="h-3.5 bg-slate-200/60 dark:bg-zinc-700/60 rounded-md w-2/3 mx-auto animate-pulse" />
                       </TableCell>
                     ))}
                   </TableRow>
@@ -207,11 +209,18 @@ export function DataTable<TData, TValue>({
                   <TableRow
                     key={row.id}
                     data-state={row.getIsSelected() && "selected"}
+                    onClick={(e) => {
+                      const target = e.target as HTMLElement;
+                      if (target.closest('button') || target.closest('[role="checkbox"]') || target.closest('input') || target.closest('a')) {
+                        return;
+                      }
+                      onRowClick?.(row.original);
+                    }}
                     className={row.getIsSelected() 
-                      ? "bg-gradient-to-r from-blue-50 via-blue-50/80 to-indigo-50 dark:from-blue-900/30 dark:via-blue-900/20 dark:to-indigo-900/30 border-l-4 border-l-blue-500 shadow-[inset_0_0_0_1px_rgb(59_130_246_0.1)] dark:shadow-[inset_0_0_0_1px_rgb(59_130_246_0.2)] hover:from-blue-100 hover:via-blue-100/80 hover:to-indigo-100 dark:hover:from-blue-900/40 dark:hover:via-blue-900/30 dark:hover:to-indigo-900/40"
+                      ? "bg-blue-100 dark:bg-blue-950/60 border-l-4 border-l-blue-600 shadow-2xs hover:bg-blue-150 dark:hover:bg-blue-900/60 cursor-pointer transition-colors duration-150"
                       : statusRowClass
-                        ? `group transition-colors duration-200 border-b ${statusRowClass}`
-                        : "hover:bg-slate-50/80 dark:hover:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800/60"
+                        ? `group transition-colors duration-150 border-b cursor-pointer ${statusRowClass}`
+                        : "hover:bg-blue-100/80 dark:hover:bg-blue-950/60 cursor-pointer transition-colors duration-150 border-b border-slate-100 dark:border-zinc-800/80"
                     }
                   >
                     {row.getVisibleCells().map((cell) => {
@@ -225,7 +234,7 @@ export function DataTable<TData, TValue>({
                       return (
                         <TableCell 
                           key={cell.id}
-                          className={`px-2.5 py-1.5 text-xs ${row.getIsSelected() 
+                          className={`px-3 py-2 text-xs ${row.getIsSelected() 
                             ? "text-slate-800 dark:text-slate-200 font-medium"
                             : "text-slate-700 dark:text-slate-300"
                           } ${alignmentClass} ${columnMeta?.className || ''}`}

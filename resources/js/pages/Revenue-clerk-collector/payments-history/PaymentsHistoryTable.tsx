@@ -1,3 +1,6 @@
+import type { ColumnDef } from '@tanstack/react-table';
+import { Eye, Phone, Store } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/ui/data-table';
@@ -13,9 +16,6 @@ import {
     payerRowBg,
     ratingConfig,
 } from '@/consts/color';
-import type { ColumnDef } from '@tanstack/react-table';
-import { Eye, Phone, Store } from 'lucide-react';
-import { useMemo, useState } from 'react';
 import { PaymentsHistoryTableMobileCards } from './PaymentsHistoryTableMobileCards';
 import type { VendorPaymentRow } from './types';
 import ViewModal from './View';

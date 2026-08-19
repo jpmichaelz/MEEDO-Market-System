@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react';
 
 import { getStallNumberPrefix } from '@/consts/establishments';
-import type { Stall } from '../types';
 import { applyStallStyling, getStallStatusSvg } from '../types';
 import type { SvgInteractionConfig } from './HandlerTypes';
 

@@ -13,9 +13,9 @@ import ApplicationStatusTrackerCard from './components/dashboard/ApplicationStat
 import BillingMetricsGrid from './components/dashboard/BillingMetricsGrid';
 import GettingStartedBanner from './components/dashboard/GettingStartedBanner';
 import PaymentQrPassModal from './components/dashboard/PaymentQrPassModal';
-import PaymentReceivedCelebrationModal from './components/PaymentReceivedCelebrationModal';
 import QuickActionsGrid from './components/dashboard/QuickActionsGrid';
 import SecurityDepositCountdownCard from './components/dashboard/SecurityDepositCountdownCard';
+import PaymentReceivedCelebrationModal from './components/PaymentReceivedCelebrationModal';
 
 import VendorApprovalModal from './components/VendorApprovalModal';
 import WinnerCongratulationsModal from './components/WinnerCongratulationsModal';
@@ -236,7 +236,7 @@ function VendorDashboard({
                 hasActiveRental={!!activeRental}
             />
 
-            <div className="p-3 sm:p-5 md:p-6 bg-slate-50/70 dark:bg-zinc-950 min-h-screen transition-colors duration-300">
+            <div className="p-3 sm:p-5 md:p-6 bg-slate-100 dark:bg-zinc-950 min-h-screen transition-colors duration-300">
                 <div className="mx-auto max-w-[1600px] space-y-5 sm:space-y-6">
                     {/* Page Header */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
@@ -256,7 +256,7 @@ function VendorDashboard({
                                 today and what you need to attend to.
                             </p>
                         </div>
-                        <div className="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 text-xs text-slate-600 dark:text-zinc-400 font-semibold shadow-2xs">
+                        <div className="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 text-xs text-slate-600 dark:text-zinc-400 font-semibold shadow-xs">
                             <Calendar className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                             <span>
                                 {new Date().toLocaleDateString('en-US', {
@@ -271,9 +271,9 @@ function VendorDashboard({
 
                     {/* Account Approval Status Alert */}
                     {!isApproved && (
-                        <div className="bg-amber-500/10 dark:bg-amber-950/30 border border-amber-500/30 rounded-2xl p-4 sm:p-4.5 text-amber-900 dark:text-amber-300 shadow-xs backdrop-blur-xs">
+                        <div className="bg-amber-50/80 dark:bg-amber-950/30 border border-amber-300/70 dark:border-amber-900/50 rounded-2xl p-4 sm:p-5 text-amber-900 dark:text-amber-300 shadow-xs backdrop-blur-xs">
                             <div className="flex items-start sm:items-center gap-3">
-                                <div className="p-2 rounded-xl bg-amber-500/20 shrink-0">
+                                <div className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-300/60 dark:border-amber-800/50 shrink-0">
                                     <AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-400" />
                                 </div>
                                 <div className="flex-1 min-w-0">
@@ -292,9 +292,9 @@ function VendorDashboard({
                     )}
 
                     {isApproved && !activeRental && (
-                        <div className="bg-blue-500/10 dark:bg-blue-950/30 border border-blue-500/30 rounded-2xl p-4 sm:p-4.5 text-blue-900 dark:text-blue-300 shadow-xs backdrop-blur-xs">
+                        <div className="bg-blue-50/80 dark:bg-blue-950/30 border border-blue-300/70 dark:border-blue-900/50 rounded-2xl p-4 sm:p-5 text-blue-900 dark:text-blue-300 shadow-xs backdrop-blur-xs">
                             <div className="flex items-start sm:items-center gap-3">
-                                <div className="p-2 rounded-xl bg-blue-500/20 shrink-0">
+                                <div className="p-2.5 rounded-xl bg-blue-500/15 border border-blue-300/60 dark:border-blue-800/50 shrink-0">
                                     <Store className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                                 </div>
                                 <div className="flex-1 min-w-0">
@@ -340,117 +340,106 @@ function VendorDashboard({
                         />
                     )}
 
-                    {/* Occupied Active Lease metrics cards & details */}
-                    {current_status === 'occupied_active_lease' && (
-                        <>
-                            {pending_application_details?.has_conflict &&
-                                pending_application_details?.scheduled_raffle_at && (
-                                    <div className="bg-blue-100/90 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800/60 rounded-xl p-4 sm:p-5 shadow-2xs space-y-3.5 relative overflow-hidden mb-3">
-                                        <div className="absolute top-0 left-0 w-full h-1 bg-blue-500/80 dark:bg-blue-400/80" />
+                    {/* Digital Raffle Notice if applicable */}
+                    {pending_application_details?.has_conflict &&
+                        pending_application_details?.scheduled_raffle_at && (
+                            <div className="bg-blue-100/90 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800/60 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3.5 relative overflow-hidden">
+                                <div className="absolute top-0 left-0 w-full h-1 bg-blue-500/80 dark:bg-blue-400/80" />
 
-                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                                            <div className="flex items-center gap-3">
-                                                <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/50 shrink-0">
-                                                    <Dices className="w-4.5 h-4.5" />
-                                                </div>
-                                                <div>
-                                                    <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                                                        <span>
-                                                            Digital Raffle
-                                                            Scheduled
-                                                        </span>
-                                                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-200/70 text-blue-800 dark:bg-blue-900/70 dark:text-blue-200 uppercase tracking-wide">
-                                                            Confirmed
-                                                        </span>
-                                                    </h4>
-                                                    <p className="text-xs text-slate-600 dark:text-slate-300 font-medium">
-                                                        Stall #
-                                                        {
-                                                            pending_application_details.stall_number
-                                                        }{' '}
-                                                        •{' '}
-                                                        {
-                                                            pending_application_details.establishment_name
-                                                        }
-                                                    </p>
-                                                </div>
-                                            </div>
-
-                                            {pending_application_details.scheduled_raffle_at && (
-                                                <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-100/80 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200 border border-amber-300/70 dark:border-amber-800/60 shrink-0 self-start sm:self-auto">
-                                                    <Clock className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0" />
-                                                    {getRaffleCountdown(
-                                                        pending_application_details.scheduled_raffle_at,
-                                                    )}
-                                                </span>
-                                            )}
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                                    <div className="flex items-center gap-3">
+                                        <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/50 shrink-0">
+                                            <Dices className="w-4.5 h-4.5" />
                                         </div>
-
-                                        <div className="bg-white/90 dark:bg-slate-900/70 rounded-lg p-3 sm:p-3.5 border border-blue-200/60 dark:border-blue-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                            <div className="space-y-0.5">
-                                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-                                                    Scheduled Draw Date & Time
+                                        <div>
+                                            <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                                                <span>
+                                                    Digital Raffle Scheduled
                                                 </span>
-                                                <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                                                    {new Date(
-                                                        pending_application_details.scheduled_raffle_at,
-                                                    ).toLocaleString('en-US', {
-                                                        weekday: 'short',
-                                                        month: 'short',
-                                                        day: 'numeric',
-                                                        year: 'numeric',
-                                                        hour: 'numeric',
-                                                        minute: '2-digit',
-                                                    })}
+                                                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-200/70 text-blue-800 dark:bg-blue-900/70 dark:text-blue-200 uppercase tracking-wide">
+                                                    Confirmed
                                                 </span>
-                                            </div>
-
-                                            <a
-                                                href={getGoogleCalendarUrl(
-                                                    pending_application_details.scheduled_raffle_at,
-                                                    pending_application_details.stall_number,
-                                                    pending_application_details.establishment_name,
-                                                )}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="w-full sm:w-auto"
-                                            >
-                                                <Button
-                                                    type="button"
-                                                    size="sm"
-                                                    className="w-full sm:w-auto h-8.5 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-3.5 shadow-xs border border-blue-700/50 cursor-pointer transition-colors"
-                                                >
-                                                    <Calendar className="w-3.5 h-3.5 mr-1.5" />
-                                                    Add to Calendar
-                                                </Button>
-                                            </a>
+                                            </h4>
+                                            <p className="text-xs text-slate-600 dark:text-slate-300 font-medium">
+                                                Stall #
+                                                {
+                                                    pending_application_details.stall_number
+                                                }{' '}
+                                                •{' '}
+                                                {
+                                                    pending_application_details.establishment_name
+                                                }
+                                            </p>
                                         </div>
-
-                                        <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-                                            The Market Supervisor will execute
-                                            the raffle draw at the scheduled
-                                            time. Results will be published
-                                            immediately after the draw.
-                                        </p>
                                     </div>
-                                )}
 
-                            <BillingMetricsGrid
-                                rentalApplications={rentalApplications}
-                                activeStalls={activeStalls}
-                                activeRental={activeRental}
-                                billingSummary={billing_summary}
-                            />
-                        </>
-                    )}
+                                    {pending_application_details.scheduled_raffle_at && (
+                                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-100/80 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200 border border-amber-300/70 dark:border-amber-800/60 shrink-0 self-start sm:self-auto">
+                                            <Clock className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0" />
+                                            {getRaffleCountdown(
+                                                pending_application_details.scheduled_raffle_at,
+                                            )}
+                                        </span>
+                                    )}
+                                </div>
 
-                    {/* Quick Actions Grid */}
-                    <div className="grid grid-cols-1 gap-5">
-                        <QuickActionsGrid
-                            currentStatus={current_status}
-                            isApproved={isApproved}
-                        />
-                    </div>
+                                <div className="bg-white/90 dark:bg-slate-900/70 rounded-xl p-3 sm:p-3.5 border border-blue-200/60 dark:border-blue-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <div className="space-y-0.5">
+                                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+                                            Scheduled Draw Date & Time
+                                        </span>
+                                        <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                                            {new Date(
+                                                pending_application_details.scheduled_raffle_at,
+                                            ).toLocaleString('en-US', {
+                                                weekday: 'short',
+                                                month: 'short',
+                                                day: 'numeric',
+                                                year: 'numeric',
+                                                hour: 'numeric',
+                                                minute: '2-digit',
+                                            })}
+                                        </span>
+                                    </div>
+
+                                    <a
+                                        href={getGoogleCalendarUrl(
+                                            pending_application_details.scheduled_raffle_at,
+                                            pending_application_details.stall_number,
+                                            pending_application_details.establishment_name,
+                                        )}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="w-full sm:w-auto"
+                                    >
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            className="w-full sm:w-auto h-8.5 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-3.5 shadow-xs border border-blue-700/50 cursor-pointer transition-colors"
+                                        >
+                                            <Calendar className="w-3.5 h-3.5 mr-1.5" />
+                                            Add to Calendar
+                                        </Button>
+                                    </a>
+                                </div>
+
+                                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
+                                    The Market Supervisor will execute the raffle
+                                    draw at the scheduled time. Results will be
+                                    published immediately after the draw.
+                                </p>
+                            </div>
+                        )}
+
+                    {/* Metrics & Quick Actions Grid */}
+                    <BillingMetricsGrid
+                        rentalApplications={rentalApplications}
+                        activeStalls={activeStalls}
+                        activeRental={activeRental}
+                        billingSummary={billing_summary}
+                        currentStatus={current_status}
+                        isApproved={isApproved}
+                    />
 
                     {/* RECENT ACTIVITY - FULL WIDTH */}
                     <CompactRecentActivities limit={5} />

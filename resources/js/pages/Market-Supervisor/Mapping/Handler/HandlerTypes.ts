@@ -1,3 +1,4 @@
+import type { ReactZoomPanPinchContentRef } from 'react-zoom-pan-pinch';
 import type { BulkEditFormData, Stall } from '../types';
 import type { StallFormData } from './StallActionsHandler';
 
@@ -19,9 +20,12 @@ export interface SvgInteractionConfig {
         stallMap: React.RefObject<Map<string, Stall>>;
         occupiedSet: React.RefObject<Set<string>>;
         isBulkEditMode: React.RefObject<boolean>;
+        transformRef?: React.RefObject<ReactZoomPanPinchContentRef | null>;
     };
     data: {
         currentEstablishment: string;
+        minScale?: number;
+        maxScale?: number;
     };
     actions: {
         clearSelection: () => void;

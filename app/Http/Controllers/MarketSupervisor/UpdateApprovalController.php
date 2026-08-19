@@ -42,8 +42,53 @@ class UpdateApprovalController extends Controller
 
         if ($vendor->vendor) {
             $oldStatus = $vendor->vendor->approval_status;
+
+            if ($request->approval_status === 'approved') {
+                $recordSource = $vendor->vendor->record_source ?? 'digital';
+                $isImported = in_array($recordSource, ['walk_in_digital', 'imported_manual', 'imported_legacy']);
+
+                if ($isImported) {
+                    $loi = $vendor->vendor->letterOfIntent;
+                    if (! $loi || in_array($loi->approval_status, ['cancelled', 'rejected'])) {
+                        $msg = 'Cannot approve: this vendor has not submitted a valid Letter of Intent yet.';
+                        if ($request->expectsJson()) {
+                            return response()->json(['success' => false, 'message' => $msg], 422);
+                        }
+
+                        return back()->with('error', $msg);
+                    }
+                }
+            } elseif ($request->approval_status === 'pending') {
+                $hasActiveRental = $vendor->vendor->stallRentals()
+                    ->where('rental_status', 'active')
+                    ->exists();
+
+                if ($hasActiveRental) {
+                    $msg = 'Cannot reset vendor status to pending: vendor already has an active stall rental.';
+                    if ($request->expectsJson()) {
+                        return response()->json(['success' => false, 'message' => $msg], 422);
+                    }
+
+                    return back()->with('error', $msg);
+                }
+            }
+
             $vendor->vendor->approval_status = $request->approval_status;
             $saved = $vendor->vendor->save();
+
+            // When approved, activate any pending rentals created during import
+            if ($request->approval_status === 'approved') {
+                $vendor->vendor->stallRentals()
+                    ->where('rental_status', 'pending')
+                    ->get()
+                    ->each(function ($rental) {
+                        $rental->update(['rental_status' => 'active']);
+                    });
+
+                $vendor->vendor->rentalApplications()
+                    ->where('application_status', 'pending')
+                    ->update(['application_status' => 'approved']);
+            }
 
             // Update letter of intent with reviewer information if it exists
             if ($vendor->vendor->letterOfIntent) {

@@ -4,16 +4,11 @@ import { cn } from "@/lib/utils"
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
-    <div
-      data-slot="table-container"
-      className="relative w-full overflow-x-auto"
-    >
-      <table
-        data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
-        {...props}
-      />
-    </div>
+    <table
+      data-slot="table"
+      className={cn("w-full caption-bottom text-sm", className)}
+      {...props}
+    />
   )
 }
 
@@ -21,7 +16,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("[&_tr]:border-b", className)}
+      className={cn("sticky top-0 z-20 bg-slate-50/95 dark:bg-zinc-900/95 backdrop-blur-md shadow-2xs [&_tr]:border-b", className)}
       {...props}
     />
   )
@@ -55,7 +50,9 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "hover:bg-slate-50 dark:hover:bg-slate-800/50 data-[state=selected]:bg-gradient-to-r data-[state=selected]:from-blue-50 data-[state=selected]:to-indigo-50 dark:data-[state=selected]:from-blue-900/20 dark:data-[state=selected]:to-indigo-900/20 data-[state=selected]:border-l-4 data-[state=selected]:border-l-blue-500 data-[state=selected]:shadow-[inset_0_0_0_1px_rgb(59_130_246_0.1)] dark:data-[state=selected]:shadow-[inset_0_0_0_1px_rgb(59_130_246_0.2)] border-b transition-all duration-200 relative",
+        "group cursor-pointer border-b border-slate-100 dark:border-zinc-800/80 transition-colors duration-150 relative",
+        "hover:bg-blue-100/80 dark:hover:bg-blue-950/60",
+        "data-[state=selected]:bg-blue-100 dark:data-[state=selected]:bg-blue-900/40 data-[state=selected]:border-l-4 data-[state=selected]:border-l-blue-600",
         className
       )}
       {...props}
@@ -68,7 +65,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "text-foreground h-10 px-2 text-left align-middle font-medium whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+        "text-slate-600 dark:text-zinc-400 h-9.5 px-3 py-2 text-left align-middle text-xs font-bold uppercase tracking-wider whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className
       )}
       {...props}

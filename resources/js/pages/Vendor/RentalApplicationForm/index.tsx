@@ -1,11 +1,11 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
+import { toast } from 'sonner';
+import { route } from 'ziggy-js';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
-import { route } from 'ziggy-js';
 
-import { toast } from 'sonner';
 
 import ApplicationUnselectedModal from '../components/ApplicationUnselectedModal';
 import ApplicationListView from './components/ApplicationListView';

@@ -1,8 +1,8 @@
+import { CheckCircle, MinusCircle, RotateCcw, XCircle } from 'lucide-react';
 import AlphabeticalSortFilter from '@/components/Filters/AlphabeticalSortFilter';
 import SearchBarFilter from '@/components/Filters/SearchBarFilter';
 import StatusFilter from '@/components/Filters/StatusFilter';
 import { Button } from '@/components/ui/button';
-import { CheckCircle, MinusCircle, RotateCcw, XCircle } from 'lucide-react';
 import type { VendorPaymentFilters } from './payment_types';
 
 interface PaymentFilterProps {

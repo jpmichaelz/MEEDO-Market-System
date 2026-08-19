@@ -1,5 +1,3 @@
-import { DataTable } from '@/components/ui/data-table';
-import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import { Head, usePage } from '@inertiajs/react';
 import {
     Download,
@@ -8,6 +6,8 @@ import {
     SlidersHorizontal,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { DataTable } from '@/components/ui/data-table';
+import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import { occupancyColumns, paymentColumns } from './columns';
 import { BulkActions } from './components/BulkActions';
 import { EstablishmentOccupancyChart } from './components/EstablishmentOccupancyChart';

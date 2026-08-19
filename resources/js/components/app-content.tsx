@@ -1,12 +1,10 @@
 import {
     DashboardSkeleton,
     DualPanelSkeleton,
-    FormPageSkeleton,
     PageNavigateSkeleton,
     StallMappingSkeleton,
     TableSkeletonPage,
 } from '@/components/ui/loading/skeleton-patterns';
-import { SidebarInset } from '@/components/ui/sidebar';
 import { useOptimisticNavigation } from '@/lib/optimistic-navigation';
 import * as React from 'react';
 
@@ -39,7 +37,6 @@ const skeletonMap: Record<string, React.FC> = {
 
     // Form / upload
 
-
     // Dual panel (My Stall)
     '/mystall': DualPanelSkeleton,
 };
@@ -63,15 +60,18 @@ export function AppContent({ variant = 'header', children, ...props }: Props) {
 
     if (variant === 'sidebar') {
         return (
-            <SidebarInset className="bg-gray-50 min-w-0" {...props}>
-                <div className="flex-1 min-w-0">{content}</div>
-            </SidebarInset>
+            <main
+                className="bg-slate-100 dark:bg-zinc-950 min-w-0 flex-1 min-h-0 h-full overflow-y-auto overflow-x-hidden flex flex-col transition-colors duration-300"
+                {...props}
+            >
+                {content}
+            </main>
         );
     }
 
     return (
         <main
-            className="mx-auto flex h-full w-full max-w-7xl flex-1 flex-col gap-4 rounded-xl"
+            className="mx-auto flex h-full w-full max-w-7xl flex-1 flex-col gap-4 rounded-xl bg-slate-100 dark:bg-zinc-950 overflow-y-auto overflow-x-hidden transition-colors duration-300"
             {...props}
         >
             {content}

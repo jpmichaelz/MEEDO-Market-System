@@ -1,4 +1,3 @@
-import React, { useState } from 'react';
 import { 
     User, 
     MapPin, 
@@ -11,6 +10,8 @@ import {
     Heart, 
     CheckCircle2 
 } from 'lucide-react';
+import React, { useState } from 'react';
+import { Button } from '@/components/ui/button';
 import {
     ANNUAL_GROSS_INCOME_OPTIONS,
     CIVIL_STATUS_OPTIONS,
@@ -23,7 +24,6 @@ import {
     SelectField,
 } from './common/SharedComponents';
 import type { PersonalInfoStepProps } from './types';
-import { Button } from '@/components/ui/button';
 
 const PersonalInfoStep: React.FC<PersonalInfoStepProps> = ({
     vendorData,

@@ -1,4 +1,3 @@
-import type { LoiFormData } from '@/types/loi-types';
 import { Link } from '@inertiajs/react';
 import {
     ArrowRight,
@@ -9,6 +8,7 @@ import {
     FileText,
     Sparkles,
 } from 'lucide-react';
+import type { LoiFormData } from '@/types/loi-types';
 
 interface Step3ReviewDownloadProps {
     data: LoiFormData;

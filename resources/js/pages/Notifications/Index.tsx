@@ -1,7 +1,3 @@
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { SUMMARY_CARD_THEMES } from '@/consts/color';
-import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import { Head, Link } from '@inertiajs/react';
 import {
     AlertCircle,
@@ -24,6 +20,10 @@ import {
     X,
 } from 'lucide-react';
 import React from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { SUMMARY_CARD_THEMES } from '@/consts/color';
+import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import {
     breadcrumbs,
     getIconDetails,

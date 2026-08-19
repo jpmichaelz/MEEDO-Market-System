@@ -1,7 +1,5 @@
 import { Store } from 'lucide-react';
 
-import { normalizePaymentStatus } from '@/consts/color';
-import type { ActiveStall } from './types';
 
 import SearchBarFilter from '@/components/Filters/SearchBarFilter';
 import StatusFilter from '@/components/Filters/StatusFilter';
@@ -11,6 +9,8 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { normalizePaymentStatus } from '@/consts/color';
+import type { ActiveStall } from './types';
 
 interface StatusOption {
     value: string;

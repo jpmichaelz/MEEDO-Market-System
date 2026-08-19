@@ -6,12 +6,13 @@ export default function FloatingMapLegend() {
     const [isOpen, setIsOpen] = useState(true);
 
     return (
-        <div className="absolute top-4 left-4 z-40 transition-all duration-300">
+        <div className="absolute bottom-4 left-4 z-40 transition-all duration-300">
             <div className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-md rounded-xl shadow-lg border border-gray-200/80 dark:border-gray-700/80 overflow-hidden transition-all duration-300">
                 {/* Header Toggle Bar */}
                 <button
                     onClick={() => setIsOpen(!isOpen)}
-                    className="w-full px-3 py-2 flex items-center justify-between gap-3 text-xs font-semibold text-gray-800 dark:text-gray-200 hover:bg-gray-100/50 dark:hover:bg-gray-800/50 transition-colors"
+                    className="w-full px-3 py-2 flex items-center justify-between gap-3 text-xs font-semibold text-gray-800 dark:text-gray-200 hover:bg-gray-100/50 dark:hover:bg-gray-800/50 transition-colors cursor-pointer"
+                    title={isOpen ? 'Collapse Map Legend' : 'Expand Map Legend'}
                 >
                     <div className="flex items-center gap-1.5">
                         <Layers className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />

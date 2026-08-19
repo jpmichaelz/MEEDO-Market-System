@@ -36,6 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
             TriggersAutoBackup::class,
+            \App\Http\Middleware\ForcePasswordChangeMiddleware::class,
         ]);
 
         $middleware->throttleApi('api');
@@ -48,6 +49,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'vendor.approved' => VendorApprovalMiddleware::class,
+            'force.password.change' => \App\Http\Middleware\ForcePasswordChangeMiddleware::class,
         ]);
 
     })

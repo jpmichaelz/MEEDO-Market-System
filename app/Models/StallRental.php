@@ -22,6 +22,7 @@ class StallRental extends Model
         'start_date',
         'end_date',
         'rental_status',
+        'record_source',
         'monthly_rent',
         'total_amount',
         'payment_status',

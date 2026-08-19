@@ -21,6 +21,7 @@ class RentalApplication extends Model
         'vendor_id',
         'stall_id',
         'application_status',
+        'record_source',
         'submitted_at',
         'reviewed_at',
         'reviewed_by',

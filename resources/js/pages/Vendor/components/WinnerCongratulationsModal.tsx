@@ -1,12 +1,3 @@
-import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
 import {
     AlertCircle,
     ArrowRight,
@@ -19,6 +10,15 @@ import {
     Trophy,
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 
 interface WinnerCongratulationsModalProps {
     vendor?: {

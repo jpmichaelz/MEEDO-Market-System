@@ -1,6 +1,6 @@
-import SystemLogo from '@/pages/Landing-Page/SystemLogo';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import SystemLogo from '@/pages/Landing-Page/SystemLogo';
 
 interface PasswordResetProcessingProps {
     processing: boolean;

@@ -138,9 +138,9 @@ const CompactRecentActivities: React.FC<CompactRecentActivitiesProps> = ({
 
     return (
         <div
-            className={`bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-4 sm:p-5 shadow-2xs transition-colors duration-300 ${className}`}
+            className={`bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/90 dark:border-zinc-800 p-4 sm:p-5.5 shadow-xs transition-colors duration-300 ${className}`}
         >
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between mb-3.5">
                 <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center tracking-tight">
                     <Activity className="h-4 w-4 mr-2 text-blue-600 dark:text-blue-400" />
                     Recent Activities ({activities.length})
@@ -149,7 +149,7 @@ const CompactRecentActivities: React.FC<CompactRecentActivitiesProps> = ({
                     <Button
                         variant="ghost"
                         size="sm"
-                        className="h-7 px-2.5 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-400"
+                        className="h-7.5 px-3 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-400 rounded-lg cursor-pointer"
                     >
                         <ExternalLink className="h-3.5 w-3.5 mr-1.5" />
                         <span className="hidden sm:inline">View All</span>

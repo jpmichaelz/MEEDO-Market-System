@@ -17,12 +17,12 @@ import { ApproveConfirmationDialog } from './Dialog/ApproveConfirmation';
 import { StallAlreadyOccupiedDialog } from './Dialog/StallAlreadyOccupiedDialog';
 import { useApproveConfirmation } from './Handler/ApproveConfirmation';
 
-import type { RentalApplication } from './types';
-
 import {
     StallConflictSection,
     type ConflictGroup,
 } from './StallConflictSection';
+import type { RentalApplication } from './types';
+
 
 interface RentalApplicationTableListProps {
     applications: RentalApplication[];

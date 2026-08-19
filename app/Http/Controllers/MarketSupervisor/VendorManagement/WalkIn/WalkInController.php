@@ -182,13 +182,13 @@ class WalkInController extends Controller
                         continue;
                     }
 
-                    if ($stallObj->status === 'occupied') {
+                    if (in_array($stallObj->status, ['occupied', 'reserved'])) {
                         $failedRecords[] = [
                             'row' => $rowNum,
                             'name' => $vendorName,
                             'email' => $email,
                             'stall' => $stallObj->stall_number ?: $stallRaw,
-                            'reason' => 'Stall already occupied.',
+                            'reason' => "Stall '{$stallObj->stall_number}' is already {$stallObj->status}.",
                         ];
 
                         continue;
@@ -279,7 +279,7 @@ class WalkInController extends Controller
 
             foreach ($rows as $row) {
 
-                $baseUsername = Str::slug($row['first_name'].$row['last_name']);
+                $baseUsername = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $row['first_name'].$row['last_name']));
 
                 if (empty($baseUsername)) {
                     $baseUsername = explode('@', $row['email'])[0] ?? 'vendor';
@@ -295,9 +295,10 @@ class WalkInController extends Controller
 
                 $user = User::create([
                     'username' => $username,
-                    'password' => Hash::make(Str::random(12)),
+                    'password' => Hash::make('password12345'),
                     'role' => 'vendor',
                     'email_verified_at' => now(),
+                    'must_change_password' => true,
                 ]);
 
                 $vendor = Vendor::create([
@@ -309,7 +310,11 @@ class WalkInController extends Controller
                     'address' => $row['address'],
                     'supervisor_id' => Auth::id(),
                     'account_status' => 'active',
-                    'approval_status' => 'approved',
+                    'approval_status' => 'pending',
+                    'record_source' => 'walk_in_digital',
+                    'loi_required_by' => now()->addDays(7),
+                    'imported_at' => now(),
+                    'imported_by' => Auth::id(),
                 ]);
 
                 if ($row['stall_id']) {
@@ -325,7 +330,8 @@ class WalkInController extends Controller
                     $rentalApplication = RentalApplication::create([
                         'vendor_id' => $vendor->vendor_id,
                         'stall_id' => $stall->stall_id,
-                        'application_status' => $row['application_status'] ?? 'approved',
+                        'application_status' => 'pending',
+                        'record_source' => 'walk_in_digital',
                         'submitted_at' => $submittedAt,
                         'reviewed_at' => $reviewedAt,
                         'reviewed_by' => Auth::id(),
@@ -338,13 +344,14 @@ class WalkInController extends Controller
                         'application_id' => $rentalApplication->application_id,
                         'start_date' => $startDate,
                         'end_date' => $endDate,
-                        'rental_status' => 'active',
+                        'rental_status' => 'pending',
+                        'record_source' => 'walk_in_digital',
                         'monthly_rent' => $stall->rental_rate,
                         'total_amount' => $stall->rental_rate,
                     ]);
 
                     $stall->update([
-                        'status' => 'occupied',
+                        'status' => 'reserved',
                     ]);
                 }
             }

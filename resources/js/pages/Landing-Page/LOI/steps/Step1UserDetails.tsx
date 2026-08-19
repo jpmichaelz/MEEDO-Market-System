@@ -1,6 +1,6 @@
+import { CheckCircle2, User } from 'lucide-react';
 import type { LocationItem } from '@/data/locations';
 import type { LoiFormData } from '@/types/loi-types';
-import { CheckCircle2, User } from 'lucide-react';
 
 interface Step1UserDetailsProps {
     data: LoiFormData;

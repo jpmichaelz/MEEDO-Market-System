@@ -1,4 +1,3 @@
-import { Button } from '@/components/ui/button';
 import { Link } from '@inertiajs/react';
 import {
     AlertTriangle,
@@ -8,6 +7,7 @@ import {
     ShieldAlert,
     SquareArrowOutUpRight,
 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import LiveDepositCountdown from './LiveDepositCountdown';
 
 interface SecurityDepositCountdownCardProps {
@@ -124,7 +124,7 @@ export default function SecurityDepositCountdownCard({
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
                     {/* Left Column: Info & Amount Box (7 cols) */}
                     <div className="lg:col-span-7 flex flex-col justify-between space-y-4">
-                        <p className="text-xs sm:text-sm leading-relaxed text-slate-650 dark:text-zinc-300 font-medium">
+                        <p className="text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-zinc-300 font-medium">
                             Your application was approved and{' '}
                             <strong className="text-slate-900 dark:text-white font-bold">
                                 Stall #{statusDetails.stall_number}

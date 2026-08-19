@@ -23,7 +23,7 @@ export const STALL_STATUS = {
 export const ESTABLISHMENT_MAPS = {
     public_gymnasium: '/FloorPlanMaps/Public_Gymnasium_Floor_Plan2.svg',
     lambago_cafe_barangay_6: '/FloorPlanMaps/Lambago_Cafe_BG6.svg',
-    public_market: '/FloorPlanMaps/Public_Market_Floor_Plan.svg',
+    public_market: '/FloorPlanMaps/Untitled Diagram-Page-22.svg',
 } as const;
 
 /**

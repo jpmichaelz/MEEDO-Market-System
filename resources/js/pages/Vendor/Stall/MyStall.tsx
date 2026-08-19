@@ -82,18 +82,15 @@ function MyStall() {
     // Summary calculation
     const totalActiveStalls = useMemo(() => {
         return (
-            stalls?.filter(
-                (s) => s.is_active || s.rental_status === 'active',
-            ).length || 0
+            stalls?.filter((s) => s.is_active || s.rental_status === 'active')
+                .length || 0
         );
     }, [stalls]);
 
     const totalMonthlyRent = useMemo(() => {
         return (
-            stalls?.reduce(
-                (acc, s) => acc + (Number(s.rental_rate) || 0),
-                0,
-            ) || 0
+            stalls?.reduce((acc, s) => acc + (Number(s.rental_rate) || 0), 0) ||
+            0
         );
     }, [stalls]);
 
@@ -118,7 +115,9 @@ function MyStall() {
                                                 My Stall Workspace
                                             </h1>
                                             <p className="text-[11px] sm:text-xs text-blue-100/90 mt-0.5">
-                                                Overview of active stall rentals, lease terms, and digital vendor QR passes.
+                                                Overview of active stall
+                                                rentals, lease terms, and
+                                                digital vendor QR passes.
                                             </p>
                                         </div>
                                     </div>
@@ -126,11 +125,18 @@ function MyStall() {
                                     {stalls && stalls.length > 0 && (
                                         <div className="flex items-center gap-2 bg-white/15 backdrop-blur-md border border-white/25 px-3 py-1 rounded-lg text-xs shrink-0 self-start sm:self-auto shadow-2xs text-white">
                                             <span className="font-semibold text-white">
-                                                {totalActiveStalls} Active {totalActiveStalls === 1 ? 'Stall' : 'Stalls'}
+                                                {totalActiveStalls} Active{' '}
+                                                {totalActiveStalls === 1
+                                                    ? 'Stall'
+                                                    : 'Stalls'}
                                             </span>
-                                            <span className="text-blue-200/60">•</span>
+                                            <span className="text-blue-200/60">
+                                                •
+                                            </span>
                                             <span className="font-mono font-bold text-amber-300">
-                                                ₱{totalMonthlyRent.toLocaleString()}/mo
+                                                ₱
+                                                {totalMonthlyRent.toLocaleString()}
+                                                /mo
                                             </span>
                                         </div>
                                     )}
@@ -154,20 +160,33 @@ function MyStall() {
                                                     <div>
                                                         <div className="flex items-center gap-2">
                                                             <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-                                                                Stall {stall.stall_number}
+                                                                Stall{' '}
+                                                                {
+                                                                    stall.stall_number
+                                                                }
                                                             </h2>
                                                             <span className="text-[10px] font-semibold text-blue-700 dark:text-blue-400 font-mono bg-blue-50 dark:bg-blue-950/60 px-1.5 py-0.5 rounded border border-blue-200/60 dark:border-blue-900/40">
-                                                                ID #{stall.stall_id}
+                                                                ID #
+                                                                {stall.stall_id}
                                                             </span>
                                                         </div>
                                                         <p className="text-[11px] text-slate-600 dark:text-slate-400 flex items-center gap-1 mt-0.5">
                                                             <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                                            <span>{stall.establishment || 'Public Market'}</span>
+                                                            <span>
+                                                                {stall.establishment ||
+                                                                    'Public Market'}
+                                                            </span>
                                                             {stall.location && (
                                                                 <>
-                                                                    <span>•</span>
+                                                                    <span>
+                                                                        •
+                                                                    </span>
                                                                     <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                                                    <span>{stall.location}</span>
+                                                                    <span>
+                                                                        {
+                                                                            stall.location
+                                                                        }
+                                                                    </span>
                                                                 </>
                                                             )}
                                                         </p>
@@ -177,13 +196,21 @@ function MyStall() {
                                                 <div className="self-start sm:self-auto">
                                                     <Badge
                                                         className={getStatusClassName(
-                                                            stall.rental_status || stall.status || '',
-                                                            Boolean(stall.is_active),
+                                                            stall.rental_status ||
+                                                                stall.status ||
+                                                                '',
+                                                            Boolean(
+                                                                stall.is_active,
+                                                            ),
                                                         )}
                                                     >
                                                         {getStatusText(
-                                                            stall.rental_status || stall.status || '',
-                                                            Boolean(stall.is_active),
+                                                            stall.rental_status ||
+                                                                stall.status ||
+                                                                '',
+                                                            Boolean(
+                                                                stall.is_active,
+                                                            ),
                                                         )}
                                                     </Badge>
                                                 </div>
@@ -194,44 +221,66 @@ function MyStall() {
                                                 {/* Monthly Rent - Emerald Tint */}
                                                 <div className="p-2.5 sm:p-3 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-900/40">
                                                     <div className="flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300 text-[11px] font-semibold mb-0.5">
-                                                        <PhilippinePeso size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                                                        <span>Monthly Rent</span>
+                                                        <PhilippinePeso
+                                                            size={13}
+                                                            className="text-emerald-600 dark:text-emerald-400 shrink-0"
+                                                        />
+                                                        <span>
+                                                            Monthly Rent
+                                                        </span>
                                                     </div>
                                                     <div className="font-bold text-slate-900 dark:text-white font-mono text-xs sm:text-sm">
-                                                        {formatRentalRate(stall.rental_rate)}
+                                                        {formatRentalRate(
+                                                            stall.rental_rate,
+                                                        )}
                                                     </div>
                                                 </div>
 
                                                 {/* Lease Start - Blue Tint */}
                                                 <div className="p-2.5 sm:p-3 rounded-lg bg-blue-50/70 dark:bg-blue-950/20 border border-blue-200/70 dark:border-blue-900/40">
                                                     <div className="flex items-center gap-1.5 text-blue-800 dark:text-blue-300 text-[11px] font-semibold mb-0.5">
-                                                        <Calendar size={13} className="text-blue-600 dark:text-blue-400 shrink-0" />
+                                                        <Calendar
+                                                            size={13}
+                                                            className="text-blue-600 dark:text-blue-400 shrink-0"
+                                                        />
                                                         <span>Lease Start</span>
                                                     </div>
                                                     <div className="font-bold text-slate-900 dark:text-slate-100 text-xs">
-                                                        {stall.start_date || 'N/A'}
+                                                        {stall.start_date ||
+                                                            'N/A'}
                                                     </div>
                                                 </div>
 
                                                 {/* Lease End - Indigo Tint */}
                                                 <div className="p-2.5 sm:p-3 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/20 border border-indigo-200/70 dark:border-indigo-900/40">
                                                     <div className="flex items-center gap-1.5 text-indigo-800 dark:text-indigo-300 text-[11px] font-semibold mb-0.5">
-                                                        <Calendar size={13} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
+                                                        <Calendar
+                                                            size={13}
+                                                            className="text-indigo-600 dark:text-indigo-400 shrink-0"
+                                                        />
                                                         <span>Lease End</span>
                                                     </div>
                                                     <div className="font-bold text-slate-900 dark:text-slate-100 text-xs">
-                                                        {stall.end_date || 'N/A'}
+                                                        {stall.end_date ||
+                                                            'N/A'}
                                                     </div>
                                                 </div>
 
                                                 {/* Contract Ref - Amber Tint */}
                                                 <div className="p-2.5 sm:p-3 rounded-lg bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-900/40">
                                                     <div className="flex items-center gap-1.5 text-amber-800 dark:text-amber-300 text-[11px] font-semibold mb-0.5">
-                                                        <Hash size={13} className="text-amber-600 dark:text-amber-400 shrink-0" />
-                                                        <span>Contract Ref</span>
+                                                        <Hash
+                                                            size={13}
+                                                            className="text-amber-600 dark:text-amber-400 shrink-0"
+                                                        />
+                                                        <span>
+                                                            Contract Ref
+                                                        </span>
                                                     </div>
                                                     <div className="font-bold text-slate-900 dark:text-white font-mono text-xs">
-                                                        {stall.rental_id ? `#RENT-${stall.rental_id}` : 'N/A'}
+                                                        {stall.rental_id
+                                                            ? `#RENT-${stall.rental_id}`
+                                                            : 'N/A'}
                                                     </div>
                                                 </div>
                                             </div>
@@ -239,15 +288,20 @@ function MyStall() {
                                             {/* Action Toolbar */}
                                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2.5 border-t border-slate-200/80 dark:border-slate-800">
                                                 <div className="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 px-2.5 py-1 rounded-md border border-slate-200/70 dark:border-slate-700/60 w-fit">
-                                                    <Hash size={12} className="text-slate-500 shrink-0" />
+                                                    <Hash
+                                                        size={12}
+                                                        className="text-slate-500 shrink-0"
+                                                    />
                                                     <span>Agreement Ref:</span>
                                                     <span className="font-mono font-bold text-slate-900 dark:text-white">
-                                                        MEEDO-STALL-{stall.stall_number}
+                                                        MEEDO-STALL-
+                                                        {stall.stall_number}
                                                     </span>
                                                 </div>
 
                                                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
-                                                    {stall.termination_request_status === 'pending' ? (
+                                                    {stall.termination_request_status ===
+                                                    'pending' ? (
                                                         <span className="inline-flex items-center justify-center px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-900/50">
                                                             <Clock className="w-3.5 h-3.5 mr-1" />
                                                             Termination Pending
@@ -257,41 +311,52 @@ function MyStall() {
                                                             <Button
                                                                 variant="outline"
                                                                 size="sm"
-                                                                className="w-full sm:w-auto text-xs text-red-600 dark:text-red-400 border-red-200 dark:border-red-900/50 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer min-h-[36px] sm:min-h-0 justify-center rounded-lg font-medium"
+                                                                className="w-full sm:w-auto text-xs text-red-600 dark:text-red-400 border-red-200 dark:border-red-900/50 hover:bg-red-600 dark:hover:bg-red-950/30 cursor-pointer min-h-[36px] sm:min-h-0 justify-center rounded-lg font-medium"
                                                                 onClick={() => {
                                                                     setSelectedRentalIdForTermination(
                                                                         stall.rental_id!,
                                                                     );
                                                                     setSelectedStallNumberForTermination(
-                                                                        stall.stall_number || null,
+                                                                        stall.stall_number ||
+                                                                            null,
                                                                     );
-                                                                    setIsTerminationDialogOpen(true);
+                                                                    setIsTerminationDialogOpen(
+                                                                        true,
+                                                                    );
                                                                 }}
                                                             >
-                                                                Request Contract Termination
+                                                                Request Contract
+                                                                Termination
                                                             </Button>
                                                         )
                                                     )}
 
-                                                    {qr_code && stall.stall_id && (
-                                                        <Button
-                                                            type="button"
-                                                            size="sm"
-                                                            className="w-full sm:w-auto text-xs bg-blue-600 hover:bg-blue-700 text-white gap-1.5 cursor-pointer min-h-[36px] sm:min-h-0 justify-center font-semibold rounded-lg shadow-xs"
-                                                            disabled={downloadingStallId === stall.stall_id}
-                                                            onClick={() =>
-                                                                downloadQrCode(
-                                                                    stall.stall_number,
-                                                                    stall.stall_id!,
-                                                                )
-                                                            }
-                                                        >
-                                                            <Download size={14} />
-                                                            {downloadingStallId === stall.stall_id
-                                                                ? 'Preparing card…'
-                                                                : 'Download QR Card'}
-                                                        </Button>
-                                                    )}
+                                                    {qr_code &&
+                                                        stall.stall_id && (
+                                                            <Button
+                                                                type="button"
+                                                                size="sm"
+                                                                className="w-full sm:w-auto text-xs bg-blue-600 hover:bg-blue-700 text-white gap-1.5 cursor-pointer min-h-[36px] sm:min-h-0 justify-center font-semibold rounded-lg shadow-xs"
+                                                                disabled={
+                                                                    downloadingStallId ===
+                                                                    stall.stall_id
+                                                                }
+                                                                onClick={() =>
+                                                                    downloadQrCode(
+                                                                        stall.stall_number,
+                                                                        stall.stall_id!,
+                                                                    )
+                                                                }
+                                                            >
+                                                                <Download
+                                                                    size={14}
+                                                                />
+                                                                {downloadingStallId ===
+                                                                stall.stall_id
+                                                                    ? 'Preparing card…'
+                                                                    : 'Download QR Card'}
+                                                            </Button>
+                                                        )}
                                                 </div>
                                             </div>
                                         </div>
@@ -309,7 +374,10 @@ function MyStall() {
                                             No Active Stall Assigned Yet
                                         </h3>
                                         <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                                            You don't have an active stall rental contract at the moment. Browse available stalls or submit a rental application to get started.
+                                            You don't have an active stall
+                                            rental contract at the moment.
+                                            Browse available stalls or submit a
+                                            rental application to get started.
                                         </p>
 
                                         <div className="mt-5 w-full sm:w-auto">
@@ -319,7 +387,9 @@ function MyStall() {
                                             >
                                                 <Button className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-lg gap-2 cursor-pointer shadow-xs min-h-[42px] justify-center">
                                                     <Plus className="w-4 h-4 shrink-0" />
-                                                    <span>Apply for Stall Rental</span>
+                                                    <span>
+                                                        Apply for Stall Rental
+                                                    </span>
                                                     <ArrowRight className="w-4 h-4 shrink-0" />
                                                 </Button>
                                             </Link>
@@ -335,7 +405,8 @@ function MyStall() {
                                                         1. Application Form
                                                     </h4>
                                                     <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                                                        Fill personal & business details
+                                                        Fill personal & business
+                                                        details
                                                     </p>
                                                 </div>
                                             </div>
@@ -349,7 +420,8 @@ function MyStall() {
                                                         2. Stall Selection
                                                     </h4>
                                                     <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                                                        Select an available market stall
+                                                        Select an available
+                                                        market stall
                                                     </p>
                                                 </div>
                                             </div>
@@ -363,7 +435,8 @@ function MyStall() {
                                                         3. Review & Submit
                                                     </h4>
                                                     <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                                                        Verify details & await approval
+                                                        Verify details & await
+                                                        approval
                                                     </p>
                                                 </div>
                                             </div>
@@ -391,5 +464,3 @@ MyStall.layout = (page: React.ReactNode) => (
 );
 
 export default MyStall;
-
-

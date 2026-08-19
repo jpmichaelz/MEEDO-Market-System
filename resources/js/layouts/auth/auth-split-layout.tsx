@@ -1,7 +1,7 @@
-import { home } from '@/routes';
-import type { AuthLayoutProps } from '@/types';
 import { Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
+import { home } from '@/routes';
+import type { AuthLayoutProps } from '@/types';
 
 export default function AuthSplitLayout({ children, title }: AuthLayoutProps) {
     return (

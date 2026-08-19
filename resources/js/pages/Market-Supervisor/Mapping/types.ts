@@ -63,6 +63,7 @@ export interface BulkEditFormData {
 export interface MapMarkerProps {
     position?: MarkerPosition;
     isVisible: boolean;
+    establishment?: string;
 }
 
 // Constants

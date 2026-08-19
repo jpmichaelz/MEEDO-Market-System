@@ -33,6 +33,18 @@ export interface MenuItem {
     badgeVariant?: 'urgent' | 'warning' | 'default';
 }
 
+export const defaultSupportMenu: MenuItem[] = [
+    { label: 'Activity Logs', href: '/archive', icon: Archive },
+    { label: 'Help & Support', href: help().url, icon: CircleHelp },
+];
+
+export const supportMenus: Record<string, MenuItem[]> = {
+    head: defaultSupportMenu,
+    vendor: defaultSupportMenu,
+    market_supervisor: defaultSupportMenu,
+    revenue_clerk_collector: defaultSupportMenu,
+};
+
 export const sidebarMenus: Record<string, MenuItem[]> = {
     head: [
         { label: 'Dashboard', href: headDashboard().url, icon: LayoutGrid },
@@ -74,14 +86,11 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             ],
         },
         { label: 'Reports & Analytics', href: '/head/reports', icon: FileText },
-        { label: 'Archive/Logs', href: '/archive', icon: Archive },
-        { label: 'Help & Support', href: help().url, icon: CircleHelp },
     ],
 
     vendor: [
         { label: 'Dashboard', href: vendorDashboard().url, icon: LayoutGrid },
         { label: 'My Stall', href: '/vendor/mystall', icon: ShoppingCart },
-        { label: 'Help & Support', href: help().url, icon: CircleHelp },
     ],
 
     market_supervisor: [
@@ -121,8 +130,6 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             badgeKey: 'paymentTransactions',
             badgeVariant: 'urgent',
         },
-        { label: 'Archive/Logs', href: '/archive', icon: Archive },
-        { label: 'Help & Support', href: help().url, icon: CircleHelp },
     ],
 
     revenue_clerk_collector: [
@@ -139,7 +146,5 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             href: '/rcc/payments-history',
             icon: PhilippinePeso,
         },
-        { label: 'Archive/Logs', href: '/archive', icon: Archive },
-        { label: 'Help & Support', href: help().url, icon: CircleHelp },
     ],
 };

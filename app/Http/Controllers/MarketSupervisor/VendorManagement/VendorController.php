@@ -78,12 +78,23 @@ class VendorController extends Controller
                 DB::raw('COALESCE(term_counts.pending_termination_requests, 0) as pending_termination_requests')
             );
 
-        // Apply search filter (search in users table and vendors table)
+        // Apply search filter (search in users table, vendors table, and stall numbers)
         if ($request->search) {
-            $query->where(function ($q) use ($request) {
-                $q->where('vendors.email', 'like', '%'.$request->search.'%')
-                    ->orWhere('vendors.first_name', 'like', '%'.$request->search.'%')
-                    ->orWhere('vendors.last_name', 'like', '%'.$request->search.'%');
+            $searchTerm = '%'.$request->search.'%';
+            $query->where(function ($q) use ($searchTerm) {
+                $q->where('vendors.email', 'like', $searchTerm)
+                    ->orWhere('vendors.first_name', 'like', $searchTerm)
+                    ->orWhere('vendors.last_name', 'like', $searchTerm)
+                    ->orWhere('users.username', 'like', $searchTerm)
+                    ->orWhere(DB::raw("CONCAT(COALESCE(vendors.first_name, ''), ' ', COALESCE(vendors.last_name, ''))"), 'like', $searchTerm)
+                    ->orWhere('stalls.stall_number', 'like', $searchTerm)
+                    ->orWhereExists(function ($sub) use ($searchTerm) {
+                        $sub->select(DB::raw(1))
+                            ->from('stall_rentals')
+                            ->join('stalls as sr_stalls', 'sr_stalls.stall_id', '=', 'stall_rentals.stall_id')
+                            ->whereColumn('stall_rentals.vendor_id', 'vendors.vendor_id')
+                            ->where('sr_stalls.stall_number', 'like', $searchTerm);
+                    });
             });
         }
 

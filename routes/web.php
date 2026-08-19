@@ -2,6 +2,7 @@
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Http\Controllers\ActivityLogController;
+use App\Http\Controllers\Auth\ForcePasswordChangeController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 // === HEAD ===
@@ -74,7 +75,7 @@ Route::get('/loi-wizard', function () {
         'sections' => Section::select('section_id', 'section_name')->get(),
     ]);
 })->name('public.loi-wizard');
-Route::get('/loi-wizard/download', [LetterOfIntentController::class, 'download'])->name('public.loi-wizard.download');
+Route::get('/loi-wizard/download', [LetterOfIntentController::class, 'download'])->middleware('throttle:10,1')->name('public.loi-wizard.download');
 
 // Custom Register POST route to ensure uploaded files (loi_file) are properly passed to CreateNewUser action
 Route::post('/register', function (Request $request, CreateNewUser $creator) {
@@ -101,6 +102,12 @@ Route::post('/register', function (Request $request, CreateNewUser $creator) {
 Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])->name('password.email');
 Route::post('/reset-password', [NewPasswordController::class, 'store'])->name('password.update');
 
+// Forced Password Change Routes (For Imported Vendors on First Login)
+Route::middleware(['auth'])->group(function () {
+    Route::get('/change-password', [ForcePasswordChangeController::class, 'show'])->name('password.change');
+    Route::post('/change-password', [ForcePasswordChangeController::class, 'update'])->name('password.change.update');
+});
+
 // User authentication check endpoint
 Route::get('/user', function () {
     if (Auth::check()) {
@@ -113,8 +120,21 @@ Route::get('/user', function () {
     return response()->json(['authenticated' => false], 401);
 })->middleware('auth');
 
-// General Dashboard Route
+// General Dashboard Route with Role & Approval Aware Redirects
 Route::get('/dashboard', function () {
+    $user = Auth::user();
+    $role = $user->role->value ?? $user->role ?? null;
+
+    if ($role === 'vendor') {
+        return redirect()->route('vendor.dashboard');
+    } elseif ($role === 'market_supervisor') {
+        return redirect()->route('market-supervisor.dashboard');
+    } elseif ($role === 'head') {
+        return redirect()->route('head.dashboard');
+    } elseif ($role === 'revenue_clerk_collector') {
+        return redirect()->route('rcc.dashboard');
+    }
+
     return Inertia::render('dashboard/index');
 })->middleware('auth')->name('dashboard');
 
@@ -134,19 +154,19 @@ Route::middleware(['auth'])->prefix('notifications')->name('notifications.')->gr
     }
 });
 
-// Activity Log & Archive Routes
-Route::middleware(['auth', 'role:head,market_supervisor,vendor,revenue_clerk_collector'])->prefix('activity-logs')->name('activity-logs.')->group(function () {
+// Activity Log & Archive Routes (Protected by role and vendor approval)
+Route::middleware(['auth', 'role:head,market_supervisor,vendor,revenue_clerk_collector', 'vendor.approved'])->prefix('activity-logs')->name('activity-logs.')->group(function () {
     Route::get('/', [ActivityLogController::class, 'index'])->name('index');
     Route::get('/recent', [ActivityLogController::class, 'recent'])->name('recent');
     Route::get('/export', [ActivityLogController::class, 'export'])->name('export');
     Route::post('/clear', [ActivityLogController::class, 'clear'])->name('clear');
 });
 
-// Dedicated Archive Route (matches sidebar href: '/archive')
-Route::middleware(['auth', 'role:head,market_supervisor,vendor,revenue_clerk_collector'])->get('/archive', [ActivityLogController::class, 'archive'])->name('archive');
+// Dedicated Archive Route
+Route::middleware(['auth', 'role:head,market_supervisor,vendor,revenue_clerk_collector', 'vendor.approved'])->get('/archive', [ActivityLogController::class, 'archive'])->name('archive');
 
-// Help & Support (role-specific content)
-Route::middleware(['auth'])->get('/help', HelpSupportController::class)->name('help');
+// Help & Support
+Route::middleware(['auth', 'vendor.approved'])->get('/help', HelpSupportController::class)->name('help');
 
 // For Head Routing
 Route::middleware(['auth', 'role:head'])->prefix('head')->name('head.')->group(function () {

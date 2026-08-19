@@ -14,10 +14,10 @@ export default function AppSidebarLayout({
     return (
         <AppShell variant="sidebar">
             <AppSidebar />
-            <div className="flex flex-col flex-1 min-w-0">
+            <div className="flex flex-col flex-1 min-w-0 h-svh max-h-svh overflow-hidden">
                 <AppSidebarHeader breadcrumbs={breadcrumbs} />
-                <SidebarInset className="pt-18 min-w-0">
-                    <div className="flex flex-1 flex-col min-w-0">
+                <SidebarInset className="pt-18 min-w-0 flex-1 min-h-0 h-full overflow-hidden box-border flex flex-col">
+                    <div className="flex flex-1 flex-col min-w-0 h-full overflow-hidden">
                         <AppContent variant="sidebar">{children}</AppContent>
                     </div>
                 </SidebarInset>

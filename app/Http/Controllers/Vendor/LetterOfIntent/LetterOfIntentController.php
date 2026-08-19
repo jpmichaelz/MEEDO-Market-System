@@ -86,7 +86,7 @@ class LetterOfIntentController extends Controller
 
                 $vendor = Auth::user()->vendor;
 
-                if ($existingLoi && $vendor->approval_status !== 'rejected') {
+                if ($existingLoi && ! in_array($existingLoi->approval_status, ['cancelled', 'rejected']) && $vendor->approval_status !== 'rejected') {
                     return response()->json([
                         'success' => false,
                         'message' => 'You have already submitted a Letter of Intent. Please wait for approval.',
@@ -94,7 +94,7 @@ class LetterOfIntentController extends Controller
                 }
 
                 // If there's a rejected LOI or vendor is rejected, delete the old LOI and reset vendor status
-                if ($existingLoi && $vendor->approval_status === 'rejected') {
+                if ($existingLoi && ($vendor->approval_status === 'rejected' || $existingLoi->approval_status === 'cancelled')) {
                     // Delete the old file
                     if (Storage::disk('public')->exists($existingLoi->file_path)) {
                         Storage::disk('public')->delete($existingLoi->file_path);
@@ -182,7 +182,8 @@ class LetterOfIntentController extends Controller
                 ], 403);
             }
 
-            $vendorId = Auth::user()->vendor->vendor_id;
+            $vendor = Auth::user()->vendor;
+            $vendorId = $vendor->vendor_id;
 
             // Find the LOI record
             $loi = LetterOfIntent::where('vendor_id', $vendorId)
@@ -196,7 +197,7 @@ class LetterOfIntentController extends Controller
                 ], 404);
             }
 
-            return DB::transaction(function () use ($loi) {
+            return DB::transaction(function () use ($loi, $vendor) {
                 // Delete the file from storage
                 if (Storage::disk('public')->exists($loi->file_path)) {
                     Storage::disk('public')->delete($loi->file_path);
@@ -208,6 +209,15 @@ class LetterOfIntentController extends Controller
                     'reviewed_by' => null,
                     'review_date' => null,
                 ]);
+
+                // Release reserved stall if vendor has pending rental
+                $pendingRentals = $vendor->stallRentals()->where('rental_status', 'pending')->get();
+                foreach ($pendingRentals as $rental) {
+                    if ($rental->stall) {
+                        $rental->stall->update(['status' => 'available']);
+                    }
+                    $rental->update(['rental_status' => 'terminated']);
+                }
 
                 return response()->json([
                     'success' => true,

@@ -1,3 +1,6 @@
+import { Download } from 'lucide-react';
+import { useState } from 'react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -6,9 +9,6 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { downloadVendorQrCard } from '@/utils/downloadVendorQrCard';
-import { Download } from 'lucide-react';
-import { useState } from 'react';
-import { toast } from 'sonner';
 
 interface PaymentQrPassModalProps {
     open: boolean;

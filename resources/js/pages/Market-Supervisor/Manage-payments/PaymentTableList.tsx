@@ -1,3 +1,6 @@
+import type { ColumnDef } from '@tanstack/react-table';
+import { Eye, Phone, Store } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/ui/data-table';
@@ -7,9 +10,6 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
-import type { ColumnDef } from '@tanstack/react-table';
-import { Eye, Phone, Store } from 'lucide-react';
-import { useMemo, useState } from 'react';
 import { avatarRatingStyles, medals, payerRowBg, ratingConfig } from '@/consts/color';
 import type { VendorPaymentRow } from './payment_types';
 import { PaymentTableMobileCards } from './PaymentTableMobileCards';

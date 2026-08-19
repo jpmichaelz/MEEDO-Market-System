@@ -1,10 +1,10 @@
+import { Deferred, Head, usePage } from '@inertiajs/react';
+import type { ColumnDef } from '@tanstack/react-table';
+import { FileText } from 'lucide-react';
 import PaymentsTableSkeleton from '@/components/skeletons/market-supervisor/PaymentsTableSkeleton';
 import { Badge } from '@/components/ui/badge';
 import { DataTable } from '@/components/ui/data-table';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
-import { Deferred, Head, usePage } from '@inertiajs/react';
-import type { ColumnDef } from '@tanstack/react-table';
-import { FileText } from 'lucide-react';
 
 interface Transaction {
     type: 'payment' | 'bill';

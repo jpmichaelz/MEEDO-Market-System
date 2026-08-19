@@ -4,11 +4,11 @@ import { useMemo, useState } from 'react';
 
 import PaymentsTableSkeleton from '@/components/skeletons/market-supervisor/PaymentsTableSkeleton';
 import { normalizePaymentStatus } from '@/consts/color';
-import type { ActiveStall } from './types';
 
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import StallPaymentHistoryDialog from './dialogs/StallPaymentHistoryDialog';
 import PaymentHistoryTable from './PaymentHistoryTable';
+import type { ActiveStall } from './types';
 
 interface PageProps {
     active_stalls?: ActiveStall[];
@@ -98,7 +98,9 @@ function PaymentHistory() {
                                 </div>
                                 <span className="px-2.5 py-1 bg-blue-600 text-white rounded-full text-xs font-semibold shadow-xs w-fit sm:w-auto text-center">
                                     {(active_stalls || []).length} Active Stall
-                                    {(active_stalls || []).length === 1 ? '' : 's'}
+                                    {(active_stalls || []).length === 1
+                                        ? ''
+                                        : 's'}
                                 </span>
                             </div>
                         </div>
@@ -140,4 +142,3 @@ PaymentHistory.layout = (page: React.ReactNode) => (
 );
 
 export default PaymentHistory;
-

@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
-import { motion, Variants } from 'framer-motion';
+import type { Variants } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
     AlertTriangle,
     ArrowRight,

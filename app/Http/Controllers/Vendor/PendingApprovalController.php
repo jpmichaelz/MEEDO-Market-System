@@ -40,6 +40,7 @@ class PendingApprovalController extends Controller
                 'email' => $vendor?->email ?? '',
                 'contact_number' => $vendor?->contact_number ?? '',
                 'approval_status' => $vendor?->approval_status ?? 'pending',
+                'record_source' => $vendor?->record_source ?? 'digital',
                 'rejection_reason' => $vendor?->rejection_reason ?? null,
             ],
             'loi' => $loi,

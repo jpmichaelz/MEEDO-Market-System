@@ -1,5 +1,5 @@
-import React from 'react';
 import { AlertTriangle, Calendar, Check, Clock, Dices, Info, XCircle } from 'lucide-react';
+import React from 'react';
 import { Button } from '@/components/ui/button';
 
 interface ApplicationStatusTrackerCardProps {
@@ -28,7 +28,7 @@ export default function ApplicationStatusTrackerCard({
         statusDetails.application_status === 'rejected';
 
     return (
-        <div className="bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-xl p-4 sm:p-5 shadow-2xs space-y-5">
+        <div className="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl p-4 sm:p-6 shadow-2xs space-y-5">
             {isRejectedOrCancelled ? (
                 <div className="bg-red-50/70 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50 rounded-xl p-4 sm:p-5 shadow-xs">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -37,7 +37,7 @@ export default function ApplicationStatusTrackerCard({
                                 <XCircle className="w-5 h-5" />
                             </div>
                             <div className="space-y-1">
-                                <h3 className="font-bold text-sm sm:text-base text-red-955 dark:text-red-200 flex items-center gap-2">
+                                <h3 className="font-bold text-sm sm:text-base text-red-900 dark:text-red-200 flex items-center gap-2">
                                     <span>Application Not Selected</span>
                                     <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-extrabold bg-red-200 text-red-800 dark:bg-red-900/80 dark:text-red-200 uppercase">
                                         Cancelled
@@ -54,7 +54,7 @@ export default function ApplicationStatusTrackerCard({
                             size="sm"
                             disabled={isDismissing}
                             onClick={() => onDismissCancelledApplication(statusDetails.application_id)}
-                            className="bg-white dark:bg-slate-900 border-red-300 hover:bg-red-100 text-red-700 dark:text-red-300 text-xs font-bold h-9 px-4 rounded-lg shrink-0 self-start sm:self-center"
+                            className="bg-white dark:bg-slate-900 border-red-300 hover:bg-red-100 text-red-700 dark:text-red-300 text-xs font-bold h-9 px-4 rounded-lg shrink-0 self-start sm:self-center cursor-pointer"
                         >
                             {isDismissing ? 'Dismissing...' : 'Dismiss & Apply for Another Stall'}
                         </Button>
@@ -62,12 +62,12 @@ export default function ApplicationStatusTrackerCard({
                 </div>
             ) : (
                 <div>
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-150 dark:border-gray-700/60 pb-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 dark:border-zinc-800 pb-3">
                         <div className="space-y-0.5">
                             <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
                                 Stall Application Status
                             </h2>
-                            <p className="text-xs text-slate-500 dark:text-gray-400 font-medium">
+                            <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium">
                                 Applied for Stall #{statusDetails.stall_number} ({statusDetails.establishment_name})
                             </p>
                         </div>
@@ -80,7 +80,7 @@ export default function ApplicationStatusTrackerCard({
                     <div className="py-4">
                         <div className="relative flex items-center justify-between w-full max-w-xl mx-auto">
                             {/* Stepper connector line */}
-                            <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-1 bg-slate-100 dark:bg-gray-700 z-0" />
+                            <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-1 bg-slate-100 dark:bg-zinc-800 z-0" />
                             <div
                                 className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-blue-600 transition-all duration-500 z-0"
                                 style={{
@@ -135,8 +135,8 @@ export default function ApplicationStatusTrackerCard({
                                                     : isActive
                                                       ? isConflictState
                                                           ? 'bg-amber-500 border-amber-500 text-white animate-pulse'
-                                                          : 'bg-white dark:bg-gray-800 border-blue-600 text-blue-605 shadow-sm'
-                                                      : 'bg-white dark:bg-gray-800 border-slate-200 dark:border-gray-700 text-slate-400'
+                                                          : 'bg-white dark:bg-zinc-900 border-blue-600 text-blue-600 shadow-sm'
+                                                      : 'bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 text-slate-400'
                                             }`}
                                         >
                                             {isCompleted ? (

@@ -1,5 +1,5 @@
-import SystemLogo from '@/pages/Landing-Page/SystemLogo';
 import React from 'react';
+import SystemLogo from '@/pages/Landing-Page/SystemLogo';
 
 const ProcessingStep: React.FC = () => (
     <div className="space-y-6 flex flex-col items-center justify-center py-10 text-center">

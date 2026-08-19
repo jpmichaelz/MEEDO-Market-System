@@ -1,3 +1,5 @@
+import { Building2 } from 'lucide-react';
+
 interface EstablishmentFilterProps {
     selectedEstablishment: string;
     setSelectedEstablishment: (value: string) => void;
@@ -10,18 +12,16 @@ export default function EstablishmentFilter({
     availableEstablishments,
 }: EstablishmentFilterProps) {
     return (
-        <div className="flex items-center gap-2">
-            <label
-                htmlFor="establishment-filter"
-                className="text-sm font-medium text-gray-700 dark:text-gray-300 whitespace-nowrap"
-            >
-                Establishment:
-            </label>
+        <div className="relative flex items-center">
+            <div className="absolute left-2.5 pointer-events-none text-blue-600 dark:text-blue-400">
+                <Building2 className="w-3.5 h-3.5" />
+            </div>
             <select
                 id="establishment-filter"
                 value={selectedEstablishment}
                 onChange={(e) => setSelectedEstablishment(e.target.value)}
-                className="px-3 py-2 text-sm border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-blue-400 dark:focus:border-blue-400 transition-all duration-200"
+                className="h-8 pl-8 pr-3 text-xs font-semibold rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 focus:ring-2 focus:ring-blue-500 transition-colors shadow-xs cursor-pointer"
+                title="Select establishment floor plan"
             >
                 <option value="all">All Establishments</option>
                 {availableEstablishments.map((establishment: string) => (
