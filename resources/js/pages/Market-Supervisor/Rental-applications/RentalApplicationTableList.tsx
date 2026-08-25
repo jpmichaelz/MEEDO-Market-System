@@ -1,10 +1,18 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { Eye, X } from 'lucide-react';
+import { Eye, XCircle } from 'lucide-react';
+import React from 'react';
 
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { DataTable } from '@/components/ui/data-table';
+import {
+    MobileViewTable,
+    type MobileTableAction,
+    type MobileTableField,
+    type MobileTableStatus,
+} from '@/components/ui/mobile-view-table';
 import { Switch } from '@/components/ui/switch';
 import {
     Tooltip,
@@ -23,7 +31,6 @@ import {
 } from './StallConflictSection';
 import type { RentalApplication } from './types';
 
-
 interface RentalApplicationTableListProps {
     applications: RentalApplication[];
     conflictGroups?: ConflictGroup[];
@@ -34,45 +41,6 @@ interface RentalApplicationTableListProps {
         checked: boolean,
     ) => void;
     handleRejectApplication: (application: RentalApplication) => void;
-}
-
-// Bulk Actions Component
-function RentalApplicationBulkActions({
-    selectedRows,
-}: {
-    selectedRows: RentalApplication[];
-    onClearSelection: () => void;
-}) {
-    const handleBulkApprove = () => {
-        // TODO: Implement bulk approve functionality
-        console.log('Bulk approve:', selectedRows);
-    };
-
-    const handleBulkReject = () => {
-        // TODO: Implement bulk reject functionality
-        console.log('Bulk reject:', selectedRows);
-    };
-
-    return (
-        <div className="flex items-center gap-2">
-            <Button
-                variant="outline"
-                size="sm"
-                onClick={handleBulkApprove}
-                className="text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 text-xs px-2.5 py-1 h-7.5"
-            >
-                Approve Selected
-            </Button>
-            <Button
-                variant="outline"
-                size="sm"
-                onClick={handleBulkReject}
-                className="text-red-600 hover:text-red-700 hover:bg-red-50 text-xs px-2.5 py-1 h-7.5"
-            >
-                Reject Selected
-            </Button>
-        </div>
-    );
 }
 
 export default function RentalApplicationTableList({
@@ -98,6 +66,9 @@ export default function RentalApplicationTableList({
         onToggleApproval: handleToggleApproval,
     });
 
+    const [mobileSelectedApplications, setMobileSelectedApplications] =
+        React.useState<Set<string | number>>(new Set());
+
     const getInitials = (first: string, last: string) => {
         const firstInitial = first?.[0] || '';
         const lastInitial = last?.[0] || '';
@@ -115,17 +86,134 @@ export default function RentalApplicationTableList({
         return establishmentMap[establishment] || establishment;
     };
 
+    const mobileFields: MobileTableField<RentalApplication>[] = [
+        {
+            key: 'stall',
+            label: 'Stall',
+            render: (_value, app) => {
+                if (app.stall?.stall_number) {
+                    return (
+                        <div>
+                            <div className="font-medium text-xs sm:text-sm">
+                                Stall #{app.stall.stall_number}
+                            </div>
+                            <div className="text-[11px] sm:text-xs text-muted-foreground">
+                                {getEstablishmentDisplay(
+                                    app.stall.establishment || '',
+                                )}
+                            </div>
+                        </div>
+                    );
+                }
+                return 'Unassigned';
+            },
+        },
+        {
+            key: 'submitted_at',
+            label: 'Submitted',
+            render: (value) => formatFilipinoTime(String(value)),
+        },
+    ];
+
+    const mobileActions: MobileTableAction<RentalApplication>[] = [
+        {
+            key: 'view',
+            label: 'View',
+            icon: Eye,
+            onClick: (app) => handleViewApplication(app),
+            className:
+                'text-blue-500 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-950',
+        },
+        {
+            key: 'reject',
+            label: 'Reject',
+            icon: XCircle,
+            onClick: (app) => handleRejectApplication(app),
+            className:
+                'text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950',
+            show: (app) =>
+                app.application_status !== 'rejected' &&
+                app.application_status !== 'approved' &&
+                app.application_status !== 'under_review',
+        },
+    ];
+
+    const mobileStatusFields: MobileTableStatus<RentalApplication>[] = [
+        {
+            key: 'application_status',
+            label: 'Status',
+            type: 'badge',
+            renderValue: (_value, app) => {
+                const isApproved = app.application_status === 'approved';
+                return (
+                    <span
+                        className={`text-xs font-medium ${
+                            isApproved
+                                ? 'text-emerald-600 dark:text-emerald-400'
+                                : app.application_status === 'rejected'
+                                  ? 'text-rose-600 dark:text-rose-400'
+                                  : 'text-amber-600 dark:text-amber-400'
+                        }`}
+                    >
+                        {app.application_status
+                            ? app.application_status.replace('_', ' ')
+                            : 'Pending'}
+                    </span>
+                );
+            },
+        },
+        {
+            key: 'quick_approve',
+            label: 'Approval',
+            type: 'switch',
+            onToggle: (app, checked) => {
+                showConfirmationDialog(app, checked);
+            },
+        },
+    ];
+
     const columns: ColumnDef<RentalApplication>[] = [
+        {
+            id: 'select',
+            header: ({ table }) => (
+                <div className="flex items-center justify-center">
+                    <Checkbox
+                        checked={
+                            table.getIsAllPageRowsSelected() ||
+                            (table.getIsSomePageRowsSelected() &&
+                                'indeterminate')
+                        }
+                        onCheckedChange={(value) =>
+                            table.toggleAllPageRowsSelected(!!value)
+                        }
+                        aria-label="Select all"
+                        className="w-3.5 h-3.5 sm:w-4 sm:h-4"
+                    />
+                </div>
+            ),
+            cell: ({ row }) => (
+                <div className="flex items-center justify-center">
+                    <Checkbox
+                        checked={row.getIsSelected()}
+                        onCheckedChange={(value) => row.toggleSelected(!!value)}
+                        aria-label="Select row"
+                        className="w-3.5 h-3.5 sm:w-4 sm:h-4"
+                    />
+                </div>
+            ),
+            enableSorting: false,
+            enableHiding: false,
+        },
         {
             accessorKey: 'applicant',
             header: 'Applicant',
             cell: ({ row }) => {
                 const app = row.original;
                 return (
-                    <div className="flex items-center gap-2 py-0.5">
+                    <div className="flex items-center gap-1.5 sm:gap-2 md:gap-2.5 py-0.5">
                         <div className="relative flex-shrink-0">
-                            <Avatar className="h-7 w-7 sm:h-8 sm:w-8 border border-white shadow-xs ring-1 ring-slate-200 dark:ring-slate-700 dark:border-slate-900 transition-all duration-200">
-                                <AvatarFallback className="bg-gradient-to-br from-blue-500 to-indigo-500 text-white text-[10px] sm:text-xs font-semibold">
+                            <Avatar className="h-6.5 w-6.5 sm:h-7 sm:w-7 md:h-7.5 md:w-7.5 lg:h-8 lg:w-8 border border-white shadow-xs ring-1 ring-slate-200 dark:ring-slate-700 dark:border-slate-900 transition-all duration-200 group-hover:scale-105 group-hover:ring-2 group-hover:ring-blue-500/40">
+                                <AvatarFallback className="bg-gradient-to-br from-indigo-500 via-blue-600 to-indigo-700 text-white text-[9px] sm:text-[10px] md:text-xs font-semibold">
                                     {getInitials(
                                         app.vendor?.first_name || '',
                                         app.vendor?.last_name || '',
@@ -133,15 +221,24 @@ export default function RentalApplicationTableList({
                                 </AvatarFallback>
                             </Avatar>
 
-                            <span className="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-emerald-500 border border-white dark:border-slate-900"></span>
+                            <span
+                                className={`absolute bottom-0 right-0 w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full border border-white dark:border-slate-900 ${
+                                    app.application_status === 'approved'
+                                        ? 'bg-emerald-500'
+                                        : app.application_status === 'rejected'
+                                          ? 'bg-rose-500'
+                                          : 'bg-amber-500'
+                                }`}
+                            ></span>
                         </div>
-                        <div className="flex flex-col leading-tight min-w-0">
-                            <div className="flex items-center gap-1.5">
-                                <span className="font-semibold text-xs text-slate-900 dark:text-slate-100 tracking-tight truncate">
+
+                        <div className="flex flex-col leading-tight text-left min-w-0">
+                            <div className="flex items-center gap-1 sm:gap-1.5">
+                                <span className="font-bold text-[11px] sm:text-xs md:text-xs lg:text-[13px] text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate max-w-[90px] sm:max-w-[120px] md:max-w-[140px] lg:max-w-[180px]">
                                     {app.vendor?.first_name || ''}{' '}
                                     {app.vendor?.last_name || ''}
                                 </span>
-                                <span className="text-[9px] font-mono font-medium px-1 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                                <span className="text-[8px] sm:text-[9px] font-mono font-medium px-1 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 group-hover:bg-white dark:group-hover:bg-zinc-800 group-hover:border-blue-200 dark:group-hover:border-blue-800 transition-colors">
                                     #APP-
                                     {String(app.application_id).padStart(
                                         4,
@@ -149,9 +246,11 @@ export default function RentalApplicationTableList({
                                     )}
                                 </span>
                             </div>
-                            <span className="text-[10px] text-muted-foreground truncate">
-                                {app.vendor?.contact_number ||
-                                    app.vendor?.email}
+
+                            <span className="text-[9px] sm:text-[10px] md:text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[100px] sm:max-w-[130px] md:max-w-[150px] lg:max-w-[190px]">
+                                {app.vendor?.email ||
+                                    app.vendor?.contact_number ||
+                                    'No contact info'}
                             </span>
                         </div>
                     </div>
@@ -160,13 +259,28 @@ export default function RentalApplicationTableList({
         },
         {
             accessorKey: 'stall_number',
-            header: 'Stall Number',
+            header: 'Stall',
             cell: ({ row }) => {
                 const app = row.original;
-                return (
-                    <span className="inline-flex items-center justify-center px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-50 text-indigo-600 dark:bg-indigo-900/20 dark:text-indigo-400 w-fit">
-                        {app.stall?.stall_number || 'N/A'}
-                    </span>
+
+                return app.stall?.stall_number ? (
+                    <div className="flex flex-col items-center justify-center text-center gap-0.5">
+                        <span className="inline-flex items-center justify-center px-1.5 sm:px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200/50 dark:border-indigo-800/40 shadow-2xs">
+                            Stall #{app.stall.stall_number}
+                        </span>
+
+                        <span className="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 truncate max-w-[80px] sm:max-w-[100px] md:max-w-[120px]">
+                            {getEstablishmentDisplay(
+                                app.stall?.establishment || '',
+                            )}
+                        </span>
+                    </div>
+                ) : (
+                    <div className="flex items-center justify-center text-center">
+                        <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-medium bg-red-100 text-red-400 dark:bg-slate-800 dark:text-slate-400">
+                            Unassigned
+                        </span>
+                    </div>
                 );
             },
         },
@@ -178,7 +292,7 @@ export default function RentalApplicationTableList({
                 return (
                     <div className="flex items-center gap-1.5">
                         <div
-                            className={`w-1.5 h-1.5 rounded-full ${
+                            className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                                 app.stall?.establishment === 'bus_terminal'
                                     ? 'bg-blue-500'
                                     : app.stall?.establishment ===
@@ -194,7 +308,7 @@ export default function RentalApplicationTableList({
                                           : 'bg-gray-400'
                             }`}
                         />
-                        <span className="text-xs font-medium text-slate-700 dark:text-slate-300 truncate">
+                        <span className="text-[10px] sm:text-[11px] md:text-xs font-medium text-slate-700 dark:text-slate-300 truncate max-w-[90px] sm:max-w-[110px] md:max-w-[130px]">
                             {app.stall?.establishment
                                 ? getEstablishmentDisplay(
                                       app.stall?.establishment,
@@ -210,21 +324,54 @@ export default function RentalApplicationTableList({
             header: 'Status',
             cell: ({ row }) => {
                 const app = row.original;
+                const status = app.application_status || 'pending';
+                const isApproved = status === 'approved';
+                const isPending = status === 'pending';
+                const isUnderReview =
+                    status === 'under_review' || status === 'draft';
+                const isRejected = status === 'rejected';
+
+                let badgeClass =
+                    'bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-800/50 dark:text-slate-400 dark:border-slate-700';
+                let dotClass = 'bg-slate-400';
+                let label = status.replace('_', ' ');
+
+                if (isApproved) {
+                    badgeClass =
+                        'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60';
+                    dotClass = 'bg-emerald-500 animate-pulse';
+                    label = 'Approved';
+                } else if (isPending) {
+                    badgeClass =
+                        'bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60';
+                    dotClass = 'bg-amber-500 animate-pulse';
+                    label = 'Pending';
+                } else if (isUnderReview) {
+                    badgeClass =
+                        'bg-blue-50 text-blue-700 border-blue-200/80 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800/60';
+                    dotClass = 'bg-blue-500';
+                    label = 'Review';
+                } else if (isRejected) {
+                    badgeClass =
+                        'bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800/60';
+                    dotClass = 'bg-rose-500';
+                    label = 'Rejected';
+                }
+
                 return (
-                    <Badge
-                        className={`text-[10px] font-bold px-2 py-0.5 ${
-                            app.application_status === 'approved'
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-900'
-                                : app.application_status === 'rejected'
-                                  ? 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-400 dark:border-red-900'
-                                  : app.application_status === 'under_review'
-                                    ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/30 dark:text-blue-400 dark:border-blue-900'
-                                    : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900'
-                        }`}
-                        variant="outline"
-                    >
-                        {app.application_status || 'pending'}
-                    </Badge>
+                    <div className="flex justify-center">
+                        <Badge
+                            variant="outline"
+                            className={`px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium border capitalize transition-all duration-200 shadow-2xs ${badgeClass}`}
+                        >
+                            <span className="flex items-center gap-1">
+                                <span
+                                    className={`w-1.5 h-1.5 rounded-full ${dotClass}`}
+                                />
+                                {label}
+                            </span>
+                        </Badge>
+                    </div>
                 );
             },
         },
@@ -233,50 +380,114 @@ export default function RentalApplicationTableList({
             header: 'Quick Approve',
             cell: ({ row }) => {
                 const app = row.original;
+                const isApproved = app.application_status === 'approved';
+                const isRejected = app.application_status === 'rejected';
+                const isUnderReview =
+                    app.application_status === 'under_review' ||
+                    app.application_status === 'draft';
+                const isDisabled = isUnderReview || isRejected;
+
+                let pillClass =
+                    'bg-amber-50/80 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/50 hover:bg-amber-100/80';
+                let textClass = 'text-amber-700 dark:text-amber-300';
+                let label = 'Pending';
+
+                if (isApproved) {
+                    pillClass =
+                        'bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/50 hover:bg-emerald-100/80';
+                    textClass = 'text-emerald-700 dark:text-emerald-300';
+                    label = 'Approved';
+                } else if (isRejected) {
+                    pillClass =
+                        'bg-rose-50/80 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/50 opacity-70';
+                    textClass = 'text-rose-700 dark:text-rose-300';
+                    label = 'Rejected';
+                } else if (isUnderReview) {
+                    pillClass =
+                        'bg-blue-50/80 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800/50 opacity-70';
+                    textClass = 'text-blue-700 dark:text-blue-300';
+                    label = 'In Review';
+                }
+
                 return (
                     <div className="flex items-center justify-center">
-                        <div className="relative group">
-                            <Switch
-                                checked={app.application_status === 'approved'}
-                                onCheckedChange={(checked: boolean) =>
-                                    showConfirmationDialog(app, checked)
-                                }
-                                className={`
-                                    data-[state=checked]:bg-emerald-500 
-                                    data-[state=unchecked]:bg-amber-500 
-                                    scale-85
-                                    cursor-pointer
-                                    ${
-                                        app.application_status === 'rejected'
-                                            ? 'data-[state=unchecked]:bg-red-500 opacity-60 cursor-not-allowed'
-                                            : ''
-                                    }
-                                `}
-                                disabled={
-                                    app.application_status === 'under_review' ||
-                                    app.application_status === 'rejected'
-                                }
-                            />
-                            {app.application_status === 'rejected' && (
-                                <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-xs rounded px-2 py-1 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10">
-                                    Rejected - Cannot approve
-                                </div>
-                            )}
-                        </div>
+                        <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <div
+                                        className={`flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 rounded-full border transition-all duration-200 ${
+                                            isDisabled
+                                                ? 'cursor-not-allowed'
+                                                : 'cursor-pointer'
+                                        } ${pillClass}`}
+                                    >
+                                        <Switch
+                                            checked={isApproved}
+                                            disabled={isDisabled}
+                                            onCheckedChange={(
+                                                checked: boolean,
+                                             ) =>
+                                                showConfirmationDialog(
+                                                    app,
+                                                    checked,
+                                                )
+                                            }
+                                            className="data-[state=checked]:bg-emerald-600 data-[state=unchecked]:bg-amber-500 scale-75 sm:scale-80 cursor-pointer disabled:cursor-not-allowed"
+                                        />
+
+                                        <span
+                                            className={`text-[10px] sm:text-[11px] font-semibold transition-colors ${textClass}`}
+                                        >
+                                            {label}
+                                        </span>
+                                    </div>
+                                </TooltipTrigger>
+                                <TooltipContent side="top">
+                                    {isRejected
+                                        ? 'Rejected - Cannot toggle approval'
+                                        : isUnderReview
+                                          ? 'Application is under review'
+                                          : isApproved
+                                            ? 'Click switch to revoke approval'
+                                            : 'Click switch to approve application'}
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
                     </div>
                 );
             },
         },
         {
             accessorKey: 'submitted_at',
-            header: 'Submission Date',
-            cell: ({ row }) => (
-                <span className="text-[11px] text-slate-600 dark:text-slate-400">
-                    {formatFilipinoTime(row.getValue('submitted_at'))}
-                </span>
-            ),
-            meta: {
-                className: 'hidden md:table-cell',
+            header: 'Submitted',
+            cell: ({ row }) => {
+                const rawDate = row.getValue('submitted_at') as string;
+                if (!rawDate) return <span className="text-slate-400">—</span>;
+
+                const dateObj = new Date(rawDate);
+                const dateStr = dateObj.toLocaleDateString('en-US', {
+                    timeZone: 'Asia/Manila',
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                });
+                const timeStr = dateObj.toLocaleTimeString('en-US', {
+                    timeZone: 'Asia/Manila',
+                    hour: 'numeric',
+                    minute: '2-digit',
+                    hour12: true,
+                });
+
+                return (
+                    <div className="flex flex-col leading-tight min-w-[65px] sm:min-w-[70px]">
+                        <span className="text-[10px] sm:text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                            {dateStr}
+                        </span>
+                        <span className="text-[9px] sm:text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                            {timeStr}
+                        </span>
+                    </div>
+                );
             },
         },
         {
@@ -284,37 +495,37 @@ export default function RentalApplicationTableList({
             header: 'Actions',
             cell: ({ row }) => {
                 const app = row.original;
+
                 return (
                     <TooltipProvider>
-                        <div className="flex items-center justify-end gap-1">
+                        <div className="flex justify-center items-center gap-1">
+                            {/* View Details Button */}
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <Button
                                         variant="ghost"
-                                        size="sm"
-                                        className="h-7 w-7 p-0 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950"
+                                        size="icon"
+                                        className="h-6.5 w-6.5 sm:h-7 sm:w-7 rounded-lg text-slate-600 dark:text-slate-300 group-hover:bg-white dark:group-hover:bg-zinc-800 group-hover:shadow-2xs group-hover:border-slate-200/80 dark:group-hover:border-zinc-700/80 hover:text-blue-600 hover:bg-blue-50 dark:hover:text-blue-300 dark:hover:bg-blue-950/50 transition-all duration-150 cursor-pointer active:scale-95 border border-transparent"
                                         onClick={() =>
                                             handleViewApplication(app)
                                         }
                                     >
                                         <Eye className="h-3.5 w-3.5" />
-                                        <span className="sr-only">
-                                            View Details
-                                        </span>
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent side="top">
-                                    View Application
+                                    View Application Details
                                 </TooltipContent>
                             </Tooltip>
 
+                            {/* Reject Button */}
                             {app.application_status !== 'rejected' && (
                                 <Tooltip>
                                     <TooltipTrigger asChild>
                                         <Button
                                             variant="ghost"
-                                            size="sm"
-                                            className="h-7 w-7 p-0 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950"
+                                            size="icon"
+                                            className="h-6.5 w-6.5 sm:h-7 sm:w-7 rounded-lg text-slate-500 dark:text-slate-400 group-hover:bg-white dark:group-hover:bg-zinc-800 group-hover:shadow-2xs group-hover:border-slate-200/80 dark:group-hover:border-zinc-700/80 hover:text-rose-600 hover:bg-rose-50 dark:hover:text-rose-400 dark:hover:bg-rose-950/50 transition-all duration-150 cursor-pointer active:scale-95 border border-transparent disabled:opacity-40 disabled:cursor-not-allowed"
                                             onClick={() =>
                                                 handleRejectApplication(app)
                                             }
@@ -325,10 +536,7 @@ export default function RentalApplicationTableList({
                                                     'approved'
                                             }
                                         >
-                                            <X className="h-3.5 w-3.5" />
-                                            <span className="sr-only">
-                                                Reject
-                                            </span>
+                                            <XCircle className="h-3.5 w-3.5 text-rose-500" />
                                         </Button>
                                     </TooltipTrigger>
                                     <TooltipContent side="top">
@@ -344,7 +552,7 @@ export default function RentalApplicationTableList({
     ];
 
     return (
-        <>
+        <div className="space-y-3 sm:space-y-4">
             {conflictGroups && conflictGroups.length > 0 && (
                 <StallConflictSection
                     conflictGroups={conflictGroups}
@@ -354,18 +562,40 @@ export default function RentalApplicationTableList({
                 />
             )}
 
-            <DataTable
-                columns={columns}
+            {/* Desktop & Tablet Table View */}
+            <div className="hidden md:block">
+                <DataTable
+                    columns={columns}
+                    data={applications}
+                    loading={loading}
+                    enableRowSelection={true}
+                    onRowClick={handleViewApplication}
+                    emptyMessage="No rental applications found"
+                />
+            </div>
+
+            {/* Mobile Card View */}
+            <MobileViewTable<RentalApplication>
                 data={applications}
-                loading={loading}
-                bulkActions={(selectedRows, onClearSelection) => (
-                    <RentalApplicationBulkActions
-                        selectedRows={selectedRows}
-                        onClearSelection={onClearSelection}
-                    />
-                )}
-                enableRowSelection={true}
-                emptyMessage="No rental applications found"
+                selectedItems={mobileSelectedApplications}
+                onSelectionChange={setMobileSelectedApplications}
+                getId={(app) => app.application_id.toString()}
+                getInitials={(firstName, lastName) => {
+                    const first = firstName || '';
+                    const last = lastName || '';
+                    return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();
+                }}
+                fields={mobileFields}
+                actions={mobileActions}
+                statusFields={mobileStatusFields}
+                getItemName={(app) =>
+                    `${app.vendor?.first_name || ''} ${app.vendor?.last_name || ''}`.trim()
+                }
+                getItemSubtitle={(app) =>
+                    app.stall?.stall_number
+                        ? `Stall #${app.stall.stall_number} • ${getEstablishmentDisplay(app.stall.establishment || '')}`
+                        : 'No stall assigned'
+                }
             />
 
             {/* Approval Confirmation Dialog */}
@@ -385,6 +615,7 @@ export default function RentalApplicationTableList({
                 onOpenChange={setIsOccupiedDialogOpen}
                 application={occupiedApplication}
             />
-        </>
+        </div>
     );
 }
+

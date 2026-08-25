@@ -99,7 +99,7 @@ function PaymentTransactionIndex() {
     });
 
     return (
-        <div className="p-1.5 sm:p-2 md:p-2.5 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
+        <div className="p-1.5 sm:p-2 md:p-2.5 pb-8 sm:pb-10 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
             <div className="mx-auto max-w-[1600px] space-y-3">
                 {/* Main unified container – everything list-related */}
                 <div className="rounded-xl bg-white/90 dark:bg-gray-800/90 p-3 sm:p-4 shadow-xs border border-white/20 dark:border-gray-700/30 backdrop-blur-xl transition-all duration-300">

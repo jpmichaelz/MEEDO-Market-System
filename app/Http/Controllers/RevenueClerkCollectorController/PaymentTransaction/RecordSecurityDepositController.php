@@ -19,7 +19,7 @@ class RecordSecurityDepositController extends Controller
         $vendor = Vendor::findOrFail($vendorId);
         $stallRental = $vendor->stallRentals()->findOrFail($request->rental_id);
 
-        $action->execute(
+        $payment = $action->execute(
             $stallRental,
             Auth::user(),
             $request->occupancy_start_date,
@@ -28,6 +28,9 @@ class RecordSecurityDepositController extends Controller
             $request->payment_method
         );
 
-        return back()->with('success', 'Security deposit recorded successfully! Stall is now occupied.');
+        return redirect()->route('rcc.payment-transaction.index')->with([
+            'success' => 'Security deposit recorded successfully! Official Receipt issued and stall is now occupied.',
+            'recordedPaymentId' => $payment->payment_id,
+        ]);
     }
 }

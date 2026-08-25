@@ -56,7 +56,7 @@ export default function VendorFilter({
     };
 
     return (
-        <div className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 px-3 sm:px-3.5 md:px-4 py-2 sm:py-2.5 transition-colors duration-300">
+        <div className="bg-white dark:bg-slate-950 border-b border-slate-200/80 dark:border-slate-800 px-3 sm:px-3.5 md:px-4 py-2 sm:py-2.5 transition-colors duration-300">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2 flex-1 w-full">
                     {/* Full-width Search Input */}

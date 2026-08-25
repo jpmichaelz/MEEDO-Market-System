@@ -61,7 +61,7 @@ export function AppContent({ variant = 'header', children, ...props }: Props) {
     if (variant === 'sidebar') {
         return (
             <main
-                className="bg-slate-100 dark:bg-zinc-950 min-w-0 flex-1 min-h-0 h-full overflow-y-auto overflow-x-hidden flex flex-col transition-colors duration-300"
+                className="bg-slate-100 dark:bg-zinc-950 min-w-0 flex-1 min-h-0 h-full overflow-y-auto overflow-x-hidden flex flex-col transition-colors duration-300 pb-6 sm:pb-8"
                 {...props}
             >
                 {content}
@@ -71,7 +71,7 @@ export function AppContent({ variant = 'header', children, ...props }: Props) {
 
     return (
         <main
-            className="mx-auto flex h-full w-full max-w-7xl flex-1 flex-col gap-4 rounded-xl bg-slate-100 dark:bg-zinc-950 overflow-y-auto overflow-x-hidden transition-colors duration-300"
+            className="mx-auto flex h-full w-full max-w-7xl flex-1 flex-col gap-4 rounded-xl bg-slate-100 dark:bg-zinc-950 overflow-y-auto overflow-x-hidden transition-colors duration-300 pb-6 sm:pb-8"
             {...props}
         >
             {content}

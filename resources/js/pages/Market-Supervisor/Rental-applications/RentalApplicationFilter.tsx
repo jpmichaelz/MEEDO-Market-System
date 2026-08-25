@@ -1,16 +1,7 @@
-import {
-    AlertCircle,
-    CheckCircle,
-    Clock,
-    FileText,
-    RotateCcw,
-} from 'lucide-react';
+import { ArrowUpDown, Building2, Filter, RotateCcw } from 'lucide-react';
+import { useMemo } from 'react';
 
-import AlphabeticalSortFilter from '@/components/Filters/AlphabeticalSortFilter';
-import DateSortFilter from '@/components/Filters/DateSortFilter';
-import EstablishmentFilter from '@/components/Filters/EstablishmentFilter';
 import SearchBarFilter from '@/components/Filters/SearchBarFilter';
-import StatusFilter from '@/components/Filters/StatusFilter';
 import { Button } from '@/components/ui/button';
 
 interface RentalApplicationFilterProps {
@@ -37,89 +28,174 @@ export default function RentalApplicationFilter({
         Boolean(filters.applicationStatus) ||
         Boolean(filters.establishment);
 
+    const currentSortValue = useMemo(() => {
+        if (filters.alphabeticalSort === 'asc') return 'name_asc';
+        if (filters.alphabeticalSort === 'desc') return 'name_desc';
+        if (filters.dateSort === 'asc') return 'date_asc';
+        if (filters.dateSort === 'desc') return 'date_desc';
+        return '';
+    }, [filters.alphabeticalSort, filters.dateSort]);
+
+    const handleSortChange = (value: string) => {
+        if (value === 'name_asc') {
+            onFilterChange('alphabeticalSort', 'asc');
+            onFilterChange('dateSort', '');
+        } else if (value === 'name_desc') {
+            onFilterChange('alphabeticalSort', 'desc');
+            onFilterChange('dateSort', '');
+        } else if (value === 'date_asc') {
+            onFilterChange('dateSort', 'asc');
+            onFilterChange('alphabeticalSort', '');
+        } else if (value === 'date_desc') {
+            onFilterChange('dateSort', 'desc');
+            onFilterChange('alphabeticalSort', '');
+        } else {
+            onFilterChange('alphabeticalSort', '');
+            onFilterChange('dateSort', '');
+        }
+    };
+
     return (
-        <div className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 px-2.5 sm:px-3 py-1.5 sm:py-2 transition-colors duration-300">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-1.5 flex-1">
+        <div className="bg-white dark:bg-slate-950 border-b border-slate-200/80 dark:border-slate-800 px-3 sm:px-3.5 md:px-4 py-2 sm:py-2.5 transition-colors duration-300">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2 flex-1 w-full">
+                    {/* Full-width Search Input */}
                     <SearchBarFilter
                         value={filters.search}
                         onChange={(value) => onFilterChange('search', value)}
-                        placeholder="Search applicant name or email..."
-                        className="w-full sm:w-52 md:w-56 lg:w-64 flex-1 sm:flex-none"
-                        inputClassName="h-7.5 sm:h-8 text-xs pl-8"
-                    />
-                    <AlphabeticalSortFilter
-                        value={filters.alphabeticalSort}
-                        onChange={(value) =>
-                            onFilterChange('alphabeticalSort', value)
-                        }
-                        className="h-7.5 sm:h-8 px-2 text-xs hover:text-blue-500"
-                    />
-                    <DateSortFilter
-                        value={filters.dateSort}
-                        onChange={(value) => onFilterChange('dateSort', value)}
-                        label="Submitted"
-                        className="h-7.5 sm:h-8 px-2 text-xs hover:text-blue-500"
-                    />
-                    <StatusFilter
-                        value={filters.applicationStatus}
-                        className="h-7.5 sm:h-8 px-2 text-xs hover:text-blue-500"
-                        onChange={(value) =>
-                            onFilterChange('applicationStatus', value)
-                        }
-                        options={[
-                            {
-                                value: 'draft',
-                                label: 'Draft',
-                                icon: (
-                                    <FileText className="w-3 h-3 text-slate-500" />
-                                ),
-                                color: 'gray',
-                            },
-                            {
-                                value: 'under_review',
-                                label: 'Under Review',
-                                icon: (
-                                    <Clock className="w-3 h-3 text-blue-500" />
-                                ),
-                                color: 'blue',
-                            },
-                            {
-                                value: 'pending',
-                                label: 'Pending',
-                                icon: (
-                                    <AlertCircle className="w-3 h-3 text-amber-500" />
-                                ),
-                                color: 'yellow',
-                            },
-                            {
-                                value: 'approved',
-                                label: 'Approved',
-                                icon: (
-                                    <CheckCircle className="w-3 h-3 text-emerald-500" />
-                                ),
-                                color: 'green',
-                            },
-                        ]}
-                        emptyLabel="All Statuses"
-                    />
-                    <EstablishmentFilter
-                        value={filters.establishment}
-                        className="h-7.5 sm:h-8 px-2 text-xs hover:text-blue-500"
-                        onChange={(value) =>
-                            onFilterChange('establishment', value)
-                        }
+                        placeholder="Search applications by applicant or email..."
+                        className="flex-1 min-w-[200px] w-full"
+                        inputClassName="h-8 text-xs pl-8 sm:pl-9 border-blue-400 dark:border-blue-500/80 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/30 rounded-lg shadow-xs"
                     />
 
+                    {/* Establishment Select */}
+                    <div className="relative shrink-0">
+                        <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
+                            <Building2 className="w-3.5 h-3.5" />
+                        </div>
+                        <select
+                            value={filters.establishment}
+                            onChange={(e) =>
+                                onFilterChange('establishment', e.target.value)
+                            }
+                            className="h-8 pl-8 pr-7 text-xs font-medium bg-white dark:bg-slate-900 border border-slate-300/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-lg shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-500/80 focus:border-blue-500 transition-all duration-200 appearance-none cursor-pointer"
+                        >
+                            <option value="">All Establishments</option>
+                            <option value="bus_terminal">Bus Terminal</option>
+                            <option value="public_market">Public Market</option>
+                            <option value="public_gymnasium">
+                                Public Gymnasium
+                            </option>
+                            <option value="lambago_cafe_barangay_6">
+                                Lambago Cafe (Brgy 6)
+                            </option>
+                            <option value="lambago_cafe_barangay_3">
+                                Lambago Cafe (Brgy 3)
+                            </option>
+                        </select>
+                        <div className="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
+                            <svg
+                                className="w-3.5 h-3.5"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M19 9l-7 7-7-7"
+                                />
+                            </svg>
+                        </div>
+                    </div>
+
+                    {/* Status Select */}
+                    <div className="relative shrink-0">
+                        <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
+                            <Filter className="w-3.5 h-3.5" />
+                        </div>
+                        <select
+                            value={filters.applicationStatus}
+                            onChange={(e) =>
+                                onFilterChange(
+                                    'applicationStatus',
+                                    e.target.value,
+                                )
+                            }
+                            className="h-8 pl-8 pr-7 text-xs font-medium bg-white dark:bg-slate-900 border border-slate-300/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-lg shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-500/80 focus:border-blue-500 transition-all duration-200 appearance-none cursor-pointer"
+                        >
+                            <option value="">All Statuses</option>
+                            <option value="draft">Draft</option>
+                            <option value="under_review">Under Review</option>
+                            <option value="pending">Pending</option>
+                            <option value="approved">Approved</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                        <div className="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
+                            <svg
+                                className="w-3.5 h-3.5"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M19 9l-7 7-7-7"
+                                />
+                            </svg>
+                        </div>
+                    </div>
+
+                    {/* Unified Sort Control */}
+                    <div className="relative shrink-0">
+                        <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
+                            <ArrowUpDown className="w-3.5 h-3.5" />
+                        </div>
+                        <select
+                            value={currentSortValue}
+                            onChange={(e) => handleSortChange(e.target.value)}
+                            className="h-8 pl-8 pr-7 text-xs font-medium bg-white dark:bg-slate-900 border border-slate-300/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-lg shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-500/80 focus:border-blue-500 transition-all duration-200 appearance-none cursor-pointer"
+                        >
+                            <option value="">Sort by: Default</option>
+                            <option value="name_asc">Name (A to Z)</option>
+                            <option value="name_desc">Name (Z to A)</option>
+                            <option value="date_desc">
+                                Date (Newest First)
+                            </option>
+                            <option value="date_asc">
+                                Date (Oldest First)
+                            </option>
+                        </select>
+                        <div className="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
+                            <svg
+                                className="w-3.5 h-3.5"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M19 9l-7 7-7-7"
+                                />
+                            </svg>
+                        </div>
+                    </div>
+
+                    {/* Reset Button */}
                     {hasActiveFilters && onResetFilters && (
                         <Button
                             variant="ghost"
                             size="sm"
                             onClick={onResetFilters}
-                            className="h-7.5 sm:h-8 px-2 text-xs text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                            className="h-8 px-2.5 text-xs text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white shrink-0"
                         >
                             <RotateCcw className="w-3 h-3 mr-1" />
-                            Reset Filters
+                            Reset
                         </Button>
                     )}
                 </div>
@@ -127,3 +203,4 @@ export default function RentalApplicationFilter({
         </div>
     );
 }
+

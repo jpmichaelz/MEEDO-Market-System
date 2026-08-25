@@ -31,6 +31,7 @@ interface ProcessPaymentModalProps {
     onSubmit: (data: RecordPaymentData) => void;
     payment: Payment | null;
     loading?: boolean;
+    serverError?: string | null;
 }
 
 interface MethodOption {
@@ -67,9 +68,16 @@ export default function ProcessPaymentModal({
     onSubmit,
     payment,
     loading = false,
+    serverError = null,
 }: ProcessPaymentModalProps) {
     const { formData, errors, handleInputChange, handleSubmit, handleClose } =
         useRecordPaymentHandler({ payment, onSubmit, onClose });
+
+    // Merge server-side error with local validation errors (server takes priority for amount)
+    const mergedErrors = {
+        ...errors,
+        ...(serverError ? { amount: serverError } : {}),
+    };
 
     if (!isOpen || !payment) return null;
 
@@ -228,7 +236,7 @@ export default function ProcessPaymentModal({
                                             )
                                         }
                                         className={`w-full pl-7 pr-3 py-1.5 sm:py-2 text-sm sm:text-base font-bold border rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white placeholder:text-gray-400 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none transition-all ${
-                                            errors.amount
+                                            mergedErrors.amount
                                                 ? 'border-red-500'
                                                 : 'border-gray-200 dark:border-gray-700'
                                         }`}
@@ -236,9 +244,9 @@ export default function ProcessPaymentModal({
                                         max={maxAmount}
                                     />
                                 </div>
-                                {errors.amount && (
+                                {mergedErrors.amount && (
                                     <p className="text-[11px] text-red-500 mt-0.5">
-                                        {errors.amount}
+                                        {mergedErrors.amount}
                                     </p>
                                 )}
                             </div>
@@ -298,9 +306,9 @@ export default function ProcessPaymentModal({
                                         );
                                     })}
                                 </div>
-                                {errors.paymentMethod && (
+                                {mergedErrors.paymentMethod && (
                                     <p className="text-[11px] text-red-500 mt-0.5 text-center">
-                                        {errors.paymentMethod}
+                                        {mergedErrors.paymentMethod}
                                     </p>
                                 )}
                             </div>
@@ -323,15 +331,15 @@ export default function ProcessPaymentModal({
                                                 )
                                             }
                                             className={`w-full pl-8 pr-2.5 py-1.5 text-xs sm:text-sm border rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none transition-shadow ${
-                                                errors.paymentDate
+                                                mergedErrors.paymentDate
                                                     ? 'border-red-500'
                                                     : 'border-gray-200 dark:border-gray-700'
                                             }`}
                                         />
                                     </div>
-                                    {errors.paymentDate && (
+                                    {mergedErrors.paymentDate && (
                                         <p className="text-[11px] text-red-500 mt-0.5">
-                                            {errors.paymentDate}
+                                            {mergedErrors.paymentDate}
                                         </p>
                                     )}
                                 </div>

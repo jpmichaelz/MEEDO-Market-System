@@ -15,6 +15,7 @@ use App\Http\Controllers\Head\UserManagement\ViewUsersController;
 // === VENDOR ===
 use App\Http\Controllers\HelpSupportController;
 use App\Http\Controllers\MarketSupervisor\DashboardController as MarketSupervisorDashboardController;
+use App\Http\Controllers\MarketSupervisor\MaintenanceTicketController as SupervisorMaintenanceTicketController;
 use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentController;
 use App\Http\Controllers\MarketSupervisor\PaymentController\PaymentReportsController;
 use App\Http\Controllers\MarketSupervisor\PaymentController\RentBillController;
@@ -37,9 +38,12 @@ use App\Http\Controllers\RevenueClerkCollectorController\Dashboard\DashboardCont
 use App\Http\Controllers\RevenueClerkCollectorController\PaymentsHistory\PaymentsHistoryController;
 use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\GetVendorPaymentsController;
 use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\IndexPaymentRecordController;
+use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\PaymentReceiptController;
 use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\RecordPaymentController;
 use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\RecordSecurityDepositController;
+use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\VoidPaymentController;
 use App\Http\Controllers\Vendor\BillingController;
+use App\Http\Controllers\Vendor\MaintenanceTicketController as VendorMaintenanceTicketController;
 // === REVENUE CLERK COLLECTOR ===
 use App\Http\Controllers\Vendor\LetterOfIntent\LetterOfIntentController;
 use App\Http\Controllers\Vendor\MyStall\GetQRCodeController;
@@ -232,6 +236,10 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
     // Contract Termination
     Route::patch('stall-rentals/{rental}/terminate', TerminateStallRentalController::class)->name('stall-rentals.terminate');
     Route::patch('stall-rentals/{rental}/termination-request', HandleTerminationRequestController::class)->name('stall-rentals.handle-termination-request');
+
+    // Maintenance Incident Management
+    Route::get('maintenance-tickets', [SupervisorMaintenanceTicketController::class, 'index'])->name('maintenance-tickets.index');
+    Route::patch('maintenance-tickets/{ticket}', [SupervisorMaintenanceTicketController::class, 'update'])->name('maintenance-tickets.update');
 });
 
 // Vendor Pending Approval Route (accessible to unapproved vendors)
@@ -276,6 +284,10 @@ Route::middleware(['auth', 'role:vendor', 'vendor.approved'])->prefix('vendor')-
 
     // Contract Termination Request
     Route::post('stall-rentals/{rental}/request-termination', RequestTerminationController::class)->name('stall-rentals.request-termination');
+
+    // Maintenance Incident Ticketing
+    Route::get('maintenance-tickets', [VendorMaintenanceTicketController::class, 'index'])->name('maintenance-tickets.index');
+    Route::post('maintenance-tickets', [VendorMaintenanceTicketController::class, 'store'])->name('maintenance-tickets.store');
 });
 
 // For Revenue Clerk Collector Routing
@@ -287,7 +299,10 @@ Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name
     Route::get('/payment-transaction', IndexPaymentRecordController::class)->name('payment-transaction.index');
     Route::get('/vendors/{vendorId}/payments', GetVendorPaymentsController::class)->name('vendors.payments');
     Route::post('/vendors/{vendorId}/record-payment', RecordPaymentController::class)->name('vendors.record-payment');
+    Route::get('/vendors/{vendorId}/record-payment', fn () => redirect()->route('rcc.payment-transaction.index'));
     Route::post('/vendors/{vendorId}/record-security-deposit', RecordSecurityDepositController::class)->name('vendors.record-security-deposit');
+    Route::get('/vendors/{vendorId}/record-security-deposit', fn () => redirect()->route('rcc.payment-transaction.index'));
+    Route::delete('/payments/{paymentId}/void', VoidPaymentController::class)->name('payments.void');
 
     Route::get('/payment-transaction/scan-qr', function () {
         return Inertia::render('Revenue-clerk-collector/payment-transaction/QRCodeScanner');
@@ -296,6 +311,9 @@ Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name
     Route::get('/payment-transaction/{id}', function ($id) {
         return Inertia::render('Revenue-clerk-collector/payment-transaction/Show', ['id' => $id]);
     })->name('payment-transaction.show');
+
+    Route::get('/payment-transaction/{paymentId}/receipt', [PaymentReceiptController::class, 'preview'])->name('payment-transaction.receipt.preview');
+    Route::get('/payment-transaction/{paymentId}/receipt/pdf', [PaymentReceiptController::class, 'downloadPdf'])->name('payment-transaction.receipt.pdf');
 
     Route::get('/payments-history', [PaymentsHistoryController::class, 'index'])->name('payments-history.index');
 });

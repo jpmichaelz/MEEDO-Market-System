@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\RentalPaymentStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -21,16 +22,32 @@ class RentalPayment extends Model
         'payment_method',
         'recorded_by',
         'notes',
+        'status',
+        'voided_at',
+        'void_reason',
+        'voided_by',
     ];
 
     protected $casts = [
         'amount' => 'decimal:2',
         'payment_date' => 'date',
+        'voided_at' => 'datetime',
+        'status' => RentalPaymentStatus::class,
     ];
 
     public function isSecurityDeposit(): bool
     {
         return $this->payment_type === 'security_deposit';
+    }
+
+    public function isVoided(): bool
+    {
+        return $this->status === RentalPaymentStatus::VOIDED || $this->voided_at !== null;
+    }
+
+    public function isActive(): bool
+    {
+        return ! $this->isVoided();
     }
 
     public function rental()
@@ -46,5 +63,10 @@ class RentalPayment extends Model
     public function recordedBy()
     {
         return $this->belongsTo(User::class, 'recorded_by', 'user_id');
+    }
+
+    public function voidedBy()
+    {
+        return $this->belongsTo(User::class, 'voided_by', 'user_id');
     }
 }

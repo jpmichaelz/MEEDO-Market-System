@@ -624,7 +624,25 @@ export default function ViewModal({
 
                 {/* ── Footer ── */}
                 <div className="shrink-0 px-4 sm:px-6 py-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B0D14]">
-                    <div className="flex justify-end">
+                    <div className="flex items-center justify-between gap-2">
+                        {payment?.id && payment?.status === 'completed' ? (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() =>
+                                    window.open(
+                                        `/rcc/payment-transaction/${payment.id}/receipt/pdf`,
+                                        '_blank',
+                                    )
+                                }
+                                className="rounded-lg h-9 px-3.5 text-xs font-semibold border-emerald-300 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+                            >
+                                <Receipt className="w-3.5 h-3.5 mr-1.5" />
+                                Official Receipt (PDF)
+                            </Button>
+                        ) : (
+                            <div />
+                        )}
                         <Button
                             variant="outline"
                             size="sm"

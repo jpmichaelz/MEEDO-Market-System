@@ -69,9 +69,10 @@ class GenerateMonthlyRentBills
         ]);
 
         // Update last bill generated date and current balance on stall rental
+        $rental->refresh();
         $rental->update([
             'last_bill_generated_date' => $billingMonth,
-            'current_balance' => $rental->current_balance + $rental->monthly_rent,
+            'current_balance' => $rental->calculateOutstandingBalance(),
         ]);
 
         return $bill;

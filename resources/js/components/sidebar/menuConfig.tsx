@@ -16,6 +16,7 @@ import {
     Users,
     Users2Icon,
     UsersIcon,
+    Wrench,
 } from 'lucide-react';
 
 import { help } from '@/routes';
@@ -129,6 +130,13 @@ export const sidebarMenus: Record<string, MenuItem[]> = {
             icon: PhilippinePeso,
             badgeKey: 'paymentTransactions',
             badgeVariant: 'urgent',
+        },
+        {
+            label: 'Maintenance',
+            href: '/market-supervisor/maintenance-tickets',
+            icon: Wrench,
+            badgeKey: 'maintenanceTickets',
+            badgeVariant: 'warning',
         },
     ],
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\RevenueClerkCollectorRequest;
 
+use App\Enums\UserRole;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -12,7 +13,9 @@ class RecordRentalPaymentRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        $role = $this->user()?->role;
+
+        return $role === UserRole::REVENUE_CLERK_COLLECTOR || $role === UserRole::REVENUE_CLERK_COLLECTOR->value;
     }
 
     /**

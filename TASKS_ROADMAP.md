@@ -1,0 +1,135 @@
+# MEEDO Market System - Feature & Optimization Tasks Roadmap
+
+This document serves as the implementation backlog and tracking roadmap for upcoming features, performance optimizations, UI/UX polish, and architectural refactoring.
+
+---
+
+## Progress Overview
+
+- [x] **Task 1**: Maintenance & Stall Incident Ticketing System
+- [ ] **Task 2**: Real-Time Event Broadcasting with Laravel Reverb
+- [ ] **Task 3**: Inertia.js v2 Modern Capabilities Adoption
+- [ ] **Task 4**: Database Indexing & SVG Topology Caching
+- [ ] **Task 5**: Vendor Mobile-First Portal Experience & Digital Pass
+- [ ] **Task 6**: UI Polish: Skeletons, Actionable Empty States & Micro-Interactions
+- [ ] **Task 7**: TypeScript Domain Type Centralization
+
+---
+
+## Detailed Task Breakdown
+
+### Task 1: Maintenance & Stall Incident Ticketing System
+
+- **Category**: Feature / Backend & Frontend
+- **Objective**: Enable vendors to report physical stall issues (roof leaks, electrical faults, plumbing, pests) with photo attachments, while giving supervisors a unified workflow to track and resolve tickets.
+- **Deliverables**:
+    - [x] **Database & Migrations**: Create `stall_maintenance_tickets` table (`ticket_id`, `stall_id`, `vendor_id`, `issue_type`, `description`, `photo_path`, `priority`, `status`, `assigned_staff_id`, `resolved_at`, `resolution_notes`, timestamps).
+    - [x] **Eloquent Model & Relationships**: Create `App\Models\MaintenanceTicket` with relationships to `Vendor`, `Stall`, and `Staff`.
+    - [x] **Form Requests & Policies**: Validation rules for issue reporting (including file uploads) and role-based authorization in Form Requests.
+    - [x] **Vendor Portal UI**:
+        - Mobile-optimized ticket submission form with direct camera capture/photo upload.
+        - Active & historical tickets tracker card on the Vendor dashboard and dedicated `/vendor/maintenance-tickets` page.
+    - [x] **Supervisor Workspace UI**:
+        - Filterable ticketing dashboard (`/market-supervisor/maintenance-tickets`) with status transitions (`pending`, `in_progress`, `resolved`, `cancelled`).
+        - Ticket detail drawer (`Sheet`) with image preview and resolution notes form.
+    - [x] **Automated Tests**: Pest feature tests for submission, authorization, status updates, and notification triggers.
+
+---
+
+### Task 2: Real-Time Event Broadcasting with Laravel Reverb
+
+- **Category**: Optimization & Infrastructure
+- **Objective**: Replace HTTP polling hooks (`useRealTimeNotifications`) with WebSockets to provide instant UI updates and significantly reduce server load.
+- **Deliverables**:
+    - [ ] **Laravel Reverb Setup**: Configure `config/broadcasting.php`, install/configure Laravel Reverb server, and set up frontend Laravel Echo + Pusher JS client.
+    - [ ] **Broadcasting Event Classes**:
+        - `App\Events\RentalApplicationStatusUpdated`
+        - `App\Events\RentalPaymentRecorded`
+        - `App\Events\RentalBillGenerated`
+        - `App\Events\StallStatusChanged` (for live SVG stall map updates)
+        - `App\Events\MaintenanceTicketCreated`
+    - [ ] **Frontend Listener Refactoring**:
+        - Upgrade `useRealTimeNotifications.ts` to listen to private user channels (`private-App.Models.User.{id}`).
+        - Connect the interactive Stall Map component to `presence-stalls` or public stall event channel for live occupancy feedback.
+    - [ ] **Deprecation Cleanup**: Remove client-side `setInterval` polling loops.
+
+---
+
+### Task 3: Inertia.js v2 Modern Capabilities Adoption
+
+- **Category**: Performance & Frontend Architecture
+- **Objective**: Adopt Inertia v2 capabilities for instant page transitions, asynchronous widget rendering, and streamlined data fetching.
+- **Deliverables**:
+    - [ ] **Deferred Props (`Inertia::defer()`)**:
+        - Wrap heavy analytics, revenue aggregates, and monthly billing charts in `Inertia::defer()` on Head and Market Supervisor dashboards.
+    - [ ] **Hover Prefetching**:
+        - Add `prefetch="hover"` to high-traffic `<Link>` navigation items (Stall Mapping, Rental Applications, Manage Vendors, Billing).
+    - [ ] **Partial Reloads (`only`)**:
+        - Configure search bars, status filters, and pagination triggers across tables to request only targeted datasets (`only: ['bills']`, `only: ['applications']`, `only: ['vendors']`).
+    - [ ] **State & Scroll Preservation**:
+        - Enforce `preserveScroll: true` and `preserveState: true` across all filter bars and slide-over drawer triggers.
+
+---
+
+### Task 4: Database Indexing & SVG Topology Caching
+
+- **Category**: Database & Backend Optimization
+- **Objective**: Speed up database queries on high-traffic tables and cache static SVG layout data.
+- **Deliverables**:
+    - [ ] **Composite Index Migrations**:
+        - `rental_bills`: Add composite index on `(vendor_id, status, due_date)`.
+        - `stall_rentals`: Add composite index on `(stall_id, status)` and `(vendor_id, status)`.
+        - `rental_applications`: Add composite index on `(application_status, submitted_at)`.
+    - [ ] **SVG Topology Caching**:
+        - Cache establishment and section SVG stall layouts via `ReferenceDataCacheService`, invalidating only when stalls are structurally added, removed, or renumbered.
+    - [ ] **Eloquent Query Optimization**:
+        - Audit controllers and actions to eliminate N+1 queries when loading nested relationships (`bills.payments`, `stalls.section.establishment`).
+
+---
+
+### Task 5: Vendor Mobile-First Portal Experience & Digital Pass
+
+- **Category**: UI / UX & Mobile Optimization
+- **Objective**: Tailor the vendor portal specifically for handheld smartphone use in the field.
+- **Deliverables**:
+    - [ ] **Bottom Navigation Bar**:
+        - Add a sticky, thumb-friendly mobile bottom tab bar (Dashboard, My Stalls, Billing, Support).
+    - [ ] **Digital Vendor Pass & QR Modal**:
+        - Dedicated full-screen high-contrast QR pass displaying vendor identity, registered stall number, and account status for instant scanning by Revenue Collectors.
+    - [ ] **Billing Timeline & Dues Component**:
+        - Redesign billing view into a clean timeline distinguishing "Paid", "Due Soon", and "Overdue" with semantic badges and quick action buttons.
+    - [ ] **Touch Target Compliance**:
+        - Ensure all interactive buttons, inputs, and tabs maintain at least 44×44px touch targets.
+
+---
+
+### Task 6: UI Polish: Skeletons, Actionable Empty States & Micro-Interactions
+
+- **Category**: UI / UX Design System
+- **Objective**: Remove generic loading spinners, abrupt layout shifts, and unhelpful empty screens adhering to `frontend-ui-ux-design` guidelines.
+- **Deliverables**:
+    - [ ] **Content-Shaped Skeletons**:
+        - Build skeleton placeholders matching exact table rows, summary cards, and metrics cards to display during deferred prop loads.
+    - [ ] **Actionable Empty States**:
+        - Standardize empty state views across all tables and drawers with dedicated icons, descriptive text, and primary call-to-action buttons (e.g., _"No open maintenance tickets. Report an issue"_).
+    - [ ] **Framer Motion Micro-Interactions**:
+        - Implement smooth transitions for slide-over drawers, modal overlays, tab switches, and badge state changes.
+    - [ ] **Visual Hierarchy & Token Audit**:
+        - Enforce a strict single focal point per view, consistent typography scales, and 100% token usage from `@/consts/color`.
+
+---
+
+### Task 7: TypeScript Domain Type Centralization
+
+- **Category**: Codebase Health & Developer Experience
+- **Objective**: Eliminate duplicate interfaces and align frontend types with backend Eloquent models.
+- **Deliverables**:
+    - [ ] **Create Domain Type Files** in `resources/js/types/`:
+        - `resources/js/types/stall.d.ts` (Stall, Section, Establishment, StallRental, SvgCell)
+        - `resources/js/types/billing.d.ts` (RentalBill, RentalPayment, RentBillStatus, RentalPaymentStatus)
+        - `resources/js/types/vendor.d.ts` (Vendor, AccountStatus, ApprovalStatus, LetterOfIntent)
+        - `resources/js/types/maintenance.d.ts` (MaintenanceTicket, TicketStatus, IssueType, Priority)
+    - [ ] **Refactor Component Imports**:
+        - Update components in `resources/js/pages/` and `resources/js/components/` to import from the centralized `types/` directory.
+    - [ ] **Type Check Validation**:
+        - Run `npm run type-check` (or `npx tsc --noEmit`) to verify zero type mismatches across the repository.

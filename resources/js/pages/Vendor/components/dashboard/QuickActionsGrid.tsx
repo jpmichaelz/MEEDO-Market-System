@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Receipt, Store } from 'lucide-react';
+import { Receipt, Store, Wrench } from 'lucide-react';
 import React from 'react';
 import { route } from 'ziggy-js';
 
@@ -91,6 +91,24 @@ export default function QuickActionsGrid({ currentStatus, isApproved }: QuickAct
                         </p>
                     </div>
                 </Link>
+                {isApproved && (
+                    <Link
+                        href="/vendor/maintenance-tickets"
+                        className="flex items-center gap-3 p-3.5 bg-amber-50/50 dark:bg-amber-950/20 rounded-xl border border-amber-200 dark:border-amber-800/70 hover:bg-amber-100/70 dark:hover:bg-amber-950/40 hover:border-amber-400 shadow-2xs hover:shadow-xs hover:-translate-y-0.5 transition-all duration-200 cursor-pointer group w-full sm:w-56"
+                    >
+                        <div className="p-2 bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 rounded-lg shrink-0 group-hover:scale-105 transition-transform shadow-2xs border border-amber-200/60 dark:border-amber-800/50">
+                            <Wrench className="h-4 w-4" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                            <p className="font-bold text-slate-900 dark:text-white text-xs truncate">
+                                Maintenance
+                            </p>
+                            <p className="text-[10px] text-slate-500 dark:text-zinc-400 truncate font-medium">
+                                Report stall issues
+                            </p>
+                        </div>
+                    </Link>
+                )}
             </div>
         </div>
     );

@@ -64,6 +64,11 @@ class Vendor extends Model
         return $this->hasMany(RentalApplication::class, 'vendor_id', 'vendor_id');
     }
 
+    public function maintenanceTickets()
+    {
+        return $this->hasMany(MaintenanceTicket::class, 'vendor_id', 'vendor_id');
+    }
+
     public function activeRental()
     {
         return $this->hasOne(StallRental::class, 'vendor_id', 'vendor_id')

@@ -7,7 +7,7 @@ import {
     PhilippinePeso,
     Receipt,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import RecordPaymentController from '@/actions/App/Http/Controllers/RevenueClerkCollectorController/PaymentTransaction/RecordPaymentController';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -38,6 +38,7 @@ interface PaymentTransactionListProps {
     hasPendingSecurityDeposit?: boolean;
     onScanNext?: () => void;
     autoOpenFirstOnLoad?: boolean;
+    onPaymentRecorded?: () => void;
 }
 
 export default function PaymentTransactionList({
@@ -46,6 +47,7 @@ export default function PaymentTransactionList({
     hasPendingSecurityDeposit = false,
     onScanNext,
     autoOpenFirstOnLoad = false,
+    onPaymentRecorded,
 }: PaymentTransactionListProps) {
     const [selectedPayment, setSelectedPayment] = useState<Payment | null>(
         null,
@@ -75,13 +77,21 @@ export default function PaymentTransactionList({
         isSecurityDeposit: boolean;
     } | null>(null);
 
-    // Check if vendor has ANY pending security deposit record in the provided payments list or prop
-    const vendorHasPendingDeposit = useMemo(() => {
-        return (
-            hasPendingSecurityDeposit ||
-            payments.some((p) => p.isPendingSecurityDeposit)
+    // Server-side error from the controller (e.g. duplicate payment guard)
+    const [paymentServerError, setPaymentServerError] = useState<string | null>(null);
+
+    // Check if THIS specific payment's vendor has an unpaid security deposit in the list
+    const isDepositRequiredForPayment = (item: Payment) => {
+        if (item.isPendingSecurityDeposit) {
+            return false;
+        }
+
+        return payments.some(
+            (p) =>
+                String(p.vendorId) === String(item.vendorId) &&
+                p.isPendingSecurityDeposit,
         );
-    }, [hasPendingSecurityDeposit, payments]);
+    };
 
     // Automatically launch payment process modal when autoOpenFirstOnLoad is true and payments finish loading
     useEffect(() => {
@@ -123,10 +133,11 @@ export default function PaymentTransactionList({
             setDepositPaymentToProcess(payment);
             setSecurityDepositModalOpen(true);
         } else {
-            // Guard: If security deposit is pending, require paying security deposit first!
-            if (vendorHasPendingDeposit) {
+            // Guard: If security deposit is pending for this vendor, require paying deposit first!
+            if (isDepositRequiredForPayment(payment)) {
                 return;
             }
+            setPaymentServerError(null);
             setPaymentToProcess(payment);
             setProcessPaymentModalOpen(true);
         }
@@ -153,6 +164,7 @@ export default function PaymentTransactionList({
             {
                 preserveScroll: true,
                 onSuccess: () => {
+                    setPaymentServerError(null);
                     setProcessPaymentModalOpen(false);
                     setPaymentToProcess(null);
                     setSuccessPaymentData({
@@ -164,6 +176,11 @@ export default function PaymentTransactionList({
                         isSecurityDeposit: false,
                     });
                     setSuccessModalOpen(true);
+                    onPaymentRecorded?.();
+                },
+                onError: (errors) => {
+                    // Server returned a validation/business-logic error — keep modal open
+                    setPaymentServerError(errors.amount ?? 'An error occurred. Please try again.');
                 },
                 onFinish: () => setIsSubmitting(false),
             },
@@ -284,17 +301,60 @@ export default function PaymentTransactionList({
                                     </span>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        className="h-8 px-3 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 transition-colors"
-                                        onClick={() =>
-                                            handleRecordPayment(payment)
-                                        }
-                                    >
-                                        <Receipt className="h-4 w-4 mr-1" />
-                                        Record Payment
-                                    </Button>
+                                    {payment.isPendingSecurityDeposit ? (
+                                        <Button
+                                            size="sm"
+                                            className="h-8 px-3 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs rounded-lg transition-colors cursor-pointer"
+                                            onClick={() =>
+                                                handleRecordPayment(payment)
+                                            }
+                                        >
+                                            <Receipt className="h-4 w-4 mr-1" />
+                                            Record Deposit
+                                        </Button>
+                                    ) : payment.status !== 'completed' ? (
+                                        <Button
+                                            variant={
+                                                isDepositRequiredForPayment(
+                                                    payment,
+                                                )
+                                                    ? 'outline'
+                                                    : 'ghost'
+                                            }
+                                            size="sm"
+                                            disabled={isDepositRequiredForPayment(
+                                                payment,
+                                            )}
+                                            title={
+                                                isDepositRequiredForPayment(
+                                                    payment,
+                                                )
+                                                    ? 'Security deposit must be paid first'
+                                                    : ''
+                                            }
+                                            className={`h-8 px-3 transition-colors ${
+                                                isDepositRequiredForPayment(
+                                                    payment,
+                                                )
+                                                    ? 'opacity-50 cursor-not-allowed text-gray-400 dark:text-gray-600'
+                                                    : 'hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 cursor-pointer'
+                                            }`}
+                                            onClick={() =>
+                                                handleRecordPayment(payment)
+                                            }
+                                        >
+                                            <Receipt className="h-4 w-4 mr-1" />
+                                            {isDepositRequiredForPayment(
+                                                payment,
+                                            )
+                                                ? 'Deposit Required First'
+                                                : 'Record Payment'}
+                                        </Button>
+                                    ) : (
+                                        <span className="inline-flex items-center px-2 py-1 text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/60 rounded-lg">
+                                            Paid
+                                        </span>
+                                    )}
                                     <Button
                                         variant="ghost"
                                         size="sm"
@@ -559,16 +619,20 @@ export default function PaymentTransactionList({
                                                         <Button
                                                             size="sm"
                                                             variant="outline"
-                                                            disabled={
-                                                                vendorHasPendingDeposit
-                                                            }
+                                                            disabled={isDepositRequiredForPayment(
+                                                                payment,
+                                                            )}
                                                             title={
-                                                                vendorHasPendingDeposit
+                                                                isDepositRequiredForPayment(
+                                                                    payment,
+                                                                )
                                                                     ? 'Security deposit must be paid first'
                                                                     : ''
                                                             }
                                                             className={`h-7 sm:h-8 px-2.5 sm:px-3 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
-                                                                vendorHasPendingDeposit
+                                                                isDepositRequiredForPayment(
+                                                                    payment,
+                                                                )
                                                                     ? 'opacity-50 cursor-not-allowed border-gray-200 text-gray-400 dark:border-gray-800 dark:text-gray-600'
                                                                     : 'border-emerald-200 text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100 hover:text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/60'
                                                             }`}
@@ -580,7 +644,9 @@ export default function PaymentTransactionList({
                                                             }}
                                                         >
                                                             <Receipt className="h-3.5 w-3.5 mr-1" />
-                                                            {vendorHasPendingDeposit
+                                                            {isDepositRequiredForPayment(
+                                                                payment,
+                                                            )
                                                                 ? 'Deposit Required First'
                                                                 : 'Record Payment'}
                                                         </Button>
@@ -629,10 +695,12 @@ export default function PaymentTransactionList({
                 onClose={() => {
                     setProcessPaymentModalOpen(false);
                     setPaymentToProcess(null);
+                    setPaymentServerError(null);
                 }}
                 onSubmit={handleRecordPaymentSubmit}
                 payment={paymentToProcess}
                 loading={isSubmitting}
+                serverError={paymentServerError}
             />
 
             <ProcessSecurityDepositModal
@@ -653,6 +721,7 @@ export default function PaymentTransactionList({
                         isSecurityDeposit: true,
                     });
                     setSuccessModalOpen(true);
+                    onPaymentRecorded?.();
                 }}
             />
 

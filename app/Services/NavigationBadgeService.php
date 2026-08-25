@@ -80,10 +80,16 @@ class NavigationBadgeService
             ->where('termination_request_status', 'pending')
             ->count();
 
+        // 5. Active maintenance tickets awaiting supervisor/staff action
+        $pendingMaintenance = \App\Models\MaintenanceTicket::query()
+            ->whereIn('status', ['pending', 'in_progress'])
+            ->count();
+
         return [
             'rentalApplications' => $pendingRentalApplications,
             'paymentTransactions' => $pendingPayments,
             'manageVendors' => $pendingVendors + $pendingTerminations,
+            'maintenanceTickets' => $pendingMaintenance,
         ];
     }
 
@@ -98,8 +104,13 @@ class NavigationBadgeService
             ->where('approval_status', 'pending')
             ->count();
 
+        $pendingMaintenance = \App\Models\MaintenanceTicket::query()
+            ->whereIn('status', ['pending', 'in_progress'])
+            ->count();
+
         return [
             'manageUsers' => $pendingVendors,
+            'maintenanceTickets' => $pendingMaintenance,
         ];
     }
 
@@ -126,6 +137,18 @@ class NavigationBadgeService
      */
     protected function getVendorBadges(User $user): array
     {
-        return [];
+        $vendor = $user->vendor;
+        if (! $vendor) {
+            return [];
+        }
+
+        $activeTickets = \App\Models\MaintenanceTicket::query()
+            ->where('vendor_id', $vendor->vendor_id)
+            ->whereIn('status', ['pending', 'in_progress'])
+            ->count();
+
+        return [
+            'maintenanceTickets' => $activeTickets,
+        ];
     }
 }

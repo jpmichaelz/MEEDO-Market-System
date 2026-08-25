@@ -245,7 +245,7 @@ function QRCodeScanner() {
         <>
             <Head title="Scan Stall QR" />
 
-            <div className="p-2 sm:p-3 lg:p-4 bg-slate-100 dark:bg-gray-900 transition-colors duration-300 min-h-[calc(100vh-4rem)] space-y-5">
+            <div className="p-2 sm:p-3 lg:p-4 pb-8 sm:pb-10 lg:pb-12 bg-slate-100 dark:bg-gray-900 transition-colors duration-300 min-h-[calc(100vh-4rem)] space-y-5">
                 <div className="mx-auto max-w-[1600px]">
                     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[340px_1fr]">
                         {/* LEFT COLUMN: Controls & Header Panel */}
@@ -491,6 +491,13 @@ function QRCodeScanner() {
                                 hasPendingSecurityDeposit={hasPendingSecurityDeposit}
                                 onScanNext={handleRescan}
                                 autoOpenFirstOnLoad={true}
+                                onPaymentRecorded={() => {
+                                    if (scannedVendor?.vendor_id) {
+                                        fetchVendorPayments(
+                                            scannedVendor.vendor_id,
+                                        );
+                                    }
+                                }}
                             />
                         </div>
                     )}

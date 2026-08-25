@@ -1,0 +1,119 @@
+<?php
+
+namespace App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction;
+
+use App\Http\Controllers\Controller;
+use App\Models\RentalPayment;
+use App\Services\NumberToWordsService;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class PaymentReceiptController extends Controller
+{
+    /**
+     * Prepare data payload for the Official Receipt (Accountable Form No. 51).
+     */
+    protected function prepareReceiptData(RentalPayment $payment): array
+    {
+        $payment->loadMissing([
+            'rental.vendor.user',
+            'rental.stall.establishment',
+            'rentalBill',
+            'recordedBy',
+        ]);
+
+        $rental = $payment->rental;
+        $vendor = $rental?->vendor;
+        $stall = $rental?->stall;
+        $establishmentName = $stall?->establishment?->name ?? 'Public Market';
+
+        $payorName = $vendor
+            ? trim(($vendor->first_name ?? '').' '.($vendor->last_name ?? ''))
+            : 'VENDOR';
+        if (empty($payorName) && $vendor?->user) {
+            $payorName = $vendor->user->name;
+        }
+
+        $stallInfo = $stall
+            ? 'Stall #'.$stall->stall_number.' ('.$establishmentName.')'
+            : null;
+
+        $receiptNumber = $payment->payment_tracking_number
+            ?: str_pad((string) $payment->payment_id, 7, '0', STR_PAD_LEFT);
+
+        $natureOfCollection = match ($payment->payment_type) {
+            'security_deposit' => 'Security Deposit',
+            default => 'Monthly Stall Rental'.($payment->rentalBill ? ' (Bill #'.$payment->rentalBill->bill_id.')' : ''),
+        };
+
+        $accountCode = match ($payment->payment_type) {
+            'security_deposit' => '652-01',
+            default => '642-01',
+        };
+
+        $collections = [
+            [
+                'natureOfCollection' => $natureOfCollection,
+                'accountCode' => $accountCode,
+                'amount' => (float) $payment->amount,
+            ],
+        ];
+
+        $paymentDate = $payment->payment_date
+            ? $payment->payment_date->format('m/d/Y')
+            : now()->format('m/d/Y');
+
+        $collectorName = $payment->recordedBy
+            ? ($payment->recordedBy->full_name ?? $payment->recordedBy->name)
+            : (Auth::user()?->full_name ?? Auth::user()?->name ?? 'REVENUE CLERK');
+
+        return [
+            'payment' => $payment,
+            'receiptNumber' => $receiptNumber,
+            'paymentDate' => $paymentDate,
+            'payorName' => strtoupper($payorName),
+            'stallInfo' => $stallInfo,
+            'refund' => '',
+            'collections' => $collections,
+            'totalAmount' => (float) $payment->amount,
+            'amountInWords' => NumberToWordsService::convert($payment->amount),
+            'paymentMethod' => $payment->payment_method ?? 'cash',
+            'bankName' => '',
+            'checkNumber' => '',
+            'checkDate' => '',
+            'collectionOfficer' => strtoupper($collectorName),
+            'officeName' => 'OFFICE OF THE TREASURER',
+            'locationName' => 'Province of Davao De Oro',
+            'leftLogo' => null,
+            'rightLogo' => null,
+        ];
+    }
+
+    /**
+     * Preview the HTML Official Receipt (suitable for iframe preview and print).
+     */
+    public function preview($paymentId)
+    {
+        $payment = RentalPayment::findOrFail($paymentId);
+        $data = $this->prepareReceiptData($payment);
+
+        return view('pdf.official_receipt_template', $data);
+    }
+
+    /**
+     * Download the Official Receipt as a PDF document.
+     */
+    public function downloadPdf($paymentId)
+    {
+        $payment = RentalPayment::findOrFail($paymentId);
+        $data = $this->prepareReceiptData($payment);
+
+        $pdf = Pdf::loadView('pdf.official_receipt_template', $data);
+        $pdf->setPaper([0, 0, 255.12, 552.76], 'portrait'); // ~90mm x 195mm (matches ~0.495 ratio)
+
+        $filename = 'Official_Receipt_'.($data['receiptNumber']).'.pdf';
+
+        return $pdf->download($filename);
+    }
+}

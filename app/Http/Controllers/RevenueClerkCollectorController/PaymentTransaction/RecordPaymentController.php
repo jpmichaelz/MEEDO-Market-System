@@ -20,17 +20,27 @@ class RecordPaymentController extends Controller
         $vendor = Vendor::findOrFail($vendorId);
         $stallRental = $vendor->stallRentals()->findOrFail($request->rental_id);
 
-        $recordPaymentAction->execute(
-            $stallRental,
-            $request->amount,
-            Auth::user(),
-            $request->bill_id ? RentalBill::findOrFail($request->bill_id) : null,
-            $request->notes,
-            $request->payment_tracking_number,
-            $request->payment_method,
-            $request->payment_date
-        );
+        try {
+            $payment = $recordPaymentAction->execute(
+                $stallRental,
+                $request->amount,
+                Auth::user(),
+                $request->bill_id ? RentalBill::findOrFail($request->bill_id) : null,
+                $request->notes,
+                $request->payment_tracking_number,
+                $request->payment_method,
+                $request->payment_date
+            );
+        } catch (\Exception $e) {
+            return back()
+                ->withErrors(['amount' => $e->getMessage()])
+                ->withInput();
+        }
 
-        return back()->with('success', 'Payment recorded successfully!');
+        return redirect()->route('rcc.payment-transaction.index')->with([
+            'success' => 'Payment recorded successfully! Official Receipt (Accountable Form No. 51) has been generated.',
+            'recordedPaymentId' => $payment->payment_id,
+        ]);
     }
 }
+

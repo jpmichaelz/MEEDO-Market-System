@@ -83,9 +83,10 @@ class RecordSecurityDeposit
      */
     protected function generateFirstBill(StallRental $stallRental): RentalBill
     {
-        $occupancyDate = now()->parse($stallRental->occupancy_start_date);
-        $billingMonth = $occupancyDate->addMonth()->format('Y-m-01');
-        $dueDate = now()->parse($stallRental->occupancy_start_date)->addMonth();
+        $occupancyDate = now()->parse($stallRental->occupancy_start_date)->toImmutable();
+        $nextMonth = $occupancyDate->addMonth();
+        $billingMonth = $nextMonth->format('Y-m-01');
+        $dueDate = $nextMonth;
 
         $billNumber = 'BILL-'.$stallRental->rental_id.'-'.now()->format('YmdHis');
 

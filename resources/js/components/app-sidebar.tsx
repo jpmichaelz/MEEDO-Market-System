@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { FileCheck, LayoutGrid, PhilippinePeso } from 'lucide-react';
+import { FileCheck, LayoutGrid, PhilippinePeso, Wrench } from 'lucide-react';
 
 import type { MenuItem } from '@/components/sidebar/menuConfig';
 import {
@@ -57,6 +57,13 @@ export function AppSidebar() {
                 label: 'Payment History',
                 href: PaymentHistory.index().url,
                 icon: LayoutGrid,
+            },
+            {
+                label: 'Maintenance',
+                href: '/vendor/maintenance-tickets',
+                icon: Wrench,
+                badgeKey: 'maintenanceTickets',
+                badgeVariant: 'warning',
             },
         );
     }

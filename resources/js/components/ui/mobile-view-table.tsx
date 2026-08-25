@@ -6,14 +6,14 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Switch } from '@/components/ui/switch';
 
 // Generic interfaces for the mobile table component
-export interface MobileTableField<T = Record<string, unknown>> {
+export interface MobileTableField<T = any> {
     key: string;
     label: string;
     render?: (value: unknown, item: T) => React.ReactNode;
     className?: string;
 }
 
-export interface MobileTableAction<T = Record<string, unknown>> {
+export interface MobileTableAction<T = any> {
     key: string;
     label: string;
     icon: React.ComponentType<{ className?: string }>;
@@ -23,7 +23,7 @@ export interface MobileTableAction<T = Record<string, unknown>> {
     show?: (item: T) => boolean;
 }
 
-export interface MobileTableStatus<T = Record<string, unknown>> {
+export interface MobileTableStatus<T = any> {
     key: string;
     label: string;
     type?: 'text' | 'switch' | 'badge';
@@ -31,7 +31,7 @@ export interface MobileTableStatus<T = Record<string, unknown>> {
     renderValue?: (value: unknown, item: T) => React.ReactNode;
 }
 
-export interface MobileViewTableProps<T = Record<string, unknown>> {
+export interface MobileViewTableProps<T = any> {
     data: T[];
     selectedItems: Set<string | number>;
     onSelectionChange: (selectedItems: Set<string | number>) => void;
@@ -50,7 +50,7 @@ export interface MobileViewTableProps<T = Record<string, unknown>> {
     loading?: boolean;
 }
 
-export function MobileViewTable<T extends Record<string, unknown>>({
+export function MobileViewTable<T extends object = any>({
     data,
     selectedItems,
     onSelectionChange,

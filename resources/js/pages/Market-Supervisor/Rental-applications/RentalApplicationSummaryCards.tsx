@@ -1,7 +1,6 @@
-import { AlertCircle, CheckCircle2, Clock, FileText } from 'lucide-react';
+import { AlertCircle, CheckCircle2, FileText } from 'lucide-react';
 import React from 'react';
 
-import { SUMMARY_CARD_THEMES } from '@/consts/color';
 import type { RentalApplication } from './types';
 
 interface RentalApplicationSummaryCardsProps {
@@ -23,12 +22,6 @@ export const RentalApplicationSummaryCards: React.FC<
         (app) => app.application_status === 'approved',
     ).length;
 
-    const underReviewCount = applications.filter(
-        (app) =>
-            app.application_status === 'under_review' ||
-            app.application_status === 'draft',
-    ).length;
-
     interface CardItem {
         id: string;
         label: string;
@@ -42,6 +35,7 @@ export const RentalApplicationSummaryCards: React.FC<
         activeBorder: string;
         textColor: string;
         iconColor: string;
+        activeBadge: string;
     }
 
     const cards: CardItem[] = [
@@ -51,7 +45,15 @@ export const RentalApplicationSummaryCards: React.FC<
             count: totalCount,
             icon: FileText,
             filterValue: '',
-            ...SUMMARY_CARD_THEMES.blue,
+            bgColor:
+                'bg-blue-100/70 hover:bg-blue-100 dark:bg-blue-950/50 dark:hover:bg-blue-900/50',
+            borderColor: 'border-blue-300/80 dark:border-blue-700/80',
+            activeBorder:
+                'border-blue-600 ring-2 ring-blue-500/30 dark:border-blue-400',
+            textColor: 'text-blue-800 dark:text-blue-300',
+            iconColor: 'text-blue-700 dark:text-blue-300',
+            activeBadge:
+                'bg-blue-600 text-white border-blue-600 dark:bg-blue-500 dark:text-white shadow-xs',
             badgeText: 'All submissions',
         },
         {
@@ -60,8 +62,16 @@ export const RentalApplicationSummaryCards: React.FC<
             count: pendingCount,
             icon: AlertCircle,
             filterValue: 'pending',
-            ...SUMMARY_CARD_THEMES.amber,
-            badgeText: pendingCount > 0 ? 'Requires action' : 'All clear',
+            bgColor:
+                'bg-amber-100/70 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-900/50',
+            borderColor: 'border-amber-300/80 dark:border-amber-700/80',
+            activeBorder:
+                'border-amber-600 ring-2 ring-amber-500/30 dark:border-amber-400',
+            textColor: 'text-amber-800 dark:text-amber-300',
+            iconColor: 'text-amber-700 dark:text-amber-300',
+            activeBadge:
+                'bg-amber-600 text-white border-amber-600 dark:bg-amber-500 dark:text-white shadow-xs',
+            badgeText: pendingCount > 0 ? 'Action required' : 'All reviewed',
             badgePulse: pendingCount > 0,
         },
         {
@@ -70,22 +80,21 @@ export const RentalApplicationSummaryCards: React.FC<
             count: approvedCount,
             icon: CheckCircle2,
             filterValue: 'approved',
-            ...SUMMARY_CARD_THEMES.emerald,
+            bgColor:
+                'bg-emerald-100/70 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50',
+            borderColor: 'border-emerald-300/80 dark:border-emerald-700/80',
+            activeBorder:
+                'border-emerald-600 ring-2 ring-emerald-500/30 dark:border-emerald-400',
+            textColor: 'text-emerald-800 dark:text-emerald-300',
+            iconColor: 'text-emerald-700 dark:text-emerald-300',
+            activeBadge:
+                'bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-white shadow-xs',
             badgeText: 'Stalls assigned',
-        },
-        {
-            id: 'under_review',
-            label: 'Draft / In-Progress',
-            count: underReviewCount,
-            icon: Clock,
-            filterValue: 'under_review',
-            ...SUMMARY_CARD_THEMES.indigo,
-            badgeText: 'Draft applications',
         },
     ];
 
     return (
-        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-4 gap-2 md:gap-2.5 px-2.5 sm:px-3 py-2 sm:py-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 gap-2.5 sm:gap-3 px-2.5 sm:px-3 py-2 sm:py-2.5">
             {cards.map((card) => {
                 const IconComponent = card.icon;
                 const isActive = activeStatusFilter === card.filterValue;
@@ -95,12 +104,14 @@ export const RentalApplicationSummaryCards: React.FC<
                         key={card.id}
                         type="button"
                         onClick={() => onSelectStatusFilter(card.filterValue)}
-                        className={`group relative flex flex-col justify-between p-2 sm:p-2.5 md:p-2.5 rounded-lg border transition-all duration-200 text-left ${card.bgColor} ${
+                        className={`group relative flex flex-col justify-between p-2.5 sm:p-3 rounded-lg border-2 transition-all duration-200 text-left ${card.bgColor} ${
                             isActive ? card.activeBorder : card.borderColor
                         }`}
                     >
                         <div className="flex items-center justify-between gap-1">
-                            <span className="text-[10px] sm:text-[11px] font-semibold tracking-wide uppercase text-slate-500 dark:text-slate-400 truncate">
+                            <span
+                                className={`text-[10px] sm:text-[11px] font-medium tracking-wide uppercase truncate ${card.textColor}`}
+                            >
                                 {card.label}
                             </span>
                             <div
@@ -112,7 +123,7 @@ export const RentalApplicationSummaryCards: React.FC<
 
                         <div className="mt-1 flex items-baseline justify-between gap-1">
                             <span
-                                className={`text-base sm:text-lg md:text-lg font-bold tracking-tight ${card.textColor}`}
+                                className={`text-base sm:text-lg font-medium tracking-tight ${card.textColor}`}
                             >
                                 {card.count}
                             </span>
@@ -120,8 +131,8 @@ export const RentalApplicationSummaryCards: React.FC<
                             <span
                                 className={`inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full text-[9px] sm:text-[10px] font-medium border truncate ${
                                     isActive
-                                        ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                                        : 'bg-white/60 dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 border-slate-200/60 dark:border-slate-800'
+                                        ? card.activeBadge
+                                        : `${card.textColor} bg-white/75 dark:bg-slate-900/60 border-current/25`
                                 }`}
                             >
                                 {card.badgePulse && (
@@ -130,7 +141,9 @@ export const RentalApplicationSummaryCards: React.FC<
                                         <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-amber-500"></span>
                                     </span>
                                 )}
-                                <span className="truncate">{card.badgeText}</span>
+                                <span className="truncate">
+                                    {card.badgeText}
+                                </span>
                             </span>
                         </div>
                     </button>
@@ -139,3 +152,4 @@ export const RentalApplicationSummaryCards: React.FC<
         </div>
     );
 };
+

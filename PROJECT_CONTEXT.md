@@ -157,6 +157,7 @@ resources/js/consts/
 ## Existing Documentation
 
 - DEVELOPMENT_GUIDELINES.md: Coding conventions and best practices
+- TASKS_ROADMAP.md: Implementation task backlog and tracking roadmap
 - CACHING_PLAN.md: Caching strategy implementation
 - DEPLOYMENT.md: Deployment instructions
 
@@ -177,4 +178,3 @@ resources/js/consts/
 - Use Tailwind CSS v4 for styling; prefer shared tokens from `@/consts/color`
 - Use Inertia.js for client-side navigation and forms; prefer Wayfinder route/action helpers over hard-coded URLs
 - Branch `fix-performance` work focuses on stall mapping / shared Inertia props / notification UI performance
-  )

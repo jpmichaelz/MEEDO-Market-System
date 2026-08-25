@@ -308,20 +308,20 @@ function ManageVendors() {
                 message="Exporting market state..."
             >
                 <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1.5 sm:p-2 md:p-2.5 transition-colors duration-300">
-                    <div className="mx-auto max-w-[1600px]">
-                        {/* Main unified container – everything list-related */}
-                        <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-sm dark:shadow-xl overflow-hidden transition-colors duration-300">
-                            {/* Header section - Tinted Glassmorphism */}
-                            <div className="relative border-b border-blue-500/20 dark:border-blue-400/30 bg-blue-50/40 dark:bg-blue-900/10 px-3 sm:px-3.5 py-2 sm:py-2.5 backdrop-blur-xl transition-colors duration-300">
+                    <div className="mx-auto max-w-[1600px] space-y-2.5 sm:space-y-3">
+                        {/* Top unified container – Header and KPI Cards */}
+                        <div className="rounded-xl border border-slate-200/80 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-2xs dark:shadow-xl overflow-hidden transition-colors duration-300">
+                            {/* Header section - Refined neutral surface with blue accent elements */}
+                            <div className="relative border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 px-3.5 sm:px-4 py-2.5 sm:py-3 transition-colors duration-300">
                                 <div className="relative flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                                     {/* Title + Subtext */}
                                     <div className="flex flex-col">
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <h1 className="text-base sm:text-lg font-bold tracking-tight text-blue-900 dark:text-blue-100 transition-colors duration-300">
+                                            <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 transition-colors duration-300">
                                                 Vendor Management
                                             </h1>
 
-                                            <span className="rounded-md border border-blue-600/30 bg-blue-600/15 px-2 py-0.5 text-[11px] font-semibold text-blue-800 dark:border-blue-400/40 dark:bg-blue-400/20 dark:text-blue-300 transition-colors duration-300">
+                                            <span className="rounded-md border border-blue-200/80 bg-blue-50/90 px-2 py-0.5 text-[11px] font-semibold text-blue-700 dark:border-blue-800/60 dark:bg-blue-950/50 dark:text-blue-300 transition-colors duration-300">
                                                 {vendors.length}{' '}
                                                 {vendors.length === 1
                                                     ? 'Vendor'
@@ -330,7 +330,7 @@ function ManageVendors() {
                                             </span>
                                         </div>
 
-                                        <p className="mt-0.5 text-[11px] sm:text-xs font-medium text-blue-700/80 dark:text-blue-300/80 transition-colors duration-300">
+                                        <p className="mt-0.5 text-[11px] sm:text-xs font-normal text-slate-500 dark:text-slate-400 transition-colors duration-300">
                                             Quickly review, approve, and manage
                                             market vendor registrations.
                                         </p>
@@ -342,7 +342,7 @@ function ManageVendors() {
                                             onClick={() =>
                                                 setIsImportModalOpen(true)
                                             }
-                                            className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-white px-2.5 sm:px-3 py-1 text-xs font-medium text-blue-700 shadow-xs transition-all duration-200 hover:bg-blue-50 hover:shadow-sm dark:border-blue-800 dark:bg-slate-900 dark:text-blue-300 dark:hover:bg-slate-800 h-7.5 sm:h-8"
+                                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 sm:px-3 py-1 text-xs font-medium text-slate-700 shadow-2xs transition-all duration-200 hover:bg-slate-50 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 h-7.5 sm:h-8"
                                         >
                                             <FileUp className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                                             <span>Import Walk-in List</span>
@@ -352,7 +352,7 @@ function ManageVendors() {
                                                 <Button
                                                     variant="ghost"
                                                     size="icon"
-                                                    className="h-7.5 w-7.5 sm:h-8 sm:w-8 rounded-lg border border-slate-200 bg-white text-slate-700 shadow-xs transition-all duration-200 hover:bg-slate-50 hover:shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                                                    className="h-7.5 w-7.5 sm:h-8 sm:w-8 rounded-lg border border-slate-200 bg-white text-slate-700 shadow-2xs transition-all duration-200 hover:bg-slate-50 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
                                                 >
                                                     <MoreHorizontal className="h-3.5 w-3.5" />
                                                 </Button>
@@ -380,12 +380,8 @@ function ManageVendors() {
                                 </div>
                             </div>
 
-                            {/* Vendors Deferred Content */}
-                            <Deferred
-                                data="initialVendors"
-                                fallback={<VendorTableSkeleton />}
-                            >
-                                {/* Dynamic KPI Summary Action Cards */}
+                            {/* Dynamic KPI Summary Action Cards */}
+                            <div className="bg-white dark:bg-[#161B26]">
                                 <VendorSummaryCards
                                     vendors={allVendors}
                                     activeStatusFilter={filters.approvalStatus}
@@ -393,25 +389,34 @@ function ManageVendors() {
                                         updateFilter('approvalStatus', status)
                                     }
                                 />
+                            </div>
+                        </div>
 
-                                {/* Filter Bar */}
-                                <VendorFilter
-                                    filters={filters}
-                                    onFilterChange={updateFilter}
-                                    onResetFilters={resetFilters}
-                                    vendors={vendors}
-                                />
+                        {/* Separate Vendors Table Container with Filter */}
+                        <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-sm dark:shadow-xl overflow-hidden transition-colors duration-300">
+                            {/* Filter Bar */}
+                            <VendorFilter
+                                filters={filters}
+                                onFilterChange={updateFilter}
+                                onResetFilters={resetFilters}
+                                vendors={vendors}
+                            />
 
-                                {/* Vendors Table */}
-                                <VendorTableList
-                                    vendors={vendors}
-                                    loading={loading}
-                                    handleViewVendor={handleViewVendor}
-                                    handleDeleteVendor={handleDeleteVendor}
-                                    handleToggleApproval={handleToggleApproval}
-                                    onUpdateVendors={refreshVendors}
-                                />
-                            </Deferred>
+                            <div className="p-2.5 sm:p-3 md:p-3.5">
+                                <Deferred
+                                    data="initialVendors"
+                                    fallback={<VendorTableSkeleton />}
+                                >
+                                    <VendorTableList
+                                        vendors={vendors}
+                                        loading={loading}
+                                        handleViewVendor={handleViewVendor}
+                                        handleDeleteVendor={handleDeleteVendor}
+                                        handleToggleApproval={handleToggleApproval}
+                                        onUpdateVendors={refreshVendors}
+                                    />
+                                </Deferred>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -47,6 +47,37 @@ class RecordRentalPayment
             $billsToPay = $this->resolveBillsToPay($stallRental, $targetBill);
             $primaryBill = $billsToPay->first();
 
+            if ($billsToPay->isEmpty()) {
+                throw new \Exception('This stall rental has no outstanding bills to pay.');
+            }
+
+            $totalOutstanding = (float) $billsToPay->sum(fn (RentalBill $bill) => $bill->calculateRemainingBalance());
+
+            if ($amount > $totalOutstanding) {
+                $formattedAmount = number_format($amount, 2);
+                $formattedTotal = number_format($totalOutstanding, 2);
+
+                throw new \Exception("Payment amount ₱{$formattedAmount} exceeds the total outstanding balance of ₱{$formattedTotal}. Please enter the correct amount.");
+            }
+
+            $paymentDateToCheck = $paymentDate ?? now()->toDateString();
+            $duplicateQuery = RentalPayment::where('rental_id', $stallRental->rental_id)
+                ->whereDate('payment_date', $paymentDateToCheck)
+                ->where('amount', $amount);
+
+            if ($primaryBill) {
+                $duplicateQuery->where(function ($q) use ($primaryBill) {
+                    $q->where('bill_id', $primaryBill->bill_id)
+                        ->orWhereNull('bill_id');
+                });
+            }
+
+            if ($duplicateQuery->exists()) {
+                $formattedAmount = number_format($amount, 2);
+
+                throw new \Exception("A payment of ₱{$formattedAmount} for this bill on {$paymentDateToCheck} has already been recorded. Please check payment history.");
+            }
+
             $payment = RentalPayment::create([
                 'rental_id' => $stallRental->rental_id,
                 'bill_id' => $primaryBill?->bill_id,

@@ -189,11 +189,16 @@ class StallRental extends Model
 
     public function syncPaymentStatusFromCurrentBill(): void
     {
-        $bill = $this->getCurrentMonthBill();
+        $currentBill = $this->getCurrentMonthBill();
 
-        $paymentStatus = match ($bill?->status) {
-            'paid' => 'paid',
-            'partial' => 'partial',
+        $hasOverdueBills = $this->rentalBills()
+            ->where('status', 'overdue')
+            ->exists();
+
+        $paymentStatus = match (true) {
+            $hasOverdueBills => 'overdue',
+            $currentBill?->status === 'paid' => 'paid',
+            $currentBill?->status === 'partial' => 'partial',
             default => 'unpaid',
         };
 
