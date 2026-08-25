@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\RentalPayment;
 use App\Services\NumberToWordsService;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class PaymentReceiptController extends Controller

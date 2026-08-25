@@ -43,9 +43,9 @@ use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\Reco
 use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\RecordSecurityDepositController;
 use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\VoidPaymentController;
 use App\Http\Controllers\Vendor\BillingController;
-use App\Http\Controllers\Vendor\MaintenanceTicketController as VendorMaintenanceTicketController;
-// === REVENUE CLERK COLLECTOR ===
 use App\Http\Controllers\Vendor\LetterOfIntent\LetterOfIntentController;
+// === REVENUE CLERK COLLECTOR ===
+use App\Http\Controllers\Vendor\MaintenanceTicketController as VendorMaintenanceTicketController;
 use App\Http\Controllers\Vendor\MyStall\GetQRCodeController;
 use App\Http\Controllers\Vendor\MyStall\MyStallController;
 use App\Http\Controllers\Vendor\PendingApprovalController;

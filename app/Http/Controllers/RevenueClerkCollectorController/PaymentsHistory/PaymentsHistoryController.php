@@ -12,6 +12,7 @@ use Inertia\Response;
 class PaymentsHistoryController extends Controller
 {
     use ComputesPayerRating;
+
     /**
      * Display vendors with active stalls and their nested payment history.
      */
@@ -73,8 +74,6 @@ class PaymentsHistoryController extends Controller
                 ->values(),
         ];
     }
-
-
 
     /**
      * @return array<string, mixed>

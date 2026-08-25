@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\MaintenanceTicket;
 use App\Models\RentalApplication;
 use App\Models\RentalBill;
 use App\Models\StallRental;
@@ -81,7 +82,7 @@ class NavigationBadgeService
             ->count();
 
         // 5. Active maintenance tickets awaiting supervisor/staff action
-        $pendingMaintenance = \App\Models\MaintenanceTicket::query()
+        $pendingMaintenance = MaintenanceTicket::query()
             ->whereIn('status', ['pending', 'in_progress'])
             ->count();
 
@@ -104,7 +105,7 @@ class NavigationBadgeService
             ->where('approval_status', 'pending')
             ->count();
 
-        $pendingMaintenance = \App\Models\MaintenanceTicket::query()
+        $pendingMaintenance = MaintenanceTicket::query()
             ->whereIn('status', ['pending', 'in_progress'])
             ->count();
 
@@ -142,7 +143,7 @@ class NavigationBadgeService
             return [];
         }
 
-        $activeTickets = \App\Models\MaintenanceTicket::query()
+        $activeTickets = MaintenanceTicket::query()
             ->where('vendor_id', $vendor->vendor_id)
             ->whereIn('status', ['pending', 'in_progress'])
             ->count();

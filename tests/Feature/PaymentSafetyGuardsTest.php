@@ -55,17 +55,17 @@ beforeEach(function () {
 });
 
 test('recording payment exceeding outstanding balance throws an exception', function () {
-    $action = new RecordRentalPayment();
+    $action = new RecordRentalPayment;
 
     expect(fn () => $action->execute(
         stallRental: $this->stallRental,
         amount: 2500.00,
         recordedBy: $this->rccUser
-    ))->toThrow(\Exception::class, 'exceeds the total outstanding balance');
+    ))->toThrow(Exception::class, 'exceeds the total outstanding balance');
 });
 
 test('recording valid payment succeeds and updates bill', function () {
-    $action = new RecordRentalPayment();
+    $action = new RecordRentalPayment;
 
     $payment = $action->execute(
         stallRental: $this->stallRental,
@@ -80,7 +80,7 @@ test('recording valid payment succeeds and updates bill', function () {
 });
 
 test('recording duplicate payment on the same day for the same bill throws an exception', function () {
-    $action = new RecordRentalPayment();
+    $action = new RecordRentalPayment;
 
     // First payment succeeds
     $action->execute(
@@ -94,5 +94,5 @@ test('recording duplicate payment on the same day for the same bill throws an ex
         stallRental: $this->stallRental,
         amount: 500.00,
         recordedBy: $this->rccUser
-    ))->toThrow(\Exception::class, 'has already been recorded');
+    ))->toThrow(Exception::class, 'has already been recorded');
 });

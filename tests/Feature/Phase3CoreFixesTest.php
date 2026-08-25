@@ -5,7 +5,6 @@ use App\Actions\RecordRentalPayment;
 use App\Actions\VoidRentalPayment;
 use App\Models\Establishment;
 use App\Models\RentalBill;
-use App\Models\RentalPayment;
 use App\Models\Section;
 use App\Models\Stall;
 use App\Models\StallRental;
@@ -59,7 +58,7 @@ beforeEach(function () {
 });
 
 test('voiding a payment reverses the bill paid amount and updates balance', function () {
-    $recordAction = new RecordRentalPayment();
+    $recordAction = new RecordRentalPayment;
     $payment = $recordAction->execute(
         stallRental: $this->stallRental,
         amount: 1000.00,
@@ -69,7 +68,7 @@ test('voiding a payment reverses the bill paid amount and updates balance', func
     expect($this->bill->fresh()->status)->toBe('paid')
         ->and((float) $this->stallRental->fresh()->current_balance)->toBe(0.0);
 
-    $voidAction = new VoidRentalPayment();
+    $voidAction = new VoidRentalPayment;
     $voidedPayment = $voidAction->execute(
         payment: $payment,
         voidedBy: $this->rccUser,
@@ -83,14 +82,14 @@ test('voiding a payment reverses the bill paid amount and updates balance', func
 });
 
 test('cannot void an already voided payment', function () {
-    $recordAction = new RecordRentalPayment();
+    $recordAction = new RecordRentalPayment;
     $payment = $recordAction->execute(
         stallRental: $this->stallRental,
         amount: 500.00,
         recordedBy: $this->rccUser
     );
 
-    $voidAction = new VoidRentalPayment();
+    $voidAction = new VoidRentalPayment;
     $voidAction->execute(
         payment: $payment,
         voidedBy: $this->rccUser,
@@ -101,7 +100,7 @@ test('cannot void an already voided payment', function () {
         payment: $payment,
         voidedBy: $this->rccUser,
         reason: 'Second void attempt'
-    ))->toThrow(\Exception::class, 'already been voided');
+    ))->toThrow(Exception::class, 'already been voided');
 });
 
 test('stall rental payment status is set to overdue when any bill is overdue', function () {
@@ -117,8 +116,8 @@ test('stall rental payment status is set to overdue when any bill is overdue', f
 
 test('generating monthly bills recalculates balance from actual bills rather than additive math', function () {
     // Current balance starts at 1000.00 (from 1 bill)
-    $generateAction = new GenerateMonthlyRentBills();
-    
+    $generateAction = new GenerateMonthlyRentBills;
+
     // Generate for next month
     $nextMonthStr = now()->startOfMonth()->addMonth()->format('Y-m-01');
     $generateAction->execute($nextMonthStr);

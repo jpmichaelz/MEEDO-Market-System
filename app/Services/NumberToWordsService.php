@@ -83,6 +83,7 @@ class NumberToWordsService
         if ($number < 100) {
             $ten = (int) floor($number / 10);
             $unit = $number % 10;
+
             return trim(self::$tens[$ten].' '.self::$units[$unit]);
         }
 

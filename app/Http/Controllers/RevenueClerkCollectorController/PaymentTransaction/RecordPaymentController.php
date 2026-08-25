@@ -43,4 +43,3 @@ class RecordPaymentController extends Controller
         ]);
     }
 }
-
