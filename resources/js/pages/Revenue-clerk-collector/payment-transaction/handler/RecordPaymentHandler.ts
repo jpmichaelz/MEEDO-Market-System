@@ -10,6 +10,8 @@ export interface RecordPaymentData {
     notes?: string;
 }
 
+export type RecordPaymentErrors = Partial<Record<keyof RecordPaymentData, string>>;
+
 // Default/empty form state, used on initial mount and after closing the modal
 export function createInitialRecordPaymentData(): RecordPaymentData {
     return {
@@ -37,7 +39,7 @@ export function useRecordPaymentHandler({
     const [formData, setFormData] = useState<RecordPaymentData>(
         createInitialRecordPaymentData(),
     );
-    const [errors, setErrors] = useState<Record<string, string>>({});
+    const [errors, setErrors] = useState<RecordPaymentErrors>({});
 
     // Whenever a new/different payment is passed in, pre-fill the form with
     // that payment's details (remaining balance, vendor/stall info, etc.).
@@ -78,7 +80,7 @@ export function useRecordPaymentHandler({
     // Validates required fields and business rules (e.g. amount can't exceed
     // the remaining balance). Populates `errors` and returns whether the form is valid.
     const validateForm = () => {
-        const newErrors: Record<string, string> = {};
+        const newErrors: RecordPaymentErrors = {};
 
         if (!formData.amount || parseFloat(formData.amount) <= 0) {
             newErrors.amount = 'Valid amount is required';

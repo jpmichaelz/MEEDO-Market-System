@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/dialog';
 import {
     type RecordPaymentData,
+    type RecordPaymentErrors,
     useRecordPaymentHandler,
 } from '../handler/RecordPaymentHandler';
 import type { Payment } from '../payment_types';
@@ -74,7 +75,7 @@ export default function ProcessPaymentModal({
         useRecordPaymentHandler({ payment, onSubmit, onClose });
 
     // Merge server-side error with local validation errors (server takes priority for amount)
-    const mergedErrors = {
+    const mergedErrors: RecordPaymentErrors = {
         ...errors,
         ...(serverError ? { amount: serverError } : {}),
     };
