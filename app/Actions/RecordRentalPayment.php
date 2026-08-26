@@ -2,6 +2,7 @@
 
 namespace App\Actions;
 
+use App\Enums\RentalPaymentStatus;
 use App\Models\RentalBill;
 use App\Models\RentalPayment;
 use App\Models\StallRental;
@@ -88,7 +89,7 @@ class RecordRentalPayment
                 'payment_tracking_number' => $paymentTrackingNumber,
                 'notes' => $notes,
                 'recorded_by' => $recordedBy?->user_id,
-                'status' => \App\Enums\RentalPaymentStatus::COMPLETED,
+                'status' => RentalPaymentStatus::COMPLETED,
             ]);
 
             RevenueClerkCollectorLogObserver::recordedRentalPayment(

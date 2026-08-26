@@ -247,4 +247,3 @@ class PaymentsHistoryController extends Controller
         ]);
     }
 }
-
