@@ -1,4 +1,3 @@
-import React from 'react';
 import { numberToWords } from './numberToWords';
 
 export interface CollectionItem {
@@ -75,28 +74,40 @@ export default function OfficialReceipt({
 
     // Ensure at least 5 rows to maintain the physical form's proportions
     const totalRowsCount = Math.max(5, collections.length);
-    const tableRows = Array.from({ length: totalRowsCount }, (_, i) => collections[i] || null);
+    const tableRows = Array.from(
+        { length: totalRowsCount },
+        (_, i) => collections[i] || null,
+    );
+
+    const defaultLeftLogo =
+        leftLogo || '/icons/Coat_of_arms_of_the_Philippines.svg';
+    const defaultRightLogo = rightLogo || '/icons/seal_misamis_oriental.2.png';
 
     return (
         <div
             id="official-receipt-print-area"
-            className={`w-[334px] sm:w-[350px] max-w-full bg-white text-black font-serif text-[8pt] leading-tight select-none print:w-full print:max-w-none print:m-0 p-1 ${className}`}
+            className={`w-[365px] sm:w-[385px] max-w-full bg-white text-black font-serif text-[8.5pt] leading-tight select-none print:w-full print:max-w-none print:m-0 p-1 ${className}`}
             style={{
                 fontFamily: '"Times New Roman", Times, Georgia, serif',
             }}
         >
             {/* 1. Header Section */}
-            <div className="border border-black rounded-md mb-[3px] overflow-hidden bg-white">
+            <div className="border border-black rounded-[6px] mb-[3px] overflow-hidden bg-white">
                 <table className="w-full border-collapse">
                     <tbody>
                         <tr>
                             {/* Left Logo Slot */}
-                            <td className="w-[52px] h-[52px] border-r border-black p-0.5 text-center align-middle">
-                                {leftLogo ? (
+                            <td className="w-[52px] h-[52px] p-0.5 text-center align-middle">
+                                {defaultLeftLogo ? (
                                     <img
-                                        src={leftLogo}
+                                        src={defaultLeftLogo}
                                         alt="Seal"
                                         className="max-w-[48px] max-h-[48px] object-contain mx-auto block"
+                                        onError={(e) => {
+                                            (
+                                                e.target as HTMLElement
+                                            ).style.display = 'none';
+                                        }}
                                     />
                                 ) : (
                                     <div className="w-[46px] h-[46px] inline-block" />
@@ -104,11 +115,11 @@ export default function OfficialReceipt({
                             </td>
 
                             {/* Center Government Header */}
-                            <td className="p-1 text-center align-middle leading-[1.15]">
-                                <div className="text-[11pt] font-black tracking-wide uppercase">
+                            <td className="p-[2px_4px] text-center align-middle leading-[1.15]">
+                                <div className="text-[11pt] font-bold tracking-[0.5px] uppercase m-0">
                                     OFFICIAL RECEIPT
                                 </div>
-                                <div className="text-[7.5pt] mt-px">
+                                <div className="text-[7.5pt] mt-px leading-[1.1]">
                                     Republic of the Philippines
                                 </div>
                                 <div className="text-[7.5pt] font-bold uppercase mt-px">
@@ -120,12 +131,17 @@ export default function OfficialReceipt({
                             </td>
 
                             {/* Right Logo Slot */}
-                            <td className="w-[52px] h-[52px] border-l border-black p-0.5 text-center align-middle">
-                                {rightLogo ? (
+                            <td className="w-[52px] h-[52px] p-0.5 text-center align-middle">
+                                {defaultRightLogo ? (
                                     <img
-                                        src={rightLogo}
+                                        src={defaultRightLogo}
                                         alt="Logo"
                                         className="max-w-[48px] max-h-[48px] object-contain mx-auto block"
+                                        onError={(e) => {
+                                            (
+                                                e.target as HTMLElement
+                                            ).style.display = 'none';
+                                        }}
                                     />
                                 ) : (
                                     <div className="w-[46px] h-[46px] inline-block" />
@@ -137,26 +153,26 @@ export default function OfficialReceipt({
             </div>
 
             {/* 2. Accountable Form & Original / Date & Number Section */}
-            <div className="border border-black rounded-md mb-[3px] overflow-hidden bg-white">
-                <table className="w-full border-collapse border-b border-black">
+            <div className="border border-black rounded-[6px] mb-[3px] overflow-hidden bg-white">
+                <table className="w-full border-collapse border-b border-black table-fixed">
                     <tbody>
                         <tr>
-                            <td className="w-[60%] border-r border-black px-1.5 py-0.5 text-[6.5pt] leading-tight align-middle">
+                            <td className="w-[44%] border-r border-black px-[5px] py-[2px] text-[6.5pt] leading-[1.1] align-middle">
                                 <div>Accountable Form No. 51</div>
-                                <div className="text-[5.5pt] text-gray-800">
+                                <div className="text-[5.5pt] text-[#222]">
                                     (Revised August 1994)
                                 </div>
                             </td>
-                            <td className="w-[40%] px-1.5 py-0.5 text-[11pt] font-black text-right tracking-wider align-middle">
+                            <td className="w-[56%] px-[6px] py-[2px] text-[11pt] font-black text-right tracking-[1px] align-middle">
                                 ORIGINAL
                             </td>
                         </tr>
                     </tbody>
                 </table>
-                <table className="w-full border-collapse">
+                <table className="w-full border-collapse table-fixed">
                     <tbody>
                         <tr>
-                            <td className="w-1/2 border-r border-black px-1.5 py-0.5 text-[7.5pt] align-middle">
+                            <td className="w-[44%] border-r border-black px-[5px] py-[2px] text-[7.5pt] align-middle">
                                 <span className="font-bold text-[7pt] mr-1">
                                     DATE:
                                 </span>
@@ -164,11 +180,11 @@ export default function OfficialReceipt({
                                     {formattedDate}
                                 </span>
                             </td>
-                            <td className="w-1/2 px-1.5 py-0.5 text-right align-middle">
-                                <span className="text-[7.5pt] font-bold mr-1">
+                            <td className="w-[56%] px-[6px] py-[2px] text-right align-middle">
+                                <span className="text-[7.5pt] font-bold mr-[3px]">
                                     NO.
                                 </span>
-                                <span className="text-[10.5pt] font-black tracking-tight">
+                                <span className="text-[10.5pt] font-bold tracking-[0.5px]">
                                     {receiptNumber}
                                 </span>
                             </td>
@@ -178,28 +194,28 @@ export default function OfficialReceipt({
             </div>
 
             {/* 3. Payor / Refund Section */}
-            <div className="border border-black rounded-md mb-[3px] overflow-hidden bg-white">
+            <div className="border border-black rounded-[6px] mb-[3px] overflow-hidden bg-white">
                 <table className="w-full border-collapse">
                     <tbody>
                         <tr>
-                            <td className="w-[78%] border-r border-black p-1.5 align-top min-h-[30px]">
-                                <span className="text-[6.5pt] font-bold block mb-0.5">
+                            <td className="w-[78%] border-r border-black px-[5px] py-[2px] align-top min-h-[28px]">
+                                <span className="text-[6.5pt] font-bold block mb-[1px]">
                                     PAYOR
                                 </span>
-                                <div className="text-[8.5pt] font-black uppercase leading-tight">
+                                <div className="text-[8.5pt] font-bold uppercase leading-[1.1]">
                                     {payorName}
                                 </div>
                                 {stallInfo && (
-                                    <div className="text-[7pt] text-gray-900 mt-0.5">
+                                    <div className="text-[7pt] text-[#111]">
                                         {stallInfo}
                                     </div>
                                 )}
                             </td>
-                            <td className="w-[22%] p-1.5 align-top text-center">
-                                <span className="text-[6.5pt] font-bold block mb-0.5">
+                            <td className="w-[22%] px-[4px] py-[2px] align-top text-center">
+                                <span className="text-[6.5pt] font-bold block mb-[1px]">
                                     REFUND
                                 </span>
-                                <div className="text-[7.5pt] font-bold mt-1">
+                                <div className="text-[7.5pt] font-bold mt-[3px]">
                                     {refund}
                                 </div>
                             </td>
@@ -209,17 +225,17 @@ export default function OfficialReceipt({
             </div>
 
             {/* 4. Main Collection Table */}
-            <div className="border border-black rounded-md mb-[3px] overflow-hidden bg-white">
+            <div className="border border-black rounded-[6px] mb-[3px] overflow-hidden bg-white">
                 <table className="w-full border-collapse table-fixed text-[7.5pt]">
                     <thead>
-                        <tr className="border-b border-black">
-                            <th className="w-[44%] border-r border-black p-1 text-center font-black text-[6.5pt] uppercase leading-tight">
+                        <tr>
+                            <th className="w-[44%] border-r border-black border-b border-black p-[2px_2px] text-center font-bold text-[6.5pt] uppercase leading-[1.1] bg-white">
                                 NATURE OF COLLECTION
                             </th>
-                            <th className="w-[27%] border-r border-black p-1 text-center font-black text-[6.5pt] uppercase leading-tight">
+                            <th className="w-[27%] border-r border-black border-b border-black p-[2px_2px] text-center font-bold text-[6.5pt] uppercase leading-[1.1] bg-white">
                                 ACCOUNT CODE
                             </th>
-                            <th className="w-[29%] p-1 text-center font-black text-[6.5pt] uppercase leading-tight">
+                            <th className="w-[29%] border-b border-black p-[2px_2px] text-center font-bold text-[6.5pt] uppercase leading-[1.1] bg-white">
                                 AMOUNT
                             </th>
                         </tr>
@@ -228,15 +244,15 @@ export default function OfficialReceipt({
                         {tableRows.map((row, idx) => (
                             <tr
                                 key={idx}
-                                className="border-b border-gray-300 h-[15px]"
+                                className="border-b border-[#ddd] h-[14px]"
                             >
-                                <td className="border-r border-black px-1.5 py-0.5 text-left truncate">
+                                <td className="border-r border-black px-[4px] py-[2px] text-left align-middle truncate">
                                     {row?.natureOfCollection || ''}
                                 </td>
-                                <td className="border-r border-black px-1 py-0.5 text-center truncate">
+                                <td className="border-r border-black px-[4px] py-[2px] text-center align-middle truncate">
                                     {row?.accountCode || ''}
                                 </td>
-                                <td className="px-1.5 py-0.5 text-right font-medium">
+                                <td className="px-[4px] py-[2px] text-right align-middle">
                                     {row
                                         ? `₱${(typeof row.amount === 'number' ? row.amount : parseFloat(row.amount) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
                                         : ''}
@@ -245,14 +261,14 @@ export default function OfficialReceipt({
                         ))}
 
                         {/* Total Row */}
-                        <tr className="border-t border-black font-black text-[8pt] h-[19px]">
+                        <tr className="font-bold text-[8pt] h-[18px]">
                             <td
                                 colSpan={2}
-                                className="border-r border-black px-2 py-0.5 text-right tracking-wider text-[7.5pt]"
+                                className="border-t border-black border-r border-black pr-[6px] py-[3px] text-right tracking-[0.5px] text-[7.5pt]"
                             >
                                 TOTAL
                             </td>
-                            <td className="px-1.5 py-0.5 text-right">
+                            <td className="border-t border-black px-[4px] py-[3px] text-right text-[8pt]">
                                 ₱
                                 {numericTotal.toLocaleString('en-PH', {
                                     minimumFractionDigits: 2,
@@ -265,36 +281,36 @@ export default function OfficialReceipt({
             </div>
 
             {/* 5. Amount in Words */}
-            <div className="border border-black rounded-md mb-[3px] p-1.5 min-h-[28px] bg-white">
-                <span className="text-[6.5pt] font-bold block mb-0.5">
+            <div className="border border-black rounded-[6px] mb-[3px] p-[2px_5px_4px_5px] min-h-[26px] bg-white">
+                <span className="text-[6.5pt] font-bold block mb-[1px]">
                     AMOUNT IN WORDS
                 </span>
-                <div className="text-[7.5pt] font-black uppercase leading-tight">
+                <div className="text-[7.5pt] font-bold uppercase leading-[1.15] mt-[1px]">
                     {wordsText}
                 </div>
             </div>
 
             {/* 6. Payment Method & Check Details */}
-            <div className="border border-black rounded-md mb-[3px] overflow-hidden bg-white">
+            <div className="border border-black rounded-[6px] mb-[3px] overflow-hidden bg-white">
                 <table className="w-full border-collapse">
                     <tbody>
                         <tr>
                             {/* Checkbox Options */}
-                            <td className="w-[32%] border-r border-black p-1 text-[7pt] align-middle">
-                                <div className="flex items-center my-0.5">
-                                    <span className="w-2.5 h-2.5 border border-black inline-flex items-center justify-center mr-1 text-[7pt] font-bold leading-none">
+                            <td className="w-[32%] border-r border-black p-[2px_4px] text-[7pt] align-middle">
+                                <div className="flex items-center my-[1px] leading-[1.1]">
+                                    <span className="inline-block w-[9px] h-[9px] border border-black mr-[3px] text-center leading-[8px] text-[7pt] font-bold align-middle">
                                         {isCash ? '✓' : ''}
                                     </span>
                                     <span>Cash</span>
                                 </div>
-                                <div className="flex items-center my-0.5">
-                                    <span className="w-2.5 h-2.5 border border-black inline-flex items-center justify-center mr-1 text-[7pt] font-bold leading-none">
+                                <div className="flex items-center my-[1px] leading-[1.1]">
+                                    <span className="inline-block w-[9px] h-[9px] border border-black mr-[3px] text-center leading-[8px] text-[7pt] font-bold align-middle">
                                         {isCheck ? '✓' : ''}
                                     </span>
                                     <span>Check</span>
                                 </div>
-                                <div className="flex items-center my-0.5">
-                                    <span className="w-2.5 h-2.5 border border-black inline-flex items-center justify-center mr-1 text-[7pt] font-bold leading-none">
+                                <div className="flex items-center my-[1px] leading-[1.1]">
+                                    <span className="inline-block w-[9px] h-[9px] border border-black mr-[3px] text-center leading-[8px] text-[7pt] font-bold align-middle">
                                         {isMoneyOrder ? '✓' : ''}
                                     </span>
                                     <span>Money Order</span>
@@ -306,37 +322,39 @@ export default function OfficialReceipt({
                                 <table className="w-full border-collapse table-fixed text-[6.5pt]">
                                     <thead>
                                         <tr className="border-b border-black">
-                                            <th className="w-[38%] border-r border-black p-0.5 text-center font-bold">
+                                            <th className="w-[38%] border-r border-black p-[1px_2px] text-center font-bold text-[6pt] leading-none">
                                                 DRAWER BANK
                                             </th>
-                                            <th className="w-[32%] border-r border-black p-0.5 text-center font-bold">
+                                            <th className="w-[32%] border-r border-black p-[1px_2px] text-center font-bold text-[6pt] leading-none">
                                                 NUMBER
                                             </th>
-                                            <th className="w-[30%] p-0.5 text-center font-bold">
+                                            <th className="w-[30%] p-[1px_2px] text-center font-bold text-[6pt] leading-none">
                                                 DATE
                                             </th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr className="h-[14px]">
-                                            <td className="border-r border-black px-1 text-center truncate">
+                                        <tr className="h-[13px]">
+                                            <td className="border-r border-black p-[2px_2px] text-center align-middle truncate">
                                                 {bankName}
                                             </td>
-                                            <td className="border-r border-black px-1 text-center truncate">
+                                            <td className="border-r border-black p-[2px_2px] text-center align-middle truncate">
                                                 {checkNumber}
                                             </td>
-                                            <td className="px-1 text-center truncate">
+                                            <td className="p-[2px_2px] text-center align-middle truncate">
                                                 {checkDate}
                                             </td>
                                         </tr>
-                                        <tr className="h-[14px]">
-                                            <td className="border-r border-black px-1">
+                                        <tr className="h-[13px]">
+                                            <td className="border-r border-black p-[2px_2px]">
                                                 &nbsp;
                                             </td>
-                                            <td className="border-r border-black px-1">
+                                            <td className="border-r border-black p-[2px_2px]">
                                                 &nbsp;
                                             </td>
-                                            <td className="px-1">&nbsp;</td>
+                                            <td className="p-[2px_2px]">
+                                                &nbsp;
+                                            </td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -347,18 +365,18 @@ export default function OfficialReceipt({
             </div>
 
             {/* 7. Received Amount / Collection Officer */}
-            <div className="border border-black rounded-md mb-[3px] p-1.5 bg-white">
-                <div className="text-[6.5pt] italic mb-2">
+            <div className="border border-black rounded-[6px] mb-[3px] p-[2px_5px_3px_5px] bg-white">
+                <div className="text-[6.5pt] italic mb-[12px]">
                     Received the amount stated above
                 </div>
-                <div className="text-right mt-1">
-                    <span className="text-[7pt] italic mr-1">By:</span>
-                    <div className="inline-block w-[160px] text-center">
-                        <div className="text-[7.5pt] font-black uppercase leading-tight">
+                <div className="text-right mt-[4px]">
+                    <span className="text-[7pt] italic mr-[4px]">By:</span>
+                    <div className="inline-block w-[150px] text-center">
+                        <div className="text-[7.5pt] font-bold uppercase leading-none mb-[1px]">
                             {collectionOfficer}
                         </div>
-                        <div className="border-t border-black w-full my-0.5" />
-                        <div className="text-[6.5pt] font-bold uppercase tracking-wider">
+                        <div className="border-t border-black w-full my-[1px]" />
+                        <div className="text-[6.5pt] font-bold uppercase tracking-[0.5px]">
                             COLLECTION OFFICER
                         </div>
                     </div>
@@ -366,10 +384,9 @@ export default function OfficialReceipt({
             </div>
 
             {/* 8. Bottom Note */}
-            <div className="text-[6.5pt] leading-tight px-1 text-black">
-                <span className="font-bold">NOTE:</span> Write the number and
-                date of this receipt on the back of check or money order
-                receipt.
+            <div className="text-[6.5pt] leading-[1.15] p-[1px_3px_0_3px] mt-[1px] text-black">
+                <strong>NOTE:</strong> Write the number and date of this receipt
+                on the back of check or money order receipt.
             </div>
         </div>
     );

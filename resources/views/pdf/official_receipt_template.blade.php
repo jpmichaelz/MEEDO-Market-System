@@ -122,10 +122,18 @@
         }
 
         /* 2. Accountable Form / Original Section */
-        .accountable-top {
-            display: flex;
+        .accountable-table {
             width: 100%;
             border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .accountable-left {
+            width: 44%;
+        }
+
+        .accountable-right {
+            width: 56%;
         }
 
         .form-no-cell {
@@ -147,12 +155,13 @@
         .date-no-table {
             width: 100%;
             border-collapse: collapse;
+            table-layout: fixed;
         }
 
         .date-cell {
             padding: 2px 5px;
             font-size: 7.5pt;
-            width: 50%;
+            width: 44%;
             vertical-align: middle;
         }
 
@@ -165,7 +174,7 @@
         .receipt-no-cell {
             padding: 2px 6px;
             text-align: right;
-            width: 50%;
+            width: 56%;
             vertical-align: middle;
         }
 
@@ -435,7 +444,7 @@
         <div class="border-box">
             <table class="header-table">
                 <tr>
-                    <td class="header-logo-slot border-right">
+                    <td class="header-logo-slot">
                         @if(!empty($leftLogo))
                             <img src="{{ $leftLogo }}" class="header-logo-img" alt="Seal">
                         @else
@@ -448,7 +457,7 @@
                         <div class="header-office">{{ $officeName ?? 'OFFICE OF THE TREASURER' }}</div>
                         <div class="header-location">{{ $locationName ?? 'Province of Davao De Oro' }}</div>
                     </td>
-                    <td class="header-logo-slot border-left">
+                    <td class="header-logo-slot">
                         @if(!empty($rightLogo))
                             <img src="{{ $rightLogo }}" class="header-logo-img" alt="Logo">
                         @else
@@ -461,24 +470,22 @@
 
         {{-- 2. ACCOUNTABLE FORM & ORIGINAL / DATE & NO SECTION --}}
         <div class="border-box">
-            <table style="width: 100%; border-collapse: collapse;">
+            <table class="accountable-table">
                 <tr class="border-bottom">
-                    <td class="form-no-cell border-right" style="width: 60%;">
+                    <td class="form-no-cell accountable-left border-right">
                         <div>Accountable Form No. 51</div>
                         <div style="font-size: 5.5pt; color: #222;">(Revised August 1994)</div>
                     </td>
-                    <td class="original-cell" style="width: 40%;">
+                    <td class="original-cell accountable-right">
                         ORIGINAL
                     </td>
                 </tr>
-            </table>
-            <table class="date-no-table">
                 <tr>
-                    <td class="date-cell border-right">
+                    <td class="date-cell accountable-left border-right">
                         <span class="date-label">DATE:</span>
                         <span style="font-weight: bold;">{{ $paymentDate ?? now()->format('m/d/Y') }}</span>
                     </td>
-                    <td class="receipt-no-cell">
+                    <td class="receipt-no-cell accountable-right">
                         <span class="no-label">NO.</span>
                         <span class="no-value">{{ $receiptNumber ?? '2187491' }}</span>
                     </td>

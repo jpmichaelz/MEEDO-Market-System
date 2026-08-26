@@ -2,6 +2,7 @@
 
 namespace App\Actions;
 
+use App\Enums\RentalPaymentStatus;
 use App\Models\RentalBill;
 use App\Models\RentalPayment;
 use App\Models\StallRental;
@@ -52,6 +53,7 @@ class RecordSecurityDeposit
                 'payment_method' => $paymentMethod,
                 'recorded_by' => $recordedBy->user_id,
                 'notes' => $notes ?? 'Security deposit payment for stall occupancy.',
+                'status' => RentalPaymentStatus::COMPLETED,
             ]);
 
             // Update stall rental to active and set occupancy start date

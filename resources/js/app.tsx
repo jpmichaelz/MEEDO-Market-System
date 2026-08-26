@@ -4,6 +4,7 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../css/app.css';
+import { LogoutLoading } from './components/ui/loading';
 import { Toaster } from './components/ui/sonner';
 import { initializeTheme } from './hooks/use-appearance';
 import './lib/axios';
@@ -80,6 +81,7 @@ createInertiaApp({
                             },
                         }}
                     />
+                    <LogoutLoading />
                     <App {...props} />
                 </QueryProvider>
             </StrictMode>,

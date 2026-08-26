@@ -12,14 +12,14 @@ import type { VendorPaymentRow } from './types';
 interface PaymentsHistoryTableMobileCardsProps {
     vendors: VendorPaymentRow[];
     loading?: boolean;
-    setSelectedVendor: (vendor: VendorPaymentRow | null) => void;
+    onSelectVendor: (vendorId: number) => void;
     top3Ids?: Map<number, number>;
 }
 
 export function PaymentsHistoryTableMobileCards({
     vendors,
     loading = false,
-    setSelectedVendor,
+    onSelectVendor,
     top3Ids,
 }: PaymentsHistoryTableMobileCardsProps) {
     return (
@@ -142,7 +142,7 @@ export function PaymentsHistoryTableMobileCards({
                                 <Button
                                     variant="ghost"
                                     size="sm"
-                                    onClick={() => setSelectedVendor(vendor)}
+                                    onClick={() => onSelectVendor(vendor.id)}
                                     className="h-8 px-3 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 transition-colors"
                                 >
                                     <Eye className="h-4 w-4 mr-1" />

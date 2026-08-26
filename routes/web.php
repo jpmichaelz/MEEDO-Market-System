@@ -210,6 +210,8 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
 
     // Manage Payments and routing
     Route::get('manage-payments', [PaymentController::class, 'index'])->name('payment.index');
+    Route::get('manage-payments/vendor/{vendorId}', [PaymentController::class, 'vendorStalls'])->name('payment.vendor');
+    Route::get('manage-payments/rental/{rentalId}', [PaymentController::class, 'ledger'])->name('payment.ledger');
 
     // Payments Reports and routing
     Route::get('payment-reports', [PaymentReportsController::class, 'index'])->name('payment-reports.index');
@@ -275,8 +277,9 @@ Route::middleware(['auth', 'role:vendor', 'vendor.approved'])->prefix('vendor')-
     Route::post('rental-application', StoreRentalApplicationController::class)->name('rental-application.store');
     Route::delete('rental-application/{applicationId}', DeleteRentalApplicationController::class)->name('rental-application.destroy');
 
-    // Payment History and routing (old route - keep for backward compatibility
+    // Payment History and routing
     Route::get('payment-history', [PaymentHistoryController::class, 'index'])->name('payment-history.index');
+    Route::get('payment-history/{rentalId}', [PaymentHistoryController::class, 'show'])->name('payment-history.show');
 
     // My Stall and QR Code Routing
     Route::get('mystall', [MyStallController::class, 'index'])->name('mystall.index');
@@ -316,6 +319,8 @@ Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name
     Route::get('/payment-transaction/{paymentId}/receipt/pdf', [PaymentReceiptController::class, 'downloadPdf'])->name('payment-transaction.receipt.pdf');
 
     Route::get('/payments-history', [PaymentsHistoryController::class, 'index'])->name('payments-history.index');
+    Route::get('/payments-history/vendor/{vendorId}', [PaymentsHistoryController::class, 'vendorStalls'])->name('payments-history.vendor');
+    Route::get('/payments-history/rental/{rentalId}', [PaymentsHistoryController::class, 'ledger'])->name('payments-history.ledger');
 });
 
 // Landing Page Route

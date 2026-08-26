@@ -1,4 +1,4 @@
-import { Deferred, Head, usePage } from '@inertiajs/react';
+import { Deferred, Head, router, usePage } from '@inertiajs/react';
 import { AlertCircle, CheckCircle, Clock, XCircle } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
@@ -6,7 +6,6 @@ import PaymentsTableSkeleton from '@/components/skeletons/market-supervisor/Paym
 import { normalizePaymentStatus } from '@/consts/color';
 
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
-import StallPaymentHistoryDialog from './dialogs/StallPaymentHistoryDialog';
 import PaymentHistoryTable from './PaymentHistoryTable';
 import type { ActiveStall } from './types';
 
@@ -17,11 +16,12 @@ interface PageProps {
 
 function PaymentHistory() {
     const { active_stalls = [] } = usePage<PageProps>().props;
-    const [selectedStall, setSelectedStall] = useState<ActiveStall | null>(
-        null,
-    );
     const [stallSearch, setStallSearch] = useState<string>('');
     const [statusFilter, setStatusFilter] = useState<string>('');
+
+    const handleSelectStall = (stall: ActiveStall) => {
+        router.visit(`/vendor/payment-history/${stall.rental_id}`);
+    };
 
     const statusOptions = [
         {
@@ -92,12 +92,11 @@ function PaymentHistory() {
                                         Payment History
                                     </h1>
                                     <p className="text-xs text-blue-700 dark:text-blue-300 mt-0.5">
-                                        View payment transactions for your
-                                        active stalls
+                                        Select an active rented unit to view its complete payment ledger
                                     </p>
                                 </div>
                                 <span className="px-2.5 py-1 bg-blue-600 text-white rounded-full text-xs font-semibold shadow-xs w-fit sm:w-auto text-center">
-                                    {(active_stalls || []).length} Active Stall
+                                    {(active_stalls || []).length} Active Rental
                                     {(active_stalls || []).length === 1
                                         ? ''
                                         : 's'}
@@ -117,18 +116,12 @@ function PaymentHistory() {
                                 statusFilter={statusFilter}
                                 setStatusFilter={setStatusFilter}
                                 statusOptions={statusOptions}
-                                onSelectStall={setSelectedStall}
+                                onSelectStall={handleSelectStall}
                             />
                         </Deferred>
                     </div>
                 </div>
             </div>
-
-            {/* Stall Payment History Modal */}
-            <StallPaymentHistoryDialog
-                selectedStall={selectedStall}
-                onClose={() => setSelectedStall(null)}
-            />
         </>
     );
 }

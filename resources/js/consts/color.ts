@@ -367,6 +367,12 @@ export const PAYMENT_STATUS_COLORS: Record<string, StatusColor> = {
         border: 'border-yellow-500',
         hex: '#eab308',
     },
+    voided: {
+        bg: 'bg-rose-100 dark:bg-rose-900/20',
+        text: 'text-rose-800 dark:text-rose-400',
+        border: 'border-rose-500',
+        hex: '#f43f5e',
+    },
 };
 
 // ============================================================================
@@ -573,11 +579,14 @@ export function normalizePaymentStatus(
     switch (status.toLowerCase()) {
         case 'completed':
         case 'paid':
+        case 'active':
             return 'completed';
         case 'partial':
             return 'partial';
         case 'overdue':
             return 'overdue';
+        case 'voided':
+            return 'voided';
         case 'pending':
         case 'unpaid':
         default:
@@ -612,9 +621,52 @@ export function getPaymentStatusRowClasses(
             return 'bg-orange-50/60 dark:bg-orange-900/15 border-orange-200/60 dark:border-orange-800/40 hover:bg-orange-100/70 dark:hover:bg-orange-900/25';
         case 'overdue':
             return 'bg-red-50/60 dark:bg-red-900/20 border-red-200/70 dark:border-red-800/40 hover:bg-red-100/70 dark:hover:bg-red-900/30';
+        case 'voided':
+            return 'bg-rose-50/60 dark:bg-rose-900/20 border-rose-200/70 dark:border-rose-800/40 hover:bg-rose-100/70 dark:hover:bg-rose-900/30';
         case 'pending':
         default:
             return 'bg-yellow-50/60 dark:bg-yellow-900/15 border-yellow-200/50 dark:border-yellow-800/40 hover:bg-yellow-100/60 dark:hover:bg-yellow-900/25';
+    }
+}
+
+export interface PaymentStatusBannerTheme {
+    bg: string;
+    border: string;
+}
+
+/**
+ * Get hero/banner background and border theme based on payment status
+ */
+export function getPaymentStatusBannerTheme(
+    status: string | undefined | null,
+): PaymentStatusBannerTheme {
+    switch (normalizePaymentStatus(status)) {
+        case 'completed':
+            return {
+                bg: 'bg-emerald-50 dark:bg-emerald-950/40',
+                border: 'border-emerald-200/80 dark:border-emerald-800/60',
+            };
+        case 'partial':
+            return {
+                bg: 'bg-amber-50 dark:bg-amber-950/40',
+                border: 'border-amber-200/80 dark:border-amber-800/60',
+            };
+        case 'overdue':
+            return {
+                bg: 'bg-rose-50 dark:bg-rose-950/40',
+                border: 'border-rose-200/80 dark:border-rose-800/60',
+            };
+        case 'voided':
+            return {
+                bg: 'bg-rose-50 dark:bg-rose-950/40',
+                border: 'border-rose-200/80 dark:border-rose-800/60',
+            };
+        case 'pending':
+        default:
+            return {
+                bg: 'bg-yellow-50 dark:bg-yellow-950/40',
+                border: 'border-yellow-200/80 dark:border-yellow-800/60',
+            };
     }
 }
 
@@ -838,6 +890,7 @@ export default {
     getPaymentStatusColor,
     normalizePaymentStatus,
     getPaymentStatusRowClasses,
+    getPaymentStatusBannerTheme,
     getApplicationStatusColor,
     getApplicationStatusRowClasses,
     getApplicationStatusCardClasses,

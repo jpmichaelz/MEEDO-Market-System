@@ -23,6 +23,7 @@ export const getStatusTheme = (status: string) => {
     switch (status.toLowerCase()) {
         case 'completed':
         case 'paid':
+        case 'active':
             return {
                 headerGradient:
                     'from-emerald-50 to-white dark:from-emerald-950/30 dark:to-slate-800',
@@ -54,6 +55,7 @@ export const getStatusTheme = (status: string) => {
             };
         case 'overdue':
         case 'failed':
+        case 'voided':
             return {
                 headerGradient:
                     'from-red-50 to-white dark:from-red-950/30 dark:to-slate-800',
@@ -91,13 +93,14 @@ export const getStatusBadge = (status: string) => {
     switch (status.toLowerCase()) {
         case 'completed':
         case 'paid':
+        case 'active':
             return 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-900';
         case 'pending':
             return 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900';
         case 'partial':
             return 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/30 dark:text-orange-400 dark:border-orange-900';
         case 'overdue':
-            return 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-400 dark:border-red-900';
+        case 'voided':
         case 'failed':
             return 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-400 dark:border-red-900';
         case 'refunded':
@@ -125,16 +128,20 @@ export const handleDownloadReceipt = (payment: Payment) => {
 
 // Get payment status display
 export const getPaymentStatusDisplay = (status: string) => {
-    switch (status) {
+    switch (status.toLowerCase()) {
         case 'completed':
+        case 'paid':
+        case 'active':
             return 'Completed';
         case 'pending':
             return 'Pending';
+        case 'voided':
+            return 'Voided';
         case 'failed':
             return 'Failed';
         case 'refunded':
             return 'Refunded';
-        case 'Partial':
+        case 'partial':
             return 'Partial';
         case 'overdue':
             return 'Overdue';
@@ -155,13 +162,19 @@ export const matchesStatusFilter = (
 
     switch (statusFilter) {
         case 'completed':
-            return status === 'completed' || status === 'paid';
+            return (
+                status === 'completed' ||
+                status === 'paid' ||
+                status === 'active'
+            );
         case 'pending':
             return status === 'pending';
         case 'partial':
             return status === 'partial';
         case 'overdue':
             return status === 'overdue';
+        case 'voided':
+            return status === 'voided';
         default:
             return status === statusFilter.toLowerCase();
     }
@@ -171,18 +184,26 @@ export const filterAndSortPayments = (
     payments: Payment[],
     filters: PaymentFilters,
 ): Payment[] => {
-    const searchLower = filters.search.toLowerCase();
+    const searchLower = (filters.search || '').toLowerCase();
 
     const filtered = payments.filter((payment) => {
-        if (filters.search) {
+        if (searchLower) {
             const matchesSearch =
-                payment.referenceNumber.toLowerCase().includes(searchLower) ||
-                payment.vendorName.toLowerCase().includes(searchLower) ||
-                payment.vendorEmail.toLowerCase().includes(searchLower) ||
+                (payment.referenceNumber || '')
+                    .toLowerCase()
+                    .includes(searchLower) ||
+                (payment.vendorName || '')
+                    .toLowerCase()
+                    .includes(searchLower) ||
+                (payment.vendorEmail || '')
+                    .toLowerCase()
+                    .includes(searchLower) ||
                 (payment.stallNumber || '')
                     .toLowerCase()
                     .includes(searchLower) ||
-                payment.establishment.toLowerCase().includes(searchLower);
+                (payment.establishment || '')
+                    .toLowerCase()
+                    .includes(searchLower);
 
             if (!matchesSearch) {
                 return false;
@@ -196,21 +217,21 @@ export const filterAndSortPayments = (
             return false;
         }
 
-        return matchesStatusFilter(payment, filters.statusFilter);
+        return matchesStatusFilter(payment, filters.statusFilter || '');
     });
 
     return [...filtered].sort((a, b) => {
         if (filters.alphabeticalSort) {
-            const nameA = a.vendorName.toLowerCase();
-            const nameB = b.vendorName.toLowerCase();
+            const nameA = (a.vendorName || '').toLowerCase();
+            const nameB = (b.vendorName || '').toLowerCase();
             return filters.alphabeticalSort === 'asc'
                 ? nameA.localeCompare(nameB)
                 : nameB.localeCompare(nameA);
         }
 
         if (filters.dateSort) {
-            const dateA = new Date(a.paymentDate || a.createdAt).getTime();
-            const dateB = new Date(b.paymentDate || b.createdAt).getTime();
+            const dateA = new Date(a.paymentDate || a.createdAt || 0).getTime();
+            const dateB = new Date(b.paymentDate || b.createdAt || 0).getTime();
             return filters.dateSort === 'asc' ? dateA - dateB : dateB - dateA;
         }
 

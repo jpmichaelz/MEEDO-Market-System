@@ -27,3 +27,7 @@ export {
 export { PhantomLoader } from './phantom-loader';
 export type { PhantomLoaderProps } from './phantom-loader';
 
+// Logout Loading Animation
+export { LogoutLoading, default as LogoutLoadingDefault } from './logout-loading';
+export type { LogoutLoadingProps } from './logout-loading';
+

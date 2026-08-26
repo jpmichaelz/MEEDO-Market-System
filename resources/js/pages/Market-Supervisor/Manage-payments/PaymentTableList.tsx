@@ -1,6 +1,7 @@
+import { router } from '@inertiajs/react';
 import type { ColumnDef } from '@tanstack/react-table';
 import { Eye, Phone, Store } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/ui/data-table';
@@ -13,7 +14,6 @@ import {
 import { avatarRatingStyles, medals, payerRowBg, ratingConfig } from '@/consts/color';
 import type { VendorPaymentRow } from './payment_types';
 import { PaymentTableMobileCards } from './PaymentTableMobileCards';
-import ViewModal from './View';
 
 const cellClass = 'px-2.5 py-1.5 md:py-2 text-xs';
 
@@ -26,8 +26,9 @@ export default function PaymentTableList({
     vendors,
     loading = false,
 }: PaymentTableListProps) {
-    const [selectedVendor, setSelectedVendor] =
-        useState<VendorPaymentRow | null>(null);
+    const handleViewVendorStalls = (vendorId: number) => {
+        router.visit(`/market-supervisor/manage-payments/vendor/${vendorId}`);
+    };
 
     // Compute top 3 good payer vendor IDs (by paid bill count, descending)
     const top3Ids = useMemo(() => {
@@ -210,13 +211,15 @@ export default function PaymentTableList({
                                         variant="ghost"
                                         size="sm"
                                         className="h-7 w-7 sm:h-8 sm:w-8 p-0 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 cursor-pointer"
-                                        onClick={() => setSelectedVendor(vendor)}
+                                        onClick={() =>
+                                            handleViewVendorStalls(vendor.id)
+                                        }
                                     >
                                         <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent side="top">
-                                    View Payment History
+                                    View Stalls & Payment History
                                 </TooltipContent>
                             </Tooltip>
                         </div>
@@ -231,7 +234,7 @@ export default function PaymentTableList({
             <PaymentTableMobileCards
                 vendors={vendors}
                 loading={loading}
-                setSelectedVendor={setSelectedVendor}
+                onSelectVendor={handleViewVendorStalls}
                 top3Ids={top3Ids}
             />
             <div className="hidden md:block bg-blue-50/70 dark:bg-blue-900/20 p-2 sm:p-2.5 md:p-3 overflow-x-auto">
@@ -244,10 +247,6 @@ export default function PaymentTableList({
                     getRowClassName={(vendor) => payerRowBg[vendor.payer_rating] ?? ''}
                 />
             </div>
-            <ViewModal
-                selectedVendor={selectedVendor}
-                setSelectedVendor={setSelectedVendor}
-            />
         </>
     );
 }

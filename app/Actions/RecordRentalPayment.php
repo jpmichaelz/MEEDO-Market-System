@@ -88,6 +88,7 @@ class RecordRentalPayment
                 'payment_tracking_number' => $paymentTrackingNumber,
                 'notes' => $notes,
                 'recorded_by' => $recordedBy?->user_id,
+                'status' => \App\Enums\RentalPaymentStatus::COMPLETED,
             ]);
 
             RevenueClerkCollectorLogObserver::recordedRentalPayment(

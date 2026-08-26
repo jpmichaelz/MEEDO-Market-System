@@ -9,9 +9,12 @@ export const getPaymentStatusBadgeVariant = (
 
     switch (lowerStatus) {
         case 'completed':
+        case 'paid':
+        case 'active':
             return 'default';
         case 'pending':
             return 'secondary';
+        case 'voided':
         case 'failed':
         case 'cancelled':
             return 'destructive';
@@ -33,10 +36,13 @@ export const getPaymentStatusDisplay = (
     switch (lowerStatus) {
         case 'completed':
         case 'paid':
+        case 'active':
             return 'Completed';
         case 'pending':
         case 'unpaid':
             return 'Pending';
+        case 'voided':
+            return 'Voided';
         case 'failed':
             return 'Failed';
         case 'refunded':

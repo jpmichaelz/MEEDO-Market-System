@@ -7,14 +7,14 @@ import type { VendorPaymentRow } from './payment_types';
 interface PaymentTableMobileCardsProps {
     vendors: VendorPaymentRow[];
     loading?: boolean;
-    setSelectedVendor: (vendor: VendorPaymentRow | null) => void;
+    onSelectVendor: (vendorId: number) => void;
     top3Ids: Map<number, number>;
 }
 
 export function PaymentTableMobileCards({
     vendors,
     loading = false,
-    setSelectedVendor,
+    onSelectVendor,
     top3Ids,
 }: PaymentTableMobileCardsProps) {
     return (
@@ -161,10 +161,10 @@ export function PaymentTableMobileCards({
                                     variant="outline"
                                     size="sm"
                                     className="w-full h-7 text-xs flex items-center justify-center gap-1.5 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800 hover:bg-blue-50 dark:hover:bg-blue-950"
-                                    onClick={() => setSelectedVendor(vendor)}
+                                    onClick={() => onSelectVendor(vendor.id)}
                                 >
                                     <Eye className="h-3.5 w-3.5" />
-                                    View Payment History
+                                    View Stalls & Payment History
                                 </Button>
                             </div>
                         </div>
