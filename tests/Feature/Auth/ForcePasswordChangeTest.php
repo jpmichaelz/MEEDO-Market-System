@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use App\Models\Vendor;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -32,6 +33,8 @@ class ForcePasswordChangeTest extends TestCase
 
     public function test_user_can_change_password_and_clears_must_change_password_flag()
     {
+        $this->withoutMiddleware(ValidateCsrfToken::class);
+
         $user = User::factory()->create([
             'role' => 'vendor',
             'password' => Hash::make('password12345'),

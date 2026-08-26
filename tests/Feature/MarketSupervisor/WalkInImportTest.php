@@ -4,6 +4,7 @@ namespace Tests\Feature\MarketSupervisor;
 
 use App\Models\Stall;
 use App\Models\User;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -14,6 +15,8 @@ class WalkInImportTest extends TestCase
 
     public function test_walk_in_import_creates_pending_vendor_with_simple_username_and_default_password()
     {
+        $this->withoutMiddleware(ValidateCsrfToken::class);
+
         $supervisor = User::factory()->create([
             'role' => 'market_supervisor',
         ]);

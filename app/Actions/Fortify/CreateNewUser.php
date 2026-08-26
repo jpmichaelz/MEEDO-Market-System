@@ -97,11 +97,12 @@ class CreateNewUser implements CreatesNewUsers
             $writer = new Writer($renderer);
             $qrCodeImg = $writer->writeString($qrValue);
 
-            // Save File
-            file_put_contents(
-                storage_path('app/public/qrcodes/'.$fileName),
-                $qrCodeImg
-            );
+            // Save File — ensure the qrcodes directory exists (not tracked by git)
+            $qrcodesDir = storage_path('app/public/qrcodes');
+            if (! is_dir($qrcodesDir)) {
+                mkdir($qrcodesDir, 0755, true);
+            }
+            file_put_contents($qrcodesDir.'/'.$fileName, $qrCodeImg);
 
             // UPDATE VENDOR
             $vendor->update([
