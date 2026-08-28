@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Vendor;
 
 use App\Http\Controllers\Controller;
 use App\Models\RentalBill;
+use App\Models\RentalPayment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -23,11 +24,11 @@ class BillingController extends Controller
         $recentPayments = collect();
 
         if ($vendor) {
-            $totalPaid = (float) \App\Models\RentalPayment::whereHas('rental', function ($q) use ($vendor) {
+            $totalPaid = (float) RentalPayment::whereHas('rental', function ($q) use ($vendor) {
                 $q->where('vendor_id', $vendor->vendor_id);
             })->sum('amount');
 
-            $recentPayments = \App\Models\RentalPayment::whereHas('rental', function ($q) use ($vendor) {
+            $recentPayments = RentalPayment::whereHas('rental', function ($q) use ($vendor) {
                 $q->where('vendor_id', $vendor->vendor_id);
             })
                 ->orderByDesc('payment_date')
@@ -106,7 +107,7 @@ class BillingController extends Controller
         $vendor = $user->vendor;
 
         $payments = $vendor
-            ? \App\Models\RentalPayment::whereHas('rental', function ($q) use ($vendor) {
+            ? RentalPayment::whereHas('rental', function ($q) use ($vendor) {
                 $q->where('vendor_id', $vendor->vendor_id);
             })
                 ->with(['rental.stall.section', 'recordedBy'])

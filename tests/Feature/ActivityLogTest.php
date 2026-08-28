@@ -117,5 +117,3 @@ test('unauthorized users cannot clear logs', function () {
 
     $response->assertForbidden();
 });
-
-

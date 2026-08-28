@@ -183,10 +183,12 @@ class ActivityLogController extends Controller
             $log = ActivityLog::find($logId);
             if ($log) {
                 $log->delete();
+
                 return response()->json([
                     'message' => 'Activity log entry permanently deleted.',
                 ]);
             }
+
             return response()->json(['error' => 'Log record not found.'], 404);
         }
 
@@ -195,6 +197,7 @@ class ActivityLogController extends Controller
 
         if ($all || $scope === 'all') {
             $deletedCount = ActivityLog::query()->delete();
+
             return response()->json([
                 'message' => "Permanently deleted all {$deletedCount} activity & archive log entries.",
             ]);
@@ -204,6 +207,7 @@ class ActivityLogController extends Controller
         if ($days !== null && (int) $days > 0) {
             $cutoffDate = now()->subDays((int) $days);
             $deletedCount = ActivityLog::where('created_at', '<', $cutoffDate)->delete();
+
             return response()->json([
                 'message' => "Permanently deleted {$deletedCount} log entries older than {$days} days.",
             ]);

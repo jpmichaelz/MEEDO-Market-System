@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\RentalApplication;
 use App\Models\Vendor;
 use App\Services\Cache\DashboardCacheService;
+use Illuminate\Support\Collection;
 use Inertia\Inertia;
 
 class DashboardController extends Controller
@@ -21,7 +22,7 @@ class DashboardController extends Controller
     /**
      * Get consolidated pending rental and LOI applications.
      */
-    private function getPendingApplications(): \Illuminate\Support\Collection
+    private function getPendingApplications(): Collection
     {
         // Get stall IDs that have multiple active/pending applications (Stall Conflict)
         $conflictingStallCounts = RentalApplication::whereIn('application_status', ['pending', 'submitted', 'under_review'])

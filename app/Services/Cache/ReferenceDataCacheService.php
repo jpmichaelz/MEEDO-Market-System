@@ -4,6 +4,8 @@ namespace App\Services\Cache;
 
 use App\Models\Establishment;
 use App\Models\Section;
+use App\Services\StallService;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
 class ReferenceDataCacheService
@@ -34,10 +36,10 @@ class ReferenceDataCacheService
         ];
     }
 
-    public function getStallsForMapping(): \Illuminate\Support\Collection
+    public function getStallsForMapping(): Collection
     {
         return Cache::remember('reference.stalls_mapping', self::CACHE_TTL, function () {
-            return app(\App\Services\StallService::class)->getStallsForMapping();
+            return app(StallService::class)->getStallsForMapping();
         });
     }
 

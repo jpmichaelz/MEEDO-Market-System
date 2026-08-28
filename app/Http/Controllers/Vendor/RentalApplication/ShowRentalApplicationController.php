@@ -7,7 +7,6 @@ use App\Http\Controllers\Vendor\RentalApplication\Services\StallManagementServic
 use App\Http\Controllers\Vendor\RentalApplication\Services\VendorProfileService;
 use App\Models\RentalApplication;
 use App\Models\Vendor;
-use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
 class ShowRentalApplicationController extends Controller

@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Vendor\MyStall;
 use App\Http\Controllers\Controller;
 use App\Models\Vendor;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 
 class MyStallController extends Controller

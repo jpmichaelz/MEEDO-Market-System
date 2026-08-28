@@ -7,13 +7,17 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\TriggersAutoBackup;
 use App\Http\Middleware\VendorApprovalMiddleware;
-use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\AuthenticateSession;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -63,25 +67,25 @@ return Application::configure(basePath: dirname(__DIR__))
 
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->render(function (\Illuminate\Validation\ValidationException $e, Request $request) {
+        $exceptions->render(function (ValidationException $e, Request $request) {
             if ($request->is('login') && ($request->expectsJson() || $request->isXmlHttpRequest() || $request->ajax())) {
-                $username = \Illuminate\Support\Str::transliterate(\Illuminate\Support\Str::lower((string) $request->input('username')));
+                $username = Str::transliterate(Str::lower((string) $request->input('username')));
                 $ip = $request->ip();
                 $throttleKey = $username.'|'.$ip;
 
                 $userKey = 'login_user:'.$username;
                 $ipKey = 'login_ip:'.$ip;
 
-                $isLocked = \Illuminate\Support\Facades\RateLimiter::tooManyAttempts($throttleKey, 5)
-                    || \Illuminate\Support\Facades\RateLimiter::tooManyAttempts($userKey, 10)
-                    || \Illuminate\Support\Facades\RateLimiter::tooManyAttempts($ipKey, 30);
+                $isLocked = RateLimiter::tooManyAttempts($throttleKey, 5)
+                    || RateLimiter::tooManyAttempts($userKey, 10)
+                    || RateLimiter::tooManyAttempts($ipKey, 30);
 
-                $attemptsLeft = $isLocked ? 0 : max(0, \Illuminate\Support\Facades\RateLimiter::remaining($throttleKey, 5));
+                $attemptsLeft = $isLocked ? 0 : max(0, RateLimiter::remaining($throttleKey, 5));
                 $secondsRemaining = $isLocked
                     ? max(
-                        \Illuminate\Support\Facades\RateLimiter::availableIn($throttleKey),
-                        \Illuminate\Support\Facades\RateLimiter::availableIn($userKey),
-                        \Illuminate\Support\Facades\RateLimiter::availableIn($ipKey)
+                        RateLimiter::availableIn($throttleKey),
+                        RateLimiter::availableIn($userKey),
+                        RateLimiter::availableIn($ipKey)
                     )
                     : 0;
 
@@ -95,7 +99,7 @@ return Application::configure(basePath: dirname(__DIR__))
             }
         });
 
-        $exceptions->render(function (\Illuminate\Http\Exceptions\ThrottleRequestsException $e, Request $request) {
+        $exceptions->render(function (ThrottleRequestsException $e, Request $request) {
             if ($request->is('login', 'register') || $request->expectsJson() || $request->isXmlHttpRequest() || $request->ajax()) {
                 $headers = $e->getHeaders();
                 $retryAfter = (int) ($headers['Retry-After'] ?? 60);

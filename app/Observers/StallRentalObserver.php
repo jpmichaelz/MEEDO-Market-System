@@ -4,6 +4,7 @@ namespace App\Observers;
 
 use App\Models\Stall;
 use App\Models\StallRental;
+use App\Services\Cache\ReferenceDataCacheService;
 
 class StallRentalObserver
 {
@@ -65,6 +66,6 @@ class StallRentalObserver
             $stall->update(['status' => 'available']);
         }
 
-        app(\App\Services\Cache\ReferenceDataCacheService::class)->clearStallMapping();
+        app(ReferenceDataCacheService::class)->clearStallMapping();
     }
 }

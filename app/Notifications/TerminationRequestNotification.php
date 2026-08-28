@@ -16,7 +16,7 @@ class TerminationRequestNotification extends BaseNotification
             'message' => "{$vendorName} has requested contract termination for stall {$stallNumber}.",
             'icon' => 'file-text',
             'origin_role' => 'vendor',
-            'url' => "/market-supervisor/contract-terminations",
+            'url' => '/market-supervisor/contract-terminations',
             'priority' => 'normal',
             'rental_id' => $rental->rental_id,
             'vendor_id' => $rental->vendor_id,

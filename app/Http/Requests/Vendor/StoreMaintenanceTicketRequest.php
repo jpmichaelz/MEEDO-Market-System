@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Models\StallRental;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 
 class StoreMaintenanceTicketRequest extends FormRequest
 {
@@ -56,9 +57,9 @@ class StoreMaintenanceTicketRequest extends FormRequest
         $title = $this->input('title');
         if (empty($title)) {
             $desc = trim(preg_replace('/\s+/', ' ', (string) $this->input('description', '')));
-            if (!empty($desc)) {
+            if (! empty($desc)) {
                 $firstSentence = explode('.', $desc)[0];
-                $title = \Illuminate\Support\Str::limit($firstSentence, 60, '...');
+                $title = Str::limit($firstSentence, 60, '...');
             } else {
                 $title = $categoryName;
             }
