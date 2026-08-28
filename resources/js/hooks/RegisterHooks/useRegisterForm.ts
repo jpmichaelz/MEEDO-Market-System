@@ -182,9 +182,23 @@ export function useRegisterForm() {
 
 
 
+    const [lockoutSeconds, setLockoutSeconds] = useState<number>(0);
+
+    // Live countdown timer for registration lockout
+    useEffect(() => {
+        if (lockoutSeconds <= 0) return;
+
+        const timer = setInterval(() => {
+            setLockoutSeconds((prev) => (prev <= 1 ? 0 : prev - 1));
+        }, 1000);
+
+        return () => clearInterval(timer);
+    }, [lockoutSeconds]);
+
     // Submit handler
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        if (lockoutSeconds > 0) return;
 
         if (!validateStep4()) {
             return;
@@ -221,12 +235,31 @@ export function useRegisterForm() {
             onFinish: () => setProcessing(false),
             onSuccess: () => {
                 setServerErrors({});
+                setLockoutSeconds(0);
                 toast.success('Account created successfully! Your Letter of Intent is pending approval.');
             },
-            onError: (errors) => {
+            onError: (errors: any) => {
                 setServerErrors(errors);
-                toast.error('Registration failed. Please check your information and try again.');
                 console.error('Registration errors:', errors);
+
+                const errorMsg = Object.values(errors).join(' ');
+                if (
+                    errorMsg.toLowerCase().includes('too many') ||
+                    errorMsg.toLowerCase().includes('attempts') ||
+                    errorMsg.toLowerCase().includes('wait')
+                ) {
+                    const match = errorMsg.match(/(\d+)\s*seconds?/i);
+                    const secs = match ? parseInt(match[1], 10) : 300;
+                    setLockoutSeconds(secs);
+                    setCurrentStep(4);
+                    toast.error(
+                        'Too many registration attempts. Please wait before trying again.',
+                        { duration: 6000 }
+                    );
+                    return;
+                }
+
+                toast.error('Registration failed. Please check your information and try again.');
 
                 // Find the first error and navigate to the step where it belongs
                 const firstErrorField = Object.keys(errors)[0];
@@ -338,6 +371,7 @@ export function useRegisterForm() {
         handleLoiFileChange,
         isLoadingLocations,
         serverErrors,
+        lockoutSeconds,
     };
 }
 

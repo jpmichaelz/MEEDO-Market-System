@@ -107,7 +107,7 @@ export default function StallSearchFilter({
     return (
         <div
             ref={wrapperRef}
-            className="relative flex-1 min-w-[180px] sm:min-w-[210px]"
+            className="relative w-full sm:flex-1 sm:min-w-[180px] md:min-w-[210px]"
         >
             <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400 dark:text-gray-500">
@@ -135,7 +135,7 @@ export default function StallSearchFilter({
                     onFocus={() => setIsOpen(true)}
                     onKeyDown={handleKeyDown}
                     placeholder="Search available stalls..."
-                    className="w-full pl-9 pr-8 py-2 h-9 bg-white dark:bg-gray-800 border border-gray-300/80 dark:border-gray-600/80 text-gray-900 dark:text-gray-100 text-xs sm:text-sm font-medium rounded-lg shadow-xs focus:ring-2 focus:ring-blue-500/80 focus:border-blue-500 transition-all duration-200"
+                    className="w-full pl-9 pr-8 py-2 h-10 sm:h-9 bg-white dark:bg-gray-800 border border-gray-300/80 dark:border-gray-600/80 text-gray-900 dark:text-gray-100 text-xs sm:text-sm font-medium rounded-lg shadow-xs focus:ring-2 focus:ring-blue-500/80 focus:border-blue-500 transition-all duration-200"
                 />
                 {searchQuery ? (
                     <button

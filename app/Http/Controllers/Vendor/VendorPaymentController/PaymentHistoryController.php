@@ -42,7 +42,7 @@ class PaymentHistoryController extends Controller
             ->get();
 
         return Inertia::render('Vendor/PaymentHistory/PaymentHistory', [
-            'active_stalls' => Inertia::defer(fn () => $stallRentals->map(fn (StallRental $rental) => $this->mapActiveStall($rental))),
+            'active_stalls' => $stallRentals->map(fn (StallRental $rental) => $this->mapActiveStall($rental)),
         ]);
     }
 

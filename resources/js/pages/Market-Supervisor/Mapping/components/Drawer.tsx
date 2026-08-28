@@ -1,6 +1,4 @@
-import React, { useEffect } from 'react';
-
-import { useScrollbarCompensation } from '@/hooks/use-scrollbar-compensation';
+import React, { useEffect, useState } from 'react';
 
 interface DrawerProps {
     isOpen: boolean;
@@ -9,8 +7,14 @@ interface DrawerProps {
 }
 
 export default function Drawer({ isOpen, onClose, children }: DrawerProps) {
-    // Use proper scrollbar compensation instead of manual overflow handling
-    useScrollbarCompensation(isOpen);
+    // Cache children so content stays visible during the slide-out exit animation
+    const [cachedChildren, setCachedChildren] = useState<React.ReactNode>(children);
+
+    useEffect(() => {
+        if (isOpen && children) {
+            setCachedChildren(children);
+        }
+    }, [isOpen, children]);
 
     useEffect(() => {
         const handleEscape = (e: KeyboardEvent) => {
@@ -25,9 +29,9 @@ export default function Drawer({ isOpen, onClose, children }: DrawerProps) {
 
     return (
         <>
-            {/* Overlay */}
+            {/* Overlay Backdrop */}
             <div
-                className={`fixed inset-0 bg-black/50 z-[9998] transition-opacity duration-300 ${
+                className={`fixed inset-0 bg-slate-950/40 z-[9998] transition-opacity duration-300 ease-out motion-reduce:transition-none ${
                     isOpen
                         ? 'opacity-100 pointer-events-auto'
                         : 'opacity-0 pointer-events-none'
@@ -36,28 +40,26 @@ export default function Drawer({ isOpen, onClose, children }: DrawerProps) {
                 aria-hidden="true"
             />
 
-            {/* Drawer */}
+            {/* Slide-over Drawer Panel */}
             <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Stall Details"
                 className={`
-                fixed z-[9999] bg-white dark:bg-gray-800 shadow-2xl
-                transition-transform duration-400 ease-out
-                transform-gpu
-                w-full sm:w-[400px] md:w-[450px]
-                max-h-full
-                flex flex-col
-                bottom-0 right-0
-                sm:top-0 sm:bottom-0
-                rounded-t-2xl sm:rounded-t-none sm:rounded-l-2xl
-                will-change-transform
-                ${isOpen ? 'translate-x-0' : 'translate-x-full'}
-            `}
-                style={{
-                    transform: isOpen ? 'translateX(0)' : 'translateX(100%)',
-                    transition:
-                        'transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
-                }}
+                    fixed z-[9999] bg-white dark:bg-gray-800 shadow-2xl
+                    transition-transform duration-300 ease-out
+                    transform-gpu motion-reduce:transition-none
+                    w-full sm:w-[400px] md:w-[450px]
+                    max-h-full
+                    flex flex-col
+                    bottom-0 right-0
+                    sm:top-0 sm:bottom-0
+                    rounded-t-2xl sm:rounded-t-none sm:rounded-l-2xl
+                    will-change-transform
+                    ${isOpen ? 'translate-x-0' : 'translate-x-full pointer-events-none'}
+                `}
             >
-                {children}
+                {isOpen ? children : cachedChildren}
             </div>
         </>
     );

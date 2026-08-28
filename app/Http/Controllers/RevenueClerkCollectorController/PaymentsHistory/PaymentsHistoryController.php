@@ -46,7 +46,7 @@ class PaymentsHistoryController extends Controller
             ->get();
 
         return Inertia::render('Revenue-clerk-collector/payments-history/Index', [
-            'vendors' => $vendors->map(fn (Vendor $vendor) => $this->mapVendor($vendor)),
+            'vendors' => fn () => $vendors->map(fn (Vendor $vendor) => $this->mapVendor($vendor)),
         ]);
     }
 

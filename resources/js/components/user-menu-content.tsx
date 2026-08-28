@@ -52,19 +52,18 @@ export function UserMenuContent({ user }: Props) {
                             text-slate-700
                             dark:text-slate-300
                             transition-all
-                            duration-200
-                            hover:bg-blue-50
-                            dark:hover:bg-blue-900/40
-                            hover:shadow-sm
+                            duration-150
+                            hover:bg-slate-100
+                            dark:hover:bg-slate-800
+                            hover:text-slate-900
+                            dark:hover:text-white
                             cursor-pointer
                         "
                     >
-                        <div className="flex size-7 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 transition-all group-hover:bg-blue-500 group-hover:text-white dark:group-hover:bg-blue-600 dark:group-hover:text-white">
+                        <div className="flex size-7 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 transition-colors group-hover:bg-blue-600 group-hover:text-white dark:group-hover:bg-blue-600 dark:group-hover:text-white">
                             <Settings size={14} />
                         </div>
-                        <span className="group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-300">
-                            Settings
-                        </span>
+                        <span>Settings</span>
                     </Link>
                 </DropdownMenuItem>
 
@@ -88,19 +87,18 @@ export function UserMenuContent({ user }: Props) {
                             text-slate-700
                             dark:text-slate-300
                             transition-all
-                            duration-200
+                            duration-150
                             hover:bg-red-50
-                            dark:hover:bg-red-900/40
-                            hover:shadow-sm
+                            dark:hover:bg-red-950/40
+                            hover:text-red-700
+                            dark:hover:text-red-300
                             cursor-pointer
                         "
                     >
-                        <div className="flex size-7 items-center justify-center rounded-lg bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-400 transition-all group-hover:bg-red-500 group-hover:text-white dark:group-hover:bg-red-600 dark:group-hover:text-white">
+                        <div className="flex size-7 items-center justify-center rounded-lg bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-400 transition-colors group-hover:bg-red-600 group-hover:text-white dark:group-hover:bg-red-600 dark:group-hover:text-white">
                             <LogOut size={14} />
                         </div>
-                        <span className="group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors duration-300">
-                            Log out
-                        </span>
+                        <span>Log out</span>
                     </Link>
                 </DropdownMenuItem>
             </DropdownMenuGroup>

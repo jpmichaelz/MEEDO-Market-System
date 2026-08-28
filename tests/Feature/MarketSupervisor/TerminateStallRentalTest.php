@@ -157,6 +157,49 @@ test('vendor can submit contract termination request', function () {
     expect($this->rental->termination_reason)->toBe('business_closure');
 });
 
+test('vendor can submit contract termination request with bankruptcy reason', function () {
+    $response = $this->actingAs($this->vendorUser)
+        ->post(route('vendor.stall-rentals.request-termination', $this->rental->rental_id), [
+            'termination_reason' => 'bankruptcy',
+            'termination_notes' => 'Unable to sustain operations due to financial insolvency.',
+        ]);
+
+    $response->assertRedirect();
+    $response->assertSessionHas('success');
+
+    $this->rental->refresh();
+    expect($this->rental->termination_request_status)->toBe('pending');
+    expect($this->rental->termination_reason)->toBe('bankruptcy');
+});
+
+test('vendor can submit contract termination request with specified other reason', function () {
+    $response = $this->actingAs($this->vendorUser)
+        ->post(route('vendor.stall-rentals.request-termination', $this->rental->rental_id), [
+            'termination_reason' => 'other',
+            'other_reason_details' => 'Family medical emergency and emergency relocation',
+            'termination_notes' => 'Handover keys next week.',
+        ]);
+
+    $response->assertRedirect();
+    $response->assertSessionHas('success');
+
+    $this->rental->refresh();
+    expect($this->rental->termination_request_status)->toBe('pending');
+    expect($this->rental->termination_reason)->toBe('other');
+    expect($this->rental->termination_notes)->toContain('[Specified Reason: Family medical emergency and emergency relocation]');
+    expect($this->rental->termination_notes)->toContain('Handover keys next week.');
+});
+
+test('vendor fails validation when submitting other reason without specifying details', function () {
+    $response = $this->actingAs($this->vendorUser)
+        ->post(route('vendor.stall-rentals.request-termination', $this->rental->rental_id), [
+            'termination_reason' => 'other',
+            'other_reason_details' => '',
+        ]);
+
+    $response->assertSessionHasErrors(['other_reason_details']);
+});
+
 test('blacklisted vendor terminated for non_payment cannot submit new rental application', function () {
     $this->rental->update([
         'rental_status' => 'terminated',

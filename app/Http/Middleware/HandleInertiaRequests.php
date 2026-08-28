@@ -50,7 +50,7 @@ class HandleInertiaRequests extends Middleware
         $user = $request->user();
 
         if ($user) {
-            $user->loadMissing(['vendor', 'staff']);
+            $user->loadMissing(['vendor.letterOfIntent', 'staff']);
         }
 
         return [
@@ -74,6 +74,7 @@ class HandleInertiaRequests extends Middleware
                         ?? $user->staff?->last_name,
                     'email' => $user->vendor?->email
                         ?? $user->staff?->email,
+                    'unread_notifications_count' => $user->unreadNotifications()->count(),
                     'vendor' => $user->vendor ? [
                         'address' => $user->vendor->address,
                         'approval_status' => $user->vendor->approval_status,
@@ -83,7 +84,7 @@ class HandleInertiaRequests extends Middleware
                 ] : null,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
-            'navigationBadges' => Inertia::defer(fn () => app(NavigationBadgeService::class)->getBadgeCounts($user)),
+            'navigationBadges' => fn () => app(NavigationBadgeService::class)->getBadgeCounts($user),
             'flash' => fn () => $this->resolveFlashMessages($request),
         ];
     }

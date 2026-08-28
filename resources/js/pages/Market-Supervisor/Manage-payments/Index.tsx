@@ -59,18 +59,52 @@ export default function ManagePayments() {
         );
     });
 
-    const sortedVendors = [...filteredVendors].sort((a, b) => {
-        if (!filters.alphabeticalSort) {
-            return 0;
-        }
+    const sortedVendors = useMemo(() => {
+        const ratingPriority: Record<string, number> = {
+            good: 3,
+            neutral: 2,
+            bad: 1,
+        };
 
-        const nameA = `${a.first_name} ${a.last_name}`.toLowerCase();
-        const nameB = `${b.first_name} ${b.last_name}`.toLowerCase();
+        const getVendorPaymentScore = (v: VendorPaymentRow) => {
+            return v.active_stalls.reduce(
+                (sum, s) => sum + (s.payments ? s.payments.length : 0),
+                0,
+            );
+        };
 
-        return filters.alphabeticalSort === 'asc'
-            ? nameA.localeCompare(nameB)
-            : nameB.localeCompare(nameA);
-    });
+        return [...filteredVendors].sort((a, b) => {
+            if (filters.alphabeticalSort) {
+                const nameA = `${a.first_name} ${a.last_name}`.toLowerCase();
+                const nameB = `${b.first_name} ${b.last_name}`.toLowerCase();
+
+                return filters.alphabeticalSort === 'asc'
+                    ? nameA.localeCompare(nameB)
+                    : nameB.localeCompare(nameA);
+            }
+
+            // Default Smart Performance Sort: Good Payers first (Top 1, 2, 3), then Neutral, then Bad
+            const priorityA = ratingPriority[a.payer_rating] ?? 0;
+            const priorityB = ratingPriority[b.payer_rating] ?? 0;
+
+            if (priorityA !== priorityB) {
+                return priorityB - priorityA;
+            }
+
+            // Within good payers, rank by total recorded payments count descending
+            if (a.payer_rating === 'good' && b.payer_rating === 'good') {
+                const scoreA = getVendorPaymentScore(a);
+                const scoreB = getVendorPaymentScore(b);
+                if (scoreB !== scoreA) {
+                    return scoreB - scoreA;
+                }
+            }
+
+            const nameA = `${a.first_name} ${a.last_name}`.toLowerCase();
+            const nameB = `${b.first_name} ${b.last_name}`.toLowerCase();
+            return nameA.localeCompare(nameB);
+        });
+    }, [filteredVendors, filters.alphabeticalSort]);
 
     return (
         <>

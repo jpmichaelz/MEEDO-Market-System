@@ -1,4 +1,4 @@
-import { Deferred, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import {
     AlertTriangle,
     FileText,
@@ -7,7 +7,6 @@ import {
 } from 'lucide-react';
 import { route } from 'ziggy-js';
 import { PesoSign } from '@/components/CurrencyIcon';
-import VendorDashboardSkeleton from '@/components/skeletons/vendor/VendorDashboardSkeleton';
 import QuickActionsGrid from './QuickActionsGrid';
 
 interface BillingMetricsGridProps {
@@ -32,8 +31,7 @@ export default function BillingMetricsGrid({
     isApproved,
 }: BillingMetricsGridProps) {
     return (
-        <Deferred data="billing_summary" fallback={<VendorDashboardSkeleton />}>
-            <div className="space-y-4">
+        <div className="space-y-4">
                 {/* 4 Metric Cards */}
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4.5">
                     {/* Card 1: Applications */}
@@ -184,8 +182,7 @@ export default function BillingMetricsGrid({
                         currentStatus={currentStatus}
                         isApproved={isApproved ?? false}
                     />
-                )}
-            </div>
-        </Deferred>
+            )}
+        </div>
     );
 }

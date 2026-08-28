@@ -10,19 +10,24 @@ class DashboardController extends Controller
 {
     public function index(GetOverdueVendorController $getOverdueVendors)
     {
-        $totalRevenue = RentalPayment::sum('amount');
-        $paidPayments = RentalPayment::whereNotNull('payment_date')->count();
-        $partialPayments = RentalPayment::whereNull('payment_date')->count();
+        $paymentStats = RentalPayment::query()
+            ->selectRaw('
+                COALESCE(SUM(amount), 0) as total_revenue,
+                COUNT(CASE WHEN payment_date IS NOT NULL THEN 1 END) as paid_payments,
+                COUNT(CASE WHEN payment_date IS NULL THEN 1 END) as partial_payments
+            ')
+            ->first();
+
         $overduePayments = RentalBill::where('status', 'overdue')->count();
 
         return inertia('Revenue-clerk-collector/Dashboard', [
             'stats' => [
-                'totalRevenue' => $totalRevenue,
-                'paidPayments' => $paidPayments,
-                'partialPayments' => $partialPayments,
+                'totalRevenue' => (float) ($paymentStats->total_revenue ?? 0),
+                'paidPayments' => (int) ($paymentStats->paid_payments ?? 0),
+                'partialPayments' => (int) ($paymentStats->partial_payments ?? 0),
                 'overduePayments' => $overduePayments,
             ],
-            'pendingCollection' => $getOverdueVendors(),
+            'pendingCollection' => fn () => $getOverdueVendors(),
         ]);
     }
 }

@@ -7,6 +7,7 @@ import {
     FileChartPie,
     FileCheck,
     FileText,
+    FileX2,
     LayoutGrid,
     Map,
     PhilippinePeso,
@@ -34,6 +35,11 @@ export interface MenuItem {
     badgeVariant?: 'urgent' | 'warning' | 'default';
 }
 
+export interface MenuGroup {
+    label?: string;
+    items: MenuItem[];
+}
+
 export const defaultSupportMenu: MenuItem[] = [
     { label: 'Activity Logs', href: '/archive', icon: Archive },
     { label: 'Help & Support', href: help().url, icon: CircleHelp },
@@ -46,113 +52,162 @@ export const supportMenus: Record<string, MenuItem[]> = {
     revenue_clerk_collector: defaultSupportMenu,
 };
 
-export const sidebarMenus: Record<string, MenuItem[]> = {
-    head: [
-        { label: 'Dashboard', href: headDashboard().url, icon: LayoutGrid },
+export const sidebarMenuGroups: Record<string, MenuGroup[]> = {
+    market_supervisor: [
         {
-            label: 'Manage Users',
-            href: manageUsers().url,
-            icon: Users2Icon,
-            badgeKey: 'manageUsers',
-            badgeVariant: 'warning',
-            children: [
+            label: 'Overview & Maps',
+            items: [
                 {
-                    label: 'All Users',
-                    href: manageUsers().url,
-                    icon: Users,
+                    label: 'Dashboard',
+                    href: marketSupervisorRoutes.dashboard().url,
+                    icon: LayoutGrid,
                 },
                 {
-                    label: 'Supervisor',
-                    href: manageUsers({ query: { role: 'market_supervisor' } })
-                        .url,
-                    icon: Shield,
+                    label: 'Stall Mapping',
+                    href: '/market-supervisor/stall-mapping',
+                    icon: Map,
                 },
                 {
-                    label: 'RCC',
-                    href: manageUsers({
-                        query: { role: 'revenue_clerk_collector' },
-                    }).url,
-                    icon: CreditCard,
-                },
-                {
-                    label: 'Vendor',
-                    href: manageUsers({ query: { role: 'vendor' } }).url,
-                    icon: Store,
-                },
-                {
-                    label: 'Head',
-                    href: manageUsers({ query: { role: 'head' } }).url,
-                    icon: Crown,
+                    label: 'Reports & Analytics',
+                    href: marketSupervisorRoutes.paymentReports.index().url,
+                    icon: FileChartPie,
                 },
             ],
         },
-        { label: 'Reports & Analytics', href: '/head/reports', icon: FileText },
+        {
+            label: 'Tenancy & Vendors',
+            items: [
+                {
+                    label: 'Manage Vendors',
+                    href: marketSupervisorRoutes.manageVendors.index().url,
+                    icon: UsersIcon,
+                    badgeKey: 'manageVendors',
+                    badgeVariant: 'warning',
+                },
+                {
+                    label: 'Rental Applications',
+                    href: '/market-supervisor/rental-applications',
+                    icon: FileCheck,
+                    badgeKey: 'rentalApplications',
+                    badgeVariant: 'urgent',
+                },
+                {
+                    label: 'Contract Terminations',
+                    href: '/market-supervisor/contract-terminations',
+                    icon: FileX2,
+                    badgeKey: 'contractTerminations',
+                    badgeVariant: 'urgent',
+                },
+            ],
+        },
+        {
+            label: 'Finance & Operations',
+            items: [
+                {
+                    label: 'Payments History',
+                    href: marketSupervisorRoutes.payment.index().url,
+                    icon: PhilippinePeso,
+                    badgeKey: 'paymentTransactions',
+                    badgeVariant: 'urgent',
+                },
+                {
+                    label: 'Maintenance',
+                    href: '/market-supervisor/maintenance-tickets',
+                    icon: Wrench,
+                    badgeKey: 'maintenanceTickets',
+                    badgeVariant: 'warning',
+                },
+            ],
+        },
+    ],
+
+    head: [
+        {
+            label: 'Overview',
+            items: [
+                { label: 'Dashboard', href: headDashboard().url, icon: LayoutGrid },
+                {
+                    label: 'Manage Users',
+                    href: manageUsers().url,
+                    icon: Users2Icon,
+                    badgeKey: 'manageUsers',
+                    badgeVariant: 'warning',
+                    children: [
+                        {
+                            label: 'All Users',
+                            href: manageUsers().url,
+                            icon: Users,
+                        },
+                        {
+                            label: 'Supervisor',
+                            href: manageUsers({ query: { role: 'market_supervisor' } })
+                                .url,
+                            icon: Shield,
+                        },
+                        {
+                            label: 'RCC',
+                            href: manageUsers({
+                                query: { role: 'revenue_clerk_collector' },
+                            }).url,
+                            icon: CreditCard,
+                        },
+                        {
+                            label: 'Vendor',
+                            href: manageUsers({ query: { role: 'vendor' } }).url,
+                            icon: Store,
+                        },
+                        {
+                            label: 'Head',
+                            href: manageUsers({ query: { role: 'head' } }).url,
+                            icon: Crown,
+                        },
+                    ],
+                },
+                { label: 'Reports & Analytics', href: '/head/reports', icon: FileText },
+            ],
+        },
     ],
 
     vendor: [
-        { label: 'Dashboard', href: vendorDashboard().url, icon: LayoutGrid },
-        { label: 'My Stall', href: '/vendor/mystall', icon: ShoppingCart },
-    ],
-
-    market_supervisor: [
         {
-            label: 'Dashboard',
-            href: marketSupervisorRoutes.dashboard().url,
-            icon: LayoutGrid,
-        },
-        {
-            label: 'Manage Vendors',
-            href: marketSupervisorRoutes.manageVendors.index().url,
-            icon: UsersIcon,
-            badgeKey: 'manageVendors',
-            badgeVariant: 'warning',
-        },
-        {
-            label: 'Rental Applications',
-            href: '/market-supervisor/rental-applications',
-            icon: FileCheck,
-            badgeKey: 'rentalApplications',
-            badgeVariant: 'urgent',
-        },
-        {
-            label: 'Maps',
-            href: '/market-supervisor/stall-mapping',
-            icon: Map,
-        },
-        {
-            label: 'Reports & Analytics',
-            href: marketSupervisorRoutes.paymentReports.index().url,
-            icon: FileChartPie,
-        },
-        {
-            label: 'Payments History',
-            href: marketSupervisorRoutes.payment.index().url,
-            icon: PhilippinePeso,
-            badgeKey: 'paymentTransactions',
-            badgeVariant: 'urgent',
-        },
-        {
-            label: 'Maintenance',
-            href: '/market-supervisor/maintenance-tickets',
-            icon: Wrench,
-            badgeKey: 'maintenanceTickets',
-            badgeVariant: 'warning',
+            label: 'Overview',
+            items: [
+                { label: 'Dashboard', href: vendorDashboard().url, icon: LayoutGrid },
+                { label: 'My Stall', href: '/vendor/mystall', icon: ShoppingCart },
+            ],
         },
     ],
 
     revenue_clerk_collector: [
-        { label: 'Dashboard', href: rccDashboard().url, icon: LayoutGrid },
         {
-            label: 'Payment Transaction',
-            href: '/rcc/payment-transaction',
-            icon: FileText,
-            badgeKey: 'paymentTransactions',
-            badgeVariant: 'urgent',
+            label: 'Overview',
+            items: [
+                { label: 'Dashboard', href: rccDashboard().url, icon: LayoutGrid },
+            ],
         },
         {
-            label: 'Payments History',
-            href: '/rcc/payments-history',
-            icon: PhilippinePeso,
+            label: 'Collections & Records',
+            items: [
+                {
+                    label: 'Payment Transaction',
+                    href: '/rcc/payment-transaction',
+                    icon: FileText,
+                    badgeKey: 'paymentTransactions',
+                    badgeVariant: 'urgent',
+                },
+                {
+                    label: 'Payments History',
+                    href: '/rcc/payments-history',
+                    icon: PhilippinePeso,
+                },
+            ],
         },
     ],
 };
+
+export const sidebarMenus: Record<string, MenuItem[]> = Object.fromEntries(
+    Object.entries(sidebarMenuGroups).map(([role, groups]) => [
+        role,
+        groups.flatMap((g) => g.items),
+    ]),
+);

@@ -9,9 +9,12 @@ export interface vendor extends Record<string, unknown> {
     // Stall information from rental_applications and stalls tables
     stall_number?: string;
     stall_status?: string;
+    stall_rental_rate?: number;
+    section_name?: string;
     establishment?: string;
+    application_id?: number;
+    application_created_at?: string;
     rental_status?: string;
-    pending_termination_requests?: number;
     // Fields from vendors table (selected in controller)
     vendor_first_name?: string;
     vendor_last_name?: string;
@@ -47,7 +50,7 @@ export interface vendor extends Record<string, unknown> {
         rejection_reason?: string;
         qr_code?: string | null;
         qr_value?: string | null;
-        loi_uploaded?: boolean;
+        stallRentals?: StallRentalItem[];
         letter_of_intent?: {
             loi_id?: number;
             file_path?: string;
@@ -61,7 +64,39 @@ export interface vendor extends Record<string, unknown> {
             };
         } | null;
     } | null;
+    stallRentals?: StallRentalItem[];
     created_at: string;
+}
+
+export interface StallRentalItem {
+    rental_id: number;
+    vendor_id?: number;
+    stall_id?: number;
+    start_date?: string | null;
+    end_date?: string | null;
+    occupancy_start_date?: string | null;
+    intended_start_date?: string | null;
+    security_deposit_due_at?: string | null;
+    rental_status?: string;
+    monthly_rent?: number | string | null;
+    total_amount?: number | string | null;
+    current_balance?: number | string | null;
+    payment_status?: string | null;
+    termination_request_status?: string | null;
+    stall?: {
+        stall_id?: number;
+        stall_number?: string;
+        status?: string;
+        rental_rate?: number | string | null;
+        establishment?: {
+            id?: number;
+            name?: string;
+        } | null;
+        section?: {
+            section_id?: number;
+            section_name?: string;
+        } | null;
+    } | null;
 }
 
 export interface RentalBill {

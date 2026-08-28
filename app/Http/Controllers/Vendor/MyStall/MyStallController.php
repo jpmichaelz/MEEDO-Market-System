@@ -13,32 +13,15 @@ class MyStallController extends Controller
     //
     public function index()
     {
-
         $user = Auth::user();
-
-        Log::info('MyStallController called', [
-            'authenticated' => $user ? true : false,
-            'user_id' => $user?->user_id,
-        ]);
-
         $vendor = Vendor::where('user_id', $user->user_id)->first();
-
-        Log::info('Vendor lookup result', [
-            'vendor_found' => $vendor ? true : false,
-            'vendor_id' => $vendor?->vendor_id,
-        ]);
 
         $stallsData = [];
 
         if ($vendor) {
-
             $allRentals = $vendor->stallRentals()
-                ->with('stall.section', 'stall.establishment')
+                ->with(['stall.section', 'stall.establishment', 'rentalBills'])
                 ->get();
-
-            Log::info('All rentals lookup', [
-                'total_rentals' => $allRentals->count(),
-            ]);
 
             foreach ($allRentals as $rental) {
                 if ($rental && $rental->stall) {
@@ -65,22 +48,10 @@ class MyStallController extends Controller
                     ];
                 }
             }
-
-            Log::info('Stalls data prepared', [
-                'total_stalls' => count($stallsData),
-            ]);
         }
 
-        Log::info('QR Code debug', [
-            'vendor_exists' => $vendor ? true : false,
-            'qr_code_raw' => $vendor?->qr_code,
-            'qr_code_full' => $vendor && $vendor->qr_code
-                ? asset('storage/qrcodes/'.$vendor->qr_code)
-                : 'NULL - no qr code',
-        ]);
-
         return Inertia::render('Vendor/Stall/MyStall', [
-            'stalls' => Inertia::defer(fn () => $stallsData),
+            'stalls' => $stallsData,
             'qr_code' => $vendor && $vendor->qr_code
                 ? asset('storage/qrcodes/'.$vendor->qr_code)
                 : null,

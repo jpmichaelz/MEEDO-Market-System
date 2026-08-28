@@ -1,98 +1,142 @@
-import { FileText, ShieldAlert, UserCheck } from 'lucide-react';
+import {
+    FileText,
+    KeyRound,
+    Layers,
+    ShieldAlert,
+} from 'lucide-react';
 import React from 'react';
 
 interface ActivityLogsSummaryCardsProps {
     totalCount: number;
     criticalCount: number;
     authCount: number;
+    entityCount?: number;
+    activeQuickFilter?: string;
+    onSelectFilterCard?: (filterType: string) => void;
 }
 
 export const ActivityLogsSummaryCards: React.FC<
     ActivityLogsSummaryCardsProps
-> = ({ totalCount, criticalCount, authCount }) => {
+> = ({
+    totalCount,
+    criticalCount,
+    authCount,
+    entityCount = 0,
+    activeQuickFilter = 'all',
+    onSelectFilterCard,
+}) => {
     const cards = [
         {
             id: 'all',
-            label: 'Total Audit Logs',
+            label: 'Total Logs',
             count: totalCount,
             icon: FileText,
-            bgColor:
-                'bg-blue-100/70 hover:bg-blue-100 dark:bg-blue-950/50 dark:hover:bg-blue-900/50',
-            borderColor: 'border-blue-300/80 dark:border-blue-700/80',
-            textColor: 'text-blue-800 dark:text-blue-300',
-            iconColor: 'text-blue-700 dark:text-blue-300',
-            badgeText: 'All system trails',
-        },
-        {
-            id: 'critical',
-            label: 'Critical / High Alert',
-            count: criticalCount,
-            icon: ShieldAlert,
-            bgColor:
-                'bg-rose-100/70 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/50',
-            borderColor: 'border-rose-300/80 dark:border-rose-700/80',
-            textColor: 'text-rose-800 dark:text-rose-300',
-            iconColor: 'text-rose-700 dark:text-rose-300',
-            badgeText:
-                criticalCount > 0
-                    ? 'Requires attention'
-                    : 'No critical alerts',
-            badgePulse: criticalCount > 0,
+            theme: {
+                active: 'border-blue-500 bg-blue-50/70 dark:bg-blue-950/40 ring-1 ring-blue-500/30',
+                inactive:
+                    'border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#161B26] hover:border-blue-300 dark:hover:border-blue-800',
+                iconBg: 'bg-blue-100/80 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300',
+                text: 'text-slate-900 dark:text-slate-100',
+                badge: 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800/60',
+            },
+            badgeText: 'All trails',
         },
         {
             id: 'auth',
-            label: 'Security & Access',
+            label: 'Security',
             count: authCount,
-            icon: UserCheck,
-            bgColor:
-                'bg-emerald-100/70 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50',
-            borderColor: 'border-emerald-300/80 dark:border-emerald-700/80',
-            textColor: 'text-emerald-800 dark:text-emerald-300',
-            iconColor: 'text-emerald-700 dark:text-emerald-300',
-            badgeText: 'Authentication events',
+            icon: KeyRound,
+            theme: {
+                active: 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40 ring-1 ring-emerald-500/30',
+                inactive:
+                    'border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#161B26] hover:border-emerald-300 dark:hover:border-emerald-800',
+                iconBg: 'bg-emerald-100/80 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300',
+                text: 'text-slate-900 dark:text-slate-100',
+                badge: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60',
+            },
+            badgeText: 'Auth events',
+        },
+        {
+            id: 'critical',
+            label: 'Alerts',
+            count: criticalCount,
+            icon: ShieldAlert,
+            theme: {
+                active: 'border-rose-500 bg-rose-50/70 dark:bg-rose-950/40 ring-1 ring-rose-500/30',
+                inactive:
+                    'border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#161B26] hover:border-rose-300 dark:hover:border-rose-800',
+                iconBg: 'bg-rose-100/80 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300',
+                text: 'text-slate-900 dark:text-slate-100',
+                badge: 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/60',
+            },
+            badgeText:
+                criticalCount > 0
+                    ? `${criticalCount} high alerts`
+                    : 'Zero alerts',
+            badgePulse: criticalCount > 0,
+        },
+        {
+            id: 'mutations',
+            label: 'Mutations',
+            count: entityCount,
+            icon: Layers,
+            theme: {
+                active: 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40 ring-1 ring-indigo-500/30',
+                inactive:
+                    'border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#161B26] hover:border-indigo-300 dark:hover:border-indigo-800',
+                iconBg: 'bg-indigo-100/80 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300',
+                text: 'text-slate-900 dark:text-slate-100',
+                badge: 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800/60',
+            },
+            badgeText: 'Creations/Edits',
         },
     ];
 
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 gap-2.5 sm:gap-3 px-2.5 sm:px-3 py-2 sm:py-2.5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-2 p-2 sm:p-2.5">
             {cards.map((card) => {
                 const IconComponent = card.icon;
+                const isSelected = activeQuickFilter === card.id;
 
                 return (
-                    <div
+                    <button
                         key={card.id}
-                        className={`group relative flex flex-col justify-between p-2.5 sm:p-3 rounded-lg border-2 transition-all duration-200 text-left ${card.bgColor} ${card.borderColor}`}
+                        type="button"
+                        onClick={() =>
+                            onSelectFilterCard && onSelectFilterCard(card.id)
+                        }
+                        className={`group relative flex flex-col justify-between p-2 sm:p-2.5 rounded-xl border text-left transition-all duration-200 cursor-pointer shadow-2xs ${
+                            isSelected ? card.theme.active : card.theme.inactive
+                        }`}
                     >
                         <div className="flex items-center justify-between gap-1">
-                            <span
-                                className={`text-[10px] sm:text-[11px] font-medium tracking-wide uppercase truncate ${card.textColor}`}
-                            >
+                            <span className="text-[9px] sm:text-[10px] font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400 truncate">
                                 {card.label}
                             </span>
                             <div
-                                className={`p-1 rounded-md bg-white/80 dark:bg-slate-900/80 shadow-xs flex-shrink-0 ${card.iconColor}`}
+                                className={`p-1 sm:p-1.5 rounded-lg transition-transform group-hover:scale-105 flex-shrink-0 ${card.theme.iconBg}`}
                             >
-                                <IconComponent className="h-3.5 w-3.5" />
+                                <IconComponent className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                             </div>
                         </div>
 
-                        <div className="mt-1 flex items-baseline justify-between gap-1">
+                        <div className="mt-1 flex items-baseline justify-between gap-1 flex-wrap">
                             <span
-                                className={`text-base sm:text-lg font-medium tracking-tight ${card.textColor}`}
+                                className={`text-base sm:text-lg font-bold tracking-tight ${card.theme.text}`}
                             >
-                                {card.count}
+                                {card.count.toLocaleString()}
                             </span>
 
                             <span
-                                className={`inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full text-[9px] sm:text-[10px] font-medium border truncate ${card.textColor} bg-white/75 dark:bg-slate-900/60 border-current/25`}
+                                className={`inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full text-[8px] sm:text-[9px] font-semibold border truncate max-w-full ${card.theme.badge}`}
                             >
                                 {card.badgePulse && (
-                                    <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
+                                    <span className="w-1 h-1 rounded-full bg-rose-500 animate-pulse flex-shrink-0" />
                                 )}
-                                {card.badgeText}
+                                <span className="truncate">{card.badgeText}</span>
                             </span>
                         </div>
-                    </div>
+                    </button>
                 );
             })}
         </div>

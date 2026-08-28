@@ -1,3 +1,4 @@
+import { memo, useMemo } from 'react';
 import type { Stall } from '../types';
 
 interface OccupancySummaryBarProps {
@@ -7,34 +8,36 @@ interface OccupancySummaryBarProps {
     setActiveStatusFilter: (status: string | null) => void;
 }
 
-export default function OccupancySummaryBar({
+function OccupancySummaryBar({
     stalls,
     occupiedStalls,
     activeStatusFilter,
     setActiveStatusFilter,
 }: OccupancySummaryBarProps) {
     const totalCount = stalls.length;
-    const occupiedSet = new Set(occupiedStalls);
 
-    // Count by status
-    const counts = stalls.reduce(
-        (acc, stall) => {
-            const isOccupied =
-                occupiedSet.has(stall.svg_cell_id) ||
-                stall.status === 'occupied';
-            if (isOccupied) {
-                acc.occupied++;
-            } else if (stall.status === 'maintenance') {
-                acc.maintenance++;
-            } else if (stall.status === 'reserved') {
-                acc.reserved++;
-            } else {
-                acc.available++;
-            }
-            return acc;
-        },
-        { available: 0, occupied: 0, reserved: 0, maintenance: 0 },
-    );
+    // Memoize status counts calculation
+    const counts = useMemo(() => {
+        const occupiedSet = new Set(occupiedStalls);
+        return stalls.reduce(
+            (acc, stall) => {
+                const isOccupied =
+                    occupiedSet.has(stall.svg_cell_id) ||
+                    stall.status === 'occupied';
+                if (isOccupied) {
+                    acc.occupied++;
+                } else if (stall.status === 'maintenance') {
+                    acc.maintenance++;
+                } else if (stall.status === 'reserved') {
+                    acc.reserved++;
+                } else {
+                    acc.available++;
+                }
+                return acc;
+            },
+            { available: 0, occupied: 0, reserved: 0, maintenance: 0 },
+        );
+    }, [stalls, occupiedStalls]);
 
     const occupancyRate =
         totalCount > 0 ? Math.round((counts.occupied / totalCount) * 100) : 0;
@@ -136,3 +139,5 @@ export default function OccupancySummaryBar({
         </div>
     );
 }
+
+export default memo(OccupancySummaryBar);

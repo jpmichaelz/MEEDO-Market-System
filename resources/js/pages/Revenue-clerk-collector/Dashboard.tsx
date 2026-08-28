@@ -75,25 +75,35 @@ function RevenueDashboard({ stats, pendingCollection }: RevenueDashboardProps) {
         <>
             <Head title="Dashboard" />
 
-            <div className="p-1.5 sm:p-2 md:p-2.5 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
+            <div className="p-2 sm:p-3 md:p-4 bg-slate-100 dark:bg-gray-900 transition-colors duration-300 min-h-screen">
                 <div className="mx-auto max-w-[1600px]">
                     <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-xs dark:shadow-xl overflow-hidden transition-colors duration-300">
-                        <div className="p-3 sm:p-4 space-y-3">
-                            <div>
-                                <div className="flex items-center gap-2">
-                                    <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-                                        Hi {first_name}!
-                                    </h1>
-                                    <img
-                                        src="/Images/waving-hand.svg"
-                                        className="w-6 h-6 sm:w-7 sm:h-7"
-                                        alt="Waving hand"
-                                    />
+                        <div className="p-3 sm:p-4 space-y-3 sm:space-y-4">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                                <div>
+                                    <div className="flex items-center gap-2">
+                                        <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+                                            Hi {first_name}!
+                                        </h1>
+                                        <img
+                                            src="/Images/waving-hand.svg"
+                                            className="w-6 h-6 sm:w-7 sm:h-7"
+                                            alt="Waving hand"
+                                        />
+                                    </div>
+                                    <p className="text-xs text-slate-500 dark:text-gray-400 mt-0.5">
+                                        Here's an overview of your market collections today.
+                                    </p>
                                 </div>
-                                <p className="text-xs text-slate-500 dark:text-gray-400 mt-0.5">
-                                    Here's an overview of your market operations
-                                    today and what you need to attend to.
-                                </p>
+
+                                <div className="flex items-center gap-2">
+                                    <a
+                                        href="/rcc/payment-transaction/scan-qr"
+                                        className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors w-full sm:w-auto"
+                                    >
+                                        <span>📷 Scan Stall QR</span>
+                                    </a>
+                                </div>
                             </div>
                             <Metrics
                                 stats={stats}

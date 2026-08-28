@@ -141,7 +141,6 @@ export default function StallMap({
         selectedStall,
         occupiedStalls,
         markerPos,
-        currentScale,
         isLoading,
         error,
         isDrawerOpen,
@@ -164,7 +163,6 @@ export default function StallMap({
         mapRef,
         stallMap,
         svgElementsRef,
-        setCurrentScale,
         clearSelection,
         handleSvgLoad,
         handleFormChange,
@@ -386,8 +384,6 @@ export default function StallMap({
                         <MapContainer
                             mapRef={mapRef}
                             currentMap={currentMap}
-                            currentScale={currentScale}
-                            setCurrentScale={setCurrentScale}
                             handleSvgLoad={handleSvgLoad}
                             markerPos={markerPos}
                             selectedStall={selectedStall}
@@ -455,27 +451,6 @@ export default function StallMap({
                 @keyframes markerPop {
                     0%   { transform: translate(-50%, -80%) scale(0.5); opacity: 0; }
                     100% { transform: translate(-50%, -100%) scale(1);  opacity: 1; }
-                }
-                @keyframes fadeIn {
-                    0% { opacity: 0; transform: translateY(10px); }
-                    100% { opacity: 1; transform: translateY(0); }
-                }
-                @keyframes slideIn {
-                    0% { opacity: 0; transform: translateX(20px); }
-                    100% { opacity: 1; transform: translateX(0); }
-                }
-                @keyframes fadeInDown {
-                    0% { opacity: 0; transform: translateY(-10px); }
-                    100% { opacity: 1; transform: translateY(0); }
-                }
-                .animate-fadeIn {
-                    animation: fadeIn 0.3s ease-out;
-                }
-                .animate-slideIn {
-                    animation: slideIn 0.4s ease-out;
-                }
-                .animate-fadeInDown {
-                    animation: fadeInDown 0.3s ease-out;
                 }
             `}</style>
         </>

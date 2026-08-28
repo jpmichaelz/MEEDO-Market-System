@@ -9,8 +9,8 @@ This document serves as the implementation backlog and tracking roadmap for upco
 - [x] **Task 1**: Maintenance & Stall Incident Ticketing System
 - [ ] **Task 2**: Real-Time Event Broadcasting with Laravel Reverb
 - [ ] **Task 3**: Inertia.js v2 Modern Capabilities Adoption
-- [ ] **Task 4**: Database Indexing & SVG Topology Caching
-- [ ] **Task 5**: Vendor Mobile-First Portal Experience & Digital Pass
+- [x] **Task 4**: Database Indexing & SVG Topology Caching
+- [x] **Task 5**: Vendor Mobile-First Portal Experience & Digital Pass
 - [ ] **Task 6**: UI Polish: Skeletons, Actionable Empty States & Micro-Interactions
 - [ ] **Task 7**: TypeScript Domain Type Centralization
 
@@ -76,13 +76,13 @@ This document serves as the implementation backlog and tracking roadmap for upco
 - **Category**: Database & Backend Optimization
 - **Objective**: Speed up database queries on high-traffic tables and cache static SVG layout data.
 - **Deliverables**:
-    - [ ] **Composite Index Migrations**:
-        - `rental_bills`: Add composite index on `(vendor_id, status, due_date)`.
-        - `stall_rentals`: Add composite index on `(stall_id, status)` and `(vendor_id, status)`.
-        - `rental_applications`: Add composite index on `(application_status, submitted_at)`.
-    - [ ] **SVG Topology Caching**:
+    - [x] **Composite Index Migrations**:
+        - `rental_bills`: Add composite index on `(rental_id, status, due_date)`.
+        - `stall_rentals`: Verified composite indexes on `(stall_id, rental_status)` and `(vendor_id, rental_status)`.
+        - `rental_applications`: Verified composite index on `(application_status, submitted_at)`.
+    - [x] **SVG Topology Caching**:
         - Cache establishment and section SVG stall layouts via `ReferenceDataCacheService`, invalidating only when stalls are structurally added, removed, or renumbered.
-    - [ ] **Eloquent Query Optimization**:
+    - [x] **Eloquent Query Optimization**:
         - Audit controllers and actions to eliminate N+1 queries when loading nested relationships (`bills.payments`, `stalls.section.establishment`).
 
 ---
@@ -92,13 +92,13 @@ This document serves as the implementation backlog and tracking roadmap for upco
 - **Category**: UI / UX & Mobile Optimization
 - **Objective**: Tailor the vendor portal specifically for handheld smartphone use in the field.
 - **Deliverables**:
-    - [ ] **Bottom Navigation Bar**:
+    - [x] **Bottom Navigation Bar**:
         - Add a sticky, thumb-friendly mobile bottom tab bar (Dashboard, My Stalls, Billing, Support).
-    - [ ] **Digital Vendor Pass & QR Modal**:
+    - [x] **Digital Vendor Pass & QR Modal**:
         - Dedicated full-screen high-contrast QR pass displaying vendor identity, registered stall number, and account status for instant scanning by Revenue Collectors.
-    - [ ] **Billing Timeline & Dues Component**:
+    - [x] **Billing Timeline & Dues Component**:
         - Redesign billing view into a clean timeline distinguishing "Paid", "Due Soon", and "Overdue" with semantic badges and quick action buttons.
-    - [ ] **Touch Target Compliance**:
+    - [x] **Touch Target Compliance**:
         - Ensure all interactive buttons, inputs, and tabs maintain at least 44×44px touch targets.
 
 ---

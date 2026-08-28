@@ -17,7 +17,11 @@ interface ApplicationListViewProps {
     setFilters: (filters: Filters) => void;
     onNewApplication: () => void;
     stalls: Stall[];
-    onDeleteApplication: (applicationId: string) => void;
+    onDeleteApplication: (
+        applicationId: string,
+        onSuccess?: () => void,
+    ) => void;
+    isDeleting?: boolean;
 }
 
 type UnifiedApplication = Omit<Application, 'submittedBy'> & {
@@ -27,23 +31,45 @@ type UnifiedApplication = Omit<Application, 'submittedBy'> & {
 
 // Status badge utility using centralized color constants
 const getStatusBadge = (status: string) => {
-    const statusColor = getApplicationStatusColor(status);
-    const labelMap: Record<string, string> = {
-        approved: 'Approved',
-        rejected: 'Rejected',
-        cancelled: 'Cancelled',
-        canceled: 'Cancelled',
-        under_review: 'Under Review',
-        pending: 'Pending',
+    const s = (status || 'pending').toLowerCase();
+    const config = {
+        approved: {
+            classes: 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/80 dark:text-emerald-200 dark:border-emerald-700',
+            dot: 'bg-emerald-500',
+            label: 'Approved',
+        },
+        rejected: {
+            classes: 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950/80 dark:text-rose-200 dark:border-rose-700',
+            dot: 'bg-rose-500',
+            label: 'Rejected',
+        },
+        under_review: {
+            classes: 'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-950/80 dark:text-blue-200 dark:border-blue-700',
+            dot: 'bg-blue-500',
+            label: 'Under Review',
+        },
+        cancelled: {
+            classes: 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950/80 dark:text-rose-200 dark:border-rose-700',
+            dot: 'bg-rose-500',
+            label: 'Cancelled',
+        },
+        pending: {
+            classes: 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-700',
+            dot: 'bg-amber-500',
+            label: 'Pending',
+        },
+    }[s] || {
+        classes: 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-700',
+        dot: 'bg-amber-500',
+        label: 'Pending',
     };
-
-    const label = labelMap[status?.toLowerCase()] || status || 'Pending';
 
     return (
         <span
-            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${statusColor.bg} ${statusColor.text} ${statusColor.border}`}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border shadow-2xs ${config.classes}`}
         >
-            {label}
+            <span className={`w-1.5 h-1.5 rounded-full ${config.dot} ${s === 'approved' ? 'animate-pulse' : ''}`} />
+            {config.label}
         </span>
     );
 };
@@ -73,6 +99,7 @@ export default function ApplicationListView({
     setFilters,
     onNewApplication,
     onDeleteApplication,
+    isDeleting = false,
 }: ApplicationListViewProps) {
     const [viewDetailsDialog, setViewDetailsDialog] = useState<{
         open: boolean;
@@ -81,22 +108,29 @@ export default function ApplicationListView({
 
     const [deleteDialog, setDeleteDialog] = useState<{
         open: boolean;
-        application: UnifiedApplication | null;
+        application: Application | UnifiedApplication | null;
     }>({ open: false, application: null });
+
+    const [isLocalDeleting, setIsLocalDeleting] = useState(false);
 
     const handleViewDetails = (application: Application) => {
         setViewDetailsDialog({ open: true, application });
     };
 
-    const handleDeleteApplication = (application: UnifiedApplication) => {
+    const handleDeleteApplication = (
+        application: Application | UnifiedApplication,
+    ) => {
         setDeleteDialog({ open: true, application });
     };
 
     const handleConfirmDelete = () => {
         if (deleteDialog.application) {
-            onDeleteApplication(deleteDialog.application.id);
+            setIsLocalDeleting(true);
+            onDeleteApplication(deleteDialog.application.id, () => {
+                setDeleteDialog({ open: false, application: null });
+                setIsLocalDeleting(false);
+            });
         }
-        setDeleteDialog({ open: false, application: null });
     };
 
     const filteredApplications = applications.filter((app) => {
@@ -192,14 +226,22 @@ export default function ApplicationListView({
             {/* Delete Confirmation Dialog */}
             <DeleteConfirmation
                 open={deleteDialog.open}
-                onOpenChange={(open) =>
-                    setDeleteDialog({ open, application: null })
-                }
+                onOpenChange={(open) => {
+                    if (!isDeleting && !isLocalDeleting) {
+                        setDeleteDialog({ open, application: null });
+                    }
+                }}
                 onConfirm={handleConfirmDelete}
+                application={deleteDialog.application as Application | null}
                 applicationNumber={
                     deleteDialog.application?.applicationNumber || ''
                 }
                 stallNumber={deleteDialog.application?.stallNumber || ''}
+                stallLocation={deleteDialog.application?.stallLocation || ''}
+                monthlyRent={deleteDialog.application?.monthlyRent}
+                applicationDate={deleteDialog.application?.applicationDate}
+                status={deleteDialog.application?.status}
+                isLoading={isDeleting || isLocalDeleting}
             />
         </>
     );

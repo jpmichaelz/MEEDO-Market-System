@@ -1,148 +1,254 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import {
     Archive,
-    Download,
+    FileSpreadsheet,
     FileText,
-    Filter,
     History,
-    Search,
-    Shield,
+    LayoutList,
+    RefreshCw,
     Trash2,
-    User,
+    UserX,
 } from 'lucide-react';
-import React, { useState } from 'react';
-import { Badge } from '@/components/ui/badge';
+import React, { useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
+
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import type { PageProps } from '@/hooks/use-sidebar-state';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 
-interface LogEntry {
-    id: number;
-    action: string;
-    formatted_action: string;
-    description: string;
-    subject_name?: string;
-    subject_id?: number;
-    user: {
-        id: number;
-        username: string;
-    };
-    created_at: string;
-    action_badge_color: string;
-    is_critical: boolean;
-}
+import { ActivityLogsFilter } from '../ActivityLogs/ActivityLogsFilter';
+import { ActivityLogsSummaryCards } from '../ActivityLogs/ActivityLogsSummaryCards';
+import { ActivityLogsTable } from '../ActivityLogs/ActivityLogsTable';
+import { ActivityTimelineView } from '../ActivityLogs/components/ActivityTimelineView';
+import { LogInspectorSheet } from '../ActivityLogs/components/LogInspectorSheet';
+import { PurgeLogsDialog } from '../ActivityLogs/Dialog/PurgeLogsDialog';
+import type { ActivityLogsPageProps, LogEntry } from '../ActivityLogs/types';
 
-interface FilterOptions {
-    actions: Record<string, string>;
-    subject_types: Array<{ value: string; label: string }>;
-    users: Array<{ value: number; label: string }>;
-}
-
-interface ArchivePageProps {
-    logs?: {
-        data: LogEntry[];
-        current_page: number;
-        last_page: number;
-        per_page: number;
-        total: number;
-        links: Array<{ url: string | null; label: string; active: boolean }>;
-    };
-    filters?: FilterOptions;
-    currentFilters?: {
-        action?: string;
-        subject_type?: string;
-        user_id?: number;
-        start_date?: string;
-        end_date?: string;
-        search?: string;
-    };
-    permissions?: {
-        can_view_all: boolean;
-        can_export: boolean;
-        can_clear_logs: boolean;
-    };
-    [key: string]: unknown;
-}
-
-const breadcrumbs = [
-    { title: 'Archive / Logs', href: '/archive' },
-];
+const breadcrumbs = [{ title: 'Archive & Logs Repository', href: '/archive' }];
 
 export default function ArchiveIndex() {
-    const { props } = usePage<ArchivePageProps>();
-    const logs = props.logs || {
-        data: [],
-        current_page: 1,
-        last_page: 1,
-        per_page: 20,
-        total: 0,
-        links: [],
-    };
-    const filters = props.filters || {
-        actions: {},
-        subject_types: [],
-        users: [],
-    };
-    const currentFilters = props.currentFilters || {};
-    const permissions = props.permissions || {
-        can_view_all: true,
-        can_export: true,
-        can_clear_logs: true,
-    };
+    const { props } = usePage<PageProps & ActivityLogsPageProps>();
+    const { logs, filters, permissions }: ActivityLogsPageProps = props;
 
-    const [activeTab, setActiveTab] = useState<'logs' | 'vendors' | 'applications'>('logs');
-    const [searchTerm, setSearchTerm] = useState(currentFilters.search || '');
-    const [selectedAction, setSelectedAction] = useState(
-        currentFilters.action || '',
-    );
-    const [selectedSubjectType, setSelectedSubjectType] = useState(
-        currentFilters.subject_type || '',
-    );
-    const [selectedUser, setSelectedUser] = useState(
-        currentFilters.user_id?.toString() || '',
-    );
-    const [startDate, setStartDate] = useState(currentFilters.start_date || '');
-    const [endDate, setEndDate] = useState(currentFilters.end_date || '');
+    const [activeTab, setActiveTab] = useState<
+        'logs' | 'vendors' | 'applications'
+    >('logs');
+
+    // Pure React filter state (keeps URL clean as /archive without page reloads)
+    const [searchTerm, setSearchTerm] = useState('');
+    const [selectedAction, setSelectedAction] = useState('');
+    const [selectedSubjectType, setSelectedSubjectType] = useState('');
+    const [selectedUser, setSelectedUser] = useState('');
+    const [startDate, setStartDate] = useState('');
+    const [endDate, setEndDate] = useState('');
     const [showFilters, setShowFilters] = useState(false);
 
-    // Apply filters and redirect
-    const applyFilters = () => {
-        const queryParams = new URLSearchParams();
+    // View mode: 'table' vs 'timeline'
+    const [viewMode, setViewMode] = useState<'table' | 'timeline'>('table');
 
-        if (searchTerm) queryParams.set('search', searchTerm);
-        if (selectedAction) queryParams.set('action', selectedAction);
-        if (selectedSubjectType) queryParams.set('subject_type', selectedSubjectType);
-        if (selectedUser) queryParams.set('user_id', selectedUser);
-        if (startDate) queryParams.set('start_date', startDate);
-        if (endDate) queryParams.set('end_date', endDate);
+    // Selected log for Inspector Sheet
+    const [selectedLog, setSelectedLog] = useState<LogEntry | null>(null);
+    const [isInspectorOpen, setIsInspectorOpen] = useState(false);
 
-        window.location.href = `/archive?${queryParams.toString()}`;
+    // Dialog state for clearing old/all logs
+    const [isClearDialogOpen, setIsClearDialogOpen] = useState(false);
+    const [isExporting, setIsExporting] = useState(false);
+    const [isReloading, setIsReloading] = useState(false);
+
+    // Client-side pagination state
+    const [currentPage, setCurrentPage] = useState(1);
+    const pageSize = 15;
+
+    const rawLogs: LogEntry[] = useMemo(() => {
+        if (Array.isArray(logs)) return logs;
+        return logs?.data || [];
+    }, [logs]);
+
+    const hasActiveFilters = Boolean(
+        searchTerm ||
+        selectedAction ||
+        selectedSubjectType ||
+        selectedUser ||
+        startDate ||
+        endDate,
+    );
+
+    // Dynamic KPI counts across total raw logs
+    const criticalCount = useMemo(
+        () =>
+            rawLogs.filter(
+                (l) =>
+                    l.is_critical ||
+                    ['delete', 'destroy', 'purge', 'terminate'].includes(
+                        (l.action || '').toLowerCase(),
+                    ),
+            ).length,
+        [rawLogs],
+    );
+
+    const authCount = useMemo(
+        () =>
+            rawLogs.filter(
+                (l) =>
+                    (l.action || '').toLowerCase().includes('login') ||
+                    (l.action || '').toLowerCase().includes('logout') ||
+                    (l.action || '').toLowerCase().includes('auth'),
+            ).length,
+        [rawLogs],
+    );
+
+    const entityCount = useMemo(
+        () =>
+            rawLogs.filter(
+                (l) =>
+                    (l.action || '').toLowerCase().includes('create') ||
+                    (l.action || '').toLowerCase().includes('update') ||
+                    (l.action || '').toLowerCase().includes('store') ||
+                    Boolean(l.subject_name),
+            ).length,
+        [rawLogs],
+    );
+
+    // Instant in-memory client-side filtering
+    const filteredLogs = useMemo(() => {
+        return rawLogs.filter((l) => {
+            if (selectedAction && selectedAction !== 'all') {
+                const act = (l.action || '').toLowerCase();
+                const sel = selectedAction.toLowerCase();
+                if (
+                    sel === 'login' &&
+                    !act.includes('login') &&
+                    !act.includes('auth')
+                )
+                    return false;
+                if (
+                    sel === 'delete' &&
+                    !act.includes('delete') &&
+                    !act.includes('purge') &&
+                    !act.includes('destroy') &&
+                    !act.includes('terminate')
+                )
+                    return false;
+                if (
+                    sel === 'create' &&
+                    !act.includes('create') &&
+                    !act.includes('store') &&
+                    !act.includes('register')
+                )
+                    return false;
+                if (
+                    sel === 'update' &&
+                    !act.includes('update') &&
+                    !act.includes('edit') &&
+                    !act.includes('modify')
+                )
+                    return false;
+                if (
+                    !['login', 'delete', 'create', 'update'].includes(sel) &&
+                    act !== sel
+                )
+                    return false;
+            }
+            if (selectedSubjectType && selectedSubjectType !== 'all') {
+                if (l.subject_type !== selectedSubjectType) return false;
+            }
+            if (selectedUser && selectedUser !== 'all') {
+                if (l.user_id?.toString() !== selectedUser.toString())
+                    return false;
+            }
+            if (startDate) {
+                const start = new Date(startDate).setHours(0, 0, 0, 0);
+                const logDate = new Date(l.created_at).getTime();
+                if (logDate < start) return false;
+            }
+            if (endDate) {
+                const end = new Date(endDate).setHours(23, 59, 59, 999);
+                const logDate = new Date(l.created_at).getTime();
+                if (logDate > end) return false;
+            }
+            if (searchTerm && searchTerm.trim() !== '') {
+                const q = searchTerm.toLowerCase();
+                const desc = (l.description || '').toLowerCase();
+                const user = (l.user?.username || '').toLowerCase();
+                const subj = (l.subject_name || '').toLowerCase();
+                const agent = (l.user_agent || '').toLowerCase();
+                return (
+                    desc.includes(q) ||
+                    user.includes(q) ||
+                    subj.includes(q) ||
+                    agent.includes(q)
+                );
+            }
+            return true;
+        });
+    }, [
+        rawLogs,
+        selectedAction,
+        selectedSubjectType,
+        selectedUser,
+        startDate,
+        endDate,
+        searchTerm,
+    ]);
+
+    // Reset pagination when filters change
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [
+        searchTerm,
+        selectedAction,
+        selectedSubjectType,
+        selectedUser,
+        startDate,
+        endDate,
+    ]);
+
+    const totalPages = Math.max(1, Math.ceil(filteredLogs.length / pageSize));
+
+    const paginatedLogs = useMemo(() => {
+        const start = (currentPage - 1) * pageSize;
+        return filteredLogs.slice(start, start + pageSize);
+    }, [filteredLogs, currentPage, pageSize]);
+
+    const paginationLinks = useMemo(() => {
+        const links = [];
+        links.push({
+            url: currentPage > 1 ? '#' : null,
+            label: '&laquo; Prev',
+            active: false,
+            page: Math.max(1, currentPage - 1),
+        });
+
+        for (let i = 1; i <= totalPages; i++) {
+            links.push({
+                url: '#',
+                label: String(i),
+                active: i === currentPage,
+                page: i,
+            });
+        }
+
+        links.push({
+            url: currentPage < totalPages ? '#' : null,
+            label: 'Next &raquo;',
+            active: false,
+            page: Math.min(totalPages, currentPage + 1),
+        });
+        return links;
+    }, [currentPage, totalPages]);
+
+    const paginatedPayload = {
+        data: paginatedLogs,
+        current_page: currentPage,
+        last_page: totalPages,
+        per_page: pageSize,
+        total: filteredLogs.length,
+        from: filteredLogs.length > 0 ? (currentPage - 1) * pageSize + 1 : 0,
+        to: Math.min(currentPage * pageSize, filteredLogs.length),
+        links: paginationLinks,
     };
 
-    // Clear filters
+    // Clear filters in React state
     const clearFilters = () => {
         setSearchTerm('');
         setSelectedAction('');
@@ -150,475 +256,426 @@ export default function ArchiveIndex() {
         setSelectedUser('');
         setStartDate('');
         setEndDate('');
-        window.location.href = '/archive';
+        setCurrentPage(1);
+    };
+
+    // Quick filter click from Summary Cards
+    const handleSelectFilterCard = (cardId: string) => {
+        if (cardId === 'all') {
+            clearFilters();
+        } else if (cardId === 'auth') {
+            setSelectedAction('login');
+        } else if (cardId === 'critical') {
+            setSelectedAction('delete');
+        } else if (cardId === 'mutations') {
+            setSelectedAction('create');
+        }
     };
 
     // Export logs
     const exportLogs = () => {
+        setIsExporting(true);
         const queryParams = new URLSearchParams();
 
         if (searchTerm) queryParams.set('search', searchTerm);
         if (selectedAction) queryParams.set('action', selectedAction);
-        if (selectedSubjectType) queryParams.set('subject_type', selectedSubjectType);
+        if (selectedSubjectType)
+            queryParams.set('subject_type', selectedSubjectType);
         if (selectedUser) queryParams.set('user_id', selectedUser);
         if (startDate) queryParams.set('start_date', startDate);
         if (endDate) queryParams.set('end_date', endDate);
 
+        toast.info('Exporting archive records to CSV...');
         window.location.href = `/activity-logs/export?${queryParams.toString()}`;
+        setTimeout(() => setIsExporting(false), 2000);
     };
 
-    // Clear old logs
-    const clearOldLogs = () => {
-        if (
-            confirm(
-                'Are you sure you want to clear old archive logs? This action cannot be undone.',
-            )
-        ) {
-            const months = prompt(
-                'Enter number of months to keep (e.g., 6 for logs older than 6 months):',
-                '6',
-            );
-            if (months && !isNaN(Number(months))) {
-                fetch('/activity-logs/clear', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN':
-                            document
-                                .querySelector('meta[name="csrf-token"]')
-                                ?.getAttribute('content') || '',
-                    },
-                    body: JSON.stringify({ months: Number(months) }),
-                })
-                    .then((response) => response.json())
-                    .then((data) => {
-                        alert(data.message);
-                        window.location.reload();
-                    })
-                    .catch((error) => {
-                        console.error('Error:', error);
-                        alert('Failed to clear logs');
-                    });
-            }
-        }
+    // Reload from server
+    const handleReload = () => {
+        setIsReloading(true);
+        router.reload({
+            onFinish: () => {
+                setIsReloading(false);
+                toast.success('Archive refreshed');
+            },
+        });
     };
 
-    // Get badge color class
-    const getBadgeColorClass = (color: string) => {
-        const colorMap: Record<string, string> = {
-            green: 'bg-green-100 text-green-800 dark:bg-green-950/40 dark:text-green-300',
-            blue: 'bg-blue-100 text-blue-800 dark:bg-blue-950/40 dark:text-blue-300',
-            red: 'bg-red-100 text-red-800 dark:bg-red-950/40 dark:text-red-300',
-            emerald: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300',
-            gray: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300',
-        };
-        return colorMap[color] || colorMap.gray;
+    // Inspect log handler
+    const handleInspectLog = (log: LogEntry) => {
+        setSelectedLog(log);
+        setIsInspectorOpen(true);
     };
 
     return (
         <>
-            <Head title="Archive & System Logs" />
+            <Head title="Archive & System Repository" />
 
-            <div className="p-1.5 sm:p-2 md:p-2.5 bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-300">
-                <div className="max-w-[1600px] mx-auto space-y-2 md:space-y-2.5">
-                    <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-xs overflow-hidden transition-colors duration-300 p-2.5 sm:p-3">
-                        {/* Header Section */}
-                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-2 mb-2.5">
-                            <div>
-                                <div className="flex items-center gap-2">
-                                    <Archive className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                                    <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
-                                        Archive & Activity Repository
-                                    </h1>
-                                    <span className="rounded-md border border-blue-600/30 bg-blue-600/15 px-2 py-0.5 text-[10px] font-semibold text-blue-800 dark:border-blue-400/40 dark:bg-blue-400/20 dark:text-blue-300">
-                                        System Repository
-                                    </span>
+            <div className="min-h-screen bg-slate-100/70 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1.5 sm:p-2 md:p-2.5 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
+                    {/* Header & Navigation Container */}
+                    <div className="rounded-xl border border-slate-200/90 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-2xs dark:shadow-xl overflow-hidden transition-colors">
+                        <div className="relative border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 px-3 sm:px-4 py-2.5 sm:py-3 transition-colors">
+                            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                                <div>
+                                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                                        <div className="p-1.5 rounded-lg bg-blue-600 text-white shadow-2xs">
+                                            <Archive className="h-3.5 w-3.5" />
+                                        </div>
+                                        <h1 className="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                                            Archive & Activity Repository
+                                        </h1>
+                                        <span className="rounded-md border border-blue-200/90 bg-blue-50 px-1.5 sm:px-2 py-0.2 text-[10px] sm:text-[11px] font-bold text-blue-700 dark:border-blue-800/60 dark:bg-blue-950/50 dark:text-blue-300">
+                                            {rawLogs.length.toLocaleString()}{' '}
+                                            Entries
+                                        </span>
+                                    </div>
+                                    <p className="mt-0.5 text-[11px] sm:text-xs font-normal text-slate-500 dark:text-slate-400">
+                                        Historical audit records, vendor lifecycle trails, and compliance repository.
+                                    </p>
                                 </div>
-                                <p className="mt-0.5 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
-                                    Historical records, deleted vendor accounts, and full audit logs for accountability.
-                                </p>
-                            </div>
 
-                            <div className="flex items-center gap-1.5">
-                                {permissions.can_export && (
+                                <div className="flex items-center gap-1.5 flex-wrap">
                                     <Button
-                                        onClick={exportLogs}
+                                        onClick={handleReload}
                                         variant="outline"
                                         size="sm"
-                                        className="h-7.5 text-xs px-2.5"
+                                        disabled={isReloading}
+                                        className="h-7.5 text-xs px-2.5 font-semibold rounded-lg border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer shadow-2xs"
                                     >
-                                        <Download className="h-3.5 w-3.5 mr-1 text-slate-500" />
-                                        Export CSV
+                                        <RefreshCw
+                                            className={`h-3 w-3 mr-1 text-slate-500 ${
+                                                isReloading
+                                                    ? 'animate-spin'
+                                                    : ''
+                                            }`}
+                                        />
+                                        Refresh
                                     </Button>
-                                )}
-                                {permissions.can_clear_logs && (
-                                    <Button
-                                        onClick={clearOldLogs}
-                                        variant="destructive"
-                                        size="sm"
-                                        className="h-7.5 text-xs px-2.5"
-                                    >
-                                        <Trash2 className="h-3.5 w-3.5 mr-1" />
-                                        Clear History
-                                    </Button>
-                                )}
+
+                                    {permissions.can_export && (
+                                        <Button
+                                            onClick={exportLogs}
+                                            variant="outline"
+                                            size="sm"
+                                            disabled={isExporting}
+                                            className="h-7.5 text-xs px-2.5 font-semibold rounded-lg border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer shadow-2xs"
+                                        >
+                                            <FileSpreadsheet className="h-3 w-3 mr-1 text-emerald-600 dark:text-emerald-400" />
+                                            Export CSV
+                                        </Button>
+                                    )}
+
+                                    {permissions.can_clear_logs && (
+                                        <Button
+                                            onClick={() =>
+                                                setIsClearDialogOpen(true)
+                                            }
+                                            variant="outline"
+                                            size="sm"
+                                            className="h-7.5 text-xs px-2.5 font-semibold rounded-lg bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border-rose-200/90 dark:border-rose-800/60 hover:bg-rose-100 dark:hover:bg-rose-900/40 cursor-pointer shadow-2xs"
+                                        >
+                                            <Trash2 className="h-3 w-3 mr-1" />
+                                            Clear / Purge Archive
+                                        </Button>
+                                    )}
+                                </div>
                             </div>
                         </div>
 
-                        {/* Segmented Navigation Tab Switcher */}
-                        <div className="flex items-center bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-0.5 shadow-xs mb-2.5 w-fit">
-                            <button
-                                onClick={() => setActiveTab('logs')}
-                                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer flex items-center gap-1.5 ${
-                                    activeTab === 'logs'
-                                        ? 'bg-blue-600 text-white shadow-xs'
-                                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                                }`}
-                            >
-                                <History className="w-3.5 h-3.5" />
-                                Audit Activity Logs
-                            </button>
-                            <button
-                                onClick={() => setActiveTab('vendors')}
-                                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer flex items-center gap-1.5 ${
-                                    activeTab === 'vendors'
-                                        ? 'bg-blue-600 text-white shadow-xs'
-                                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                                }`}
-                            >
-                                <User className="w-3.5 h-3.5" />
-                                Archived Vendors
-                            </button>
-                            <button
-                                onClick={() => setActiveTab('applications')}
-                                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer flex items-center gap-1.5 ${
-                                    activeTab === 'applications'
-                                        ? 'bg-blue-600 text-white shadow-xs'
-                                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                                }`}
-                            >
-                                <FileText className="w-3.5 h-3.5" />
-                                Archived Applications
-                            </button>
+                        {/* Navigation Tabs - Horizontal Scrollable on Mobile */}
+                        <div className="px-3 sm:px-4 py-2 border-b border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#161B26] overflow-x-auto no-scrollbar">
+                            <div className="flex items-center bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-0.5 shadow-2xs w-max">
+                                <button
+                                    type="button"
+                                    onClick={() => setActiveTab('logs')}
+                                    className={`px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-bold rounded-md transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+                                        activeTab === 'logs'
+                                            ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-2xs'
+                                            : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                                    }`}
+                                >
+                                    <History className="w-3 h-3" />
+                                    Audit Activity Logs
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setActiveTab('vendors')}
+                                    className={`px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-bold rounded-md transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+                                        activeTab === 'vendors'
+                                            ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-2xs'
+                                            : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                                    }`}
+                                >
+                                    <UserX className="w-3 h-3" />
+                                    Archived Vendors
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setActiveTab('applications')}
+                                    className={`px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-bold rounded-md transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+                                        activeTab === 'applications'
+                                            ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-2xs'
+                                            : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                                    }`}
+                                >
+                                    <FileText className="w-3 h-3" />
+                                    Archived Applications
+                                </button>
+                            </div>
                         </div>
 
-                        {activeTab === 'logs' ? (
-                            <>
-                                {/* Search and Filter Toolbar */}
-                                <Card className="mb-2.5 shadow-none border border-slate-200 dark:border-slate-800">
-                                    <CardHeader className="p-2.5 pb-1">
-                                        <div className="flex justify-between items-center">
-                                            <CardTitle className="text-xs font-semibold uppercase tracking-wide">
-                                                Search & Audit Filters
-                                            </CardTitle>
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                className="h-6 text-xs px-2"
-                                                onClick={() =>
-                                                    setShowFilters(!showFilters)
-                                                }
-                                            >
-                                                <Filter className="h-3 w-3 mr-1" />
-                                                {showFilters ? 'Hide' : 'Show'} Filters
-                                            </Button>
-                                        </div>
-                                    </CardHeader>
-                                    <CardContent className="p-2.5 pt-1">
-                                        <div className="space-y-2">
-                                            <div className="flex items-center gap-1.5">
-                                                <div className="flex-1">
-                                                    <Input
-                                                        type="text"
-                                                        placeholder="Search audit descriptions..."
-                                                        value={searchTerm}
-                                                        onChange={(e) =>
-                                                            setSearchTerm(
-                                                                e.target.value,
-                                                            )
-                                                        }
-                                                        className="w-full h-8 text-xs"
-                                                    />
-                                                </div>
-                                                <Button size="sm" className="h-8 text-xs px-3" onClick={applyFilters}>
-                                                    <Search className="h-3.5 w-3.5 mr-1" />
-                                                    Search
-                                                </Button>
-                                                <Button
-                                                    variant="outline"
-                                                    size="sm"
-                                                    className="h-8 text-xs px-2.5"
-                                                    onClick={clearFilters}
-                                                >
-                                                    Clear
-                                                </Button>
-                                            </div>
-
-                                            {showFilters && (
-                                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                                                    <div>
-                                                        <Label htmlFor="action" className="text-[11px] font-semibold">
-                                                            Action
-                                                        </Label>
-                                                        <Select
-                                                            value={selectedAction}
-                                                            onValueChange={
-                                                                setSelectedAction
-                                                            }
-                                                        >
-                                                            <SelectTrigger className="h-7.5 text-xs">
-                                                                <SelectValue placeholder="Select action" />
-                                                            </SelectTrigger>
-                                                            <SelectContent>
-                                                                <SelectItem value="">
-                                                                    All Actions
-                                                                </SelectItem>
-                                                                {Object.entries(
-                                                                    filters.actions,
-                                                                ).map(
-                                                                    ([value, label]) => (
-                                                                        <SelectItem
-                                                                            key={value}
-                                                                            value={value}
-                                                                        >
-                                                                            {label}
-                                                                        </SelectItem>
-                                                                    ),
-                                                                )}
-                                                            </SelectContent>
-                                                        </Select>
-                                                    </div>
-
-                                                    <div>
-                                                        <Label htmlFor="subject_type" className="text-[11px] font-semibold">
-                                                            Subject Type
-                                                        </Label>
-                                                        <Select
-                                                            value={selectedSubjectType}
-                                                            onValueChange={
-                                                                setSelectedSubjectType
-                                                            }
-                                                        >
-                                                            <SelectTrigger className="h-7.5 text-xs">
-                                                                <SelectValue placeholder="Select type" />
-                                                            </SelectTrigger>
-                                                            <SelectContent>
-                                                                <SelectItem value="">
-                                                                    All Types
-                                                                </SelectItem>
-                                                                {filters.subject_types.map(
-                                                                    (type) => (
-                                                                        <SelectItem
-                                                                            key={
-                                                                                type.value
-                                                                            }
-                                                                            value={
-                                                                                type.value
-                                                                            }
-                                                                        >
-                                                                            {type.label}
-                                                                        </SelectItem>
-                                                                    ),
-                                                                )}
-                                                            </SelectContent>
-                                                        </Select>
-                                                    </div>
-
-                                                    {permissions.can_view_all && (
-                                                        <div>
-                                                            <Label htmlFor="user_id" className="text-[11px] font-semibold">
-                                                                User
-                                                            </Label>
-                                                            <Select
-                                                                value={selectedUser}
-                                                                onValueChange={
-                                                                    setSelectedUser
-                                                                }
-                                                            >
-                                                                <SelectTrigger className="h-7.5 text-xs">
-                                                                    <SelectValue placeholder="Select user" />
-                                                                </SelectTrigger>
-                                                                <SelectContent>
-                                                                    <SelectItem value="">
-                                                                        All Users
-                                                                    </SelectItem>
-                                                                    {filters.users.map(
-                                                                        (user) => (
-                                                                            <SelectItem
-                                                                                key={
-                                                                                    user.value
-                                                                                }
-                                                                                value={user.value.toString()}
-                                                                            >
-                                                                                {
-                                                                                    user.label
-                                                                                }
-                                                                            </SelectItem>
-                                                                        ),
-                                                                    )}
-                                                                </SelectContent>
-                                                            </Select>
-                                                        </div>
-                                                    )}
-
-                                                    <div>
-                                                        <Label htmlFor="start_date" className="text-[11px] font-semibold">
-                                                            Start Date
-                                                        </Label>
-                                                        <Input
-                                                            type="date"
-                                                            id="start_date"
-                                                            value={startDate}
-                                                            onChange={(e) =>
-                                                                setStartDate(
-                                                                    e.target.value,
-                                                                )
-                                                            }
-                                                            className="h-7.5 text-xs"
-                                                        />
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </div>
-                                    </CardContent>
-                                </Card>
-
-                                {/* Activity Logs Table */}
-                                <Card className="shadow-none border border-slate-200 dark:border-slate-800 overflow-hidden">
-                                    <CardContent className="p-0">
-                                        <div className="overflow-x-auto">
-                                            <Table>
-                                                <TableHeader className="bg-slate-50 dark:bg-slate-800/60">
-                                                    <TableRow>
-                                                        <TableHead className="h-8 px-2.5 py-1.5 text-xs font-semibold">
-                                                            Action
-                                                        </TableHead>
-                                                        <TableHead className="h-8 px-2.5 py-1.5 text-xs font-semibold">
-                                                            User / Role
-                                                        </TableHead>
-                                                        <TableHead className="h-8 px-2.5 py-1.5 text-xs font-semibold">
-                                                            Description & Audit Notes
-                                                        </TableHead>
-                                                        <TableHead className="h-8 px-2.5 py-1.5 text-xs font-semibold">
-                                                            Timestamp
-                                                        </TableHead>
-                                                    </TableRow>
-                                                </TableHeader>
-                                                <TableBody>
-                                                    {logs.data.length === 0 ? (
-                                                        <TableRow>
-                                                            <TableCell
-                                                                colSpan={4}
-                                                                className="text-center py-6 text-xs text-slate-500"
-                                                            >
-                                                                No activity logs found in the archive
-                                                            </TableCell>
-                                                        </TableRow>
-                                                    ) : (
-                                                        logs.data.map((log) => (
-                                                            <TableRow
-                                                                key={log.id}
-                                                                className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 text-xs border-b border-slate-100 dark:border-slate-800"
-                                                            >
-                                                                <TableCell className="px-2.5 py-1.5 font-medium">
-                                                                    <div className="flex items-center space-x-1.5">
-                                                                        <div
-                                                                            className={`w-1.5 h-1.5 rounded-full ${
-                                                                                log.is_critical
-                                                                                    ? 'bg-red-500'
-                                                                                    : 'bg-blue-500'
-                                                                            }`}
-                                                                        />
-                                                                        <Badge
-                                                                            variant="outline"
-                                                                            className={`text-[10px] px-1.5 py-0.2 ${getBadgeColorClass(
-                                                                                log.action_badge_color,
-                                                                            )}`}
-                                                                        >
-                                                                            {
-                                                                                log.formatted_action
-                                                                            }
-                                                                        </Badge>
-                                                                    </div>
-                                                                </TableCell>
-                                                                <TableCell className="px-2.5 py-1.5 text-slate-700 dark:text-slate-300">
-                                                                    <div className="flex items-center space-x-1">
-                                                                        <User className="h-3 w-3 text-slate-400" />
-                                                                        <span>
-                                                                            {log.user
-                                                                                ?.username ||
-                                                                                'System'}
-                                                                        </span>
-                                                                    </div>
-                                                                </TableCell>
-                                                                <TableCell className="px-2.5 py-1.5 text-slate-800 dark:text-slate-200 max-w-md truncate">
-                                                                    {log.description}
-                                                                </TableCell>
-                                                                <TableCell className="px-2.5 py-1.5 text-slate-500 text-[11px] whitespace-nowrap">
-                                                                    {new Date(
-                                                                        log.created_at,
-                                                                    ).toLocaleString()}
-                                                                </TableCell>
-                                                            </TableRow>
-                                                        ))
-                                                    )}
-                                                </TableBody>
-                                            </Table>
-                                        </div>
-                                    </CardContent>
-                                </Card>
-
-                                {/* Pagination */}
-                                {logs.total > logs.per_page && (
-                                    <div className="flex items-center justify-between mt-2.5 text-xs text-slate-500">
-                                        <div>
-                                            Showing {logs.data.length} of {logs.total} entries
-                                        </div>
-                                        <div className="flex items-center space-x-1">
-                                            {logs.links.map((link, index) => (
-                                                <Link
-                                                    key={index}
-                                                    href={link.url || '#'}
-                                                    className={`px-2.5 py-1 rounded text-xs transition-colors ${
-                                                        link.active
-                                                            ? 'bg-blue-600 text-white font-medium'
-                                                            : link.url
-                                                              ? 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
-                                                              : 'opacity-50 pointer-events-none'
-                                                    }`}
-                                                    dangerouslySetInnerHTML={{
-                                                        __html: link.label,
-                                                    }}
-                                                />
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-                            </>
-                        ) : activeTab === 'vendors' ? (
-                            <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-6 text-center bg-slate-50/50 dark:bg-slate-900/50">
-                                <Shield className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-                                <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                                    Archived Vendor Directory
-                                </h3>
-                                <p className="text-xs text-slate-500 max-w-md mx-auto mt-1">
-                                    All soft-deleted, deactivated, and terminated vendor contracts are preserved here for auditing.
-                                </p>
-                            </div>
-                        ) : (
-                            <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-6 text-center bg-slate-50/50 dark:bg-slate-900/50">
-                                <FileText className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-                                <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                                    Archived Applications Repository
-                                </h3>
-                                <p className="text-xs text-slate-500 max-w-md mx-auto mt-1">
-                                    Rejected and expired LOI applications and rental requests archived for compliance records.
-                                </p>
-                            </div>
+                        {/* Interactive Summary Cards for Logs Tab */}
+                        {activeTab === 'logs' && (
+                            <ActivityLogsSummaryCards
+                                totalCount={rawLogs.length}
+                                criticalCount={criticalCount}
+                                authCount={authCount}
+                                entityCount={entityCount}
+                                activeQuickFilter={
+                                    selectedAction === 'login'
+                                        ? 'auth'
+                                        : selectedAction === 'delete'
+                                          ? 'critical'
+                                          : selectedAction === 'create'
+                                            ? 'mutations'
+                                            : 'all'
+                                }
+                                onSelectFilterCard={handleSelectFilterCard}
+                            />
                         )}
                     </div>
+
+                    {/* Tab Contents */}
+                    {activeTab === 'logs' ? (
+                        <div className="rounded-xl border border-slate-200/90 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-2xs dark:shadow-xl overflow-hidden transition-colors">
+                            <ActivityLogsFilter
+                                searchTerm={searchTerm}
+                                onSearchChange={setSearchTerm}
+                                selectedAction={selectedAction}
+                                onActionChange={setSelectedAction}
+                                selectedSubjectType={selectedSubjectType}
+                                onSubjectTypeChange={setSelectedSubjectType}
+                                selectedUser={selectedUser}
+                                onUserChange={setSelectedUser}
+                                startDate={startDate}
+                                onStartDateChange={setStartDate}
+                                endDate={endDate}
+                                onEndDateChange={setEndDate}
+                                showFilters={showFilters}
+                                onToggleShowFilters={() =>
+                                    setShowFilters((prev) => !prev)
+                                }
+                                hasActiveFilters={hasActiveFilters}
+                                filters={filters}
+                                canViewAll={permissions.can_view_all}
+                                onApplyFilters={() => {}}
+                                onResetFilters={clearFilters}
+                            />
+
+                            {/* View Mode Bar + Quick Filter Chips */}
+                            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 px-3 py-2 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/20">
+                                <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
+                                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-0.5 flex-shrink-0">
+                                        Filter:
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelectedAction('')}
+                                        className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-all cursor-pointer flex-shrink-0 ${
+                                            !selectedAction
+                                                ? 'bg-blue-600 text-white shadow-2xs'
+                                                : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                        }`}
+                                    >
+                                        All
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setSelectedAction('login')
+                                        }
+                                        className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-all cursor-pointer flex-shrink-0 ${
+                                            selectedAction === 'login'
+                                                ? 'bg-emerald-600 text-white shadow-2xs'
+                                                : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                        }`}
+                                    >
+                                        Auth
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setSelectedAction('create')
+                                        }
+                                        className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-all cursor-pointer flex-shrink-0 ${
+                                            selectedAction === 'create'
+                                                ? 'bg-indigo-600 text-white shadow-2xs'
+                                                : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                        }`}
+                                    >
+                                        Creations
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setSelectedAction('update')
+                                        }
+                                        className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-all cursor-pointer flex-shrink-0 ${
+                                            selectedAction === 'update'
+                                                ? 'bg-blue-600 text-white shadow-2xs'
+                                                : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                        }`}
+                                    >
+                                        Modifications
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setSelectedAction('delete')
+                                        }
+                                        className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-all cursor-pointer flex-shrink-0 ${
+                                            selectedAction === 'delete'
+                                                ? 'bg-rose-600 text-white shadow-2xs'
+                                                : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                        }`}
+                                    >
+                                        Deletions
+                                    </button>
+                                </div>
+
+                                <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-950 p-0.5 rounded-lg border border-slate-200/80 dark:border-slate-800 self-end sm:self-auto flex-shrink-0">
+                                    <button
+                                        type="button"
+                                        onClick={() => setViewMode('table')}
+                                        className={`flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
+                                            viewMode === 'table'
+                                                ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-2xs'
+                                                : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                                        }`}
+                                    >
+                                        <LayoutList className="w-3 h-3" />
+                                        Table
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setViewMode('timeline')}
+                                        className={`flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
+                                            viewMode === 'timeline'
+                                                ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-2xs'
+                                                : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                                        }`}
+                                    >
+                                        <History className="w-3 h-3" />
+                                        Timeline
+                                    </button>
+                                </div>
+                            </div>
+
+                            {viewMode === 'table' ? (
+                                <ActivityLogsTable
+                                    logs={paginatedPayload}
+                                    hasActiveFilters={hasActiveFilters}
+                                    onResetFilters={clearFilters}
+                                    onInspectLog={handleInspectLog}
+                                    onPageChange={(page) =>
+                                        setCurrentPage(page)
+                                    }
+                                />
+                            ) : (
+                                <ActivityTimelineView
+                                    logs={filteredLogs}
+                                    onInspectLog={handleInspectLog}
+                                    hasActiveFilters={hasActiveFilters}
+                                    onResetFilters={clearFilters}
+                                />
+                            )}
+                        </div>
+                    ) : activeTab === 'vendors' ? (
+                        <div className="rounded-xl border border-slate-200/90 dark:border-white/5 bg-white dark:bg-[#161B26] p-6 sm:p-8 text-center shadow-2xs dark:shadow-xl">
+                            <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 w-12 h-12 mx-auto mb-3 flex items-center justify-center border border-blue-200 dark:border-blue-800/60 shadow-2xs">
+                                <UserX className="w-6 h-6" />
+                            </div>
+                            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                                Archived Vendor Directory
+                            </h3>
+                            <p className="text-xs text-slate-500 max-w-md mx-auto mt-1 leading-relaxed">
+                                Terminated contracts, deactivated accounts, and
+                                historical stall leaseholder files are securely
+                                stored here for official records and audit
+                                compliance.
+                            </p>
+                            <div className="mt-4 flex justify-center">
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => {
+                                        setActiveTab('logs');
+                                        setSelectedSubjectType('Stall');
+                                    }}
+                                    className="h-7.5 text-xs font-semibold rounded-lg"
+                                >
+                                    <History className="w-3 h-3 mr-1" />
+                                    View Stall & Vendor Audit Trails
+                                </Button>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="rounded-xl border border-slate-200/90 dark:border-white/5 bg-white dark:bg-[#161B26] p-6 sm:p-8 text-center shadow-2xs dark:shadow-xl">
+                            <div className="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 w-12 h-12 mx-auto mb-3 flex items-center justify-center border border-indigo-200 dark:border-indigo-800/60 shadow-2xs">
+                                <FileText className="w-6 h-6" />
+                            </div>
+                            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                                Archived Applications Repository
+                            </h3>
+                            <p className="text-xs text-slate-500 max-w-md mx-auto mt-1 leading-relaxed">
+                                Preserved Letter of Intent (LOI) filings,
+                                processed rental submissions, and expired lease
+                                requests preserved for municipal compliance.
+                            </p>
+                            <div className="mt-4 flex justify-center">
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => {
+                                        setActiveTab('logs');
+                                        setSelectedSubjectType(
+                                            'RentalApplication',
+                                        );
+                                    }}
+                                    className="h-7.5 text-xs font-semibold rounded-lg"
+                                >
+                                    <History className="w-3 h-3 mr-1" />
+                                    View Rental Application Audit Trails
+                                </Button>
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
+
+            {/* Audit Log Inspector Drawer */}
+            <LogInspectorSheet
+                log={selectedLog}
+                open={isInspectorOpen}
+                onOpenChange={setIsInspectorOpen}
+                onFilterByUser={(userId) => {
+                    setSelectedUser(userId.toString());
+                }}
+                onFilterByAction={(action) => {
+                    setSelectedAction(action);
+                }}
+                canClearLogs={permissions.can_clear_logs}
+                onLogDeleted={handleReload}
+            />
+
+            {/* Purge Logs Dialog */}
+            <PurgeLogsDialog
+                open={isClearDialogOpen}
+                onOpenChange={setIsClearDialogOpen}
+                onSuccess={() => handleReload()}
+                title="Purge & Clear Archive Records"
+            />
         </>
     );
 }

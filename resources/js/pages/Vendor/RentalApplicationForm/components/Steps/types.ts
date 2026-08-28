@@ -40,6 +40,7 @@ export interface StallSelectionStepProps {
 
 export interface ReviewStepProps {
     vendorData?: RentalApplicationData;
+    stalls?: Stall[];
 }
 
 export interface SelectedStallDisplayProps {

@@ -74,6 +74,47 @@ export const ISSUE_TYPE_OPTIONS: IssueTypeOption[] = [
     },
 ];
 
+export const CATEGORY_QUICK_TAGS: Record<TicketIssueType, string[]> = {
+    electrical: [
+        'Power outlet not working',
+        'Sparking wires / outlet',
+        'Breaker tripping frequently',
+        'Stall light broken / flickering',
+    ],
+    plumbing: [
+        'Water leaking under sink',
+        'Faucet is broken / dripping',
+        'Drain is clogged / overflowing',
+        'Water supply cut off',
+    ],
+    roof_leak: [
+        'Ceiling dripping during rain',
+        'Damaged roof sheet above stall',
+        'Water leaking onto merchandise',
+    ],
+    structural: [
+        'Rolling shutter stuck / damaged',
+        'Cracked concrete or wall',
+        'Broken floor tiles / trip hazard',
+        'Damaged stall lock / latch',
+    ],
+    pest_control: [
+        'Rodent activity spotted',
+        'Cockroach / insect infestation',
+        'Pest droppings found',
+    ],
+    cleanliness: [
+        'Garbage pile-up nearby',
+        'Strong foul odor in section',
+        'Drain canal needs cleaning',
+    ],
+    other: [
+        'Broken shelf or fixture',
+        'Safety hazard in walkway',
+        'General repair needed',
+    ],
+};
+
 export const getIssueOption = (type: TicketIssueType): IssueTypeOption => {
     return (
         ISSUE_TYPE_OPTIONS.find((o) => o.value === type) || {
@@ -85,3 +126,4 @@ export const getIssueOption = (type: TicketIssueType): IssueTypeOption => {
         }
     );
 };
+

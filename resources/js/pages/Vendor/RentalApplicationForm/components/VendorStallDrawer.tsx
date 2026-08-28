@@ -48,29 +48,29 @@ export default function VendorStallDrawer({
             <div className="flex flex-col h-full min-h-0 overflow-hidden">
                 {/* Header */}
                 <div
-                    className={`flex items-center justify-between p-4 border-b shadow-sm animate-fadeInDown transition-all duration-300 ${headerTheme.background}`}
+                    className={`flex items-center justify-between p-3.5 sm:p-4 border-b shadow-xs animate-fadeInDown transition-all duration-300 ${headerTheme.background}`}
                 >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2.5 sm:gap-3">
                         {/* Status Icon */}
                         <div
-                            className="flex items-center justify-center w-10 h-10 rounded-lg bg-white/80 dark:bg-black/20 backdrop-blur-sm border-2 transition-all duration-300"
+                            className="flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-white/80 dark:bg-black/20 backdrop-blur-sm border-2 transition-all duration-300"
                             style={{
                                 borderColor:
                                     getStallSvgColors(stall.status)?.stroke ||
                                     getStallSvgColors('available').stroke,
                             }}
                         >
-                            <span className="text-lg">{headerTheme.icon}</span>
+                            <span className="text-base sm:text-lg">{headerTheme.icon}</span>
                         </div>
 
                         <div>
                             <h3
-                                className={`font-bold text-lg ${headerTheme.title}`}
+                                className={`font-bold text-base sm:text-lg ${headerTheme.title}`}
                             >
                                 Stall {stall.stall_number}
                             </h3>
                             <p
-                                className={`text-sm ${headerTheme.subtitle} capitalize`}
+                                className={`text-xs sm:text-sm ${headerTheme.subtitle} capitalize`}
                             >
                                 {isThisStallSelected
                                     ? 'Selected'
@@ -82,7 +82,7 @@ export default function VendorStallDrawer({
                     {/* Close Button */}
                     <button
                         onClick={onClose}
-                        className="p-2 rounded-lg hover:bg-white/20 dark:hover:bg-black/20 transition-colors duration-200"
+                        className="p-1.5 sm:p-2 rounded-lg hover:bg-white/20 dark:hover:bg-black/20 text-gray-600 dark:text-gray-300 transition-colors duration-200 cursor-pointer"
                         aria-label="Close drawer"
                     >
                         <svg
@@ -102,16 +102,16 @@ export default function VendorStallDrawer({
                 </div>
 
                 {/* Content */}
-                <div className="flex-1 overflow-y-auto p-6 space-y-6 animate-fadeIn">
+                <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 sm:space-y-6 animate-fadeIn">
                     {/* Stall Information */}
-                    <div className="space-y-4">
-                        <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-lg border-b pb-2">
+                    <div className="space-y-3 sm:space-y-4">
+                        <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-base sm:text-lg border-b border-gray-200 dark:border-gray-800 pb-2">
                             Stall Information
                         </h4>
 
                         {/* Display SVG stall image based on status */}
                         {hasStallData && (
-                            <div className="mb-4 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
+                            <div className="mb-3 sm:mb-4 p-3 sm:p-4 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
                                 <div className="flex justify-center">
                                     <img
                                         src={getStallStatusSvg(
@@ -119,7 +119,7 @@ export default function VendorStallDrawer({
                                             isOccupied,
                                         )}
                                         alt={`${stall.status} Stall`}
-                                        className="w-full max-h-20 sm:max-h-24 lg:max-h-32 object-contain"
+                                        className="w-full max-h-16 sm:max-h-24 lg:max-h-32 object-contain"
                                     />
                                 </div>
                                 <p className="text-xs text-gray-500 dark:text-gray-400 text-center mt-2 capitalize">
@@ -128,20 +128,20 @@ export default function VendorStallDrawer({
                             </div>
                         )}
 
-                        <div className="grid grid-cols-1 gap-4">
+                        <div className="grid grid-cols-1 gap-2.5 sm:gap-4">
                             {/* Stall Number */}
-                            <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
-                                <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                            <div className="flex items-center justify-between p-2.5 sm:p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                                <span className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400">
                                     Stall Number
                                 </span>
-                                <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                                <span className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100">
                                     {stall.stall_number}
                                 </span>
                             </div>
 
                             {/* Status */}
-                            <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
-                                <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                            <div className="flex items-center justify-between p-2.5 sm:p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                                <span className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400">
                                     Status
                                 </span>
                                 <div className="flex items-center gap-2">
@@ -292,11 +292,11 @@ export default function VendorStallDrawer({
                 </div>
 
                 {/* Footer Actions */}
-                <div className="border-t p-4 bg-gray-50 dark:bg-gray-900 animate-fadeInUp">
-                    <div className="flex gap-3">
+                <div className="border-t p-3 sm:p-4 pb-5 sm:pb-4 bg-gray-50 dark:bg-gray-900 animate-fadeInUp">
+                    <div className="flex gap-2.5 sm:gap-3">
                         <button
                             onClick={onClose}
-                            className="flex-1 px-4 h-12 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-200 font-semibold"
+                            className="flex-1 px-4 h-11 sm:h-12 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-200 font-semibold cursor-pointer text-sm"
                         >
                             Close
                         </button>

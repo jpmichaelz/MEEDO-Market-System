@@ -15,7 +15,8 @@ class RequestTerminationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'termination_reason' => ['required', 'string', 'in:voluntary,non_payment,violation,business_closure,other'],
+            'termination_reason' => ['required', 'string', 'in:voluntary,bankruptcy,business_closure,relocation,personal_reasons,other,non_payment,violation'],
+            'other_reason_details' => ['nullable', 'required_if:termination_reason,other', 'string', 'max:255'],
             'termination_notes' => ['nullable', 'string', 'max:1000'],
         ];
     }
@@ -25,6 +26,8 @@ class RequestTerminationRequest extends FormRequest
         return [
             'termination_reason.required' => 'Please select a reason for requesting contract termination.',
             'termination_reason.in' => 'The selected termination reason is invalid.',
+            'other_reason_details.required_if' => 'Please specify your reason for termination.',
+            'other_reason_details.max' => 'The specified reason must not exceed 255 characters.',
         ];
     }
 }

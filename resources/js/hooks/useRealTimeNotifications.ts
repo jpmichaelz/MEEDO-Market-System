@@ -5,6 +5,7 @@ interface UseRealTimeNotificationsOptions {
     enabled?: boolean;
     pollingInterval?: number;
     showToastOnNew?: boolean;
+    initialCount?: number;
 }
 
 export function useRealTimeNotifications(
@@ -14,11 +15,20 @@ export function useRealTimeNotifications(
         enabled = true,
         pollingInterval = 30000,
         showToastOnNew = true,
+        initialCount = 0,
     } = options;
 
-    const [unreadCount, setUnreadCount] = useState(0);
-    const lastNotificationCount = useRef(0);
-    const hasShownInitialToast = useRef(false);
+    const [unreadCount, setUnreadCount] = useState(initialCount);
+    const lastNotificationCount = useRef(initialCount);
+    const hasShownInitialToast = useRef(initialCount > 0);
+
+    // Synchronize when initialCount changes from server shared props
+    useEffect(() => {
+        if (typeof initialCount === 'number') {
+            setUnreadCount(initialCount);
+            lastNotificationCount.current = initialCount;
+        }
+    }, [initialCount]);
 
     const checkForNewNotifications = useCallback(async () => {
         if (!enabled) return;
@@ -64,17 +74,12 @@ export function useRealTimeNotifications(
     useEffect(() => {
         if (!enabled) return;
 
-        const initial = setTimeout(() => {
-            void checkForNewNotifications();
-        }, 0);
-
         const interval = setInterval(
             checkForNewNotifications,
             pollingInterval,
         );
 
         return () => {
-            clearTimeout(initial);
             clearInterval(interval);
         };
     }, [enabled, pollingInterval, checkForNewNotifications]);

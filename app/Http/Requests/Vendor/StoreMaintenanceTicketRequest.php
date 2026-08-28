@@ -37,6 +37,40 @@ class StoreMaintenanceTicketRequest extends FormRequest
     }
 
     /**
+     * Prepare the data for validation.
+     */
+    protected function prepareForValidation(): void
+    {
+        $issueType = $this->input('issue_type', 'other');
+        $categoryLabels = [
+            'electrical' => 'Electrical Issue',
+            'plumbing' => 'Plumbing / Water Leak',
+            'roof_leak' => 'Roof / Ceiling Leak',
+            'structural' => 'Structural Damage',
+            'pest_control' => 'Pest Control',
+            'cleanliness' => 'Cleanliness Issue',
+            'other' => 'General Maintenance',
+        ];
+        $categoryName = $categoryLabels[$issueType] ?? 'Maintenance Issue';
+
+        $title = $this->input('title');
+        if (empty($title)) {
+            $desc = trim(preg_replace('/\s+/', ' ', (string) $this->input('description', '')));
+            if (!empty($desc)) {
+                $firstSentence = explode('.', $desc)[0];
+                $title = \Illuminate\Support\Str::limit($firstSentence, 60, '...');
+            } else {
+                $title = $categoryName;
+            }
+        }
+
+        $this->merge([
+            'title' => $title,
+            'priority' => $this->input('priority') ?: 'medium',
+        ]);
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
@@ -64,7 +98,7 @@ class StoreMaintenanceTicketRequest extends FormRequest
             'issue_type.required' => 'Please select an issue category.',
             'issue_type.in' => 'Invalid issue category selected.',
             'title.required' => 'Please provide a short summary of the issue.',
-            'description.required' => 'Please provide detailed information about the issue.',
+            'description.required' => 'Please describe the issue.',
             'photo.image' => 'The uploaded file must be an image.',
             'photo.mimes' => 'The image must be a file of type: jpeg, png, jpg, webp.',
             'photo.max' => 'The image size cannot exceed 5MB.',

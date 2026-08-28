@@ -24,6 +24,12 @@ class ActivityLog extends Model
         'updated_at' => 'datetime',
     ];
 
+    protected $appends = [
+        'formatted_action',
+        'action_badge_color',
+        'subject_name',
+    ];
+
     /**
      * Get the user that performed the activity.
      */

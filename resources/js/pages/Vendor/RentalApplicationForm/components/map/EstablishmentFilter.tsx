@@ -10,8 +10,8 @@ export default function EstablishmentFilter({
     availableEstablishments,
 }: EstablishmentFilterProps) {
     return (
-        <div className="relative min-w-[170px] sm:min-w-[200px]">
-            <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-gray-400">
+        <div className="relative w-full sm:w-auto sm:min-w-[190px] md:min-w-[210px]">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400 dark:text-gray-500">
                 <svg
                     className="w-4 h-4"
                     fill="none"
@@ -30,7 +30,7 @@ export default function EstablishmentFilter({
                 id="establishment-filter"
                 value={selectedEstablishment}
                 onChange={(e) => setSelectedEstablishment(e.target.value)}
-                className="w-full pl-8 pr-7 py-2 h-9 text-xs sm:text-sm bg-white dark:bg-gray-800 border border-gray-300/80 dark:border-gray-600/80 text-gray-800 dark:text-gray-200 font-medium rounded-lg shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-500/80 focus:border-blue-500 transition-all duration-200 appearance-none cursor-pointer"
+                className="w-full pl-9 pr-8 py-2 h-10 sm:h-9 text-xs sm:text-sm bg-white dark:bg-gray-800 border border-gray-300/80 dark:border-gray-600/80 text-gray-800 dark:text-gray-200 font-medium rounded-lg shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-500/80 focus:border-blue-500 transition-all duration-200 appearance-none cursor-pointer"
             >
                 <option value="all">All Establishments</option>
                 {availableEstablishments.map((establishment: string) => (
@@ -41,7 +41,7 @@ export default function EstablishmentFilter({
                     </option>
                 ))}
             </select>
-            <div className="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none text-gray-400">
+            <div className="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none text-gray-400 dark:text-gray-500">
                 <svg
                     className="w-3.5 h-3.5"
                     fill="none"

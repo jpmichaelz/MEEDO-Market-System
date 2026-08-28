@@ -97,17 +97,6 @@ export function ViewVendorModal({
             .join('');
     }, [fullName]);
 
-    const hasPendingTermination =
-        (vendor?.pending_termination_requests ?? 0) > 0 ||
-        !!(vendor as any)?.pending_termination_request;
-
-    // Auto-switch to stalls tab when vendor has a pending contract termination request
-    useEffect(() => {
-        if (open && hasPendingTermination) {
-            setActiveTab('stalls');
-        }
-    }, [open, hasPendingTermination]);
-
     const resetOnClose = useCallback(
         (newOpen: boolean) => {
             onOpenChange(newOpen);
@@ -166,10 +155,10 @@ export function ViewVendorModal({
                 key: 'stalls' as const,
                 label: 'Stalls',
                 icon: <Store size={11} />,
-                badge: hasPendingTermination,
+                badge: false,
             },
         ],
-        [hasPendingTermination],
+        [],
     );
 
     return (

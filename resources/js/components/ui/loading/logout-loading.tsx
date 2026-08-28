@@ -40,10 +40,8 @@ export const LogoutLoading: React.FC<LogoutLoadingProps> = ({
             }
         });
 
-        const removeFinishListener = router.on('finish', (event) => {
-            if (event.detail.visit.cancelled || event.detail.visit.interrupted) {
-                setIsAutoLoading(false);
-            }
+        const removeFinishListener = router.on('finish', () => {
+            setIsAutoLoading(false);
         });
 
         const removeCancelListener = router.on('cancel', () => setIsAutoLoading(false));

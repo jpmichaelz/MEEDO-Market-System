@@ -110,9 +110,9 @@ function StatusPill({ status }: { status?: string }) {
 
     return (
         <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${cfg.bg} ${cfg.text}`}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold shadow-2xs ${cfg.bg} ${cfg.text}`}
         >
-            <span className={`h-1.5 w-1.5 rounded-full ${cfg.dot}`} />
+            <span className={`h-1.5 w-1.5 rounded-full ${cfg.dot} ${s === 'approved' ? 'animate-pulse' : ''}`} />
             {cfg.label}
         </span>
     );

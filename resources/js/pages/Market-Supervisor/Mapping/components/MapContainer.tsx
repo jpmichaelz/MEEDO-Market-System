@@ -9,8 +9,8 @@ import ZoomControls from './ZoomControls';
 interface MapContainerProps {
     mapRef: React.RefObject<HTMLDivElement | null>;
     currentMap: string;
-    currentScale: number;
-    setCurrentScale: (scale: number) => void;
+    currentScale?: number;
+    setCurrentScale?: (scale: number) => void;
     handleSvgLoad: (e: React.SyntheticEvent<HTMLObjectElement>) => void;
     markerPos?: MarkerPosition | null;
     selectedStall?: string | null;
@@ -33,8 +33,6 @@ interface MapContainerProps {
 export default function MapContainer({
     mapRef,
     currentMap,
-    currentScale,
-    setCurrentScale,
     handleSvgLoad,
     markerPos,
     selectedStall,
@@ -50,30 +48,10 @@ export default function MapContainer({
     const mapKey = `${currentMap}-${initialScale}`;
     const internalTransformRef = useRef<ReactZoomPanPinchContentRef | null>(null);
     const activeTransformRef = transformComponentRef || internalTransformRef;
-    const [isFullscreen, setIsFullscreen] = useState(false);
-
-    const toggleFullscreen = () => {
-        setIsFullscreen(!isFullscreen);
-    };
-
-    // Close fullscreen mode when user presses the Escape (Esc) key
-    useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape' && isFullscreen) {
-                setIsFullscreen(false);
-            }
-        };
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isFullscreen]);
 
     return (
         <div
-            className={`bg-slate-100 dark:bg-gray-950 relative overflow-hidden transition-all duration-300 flex-1 flex ${
-                isFullscreen
-                    ? 'fixed inset-0 z-50 w-screen h-screen'
-                    : 'w-full h-full'
-            }`}
+            className="bg-slate-100 dark:bg-gray-950 relative overflow-hidden w-full h-full flex-1 flex"
             ref={mapRef}
         >
             {/* Map Area (Full Width 100%) */}
@@ -89,17 +67,12 @@ export default function MapContainer({
                     doubleClick={{ disabled: true }}
                     panning={{ velocityDisabled: true }}
                     alignmentAnimation={{ animationTime: 200 }}
-                    onTransformed={(_ref, state) =>
-                        setCurrentScale(state.scale)
-                    }
                 >
                     <>
                         <ZoomControls
-                            scale={currentScale}
+                            initialScale={initialScale}
                             minScale={minScale}
                             maxScale={maxScale}
-                            isFullscreen={isFullscreen}
-                            toggleFullscreen={toggleFullscreen}
                         />
 
                         {/* Floating Collapsible Legend in Bottom-Left */}

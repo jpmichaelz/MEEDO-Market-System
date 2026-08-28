@@ -13,6 +13,7 @@ class RentalApplicationObserver
     public function saved(RentalApplication $rentalApplication): void
     {
         $this->clearBadgeCache();
+        app(\App\Services\Cache\ReferenceDataCacheService::class)->clearStallMapping();
     }
 
     /**
@@ -21,6 +22,7 @@ class RentalApplicationObserver
     public function deleted(RentalApplication $rentalApplication): void
     {
         $this->clearBadgeCache();
+        app(\App\Services\Cache\ReferenceDataCacheService::class)->clearStallMapping();
     }
 
     /**

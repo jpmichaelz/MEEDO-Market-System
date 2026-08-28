@@ -1,6 +1,6 @@
+import SystemLogo from '@/pages/Landing-Page/SystemLogo';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useEffect } from 'react';
-import SystemLogo from '@/pages/Landing-Page/SystemLogo';
 
 interface LoginProcessingProps {
     processing?: boolean;

@@ -21,29 +21,22 @@ class ActivityLogController extends Controller
         $userRole = is_string($user->role) ? UserRole::from($user->role) : $user->role;
 
         // Build query with role-based filtering
-        $query = ActivityLog::with(['user'])
+        $logs = ActivityLog::with(['user:user_id,username,role'])
             ->forUserRole($userRole)
-            ->latest('created_at');
+            ->latest('created_at')
+            ->take(500)
+            ->get();
 
-        // Apply filters
-        $query = $this->applyFilters($query, $request);
-
-        // Get filter options BEFORE pagination
+        // Get filter options
         $filters = $this->getFilterOptions($userRole);
 
-        // Get paginated results
-        $logs = $query->paginate(20)->withQueryString();
-
         return Inertia::render('ActivityLogs/Index', [
-            'logs' => $logs,
+            'logs' => fn () => $logs,
             'filters' => $filters,
-            'currentFilters' => $request->only([
-                'action', 'subject_type', 'user_id', 'start_date', 'end_date', 'search',
-            ]),
             'permissions' => [
                 'can_view_all' => $userRole === UserRole::HEAD,
                 'can_export' => in_array($userRole, [UserRole::HEAD, UserRole::SUPERVISOR]),
-                'can_clear_logs' => $userRole === UserRole::HEAD,
+                'can_clear_logs' => in_array($userRole, [UserRole::HEAD, UserRole::SUPERVISOR]),
             ],
         ]);
     }
@@ -56,27 +49,21 @@ class ActivityLogController extends Controller
         $user = $request->user();
         $userRole = is_string($user->role) ? UserRole::from($user->role) : $user->role;
 
-        $query = ActivityLog::with(['user'])
+        $logs = ActivityLog::with(['user:user_id,username,role'])
             ->forUserRole($userRole)
-            ->latest('created_at');
+            ->latest('created_at')
+            ->take(500)
+            ->get();
 
-        $query = $this->applyFilters($query, $request);
-
-        // Get filter options BEFORE pagination
         $filters = $this->getFilterOptions($userRole);
 
-        $logs = $query->paginate(20)->withQueryString();
-
         return Inertia::render('Archive/Index', [
-            'logs' => $logs,
+            'logs' => fn () => $logs,
             'filters' => $filters,
-            'currentFilters' => $request->only([
-                'action', 'subject_type', 'user_id', 'start_date', 'end_date', 'search',
-            ]),
             'permissions' => [
                 'can_view_all' => $userRole === UserRole::HEAD,
                 'can_export' => in_array($userRole, [UserRole::HEAD, UserRole::SUPERVISOR]),
-                'can_clear_logs' => $userRole === UserRole::HEAD,
+                'can_clear_logs' => in_array($userRole, [UserRole::HEAD, UserRole::SUPERVISOR]),
             ],
         ]);
     }
@@ -124,7 +111,7 @@ class ActivityLogController extends Controller
     /**
      * Export activity logs to CSV/Excel.
      */
-    public function export(Request $request): JsonResponse
+    public function export(Request $request): \Symfony\Component\HttpFoundation\Response
     {
         $user = $request->user();
         $userRole = is_string($user->role) ? UserRole::from($user->role) : $user->role;
@@ -179,25 +166,56 @@ class ActivityLogController extends Controller
     }
 
     /**
-     * Clear old activity logs.
+     * Clear / permanently delete activity logs.
      */
     public function clear(Request $request): JsonResponse
     {
         $user = $request->user();
         $userRole = is_string($user->role) ? UserRole::from($user->role) : $user->role;
 
-        // Only Head role can clear logs
-        if ($userRole !== UserRole::HEAD) {
+        // Head and Market Supervisor roles can clear logs
+        if (! in_array($userRole, [UserRole::HEAD, UserRole::SUPERVISOR])) {
             return response()->json(['error' => 'Unauthorized'], 403);
         }
 
-        $months = $request->input('months', 6); // Default to 6 months
-        $cutoffDate = now()->subMonths($months);
+        $logId = $request->input('log_id');
+        if ($logId) {
+            $log = ActivityLog::find($logId);
+            if ($log) {
+                $log->delete();
+                return response()->json([
+                    'message' => 'Activity log entry permanently deleted.',
+                ]);
+            }
+            return response()->json(['error' => 'Log record not found.'], 404);
+        }
+
+        $scope = $request->input('scope');
+        $all = $request->boolean('all');
+
+        if ($all || $scope === 'all') {
+            $deletedCount = ActivityLog::query()->delete();
+            return response()->json([
+                'message' => "Permanently deleted all {$deletedCount} activity & archive log entries.",
+            ]);
+        }
+
+        $days = $request->input('days');
+        if ($days !== null && (int) $days > 0) {
+            $cutoffDate = now()->subDays((int) $days);
+            $deletedCount = ActivityLog::where('created_at', '<', $cutoffDate)->delete();
+            return response()->json([
+                'message' => "Permanently deleted {$deletedCount} log entries older than {$days} days.",
+            ]);
+        }
+
+        $months = $request->input('months', 6);
+        $cutoffDate = now()->subMonths((int) $months);
 
         $deletedCount = ActivityLog::where('created_at', '<', $cutoffDate)->delete();
 
         return response()->json([
-            'message' => "Deleted {$deletedCount} activity logs older than {$months} months",
+            'message' => "Permanently deleted {$deletedCount} activity logs older than {$months} months.",
         ]);
     }
 

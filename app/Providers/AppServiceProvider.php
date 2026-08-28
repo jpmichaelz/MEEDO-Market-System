@@ -16,6 +16,7 @@ use App\Observers\LetterOfIntentObserver;
 use App\Observers\ReferenceDataObserver;
 use App\Observers\RentalApplicationObserver;
 use App\Observers\RentalBillObserver;
+use App\Observers\StallObserver;
 use App\Observers\StallRentalObserver;
 use App\Observers\VendorObserver;
 use App\Services\ActivityLogCleanupService;
@@ -77,6 +78,7 @@ class AppServiceProvider extends ServiceProvider
         Vendor::observe(DashboardCacheObserver::class);
         Vendor::observe(VendorObserver::class);
         Stall::observe(DashboardCacheObserver::class);
+        Stall::observe(StallObserver::class);
         RentalPayment::observe(DashboardCacheObserver::class);
         StallRental::observe(StallRentalObserver::class);
 

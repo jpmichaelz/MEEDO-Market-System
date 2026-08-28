@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Head, router } from '@inertiajs/react';
+import React, { useMemo, useState } from 'react';
+import { Head } from '@inertiajs/react';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type {
     BreadcrumbItem,
@@ -14,21 +14,17 @@ import { ReportMaintenanceModal } from './components/ReportMaintenanceModal';
 import { PhotoLightboxModal } from './components/PhotoLightboxModal';
 
 interface Props {
-    tickets: {
-        data: MaintenanceTicket[];
-        links: Array<{ url: string | null; label: string; active: boolean }>;
-        current_page: number;
-        last_page: number;
-        total: number;
-    };
+    tickets:
+        | {
+              data: MaintenanceTicket[];
+              links?: Array<{ url: string | null; label: string; active: boolean }>;
+              current_page?: number;
+              last_page?: number;
+              total?: number;
+          }
+        | MaintenanceTicket[];
     counts: MaintenanceCounts;
     rentedStalls: MaintenanceStall[];
-    filters: {
-        status?: string;
-        priority?: string;
-        issue_type?: string;
-        search?: string;
-    };
 }
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -40,27 +36,75 @@ function VendorMaintenanceIndex({
     tickets,
     counts,
     rentedStalls,
-    filters,
 }: Props) {
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [previewPhotoUrl, setPreviewPhotoUrl] = useState<string | null>(null);
-    const [searchQuery, setSearchQuery] = useState(filters.search || '');
+
+    // Pure local React filter state (keeps URL clean as /vendor/maintenance-tickets)
+    const [filters, setFilters] = useState({
+        status: 'all',
+        priority: 'all',
+        search: '',
+    });
 
     const handleFilterChange = (key: string, value: string) => {
-        router.get(
-            '/vendor/maintenance-tickets',
-            { ...filters, [key]: value, page: 1 },
-            { preserveState: true, preserveScroll: true }
-        );
+        setFilters((prev) => ({
+            ...prev,
+            [key]: value,
+        }));
     };
 
     const handleSearchSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        handleFilterChange('search', searchQuery);
     };
 
-    const handlePageChange = (url: string) => {
-        router.get(url, {}, { preserveScroll: true, preserveState: true });
+    // Extract raw tickets list
+    const rawTickets: MaintenanceTicket[] = useMemo(() => {
+        if (Array.isArray(tickets)) return tickets;
+        return tickets?.data || [];
+    }, [tickets]);
+
+    // Instant in-memory client-side filtering
+    const filteredTickets = useMemo(() => {
+        return rawTickets.filter((ticket) => {
+            if (
+                filters.status &&
+                filters.status !== 'all' &&
+                (ticket.status || '').toLowerCase() !== filters.status.toLowerCase()
+            ) {
+                return false;
+            }
+            if (
+                filters.priority &&
+                filters.priority !== 'all' &&
+                (ticket.priority || '').toLowerCase() !== filters.priority.toLowerCase()
+            ) {
+                return false;
+            }
+            if (filters.search && filters.search.trim() !== '') {
+                const q = filters.search.toLowerCase();
+                const ticketNum = (ticket.ticket_number || '').toLowerCase();
+                const title = (ticket.title || '').toLowerCase();
+                const stallNum = (ticket.stall?.stall_number || '').toLowerCase();
+                const issueType = (ticket.issue_type || '').toLowerCase();
+
+                return (
+                    ticketNum.includes(q) ||
+                    title.includes(q) ||
+                    stallNum.includes(q) ||
+                    issueType.includes(q)
+                );
+            }
+            return true;
+        });
+    }, [rawTickets, filters]);
+
+    const ticketListPayload = {
+        data: filteredTickets,
+        links: [],
+        current_page: 1,
+        last_page: 1,
+        total: filteredTickets.length,
     };
 
     return (
@@ -73,8 +117,10 @@ function VendorMaintenanceIndex({
                     <MaintenanceHeader
                         counts={counts}
                         rentedStalls={rentedStalls}
-                        currentStatusFilter={filters.status || 'all'}
-                        onStatusFilterChange={(status) => handleFilterChange('status', status)}
+                        currentStatusFilter={filters.status}
+                        onStatusFilterChange={(status) =>
+                            handleFilterChange('status', status)
+                        }
                         onOpenCreateModal={() => setIsCreateOpen(true)}
                     />
 
@@ -82,18 +128,20 @@ function VendorMaintenanceIndex({
                     <MaintenanceFilters
                         statusFilter={filters.status}
                         priorityFilter={filters.priority}
-                        searchQuery={searchQuery}
-                        onSearchQueryChange={setSearchQuery}
+                        searchQuery={filters.search}
+                        onSearchQueryChange={(query) =>
+                            handleFilterChange('search', query)
+                        }
                         onSearchSubmit={handleSearchSubmit}
                         onFilterChange={handleFilterChange}
                     />
 
-                    {/* Tickets List & Pagination */}
+                    {/* Tickets List */}
                     <MaintenanceTicketList
-                        tickets={tickets}
+                        tickets={ticketListPayload}
                         rentedStalls={rentedStalls}
                         filters={filters}
-                        onPageChange={handlePageChange}
+                        onPageChange={() => {}}
                         onOpenCreateModal={() => setIsCreateOpen(true)}
                         onPreviewPhoto={(url) => setPreviewPhotoUrl(url)}
                     />

@@ -493,15 +493,6 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                                         >
                                             <Eye className="h-3.5 w-3.5 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4" />
                                         </Button>
-                                        {(vendor.pending_termination_requests ??
-                                            0) > 0 && (
-                                            <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-rose-500 text-[8px] font-bold text-white ring-2 ring-white dark:ring-slate-900 animate-pulse pointer-events-none">
-                                                {(vendor.pending_termination_requests ??
-                                                    0) > 9
-                                                    ? '9+'
-                                                    : vendor.pending_termination_requests}
-                                            </span>
-                                        )}
                                     </div>
                                 </TooltipTrigger>
                                 <TooltipContent side="top">

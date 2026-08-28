@@ -1,4 +1,4 @@
-import { Deferred, Head, router, usePage } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import axios from 'axios';
 import React, { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -13,7 +13,6 @@ import { RentalApplicationSummaryCards } from './RentalApplicationSummaryCards';
 import RentalApplicationTableList from './RentalApplicationTableList';
 import type { RentalApplication } from './types';
 import { ViewRentalDetailsModal } from './ViewRentalDetailsModal';
-
 
 const breadcrumbs = [
     {
@@ -169,26 +168,33 @@ function RentalApplicationsIndex() {
         return filtered;
     }, [applications, filters, conflictStallIds]);
 
+    const [processingApplicationIds, setProcessingApplicationIds] = useState<
+        number[]
+    >([]);
+
     const handleToggleApproval = (
         application: RentalApplication,
         checked: boolean,
         occupancyStartDate?: string,
         notes?: string,
     ) => {
+        const targetId = application.application_id;
         const newStatus = checked ? 'approved' : 'pending';
 
-        console.log('Toggling approval:', {
-            applicationId: application.application_id,
-            currentStatus: application.application_status,
-            newStatus: newStatus,
-            checked: checked,
-            occupancyStartDate,
-            notes,
-        });
+        // 1. Instant Optimistic UI update: switch turns green immediately
+        const prevApplications = [...applications];
+        setApplications((prev) =>
+            prev.map((app) =>
+                app.application_id === targetId
+                    ? { ...app, application_status: newStatus }
+                    : app,
+            ),
+        );
+        setProcessingApplicationIds((prev) => [...prev, targetId]);
 
         // Prepare request data
         const requestData: any = {
-            application_id: application.application_id,
+            application_id: targetId,
             application_status: newStatus,
         };
 
@@ -203,31 +209,25 @@ function RentalApplicationsIndex() {
         let notificationSent = false;
         if (checked && application.application_status !== 'approved') {
             notificationSent = true;
-            console.log('Sending notification to vendor:', {
-                application_id: application.application_id,
-                vendor_id: application.vendor_id,
-                type: 'application_approved',
-                title: 'Application Approved!',
-                message: `Your rental application for stall ${application.stall?.stall_number || 'N/A'} has been approved!`,
-            });
         }
 
         router.patch(
-            route(
-                'market-supervisor.rental-applications.update',
-                application.application_id,
-            ),
+            route('market-supervisor.rental-applications.update', targetId),
             requestData,
             {
+                preserveState: true,
+                preserveScroll: true,
                 onSuccess: () => {
+                    setProcessingApplicationIds((prev) =>
+                        prev.filter((id) => id !== targetId),
+                    );
+
                     if (notificationSent) {
-                        // Use axios instead of router.post() because this endpoint
-                        // returns plain JSON (not an Inertia response).
                         axios
                             .post(
                                 route('notifications.send-vendor-notification'),
                                 {
-                                    application_id: application.application_id,
+                                    application_id: targetId,
                                     vendor_id: application.vendor_id,
                                     type: 'application_approved',
                                     title: 'Application Approved!',
@@ -244,18 +244,18 @@ function RentalApplicationsIndex() {
                     toast.success(
                         `Application ${newStatus === 'approved' ? 'approved' : 'set to pending'}`,
                     );
-                    setApplications((prev) =>
-                        prev.map((app) =>
-                            app.application_id === application.application_id
-                                ? { ...app, application_status: newStatus }
-                                : app,
-                        ),
-                    );
-                    console.log('Application updated successfully');
                     router.reload({ only: ['navigationBadges'] });
                 },
                 onError: (errors) => {
+                    setProcessingApplicationIds((prev) =>
+                        prev.filter((id) => id !== targetId),
+                    );
+                    // Rollback to previous state on failure
+                    setApplications(prevApplications);
                     console.error('Update failed - errors:', errors);
+                    toast.error(
+                        'Failed to update application status. Changes reverted.',
+                    );
                 },
             },
         );
@@ -325,22 +325,20 @@ function RentalApplicationsIndex() {
                         />
 
                         <div className="p-2.5 sm:p-3 md:p-3.5">
-                            <Deferred
-                                data="initialApplications"
-                                fallback={<ApplicationsListSkeleton />}
-                            >
-                                <RentalApplicationTableList
-                                    applications={filteredApplications}
-                                    conflictGroups={page.props.conflictGroups}
-                                    handleViewApplication={
-                                        handleViewApplication
-                                    }
-                                    handleToggleApproval={handleToggleApproval}
-                                    handleRejectApplication={
-                                        handleRejectApplication
-                                    }
-                                />
-                            </Deferred>
+                            <RentalApplicationTableList
+                                applications={filteredApplications}
+                                conflictGroups={page.props.conflictGroups}
+                                processingApplicationIds={
+                                    processingApplicationIds
+                                }
+                                handleViewApplication={
+                                    handleViewApplication
+                                }
+                                handleToggleApproval={handleToggleApproval}
+                                handleRejectApplication={
+                                    handleRejectApplication
+                                }
+                            />
                         </div>
                     </div>
                 </div>
@@ -393,4 +391,3 @@ RentalApplicationsIndex.layout = (page: React.ReactNode) => (
 );
 
 export default RentalApplicationsIndex;
-

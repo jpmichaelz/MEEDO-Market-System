@@ -34,15 +34,30 @@ class ReferenceDataCacheService
         ];
     }
 
+    public function getStallsForMapping(): \Illuminate\Support\Collection
+    {
+        return Cache::remember('reference.stalls_mapping', self::CACHE_TTL, function () {
+            return app(\App\Services\StallService::class)->getStallsForMapping();
+        });
+    }
+
+    public function clearStallMapping(): void
+    {
+        Cache::forget('reference.stalls_mapping');
+    }
+
     public function clear($type = null)
     {
         if ($type === 'establishments') {
             Cache::forget('reference.establishments');
         } elseif ($type === 'sections') {
             Cache::forget('reference.sections');
+        } elseif ($type === 'stalls_mapping') {
+            Cache::forget('reference.stalls_mapping');
         } else {
             Cache::forget('reference.establishments');
             Cache::forget('reference.sections');
+            Cache::forget('reference.stalls_mapping');
         }
     }
 }

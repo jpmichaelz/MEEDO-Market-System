@@ -188,38 +188,6 @@ export const useSvgInteractionHandler = (config: SvgInteractionConfig) => {
                         section_id: stallData.section_id,
                     });
                     setIsEditMode(false);
-
-                    const fetchFreshData = async () => {
-                        try {
-                            const url =
-                                currentEstablishment === 'all'
-                                    ? `/api/stalls/by-svg-cell/${encodeURIComponent(svgCellId)}`
-                                    : `/api/stalls/by-svg-cell/${encodeURIComponent(svgCellId)}?establishment=${encodeURIComponent(currentEstablishment)}`;
-                            const response = await fetch(url);
-                            if (response.ok) {
-                                const freshData = await response.json();
-                                setSelectedStallData(freshData);
-                                setFormData({
-                                    stall_number: freshData.stall_number,
-                                    status: freshData.status,
-                                    rental_rate:
-                                        Number(freshData.rental_rate) || 0,
-                                    establishment:
-                                        freshData.establishment ||
-                                        (currentEstablishment === 'all'
-                                            ? 'public_gymnasium'
-                                            : currentEstablishment),
-                                    section_id: freshData.section_id,
-                                });
-                            }
-                        } catch (err) {
-                            console.warn(
-                                'Failed to fetch fresh stall data:',
-                                err,
-                            );
-                        }
-                    };
-                    fetchFreshData();
                 } else {
                     const effectiveEstablishment =
                         currentEstablishment === 'all'

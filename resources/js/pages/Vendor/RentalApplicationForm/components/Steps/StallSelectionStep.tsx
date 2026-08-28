@@ -172,6 +172,21 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
         },
     });
 
+    // Find the currently selected stall object for quick display & actions
+    const currentlySelectedStallObj = useMemo(() => {
+        if (!selectedStall) return null;
+        return (
+            stalls.find(
+                (s) =>
+                    s.stall_number === selectedStall ||
+                    s.svg_cell_id === selectedStall ||
+                    s.id.toString() === selectedStall ||
+                    s.stall_number === `GYM-${selectedStall}` ||
+                    `GYM-${s.stall_number}` === selectedStall,
+            ) || null
+        );
+    }, [selectedStall, stalls]);
+
     // Handle search query and status filter highlighting on SVG elements
     useMemo(() => {
         if (!svgElementsRef.current) return;
@@ -233,15 +248,15 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
                 }
             />
 
-            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden transition-all duration-300">
-                {/* Header Toolbar */}
-                <div className="p-4 sm:p-5 bg-gradient-to-r from-slate-50/80 via-white to-blue-50/20 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 border-b border-gray-200/80 dark:border-gray-700/80">
-                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div className="bg-white dark:bg-gray-800 rounded-xl sm:rounded-2xl shadow-sm border border-gray-200/90 dark:border-gray-700/90 overflow-hidden transition-all duration-300">
+                {/* Header Toolbar - Mobile optimized */}
+                <div className="p-3 sm:p-5 bg-gradient-to-r from-slate-50/90 via-white to-blue-50/30 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 border-b border-gray-200/80 dark:border-gray-700/80">
+                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-4">
                         {/* Title & Info */}
-                        <div className="flex items-start gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-blue-600/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 border border-blue-200/50 dark:border-blue-800/50 shadow-xs">
+                        <div className="flex items-start gap-2.5 sm:gap-3">
+                            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-600/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 border border-blue-200/50 dark:border-blue-800/50 shadow-xs">
                                 <svg
-                                    className="w-5 h-5"
+                                    className="w-4 h-4 sm:w-5 sm:h-5"
                                     fill="none"
                                     stroke="currentColor"
                                     viewBox="0 0 24 24"
@@ -260,22 +275,26 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
                                     />
                                 </svg>
                             </div>
-                            <div>
+                            <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <h3 className="text-lg font-bold text-gray-900 dark:text-white tracking-tight">
+                                    <h3 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white tracking-tight">
                                         Select Your Stall
                                     </h3>
+                                    {currentlySelectedStallObj && (
+                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                                            <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse"></span>
+                                            Stall {currentlySelectedStallObj.stall_number || selectedStall} Selected
+                                        </span>
+                                    )}
                                 </div>
-                                <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
-                                    Filter by establishment and click an
-                                    available stall on the interactive floor
-                                    plan
+                                <p className="text-[11px] sm:text-xs text-gray-600 dark:text-gray-400 mt-0.5 leading-snug">
+                                    Filter by establishment and tap an available stall on the floor plan
                                 </p>
                             </div>
                         </div>
 
                         {/* Search & Filter Control Bar */}
-                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 bg-gray-100/80 dark:bg-gray-900/60 p-1.5 rounded-xl border border-gray-200/80 dark:border-gray-700/80 shadow-xs">
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-1.5 rounded-xl bg-gray-100/90 dark:bg-gray-900/60 border border-gray-200/80 dark:border-gray-700/80 shadow-xs w-full lg:w-auto">
                             <StallSearchFilter
                                 searchQuery={searchQuery}
                                 setSearchQuery={setSearchQuery}
@@ -305,7 +324,7 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
                 </div>
 
                 {/* Occupancy KPI Summary Bar */}
-                <div className="px-4 pt-3">
+                <div className="px-3 sm:px-4 pt-2.5 sm:pt-3">
                     <OccupancySummaryBar
                         stalls={transformedStalls}
                         occupiedStalls={occupiedStalls}
@@ -317,7 +336,7 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
                 {/* Map Viewport Container */}
                 <div
                     ref={mapRef}
-                    className="h-[60vh] min-h-[460px] max-h-[780px] p-2 relative overflow-hidden bg-slate-100 dark:bg-gray-900/90 rounded-b-xl"
+                    className="h-[52vh] sm:h-[58vh] md:h-[62vh] min-h-[340px] sm:min-h-[460px] max-h-[720px] p-1.5 sm:p-2 relative overflow-hidden bg-slate-100 dark:bg-gray-900/90 rounded-b-xl border-t border-gray-200/70 dark:border-gray-800/70"
                 >
                     <TransformWrapper
                         minScale={0.3}
@@ -337,8 +356,78 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
                             currentMapUrl={currentMapUrl}
                         />
                     </TransformWrapper>
+
+                    {/* Subtle mobile interaction hint */}
+                    <div className="pointer-events-none absolute bottom-2.5 inset-x-0 flex justify-center z-20 px-3 sm:hidden">
+                        <div className="bg-black/65 dark:bg-gray-900/80 backdrop-blur-md text-white/95 text-[10px] font-medium px-3 py-1 rounded-full shadow-md border border-white/10 flex items-center gap-1.5">
+                            <span>💡</span>
+                            <span>Pinch to zoom • Tap stall to view</span>
+                        </div>
+                    </div>
                 </div>
             </div>
+
+            {/* Selected Stall Summary Card - Mobile & Tablet feedback */}
+            {currentlySelectedStallObj && (
+                <div className="mt-3 bg-gradient-to-r from-blue-50/90 via-indigo-50/60 to-white dark:from-blue-950/40 dark:via-indigo-950/20 dark:to-gray-900 p-3 sm:p-4 rounded-xl border border-blue-200/80 dark:border-blue-800/60 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fadeIn">
+                    <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                            <svg
+                                className="w-5 h-5"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2.5}
+                                    d="M5 13l4 4L19 7"
+                                />
+                            </svg>
+                        </div>
+                        <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                                <span className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                                    Selected Stall
+                                </span>
+                                <span className="px-1.5 py-0.2 text-[10px] font-semibold bg-blue-600 text-white rounded-full">
+                                    Ready
+                                </span>
+                            </div>
+                            <h4 className="text-sm sm:text-base font-bold text-gray-900 dark:text-white truncate">
+                                Stall {currentlySelectedStallObj.stall_number || selectedStall}
+                                {currentlySelectedStallObj.rental_rate !== undefined && (
+                                    <span className="ml-2 text-xs sm:text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+                                        (₱{currentlySelectedStallObj.rental_rate?.toLocaleString()}/mo)
+                                    </span>
+                                )}
+                            </h4>
+                        </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 self-end sm:self-auto w-full sm:w-auto">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setSelectedStallData(currentlySelectedStallObj);
+                                setIsDrawerOpen(true);
+                            }}
+                            className="flex-1 sm:flex-none px-3 py-2 text-xs font-semibold bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 border border-gray-300/80 dark:border-gray-600/80 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 active:scale-[0.98] transition-all cursor-pointer text-center"
+                        >
+                            View Stall Details
+                        </button>
+                        <button
+                            type="button"
+                            onClick={clearSelection}
+                            className="px-2.5 py-2 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg transition-colors cursor-pointer"
+                            title="Deselect stall"
+                        >
+                            Change
+                        </button>
+                    </div>
+                </div>
+            )}
 
             {/* Vendor Stall Drawer */}
             <VendorDrawer isOpen={isDrawerOpen} onClose={clearSelection}>

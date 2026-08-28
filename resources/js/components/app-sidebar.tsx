@@ -1,10 +1,10 @@
 import { Link, usePage } from '@inertiajs/react';
 import { FileCheck, LayoutGrid, PhilippinePeso, Wrench } from 'lucide-react';
 
-import type { MenuItem } from '@/components/sidebar/menuConfig';
+import type { MenuGroup, MenuItem } from '@/components/sidebar/menuConfig';
 import {
     defaultSupportMenu,
-    sidebarMenus,
+    sidebarMenuGroups,
     supportMenus,
 } from '@/components/sidebar/menuConfig';
 import {
@@ -16,7 +16,7 @@ import SystemLogoWhite from '@/pages/Landing-Page/SystemLogoWhite';
 import billing from '@/routes/vendor/billing';
 import PaymentHistory from '@/routes/vendor/payment-history';
 import rentalApplication from '@/routes/vendor/rental-application';
-import type { NavItem } from '@/types';
+import type { NavGroup, NavItem } from '@/types';
 import { NavMain } from '../components/nav-main';
 import { home } from '../routes/index';
 
@@ -38,51 +38,60 @@ export function AppSidebar() {
     const role = auth.user.role;
     const vendorApprovalStatus = auth.user.vendor?.approval_status;
 
-    const baseMenuItems: MenuItem[] = sidebarMenus[role] ?? [];
-    let menuItems: MenuItem[] = [...baseMenuItems];
+    const baseGroups: MenuGroup[] = sidebarMenuGroups[role] ?? [];
+    const groups: MenuGroup[] = baseGroups.map((g) => ({
+        ...g,
+        items: [...g.items],
+    }));
 
     if (role === 'vendor' && vendorApprovalStatus === 'approved') {
-        menuItems.push(
-            {
-                label: 'Rental Application',
-                href: rentalApplication.index().url,
-                icon: FileCheck,
-            },
-            {
-                label: 'Bills & Payments',
-                href: billing.dashboard().url,
-                icon: PhilippinePeso,
-            },
-            {
-                label: 'Payment History',
-                href: PaymentHistory.index().url,
-                icon: LayoutGrid,
-            },
-            {
-                label: 'Maintenance',
-                href: '/vendor/maintenance-tickets',
-                icon: Wrench,
-                badgeKey: 'maintenanceTickets',
-                badgeVariant: 'warning',
-            },
-        );
+        groups.push({
+            label: 'Services & Operations',
+            items: [
+                {
+                    label: 'Rental Application',
+                    href: rentalApplication.index().url,
+                    icon: FileCheck,
+                },
+                {
+                    label: 'Bills & Payments',
+                    href: billing.dashboard().url,
+                    icon: PhilippinePeso,
+                },
+                {
+                    label: 'Payment History',
+                    href: PaymentHistory.index().url,
+                    icon: LayoutGrid,
+                },
+                {
+                    label: 'Maintenance',
+                    href: '/vendor/maintenance-tickets',
+                    icon: Wrench,
+                    badgeKey: 'maintenanceTickets',
+                    badgeVariant: 'warning',
+                },
+            ],
+        });
     }
 
     const baseSupportItems: MenuItem[] =
         supportMenus[role] ?? defaultSupportMenu;
 
-    const mainNavItems: NavItem[] = menuItems.map((item) => ({
-        title: item.label,
-        href: item.href,
-        icon: item.icon || LayoutGrid,
-        badgeKey: item.badgeKey,
-        badgeVariant: item.badgeVariant,
-        children: item.children?.map((child) => ({
-            title: child.label,
-            href: child.href,
-            icon: child.icon,
-            badgeKey: child.badgeKey,
-            badgeVariant: child.badgeVariant,
+    const navGroups: NavGroup[] = groups.map((g) => ({
+        title: g.label,
+        items: g.items.map((item) => ({
+            title: item.label,
+            href: item.href,
+            icon: item.icon || LayoutGrid,
+            badgeKey: item.badgeKey,
+            badgeVariant: item.badgeVariant,
+            children: item.children?.map((child) => ({
+                title: child.label,
+                href: child.href,
+                icon: child.icon,
+                badgeKey: child.badgeKey,
+                badgeVariant: child.badgeVariant,
+            })),
         })),
     }));
 
@@ -116,8 +125,8 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent className="px-2 flex flex-col flex-1">
-                {/* We pass the items to NavMain where the actual styling happens */}
-                <NavMain items={mainNavItems} supportItems={supportNavItems} />
+                {/* We pass the groups to NavMain where categorized section styling happens */}
+                <NavMain groups={navGroups} supportItems={supportNavItems} />
             </SidebarContent>
         </Sidebar>
     );

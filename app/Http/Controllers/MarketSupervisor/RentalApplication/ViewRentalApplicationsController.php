@@ -139,7 +139,7 @@ class ViewRentalApplicationsController extends Controller
         }
 
         return Inertia::render('Market-Supervisor/Rental-applications/Index', [
-            'initialApplications' => Inertia::defer(fn () => $applications),
+            'initialApplications' => $applications,
             'conflictGroups' => $conflictGroups,
         ]);
     }

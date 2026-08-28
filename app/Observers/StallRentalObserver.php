@@ -64,5 +64,7 @@ class StallRentalObserver
         if (! $hasActiveRental) {
             $stall->update(['status' => 'available']);
         }
+
+        app(\App\Services\Cache\ReferenceDataCacheService::class)->clearStallMapping();
     }
 }

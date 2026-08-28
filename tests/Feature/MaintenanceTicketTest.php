@@ -78,7 +78,7 @@ test('vendor can view maintenance tickets page', function () {
         ->assertStatus(200)
         ->assertInertia(fn ($page) => $page
             ->component('Vendor/Maintenance/Index')
-            ->has('tickets.data')
+            ->has('tickets')
             ->has('rentedStalls', 1)
         );
 });
@@ -111,7 +111,30 @@ test('vendor can submit a maintenance ticket with photo', function () {
     $ticket = MaintenanceTicket::first();
     expect($ticket)->not->toBeNull();
     expect($ticket->ticket_number)->toStartWith('TKT-');
-    expect($ticket->photo_path)->not->toBeNull();
+    expect($ticket->photo_path)->toStartWith('maintenance/');
+    Storage::disk('public')->assertExists($ticket->photo_path);
+});
+
+test('vendor can submit simplified maintenance ticket without explicit title or priority', function () {
+    $photo = UploadedFile::fake()->image('fuse-box.jpg', 600, 400);
+
+    $response = $this->actingAs($this->vendorUser)
+        ->post('/vendor/maintenance-tickets', [
+            'stall_id' => $this->stall->stall_id,
+            'issue_type' => 'electrical',
+            'description' => 'Power outlet is sparking and throwing small sparks whenever plugged in.',
+            'photo' => $photo,
+        ]);
+
+    $response->assertSessionHasNoErrors();
+    $response->assertRedirect();
+
+    $ticket = MaintenanceTicket::latest('ticket_id')->first();
+    expect($ticket)->not->toBeNull();
+    expect($ticket->title)->toBe('Power outlet is sparking and throwing small sparks whenever...');
+    expect($ticket->priority)->toBe('medium');
+    expect($ticket->status)->toBe('pending');
+    expect($ticket->photo_path)->toStartWith('maintenance/');
     Storage::disk('public')->assertExists($ticket->photo_path);
 });
 

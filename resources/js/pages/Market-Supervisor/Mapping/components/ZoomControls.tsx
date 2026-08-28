@@ -1,28 +1,35 @@
-import { Focus, Maximize2, Minimize2, ZoomIn, ZoomOut } from 'lucide-react';
-import { useControls } from 'react-zoom-pan-pinch';
+import { Focus, ZoomIn, ZoomOut } from 'lucide-react';
+import { useState } from 'react';
+import { useControls, useTransformEffect } from 'react-zoom-pan-pinch';
 
 interface ZoomControlsProps {
-    scale: number;
+    scale?: number;
+    initialScale?: number;
     minScale?: number;
     maxScale?: number;
-    isFullscreen?: boolean;
-    toggleFullscreen?: () => void;
 }
 
 export default function ZoomControls({
-    scale,
+    scale: propScale,
+    initialScale = 1,
     minScale = 0.05,
     maxScale = 3,
-    isFullscreen = false,
-    toggleFullscreen,
 }: ZoomControlsProps) {
     const { zoomIn, zoomOut, centerView } = useControls();
+    const [currentScale, setCurrentScale] = useState<number>(
+        propScale ?? initialScale,
+    );
 
+    useTransformEffect(({ state }) => {
+        setCurrentScale(state.scale);
+    });
+
+    const scale = propScale ?? currentScale;
     const isMaxZoomReached = scale >= maxScale - 0.005;
     const isMinZoomReached = scale <= minScale + 0.005;
 
     return (
-        <div className="absolute top-16 right-3 sm:right-4 z-30 flex flex-col items-center bg-white/90 dark:bg-gray-900/90 rounded-xl shadow-lg border border-gray-200/80 dark:border-gray-700/80 overflow-hidden backdrop-blur-md transition-all duration-200">
+        <div className="absolute top-18 right-3 sm:right-4 z-40 flex flex-col items-center bg-white/95 dark:bg-gray-900/95 rounded-xl shadow-xl border border-gray-200/90 dark:border-gray-700/90 overflow-hidden backdrop-blur-md transition-all duration-200">
             {/* Zoom In Button */}
             <button
                 onClick={() => !isMaxZoomReached && zoomIn()}
@@ -70,34 +77,11 @@ export default function ZoomControls({
             {/* Fit Floor Plan Button */}
             <button
                 onClick={() => centerView()}
-                className={`p-2 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer ${
-                    toggleFullscreen
-                        ? 'border-b border-gray-200/80 dark:border-gray-700/80'
-                        : ''
-                }`}
+                className="p-2 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
                 title="Fit Floor Plan to Screen"
             >
                 <Focus className="w-4 h-4" />
             </button>
-
-            {/* Fullscreen Workspace Toggle */}
-            {toggleFullscreen && (
-                <button
-                    onClick={toggleFullscreen}
-                    className="p-2 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
-                    title={
-                        isFullscreen
-                            ? 'Exit Fullscreen Workspace'
-                            : 'Maximize Workspace'
-                    }
-                >
-                    {isFullscreen ? (
-                        <Minimize2 className="w-4 h-4" />
-                    ) : (
-                        <Maximize2 className="w-4 h-4" />
-                    )}
-                </button>
-            )}
         </div>
     );
 }

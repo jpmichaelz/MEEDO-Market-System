@@ -6,7 +6,6 @@ import { route } from 'ziggy-js';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
 
-
 import ApplicationUnselectedModal from '../components/ApplicationUnselectedModal';
 import ApplicationListView from './components/ApplicationListView';
 import FormView from './components/FormView';
@@ -48,6 +47,8 @@ export default function RentalApplicationPage({
         dateSortFilter: '' as '' | 'asc' | 'desc',
     });
 
+    const [isDeleting, setIsDeleting] = useState(false);
+
     const formState = useRentalApplicationForm(vendorData);
 
     const handleNewApplication = () => {
@@ -55,15 +56,24 @@ export default function RentalApplicationPage({
         setShowForm(true);
     };
 
-    const handleDeleteApplication = (applicationId: string) => {
+    const handleDeleteApplication = (
+        applicationId: string,
+        onSuccessCallback?: () => void,
+    ) => {
+        setIsDeleting(true);
         router.delete(
             route('vendor.rental-application.destroy', applicationId),
             {
+                preserveScroll: true,
                 onSuccess: () => {
                     toast.success('Rental application deleted successfully.');
+                    onSuccessCallback?.();
                 },
                 onError: () => {
                     toast.error('Failed to delete application.');
+                },
+                onFinish: () => {
+                    setIsDeleting(false);
                 },
             },
         );
@@ -96,6 +106,7 @@ export default function RentalApplicationPage({
                             onNewApplication={handleNewApplication}
                             stalls={stalls}
                             onDeleteApplication={handleDeleteApplication}
+                            isDeleting={isDeleting}
                         />
                     </div>
                 </div>

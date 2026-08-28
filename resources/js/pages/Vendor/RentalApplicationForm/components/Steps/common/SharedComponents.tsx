@@ -15,11 +15,11 @@ import type {
 import { INPUT_BASE_CLASSES } from './constants';
 
 export const ReviewItem: React.FC<ReviewItemProps> = ({ label, value }) => (
-    <div className="flex flex-col gap-0.5 whitespace-nowrap overflow-hidden">
-        <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">
+    <div className="flex flex-col gap-1 min-w-0">
+        <span className="text-[10px] sm:text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
             {label}
         </span>
-        <span className="text-[13px] font-bold text-slate-800 truncate">
+        <span className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 break-words">
             {value || '—'}
         </span>
     </div>
@@ -35,8 +35,11 @@ export const FormField: React.FC<FormFieldProps> = ({
     readOnly = false,
     className = INPUT_BASE_CLASSES,
 }) => (
-    <div>
-        <Label htmlFor={id} className="text-xs font-medium">
+    <div className="space-y-1">
+        <Label
+            htmlFor={id}
+            className="text-xs font-semibold text-slate-700 dark:text-slate-300 select-none"
+        >
             {label}
         </Label>
         <Input
@@ -59,17 +62,24 @@ export const SelectField: React.FC<SelectFieldProps> = ({
     placeholder = 'Select',
     options,
 }) => (
-    <div>
-        <Label htmlFor={id} className="text-xs font-medium">
+    <div className="space-y-1">
+        <Label
+            htmlFor={id}
+            className="text-xs font-semibold text-slate-700 dark:text-slate-300 select-none"
+        >
             {label}
         </Label>
         <Select value={value} onValueChange={onChange}>
-            <SelectTrigger className={`${INPUT_BASE_CLASSES} mt-0.5`}>
+            <SelectTrigger className={`${INPUT_BASE_CLASSES} w-full justify-between`}>
                 <SelectValue placeholder={placeholder} />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="max-h-60 rounded-xl">
                 {options.map((option: { value: string; label: string }) => (
-                    <SelectItem key={option.value} value={option.value}>
+                    <SelectItem
+                        key={option.value}
+                        value={option.value}
+                        className="text-xs sm:text-sm py-2 sm:py-1.5 cursor-pointer"
+                    >
                         {option.label}
                     </SelectItem>
                 ))}
@@ -86,15 +96,18 @@ export const NativeSelectField: React.FC<SelectFieldProps> = ({
     placeholder = 'Select',
     options,
 }) => (
-    <div>
-        <Label htmlFor={id} className="text-xs font-medium">
+    <div className="space-y-1">
+        <Label
+            htmlFor={id}
+            className="text-xs font-semibold text-slate-700 dark:text-slate-300 select-none"
+        >
             {label}
         </Label>
         <select
             id={id}
             value={value}
             onChange={(e) => onChange?.(e.target.value)}
-            className="mt-0.5 flex h-6 sm:h-8 w-full rounded-md border border-input bg-background px-3 py-1 text-xs sm:text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="mt-1 flex h-10 sm:h-9 w-full rounded-xl sm:rounded-lg border border-slate-300 dark:border-slate-700 bg-background px-3 py-1 text-xs sm:text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors cursor-pointer"
         >
             <option value="" disabled>
                 {placeholder}

@@ -1,27 +1,17 @@
 import { usePage } from '@inertiajs/react';
-import { ChevronsUpDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-    SidebarMenu,
-    SidebarMenuButton,
-    SidebarMenuItem,
-    useSidebar,
-} from '@/components/ui/sidebar';
 import { UserInfo } from '@/components/user-info';
 import { UserMenuContent } from '@/components/user-menu-content';
-import { useIsMobile } from '@/hooks/use-mobile';
 import type { SharedData } from '@/types';
 import { NotificationBell } from './notifications';
 
 export function NavUser() {
     const { auth } = usePage<SharedData>().props;
-    const { state } = useSidebar();
-    const isMobile = useIsMobile();
-
     const user = auth?.user;
 
     return (
@@ -29,60 +19,58 @@ export function NavUser() {
             {/* Notification Bell - Available for all users with dynamic count */}
             <NotificationBell />
 
-            <SidebarMenu>
-                <SidebarMenuItem>
-                    <DropdownMenu modal={false}>
-                        <DropdownMenuTrigger asChild>
-                            <SidebarMenuButton
-                                size="lg"
-                                className="
-                                    group
-                                    relative
-                                    rounded-2xl
-                                    px-3
-                                    py-2
-                                    transition-all
-                                    duration-300
-                                    hover:bg-blue-50
-                                    data-[state=open]:bg-blue-100/60
-                                    data-[state=open]:shadow-md
-                                "
-                            >
-                                <UserInfo user={user} />
-                                <ChevronsUpDown className="ml-auto size-4 text-slate-400 transition-all duration-300 group-hover:text-blue-600 group-data-[state=open]:rotate-180" />
-                            </SidebarMenuButton>
-                        </DropdownMenuTrigger>
+            <DropdownMenu modal={false}>
+                <DropdownMenuTrigger asChild>
+                    <button
+                        type="button"
+                        className="
+                            group
+                            flex
+                            items-center
+                            gap-2.5
+                            rounded-xl
+                            border border-slate-200/90 dark:border-slate-800
+                            bg-white/90 dark:bg-slate-900/90
+                            px-2.5
+                            py-1.5
+                            text-left
+                            shadow-2xs
+                            transition-all
+                            duration-150
+                            hover:border-blue-300 dark:hover:border-blue-700
+                            hover:bg-blue-50/50 dark:hover:bg-slate-800/60
+                            data-[state=open]:border-blue-500/50
+                            data-[state=open]:bg-blue-50/60 dark:data-[state=open]:bg-slate-800/80
+                            cursor-pointer
+                        "
+                    >
+                        <UserInfo user={user} />
+                        <ChevronDown className="size-3.5 text-slate-400 dark:text-slate-500 transition-transform duration-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 group-data-[state=open]:rotate-180" />
+                    </button>
+                </DropdownMenuTrigger>
 
-                        <DropdownMenuContent
-                            align="end"
-                            sideOffset={12}
-                            side={
-                                isMobile
-                                    ? 'bottom'
-                                    : state === 'collapsed'
-                                      ? 'right'
-                                      : 'top'
-                            }
-                            className="
-                                w-56
-                                overflow-hidden
-                                rounded-xl
-                                border border-blue-100
-                                bg-white/90
-                                p-0
-                                shadow-[0_10px_30px_rgba(0,0,0,0.1)]
-                                backdrop-blur-xl
-                                animate-in
-                                fade-in-0
-                                zoom-in-95
-                                duration-200
-                            "
-                        >
-                            <UserMenuContent user={user} />
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                </SidebarMenuItem>
-            </SidebarMenu>
+                <DropdownMenuContent
+                    align="end"
+                    sideOffset={8}
+                    side="bottom"
+                    className="
+                        w-64
+                        overflow-hidden
+                        rounded-xl
+                        border border-slate-200/90 dark:border-slate-800
+                        bg-white/95 dark:bg-slate-900/95
+                        p-0
+                        shadow-xl
+                        backdrop-blur-xl
+                        animate-in
+                        fade-in-0
+                        zoom-in-95
+                        duration-150
+                    "
+                >
+                    <UserMenuContent user={user} />
+                </DropdownMenuContent>
+            </DropdownMenu>
         </div>
     );
 }

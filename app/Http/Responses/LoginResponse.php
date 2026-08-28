@@ -4,7 +4,6 @@ namespace App\Http\Responses;
 
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Log;
 use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
 
 class LoginResponse implements LoginResponseContract
@@ -12,7 +11,6 @@ class LoginResponse implements LoginResponseContract
     public function toResponse($request): RedirectResponse
     {
         $user = auth()->user();
-        Log::info('CUSTOM LOGIN RESPONSE FIRED | User: '.$user?->id.' | Raw Role: '.json_encode($user?->role).' | Role Value: '.($user?->role?->value ?? 'NULL'));
 
         // Log the login activity
         if ($user) {
@@ -36,8 +34,6 @@ class LoginResponse implements LoginResponseContract
             'revenue_clerk_collector' => route('rcc.dashboard'),
             default => route('dashboard'),
         };
-
-        Log::info('REDIRECTING TO: '.$redirectTo);
 
         return redirect($redirectTo);
     }

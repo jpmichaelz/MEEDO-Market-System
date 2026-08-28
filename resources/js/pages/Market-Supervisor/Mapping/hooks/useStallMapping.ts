@@ -31,9 +31,12 @@ export const useStallMapping = ({
 }: UseStallMappingProps) => {
     // Essential state
     const [selectedStall, setSelectedStall] = useState<string | null>(null);
-    const [occupiedStalls, setOccupiedStalls] = useState<string[]>([]);
+    const [occupiedStalls, setOccupiedStalls] = useState<string[]>(() => {
+        return initialStalls
+            .filter((s) => s.status === 'occupied')
+            .map((s) => s.svg_cell_id);
+    });
     const [markerPos, setMarkerPos] = useState<MarkerPosition | null>(null);
-    const [currentScale, setCurrentScale] = useState(1);
     const [containerSize, setContainerSize] = useState<ContainerSize>({
         w: 800,
         h: 600,
@@ -87,11 +90,18 @@ export const useStallMapping = ({
         },
     );
 
-    // Update dynamicStallMap whenever initialStalls changes!
+    // Update dynamicStallMap & occupiedStalls whenever initialStalls changes
     useEffect(() => {
         const newMap = new Map<string, Stall>();
-        initialStalls.forEach((stall) => newMap.set(stall.svg_cell_id, stall));
+        const newOccupied: string[] = [];
+        initialStalls.forEach((stall) => {
+            newMap.set(stall.svg_cell_id, stall);
+            if (stall.status === 'occupied') {
+                newOccupied.push(stall.svg_cell_id);
+            }
+        });
         setDynamicStallMap(newMap);
+        setOccupiedStalls(newOccupied);
     }, [initialStalls]);
 
     // Computed values
@@ -276,36 +286,6 @@ export const useStallMapping = ({
         return () => resizeObserver.disconnect();
     }, []);
 
-    // Initial occupied stalls fetch
-    useEffect(() => {
-        const fetchOccupiedStalls = async () => {
-            try {
-                setIsLoading(true);
-                setError(null);
-                const response = await fetch('/api/stalls/occupied');
-                if (!response.ok) {
-                    throw new Error('Failed to fetch occupied stalls');
-                }
-                const data = await response.json();
-                const ids = (
-                    Object.values(data) as { svg_cell_id: string }[]
-                ).map((s) => s.svg_cell_id);
-                setOccupiedStalls(ids);
-            } catch (err) {
-                setError(
-                    err instanceof Error
-                        ? err.message
-                        : 'Unknown error occurred',
-                );
-                console.error('Error fetching occupied stalls:', err);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
-        fetchOccupiedStalls();
-    }, []);
-
     // Update stall visuals when occupied set or stallMap changes
     const updateStallVisuals = useCallback(() => {
         svgElementsRef.current.forEach((el, id) => {
@@ -404,7 +384,6 @@ export const useStallMapping = ({
         selectedStall,
         occupiedStalls,
         markerPos,
-        currentScale,
         containerSize,
         isLoading,
         error,
@@ -435,7 +414,6 @@ export const useStallMapping = ({
         occupiedSet,
 
         // Actions
-        setCurrentScale,
         clearSelection,
         handleSvgLoad,
         getStallStatusPath,

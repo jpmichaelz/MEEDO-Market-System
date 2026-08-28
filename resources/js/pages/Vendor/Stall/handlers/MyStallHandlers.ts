@@ -16,16 +16,38 @@ export const formatRentalRate = (rate: number | string | undefined) => {
 
 export const getStatusClassName = (status: string, isActive: boolean) => {
     if (isActive) {
-        return 'bg-emerald-500/15 text-emerald-700 border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/40 font-semibold shadow-2xs';
+        return 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/80 dark:text-emerald-200 dark:border-emerald-700 font-bold shadow-2xs';
     }
-    return status.toLowerCase() === 'available'
-        ? 'bg-blue-500/15 text-blue-700 border-blue-500/30 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-500/40 font-semibold shadow-2xs'
-        : 'bg-amber-500/15 text-amber-700 border-amber-500/30 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/40 font-semibold shadow-2xs';
+    const lower = (status || '').toLowerCase();
+    if (lower === 'terminated' || lower === 'closed') {
+        return 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950/80 dark:text-rose-200 dark:border-rose-700 font-bold shadow-2xs';
+    }
+    if (lower === 'available' || lower === 'vacant') {
+        return 'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-950/80 dark:text-blue-200 dark:border-blue-700 font-bold shadow-2xs';
+    }
+    return 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-700 font-bold shadow-2xs';
 };
 
 export const getStatusText = (status: string, isActive: boolean) => {
     if (isActive) return 'Active Lease';
     if (!status) return 'Inactive';
+    if (status.toLowerCase() === 'terminated') return 'Terminated / Closed';
     return status.charAt(0).toUpperCase() + status.slice(1);
 };
+
+export const formatTerminationReason = (reason?: string | null) => {
+    if (!reason) return 'Voluntary Surrender';
+    const map: Record<string, string> = {
+        voluntary: 'Voluntary Surrender',
+        bankruptcy: 'Bankruptcy / Financial Loss',
+        business_closure: 'Closing Business',
+        relocation: 'Moving to Another Location',
+        personal_reasons: 'Personal or Health Reasons',
+        non_payment: 'Non-Payment of Rent',
+        violation: 'Market Rule Violation',
+        other: 'Other Reason',
+    };
+    return map[reason] || reason.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+};
+
 

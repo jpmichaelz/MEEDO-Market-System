@@ -1,4 +1,4 @@
-import { Deferred, Head, usePage } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import type { ColumnDef } from '@tanstack/react-table';
 import { FileText } from 'lucide-react';
 import PaymentsTableSkeleton from '@/components/skeletons/market-supervisor/PaymentsTableSkeleton';
@@ -282,24 +282,19 @@ export default function BillingHistory() {
                         </div>
                     </div>
 
-                    {/* Data Table wrapped in Deferred */}
-                    <Deferred
-                        data="transactions"
-                        fallback={<PaymentsTableSkeleton />}
-                    >
-                        <DataTable
-                            columns={columns}
-                            data={transactions || []}
-                            enableRowSelection={true}
-                            bulkActions={(selectedRows, onClearSelection) => (
-                                <BulkActions
-                                    selectedRows={selectedRows}
-                                    onClearSelection={onClearSelection}
-                                />
-                            )}
-                            emptyMessage="No billing history found"
-                        />
-                    </Deferred>
+                    {/* Data Table */}
+                    <DataTable
+                        columns={columns}
+                        data={transactions || []}
+                        enableRowSelection={true}
+                        bulkActions={(selectedRows, onClearSelection) => (
+                            <BulkActions
+                                selectedRows={selectedRows}
+                                onClearSelection={onClearSelection}
+                            />
+                        )}
+                        emptyMessage="No billing history found"
+                    />
                 </div>
             </div>
         </>

@@ -14,7 +14,9 @@ class DashboardController extends Controller
     public function index()
     {
         $user = User::with([
-            'vendor.stallRentals.stall',
+            'vendor.stallRentals.stall.establishment',
+            'vendor.stallRentals.stall.section',
+            'vendor.stallRentals.rentalPayments',
             'vendor.rentalApplications.stall.establishment',
         ])->find(Auth::id());
         $vendor = $user?->vendor;
@@ -147,7 +149,7 @@ class DashboardController extends Controller
             'status_details' => $statusDetails,
             'pending_application_details' => $pendingApplicationDetails,
             'pending_applications_count' => $pendingApplicationsCount ?? 0,
-            'billing_summary' => Inertia::defer(fn () => $billingSummary),
+            'billing_summary' => $billingSummary,
         ]);
     }
 }

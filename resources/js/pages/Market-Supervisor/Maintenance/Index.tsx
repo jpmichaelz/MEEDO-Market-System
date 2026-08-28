@@ -141,10 +141,19 @@ function SupervisorMaintenanceIndex({
     };
 
     const handleFilterChange = (key: string, value: string) => {
+        const nextFilters: Record<string, string | undefined> = { ...filters, [key]: value };
+        const cleanParams: Record<string, string> = {};
+
+        Object.entries(nextFilters).forEach(([k, v]) => {
+            if (v && v !== 'all' && String(v).trim() !== '' && !(k === 'page' && String(v) === '1')) {
+                cleanParams[k] = String(v).trim();
+            }
+        });
+
         router.get(
             '/market-supervisor/maintenance-tickets',
-            { ...filters, [key]: value, page: 1 },
-            { preserveState: true, preserveScroll: true },
+            cleanParams,
+            { preserveState: true, preserveScroll: true, replace: true }
         );
     };
 

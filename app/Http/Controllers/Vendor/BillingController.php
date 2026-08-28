@@ -19,18 +19,30 @@ class BillingController extends Controller
         $vendor = $user->vendor?->load('activeRental.stall');
         $activeRental = $vendor?->activeRental;
 
+        $totalPaid = 0;
+        $recentPayments = collect();
+
+        if ($vendor) {
+            $totalPaid = (float) \App\Models\RentalPayment::whereHas('rental', function ($q) use ($vendor) {
+                $q->where('vendor_id', $vendor->vendor_id);
+            })->sum('amount');
+
+            $recentPayments = \App\Models\RentalPayment::whereHas('rental', function ($q) use ($vendor) {
+                $q->where('vendor_id', $vendor->vendor_id);
+            })
+                ->orderByDesc('payment_date')
+                ->take(5)
+                ->get();
+        }
+
         $summary = [
             'current_balance' => $activeRental ? (float) $activeRental->current_balance : 0,
             'overdue_bills_count' => $activeRental ? $activeRental->getOverdueBills()->count() : 0,
-            'total_paid' => $vendor ? (float) $vendor->stallRentals->flatMap->rentalPayments->sum('amount') : 0,
+            'total_paid' => $totalPaid,
         ];
 
         $recentBills = $activeRental
             ? $activeRental->rentalBills()->latest()->take(5)->get()
-            : collect();
-
-        $recentPayments = $vendor
-            ? $vendor->stallRentals->flatMap->rentalPayments->sortByDesc('payment_date')->take(5)
             : collect();
 
         return Inertia::render('Vendor/Billing/Dashboard', [
@@ -93,11 +105,14 @@ class BillingController extends Controller
         $user = Auth::user();
         $vendor = $user->vendor;
 
-        $payments = $vendor->stallRentals
-            ->flatMap->rentalPayments
-            ->load(['rental.stall.section', 'recordedBy'])
-            ->sortByDesc('payment_date')
-            ->values();
+        $payments = $vendor
+            ? \App\Models\RentalPayment::whereHas('rental', function ($q) use ($vendor) {
+                $q->where('vendor_id', $vendor->vendor_id);
+            })
+                ->with(['rental.stall.section', 'recordedBy'])
+                ->orderByDesc('payment_date')
+                ->get()
+            : collect();
 
         return Inertia::render('Vendor/Billing/PaymentHistory', [
             'payments' => $payments,

@@ -3,11 +3,14 @@
 namespace App\Actions;
 
 use App\Enums\RentalPaymentStatus;
+use App\Enums\UserRole;
 use App\Models\RentalBill;
 use App\Models\RentalPayment;
 use App\Models\StallRental;
 use App\Models\User;
+use App\Notifications\SecurityDepositReceivedNotification;
 use App\Observers\Logs\RevenueClerkCollectorLogObserver;
+use App\Services\NotificationService;
 use Illuminate\Support\Facades\DB;
 
 class RecordSecurityDeposit
@@ -75,6 +78,28 @@ class RecordSecurityDeposit
 
             // Log activity
             RevenueClerkCollectorLogObserver::recordedRentalPayment($stallRental, $payment, $amount, $recordedBy);
+
+            // Notify Market Supervisors (+ Head) and Vendor about the security deposit payment
+            $stallRental->loadMissing(['vendor.user', 'stall']);
+            $vendor = $stallRental->vendor;
+            $vendorName = $vendor?->first_name ? trim(($vendor->first_name ?? '').' '.($vendor->last_name ?? '')) : ($vendor?->full_name ?? 'Vendor');
+            $stallNumber = $stallRental->stall?->stall_number ?? 'Stall';
+
+            $depositNotification = new SecurityDepositReceivedNotification($vendorName, $stallNumber, $amount);
+
+            // 1. Notify Market Supervisors (+ Head auto-included)
+            app(NotificationService::class)->sendToRole(
+                $depositNotification,
+                UserRole::SUPERVISOR->value
+            );
+
+            // 2. Notify Vendor
+            if ($vendor?->user) {
+                app(NotificationService::class)->send(
+                    $depositNotification,
+                    $vendor->user
+                );
+            }
 
             return $payment;
         });

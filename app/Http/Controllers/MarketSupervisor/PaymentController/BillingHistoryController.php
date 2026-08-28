@@ -84,7 +84,7 @@ class BillingHistoryController extends Controller
             ->values();
 
         return Inertia::render('Market-Supervisor/BillingHistory/Index', [
-            'transactions' => Inertia::defer(fn () => $transactions),
+            'transactions' => $transactions,
         ]);
     }
 }

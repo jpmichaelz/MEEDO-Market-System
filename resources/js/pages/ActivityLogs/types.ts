@@ -1,17 +1,26 @@
+export interface LogUser {
+    id?: number;
+    user_id?: number;
+    username: string;
+    email?: string;
+    role?: string;
+}
+
 export interface LogEntry {
     id: number;
+    user_id?: number | null;
     action: string;
-    formatted_action: string;
+    formatted_action?: string;
     description: string;
-    subject_name?: string;
-    subject_id?: number;
-    user: {
-        id: number;
-        username: string;
-    };
+    subject_type?: string | null;
+    subject_name?: string | null;
+    subject_id?: number | null;
+    user_agent?: string | null;
+    user?: LogUser | null;
     created_at: string;
-    action_badge_color: string;
-    is_critical: boolean;
+    updated_at?: string;
+    action_badge_color?: string;
+    is_critical?: boolean;
 }
 
 export interface FilterOptions {
@@ -21,21 +30,23 @@ export interface FilterOptions {
 }
 
 export interface ActivityLogsPageProps {
-    logs: {
-        data: LogEntry[];
-        current_page: number;
-        last_page: number;
-        per_page: number;
-        total: number;
-        from: number;
-        to: number;
-        links: Array<{ url: string | null; label: string; active: boolean }>;
-    };
+    logs:
+        | {
+              data: LogEntry[];
+              current_page?: number;
+              last_page?: number;
+              per_page?: number;
+              total?: number;
+              from?: number | null;
+              to?: number | null;
+              links?: Array<{ url: string | null; label: string; active: boolean; page?: number }>;
+          }
+        | LogEntry[];
     filters: FilterOptions;
-    currentFilters: {
+    currentFilters?: {
         action?: string;
         subject_type?: string;
-        user_id?: number;
+        user_id?: number | string;
         start_date?: string;
         end_date?: string;
         search?: string;

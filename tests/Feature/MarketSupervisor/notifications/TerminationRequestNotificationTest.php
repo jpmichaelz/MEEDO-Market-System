@@ -87,12 +87,11 @@ test('termination request notification has correct payload', function () {
     expect($data['stall_number'])->toBe($stallNumber);
 });
 
-test('termination request notification url points to vendor management page', function () {
+test('termination request notification url points to contract terminations page', function () {
     $notification = new TerminationRequestNotification($this->rental);
     $data = $notification->toDatabase($this->supervisor);
 
-    expect($data['url'])->toContain('/market-supervisor/manage-vendors');
-    expect($data['url'])->toContain((string) $this->rental->vendor_id);
+    expect($data['url'])->toBe('/market-supervisor/contract-terminations');
 });
 
 test('termination request notification is sent via database channel', function () {

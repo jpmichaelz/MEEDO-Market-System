@@ -38,18 +38,27 @@ class MaintenanceTicketController extends Controller
                 ->values();
         }
 
-        $ticketsQuery = MaintenanceTicket::with(['stall.establishment', 'stall.section', 'assignedStaff'])
-            ->where('vendor_id', $vendor?->vendor_id ?? 0)
-            ->filter($request->only(['status', 'priority', 'issue_type', 'search']))
-            ->latest();
+        $vendorId = $vendor?->vendor_id ?? 0;
 
-        $tickets = $ticketsQuery->paginate(10)->withQueryString();
+        $tickets = MaintenanceTicket::with(['stall.establishment', 'stall.section', 'assignedStaff'])
+            ->where('vendor_id', $vendorId)
+            ->latest()
+            ->get();
+
+        $countsRow = MaintenanceTicket::where('vendor_id', $vendorId)
+            ->selectRaw('
+                COUNT(*) as total,
+                COUNT(CASE WHEN status = "pending" THEN 1 END) as pending,
+                COUNT(CASE WHEN status = "in_progress" THEN 1 END) as in_progress,
+                COUNT(CASE WHEN status = "resolved" THEN 1 END) as resolved
+            ')
+            ->first();
 
         $counts = [
-            'total' => MaintenanceTicket::where('vendor_id', $vendor?->vendor_id ?? 0)->count(),
-            'pending' => MaintenanceTicket::where('vendor_id', $vendor?->vendor_id ?? 0)->where('status', 'pending')->count(),
-            'in_progress' => MaintenanceTicket::where('vendor_id', $vendor?->vendor_id ?? 0)->where('status', 'in_progress')->count(),
-            'resolved' => MaintenanceTicket::where('vendor_id', $vendor?->vendor_id ?? 0)->where('status', 'resolved')->count(),
+            'total' => (int) ($countsRow->total ?? 0),
+            'pending' => (int) ($countsRow->pending ?? 0),
+            'in_progress' => (int) ($countsRow->in_progress ?? 0),
+            'resolved' => (int) ($countsRow->resolved ?? 0),
         ];
 
         return Inertia::render('Vendor/Maintenance/Index', [
@@ -75,7 +84,7 @@ class MaintenanceTicketController extends Controller
 
         $photoPath = null;
         if ($request->hasFile('photo')) {
-            $photoPath = $request->file('photo')->store('maintenance-tickets', 'public');
+            $photoPath = $request->file('photo')->store('maintenance', 'public');
         }
 
         $ticket = MaintenanceTicket::create([

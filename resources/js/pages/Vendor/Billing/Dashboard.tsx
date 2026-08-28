@@ -14,13 +14,8 @@ import React, { useState } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
+import PaymentQrPassModal from '../components/dashboard/PaymentQrPassModal';
 
 interface Bill {
     bill_id: number;
@@ -475,56 +470,21 @@ function BillingDashboard() {
                 </div>
             </div>
 
-            {/* QR Pass Details Dialog */}
-            <Dialog open={qrModalOpen} onOpenChange={setQrModalOpen}>
-                <DialogContent className="p-5 max-w-sm rounded-2xl mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl">
-                    <DialogHeader className="flex flex-row justify-between items-center pb-2">
-                        <DialogTitle className="text-base font-bold text-slate-900 dark:text-slate-100">
-                            Payment QR Pass
-                        </DialogTitle>
-                        <Button
-                            onClick={() => setQrModalOpen(false)}
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 rounded-full border border-slate-200 dark:border-slate-800 cursor-pointer"
-                        >
-                            <X className="w-4 h-4" />
-                        </Button>
-                    </DialogHeader>
-                    {qrCodeUrl && (
-                        <div className="flex flex-col items-center py-4 space-y-4">
-                            <div className="border border-slate-250 dark:border-slate-700 bg-white p-4 rounded-xl shadow-xs">
-                                <img
-                                    src={qrCodeUrl}
-                                    alt="Vendor QR Pass"
-                                    className="w-48 h-48 object-contain"
-                                />
-                            </div>
-                            <div className="text-center space-y-1">
-                                <h4 className="text-sm font-bold text-slate-950 dark:text-white">
-                                    {fullName}
-                                </h4>
-                                {stallNumber ? (
-                                    <p className="text-xs font-semibold text-blue-600 dark:text-blue-400">
-                                        Stall #{stallNumber}
-                                    </p>
-                                ) : (
-                                    <p className="text-xs text-slate-500">
-                                        Stall not assigned
-                                    </p>
-                                )}
-                            </div>
-                            <Button
-                                onClick={handleDownloadQr}
-                                className="w-full text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg h-9 shadow-xs cursor-pointer transition-colors"
-                            >
-                                <Download className="w-3.5 h-3.5 mr-1.5" />{' '}
-                                Download Pass
-                            </Button>
-                        </div>
-                    )}
-                </DialogContent>
-            </Dialog>
+            {/* QR Pass Redesigned Modal */}
+            <PaymentQrPassModal
+                open={qrModalOpen}
+                onOpenChange={setQrModalOpen}
+                vendor={user.vendor ? {
+                    first_name: user.first_name,
+                    last_name: user.last_name,
+                    qr_code: user.vendor.qr_code,
+                } : undefined}
+                statusDetails={{
+                    stall_number: stallNumber,
+                    establishment_name: establishmentName,
+                }}
+                userFirstName={user.first_name}
+            />
         </>
     );
 }

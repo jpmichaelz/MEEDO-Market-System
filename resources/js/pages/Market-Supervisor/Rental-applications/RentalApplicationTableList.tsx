@@ -1,5 +1,5 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { Eye, XCircle } from 'lucide-react';
+import { Eye, Loader2, XCircle } from 'lucide-react';
 import React from 'react';
 
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -34,6 +34,7 @@ import type { RentalApplication } from './types';
 interface RentalApplicationTableListProps {
     applications: RentalApplication[];
     conflictGroups?: ConflictGroup[];
+    processingApplicationIds?: number[];
     loading?: boolean;
     handleViewApplication: (application: RentalApplication) => void;
     handleToggleApproval: (
@@ -46,6 +47,7 @@ interface RentalApplicationTableListProps {
 export default function RentalApplicationTableList({
     applications,
     conflictGroups,
+    processingApplicationIds = [],
     loading = false,
     handleViewApplication,
     handleToggleApproval,
@@ -380,12 +382,15 @@ export default function RentalApplicationTableList({
             header: 'Quick Approve',
             cell: ({ row }) => {
                 const app = row.original;
+                const isProcessing = processingApplicationIds.includes(
+                    app.application_id,
+                );
                 const isApproved = app.application_status === 'approved';
                 const isRejected = app.application_status === 'rejected';
                 const isUnderReview =
                     app.application_status === 'under_review' ||
                     app.application_status === 'draft';
-                const isDisabled = isUnderReview || isRejected;
+                const isDisabled = isUnderReview || isRejected || isProcessing;
 
                 let pillClass =
                     'bg-amber-50/80 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/50 hover:bg-amber-100/80';
@@ -421,35 +426,42 @@ export default function RentalApplicationTableList({
                                                 : 'cursor-pointer'
                                         } ${pillClass}`}
                                     >
+                                        {isProcessing && (
+                                            <Loader2 className="h-3 w-3 animate-spin text-emerald-600 dark:text-emerald-400 shrink-0" />
+                                        )}
                                         <Switch
                                             checked={isApproved}
                                             disabled={isDisabled}
                                             onCheckedChange={(
                                                 checked: boolean,
-                                             ) =>
+                                            ) =>
                                                 showConfirmationDialog(
                                                     app,
                                                     checked,
                                                 )
                                             }
-                                            className="data-[state=checked]:bg-emerald-600 data-[state=unchecked]:bg-amber-500 scale-75 sm:scale-80 cursor-pointer disabled:cursor-not-allowed"
+                                            className="data-[state=checked]:bg-emerald-600 data-[state=unchecked]:bg-amber-500 scale-75 sm:scale-80 cursor-pointer disabled:cursor-not-allowed transition-colors duration-200"
                                         />
 
                                         <span
                                             className={`text-[10px] sm:text-[11px] font-semibold transition-colors ${textClass}`}
                                         >
-                                            {label}
+                                            {isProcessing
+                                                ? 'Updating...'
+                                                : label}
                                         </span>
                                     </div>
                                 </TooltipTrigger>
                                 <TooltipContent side="top">
-                                    {isRejected
-                                        ? 'Rejected - Cannot toggle approval'
-                                        : isUnderReview
-                                          ? 'Application is under review'
-                                          : isApproved
-                                            ? 'Click switch to revoke approval'
-                                            : 'Click switch to approve application'}
+                                    {isProcessing
+                                        ? 'Synchronizing status with server...'
+                                        : isRejected
+                                          ? 'Rejected - Cannot toggle approval'
+                                          : isUnderReview
+                                            ? 'Application is under review'
+                                            : isApproved
+                                              ? 'Click switch to revoke approval'
+                                              : 'Click switch to approve application'}
                                 </TooltipContent>
                             </Tooltip>
                         </TooltipProvider>

@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\ForcePasswordChangeMiddleware;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\TriggersAutoBackup;
 use App\Http\Middleware\VendorApprovalMiddleware;
+use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -38,6 +40,12 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
             TriggersAutoBackup::class,
             ForcePasswordChangeMiddleware::class,
+            // Invalidates sessions when a user's password hash changes
+            // (e.g. after password reset or forced password change).
+            // Prevents session hijacking after credential changes.
+            AuthenticateSession::class,
+            // Adds security response headers to every web response.
+            AddSecurityHeaders::class,
         ]);
 
         $middleware->throttleApi('api');
@@ -55,7 +63,60 @@ return Application::configure(basePath: dirname(__DIR__))
 
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->render(function (\Illuminate\Validation\ValidationException $e, Request $request) {
+            if ($request->is('login') && ($request->expectsJson() || $request->isXmlHttpRequest() || $request->ajax())) {
+                $username = \Illuminate\Support\Str::transliterate(\Illuminate\Support\Str::lower((string) $request->input('username')));
+                $ip = $request->ip();
+                $throttleKey = $username.'|'.$ip;
+
+                $userKey = 'login_user:'.$username;
+                $ipKey = 'login_ip:'.$ip;
+
+                $isLocked = \Illuminate\Support\Facades\RateLimiter::tooManyAttempts($throttleKey, 5)
+                    || \Illuminate\Support\Facades\RateLimiter::tooManyAttempts($userKey, 10)
+                    || \Illuminate\Support\Facades\RateLimiter::tooManyAttempts($ipKey, 30);
+
+                $attemptsLeft = $isLocked ? 0 : max(0, \Illuminate\Support\Facades\RateLimiter::remaining($throttleKey, 5));
+                $secondsRemaining = $isLocked
+                    ? max(
+                        \Illuminate\Support\Facades\RateLimiter::availableIn($throttleKey),
+                        \Illuminate\Support\Facades\RateLimiter::availableIn($userKey),
+                        \Illuminate\Support\Facades\RateLimiter::availableIn($ipKey)
+                    )
+                    : 0;
+
+                return response()->json([
+                    'message' => $e->getMessage(),
+                    'errors' => $e->errors(),
+                    'attempts_left' => $attemptsLeft,
+                    'seconds_remaining' => $secondsRemaining,
+                    'is_locked' => $isLocked,
+                ], $isLocked ? 429 : 422);
+            }
+        });
+
+        $exceptions->render(function (\Illuminate\Http\Exceptions\ThrottleRequestsException $e, Request $request) {
+            if ($request->is('login', 'register') || $request->expectsJson() || $request->isXmlHttpRequest() || $request->ajax()) {
+                $headers = $e->getHeaders();
+                $retryAfter = (int) ($headers['Retry-After'] ?? 60);
+
+                return response()->json([
+                    'message' => 'Too many attempts. Please wait before trying again.',
+                    'errors' => [
+                        'username' => ['Too many attempts. Please wait '.$retryAfter.' seconds before trying again.'],
+                    ],
+                    'attempts_left' => 0,
+                    'seconds_remaining' => $retryAfter,
+                    'is_locked' => true,
+                ], 429, $headers);
+            }
+        });
+
         $exceptions->respond(function (Response $response, Throwable $exception, Request $request) {
+            if ($request->expectsJson() || $request->isXmlHttpRequest() || $request->ajax()) {
+                return $response;
+            }
+
             if (in_array($response->getStatusCode(), [403, 404, 419, 429, 500, 503]) && ! app()->runningUnitTests()) {
                 return Inertia::render('Error', [
                     'status' => $response->getStatusCode(),

@@ -9,6 +9,7 @@ use App\Models\Staff;
 use App\Models\User;
 use App\Notifications\ApplicationApprovedNotification;
 use App\Notifications\LoiApprovedNotification;
+use App\Notifications\TenancyCreatedRccNotification;
 use App\Observers\Logs\MarketSupervisorLogObserver;
 use App\Services\HttpSmsService;
 use App\Services\NotificationService;
@@ -180,9 +181,17 @@ class UpdateApprovalController extends Controller
             $vendorUser = $vendor->vendor?->user ?? $vendor;
             $stallNumber = $rentalApplication->stall?->stall_number ?? 'Stall';
             $vendorName = $vendor->vendor?->full_name ?? $vendor->name;
+            $rentalRate = (float) ($rentalApplication->stall?->rental_rate ?? 0);
+
             app(NotificationService::class)->send(
                 new ApplicationApprovedNotification($vendorName, $stallNumber),
                 $vendorUser
+            );
+
+            // Notify all RCC users (+ Head) about the pending security deposit
+            app(NotificationService::class)->sendToRole(
+                new TenancyCreatedRccNotification($vendorName, $stallNumber, $rentalRate),
+                UserRole::REVENUE_CLERK_COLLECTOR->value
             );
 
             if ($vendor->vendor && $vendor->vendor->contact_number) {

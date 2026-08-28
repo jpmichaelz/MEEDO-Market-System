@@ -1,12 +1,11 @@
-import { AlertCircle, FileText, Upload } from 'lucide-react';
-import React from 'react';
+import { AlertCircle, FileText, ShieldAlert } from 'lucide-react';
+import React, { useMemo } from 'react';
+
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
     DialogDescription,
-    DialogFooter,
-    DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
 
@@ -21,101 +20,156 @@ export const IsApprovedDialog: React.FC<IsApprovedDialogProps> = ({
     onOpenChange,
     vendorName,
 }) => {
+    const initials = useMemo(() => {
+        return (
+            vendorName
+                .split(' ')
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((n) => n[0].toUpperCase())
+                .join('') || 'V'
+        );
+    }, [vendorName]);
+
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[600px] max-h-[80vh] overflow-y-auto">
-                <div className="space-y-6">
-                    {/* Header with gradient background */}
-                    <DialogHeader className="space-y-4 pb-6 border-b border-slate-200 dark:border-slate-700">
-                        <div className="flex items-center justify-center w-16 h-16 mx-auto bg-gradient-to-br from-amber-400 to-orange-500 rounded-full shadow-lg transition-all duration-300 hover:scale-105">
-                            <AlertCircle className="h-8 w-8 text-white" />
-                        </div>
-                        <DialogTitle className="text-center text-xl font-bold text-slate-900 dark:text-white transition-colors duration-300">
-                            Cannot Approve Vendor
-                        </DialogTitle>
-                    </DialogHeader>
+            <DialogContent className="sm:max-w-[540px] md:max-w-[580px] p-0 overflow-hidden border-none shadow-2xl rounded-2xl bg-white dark:bg-slate-900 max-h-[90vh] flex flex-col">
+                {/* ── Header Banner ── */}
+                <div className="relative px-5 sm:px-6 py-4.5 bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 text-white border-b border-amber-700 overflow-hidden shrink-0">
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.2),transparent_40%)] pointer-events-none" />
+                    <div className="absolute -bottom-8 right-10 h-24 w-24 rounded-full bg-white/10 blur-2xl pointer-events-none" />
 
-                    <DialogDescription className="space-y-6 text-base">
-                        {/* Vendor name display */}
-                        <div className="text-center">
-                            <p className="text-lg font-medium text-slate-700 dark:text-slate-300">
-                                <span className="font-bold text-slate-900 dark:text-white bg-gradient-to-r from-amber-500 to-orange-500 bg-clip-text text-transparent">
-                                    {vendorName}
+                    <div className="relative flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                            <div className="flex items-center justify-center w-11 h-11 rounded-xl bg-white/15 backdrop-blur-md border border-white/25 shadow-xs shrink-0">
+                                <ShieldAlert className="h-6 w-6 text-white" />
+                            </div>
+                            <div className="min-w-0">
+                                <DialogTitle className="text-base sm:text-lg font-bold leading-snug text-white truncate">
+                                    Cannot Approve Vendor
+                                </DialogTitle>
+                                <DialogDescription className="text-xs text-white/85 mt-0.5 truncate">
+                                    Letter of Intent (LOI) submission is
+                                    mandatory.
+                                </DialogDescription>
+                            </div>
+                        </div>
+
+                        <div className="hidden xs:flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-[11px] font-semibold text-white shrink-0">
+                            <span>Action Blocked</span>
+                        </div>
+                    </div>
+                </div>
+
+                {/* ── Body Content ── */}
+                <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+                    {/* Vendor Target Card */}
+                    <div className="flex items-center gap-3 p-3 rounded-xl border border-amber-200/80 dark:border-amber-900/50 bg-amber-50/50 dark:bg-amber-950/20">
+                        <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-300/50 dark:border-amber-700/50 flex items-center justify-center font-bold text-xs shrink-0">
+                            {initials}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2 flex-wrap">
+                                <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                                    {vendorName || 'Selected Vendor'}
+                                </h4>
+                                <span className="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300 border border-amber-300/40">
+                                    <AlertCircle size={10} />
+                                    <span>LOI Missing</span>
                                 </span>
-                            </p>
-                            <p className="text-slate-600 dark:text-slate-400 mt-2">
-                                cannot be approved at this time
+                            </div>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                This account cannot be activated without a
+                                verified Letter of Intent.
                             </p>
                         </div>
+                    </div>
 
-                        {/* Requirement card */}
-                        <div className="relative overflow-hidden rounded-2xl border border-amber-200 dark:border-amber-800 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 p-6 transition-all duration-300 hover:shadow-lg">
-                            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-amber-200/30 to-orange-200/30 rounded-full -mr-16 -mt-16 transition-all duration-500"></div>
+                    {/* Policy / Requirement Notice Box */}
+                    <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 p-3.5 space-y-2">
+                        <div className="flex items-center gap-2">
+                            <div className="p-1 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">
+                                <FileText size={14} />
+                            </div>
+                            <h5 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                                Compliance Requirement
+                            </h5>
+                        </div>
+                        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                            Vendors must upload a signed Letter of Intent (LOI)
+                            verifying their intent to operate within the public
+                            market before account verification can be granted.
+                        </p>
+                    </div>
 
-                            <div className="relative flex items-start gap-4">
-                                <div className="flex-shrink-0">
-                                    <div className="flex items-center justify-center w-12 h-12 bg-amber-500 dark:bg-amber-600 rounded-xl shadow-md transition-all duration-300 hover:scale-110">
-                                        <FileText className="h-6 w-6 text-white" />
-                                    </div>
+                    {/* Next Steps Roadmap */}
+                    <div className="space-y-2.5">
+                        <h5 className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                            <span>Required Steps to Resolve</span>
+                        </h5>
+
+                        <div className="grid gap-2">
+                            {/* Step 1 */}
+                            <div className="flex items-center gap-3 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 shadow-2xs">
+                                <div className="h-7 w-7 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 flex items-center justify-center text-xs font-bold shrink-0">
+                                    1
                                 </div>
-                                <div className="flex-1 space-y-3">
-                                    <h3 className="text-lg font-bold text-amber-900 dark:text-amber-100">
-                                        Letter of Intent Required
-                                    </h3>
-                                    <p className="text-amber-800 dark:text-amber-200 leading-relaxed">
-                                        Vendors must upload their Letter of
-                                        Intent before their account can be
-                                        approved for market access. This
-                                        document ensures compliance with market
-                                        regulations.
+                                <div className="min-w-0 flex-1">
+                                    <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                                        Vendor uploads Letter of Intent
+                                    </p>
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                        Uploaded via the vendor portal or
+                                        submitted in-person to market
+                                        administration.
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Step 2 */}
+                            <div className="flex items-center gap-3 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 shadow-2xs">
+                                <div className="h-7 w-7 rounded-lg bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 flex items-center justify-center text-xs font-bold shrink-0">
+                                    2
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                    <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                                        Supervisor reviews document
+                                    </p>
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                        Inspect the submitted document under the
+                                        vendor's Documents tab.
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Step 3 */}
+                            <div className="flex items-center gap-3 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 shadow-2xs">
+                                <div className="h-7 w-7 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-xs font-bold shrink-0">
+                                    3
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                    <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                                        Account approval can be granted
+                                    </p>
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                        Toggle the approval switch to activate
+                                        vendor permissions.
                                     </p>
                                 </div>
                             </div>
                         </div>
+                    </div>
+                </div>
 
-                        {/* Action steps */}
-                        <div className="space-y-4">
-                            <h4 className="font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                                <Upload className="h-5 w-5 text-amber-500" />
-                                Next Steps:
-                            </h4>
-                            <div className="grid gap-3">
-                                <div className="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700 transition-all duration-200 hover:bg-slate-100 dark:hover:bg-slate-800">
-                                    <div className="w-8 h-8 bg-amber-100 dark:bg-amber-900/30 rounded-full flex items-center justify-center text-sm font-bold text-amber-700 dark:text-amber-300">
-                                        1
-                                    </div>
-                                    <span className="text-slate-700 dark:text-slate-300">
-                                        Vendor uploads Letter of Intent
-                                    </span>
-                                </div>
-                                <div className="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700 transition-all duration-200 hover:bg-slate-100 dark:hover:bg-slate-800">
-                                    <div className="w-8 h-8 bg-amber-100 dark:bg-amber-900/30 rounded-full flex items-center justify-center text-sm font-bold text-amber-700 dark:text-amber-300">
-                                        2
-                                    </div>
-                                    <span className="text-slate-700 dark:text-slate-300">
-                                        Supervisor reviews document
-                                    </span>
-                                </div>
-                                <div className="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700 transition-all duration-200 hover:bg-slate-100 dark:hover:bg-slate-800">
-                                    <div className="w-8 h-8 bg-amber-100 dark:bg-amber-900/30 rounded-full flex items-center justify-center text-sm font-bold text-amber-700 dark:text-amber-300">
-                                        3
-                                    </div>
-                                    <span className="text-slate-700 dark:text-slate-300">
-                                        Approval can be granted
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    </DialogDescription>
-
-                    <DialogFooter className="pt-6 border-t border-slate-200 dark:border-slate-700">
-                        <Button
-                            onClick={() => onOpenChange(false)}
-                            className="w-full sm:w-auto bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold px-8 py-3 rounded-xl shadow-lg transition-all duration-300 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98]"
-                        >
-                            I Understand
-                        </Button>
-                    </DialogFooter>
+                {/* ── Footer ── */}
+                <div className="px-5 sm:px-6 py-3.5 bg-slate-50 dark:bg-slate-800/40 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end shrink-0">
+                    <Button
+                        type="button"
+                        onClick={() => onOpenChange(false)}
+                        className="rounded-xl px-6 py-2 text-xs font-semibold bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white shadow-xs hover:shadow-sm transition-all cursor-pointer"
+                    >
+                        Understood
+                    </Button>
                 </div>
             </DialogContent>
         </Dialog>

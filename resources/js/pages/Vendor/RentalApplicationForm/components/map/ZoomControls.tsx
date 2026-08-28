@@ -13,7 +13,7 @@ export default function ZoomControls({
 }: ZoomControlsProps) {
     return (
         <>
-            <div className="absolute top-4 right-4 z-30 flex flex-col bg-slate-50/80 dark:bg-gray-800/80 rounded-lg shadow-md border border-slate-200/50 dark:border-gray-700/50 overflow-hidden backdrop-blur-sm transition-colors duration-300">
+            <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-30 flex flex-col bg-white/90 dark:bg-gray-800/90 rounded-xl shadow-md border border-slate-200/80 dark:border-gray-700/80 overflow-hidden backdrop-blur-md transition-all duration-300">
                 <button
                     type="button"
                     onClick={(e) => {
@@ -21,11 +21,12 @@ export default function ZoomControls({
                         e.stopPropagation();
                         zoomIn();
                     }}
-                    className="p-2 hover:bg-slate-200/50 dark:hover:bg-gray-700/50 transition-colors border-b border-slate-200/50 dark:border-gray-700/50 transition-colors duration-200"
+                    className="p-2 sm:p-2 hover:bg-slate-100 dark:hover:bg-gray-700/60 active:bg-slate-200 dark:active:bg-gray-700 border-b border-slate-200/80 dark:border-gray-700/80 text-gray-700 dark:text-gray-300 transition-colors cursor-pointer"
                     title="Zoom in"
+                    aria-label="Zoom in"
                 >
                     <svg
-                        className="w-5 h-5"
+                        className="w-4 h-4 sm:w-4 sm:h-4"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -33,7 +34,7 @@ export default function ZoomControls({
                         <path
                             strokeLinecap="round"
                             strokeLinejoin="round"
-                            strokeWidth={2}
+                            strokeWidth={2.5}
                             d="M12 6v6m0 0v6m0-6h6m-6 0H6"
                         />
                     </svg>
@@ -45,11 +46,12 @@ export default function ZoomControls({
                         e.stopPropagation();
                         zoomOut();
                     }}
-                    className="p-2 hover:bg-slate-200/50 dark:hover:bg-gray-700/50 transition-colors border-b border-slate-200/50 dark:border-gray-700/50 transition-colors duration-200"
+                    className="p-2 sm:p-2 hover:bg-slate-100 dark:hover:bg-gray-700/60 active:bg-slate-200 dark:active:bg-gray-700 border-b border-slate-200/80 dark:border-gray-700/80 text-gray-700 dark:text-gray-300 transition-colors cursor-pointer"
                     title="Zoom out"
+                    aria-label="Zoom out"
                 >
                     <svg
-                        className="w-5 h-5"
+                        className="w-4 h-4 sm:w-4 sm:h-4"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -57,7 +59,7 @@ export default function ZoomControls({
                         <path
                             strokeLinecap="round"
                             strokeLinejoin="round"
-                            strokeWidth={2}
+                            strokeWidth={2.5}
                             d="M20 12H4"
                         />
                     </svg>
@@ -69,11 +71,12 @@ export default function ZoomControls({
                         e.stopPropagation();
                         resetTransform();
                     }}
-                    className="p-2.5 hover:bg-slate-200/50 dark:hover:bg-gray-700/50 transition-colors transition-colors duration-200"
+                    className="p-2 sm:p-2 hover:bg-slate-100 dark:hover:bg-gray-700/60 active:bg-slate-200 dark:active:bg-gray-700 text-gray-700 dark:text-gray-300 transition-colors cursor-pointer"
                     title="Reset view"
+                    aria-label="Reset view"
                 >
                     <svg
-                        className="w-5 h-5"
+                        className="w-4 h-4 sm:w-4 sm:h-4"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -89,7 +92,7 @@ export default function ZoomControls({
             </div>
 
             {scale && (
-                <div className="absolute top-4 left-4 z-30 bg-slate-50/80 dark:bg-gray-800/80 rounded-lg shadow-md border border-slate-200/50 dark:border-gray-700/50 px-3 py-2 text-xs font-medium text-gray-700 backdrop-blur-sm transition-colors duration-300">
+                <div className="hidden sm:block absolute bottom-3 left-3 z-30 bg-white/90 dark:bg-gray-800/90 rounded-lg shadow-sm border border-slate-200/80 dark:border-gray-700/80 px-2.5 py-1 text-[11px] font-medium text-gray-700 dark:text-gray-300 backdrop-blur-md transition-colors duration-300">
                     Zoom: {Math.round(scale * 100)}%
                 </div>
             )}

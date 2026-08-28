@@ -28,7 +28,7 @@ export default function StallDrawer({
 }: StallDrawerProps) {
     if (isFetchingStall) {
         return (
-            <div className="flex flex-col h-full animate-fadeIn">
+            <div className="flex flex-col h-full">
                 {/* Header Skeleton */}
                 <div className="flex items-center justify-between p-4 border-b bg-gray-50 dark:bg-gray-800/40">
                     <div className="flex items-center gap-3">
@@ -107,24 +107,20 @@ export default function StallDrawer({
     const headerTheme = getStallDrawerStatusTheme(stall.status);
 
     return (
-        <div className="flex flex-col h-full animate-slideIn">
+        <div className="flex flex-col h-full">
             {/* Header */}
             <div
-                className={`flex items-center justify-between p-4 border-b shadow-sm animate-fadeInDown transition-all duration-300 ${headerTheme.background}`}
+                className={`flex items-center justify-between p-4 border-b shadow-xs transition-colors duration-200 ${headerTheme.background}`}
             >
                 <div className="flex items-center gap-3">
                     {/* Status Icon */}
                     <div
-                        className="w-5 h-5 rounded-full transition-all duration-300 animate-pulse relative"
+                        className="w-5 h-5 rounded-full relative shrink-0 shadow-xs"
                         style={{
                             background: getStallSvgColors(stall.status).fill,
                             border: `2px solid ${getStallSvgColors(stall.status).stroke}`,
                         }}
-                    >
-                        {stall?.id && (
-                            <span className="absolute inset-0 rounded-full bg-white/20 animate-ping"></span>
-                        )}
-                    </div>
+                    />
 
                     {/* Title + Info */}
                     <div>
@@ -194,17 +190,13 @@ export default function StallDrawer({
 
             {/* Content */}
             <div
-                className={`flex-1 overflow-y-auto p-4 space-y-6 animate-fadeIn ${headerTheme.content}`}
-                style={{ animationDelay: '0.1s' }}
+                className={`flex-1 overflow-y-auto p-4 space-y-6 ${headerTheme.content}`}
             >
                 {/* Status Section */}
-                <div
-                    className="flex items-center justify-between animate-fadeIn"
-                    style={{ animationDelay: '0.2s' }}
-                >
+                <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                         <span
-                            className={`inline-flex px-3 py-2 rounded-full text-sm font-bold uppercase transition-all duration-300 ${
+                            className={`inline-flex px-3 py-2 rounded-full text-sm font-bold uppercase transition-colors duration-200 ${
                                 stall.status === 'available'
                                     ? 'bg-green-100 text-green-700 border border-green-300'
                                     : stall.status === 'occupied'
@@ -232,7 +224,7 @@ export default function StallDrawer({
 
                 {/* Dynamic Content Based on Status */}
                 {isOccupied && vendorDetails ? (
-                    <div className="space-y-3 animate-fadeIn">
+                    <div className="space-y-3">
                         <div className="overflow-hidden rounded-lg border border-red-200 bg-white dark:border-red-800/60 dark:bg-gray-800">
                             <div className="border-b border-red-100 bg-red-50 px-3 py-2 dark:border-red-900/40 dark:bg-red-950/40">
                                 <p className="text-[11px] font-bold uppercase tracking-wider text-red-700 dark:text-red-300">
@@ -366,7 +358,7 @@ export default function StallDrawer({
                     </div>
                 ) : (
                     /* Available/Non-occupied Stall - Show Status-specific Message */
-                    <div className="space-y-4 animate-fadeIn">
+                    <div className="space-y-4">
                         <div
                             className={`${stall.status === 'available' ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800' : stall.status === 'reserved' ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800' : 'bg-gray-50 dark:bg-gray-900/20 border-gray-200 dark:border-gray-800'} border rounded-lg p-6 text-center`}
                         >

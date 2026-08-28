@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { Section } from '../types';
 import EstablishmentFilter from './EstablishmentFilter';
 import StallSearchFilter from './StallSearchFilter';
@@ -18,7 +19,7 @@ interface HeaderProps {
     setSelectedSectionId?: (id: number | null) => void;
 }
 
-export default function Header({
+function Header({
     isBulkEditMode,
     selectedStalls,
     selectedEstablishment,
@@ -148,3 +149,5 @@ export default function Header({
         </>
     );
 }
+
+export default memo(Header);

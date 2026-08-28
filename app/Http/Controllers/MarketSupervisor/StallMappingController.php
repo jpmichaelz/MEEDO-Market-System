@@ -26,7 +26,7 @@ class StallMappingController extends Controller
 
     public function index()
     {
-        $stalls = $this->stallService->getStallsForMapping();
+        $stalls = $this->referenceCache->getStallsForMapping();
 
         $establishments = $this->referenceCache->getEstablishments()->pluck('name');
         $sections = $this->referenceCache->getSections()

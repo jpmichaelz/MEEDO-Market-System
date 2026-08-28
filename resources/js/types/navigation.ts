@@ -16,3 +16,8 @@ export type NavItem = {
     badgeKey?: string;
     badgeVariant?: 'urgent' | 'warning' | 'default';
 };
+
+export type NavGroup = {
+    title?: string;
+    items: NavItem[];
+};

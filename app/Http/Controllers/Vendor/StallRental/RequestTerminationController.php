@@ -24,12 +24,18 @@ class RequestTerminationController extends Controller
 
         $validated = $request->validated();
 
+        $notes = $validated['termination_notes'] ?? null;
+        if ($validated['termination_reason'] === 'other' && ! empty($validated['other_reason_details'])) {
+            $specifiedReason = trim($validated['other_reason_details']);
+            $notes = $notes ? "[Specified Reason: {$specifiedReason}]\n\n{$notes}" : "[Specified Reason: {$specifiedReason}]";
+        }
+
         try {
             $action->execute(
                 rental: $rental,
                 requestedBy: Auth::user(),
                 reason: $validated['termination_reason'],
-                notes: $validated['termination_notes'] ?? null
+                notes: $notes
             );
 
             return back()->with('success', 'Termination request submitted successfully. Market Supervisor will review your request.');

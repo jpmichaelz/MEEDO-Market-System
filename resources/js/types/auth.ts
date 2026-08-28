@@ -10,6 +10,7 @@ export type User = {
     two_factor_enabled?: boolean;
     created_at: string;
     updated_at: string;
+    unread_notifications_count?: number;
     vendor?: {
         address: string;
         approval_status: string;

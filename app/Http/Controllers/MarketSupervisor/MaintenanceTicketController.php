@@ -32,24 +32,30 @@ class MaintenanceTicketController extends Controller
             ->filter($request->only(['status', 'priority', 'issue_type', 'search']))
             ->latest();
 
-        $tickets = $ticketsQuery->paginate(15)->withQueryString();
+        $countsRow = MaintenanceTicket::query()
+            ->selectRaw('
+                COUNT(*) as total,
+                COUNT(CASE WHEN status = "pending" THEN 1 END) as pending,
+                COUNT(CASE WHEN status = "in_progress" THEN 1 END) as in_progress,
+                COUNT(CASE WHEN status = "resolved" THEN 1 END) as resolved,
+                COUNT(CASE WHEN status IN ("pending", "in_progress") AND priority = "urgent" THEN 1 END) as urgent
+            ')
+            ->first();
 
         $counts = [
-            'total' => MaintenanceTicket::count(),
-            'pending' => MaintenanceTicket::where('status', 'pending')->count(),
-            'in_progress' => MaintenanceTicket::where('status', 'in_progress')->count(),
-            'resolved' => MaintenanceTicket::where('status', 'resolved')->count(),
-            'urgent' => MaintenanceTicket::whereIn('status', ['pending', 'in_progress'])->where('priority', 'urgent')->count(),
+            'total' => (int) ($countsRow->total ?? 0),
+            'pending' => (int) ($countsRow->pending ?? 0),
+            'in_progress' => (int) ($countsRow->in_progress ?? 0),
+            'resolved' => (int) ($countsRow->resolved ?? 0),
+            'urgent' => (int) ($countsRow->urgent ?? 0),
         ];
 
-        $staffList = Staff::where('employment_status', 'active')
-            ->select('staff_id', 'first_name', 'last_name', 'position', 'contact_number')
-            ->get();
-
         return Inertia::render('Market-Supervisor/Maintenance/Index', [
-            'tickets' => $tickets,
+            'tickets' => fn () => $ticketsQuery->paginate(15)->withQueryString(),
             'counts' => $counts,
-            'staffList' => $staffList,
+            'staffList' => fn () => Staff::where('employment_status', 'active')
+                ->select('staff_id', 'first_name', 'last_name', 'position', 'contact_number')
+                ->get(),
             'filters' => $request->only(['status', 'priority', 'issue_type', 'search']),
         ]);
     }

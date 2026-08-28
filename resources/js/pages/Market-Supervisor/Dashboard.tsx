@@ -1,9 +1,7 @@
-import { Deferred, Head, usePage } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
+import { Calendar } from 'lucide-react';
 
 import CompactRecentActivities from '@/components/CompactRecentActivities';
-import MetricsSkeleton from '@/components/skeletons/market-supervisor/MetricsSkeleton';
-import PendingApplicationsSkeleton from '@/components/skeletons/market-supervisor/PendingApplicationsSkeleton';
-import StallUtilizationSkeleton from '@/components/skeletons/market-supervisor/StallUtilizationSkeleton';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
 import Metrics from './DashboardComponents/Metrics';
@@ -53,6 +51,13 @@ function SupervisorDashboard({
         ? `${page.props.auth.user.first_name}`
         : 'there';
 
+    const todayFormatted = new Intl.DateTimeFormat('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+    }).format(new Date());
+
     return (
         <>
             <Head title="Dashboard" />
@@ -77,39 +82,35 @@ function SupervisorDashboard({
                                 today and pending authorization queues.
                             </p>
                         </div>
+
+                        {/* Simple Date Badge */}
+                        <div className="flex items-center gap-2 self-start sm:self-auto bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 px-3.5 py-1.5 rounded-lg shadow-2xs text-xs text-slate-600 dark:text-zinc-300">
+                            <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                            <span className="font-medium">
+                                {todayFormatted}
+                            </span>
+                        </div>
                     </div>
 
                     {/* METRICS - 3 COLUMNS */}
-                    <Deferred data="stats" fallback={<MetricsSkeleton />}>
-                        {stats && <Metrics stats={stats} />}
-                    </Deferred>
+                    {stats && <Metrics stats={stats} />}
 
                     {/* CHARTS & LISTS ROW */}
                     <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 gap-2 md:gap-2.5">
                         {/* Pending Applications List */}
-                        <Deferred
-                            data="pendingApplications"
-                            fallback={<PendingApplicationsSkeleton />}
-                        >
-                            {pendingApplications && (
-                                <PendingApplicationsList
-                                    pendingApplications={pendingApplications}
-                                />
-                            )}
-                        </Deferred>
+                        {pendingApplications && (
+                            <PendingApplicationsList
+                                pendingApplications={pendingApplications}
+                            />
+                        )}
 
                         {/* Stall Utilization */}
-                        <Deferred
-                            data="stats"
-                            fallback={<StallUtilizationSkeleton />}
-                        >
-                            {stats && (
-                                <StallUtilization
-                                    occupied={stats.occupied}
-                                    available={stats.available}
-                                />
-                            )}
-                        </Deferred>
+                        {stats && (
+                            <StallUtilization
+                                occupied={stats.occupied}
+                                available={stats.available}
+                            />
+                        )}
                     </div>
 
                     {/* COMPACT RECENT ACTIVITIES */}

@@ -45,10 +45,10 @@ class VendorController extends Controller
                     ->on('rental_applications.created_at', '=', 'latest_rental_apps.latest_created_at');
             })
             ->leftJoin('stalls', 'stalls.stall_id', '=', 'rental_applications.stall_id')
+            ->leftJoin('sections', 'sections.section_id', '=', 'stalls.section_id')
             ->leftJoin('establishments', 'establishments.id', '=', 'stalls.establishment_id')
             ->leftJoinSub($pendingTerminationSub, 'term_counts', 'term_counts.vendor_id', '=', 'vendors.vendor_id')
             ->with([
-                'vendor',
                 'vendor.letterOfIntent.reviewer',
                 'vendor.stallRentals.stall.establishment',
             ])
@@ -72,7 +72,11 @@ class VendorController extends Controller
                 'vendors.qr_value',
                 'stalls.stall_number',
                 'stalls.status as stall_status',
+                'stalls.rental_rate as stall_rental_rate',
+                'sections.section_name as section_name',
                 'establishments.name as establishment',
+                'rental_applications.application_id',
+                'rental_applications.created_at as application_created_at',
                 'rental_applications.application_status as rental_status',
                 DB::raw('TIMESTAMPDIFF(YEAR, vendors.birthdate, CURDATE()) as age'),
                 DB::raw('COALESCE(term_counts.pending_termination_requests, 0) as pending_termination_requests')
@@ -134,24 +138,7 @@ class VendorController extends Controller
                     ];
                 })->values()->toArray();
 
-            $pendingTerm = $rentals
-                ->where('termination_request_status', 'pending')
-                ->first();
-
-            $pendingTerminationRequest = $pendingTerm ? [
-                'rental_id' => $pendingTerm->rental_id,
-                'stall_id' => $pendingTerm->stall_id,
-                'stall_number' => $pendingTerm->stall?->stall_number ?? 'N/A',
-                'vendor_name' => trim(($u->vendor?->first_name ?? $u->first_name ?? '').' '.($u->vendor?->last_name ?? $u->last_name ?? '')),
-                'vendor_id' => $u->vendor?->vendor_id ?? $u->user_id,
-                'requested_at' => $pendingTerm->termination_requested_at ? $pendingTerm->termination_requested_at->format('M d, Y g:i A') : 'N/A',
-                'reason' => $pendingTerm->termination_reason ?? 'voluntary',
-                'notes' => $pendingTerm->termination_notes,
-                'outstanding_balance' => (float) $pendingTerm->current_balance,
-            ] : null;
-
             $u->active_stalls = $activeStalls;
-            $u->pending_termination_request = $pendingTerminationRequest;
 
             return $u;
         });
@@ -174,7 +161,7 @@ class VendorController extends Controller
 
         // For regular page requests, return the Inertia page with deferred initial data
         return Inertia::render('Market-Supervisor/Manage-vendors/Index', [
-            'initialVendors' => Inertia::defer(fn () => $paginated),
+            'initialVendors' => $paginated,
         ]);
     }
 

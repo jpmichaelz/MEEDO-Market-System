@@ -1,4 +1,4 @@
-import { Deferred, usePage } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
 import axios from 'axios';
 import { Download, FileUp, MoreHorizontal } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -403,19 +403,14 @@ function ManageVendors() {
                             />
 
                             <div className="p-2.5 sm:p-3 md:p-3.5">
-                                <Deferred
-                                    data="initialVendors"
-                                    fallback={<VendorTableSkeleton />}
-                                >
-                                    <VendorTableList
-                                        vendors={vendors}
-                                        loading={loading}
-                                        handleViewVendor={handleViewVendor}
-                                        handleDeleteVendor={handleDeleteVendor}
-                                        handleToggleApproval={handleToggleApproval}
-                                        onUpdateVendors={refreshVendors}
-                                    />
-                                </Deferred>
+                                <VendorTableList
+                                    vendors={vendors}
+                                    loading={loading}
+                                    handleViewVendor={handleViewVendor}
+                                    handleDeleteVendor={handleDeleteVendor}
+                                    handleToggleApproval={handleToggleApproval}
+                                    onUpdateVendors={refreshVendors}
+                                />
                             </div>
                         </div>
                     </div>

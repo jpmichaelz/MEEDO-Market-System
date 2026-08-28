@@ -1,7 +1,8 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { ArrowLeft, Eye, EyeOff, Lock, User } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
+import AttemptLockoutAlert from '@/components/auth/LoginComponents/AttemptLockoutAlert';
 import LoginProcessing from '@/components/auth/LoginComponents/LoginProcessing';
 import InputError from '@/components/input-error';
 import TextLink from '@/components/text-link';
@@ -30,13 +31,35 @@ export default function Login({
     const [showPassword, setShowPassword] = useState(false);
     const [isValidating, setIsValidating] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
+    const [attemptsLeft, setAttemptsLeft] = useState<number | null>(null);
+    const [lockoutSeconds, setLockoutSeconds] = useState<number>(0);
     const [errors, setErrors] = useState<{
         username?: string;
         password?: string;
     }>({});
 
+    // Live countdown timer for account lockout
+    useEffect(() => {
+        if (lockoutSeconds <= 0) return;
+
+        const timer = setInterval(() => {
+            setLockoutSeconds((prev) => {
+                if (prev <= 1) {
+                    setAttemptsLeft(null);
+                    setErrors({});
+                    return 0;
+                }
+                return prev - 1;
+            });
+        }, 1000);
+
+        return () => clearInterval(timer);
+    }, [lockoutSeconds]);
+
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        if (lockoutSeconds > 0) return;
+
         setErrors({});
         setIsValidating(true);
 
@@ -54,6 +77,8 @@ export default function Login({
 
             // Step 1 Complete: Authentication Succeeded!
             setIsValidating(false);
+            setAttemptsLeft(null);
+            setLockoutSeconds(0);
 
             // Step 2 Start: Trigger 2-second LoginProcessing animation overlay
             setIsSuccess(true);
@@ -73,8 +98,31 @@ export default function Login({
             setIsValidating(false);
             setIsSuccess(false);
 
-            if (err.response?.status === 422) {
-                const rawErrors = err.response.data?.errors || {};
+            const data = err.response?.data;
+            const resStatus = err.response?.status;
+
+            if (resStatus === 429 || data?.is_locked) {
+                const sec = data?.seconds_remaining || 60;
+                setLockoutSeconds(sec);
+                setAttemptsLeft(0);
+                setErrors({
+                    username:
+                        data?.message ||
+                        data?.errors?.username?.[0] ||
+                        'Too many login attempts. Please wait before trying again.',
+                });
+            } else if (resStatus === 422) {
+                const rawErrors = data?.errors || {};
+                const left =
+                    data?.attempts_left !== undefined
+                        ? data.attempts_left
+                        : null;
+                setAttemptsLeft(left);
+
+                if (data?.seconds_remaining > 0) {
+                    setLockoutSeconds(data.seconds_remaining);
+                }
+
                 setErrors({
                     username: Array.isArray(rawErrors.username)
                         ? rawErrors.username[0]
@@ -102,9 +150,9 @@ export default function Login({
                     fetchPriority="high"
                 />
             </Head>
-            <div className="relative flex min-h-svh items-center justify-center overflow-hidden px-2 py-4 sm:px-4 sm:py-6">
+            <div className="relative flex min-h-svh items-center justify-center overflow-x-hidden px-6 py-10 sm:px-8 sm:py-12">
                 {/* Modern & Simple Back button */}
-                <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-30 animate-in fade-in duration-200">
+                <div className="absolute top-5 left-5 sm:top-6 sm:left-6 z-30 animate-in fade-in duration-200">
                     <Link
                         href={home()}
                         className="group inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-xs sm:text-sm font-medium text-white shadow-sm backdrop-blur-md hover:bg-white/20 hover:border-white/30 active:scale-95 transition-all duration-200 cursor-pointer"
@@ -139,33 +187,32 @@ export default function Login({
                         <div className="absolute top-0 right-0 h-[600px] w-[600px] rounded-full bg-blue-500/20 blur-[150px]" />
                     </div>
 
-                    <div className="relative w-full max-w-4xl scale-[0.85] sm:scale-[0.9] animate-in fade-in zoom-in-95 duration-200">
-                        {/* Two-column layout container */}
-                        <div className="shadow-2xl shadow-blue-900/50 flex flex-col gap-4 sm:gap-6 rounded-2xl border border-gray-400 bg-white p-4 sm:p-6 lg:flex-row relative overflow-hidden">
-                            {/* State 1: In-Container Loading Overlay (Blurs only inside container, NO white background) */}
+                    <div className="relative w-full max-w-[400px] sm:max-w-md lg:max-w-4xl lg:scale-[0.9] animate-in fade-in zoom-in-95 duration-200">
+                        {/* Two-column layout container on desktop, clean single-card on mobile */}
+                        <div className="shadow-2xl shadow-blue-900/50 flex flex-col gap-4 sm:gap-6 rounded-2xl border border-gray-400 bg-white p-6 sm:p-7 lg:p-6 lg:flex-row relative overflow-hidden">
+                            {/* State 1: In-Container Loading Overlay (Soft Dim Scrim with Floating Badge) */}
                             {isValidating && (
-                                <div className="absolute inset-0 z-30 flex flex-col items-center justify-center backdrop-blur-md bg-black/10 dark:bg-white/10 animate-in fade-in duration-200 p-6 text-center">
-                                    <div className="flex flex-col items-center gap-3 animate-in zoom-in-95 duration-200">
-                                        {/* Centered MEEDO Logo with Subtle Glow Aura */}
+                                <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-slate-950/40 backdrop-blur-[2px] animate-in fade-in duration-200 p-4 text-center">
+                                    <div className="flex flex-col items-center gap-3 animate-in zoom-in-95 duration-200 bg-white/95 shadow-2xl rounded-2xl p-5 border border-slate-200/80 max-w-[280px] w-full">
+                                        {/* Centered MEEDO Logo */}
                                         <div className="relative flex items-center justify-center">
-                                            <div className="absolute h-16 w-16 rounded-full bg-blue-600/25 blur-xl animate-pulse" />
-                                            <div className="relative z-10 scale-125">
+                                            <div className="scale-110">
                                                 <SystemLogo />
                                             </div>
                                         </div>
 
                                         {/* 3-dot bounce loader */}
-                                        <div className="flex items-center gap-1.5 my-1">
+                                        <div className="flex items-center gap-1.5 my-0.5">
                                             <span className="h-2.5 w-2.5 rounded-full bg-blue-600 animate-bounce [animation-delay:-0.3s]" />
                                             <span className="h-2.5 w-2.5 rounded-full bg-blue-600 animate-bounce [animation-delay:-0.15s]" />
                                             <span className="h-2.5 w-2.5 rounded-full bg-blue-600 animate-bounce" />
                                         </div>
 
                                         <div className="space-y-0.5">
-                                            <p className="text-base font-bold text-slate-900 drop-shadow-sm">
+                                            <p className="text-sm font-bold text-slate-900">
                                                 Signing in...
                                             </p>
-                                            <p className="text-xs text-slate-600 font-medium drop-shadow-sm">
+                                            <p className="text-[11px] text-slate-500 font-medium">
                                                 Validating credentials, please
                                                 wait
                                             </p>
@@ -174,8 +221,8 @@ export default function Login({
                                 </div>
                             )}
 
-                            {/* Left column - Logo and branding */}
-                            <div className="relative flex flex-1 flex-col items-center justify-center gap-3 sm:gap-4 rounded-l-2xl p-4 sm:p-6 lg:p-8 text-white bg-gradient-to-br from-[#1e3a8a] to-[#2563eb] overflow-hidden lg:rounded-l-2xl rounded-2xl animate-in fade-in duration-200">
+                            {/* Left column - Logo and branding (Desktop only - untouched original UI) */}
+                            <div className="hidden lg:flex relative flex-1 flex-col items-center justify-center gap-3 sm:gap-4 rounded-l-2xl p-4 sm:p-6 lg:p-8 text-white bg-gradient-to-br from-[#1e3a8a] to-[#2563eb] overflow-hidden lg:rounded-l-2xl rounded-2xl animate-in fade-in duration-200">
                                 <Link
                                     href={home()}
                                     className="relative z-10 flex flex-col items-center gap-2 text-center font-semibold"
@@ -191,9 +238,13 @@ export default function Login({
                             </div>
 
                             {/* Right column - Login form */}
-                            <div className="flex flex-1 flex-col justify-center pl-0 lg:pl-6 pt-4 lg:pt-0 animate-in fade-in duration-200">
+                            <div className="flex flex-1 flex-col justify-center pl-0 lg:pl-6 pt-0 lg:pt-0 animate-in fade-in duration-200">
                                 <div className="space-y-3 sm:space-y-4">
-                                    <div className="space-y-1 animate-in fade-in duration-150">
+                                    {/* Mobile-Only Header */}
+                                    <div className="flex flex-col items-center text-center mb-2 lg:hidden">
+                                        <div className="mb-2">
+                                            <SystemLogo />
+                                        </div>
                                         <h2 className="text-lg sm:text-xl font-semibold text-slate-900">
                                             Log in to your account
                                         </h2>
@@ -202,6 +253,23 @@ export default function Login({
                                             access the system.
                                         </p>
                                     </div>
+
+                                    {/* Desktop Header (Original untouched) */}
+                                    <div className="hidden lg:block space-y-1 animate-in fade-in duration-150">
+                                        <h2 className="text-lg sm:text-xl font-semibold text-slate-900">
+                                            Log in to your account
+                                        </h2>
+                                        <p className="text-xs text-slate-500">
+                                            Use your username and password to
+                                            access the system.
+                                        </p>
+                                    </div>
+
+                                    {/* Real-time Rate Limit & Lockout Alert Banner */}
+                                    <AttemptLockoutAlert
+                                        attemptsLeft={attemptsLeft}
+                                        lockoutSeconds={lockoutSeconds}
+                                    />
 
                                     <div className="flex flex-col gap-6">
                                         <div className="grid gap-4 sm:gap-6">
@@ -213,7 +281,7 @@ export default function Login({
                                                     Username
                                                 </Label>
                                                 <div className="relative">
-                                                    <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
+                                                    <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500 pointer-events-none" />
                                                     <Input
                                                         id="username"
                                                         type="text"
@@ -222,8 +290,11 @@ export default function Login({
                                                         autoFocus
                                                         tabIndex={1}
                                                         autoComplete="username"
+                                                        autoCapitalize="none"
+                                                        autoCorrect="off"
+                                                        spellCheck={false}
                                                         placeholder="Enter your username"
-                                                        className="pl-10 h-11 text-base"
+                                                        className="pl-10 h-12 lg:h-11 text-base"
                                                     />
                                                 </div>
                                                 <InputError
@@ -233,7 +304,7 @@ export default function Login({
 
                                             <div className="grid gap-2 animate-in fade-in duration-150">
                                                 <div className="relative">
-                                                    <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
+                                                    <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500 pointer-events-none" />
                                                     <Input
                                                         id="password"
                                                         type={
@@ -246,7 +317,7 @@ export default function Login({
                                                         tabIndex={2}
                                                         autoComplete="current-password"
                                                         placeholder="Password"
-                                                        className="pl-10 pr-10 text-black h-11 text-base"
+                                                        className="pl-10 pr-11 lg:pr-10 text-black h-12 lg:h-11 text-base"
                                                     />
                                                     <button
                                                         type="button"
@@ -255,12 +326,17 @@ export default function Login({
                                                                 !showPassword,
                                                             )
                                                         }
-                                                        className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
+                                                        aria-label={
+                                                            showPassword
+                                                                ? 'Hide password'
+                                                                : 'Show password'
+                                                        }
+                                                        className="absolute right-1 lg:right-3 top-1/2 -translate-y-1/2 h-10 w-10 lg:h-auto lg:w-auto flex items-center justify-center text-gray-500 hover:text-gray-700 focus:outline-none cursor-pointer"
                                                     >
                                                         {showPassword ? (
-                                                            <EyeOff className="h-4 w-4 cursor-pointer" />
+                                                            <EyeOff className="h-4 w-4" />
                                                         ) : (
-                                                            <Eye className="h-4 w-4 cursor-pointer" />
+                                                            <Eye className="h-4 w-4" />
                                                         )}
                                                     </button>
                                                 </div>
@@ -279,7 +355,7 @@ export default function Login({
                                                     />
                                                     <Label
                                                         htmlFor="remember"
-                                                        className="text-sm"
+                                                        className="text-sm cursor-pointer select-none"
                                                     >
                                                         Remember me
                                                     </Label>
@@ -295,21 +371,49 @@ export default function Login({
                                                 )}
                                             </div>
 
-                                            {/* Loader 1: Credential Validation Loader inside the button container */}
+                                            {/* Submit Button */}
                                             <Button
                                                 type="submit"
-                                                className="mt-2 sm:mt-4 w-full rounded-full bg-blue-600 text-white hover:bg-blue-700 cursor-pointer h-11 text-sm animate-in fade-in duration-150"
+                                                className={`mt-2 sm:mt-4 w-full rounded-full transition-all duration-200 h-12 lg:h-11 text-sm animate-in fade-in ${
+                                                    lockoutSeconds > 0
+                                                        ? 'bg-red-600/90 text-white cursor-not-allowed hover:bg-red-600/90'
+                                                        : 'bg-blue-600 text-white hover:bg-blue-700 cursor-pointer'
+                                                }`}
                                                 tabIndex={4}
                                                 disabled={
-                                                    isValidating || isSuccess
+                                                    isValidating ||
+                                                    isSuccess ||
+                                                    lockoutSeconds > 0
                                                 }
                                             >
                                                 {isValidating ? (
-                                                    <span className="flex items-center gap-2">
+                                                    <span className="flex items-center justify-center gap-2">
                                                         <Spinner />
                                                         <span>
                                                             Validating
                                                             credentials...
+                                                        </span>
+                                                    </span>
+                                                ) : lockoutSeconds > 0 ? (
+                                                    <span className="flex items-center justify-center gap-2">
+                                                        <Lock className="h-4 w-4 animate-pulse" />
+                                                        <span>
+                                                            Locked (
+                                                            {Math.floor(
+                                                                lockoutSeconds /
+                                                                    60,
+                                                            )}
+                                                            :
+                                                            {(
+                                                                lockoutSeconds %
+                                                                60
+                                                            )
+                                                                .toString()
+                                                                .padStart(
+                                                                    2,
+                                                                    '0',
+                                                                )}
+                                                            )
                                                         </span>
                                                     </span>
                                                 ) : (

@@ -100,13 +100,37 @@ class FortifyServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('registration', function (Request $request) {
-            return Limit::perMinutes(5, 3)->by($request->ip())->response(function () {
-                return response('Too many registration attempts. Please try again in 5 minutes.', 429);
+            return Limit::perMinutes(5, 3)->by($request->ip())->response(function (Request $request, array $headers) {
+                $retryAfter = $headers['Retry-After'] ?? 300;
+                return response()->json([
+                    'message' => 'Too many registration attempts. Please try again in '.ceil($retryAfter / 60).' minutes.',
+                    'errors' => [
+                        'username' => ['Too many registration attempts from this IP. Please wait before trying again.'],
+                    ],
+                    'seconds_remaining' => (int) $retryAfter,
+                    'is_locked' => true,
+                ], 429, $headers);
             });
         });
 
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+        });
+
+        // Prevent email-bombing via forgot-password endpoint
+        // 3 requests per 15 minutes per IP address
+        RateLimiter::for('forgot-password', function (Request $request) {
+            return Limit::perMinutes(15, 3)->by($request->ip())->response(function () {
+                return response('Too many password reset requests. Please wait 15 minutes before trying again.', 429);
+            });
+        });
+
+        // Prevent reset token generation spam via reset-password endpoint
+        // 5 requests per 15 minutes per IP address
+        RateLimiter::for('reset-password', function (Request $request) {
+            return Limit::perMinutes(15, 5)->by($request->ip())->response(function () {
+                return response('Too many password reset attempts. Please wait 15 minutes before trying again.', 429);
+            });
         });
     }
 }

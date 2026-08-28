@@ -372,8 +372,85 @@ export default function UsersList({ users }) {
 }
 ```
 
+## URL-Driven State & Table/List Filtering Best Practices
+
+In modern web applications, list views, filters, and searches must synchronize with URL query parameters for bookmarkability, shareability, back/forward navigation, and reload persistence.
+
+### Pattern 1: Instant Client-Side Filtering with Silent URL Sync (Recommended for Fast UI)
+
+For datasets that are scoped to the user (e.g. Vendor Maintenance Tickets, Rental Applications) and loaded upfront, filter instantly in React state without server roundtrips, and silently update the browser URL using `window.history.replaceState`:
+
+```react
+import { useState, useMemo } from 'react';
+
+export default function ResourceIndex({ items, filters = {} }) {
+    // 1. Initialize from URL params or props
+    const getInitialFilters = () => {
+        if (typeof window === 'undefined') return { status: 'all', search: '' };
+        const params = new URLSearchParams(window.location.search);
+        return {
+            status: params.get('status') || filters.status || 'all',
+            search: params.get('search') || filters.search || '',
+        };
+    };
+
+    const [activeFilters, setActiveFilters] = useState(getInitialFilters);
+
+    // 2. Silently update URL without triggering Inertia page reload / progress bar
+    const updateUrl = (next) => {
+        if (typeof window === 'undefined') return;
+        const cleanParams = new URLSearchParams();
+        if (next.status && next.status !== 'all') cleanParams.set('status', next.status);
+        if (next.search && next.search.trim() !== '') cleanParams.set('search', next.search.trim());
+
+        const query = cleanParams.toString();
+        const newUrl = query ? `${window.location.pathname}?${query}` : window.location.pathname;
+        window.history.replaceState(null, '', newUrl);
+    };
+
+    const handleFilterChange = (key, value) => {
+        const next = { ...activeFilters, [key]: value };
+        setActiveFilters(next);
+        updateUrl(next);
+    };
+
+    // 3. Instant 0ms memory filtering
+    const filteredItems = useMemo(() => {
+        return items.filter(item => {
+            if (activeFilters.status !== 'all' && item.status !== activeFilters.status) return false;
+            if (activeFilters.search && !item.name.toLowerCase().includes(activeFilters.search.toLowerCase())) return false;
+            return true;
+        });
+    }, [items, activeFilters]);
+
+    return (
+        // Render UI with filteredItems (instant response, URL reflects ?status=...)
+    );
+}
+```
+
+### Pattern 2: Server-Side URL Filtering (For Large Paginated Datasets)
+
+For large cross-system tables (e.g. Market Supervisor master tables across all vendors), synchronize with backend queries via Inertia:
+
+```react
+router.get(
+    window.location.pathname,
+    cleanParams,
+    { preserveState: true, preserveScroll: true, replace: true }
+);
+```
+
+### Key Rules for Filtering:
+1. **0ms Latency for User-Scoped Lists**: Avoid full page reload visits when data is already available on the client.
+2. **Always sync the URL**: Use `window.history.replaceState` or `router.get(..., { replace: true })` so URLs like `?status=pending` are shareable.
+3. **Clean up empty parameters**: Strip out `'all'` and empty strings so URLs remain concise.
+4. **Independent KPI/Counts metrics**: Compute summary card metrics on the backend across the full dataset so filtering the table does not distort global totals.
+
 ## Common Pitfalls
 
+- Using disconnected in-memory client filters on primary resource lists (causes lost filters on refresh and unshareable URLs)
+- Forgetting `replace: true` during filtering (pollutes user browser history)
 - Using traditional `<a>` links instead of Inertia's `<Link>` component (breaks SPA behavior)
 - Forgetting to add loading states (skeleton screens) when using deferred props
 - Not handling the `undefined` state of deferred props before data loads

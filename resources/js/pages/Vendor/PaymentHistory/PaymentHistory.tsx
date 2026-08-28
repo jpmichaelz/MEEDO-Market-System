@@ -1,4 +1,4 @@
-import { Deferred, Head, router, usePage } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import { AlertCircle, CheckCircle, Clock, XCircle } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
@@ -104,10 +104,6 @@ function PaymentHistory() {
                             </div>
                         </div>
 
-                        <Deferred
-                            data="active_stalls"
-                            fallback={<PaymentsTableSkeleton />}
-                        >
                             <PaymentHistoryTable
                                 active_stalls={active_stalls || []}
                                 filteredStalls={filteredStalls}
@@ -118,7 +114,6 @@ function PaymentHistory() {
                                 statusOptions={statusOptions}
                                 onSelectStall={handleSelectStall}
                             />
-                        </Deferred>
                     </div>
                 </div>
             </div>

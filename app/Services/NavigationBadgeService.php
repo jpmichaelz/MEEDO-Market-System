@@ -89,7 +89,8 @@ class NavigationBadgeService
         return [
             'rentalApplications' => $pendingRentalApplications,
             'paymentTransactions' => $pendingPayments,
-            'manageVendors' => $pendingVendors + $pendingTerminations,
+            'manageVendors' => $pendingVendors,
+            'contractTerminations' => $pendingTerminations,
             'maintenanceTickets' => $pendingMaintenance,
         ];
     }
@@ -122,12 +123,12 @@ class NavigationBadgeService
      */
     protected function getRccBadges(): array
     {
-        $unpaidBills = RentalBill::query()
-            ->where('status', 'unpaid')
+        $pendingBills = RentalBill::query()
+            ->whereIn('status', ['pending', 'unpaid', 'overdue', 'partial'])
             ->count();
 
         return [
-            'paymentTransactions' => $unpaidBills,
+            'paymentTransactions' => $pendingBills,
         ];
     }
 

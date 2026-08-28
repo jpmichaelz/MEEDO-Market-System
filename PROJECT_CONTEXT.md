@@ -1,8 +1,10 @@
 # MEEDO Market System - Project Context
 
+**Capstone Project Title:** "Design and Development of Vendor and Stall Monitoring for MEEDO of Balingasag with Mapping and Analytics."
+
 ## Overview
 
-A stall rental management system for a market, built with Laravel 12 and React using Inertia.js.
+A vendor and stall rental monitoring and management system developed for the Municipal Economic Enterprise Development Office (MEEDO) of Balingasag. Built with Laravel 12 and React using Inertia.js v2, featuring interactive stall mapping, automated billing & payment tracking, vendor rental applications, maintenance ticketing, activity logging, and real-time administrative analytics.
 
 ## Tech Stack
 
@@ -156,10 +158,14 @@ resources/js/consts/
 
 ## Existing Documentation
 
-- DEVELOPMENT_GUIDELINES.md: Coding conventions and best practices
-- TASKS_ROADMAP.md: Implementation task backlog and tracking roadmap
-- CACHING_PLAN.md: Caching strategy implementation
-- DEPLOYMENT.md: Deployment instructions
+- [AGENTS.md](file:///c:/laragon/www/MEEDO-Market-System/AGENTS.md): Workspace agent rules, guidelines, and in-memory filtering standards
+- [PROJECT_CONTEXT.md](file:///c:/laragon/www/MEEDO-Market-System/PROJECT_CONTEXT.md): System architecture, tech stack, directory structure, entity models, and UI tokens
+- [PROJECT_AUDIT.md](file:///c:/laragon/www/MEEDO-Market-System/PROJECT_AUDIT.md): Comprehensive security, performance, and code quality audit report (68/100)
+- [SECURITY_IMPLEMENTATION_DOCUMENT.md](file:///c:/laragon/www/MEEDO-Market-System/SECURITY_IMPLEMENTATION_DOCUMENT.md): Security controls (CSP headers, rate limiting, authentication, authorization)
+- [TASKS_ROADMAP.md](file:///c:/laragon/www/MEEDO-Market-System/TASKS_ROADMAP.md): Implementation task backlog, completed milestones, and roadmap
+- [DEPLOYMENT.md](file:///c:/laragon/www/MEEDO-Market-System/DEPLOYMENT.md): Deployment, server requirements, and environment setup guide
+- [INSTRUCTIONS.md](file:///c:/laragon/www/MEEDO-Market-System/INSTRUCTIONS.md): Capstone defense preparation, execution flow traces, and Q&A mentor guide
+- `.agents/skills/`: Domain-specific coding guides (Laravel best practices, Inertia React, UI/UX, Tailwind CSS v4, Pest testing, Wayfinder)
 
 ## Development Commands
 
@@ -171,10 +177,10 @@ resources/js/consts/
 
 ## Important Notes
 
-- Follow DEVELOPMENT_GUIDELINES.md for coding standards
+- Follow `.agents/skills/` and `AGENTS.md` for architectural and coding standards
 - Use thin controllers, service/action layer, and form request validation
-- Implement proper caching as per CACHING_PLAN.md
-- Use Pest 4 for testing (feature tests under `tests/Feature`, including stall mapping)
+- Leverage caching strategies (`DashboardCacheService`, `ReferenceDataCacheService`)
+- Use Pest 4 for testing (feature tests under `tests/Feature`, unit tests under `tests/Unit`)
 - Use Tailwind CSS v4 for styling; prefer shared tokens from `@/consts/color`
-- Use Inertia.js for client-side navigation and forms; prefer Wayfinder route/action helpers over hard-coded URLs
-- Branch `fix-performance` work focuses on stall mapping / shared Inertia props / notification UI performance
+- Use Inertia.js v2 for client-side navigation and forms; prefer Wayfinder route/action helpers over hard-coded URLs
+- In-memory list filtering should be instant in client React state without triggering full Inertia page reload visits

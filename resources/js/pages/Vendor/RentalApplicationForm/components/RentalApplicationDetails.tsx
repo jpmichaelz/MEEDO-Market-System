@@ -55,7 +55,12 @@ export default function RentalApplicationDetails({
                         onMapInteraction={onMapInteraction}
                     />
                 )}
-                {currentStep === 3 && <ReviewStep vendorData={vendorData} />}
+                {currentStep === 3 && (
+                    <ReviewStep
+                        vendorData={vendorData}
+                        stalls={stalls}
+                    />
+                )}
                 {currentStep === 4 && <ProcessingStep />}
             </motion.div>
         </AnimatePresence>

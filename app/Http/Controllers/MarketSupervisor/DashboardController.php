@@ -12,9 +12,17 @@ class DashboardController extends Controller
 {
     public function index(DashboardCacheService $dashboardCache)
     {
-        // Get cached dashboard stats
-        $stats = $dashboardCache->getStats();
+        return Inertia::render('Market-Supervisor/Dashboard', [
+            'stats' => fn () => $dashboardCache->getStats(),
+            'pendingApplications' => fn () => $this->getPendingApplications(),
+        ]);
+    }
 
+    /**
+     * Get consolidated pending rental and LOI applications.
+     */
+    private function getPendingApplications(): \Illuminate\Support\Collection
+    {
         // Get stall IDs that have multiple active/pending applications (Stall Conflict)
         $conflictingStallCounts = RentalApplication::whereIn('application_status', ['pending', 'submitted', 'under_review'])
             ->selectRaw('stall_id, COUNT(application_id) as total')
@@ -37,19 +45,19 @@ class DashboardController extends Controller
                     'application_type' => 'rental',
                     'application_status' => $application->application_status,
                     'submitted_at' => $application->submitted_at->format('M d, Y'),
-                    'vendor_name' => $application->vendor->first_name.' '.$application->vendor->last_name,
-                    'stall_number' => $application->stall->stall_number,
-                    'stall_establishment' => $application->stall->establishment->name ?? 'N/A',
+                    'vendor_name' => $application->vendor ? ($application->vendor->first_name.' '.$application->vendor->last_name) : 'N/A',
+                    'stall_number' => $application->stall?->stall_number ?? 'N/A',
+                    'stall_establishment' => $application->stall?->establishment?->name ?? 'N/A',
                     'has_conflict' => $competingCount > 1,
                     'competing_count' => $competingCount,
                 ];
             });
 
         // Get vendors with pending LOI status (limit 4)
-        $pendingLois = Vendor::with(['user', 'letterOfIntent'])
+        $pendingLois = Vendor::with(['letterOfIntent'])
             ->whereHas('letterOfIntent', function ($query) {
-                $query->whereNull('reviewed_by')  // LOI hasn't been reviewed yet
-                    ->whereNull('review_date');  // Also ensure review_date is null
+                $query->whereNull('reviewed_by')
+                    ->whereNull('review_date');
             })
             ->orderBy('created_at', 'desc')
             ->limit(4)
@@ -68,15 +76,8 @@ class DashboardController extends Controller
                 ];
             });
 
-        // Combine both rental and LOI applications
-        $allPendingApplications = $pendingApplications->concat($pendingLois)
+        return $pendingApplications->concat($pendingLois)
             ->sortByDesc('submitted_at')
             ->values();
-
-        // Send to frontend (React) using Inertia v2 Defer
-        return Inertia::render('Market-Supervisor/Dashboard', [
-            'stats' => Inertia::defer(fn () => $stats),
-            'pendingApplications' => Inertia::defer(fn () => $allPendingApplications),
-        ]);
     }
 }

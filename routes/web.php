@@ -25,6 +25,7 @@ use App\Http\Controllers\MarketSupervisor\RentalApplication\ScheduleRaffleContro
 use App\Http\Controllers\MarketSupervisor\RentalApplication\UpdateRentalApplicationController;
 use App\Http\Controllers\MarketSupervisor\RentalApplication\ViewRentalApplicationsController;
 use App\Http\Controllers\MarketSupervisor\StallMappingController;
+use App\Http\Controllers\MarketSupervisor\StallRental\ContractTerminationController;
 use App\Http\Controllers\MarketSupervisor\StallRental\HandleTerminationRequestController;
 use App\Http\Controllers\MarketSupervisor\StallRental\TerminateStallRentalController;
 use App\Http\Controllers\MarketSupervisor\UpdateApprovalController;
@@ -100,11 +101,15 @@ Route::post('/register', function (Request $request, CreateNewUser $creator) {
     }
 
     return redirect()->to(config('fortify.home', '/dashboard'));
-})->middleware(['guest'])->name('register.store');
+})->middleware(['guest', 'throttle:registration'])->name('register.store');
 
 // Override Fortify password reset routes to allow Username or Email
-Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])->name('password.email');
-Route::post('/reset-password', [NewPasswordController::class, 'store'])->name('password.update');
+Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
+    ->middleware('throttle:forgot-password')
+    ->name('password.email');
+Route::post('/reset-password', [NewPasswordController::class, 'store'])
+    ->middleware('throttle:reset-password')
+    ->name('password.update');
 
 // Forced Password Change Routes (For Imported Vendors on First Login)
 Route::middleware(['auth'])->group(function () {
@@ -236,6 +241,7 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
     Route::post('walk-in/confirm', [WalkInController::class, 'confirmImport'])->name('walk-in.confirm');
 
     // Contract Termination
+    Route::get('contract-terminations', [ContractTerminationController::class, 'index'])->name('contract-terminations.index');
     Route::patch('stall-rentals/{rental}/terminate', TerminateStallRentalController::class)->name('stall-rentals.terminate');
     Route::patch('stall-rentals/{rental}/termination-request', HandleTerminationRequestController::class)->name('stall-rentals.handle-termination-request');
 

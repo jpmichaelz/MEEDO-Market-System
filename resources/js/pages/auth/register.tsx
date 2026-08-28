@@ -54,6 +54,7 @@ export default function Register() {
         handleLoiFileChange,
         isLoadingLocations,
         serverErrors,
+        lockoutSeconds,
     } = useRegisterForm();
 
     return (
@@ -217,6 +218,7 @@ export default function Register() {
                             setShowConfirmPassword={setShowConfirmPassword}
                             prevStep={prevStep}
                             processing={processing}
+                            lockoutSeconds={lockoutSeconds}
                         />
                     </section>
                 )}

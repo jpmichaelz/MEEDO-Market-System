@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
+use Symfony\Component\HttpFoundation\Response;
+
+class AddSecurityHeaders
+{
+    /**
+     * Handle an incoming request and append security headers to the response.
+     *
+     * Headers applied:
+     * - X-Frame-Options: Prevents clickjacking attacks
+     * - X-Content-Type-Options: Prevents MIME-type sniffing
+     * - Referrer-Policy: Controls referrer header leakage
+     * - Permissions-Policy: Restricts browser feature access
+     * - X-XSS-Protection: Legacy XSS filter (defence in depth)
+     * - Content-Security-Policy: Production-only, conservative policy
+     */
+    public function handle(Request $request, Closure $next): Response
+    {
+        // Enforce HTTPS scheme for all generated URLs in production
+        if (app()->isProduction()) {
+            URL::forceScheme('https');
+        }
+
+        $response = $next($request);
+
+        // Prevent clickjacking — only allow framing from same origin
+        $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
+
+        // Prevent browsers from MIME-type sniffing the Content-Type
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+
+        // Only send the origin as referrer for cross-origin requests
+        $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+        // Restrict access to sensitive browser APIs (allow camera for QR code scanning)
+        $response->headers->set('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(), payment=()');
+
+        // Legacy XSS filter — still respected by some older browsers
+        $response->headers->set('X-XSS-Protection', '1; mode=block');
+
+        // Content-Security-Policy — only set in production to avoid
+        // breaking Vite HMR/hot-reload in local development
+        if (app()->isProduction()) {
+            $response->headers->set(
+                'Content-Security-Policy',
+                implode('; ', [
+                    "default-src 'self'",
+                    "script-src 'self' 'unsafe-inline'",
+                    "style-src 'self' 'unsafe-inline'",
+                    "img-src 'self' data: blob:",
+                    "font-src 'self' data:",
+                    "connect-src 'self'",
+                    "frame-ancestors 'none'",
+                    "base-uri 'self'",
+                    "form-action 'self'",
+                ])
+            );
+        }
+
+        return $response;
+    }
+}

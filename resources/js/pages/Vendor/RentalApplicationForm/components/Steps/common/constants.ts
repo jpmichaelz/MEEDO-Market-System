@@ -17,5 +17,6 @@ export const ANNUAL_GROSS_INCOME_OPTIONS = [
     { value: 'other', label: 'Other' },
 ];
 
-export const INPUT_BASE_CLASSES = 'mt-0.5 h-6 sm:h-8 text-xs sm:text-sm';
-export const READONLY_CLASSES = `${INPUT_BASE_CLASSES} bg-muted/40`;
+export const INPUT_BASE_CLASSES =
+    'mt-1 h-10 sm:h-9 text-xs sm:text-sm rounded-xl sm:rounded-lg border-slate-300 dark:border-slate-700 focus:border-blue-500 transition-colors';
+export const READONLY_CLASSES = `${INPUT_BASE_CLASSES} bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 font-medium cursor-not-allowed`;

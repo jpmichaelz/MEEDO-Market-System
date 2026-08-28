@@ -46,7 +46,7 @@ class PaymentController extends Controller
             ->get();
 
         return Inertia::render('Market-Supervisor/Manage-payments/Index', [
-            'vendors' => $vendors->map(fn (Vendor $vendor) => $this->mapVendor($vendor)),
+            'vendors' => fn () => $vendors->map(fn (Vendor $vendor) => $this->mapVendor($vendor)),
         ]);
     }
 

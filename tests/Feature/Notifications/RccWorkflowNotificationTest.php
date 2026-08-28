@@ -1,0 +1,236 @@
+<?php
+
+namespace Tests\Feature\Notifications;
+
+use App\Actions\RecordSecurityDeposit;
+use App\Models\Establishment;
+use App\Models\RentalApplication;
+use App\Models\RentalBill;
+use App\Models\Section;
+use App\Models\Stall;
+use App\Models\StallRental;
+use App\Models\User;
+use App\Models\Vendor;
+use App\Services\NavigationBadgeService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class RccWorkflowNotificationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_supervisor_approving_application_sends_notification_to_rcc(): void
+    {
+        $supervisor = User::factory()->create([
+            'role' => 'market_supervisor',
+        ]);
+
+        $rccUser = User::factory()->create([
+            'role' => 'revenue_clerk_collector',
+        ]);
+
+        $vendorUser = User::factory()->create([
+            'role' => 'vendor',
+        ]);
+
+        $vendor = Vendor::factory()->create([
+            'user_id' => $vendorUser->user_id,
+            'first_name' => 'Maria',
+            'last_name' => 'Santos',
+            'approval_status' => 'approved',
+            'account_status' => 'active',
+        ]);
+
+        $establishment = Establishment::factory()->create(['name' => 'public_market']);
+        $section = Section::factory()->create(['section_name' => 'Dry Goods']);
+        $stall = Stall::factory()->create([
+            'section_id' => $section->section_id,
+            'establishment_id' => $establishment->id,
+            'stall_number' => 'DG-12',
+            'rental_rate' => 500.00,
+            'status' => 'available',
+        ]);
+
+        $application = RentalApplication::create([
+            'vendor_id' => $vendor->vendor_id,
+            'stall_id' => $stall->stall_id,
+            'application_status' => 'pending',
+            'submitted_at' => now(),
+        ]);
+
+        $response = $this->actingAs($supervisor)
+            ->patch(route('market-supervisor.rental-applications.approve', $application->application_id), [
+                'application_status' => 'approved',
+                'occupancy_start_date' => now()->toDateString(),
+                'notes' => 'Approved by supervisor',
+            ]);
+
+        $response->assertRedirect();
+
+        // Verify RCC user received TenancyCreatedRccNotification
+        $rccNotifications = $rccUser->notifications()->get();
+        $this->assertCount(1, $rccNotifications);
+        $this->assertEquals('App\Notifications\TenancyCreatedRccNotification', $rccNotifications->first()->type);
+        $this->assertStringContainsString('DG-12', $rccNotifications->first()->data['message']);
+        $this->assertStringContainsString('Maria Santos', $rccNotifications->first()->data['message']);
+    }
+
+    public function test_rcc_recording_security_deposit_sends_notification_to_supervisor_and_vendor(): void
+    {
+        $supervisor = User::factory()->create([
+            'role' => 'market_supervisor',
+        ]);
+
+        $rccUser = User::factory()->create([
+            'role' => 'revenue_clerk_collector',
+        ]);
+
+        $vendorUser = User::factory()->create([
+            'role' => 'vendor',
+        ]);
+
+        $vendor = Vendor::factory()->create([
+            'user_id' => $vendorUser->user_id,
+            'first_name' => 'Juan',
+            'last_name' => 'Dela Cruz',
+            'approval_status' => 'approved',
+            'account_status' => 'active',
+        ]);
+
+        $establishment = Establishment::factory()->create(['name' => 'public_market']);
+        $section = Section::factory()->create(['section_name' => 'Meat Section']);
+        $stall = Stall::factory()->create([
+            'section_id' => $section->section_id,
+            'establishment_id' => $establishment->id,
+            'stall_number' => 'MT-05',
+            'rental_rate' => 750.00,
+            'status' => 'reserved',
+        ]);
+
+        $stallRental = StallRental::create([
+            'vendor_id' => $vendor->vendor_id,
+            'stall_id' => $stall->stall_id,
+            'intended_start_date' => now()->toDateString(),
+            'start_date' => now()->toDateString(),
+            'end_date' => now()->addMonth()->toDateString(),
+            'monthly_rent' => 750.00,
+            'total_amount' => 750.00,
+            'current_balance' => 750.00,
+            'rental_status' => 'pending',
+            'security_deposit_due_at' => now()->addDays(5),
+        ]);
+
+        // RCC records security deposit
+        $action = app(RecordSecurityDeposit::class);
+        $action->execute(
+            $stallRental,
+            $rccUser,
+            now()->toDateString(),
+            now()->toDateString(),
+            'Security deposit paid in cash'
+        );
+
+        // Supervisor should receive notification
+        $supervisorNotifications = $supervisor->notifications()->get();
+        $this->assertCount(1, $supervisorNotifications);
+        $this->assertEquals('App\Notifications\SecurityDepositReceivedNotification', $supervisorNotifications->first()->type);
+        $this->assertStringContainsString('MT-05', $supervisorNotifications->first()->data['message']);
+
+        // Vendor should also receive notification
+        $vendorNotifications = $vendorUser->notifications()->get();
+        $this->assertCount(1, $vendorNotifications);
+        $this->assertEquals('App\Notifications\SecurityDepositReceivedNotification', $vendorNotifications->first()->type);
+    }
+
+    public function test_rcc_navigation_badge_counts_unpaid_overdue_and_partial_bills(): void
+    {
+        $rccUser = User::factory()->create([
+            'role' => 'revenue_clerk_collector',
+        ]);
+
+        $vendorUser = User::factory()->create([
+            'role' => 'vendor',
+        ]);
+
+        $vendor = Vendor::factory()->create([
+            'user_id' => $vendorUser->user_id,
+            'first_name' => 'Pedro',
+            'last_name' => 'Penduko',
+            'approval_status' => 'approved',
+            'account_status' => 'active',
+        ]);
+
+        $establishment = Establishment::factory()->create();
+        $section = Section::factory()->create(['section_name' => 'Fruit Section']);
+        $stall = Stall::factory()->create([
+            'section_id' => $section->section_id,
+            'establishment_id' => $establishment->id,
+            'stall_number' => 'FR-01',
+            'rental_rate' => 300.00,
+            'status' => 'occupied',
+        ]);
+
+        $stallRental = StallRental::create([
+            'vendor_id' => $vendor->vendor_id,
+            'stall_id' => $stall->stall_id,
+            'occupancy_start_date' => now(),
+            'start_date' => now(),
+            'end_date' => now()->addYear(),
+            'monthly_rent' => 300.00,
+            'total_amount' => 300.00,
+            'current_balance' => 300.00,
+            'rental_status' => 'active',
+        ]);
+
+        // 1 Pending Bill
+        RentalBill::create([
+            'rental_id' => $stallRental->rental_id,
+            'bill_number' => 'BILL-PENDING-1',
+            'billing_month' => now(),
+            'due_date' => now()->addDays(5),
+            'amount_due' => 300.00,
+            'amount_paid' => 0.00,
+            'status' => 'pending',
+        ]);
+
+        // 1 Overdue Bill
+        RentalBill::create([
+            'rental_id' => $stallRental->rental_id,
+            'bill_number' => 'BILL-OVERDUE-1',
+            'billing_month' => now()->subMonth(),
+            'due_date' => now()->subDays(5),
+            'amount_due' => 300.00,
+            'amount_paid' => 0.00,
+            'status' => 'overdue',
+        ]);
+
+        // 1 Partial Bill
+        RentalBill::create([
+            'rental_id' => $stallRental->rental_id,
+            'bill_number' => 'BILL-PARTIAL-1',
+            'billing_month' => now(),
+            'due_date' => now()->addDays(10),
+            'amount_due' => 300.00,
+            'amount_paid' => 100.00,
+            'status' => 'partial',
+        ]);
+
+        // 1 Paid Bill (should NOT count)
+        RentalBill::create([
+            'rental_id' => $stallRental->rental_id,
+            'bill_number' => 'BILL-PAID-1',
+            'billing_month' => now()->subMonths(2),
+            'due_date' => now()->subMonths(2),
+            'amount_due' => 300.00,
+            'amount_paid' => 300.00,
+            'status' => 'paid',
+        ]);
+
+        /** @var NavigationBadgeService $service */
+        $service = app(NavigationBadgeService::class);
+        $counts = $service->getBadgeCounts($rccUser);
+
+        $this->assertArrayHasKey('paymentTransactions', $counts);
+        $this->assertEquals(3, $counts['paymentTransactions']);
+    }
+}

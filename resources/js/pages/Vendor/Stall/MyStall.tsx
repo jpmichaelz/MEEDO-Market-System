@@ -1,5 +1,7 @@
-import { Deferred, Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import {
+    AlertCircle,
+    Archive,
     ArrowRight,
     Building2,
     Calendar,
@@ -8,6 +10,8 @@ import {
     Download,
     FileText,
     Hash,
+    History,
+    Info,
     MapPin,
     PhilippinePeso,
     Plus,
@@ -23,6 +27,7 @@ import { downloadVendorQrCard } from '@/utils/downloadVendorQrCard';
 import { RequestTerminationDialog } from './Dialogs/RequestTerminationDialog';
 import {
     formatRentalRate,
+    formatTerminationReason,
     getStatusClassName,
     getStatusText,
     useStallsData,
@@ -41,6 +46,7 @@ function MyStall() {
         qr_code?: string | null;
         vendor_name?: string;
     };
+    const [activeTab, setActiveTab] = useState<'active' | 'history'>('active');
     const [downloadingStallId, setDownloadingStallId] = useState<
         string | number | null
     >(null);
@@ -79,20 +85,21 @@ function MyStall() {
         [qr_code, vendor_name],
     );
 
-    // Summary calculation
-    const totalActiveStalls = useMemo(() => {
-        return (
-            stalls?.filter((s) => s.is_active || s.rental_status === 'active')
-                .length || 0
-        );
+    // Filter active vs terminated stalls
+    const activeStalls = useMemo(() => {
+        return stalls?.filter((s) => s.rental_status === 'active' || s.is_active) || [];
     }, [stalls]);
 
-    const totalMonthlyRent = useMemo(() => {
-        return (
-            stalls?.reduce((acc, s) => acc + (Number(s.rental_rate) || 0), 0) ||
-            0
-        );
+    const terminatedStalls = useMemo(() => {
+        return stalls?.filter((s) => s.rental_status === 'terminated') || [];
     }, [stalls]);
+
+    const totalActiveStalls = activeStalls.length;
+
+    // Monthly Rent only calculated for currently active rentals
+    const totalMonthlyRent = useMemo(() => {
+        return activeStalls.reduce((acc, s) => acc + (Number(s.rental_rate) || 0), 0);
+    }, [activeStalls]);
 
     return (
         <>
@@ -100,8 +107,7 @@ function MyStall() {
 
             <div className="p-1.5 sm:p-2 md:p-2.5 bg-[#F1F5F9] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 transition-colors duration-200 min-h-screen">
                 <div className="mx-auto max-w-[1600px] space-y-3 sm:space-y-4">
-                    <Deferred data="stalls" fallback={<VendorTableSkeleton />}>
-                        {/* Master Card Wrapper wrapping both Header & Body */}
+                    {/* Master Card Wrapper wrapping both Header & Body */}
                         <div className="bg-white/90 dark:bg-[#111622] border border-slate-200/90 dark:border-slate-800 rounded-xl p-3 sm:p-4 shadow-xs space-y-3 sm:space-y-4">
                             {/* Page Header with Rich Blue Gradient Theme */}
                             <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white rounded-xl p-3 sm:p-4 shadow-xs border border-blue-500/30 relative overflow-hidden">
@@ -115,59 +121,404 @@ function MyStall() {
                                                 My Stall Workspace
                                             </h1>
                                             <p className="text-[11px] sm:text-xs text-blue-100/90 mt-0.5">
-                                                Overview of active stall
-                                                rentals, lease terms, and
-                                                digital vendor QR passes.
+                                                Overview of active stall rentals, lease terms, and digital vendor QR passes.
                                             </p>
                                         </div>
                                     </div>
 
-                                    {stalls && stalls.length > 0 && (
+                                    {totalActiveStalls > 0 && (
                                         <div className="flex items-center gap-2 bg-white/15 backdrop-blur-md border border-white/25 px-3 py-1 rounded-lg text-xs shrink-0 self-start sm:self-auto shadow-2xs text-white">
                                             <span className="font-semibold text-white">
                                                 {totalActiveStalls} Active{' '}
-                                                {totalActiveStalls === 1
-                                                    ? 'Stall'
-                                                    : 'Stalls'}
+                                                {totalActiveStalls === 1 ? 'Stall' : 'Stalls'}
                                             </span>
-                                            <span className="text-blue-200/60">
-                                                •
-                                            </span>
-                                            <span className="font-mono font-bold text-amber-300">
-                                                ₱
-                                                {totalMonthlyRent.toLocaleString()}
-                                                /mo
+                                            <span className="text-blue-200/60">•</span>
+                                            <span className="font-mono font-bold text-emerald-300">
+                                                ₱{totalMonthlyRent.toLocaleString()}/mo
                                             </span>
                                         </div>
                                     )}
                                 </div>
                             </div>
 
+                            {/* View Switcher Tabs */}
+                            <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setActiveTab('active')}
+                                    className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                                        activeTab === 'active'
+                                            ? 'bg-emerald-600 text-white shadow-2xs'
+                                            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-emerald-700 dark:hover:text-emerald-400'
+                                    }`}
+                                >
+                                    <Store size={14} />
+                                    <span>Active Stalls</span>
+                                    <span
+                                        className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                                            activeTab === 'active'
+                                                ? 'bg-white/20 text-white'
+                                                : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                                        }`}
+                                    >
+                                        {totalActiveStalls}
+                                    </span>
+                                </button>
+
+                                {terminatedStalls.length > 0 && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setActiveTab('history')}
+                                        className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                                            activeTab === 'history'
+                                                ? 'bg-rose-600 text-white shadow-2xs'
+                                                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-rose-600 dark:hover:text-rose-400'
+                                        }`}
+                                    >
+                                        <History size={14} />
+                                        <span>Lease History</span>
+                                        <span
+                                            className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                                                activeTab === 'history'
+                                                    ? 'bg-white/20 text-white'
+                                                    : 'bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300'
+                                            }`}
+                                        >
+                                            {terminatedStalls.length}
+                                        </span>
+                                    </button>
+                                )}
+                            </div>
+
                             {/* Main Content Area */}
-                            {stalls && stalls.length > 0 ? (
+                            {activeTab === 'active' ? (
+                                activeStalls.length > 0 ? (
+                                    <div className="space-y-3">
+                                        {activeStalls.map((stall) => (
+                                            <div
+                                                key={stall.stall_id}
+                                                className="bg-emerald-50/30 dark:bg-[#121c1a] border border-emerald-200/80 dark:border-emerald-900/60 rounded-xl p-3 sm:p-4 space-y-3 shadow-2xs hover:border-emerald-400/80 dark:hover:border-emerald-700/80 transition-all"
+                                            >
+                                                {/* Card Header Band */}
+                                                <div className="bg-white dark:bg-[#111622] p-2.5 sm:p-3 rounded-lg border border-emerald-200/60 dark:border-emerald-900/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                                                    <div className="flex items-center gap-2.5">
+                                                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-800/60 shrink-0">
+                                                            <Store size={18} />
+                                                        </div>
+                                                        <div>
+                                                            <div className="flex items-center gap-2">
+                                                                <h3 className="font-bold text-slate-900 dark:text-white text-sm sm:text-base tracking-tight">
+                                                                    Stall{' '}
+                                                                    {stall.stall_number ||
+                                                                        `#${stall.stall_id}`}
+                                                                </h3>
+                                                                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-100/70 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/40">
+                                                                    ID: {stall.stall_id}
+                                                                </span>
+                                                            </div>
+                                                            <p className="text-[11px] text-slate-600 dark:text-slate-400 flex items-center gap-1 mt-0.5">
+                                                                <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                                                <span>
+                                                                    {stall.establishment ||
+                                                                        'Public Market'}
+                                                                </span>
+                                                                {stall.location && (
+                                                                    <>
+                                                                        <span>•</span>
+                                                                        <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                                                        <span>
+                                                                            {stall.location}
+                                                                        </span>
+                                                                    </>
+                                                                )}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="self-start sm:self-auto">
+                                                        <Badge
+                                                            className={`inline-flex items-center gap-1.5 ${getStatusClassName(
+                                                                stall.rental_status ||
+                                                                    stall.status ||
+                                                                    '',
+                                                                Boolean(stall.is_active),
+                                                            )}`}
+                                                        >
+                                                            {stall.is_active && (
+                                                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-pulse" />
+                                                            )}
+                                                            {getStatusText(
+                                                                stall.rental_status ||
+                                                                    stall.status ||
+                                                                    '',
+                                                                Boolean(stall.is_active),
+                                                            )}
+                                                        </Badge>
+                                                    </div>
+                                                </div>
+
+                                                {/* Details Metric Grid */}
+                                                <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5 text-xs">
+                                                    {/* Monthly Rent - Klaro Emerald Theme */}
+                                                    <div className="p-2.5 sm:p-3 rounded-lg bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-300/80 dark:border-emerald-800/60">
+                                                        <div className="flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold mb-1">
+                                                            <PhilippinePeso
+                                                                size={13}
+                                                                className="text-emerald-600 dark:text-emerald-400 shrink-0"
+                                                            />
+                                                            <span>Monthly Rent</span>
+                                                        </div>
+                                                        <div className="font-bold text-emerald-950 dark:text-emerald-100 font-mono text-xs sm:text-sm">
+                                                            {formatRentalRate(
+                                                                stall.rental_rate,
+                                                            )}
+                                                        </div>
+                                                    </div>
+
+                                                    {/* Lease Start - Klaro Date Display */}
+                                                    <div className="p-2.5 sm:p-3 rounded-lg bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60">
+                                                        <div className="flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold mb-1">
+                                                            <Calendar
+                                                                size={13}
+                                                                className="text-emerald-600 dark:text-emerald-400 shrink-0"
+                                                            />
+                                                            <span>Lease Start</span>
+                                                        </div>
+                                                        <div className="font-bold text-slate-900 dark:text-slate-100 text-xs sm:text-sm font-mono">
+                                                            {stall.start_date || 'N/A'}
+                                                        </div>
+                                                    </div>
+
+                                                    {/* Lease Valid Until - Klaro Date Display */}
+                                                    <div className="p-2.5 sm:p-3 rounded-lg bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60">
+                                                        <div className="flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold mb-1">
+                                                            <Calendar
+                                                                size={13}
+                                                                className="text-emerald-600 dark:text-emerald-400 shrink-0"
+                                                            />
+                                                            <span>Valid Until</span>
+                                                        </div>
+                                                        <div className="font-bold text-slate-900 dark:text-slate-100 text-xs sm:text-sm font-mono">
+                                                            {stall.end_date || 'N/A'}
+                                                        </div>
+                                                    </div>
+
+                                                    {/* Balance Status - Klaro Green / Amber */}
+                                                    <div
+                                                        className={`p-2.5 sm:p-3 rounded-lg border ${
+                                                            (stall.outstanding_balance ?? 0) > 0
+                                                                ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-700/60 text-amber-900 dark:text-amber-200'
+                                                                : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-700/60 text-emerald-900 dark:text-emerald-200'
+                                                        }`}
+                                                    >
+                                                        <div className="flex items-center gap-1.5 text-[11px] font-bold mb-1">
+                                                            <PhilippinePeso
+                                                                size={13}
+                                                                className={
+                                                                    (stall.outstanding_balance ?? 0) > 0
+                                                                        ? 'text-amber-600 dark:text-amber-400 shrink-0'
+                                                                        : 'text-emerald-600 dark:text-emerald-400 shrink-0'
+                                                                }
+                                                            />
+                                                            <span>Balance</span>
+                                                        </div>
+                                                        <div className="font-bold font-mono text-xs sm:text-sm">
+                                                            {(stall.outstanding_balance ?? 0) > 0 ? (
+                                                                <span className="text-amber-700 dark:text-amber-300 font-bold">
+                                                                    ₱
+                                                                    {(stall.outstanding_balance ?? 0).toLocaleString(
+                                                                        undefined,
+                                                                        {
+                                                                            minimumFractionDigits: 2,
+                                                                            maximumFractionDigits: 2,
+                                                                        },
+                                                                    )}
+                                                                </span>
+                                                            ) : (
+                                                                <span className="text-emerald-700 dark:text-emerald-300 font-bold flex items-center gap-1">
+                                                                    <CheckCircle2 size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                                                                    Settled (₱0.00)
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                {/* Action Toolbar */}
+                                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2.5 border-t border-slate-200/80 dark:border-slate-800">
+                                                    <div className="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 px-2.5 py-1 rounded-md border border-slate-200/70 dark:border-slate-700/60 w-fit">
+                                                        <Hash
+                                                            size={12}
+                                                            className="text-slate-500 shrink-0"
+                                                        />
+                                                        <span>Agreement Ref:</span>
+                                                        <span className="font-mono font-bold text-slate-900 dark:text-white">
+                                                            MEEDO-STALL-
+                                                            {stall.stall_number}
+                                                        </span>
+                                                    </div>
+
+                                                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+                                                        {stall.termination_request_status ===
+                                                        'pending' ? (
+                                                            <span className="inline-flex items-center justify-center px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-900/50 min-h-[44px] sm:min-h-[38px]">
+                                                                <Clock className="w-3.5 h-3.5 mr-1" />
+                                                                Termination Pending
+                                                            </span>
+                                                        ) : (
+                                                            stall.rental_id && (
+                                                                <Button
+                                                                    variant="outline"
+                                                                    size="sm"
+                                                                    className="w-full sm:w-auto text-xs text-red-600 dark:text-red-400 border-red-200 dark:border-red-900/50 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer min-h-[44px] sm:min-h-[38px] justify-center rounded-xl font-semibold"
+                                                                    onClick={() => {
+                                                                        setSelectedRentalIdForTermination(
+                                                                            stall.rental_id!,
+                                                                        );
+                                                                        setSelectedStallNumberForTermination(
+                                                                            stall.stall_number ||
+                                                                                null,
+                                                                        );
+                                                                        setIsTerminationDialogOpen(
+                                                                            true,
+                                                                        );
+                                                                    }}
+                                                                >
+                                                                    Request Contract Termination
+                                                                </Button>
+                                                            )
+                                                        )}
+
+                                                        {qr_code &&
+                                                            stall.stall_id && (
+                                                                <Button
+                                                                    type="button"
+                                                                    size="sm"
+                                                                    className="w-full sm:w-auto text-xs bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 cursor-pointer min-h-[44px] sm:min-h-[38px] justify-center font-bold rounded-xl shadow-xs"
+                                                                    disabled={
+                                                                        downloadingStallId ===
+                                                                        stall.stall_id
+                                                                    }
+                                                                    onClick={() =>
+                                                                        downloadQrCode(
+                                                                            stall.stall_number,
+                                                                            stall.stall_id!,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <Download
+                                                                        size={14}
+                                                                    />
+                                                                    {downloadingStallId ===
+                                                                    stall.stall_id
+                                                                        ? 'Preparing card…'
+                                                                        : 'Download QR Card'}
+                                                                </Button>
+                                                            )}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    /* Clean Tinted Empty State for Active Stalls */
+                                    <div className="bg-slate-50/80 dark:bg-[#161C2A] border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-10 text-center shadow-2xs">
+                                        <div className="max-w-md mx-auto flex flex-col items-center">
+                                            <div className="h-12 w-12 rounded-xl bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-900 flex items-center justify-center mb-3.5 shrink-0">
+                                                <Store className="h-6 w-6" />
+                                            </div>
+
+                                            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                                                No Active Stall Assigned Yet
+                                            </h3>
+                                            <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                                                You don't have an active stall rental contract at the moment. Browse available stalls or submit a rental application to get started.
+                                            </p>
+
+                                            <div className="mt-5 w-full sm:w-auto">
+                                                <Link
+                                                    href="/vendor/rental-application"
+                                                    className="w-full sm:w-auto block"
+                                                >
+                                                    <Button className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-lg gap-2 cursor-pointer shadow-xs min-h-[42px] justify-center">
+                                                        <Plus className="w-4 h-4 shrink-0" />
+                                                        <span>
+                                                            Apply for Stall Rental
+                                                        </span>
+                                                        <ArrowRight className="w-4 h-4 shrink-0" />
+                                                    </Button>
+                                                </Link>
+                                            </div>
+
+                                            <div className="mt-6 sm:mt-8 pt-5 border-t border-slate-200 dark:border-slate-800 w-full grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 text-left">
+                                                <div className="flex items-start gap-2.5 p-3 rounded-lg bg-blue-50/60 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/40">
+                                                    <div className="p-1 rounded-md bg-blue-600 text-white mt-0.5 shrink-0">
+                                                        <FileText className="w-3.5 h-3.5" />
+                                                    </div>
+                                                    <div>
+                                                        <h4 className="text-xs font-semibold text-slate-900 dark:text-white">
+                                                            1. Application Form
+                                                        </h4>
+                                                        <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                                                            Fill personal & business details
+                                                        </p>
+                                                    </div>
+                                                </div>
+
+                                                <div className="flex items-start gap-2.5 p-3 rounded-lg bg-blue-50/60 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/40">
+                                                    <div className="p-1 rounded-md bg-blue-600 text-white mt-0.5 shrink-0">
+                                                        <Store className="w-3.5 h-3.5" />
+                                                    </div>
+                                                    <div>
+                                                        <h4 className="text-xs font-semibold text-slate-900 dark:text-white">
+                                                            2. Stall Selection
+                                                        </h4>
+                                                        <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                                                            Select an available market stall
+                                                        </p>
+                                                    </div>
+                                                </div>
+
+                                                <div className="flex items-start gap-2.5 p-3 rounded-lg bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40">
+                                                    <div className="p-1 rounded-md bg-emerald-600 text-white mt-0.5 shrink-0">
+                                                        <CheckCircle2 className="w-3.5 h-3.5" />
+                                                    </div>
+                                                    <div>
+                                                        <h4 className="text-xs font-semibold text-slate-900 dark:text-white">
+                                                            3. Review & Submit
+                                                        </h4>
+                                                        <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                                                            Verify details & await approval
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )
+                            ) : (
+                                /* Lease History / Terminated Leases Tab (Red Theme) */
                                 <div className="space-y-3">
-                                    {stalls.map((stall) => (
+                                    {terminatedStalls.map((stall) => (
                                         <div
-                                            key={stall.stall_id}
-                                            className="bg-slate-50/80 dark:bg-[#161C2A] border border-slate-200/80 dark:border-slate-800/80 rounded-xl p-3 sm:p-4 space-y-3 shadow-2xs"
+                                            key={stall.rental_id || stall.stall_id}
+                                            className="bg-rose-50/40 dark:bg-[#1a1317] border border-rose-200/70 dark:border-rose-900/50 rounded-xl p-3 sm:p-4 space-y-3 shadow-2xs"
                                         >
                                             {/* Card Header Band */}
-                                            <div className="bg-white dark:bg-[#111622] p-2.5 sm:p-3 rounded-lg border border-slate-200/70 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                                            <div className="bg-white dark:bg-[#111622] p-2.5 sm:p-3 rounded-lg border border-rose-200/60 dark:border-rose-900/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
                                                 <div className="flex items-center gap-2.5">
-                                                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300 border border-blue-200/70 dark:border-blue-900/50 shrink-0">
-                                                        <Store size={18} />
+                                                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 border border-rose-200/70 dark:border-rose-900/50 shrink-0">
+                                                        <Archive size={18} />
                                                     </div>
                                                     <div>
                                                         <div className="flex items-center gap-2">
-                                                            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                                                            <h3 className="font-bold text-slate-900 dark:text-white text-sm sm:text-base tracking-tight">
                                                                 Stall{' '}
-                                                                {
-                                                                    stall.stall_number
-                                                                }
-                                                            </h2>
-                                                            <span className="text-[10px] font-semibold text-blue-700 dark:text-blue-400 font-mono bg-blue-50 dark:bg-blue-950/60 px-1.5 py-0.5 rounded border border-blue-200/60 dark:border-blue-900/40">
-                                                                ID #
-                                                                {stall.stall_id}
+                                                                {stall.stall_number ||
+                                                                    `#${stall.stall_id}`}
+                                                            </h3>
+                                                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-100/60 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200/50 dark:border-rose-900/40">
+                                                                ID: {stall.stall_id}
                                                             </span>
                                                         </div>
                                                         <p className="text-[11px] text-slate-600 dark:text-slate-400 flex items-center gap-1 mt-0.5">
@@ -178,14 +529,10 @@ function MyStall() {
                                                             </span>
                                                             {stall.location && (
                                                                 <>
-                                                                    <span>
-                                                                        •
-                                                                    </span>
+                                                                    <span>•</span>
                                                                     <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                                                                     <span>
-                                                                        {
-                                                                            stall.location
-                                                                        }
+                                                                        {stall.location}
                                                                     </span>
                                                                 </>
                                                             )}
@@ -194,258 +541,81 @@ function MyStall() {
                                                 </div>
 
                                                 <div className="self-start sm:self-auto">
-                                                    <Badge
-                                                        className={getStatusClassName(
-                                                            stall.rental_status ||
-                                                                stall.status ||
-                                                                '',
-                                                            Boolean(
-                                                                stall.is_active,
-                                                            ),
-                                                        )}
-                                                    >
-                                                        {getStatusText(
-                                                            stall.rental_status ||
-                                                                stall.status ||
-                                                                '',
-                                                            Boolean(
-                                                                stall.is_active,
-                                                            ),
-                                                        )}
+                                                    <Badge className="bg-red-500/15 text-red-700 border-red-500/30 dark:bg-red-500/20 dark:text-red-300 dark:border-red-500/40 font-semibold shadow-2xs">
+                                                        Terminated / Closed
                                                     </Badge>
                                                 </div>
                                             </div>
 
-                                            {/* Details Metric Grid with Soft Palette Background Tints */}
-                                            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5 text-xs">
-                                                {/* Monthly Rent - Emerald Tint */}
-                                                <div className="p-2.5 sm:p-3 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-900/40">
-                                                    <div className="flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300 text-[11px] font-semibold mb-0.5">
-                                                        <PhilippinePeso
-                                                            size={13}
-                                                            className="text-emerald-600 dark:text-emerald-400 shrink-0"
-                                                        />
-                                                        <span>
-                                                            Monthly Rent
+                                            {/* Termination Reason & Audit Banner in Rose/Red Theme */}
+                                            <div className="p-3 rounded-lg bg-rose-100/50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                                                <div className="flex items-start gap-2 text-rose-950 dark:text-rose-200">
+                                                    <Info
+                                                        size={15}
+                                                        className="text-rose-600 dark:text-rose-400 shrink-0 mt-0.5"
+                                                    />
+                                                    <div>
+                                                        <span className="font-semibold text-rose-900 dark:text-rose-300">
+                                                            Termination Ground:{' '}
                                                         </span>
+                                                        <span className="font-medium text-rose-800 dark:text-rose-200">
+                                                            {formatTerminationReason(
+                                                                stall.termination_reason,
+                                                            )}
+                                                        </span>
+                                                        {stall.termination_notes && (
+                                                            <p className="text-[11px] text-rose-700/90 dark:text-rose-300/80 mt-0.5 italic">
+                                                                "{stall.termination_notes}"
+                                                            </p>
+                                                        )}
                                                     </div>
-                                                    <div className="font-bold text-slate-900 dark:text-white font-mono text-xs sm:text-sm">
+                                                </div>
+
+                                                {stall.terminated_at && (
+                                                    <div className="flex items-center gap-1.5 text-[11px] text-rose-800 dark:text-rose-200 bg-rose-200/60 dark:bg-rose-900/60 border border-rose-300/60 dark:border-rose-800/60 px-2.5 py-1 rounded-md font-medium shrink-0">
+                                                        <Calendar size={12} />
+                                                        <span>Closed on {stall.terminated_at}</span>
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            {/* Historical Details Metric Grid */}
+                                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                                                <div className="p-2.5 rounded-lg bg-white/80 dark:bg-slate-900/60 border border-rose-200/60 dark:border-rose-900/40">
+                                                    <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-medium">
+                                                        Past Monthly Rate
+                                                    </span>
+                                                    <span className="font-bold text-slate-900 dark:text-white font-mono text-xs sm:text-sm">
                                                         {formatRentalRate(
                                                             stall.rental_rate,
                                                         )}
-                                                    </div>
-                                                </div>
-
-                                                {/* Lease Start - Blue Tint */}
-                                                <div className="p-2.5 sm:p-3 rounded-lg bg-blue-50/70 dark:bg-blue-950/20 border border-blue-200/70 dark:border-blue-900/40">
-                                                    <div className="flex items-center gap-1.5 text-blue-800 dark:text-blue-300 text-[11px] font-semibold mb-0.5">
-                                                        <Calendar
-                                                            size={13}
-                                                            className="text-blue-600 dark:text-blue-400 shrink-0"
-                                                        />
-                                                        <span>Lease Start</span>
-                                                    </div>
-                                                    <div className="font-bold text-slate-900 dark:text-slate-100 text-xs">
-                                                        {stall.start_date ||
-                                                            'N/A'}
-                                                    </div>
-                                                </div>
-
-                                                {/* Lease End - Indigo Tint */}
-                                                <div className="p-2.5 sm:p-3 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/20 border border-indigo-200/70 dark:border-indigo-900/40">
-                                                    <div className="flex items-center gap-1.5 text-indigo-800 dark:text-indigo-300 text-[11px] font-semibold mb-0.5">
-                                                        <Calendar
-                                                            size={13}
-                                                            className="text-indigo-600 dark:text-indigo-400 shrink-0"
-                                                        />
-                                                        <span>Lease End</span>
-                                                    </div>
-                                                    <div className="font-bold text-slate-900 dark:text-slate-100 text-xs">
-                                                        {stall.end_date ||
-                                                            'N/A'}
-                                                    </div>
-                                                </div>
-
-                                                {/* Contract Ref - Amber Tint */}
-                                                <div className="p-2.5 sm:p-3 rounded-lg bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-900/40">
-                                                    <div className="flex items-center gap-1.5 text-amber-800 dark:text-amber-300 text-[11px] font-semibold mb-0.5">
-                                                        <Hash
-                                                            size={13}
-                                                            className="text-amber-600 dark:text-amber-400 shrink-0"
-                                                        />
-                                                        <span>
-                                                            Contract Ref
-                                                        </span>
-                                                    </div>
-                                                    <div className="font-bold text-slate-900 dark:text-white font-mono text-xs">
-                                                        {stall.rental_id
-                                                            ? `#RENT-${stall.rental_id}`
-                                                            : 'N/A'}
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            {/* Action Toolbar */}
-                                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2.5 border-t border-slate-200/80 dark:border-slate-800">
-                                                <div className="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 px-2.5 py-1 rounded-md border border-slate-200/70 dark:border-slate-700/60 w-fit">
-                                                    <Hash
-                                                        size={12}
-                                                        className="text-slate-500 shrink-0"
-                                                    />
-                                                    <span>Agreement Ref:</span>
-                                                    <span className="font-mono font-bold text-slate-900 dark:text-white">
-                                                        MEEDO-STALL-
-                                                        {stall.stall_number}
                                                     </span>
                                                 </div>
 
-                                                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
-                                                    {stall.termination_request_status ===
-                                                    'pending' ? (
-                                                        <span className="inline-flex items-center justify-center px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-900/50">
-                                                            <Clock className="w-3.5 h-3.5 mr-1" />
-                                                            Termination Pending
-                                                        </span>
-                                                    ) : (
-                                                        stall.rental_id && (
-                                                            <Button
-                                                                variant="outline"
-                                                                size="sm"
-                                                                className="w-full sm:w-auto text-xs text-red-600 dark:text-red-400 border-red-200 dark:border-red-900/50 hover:bg-red-600 dark:hover:bg-red-950/30 cursor-pointer min-h-[36px] sm:min-h-0 justify-center rounded-lg font-medium"
-                                                                onClick={() => {
-                                                                    setSelectedRentalIdForTermination(
-                                                                        stall.rental_id!,
-                                                                    );
-                                                                    setSelectedStallNumberForTermination(
-                                                                        stall.stall_number ||
-                                                                            null,
-                                                                    );
-                                                                    setIsTerminationDialogOpen(
-                                                                        true,
-                                                                    );
-                                                                }}
-                                                            >
-                                                                Request Contract
-                                                                Termination
-                                                            </Button>
-                                                        )
-                                                    )}
+                                                <div className="p-2.5 rounded-lg bg-white/80 dark:bg-slate-900/60 border border-rose-200/60 dark:border-rose-900/40">
+                                                    <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-medium">
+                                                        Lease Period
+                                                    </span>
+                                                    <span className="font-semibold text-slate-800 dark:text-slate-200 text-xs">
+                                                        {stall.start_date} – {stall.end_date}
+                                                    </span>
+                                                </div>
 
-                                                    {qr_code &&
-                                                        stall.stall_id && (
-                                                            <Button
-                                                                type="button"
-                                                                size="sm"
-                                                                className="w-full sm:w-auto text-xs bg-blue-600 hover:bg-blue-700 text-white gap-1.5 cursor-pointer min-h-[36px] sm:min-h-0 justify-center font-semibold rounded-lg shadow-xs"
-                                                                disabled={
-                                                                    downloadingStallId ===
-                                                                    stall.stall_id
-                                                                }
-                                                                onClick={() =>
-                                                                    downloadQrCode(
-                                                                        stall.stall_number,
-                                                                        stall.stall_id!,
-                                                                    )
-                                                                }
-                                                            >
-                                                                <Download
-                                                                    size={14}
-                                                                />
-                                                                {downloadingStallId ===
-                                                                stall.stall_id
-                                                                    ? 'Preparing card…'
-                                                                    : 'Download QR Card'}
-                                                            </Button>
-                                                        )}
+                                                <div className="p-2.5 rounded-lg bg-white/80 dark:bg-slate-900/60 border border-rose-200/60 dark:border-rose-900/40 col-span-2 sm:col-span-1">
+                                                    <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-medium">
+                                                        Contract Status
+                                                    </span>
+                                                    <span className="font-semibold text-rose-700 dark:text-rose-300 text-xs flex items-center gap-1">
+                                                        <CheckCircle2 size={12} className="text-rose-600 dark:text-rose-400" />
+                                                        Archived in System
+                                                    </span>
                                                 </div>
                                             </div>
                                         </div>
                                     ))}
                                 </div>
-                            ) : (
-                                /* Clean Tinted Empty State */
-                                <div className="bg-slate-50/80 dark:bg-[#161C2A] border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-10 text-center shadow-2xs">
-                                    <div className="max-w-md mx-auto flex flex-col items-center">
-                                        <div className="h-12 w-12 rounded-xl bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-900 flex items-center justify-center mb-3.5 shrink-0">
-                                            <Store className="h-6 w-6" />
-                                        </div>
-
-                                        <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                                            No Active Stall Assigned Yet
-                                        </h3>
-                                        <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                                            You don't have an active stall
-                                            rental contract at the moment.
-                                            Browse available stalls or submit a
-                                            rental application to get started.
-                                        </p>
-
-                                        <div className="mt-5 w-full sm:w-auto">
-                                            <Link
-                                                href="/vendor/rental-application"
-                                                className="w-full sm:w-auto block"
-                                            >
-                                                <Button className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-lg gap-2 cursor-pointer shadow-xs min-h-[42px] justify-center">
-                                                    <Plus className="w-4 h-4 shrink-0" />
-                                                    <span>
-                                                        Apply for Stall Rental
-                                                    </span>
-                                                    <ArrowRight className="w-4 h-4 shrink-0" />
-                                                </Button>
-                                            </Link>
-                                        </div>
-
-                                        <div className="mt-6 sm:mt-8 pt-5 border-t border-slate-200 dark:border-slate-800 w-full grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 text-left">
-                                            <div className="flex items-start gap-2.5 p-3 rounded-lg bg-blue-50/60 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/40">
-                                                <div className="p-1 rounded-md bg-blue-600 text-white mt-0.5 shrink-0">
-                                                    <FileText className="w-3.5 h-3.5" />
-                                                </div>
-                                                <div>
-                                                    <h4 className="text-xs font-semibold text-slate-900 dark:text-white">
-                                                        1. Application Form
-                                                    </h4>
-                                                    <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                                                        Fill personal & business
-                                                        details
-                                                    </p>
-                                                </div>
-                                            </div>
-
-                                            <div className="flex items-start gap-2.5 p-3 rounded-lg bg-blue-50/60 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/40">
-                                                <div className="p-1 rounded-md bg-blue-600 text-white mt-0.5 shrink-0">
-                                                    <Store className="w-3.5 h-3.5" />
-                                                </div>
-                                                <div>
-                                                    <h4 className="text-xs font-semibold text-slate-900 dark:text-white">
-                                                        2. Stall Selection
-                                                    </h4>
-                                                    <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                                                        Select an available
-                                                        market stall
-                                                    </p>
-                                                </div>
-                                            </div>
-
-                                            <div className="flex items-start gap-2.5 p-3 rounded-lg bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40">
-                                                <div className="p-1 rounded-md bg-emerald-600 text-white mt-0.5 shrink-0">
-                                                    <CheckCircle2 className="w-3.5 h-3.5" />
-                                                </div>
-                                                <div>
-                                                    <h4 className="text-xs font-semibold text-slate-900 dark:text-white">
-                                                        3. Review & Submit
-                                                    </h4>
-                                                    <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                                                        Verify details & await
-                                                        approval
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
                             )}
                         </div>
-                    </Deferred>
                 </div>
             </div>
 
@@ -454,6 +624,8 @@ function MyStall() {
                 onClose={() => setIsTerminationDialogOpen(false)}
                 rentalId={selectedRentalIdForTermination}
                 stallNumber={selectedStallNumberForTermination}
+                establishmentName={activeStalls.find(s => s.rental_id === selectedRentalIdForTermination)?.establishment}
+                monthlyRent={activeStalls.find(s => s.rental_id === selectedRentalIdForTermination)?.rental_rate}
             />
         </>
     );
