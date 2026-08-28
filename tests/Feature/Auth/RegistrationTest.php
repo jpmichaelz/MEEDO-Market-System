@@ -4,6 +4,12 @@ use App\Models\LetterOfIntent;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\RateLimiter;
+
+beforeEach(function () {
+    RateLimiter::clear('registration');
+    RateLimiter::clear('127.0.0.1');
+});
 
 test('registration screen can be rendered', function () {
     $response = $this->get(route('register'));

@@ -12,12 +12,19 @@ use App\Models\StallRental;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Services\NavigationBadgeService;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class RccWorkflowNotificationTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutMiddleware(ValidateCsrfToken::class);
+    }
 
     public function test_supervisor_approving_application_sends_notification_to_rcc(): void
     {
