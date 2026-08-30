@@ -96,10 +96,10 @@ class UpdateRentalApplicationController extends Controller
                     'end_date' => now(),
                 ]);
 
-                // Delete/cancel pending/delete unpaid future bills
+                // Cancel unpaid / partial bills to preserve financial audit history
                 $existingStallRental->rentalBills()
                     ->whereIn('status', ['pending', 'partial', 'overdue'])
-                    ->delete();
+                    ->update(['status' => 'cancelled']);
 
                 // Only mark the stall as available if there are no other active rentals for it
                 $otherActiveRentals = StallRental::where('stall_id', $rentalApplication->stall_id)
