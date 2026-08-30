@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Staff extends Model
 {
     use SoftDeletes;
+
     protected $primaryKey = 'staff_id';
 
     protected $fillable = [

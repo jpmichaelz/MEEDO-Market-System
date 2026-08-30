@@ -28,22 +28,22 @@ class PaymentReportsController extends Controller
                 'rentalBill',
                 'recordedBy',
             ])->get()->map(function ($payment) {
-            $rental = $payment->rental;
-            $vendor = $rental?->vendor;
+                $rental = $payment->rental;
+                $vendor = $rental?->vendor;
 
-            return [
-                'type' => 'payment',
-                'id' => $payment->payment_id,
-                'ref' => 'PAY-'.date('Y', strtotime($payment->payment_date ?? $payment->created_at)).'-'.str_pad($payment->payment_id, 3, '0', STR_PAD_LEFT),
-                'vendor' => $vendor ? $vendor->first_name.' '.$vendor->last_name : 'N/A',
-                'stall_number' => $rental?->stall?->stall_number ?? 'N/A',
-                'amount' => (float) $payment->amount,
-                'payment_method' => $payment->payment_method ?? 'Cash',
-                'balance' => $payment->rentalBill ? (float) $payment->rentalBill->calculateRemainingBalance() : 0.0,
-                'status' => 'Paid',
-                'date' => $payment->payment_date?->format('M d, Y') ?? $payment->created_at->format('M d, Y'),
-            ];
-        });
+                return [
+                    'type' => 'payment',
+                    'id' => $payment->payment_id,
+                    'ref' => 'PAY-'.date('Y', strtotime($payment->payment_date ?? $payment->created_at)).'-'.str_pad($payment->payment_id, 3, '0', STR_PAD_LEFT),
+                    'vendor' => $vendor ? $vendor->first_name.' '.$vendor->last_name : 'N/A',
+                    'stall_number' => $rental?->stall?->stall_number ?? 'N/A',
+                    'amount' => (float) $payment->amount,
+                    'payment_method' => $payment->payment_method ?? 'Cash',
+                    'balance' => $payment->rentalBill ? (float) $payment->rentalBill->calculateRemainingBalance() : 0.0,
+                    'status' => 'Paid',
+                    'date' => $payment->payment_date?->format('M d, Y') ?? $payment->created_at->format('M d, Y'),
+                ];
+            });
 
         // Get all rental bills that are not fully paid
         $bills = RentalBill::with([

@@ -33,7 +33,7 @@ class RejectRentalApplicationController extends Controller
 
         $rentalApplication = RentalApplication::with(['vendor.user', 'stall', 'stallRental'])->findOrFail($id);
 
-        DB::transaction(function () use ($auth, $validated, $rentalApplication, $request) {
+        DB::transaction(function () use ($auth, $validated, $rentalApplication) {
             $wasPreviouslyApproved = $rentalApplication->application_status === 'approved';
             $existingStallRental = $rentalApplication->stallRental;
 

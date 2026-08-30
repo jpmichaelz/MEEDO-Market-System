@@ -9,6 +9,7 @@ use App\Models\StallRental;
 use App\Models\User;
 use App\Notifications\PaymentReceivedNotification;
 use App\Observers\Logs\RevenueClerkCollectorLogObserver;
+use App\Services\NavigationBadgeService;
 use App\Services\NotificationService;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
@@ -82,7 +83,7 @@ class RecordRentalPayment
 
             if ($billsToPay->isEmpty()) {
                 $stallNumber = $lockedRental->stall?->stall_number;
-                $stallRef = $stallNumber ? "for Stall {$stallNumber}" : "for this stall";
+                $stallRef = $stallNumber ? "for Stall {$stallNumber}" : 'for this stall';
                 throw new \Exception("Rent is already fully paid {$stallRef} for this month with no outstanding balance due.");
             }
 
@@ -151,7 +152,7 @@ class RecordRentalPayment
             }
 
             // Invalidate Navigation Badge Cache so sidebar count updates instantly
-            app(\App\Services\NavigationBadgeService::class)->clearCacheForRoles([
+            app(NavigationBadgeService::class)->clearCacheForRoles([
                 'revenue_clerk_collector',
                 'rcc',
                 'market_supervisor',

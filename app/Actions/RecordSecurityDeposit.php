@@ -10,6 +10,7 @@ use App\Models\StallRental;
 use App\Models\User;
 use App\Notifications\SecurityDepositReceivedNotification;
 use App\Observers\Logs\RevenueClerkCollectorLogObserver;
+use App\Services\NavigationBadgeService;
 use App\Services\NotificationService;
 use Illuminate\Support\Facades\DB;
 
@@ -107,7 +108,7 @@ class RecordSecurityDeposit
             }
 
             // Invalidate Navigation Badge Cache so sidebar count updates instantly
-            app(\App\Services\NavigationBadgeService::class)->clearCacheForRoles([
+            app(NavigationBadgeService::class)->clearCacheForRoles([
                 'revenue_clerk_collector',
                 'rcc',
                 'market_supervisor',

@@ -159,6 +159,7 @@ test('market supervisor payment reports excludes voided payments', function () {
         ->component('Market-Supervisor/Payment-reports/Index')
         ->where('paymentHistory', function ($history) {
             $amounts = collect($history)->pluck('amount')->all();
+
             return in_array(1000.00, $amounts) && ! in_array(99999.00, $amounts);
         })
     );

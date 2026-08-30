@@ -189,5 +189,3 @@ test('rcc can record payment via http post route successfully', function () {
     expect($nextBill)->not->toBeNull()
         ->and($nextBill->status)->toBe('paid');
 });
-
-

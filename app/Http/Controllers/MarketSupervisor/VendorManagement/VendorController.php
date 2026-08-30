@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Notifications\VendorRejectedAlert;
+use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -344,7 +345,7 @@ class VendorController extends Controller
     /**
      * Get database-compatible age calculation SQL expression.
      */
-    private function getAgeSqlExpression(): \Illuminate\Contracts\Database\Query\Expression
+    private function getAgeSqlExpression(): Expression
     {
         $driver = DB::connection()->getDriverName();
         $sql = $driver === 'sqlite'

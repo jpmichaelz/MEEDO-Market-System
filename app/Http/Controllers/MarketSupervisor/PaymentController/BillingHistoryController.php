@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\MarketSupervisor\PaymentController;
 
-use App\Enums\RentalPaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\RentalBill;
 use App\Models\RentalPayment;
@@ -18,11 +17,11 @@ class BillingHistoryController extends Controller
     {
         // Get all rental payments
         $payments = RentalPayment::with([
-                'rental.vendor.user',
-                'rental.stall.section',
-                'rentalBill',
-                'recordedBy',
-            ])->get()->map(function ($payment) {
+            'rental.vendor.user',
+            'rental.stall.section',
+            'rentalBill',
+            'recordedBy',
+        ])->get()->map(function ($payment) {
             $rental = $payment->rental;
             $vendor = $rental->vendor;
             $stall = $rental->stall;

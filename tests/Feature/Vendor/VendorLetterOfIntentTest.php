@@ -1,8 +1,6 @@
 <?php
 
-use App\Models\Establishment;
 use App\Models\LetterOfIntent;
-use App\Models\Section;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Foundation\Testing\RefreshDatabase;

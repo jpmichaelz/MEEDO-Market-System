@@ -68,6 +68,7 @@ class StallRentalObserver
                 $stall->update(['status' => 'maintenance']);
             }
             app(ReferenceDataCacheService::class)->clearStallMapping();
+
             return;
         }
 

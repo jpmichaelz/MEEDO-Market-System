@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\MaintenanceTicket;
 use App\Models\RentalApplication;
-use App\Models\RentalBill;
 use App\Models\StallRental;
 use App\Models\User;
 use App\Models\Vendor;

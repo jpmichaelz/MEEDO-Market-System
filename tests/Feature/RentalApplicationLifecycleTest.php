@@ -3,9 +3,11 @@
 use App\Actions\ApproveRentalApplicationAndCreateTenancy;
 use App\Actions\RecordRentalPayment;
 use App\Actions\RecordSecurityDeposit;
+use App\Enums\RentalPaymentStatus;
 use App\Models\Establishment;
 use App\Models\RentalApplication;
 use App\Models\RentalBill;
+use App\Models\RentalPayment;
 use App\Models\Section;
 use App\Models\Stall;
 use App\Models\StallRental;
@@ -299,13 +301,13 @@ test('supervisor rejecting previously approved application cancels bills instead
     ]);
 
     // Create payment attached to this bill
-    $payment = \App\Models\RentalPayment::create([
+    $payment = RentalPayment::create([
         'rental_id' => $rental->rental_id,
         'bill_id' => $bill->bill_id,
         'payment_type' => 'monthly_rental',
         'amount' => 750.00,
         'payment_date' => now()->toDateString(),
-        'status' => \App\Enums\RentalPaymentStatus::COMPLETED,
+        'status' => RentalPaymentStatus::COMPLETED,
         'recorded_by' => $rcc->user_id,
     ]);
 
@@ -356,5 +358,3 @@ test('market supervisor can view rental applications list even when vendor is ar
         ->has('initialApplications.data', 1)
     );
 });
-
-
