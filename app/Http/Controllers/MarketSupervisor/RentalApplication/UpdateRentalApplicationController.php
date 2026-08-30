@@ -55,7 +55,12 @@ class UpdateRentalApplicationController extends Controller
 
         // Check if application was previously approved and has a stall rental
         $wasPreviouslyApproved = $rentalApplication->application_status === 'approved';
-        $existingStallRental = $rentalApplication->stallRental;
+        $existingStallRental = $rentalApplication->stallRental
+            ?? StallRental::where('application_id', $rentalApplication->application_id)->first()
+            ?? StallRental::where('stall_id', $rentalApplication->stall_id)
+                ->where('vendor_id', $rentalApplication->vendor_id)
+                ->whereIn('rental_status', ['active', 'pending'])
+                ->first();
 
         if ($validated['application_status'] === 'approved') {
             try {
