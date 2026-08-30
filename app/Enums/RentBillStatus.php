@@ -8,4 +8,5 @@ enum RentBillStatus: string
     case OVERDUE = 'overdue';
     case PAID = 'paid';
     case PARTIAL = 'partial';
+    case CANCELLED = 'cancelled';
 }

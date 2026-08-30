@@ -98,7 +98,7 @@ test('market supervisor can view tenant ledger breakdown', function () {
         'rental_id' => $this->rental->rental_id,
         'bill_id' => $bill->bill_id,
         'payment_tracking_number' => 'PAY-VEG-01',
-        'payment_type' => 'monthly_rent',
+        'payment_type' => 'monthly_rental',
         'amount' => 1200.00,
         'payment_date' => now()->toDateString(),
         'payment_method' => 'cash',

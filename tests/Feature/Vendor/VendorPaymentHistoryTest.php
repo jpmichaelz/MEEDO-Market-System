@@ -60,7 +60,7 @@ test('vendor can view payment history with active stalls and payments', function
     RentalPayment::create([
         'rental_id' => $this->rental->rental_id,
         'payment_tracking_number' => 'OR-998877',
-        'payment_type' => 'monthly_rent',
+        'payment_type' => 'monthly_rental',
         'amount' => 1800.00,
         'payment_date' => now()->toDateString(),
         'payment_method' => 'cash',
@@ -97,7 +97,7 @@ test('vendor can view dedicated rental ledger page with bills and payments', fun
         'rental_id' => $this->rental->rental_id,
         'bill_id' => $bill->bill_id,
         'payment_tracking_number' => 'OR-FISH-01',
-        'payment_type' => 'monthly_rent',
+        'payment_type' => 'monthly_rental',
         'amount' => 1800.00,
         'payment_date' => now()->toDateString(),
         'payment_method' => 'cash',

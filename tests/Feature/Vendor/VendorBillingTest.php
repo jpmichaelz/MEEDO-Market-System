@@ -208,7 +208,7 @@ test('vendor can view complete billing payment history', function () {
     RentalPayment::create([
         'rental_id' => $this->rental->rental_id,
         'payment_tracking_number' => 'PAY-HIST-01',
-        'payment_type' => 'monthly_rent',
+        'payment_type' => 'monthly_rental',
         'amount' => 2500.00,
         'payment_date' => now()->toDateString(),
         'payment_method' => 'cash',

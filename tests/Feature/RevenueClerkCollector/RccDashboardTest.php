@@ -63,7 +63,7 @@ test('rcc can view collector dashboard with collections summary and overdue metr
     RentalPayment::create([
         'rental_id' => $this->rental->rental_id,
         'payment_tracking_number' => 'OR-DASH-01',
-        'payment_type' => 'monthly_rent',
+        'payment_type' => 'monthly_rental',
         'amount' => 1900.00,
         'payment_date' => now()->toDateString(),
         'payment_method' => 'cash',

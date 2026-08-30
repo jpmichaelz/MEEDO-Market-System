@@ -168,7 +168,7 @@ test('rcc can void a recorded payment with reason', function () {
         'rental_id' => $this->rental->rental_id,
         'bill_id' => $this->bill->bill_id,
         'payment_tracking_number' => 'OR-VOID-01',
-        'payment_type' => 'monthly_rent',
+        'payment_type' => 'monthly_rental',
         'amount' => 2000.00,
         'payment_date' => now()->toDateString(),
         'payment_method' => 'cash',

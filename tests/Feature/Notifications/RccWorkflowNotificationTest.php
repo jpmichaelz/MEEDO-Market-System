@@ -5,7 +5,6 @@ namespace Tests\Feature\Notifications;
 use App\Actions\RecordSecurityDeposit;
 use App\Models\Establishment;
 use App\Models\RentalApplication;
-use App\Models\RentalBill;
 use App\Models\Section;
 use App\Models\Stall;
 use App\Models\StallRental;
@@ -169,68 +168,64 @@ class RccWorkflowNotificationTest extends TestCase
 
         $establishment = Establishment::factory()->create();
         $section = Section::factory()->create(['section_name' => 'Fruit Section']);
-        $stall = Stall::factory()->create([
-            'section_id' => $section->section_id,
-            'establishment_id' => $establishment->id,
-            'stall_number' => 'FR-01',
-            'rental_rate' => 300.00,
-            'status' => 'occupied',
-        ]);
+        $stall1 = Stall::factory()->create(['section_id' => $section->section_id, 'establishment_id' => $establishment->id, 'stall_number' => 'FR-01', 'status' => 'occupied']);
+        $stall2 = Stall::factory()->create(['section_id' => $section->section_id, 'establishment_id' => $establishment->id, 'stall_number' => 'FR-02', 'status' => 'occupied']);
+        $stall3 = Stall::factory()->create(['section_id' => $section->section_id, 'establishment_id' => $establishment->id, 'stall_number' => 'FR-03', 'status' => 'occupied']);
+        $stall4 = Stall::factory()->create(['section_id' => $section->section_id, 'establishment_id' => $establishment->id, 'stall_number' => 'FR-04', 'status' => 'occupied']);
 
-        $stallRental = StallRental::create([
+        // 1. Pending Deposit Rental
+        StallRental::create([
             'vendor_id' => $vendor->vendor_id,
-            'stall_id' => $stall->stall_id,
+            'stall_id' => $stall1->stall_id,
             'occupancy_start_date' => now(),
             'start_date' => now(),
             'end_date' => now()->addYear(),
             'monthly_rent' => 300.00,
             'total_amount' => 300.00,
             'current_balance' => 300.00,
+            'rental_status' => 'pending',
+        ]);
+
+        // 2. Active Rental with Overdue balance
+        StallRental::create([
+            'vendor_id' => $vendor->vendor_id,
+            'stall_id' => $stall2->stall_id,
+            'occupancy_start_date' => now(),
+            'start_date' => now(),
+            'end_date' => now()->addYear(),
+            'monthly_rent' => 300.00,
+            'total_amount' => 300.00,
+            'current_balance' => 300.00,
+            'payment_status' => 'overdue',
             'rental_status' => 'active',
         ]);
 
-        // 1 Pending Bill
-        RentalBill::create([
-            'rental_id' => $stallRental->rental_id,
-            'bill_number' => 'BILL-PENDING-1',
-            'billing_month' => now(),
-            'due_date' => now()->addDays(5),
-            'amount_due' => 300.00,
-            'amount_paid' => 0.00,
-            'status' => 'pending',
+        // 3. Active Rental with Partial balance
+        StallRental::create([
+            'vendor_id' => $vendor->vendor_id,
+            'stall_id' => $stall3->stall_id,
+            'occupancy_start_date' => now(),
+            'start_date' => now(),
+            'end_date' => now()->addYear(),
+            'monthly_rent' => 300.00,
+            'total_amount' => 300.00,
+            'current_balance' => 150.00,
+            'payment_status' => 'partial',
+            'rental_status' => 'active',
         ]);
 
-        // 1 Overdue Bill
-        RentalBill::create([
-            'rental_id' => $stallRental->rental_id,
-            'bill_number' => 'BILL-OVERDUE-1',
-            'billing_month' => now()->subMonth(),
-            'due_date' => now()->subDays(5),
-            'amount_due' => 300.00,
-            'amount_paid' => 0.00,
-            'status' => 'overdue',
-        ]);
-
-        // 1 Partial Bill
-        RentalBill::create([
-            'rental_id' => $stallRental->rental_id,
-            'bill_number' => 'BILL-PARTIAL-1',
-            'billing_month' => now(),
-            'due_date' => now()->addDays(10),
-            'amount_due' => 300.00,
-            'amount_paid' => 100.00,
-            'status' => 'partial',
-        ]);
-
-        // 1 Paid Bill (should NOT count)
-        RentalBill::create([
-            'rental_id' => $stallRental->rental_id,
-            'bill_number' => 'BILL-PAID-1',
-            'billing_month' => now()->subMonths(2),
-            'due_date' => now()->subMonths(2),
-            'amount_due' => 300.00,
-            'amount_paid' => 300.00,
-            'status' => 'paid',
+        // 4. Fully Paid Rental (should NOT count)
+        StallRental::create([
+            'vendor_id' => $vendor->vendor_id,
+            'stall_id' => $stall4->stall_id,
+            'occupancy_start_date' => now(),
+            'start_date' => now(),
+            'end_date' => now()->addYear(),
+            'monthly_rent' => 300.00,
+            'total_amount' => 300.00,
+            'current_balance' => 0.00,
+            'payment_status' => 'paid',
+            'rental_status' => 'active',
         ]);
 
         /** @var NavigationBadgeService $service */

@@ -19,7 +19,7 @@ return new class extends Migration
             $table->date('due_date');
             $table->decimal('amount_due', 12, 2);
             $table->decimal('amount_paid', 12, 2)->default(0);
-            $table->enum('status', ['pending', 'overdue', 'paid', 'partial'])->default('pending');
+            $table->enum('status', ['pending', 'overdue', 'paid', 'partial', 'cancelled'])->default('pending');
             $table->text('notes')->nullable();
             $table->timestamps();
 

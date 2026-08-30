@@ -97,7 +97,7 @@ test('rcc can view tenant ledger on payments history', function () {
         'rental_id' => $this->rental->rental_id,
         'bill_id' => $bill->bill_id,
         'payment_tracking_number' => 'OR-HIST-01',
-        'payment_type' => 'monthly_rent',
+        'payment_type' => 'monthly_rental',
         'amount' => 1700.00,
         'payment_date' => now()->toDateString(),
         'payment_method' => 'cash',

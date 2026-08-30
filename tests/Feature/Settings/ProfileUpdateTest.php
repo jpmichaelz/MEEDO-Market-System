@@ -65,7 +65,8 @@ test('user can delete their account', function () {
         ->assertRedirect(route('home'));
 
     $this->assertGuest();
-    expect($user->fresh())->toBeNull();
+    $this->assertSoftDeleted($user);
+    expect(User::find($user->user_id))->toBeNull();
 });
 
 test('correct password must be provided to delete account', function () {

@@ -132,7 +132,7 @@ test('market supervisor can delete an unapproved vendor', function () {
 
     $response->assertRedirect();
 
-    $this->assertDatabaseMissing('vendors', [
+    $this->assertSoftDeleted('vendors', [
         'vendor_id' => $this->vendor->vendor_id,
     ]);
 });
