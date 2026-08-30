@@ -19,8 +19,12 @@ export interface Payment {
     daysRemaining?: number;
     amount: number;
     balance?: number;
+    isAdvance?: boolean;
+    advanceCoveredUntil?: string | null;
+    advanceMonthsCount?: number;
+    paidMonthName?: string | null;
     paymentMethod: 'cash';
-    status: 'pending' | 'completed' | 'partial' | 'overdue';
+    status: 'pending' | 'completed' | 'partial' | 'overdue' | 'advance';
     paymentDate: string | null;
     description?: string;
     stallNumber?: string;

@@ -66,10 +66,26 @@ class VendorPolicy
     }
 
     /**
-     * Determine if the user can delete the vendor.
+     * Determine if the user can delete (archive) the vendor.
      */
     public function delete(User $user, Vendor $vendor): bool
     {
-        return $user->role === UserRole::HEAD;
+        return in_array($user->role, [UserRole::SUPERVISOR, UserRole::HEAD], true);
+    }
+
+    /**
+     * Determine if the user can restore an archived vendor.
+     */
+    public function restore(User $user, Vendor $vendor): bool
+    {
+        return in_array($user->role, [UserRole::SUPERVISOR, UserRole::HEAD], true);
+    }
+
+    /**
+     * Determine if the user can permanently delete the vendor.
+     */
+    public function forceDelete(User $user, Vendor $vendor): bool
+    {
+        return in_array($user->role, [UserRole::SUPERVISOR, UserRole::HEAD], true);
     }
 }

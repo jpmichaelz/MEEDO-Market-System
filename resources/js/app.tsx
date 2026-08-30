@@ -71,13 +71,17 @@ createInertiaApp({
                             className:
                                 'p-4 !rounded-[22px] !border-none !shadow-[0_20px_50px_rgba(0,0,0,0.2)]',
                             classNames: {
-                                // High-contrast white text for the emerald background
                                 title: 'text-white! font-bold text-[14px] tracking-tight',
                                 description:
-                                    'text-emerald-50! text-[12px] opacity-90 font-medium',
-                                // Ensuring the success state uses your clean emerald green
+                                    'text-white/90! text-[12px] font-medium',
                                 success: 'bg-emerald-600! text-white!',
                                 error: 'bg-rose-600! text-white!',
+                                warning: 'bg-amber-500! text-white!',
+                                info: 'bg-blue-600! text-white!',
+                                actionButton:
+                                    'bg-white! text-slate-900! font-semibold text-xs rounded-xl px-3 py-1.5 shadow-xs hover:bg-slate-100! transition-colors',
+                                cancelButton:
+                                    'bg-white/20! text-white! text-xs rounded-xl px-3 py-1.5 hover:bg-white/30! transition-colors',
                             },
                         }}
                     />

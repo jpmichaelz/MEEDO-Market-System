@@ -57,13 +57,47 @@ class ActivityLogController extends Controller
 
         $filters = $this->getFilterOptions($userRole);
 
+        // Fetch soft-deleted (archived) vendors with preserved relations
+        $archivedVendors = User::onlyTrashed()
+            ->with([
+                'vendor' => fn ($q) => $q->withTrashed()->with([
+                    'stallRentals' => fn ($sq) => $sq->withTrashed()->with('stall.establishment'),
+                ]),
+            ])
+            ->where('role', UserRole::VENDOR)
+            ->latest('deleted_at')
+            ->get()
+            ->map(function ($u) {
+                $vendor = $u->vendor;
+                $allRentals = $vendor?->stallRentals ?? collect();
+                $stallNumbers = $allRentals->map(fn ($r) => $r->stall?->stall_number)->filter()->unique()->values()->all();
+
+                return [
+                    'user_id' => $u->user_id,
+                    'username' => $u->username,
+                    'vendor_id' => $vendor?->vendor_id,
+                    'first_name' => $vendor?->first_name ?? '',
+                    'last_name' => $vendor?->last_name ?? '',
+                    'full_name' => trim(($vendor?->first_name ?? '').' '.($vendor?->last_name ?? '')) ?: $u->username,
+                    'email' => $vendor?->email ?? $u->email,
+                    'contact_number' => $vendor?->contact_number,
+                    'stalls' => $stallNumbers,
+                    'rentals_count' => $allRentals->count(),
+                    'deleted_at' => $u->deleted_at ? $u->deleted_at->format('M j, Y g:i A') : null,
+                    'deleted_at_raw' => $u->deleted_at?->toISOString(),
+                ];
+            });
+
         return Inertia::render('Archive/Index', [
             'logs' => fn () => $logs,
+            'archivedVendors' => fn () => $archivedVendors,
             'filters' => $filters,
             'permissions' => [
                 'can_view_all' => $userRole === UserRole::HEAD,
                 'can_export' => in_array($userRole, [UserRole::HEAD, UserRole::SUPERVISOR]),
                 'can_clear_logs' => in_array($userRole, [UserRole::HEAD, UserRole::SUPERVISOR]),
+                'can_restore_vendors' => in_array($userRole, [UserRole::HEAD, UserRole::SUPERVISOR]),
+                'can_delete_vendors' => in_array($userRole, [UserRole::HEAD, UserRole::SUPERVISOR]),
             ],
         ]);
     }

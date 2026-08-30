@@ -41,6 +41,9 @@ class ViewRentalApplicationsController extends Controller
 
         // Simple transformation for frontend using eager loaded data
         $transformed = $applications->getCollection()->map(function ($app) {
+            $vendor = $app->vendor;
+            $stall = $app->stall;
+
             return [
                 'application_id' => $app->application_id,
                 'application_status' => $app->application_status,
@@ -51,29 +54,29 @@ class ViewRentalApplicationsController extends Controller
                 'scheduled_raffle_at' => $app->scheduled_raffle_at ? $app->scheduled_raffle_at->toIso8601String() : null,
                 'notes' => $app->notes,
                 'vendor' => [
-                    'vendor_id' => $app->vendor->vendor_id,
-                    'user_id' => $app->vendor->user_id,
-                    'first_name' => $app->vendor->first_name,
-                    'last_name' => $app->vendor->last_name,
-                    'email' => $app->vendor->email,
-                    'contact_number' => $app->vendor->contact_number,
-                    'address' => $app->vendor->address,
-                    'birthdate' => $app->vendor->birthdate,
-                    'age' => $app->vendor->age,
-                    'sex' => $app->vendor->sex,
-                    'residence' => $app->vendor->residence,
-                    'civil_status' => $app->vendor->civil_status,
-                    'occupation' => $app->vendor->occupation,
-                    'annual_gross_income' => $app->vendor->annual_gross_income,
-                    'approval_status' => $app->vendor->approval_status,
-                    'account_status' => $app->vendor->account_status,
+                    'vendor_id' => $vendor?->vendor_id ?? $app->vendor_id,
+                    'user_id' => $vendor?->user_id ?? 0,
+                    'first_name' => $vendor?->first_name ?? 'Unknown',
+                    'last_name' => $vendor?->last_name ?? 'Vendor',
+                    'email' => $vendor?->email ?? 'N/A',
+                    'contact_number' => $vendor?->contact_number ?? 'N/A',
+                    'address' => $vendor?->address ?? 'N/A',
+                    'birthdate' => $vendor?->birthdate,
+                    'age' => $vendor?->age,
+                    'sex' => $vendor?->sex,
+                    'residence' => $vendor?->residence,
+                    'civil_status' => $vendor?->civil_status,
+                    'occupation' => $vendor?->occupation,
+                    'annual_gross_income' => $vendor?->annual_gross_income,
+                    'approval_status' => $vendor?->approval_status ?? 'pending',
+                    'account_status' => $vendor?->account_status ?? 'active',
                 ],
                 'stall' => [
-                    'stall_id' => $app->stall->stall_id,
-                    'stall_number' => $app->stall->stall_number,
-                    'rental_rate' => $app->stall->rental_rate,
-                    'establishment' => $app->stall->establishment->name ?? 'N/A',
-                    'status' => $app->stall->status,
+                    'stall_id' => $stall?->stall_id ?? $app->stall_id,
+                    'stall_number' => $stall?->stall_number ?? 'N/A',
+                    'rental_rate' => $stall?->rental_rate ?? 0,
+                    'establishment' => $stall?->establishment?->name ?? 'N/A',
+                    'status' => $stall?->status ?? 'available',
                 ],
             ];
         });
@@ -86,42 +89,47 @@ class ViewRentalApplicationsController extends Controller
 
                 return [
                     'stall_id' => $stallId,
-                    'stall_number' => $firstApp->stall->stall_number ?? 'N/A',
-                    'establishment' => $firstApp->stall->establishment->name ?? 'N/A',
+                    'stall_number' => $firstApp?->stall?->stall_number ?? 'N/A',
+                    'establishment' => $firstApp?->stall?->establishment?->name ?? 'N/A',
                     'competing_count' => $apps->count(),
-                    'applications' => $apps->map(fn ($app) => [
-                        'application_id' => $app->application_id,
-                        'stall_id' => $app->stall_id,
-                        'application_status' => $app->application_status,
-                        'submitted_at' => $app->submitted_at,
-                        'scheduled_raffle_at' => $app->scheduled_raffle_at ? $app->scheduled_raffle_at->toIso8601String() : null,
-                        'notes' => $app->notes,
-                        'vendor' => [
-                            'vendor_id' => $app->vendor->vendor_id,
-                            'user_id' => $app->vendor->user_id,
-                            'first_name' => $app->vendor->first_name,
-                            'last_name' => $app->vendor->last_name,
-                            'email' => $app->vendor->email,
-                            'contact_number' => $app->vendor->contact_number,
-                            'address' => $app->vendor->address,
-                            'birthdate' => $app->vendor->birthdate,
-                            'age' => $app->vendor->age,
-                            'sex' => $app->vendor->sex,
-                            'residence' => $app->vendor->residence,
-                            'civil_status' => $app->vendor->civil_status,
-                            'occupation' => $app->vendor->occupation,
-                            'annual_gross_income' => $app->vendor->annual_gross_income,
-                            'approval_status' => $app->vendor->approval_status,
-                            'account_status' => $app->vendor->account_status,
-                        ],
-                        'stall' => [
-                            'stall_id' => $app->stall->stall_id,
-                            'stall_number' => $app->stall->stall_number,
-                            'rental_rate' => $app->stall->rental_rate,
-                            'establishment' => $app->stall->establishment->name ?? 'N/A',
-                            'status' => $app->stall->status,
-                        ],
-                    ])->values()->toArray(),
+                    'applications' => $apps->map(function ($app) {
+                        $vendor = $app->vendor;
+                        $stall = $app->stall;
+
+                        return [
+                            'application_id' => $app->application_id,
+                            'stall_id' => $app->stall_id,
+                            'application_status' => $app->application_status,
+                            'submitted_at' => $app->submitted_at,
+                            'scheduled_raffle_at' => $app->scheduled_raffle_at ? $app->scheduled_raffle_at->toIso8601String() : null,
+                            'notes' => $app->notes,
+                            'vendor' => [
+                                'vendor_id' => $vendor?->vendor_id ?? $app->vendor_id,
+                                'user_id' => $vendor?->user_id ?? 0,
+                                'first_name' => $vendor?->first_name ?? 'Unknown',
+                                'last_name' => $vendor?->last_name ?? 'Vendor',
+                                'email' => $vendor?->email ?? 'N/A',
+                                'contact_number' => $vendor?->contact_number ?? 'N/A',
+                                'address' => $vendor?->address ?? 'N/A',
+                                'birthdate' => $vendor?->birthdate,
+                                'age' => $vendor?->age,
+                                'sex' => $vendor?->sex,
+                                'residence' => $vendor?->residence,
+                                'civil_status' => $vendor?->civil_status,
+                                'occupation' => $vendor?->occupation,
+                                'annual_gross_income' => $vendor?->annual_gross_income,
+                                'approval_status' => $vendor?->approval_status ?? 'pending',
+                                'account_status' => $vendor?->account_status ?? 'active',
+                            ],
+                            'stall' => [
+                                'stall_id' => $stall?->stall_id ?? $app->stall_id,
+                                'stall_number' => $stall?->stall_number ?? 'N/A',
+                                'rental_rate' => $stall?->rental_rate ?? 0,
+                                'establishment' => $stall?->establishment?->name ?? 'N/A',
+                                'status' => $stall?->status ?? 'available',
+                            ],
+                        ];
+                    })->values()->toArray(),
                 ];
             })
             ->values()

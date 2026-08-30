@@ -96,4 +96,106 @@ class DeleteUserController extends Controller
             return back()->with('error', 'Failed to delete user. Please check logs for details.');
         }
     }
+
+    /**
+     * Restore a soft-deleted user.
+     */
+    public function restore(Request $request, $user_id)
+    {
+        $auth = auth()->user();
+
+        if ($auth->role !== UserRole::HEAD) {
+            if ($request->expectsJson()) {
+                return response()->json(['error' => 'Unauthorized action.'], 403);
+            }
+            abort(403, 'Unauthorized action.');
+        }
+
+        $user = User::onlyTrashed()->findOrFail($user_id);
+
+        try {
+            DB::beginTransaction();
+
+            $user->restore();
+
+            if ($user->vendor) {
+                $user->vendor->restore();
+            }
+
+            if ($user->staff) {
+                $user->staff->restore();
+            }
+
+            DB::commit();
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'User restored successfully.']);
+            }
+
+            return back()->with('success', 'User restored successfully.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            if ($request->expectsJson()) {
+                return response()->json(['error' => 'Failed to restore user: '.$e->getMessage()], 500);
+            }
+
+            return back()->with('error', 'Failed to restore user.');
+        }
+    }
+
+    /**
+     * Permanently delete a user (Hard delete).
+     */
+    public function forceDelete(Request $request, $user_id)
+    {
+        $auth = auth()->user();
+
+        if ($auth->role !== UserRole::HEAD) {
+            if ($request->expectsJson()) {
+                return response()->json(['error' => 'Unauthorized action.'], 403);
+            }
+            abort(403, 'Unauthorized action.');
+        }
+
+        $user = User::withTrashed()->findOrFail($user_id);
+
+        if ($auth->user_id === $user->user_id) {
+            if ($request->expectsJson()) {
+                return response()->json(['error' => 'You cannot permanently delete your own account.'], 403);
+            }
+
+            return back()->with('error', 'You cannot permanently delete your own account.');
+        }
+
+        try {
+            DB::beginTransaction();
+
+            if ($user->vendor) {
+                $user->vendor->forceDelete();
+            }
+
+            if ($user->staff) {
+                $user->staff->forceDelete();
+            }
+
+            $user->forceDelete();
+
+            DB::commit();
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'User permanently deleted.']);
+            }
+
+            return back()->with('success', 'User permanently deleted.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            if ($request->expectsJson()) {
+                return response()->json(['error' => 'Failed to permanently delete user: '.$e->getMessage()], 500);
+            }
+
+            return back()->with('error', 'Failed to permanently delete user.');
+        }
+    }
 }

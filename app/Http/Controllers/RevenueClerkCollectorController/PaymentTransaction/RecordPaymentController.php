@@ -6,6 +6,7 @@ use App\Actions\RecordRentalPayment;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RevenueClerkCollectorRequest\RecordRentalPaymentRequest;
 use App\Models\RentalBill;
+use App\Models\StallRental;
 use App\Models\Vendor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -17,8 +18,8 @@ class RecordPaymentController extends Controller
      */
     public function __invoke(RecordRentalPaymentRequest $request, $vendorId, RecordRentalPayment $recordPaymentAction): RedirectResponse
     {
-        $vendor = Vendor::findOrFail($vendorId);
-        $stallRental = $vendor->stallRentals()->findOrFail($request->rental_id);
+        $vendor = Vendor::where('vendor_id', $vendorId)->orWhere('user_id', $vendorId)->firstOrFail();
+        $stallRental = StallRental::where('rental_id', $request->rental_id)->firstOrFail();
 
         try {
             $payment = $recordPaymentAction->execute(
@@ -29,7 +30,8 @@ class RecordPaymentController extends Controller
                 $request->notes,
                 $request->payment_tracking_number,
                 $request->payment_method,
-                $request->payment_date
+                $request->payment_date,
+                $request->idempotency_key
             );
         } catch (\Exception $e) {
             return back()

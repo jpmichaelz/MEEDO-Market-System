@@ -167,17 +167,31 @@ const ICON_CONFIG: Record<string, IconDetails> = {
 export const getIconDetails = (n: Notification): IconDetails => {
     const combined = `${n.type || ''} ${n.title || ''} ${n.message || ''} ${n.priority || ''}`.toLowerCase();
 
-    // 1. Applications & LOI submissions -> 📄 Document Form icon with warm amber
-    if (combined.includes('application') || combined.includes('loi') || combined.includes('document')) {
+    // 1. Rejections / Cancellations / Failures -> ❌ X in Circle
+    if (
+        combined.includes('reject') ||
+        combined.includes('cancel') ||
+        combined.includes('fail') ||
+        combined.includes('error')
+    ) {
+        return ICON_CONFIG.rejection;
+    }
+
+    // 2. Applications & LOI submissions -> 📄 Document Form icon with warm amber
+    if (
+        combined.includes('application') ||
+        combined.includes('loi') ||
+        combined.includes('document')
+    ) {
         return ICON_CONFIG.application;
     }
 
-    // 2. Termination Requests -> ⚠️ Action Needed Triangle
+    // 3. Termination Requests (Pending) -> ⚠️ Action Needed Triangle
     if (combined.includes('terminat')) {
         return ICON_CONFIG.action_required;
     }
 
-    // 3. Critical System Alert / Overdue -> ❗ Exclamation Point in Circle
+    // 4. Critical System Alert / Overdue -> ❗ Exclamation Point in Circle
     if (
         combined.includes('alert') ||
         combined.includes('overdue') ||
@@ -185,11 +199,6 @@ export const getIconDetails = (n: Notification): IconDetails => {
         n.priority?.toLowerCase() === 'high'
     ) {
         return ICON_CONFIG.alert;
-    }
-
-    // 4. Rejections / Cancellations / Failures -> ❌ X in Circle
-    if (combined.includes('reject') || combined.includes('cancel') || combined.includes('fail') || combined.includes('error')) {
-        return ICON_CONFIG.rejection;
     }
 
     // 5. Approvals / Success / Completed -> ✓ Checkmark in Circle
@@ -233,7 +242,19 @@ export const getNotificationSemanticStatus = (n: Notification): {
 } => {
     const combined = `${n.type || ''} ${n.title || ''} ${n.priority || ''}`.toLowerCase();
 
-    // 1. Pending Action Items (New Applications, LOIs, Termination Requests, Submissions)
+    // 1. Rejections & Cancellations
+    if (
+        combined.includes('reject') ||
+        combined.includes('cancel') ||
+        combined.includes('error') ||
+        combined.includes('fail')
+    ) {
+        let label = 'Rejected';
+        if (combined.includes('cancel')) label = 'Cancelled';
+        return { status: 'danger', label };
+    }
+
+    // 2. Pending Action Items (New Applications, LOIs, Termination Requests, Submissions)
     if (
         combined.includes('application') ||
         combined.includes('loi') ||

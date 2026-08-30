@@ -344,6 +344,21 @@ function MyStall() {
                                                     </div>
                                                 </div>
 
+                                                {/* Rejection Notice Banner if previous termination request was rejected */}
+                                                {stall.termination_request_status === 'rejected' && stall.termination_request_rejection_reason && (
+                                                    <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 flex items-start gap-2.5 text-xs text-rose-900 dark:text-rose-200 shadow-2xs">
+                                                        <AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                                                        <div className="space-y-0.5">
+                                                            <p className="font-bold text-rose-950 dark:text-rose-100">
+                                                                Termination Request Rejected by Market Supervisor
+                                                            </p>
+                                                            <p className="text-rose-800 dark:text-rose-300 leading-relaxed">
+                                                                {stall.termination_request_rejection_reason}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                )}
+
                                                 {/* Action Toolbar */}
                                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2.5 border-t border-slate-200/80 dark:border-slate-800">
                                                     <div className="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 px-2.5 py-1 rounded-md border border-slate-200/70 dark:border-slate-700/60 w-fit">

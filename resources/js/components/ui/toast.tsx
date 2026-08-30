@@ -92,7 +92,7 @@ function ToastItem({ toast, onClose }: ToastItemProps) {
             case 'error':
                 return 'bg-red-500 text-white border-red-600';
             case 'warning':
-                return 'bg-yellow-500 text-black border-yellow-600';
+                return 'bg-amber-500 text-white border-amber-600 shadow-md';
             case 'info':
                 return 'bg-blue-500 text-white border-blue-600';
             default:

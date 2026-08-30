@@ -22,6 +22,7 @@ import { useNotifications } from '@/hooks/use-notifications';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import marketSupervisorRoutes from '@/routes/market-supervisor';
 
+import { ArchiveVendorDialog } from './Dialogs/ArchiveVendorDialog';
 import ImportResultDialog, {
     type ImportResultData,
 } from './Dialogs/ImportResultDialog';
@@ -82,6 +83,8 @@ function ManageVendors() {
         null,
     );
     const [viewingVendor, setViewingVendor] = useState<vendor | null>(null);
+    const [vendorToArchive, setVendorToArchive] = useState<vendor | null>(null);
+    const [isArchiveDialogOpen, setIsArchiveDialogOpen] = useState(false);
 
     // Function to refresh vendors data from server
     const refreshVendors = useCallback(async () => {
@@ -106,7 +109,17 @@ function ManageVendors() {
 
     // Initialize all hooks first to maintain consistent order
     const { notifyVendorApproved, notifyVendorRejected } = useNotifications();
-    const { handleDeleteVendor } = useDeleteVendor(refreshVendors);
+    const handleDeleteVendor = useCallback(
+        (vendor: vendor, event?: React.MouseEvent) => {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            setVendorToArchive(vendor);
+            setIsArchiveDialogOpen(true);
+        },
+        [],
+    );
     const { handleToggleApproval: toggleApproval } = useToggleApproval();
     const {
         handleViewVendor: handleViewVendorHook,
@@ -442,6 +455,13 @@ function ManageVendors() {
                     refreshVendors();
                     setImportResult(null);
                 }}
+            />
+
+            <ArchiveVendorDialog
+                open={isArchiveDialogOpen}
+                onOpenChange={setIsArchiveDialogOpen}
+                vendor={vendorToArchive}
+                onSuccess={refreshVendors}
             />
         </>
     );

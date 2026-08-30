@@ -5,10 +5,11 @@ namespace App\Models;
 use App\Enums\RentalPaymentStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class RentalPayment extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $primaryKey = 'payment_id';
 
@@ -16,6 +17,7 @@ class RentalPayment extends Model
         'rental_id',
         'bill_id',
         'payment_tracking_number',
+        'idempotency_key',
         'payment_type',
         'amount',
         'payment_date',

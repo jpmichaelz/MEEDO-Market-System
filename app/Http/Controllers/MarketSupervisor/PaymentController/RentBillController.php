@@ -46,7 +46,7 @@ class RentBillController extends Controller
                 ->sum(DB::raw('amount_due - amount_paid')),
         ];
 
-        return Inertia::render('Market-Supervisor/RentBills/Index', [
+        return Inertia::render('Market-Supervisor/BillingHistory/Index', [
             'bills' => $bills,
             'stats' => $stats,
             'filters' => $request->only(['status', 'search']),

@@ -4,11 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 
 class StallRental extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $primaryKey = 'rental_id';
 
@@ -195,8 +196,11 @@ class StallRental extends Model
             ->where('status', 'overdue')
             ->exists();
 
+        $outstanding = (float) $this->calculateOutstandingBalance();
+
         $paymentStatus = match (true) {
             $hasOverdueBills => 'overdue',
+            $outstanding <= 0 => 'paid',
             $currentBill?->status === 'paid' => 'paid',
             $currentBill?->status === 'partial' => 'partial',
             default => 'unpaid',
@@ -204,7 +208,7 @@ class StallRental extends Model
 
         $this->update([
             'payment_status' => $paymentStatus,
-            'current_balance' => $this->calculateOutstandingBalance(),
+            'current_balance' => $outstanding,
         ]);
     }
 

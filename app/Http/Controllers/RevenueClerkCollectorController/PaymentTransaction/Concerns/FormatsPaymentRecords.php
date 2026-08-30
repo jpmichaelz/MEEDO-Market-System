@@ -49,23 +49,70 @@ trait FormatsPaymentRecords
             $paymentMethod = 'cash';
             $paymentDate = null;
             $description = 'Security deposit payment (1-month rental)';
+            $isAdvance = false;
+            $advanceCoveredUntil = null;
+            $advanceMonthsCount = 0;
+            $paidMonthName = null;
         } else {
+            // Find all paid bills ordered by billing_month desc
+            $paidBills = $rental->rentalBills->where('status', 'paid')->sortByDesc('billing_month');
+            $latestPaidBill = $paidBills->first();
+
+            // Find current month bill (bills matching current calendar month)
             $currentMonthBill = $rental->rentalBills
-                ->first(fn ($bill) => $bill->billing_month?->isSameMonth(now()));
+                ->first(fn ($bill) => $bill->billing_month && $bill->billing_month->isSameMonth(now()));
 
-            $monthlyAmount = (float) ($currentMonthBill?->amount_due ?? $rental->monthly_rent ?? 0);
-            $balance = $currentMonthBill
-                ? ($currentMonthBill->status === 'paid'
-                    ? 0
-                    : (float) $currentMonthBill->calculateRemainingBalance())
-                : (float) ($rental->current_balance ?? $rental->monthly_rent ?? 0);
+            // Find any overdue bills
+            $hasOverdue = $rental->rentalBills->contains('status', 'overdue');
 
-            $paymentStatus = $this->resolvePaymentStatus($rental, $currentMonthBill);
+            // Find any partial bills
+            $partialBill = $rental->rentalBills->firstWhere('status', 'partial');
+
+            // Find future paid bills (advance bills with billing_month > now())
+            $futurePaidBills = $paidBills->filter(fn ($bill) => $bill->billing_month && $bill->billing_month->isAfter(now()->endOfMonth()));
+            $isAdvance = $futurePaidBills->isNotEmpty();
+            $advanceMonthsCount = $futurePaidBills->count();
+            $advanceCoveredUntil = $latestPaidBill?->billing_month ? $latestPaidBill->billing_month->format('M Y') : null;
+
+            $monthlyAmount = (float) ($currentMonthBill?->amount_due ?? $rental->stall?->rental_rate ?? $rental->monthly_rent ?? 0);
+
+            // Calculate outstanding balance
+            $balance = (float) $rental->calculateOutstandingBalance();
+
+            // Resolve Status
+            if ($isAdvance) {
+                $paymentStatus = 'advance';
+            } elseif ($currentMonthBill && $currentMonthBill->status === 'paid') {
+                $paymentStatus = 'completed';
+            } elseif ($rental->payment_status === 'paid' || $balance <= 0) {
+                $paymentStatus = 'completed';
+            } elseif ($hasOverdue) {
+                $paymentStatus = 'overdue';
+            } elseif ($partialBill) {
+                $paymentStatus = 'partial';
+            } elseif ($currentMonthBill) {
+                $paymentStatus = match ($currentMonthBill->status) {
+                    'paid' => 'completed',
+                    'partial' => 'partial',
+                    'overdue' => 'overdue',
+                    default => 'pending',
+                };
+            } else {
+                $paymentStatus = match ($rental->payment_status) {
+                    'paid' => 'completed',
+                    'partial' => 'partial',
+                    'overdue' => 'overdue',
+                    default => 'pending',
+                };
+            }
 
             $latestPayment = $rental->rentalPayments->sortByDesc('payment_date')->first();
             $paymentMethod = $latestPayment->payment_method ?? 'cash';
             $paymentDate = $latestPayment?->payment_date?->toDateString() ?? null;
-            $description = 'Monthly rental payment';
+            $paidMonthName = $latestPaidBill?->billing_month ? $latestPaidBill->billing_month->format('M Y') : null;
+            $description = $isAdvance
+                ? "Monthly rental (Paid in advance until {$advanceCoveredUntil})"
+                : 'Monthly rental payment';
         }
 
         return [
@@ -85,6 +132,10 @@ trait FormatsPaymentRecords
                 'daysRemaining' => $rental->daysUntilDepositExpiry(),
                 'amount' => $monthlyAmount,
                 'balance' => (float) $balance,
+                'isAdvance' => $isAdvance,
+                'advanceCoveredUntil' => $advanceCoveredUntil,
+                'advanceMonthsCount' => $advanceMonthsCount,
+                'paidMonthName' => $paidMonthName,
                 'paymentMethod' => $paymentMethod,
                 'status' => $paymentStatus,
                 'paymentDate' => $paymentDate,

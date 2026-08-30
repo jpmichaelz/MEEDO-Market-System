@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Models\MaintenanceTicket;
 use App\Models\Stall;
 use App\Models\StallRental;
 use App\Services\Cache\ReferenceDataCacheService;
@@ -53,10 +54,23 @@ class StallRentalObserver
     }
 
     /**
-     * Check if a stall should be marked as available (no active rentals).
+     * Check if a stall should be marked as available (no active rentals and no open maintenance tickets).
      */
     protected function checkAndMarkStallAvailable(Stall $stall): void
     {
+        // Guard: If stall has open maintenance tickets or is marked as maintenance, do not reset to available
+        $hasOpenMaintenance = MaintenanceTicket::where('stall_id', $stall->stall_id)
+            ->whereIn('status', ['pending', 'in_progress'])
+            ->exists();
+
+        if ($hasOpenMaintenance || $stall->status === 'maintenance') {
+            if ($stall->status !== 'maintenance') {
+                $stall->update(['status' => 'maintenance']);
+            }
+            app(ReferenceDataCacheService::class)->clearStallMapping();
+            return;
+        }
+
         $hasActiveRental = StallRental::where('stall_id', $stall->stall_id)
             ->where('rental_status', 'active')
             ->where('end_date', '>=', now())

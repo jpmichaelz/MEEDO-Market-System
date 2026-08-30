@@ -4,183 +4,238 @@
 
 ## Overview
 
-A vendor and stall rental monitoring and management system developed for the Municipal Economic Enterprise Development Office (MEEDO) of Balingasag. Built with Laravel 12 and React using Inertia.js v2, featuring interactive stall mapping, automated billing & payment tracking, vendor rental applications, maintenance ticketing, activity logging, and real-time administrative analytics.
+A vendor and stall rental monitoring and management system developed for the Municipal Economic Enterprise Development Office (MEEDO) of Balingasag, Misamis Oriental. Built with Laravel 12 and React using Inertia.js v2, featuring interactive SVG stall mapping, automated billing & payment tracking, official receipt generation, vendor rental applications, maintenance ticketing, activity logging, archive/restoration, and real-time administrative analytics.
 
 ## Tech Stack
 
 - **Backend**: Laravel 12 (PHP 8.2+)
-- **Frontend**: React + Inertia.js v2 + TypeScript
+- **Frontend**: React 19 + Inertia.js v2 + TypeScript
 - **Authentication**: Laravel Fortify
-- **Routing helpers**: Laravel Wayfinder, Tightenco/Ziggy
-- **Testing**: Pest 4
-- **Styling**: Tailwind CSS v4
-- **Other**: Maatwebsite/Excel, Spatie/Laravel-Backup, Barryvdh/Laravel-Dompdf
-- **Dev**: Laravel Boost, Laravel Debugbar, Laravel Pint, Laravel Pail
+- **Routing & Actions**: Laravel Wayfinder, Tightenco/Ziggy
+- **UI Components & Icons**: Radix UI, Lucide React, Framer Motion
+- **Styling**: Tailwind CSS v4 (with centralized design tokens in `resources/js/consts/color.ts`)
+- **Testing**: Pest 4 PHP Testing Framework
+- **Reports, Exports & Backups**: Maatwebsite/Excel, Barryvdh/Laravel-Dompdf, Spatie/Laravel-Backup
+- **Dev & Tooling**: Laravel Boost, Laravel Debugbar, Laravel Pint, Laravel Pail, Vite
 
 ## Directory Structure
 
-### Backend (app/)
+### Backend (`app/`)
 
 ```
 app/
-├── Actions/               # Single-purpose business actions (e.g. RecordRentalPayment, ApproveRentalApplicationAndCreateTenancy)
+├── Actions/               # Single-purpose domain action classes
+│   ├── Fortify/           # User authentication & profile actions
+│   ├── MarketSupervisor/  # Supervisor actions (e.g. approve/reject applications)
+│   ├── Vendor/            # Vendor-specific actions
+│   ├── ApproveRentalApplicationAndCreateTenancy.php
+│   ├── GenerateMonthlyRentBills.php
+│   ├── RecordRentalPayment.php
+│   ├── RecordSecurityDeposit.php
+│   ├── UpdateOverdueBills.php
+│   └── VoidRentalPayment.php
 ├── Concerns/              # Reusable traits
-├── Console/Commands/      # Artisan commands (billing, activity log cleanup, stall cleanup)
-├── Enums/                 # UserRole, RentBillStatus, RentalPaymentStatus
-├── Exceptions/            # Custom exceptions
-├── Exports/               # Excel export classes
+├── Console/Commands/      # Artisan commands (billing, activity log cleanup, stall status sync)
+├── Enums/                 # RentBillStatus, RentalPaymentStatus, UserRole
+├── Exceptions/            # Custom application exceptions
+├── Exports/               # Excel export classes (payments, stalls, vendors)
 ├── Http/
-│   ├── Controllers/       # HTTP controllers organized by role
-│   │   ├── Head/          # Head admin (users, reports)
-│   │   ├── MarketSupervisor/ # Vendors, stalls, mapping, applications, payments, walk-in import
-│   │   ├── RevenueClerkCollectorController/ # Payment recording & history
-│   │   ├── Settings/      # Settings controllers
-│   │   ├── Vendor/        # Vendor billing, LOI, applications, stalls
-│   │   └── NotificationController.php
-│   ├── Middleware/        # Custom middleware (incl. HandleInertiaRequests shared props)
-│   ├── Requests/          # Form request validation
-│   ├── Resources/         # API resources
-│   └── Responses/         # Custom responses
-├── Imports/               # Excel import classes (incl. WalkInVendorsImport)
-├── Jobs/                  # Queued jobs (e.g. RunAutoBackup)
+│   ├── Controllers/       # Role-organized HTTP controllers
+│   │   ├── Auth/          # Authentication & verification controllers
+│   │   ├── Head/          # Head admin (user management, system reports, audit)
+│   │   ├── MarketSupervisor/ # Vendors, stalls, SVG mapping, applications, payments, walk-in import, maintenance
+│   │   ├── RevenueClerkCollectorController/ # Payment transactions & payment history
+│   │   ├── Settings/      # User profile, password, security settings
+│   │   ├── Vendor/        # Vendor dashboard, my stalls, billing, payment history, LOI, maintenance tickets
+│   │   ├── ActivityLogController.php # System activity logs with instant filtering
+│   │   ├── HelpSupportController.php # Help documentation & support articles
+│   │   └── NotificationController.php # In-app notification center & mark-as-read
+│   ├── Middleware/        # Middleware (HandleInertiaRequests shared props, role guards)
+│   ├── Requests/          # Form request validation classes
+│   ├── Resources/         # Inertia & API resources
+│   └── Responses/         # Custom response objects
+├── Imports/               # Excel/CSV imports (e.g. WalkInVendorsImport)
+├── Jobs/                  # Queued background jobs (e.g. RunAutoBackup)
 ├── Models/                # Eloquent models
-├── Notifications/         # Laravel notifications (vendor approval/rejection, etc.)
+├── Notifications/         # Laravel notification classes (database, mail, SMS)
 ├── Observers/             # Model observers
 ├── Policies/              # Authorization policies
 ├── Providers/             # Service providers
-└── Services/              # Business logic services
+└── Services/              # Core business services
     ├── Cache/             # DashboardCacheService, ReferenceDataCacheService
-    ├── ActivityLogger.php
-    ├── ActivityLogCleanupService.php
-    ├── NotificationService.php
-    ├── StallService.php
-    └── VendorService.php
+    ├── Help/              # HelpService & knowledge base utilities
+    ├── ActivityLogger.php # Centralized audit & event logging
+    ├── ActivityLogCleanupService.php # Automatic retention & log pruning
+    ├── HttpSmsService.php # SMS gateway integration
+    ├── NavigationBadgeService.php # Dynamic sidebar/header badge counters
+    ├── NotificationService.php # Centralized notification dispatcher
+    ├── NumberToWordsService.php # Currency to words for official receipts
+    ├── StallService.php   # Stall allocation, SVG coordinate mapping, status management
+    └── VendorService.php  # Vendor onboarding, verification, profile services
 ```
 
-### Frontend (resources/js/)
+### Frontend (`resources/js/`)
 
 ```
 resources/js/
-├── actions/               # Wayfinder-generated action helpers
-├── components/            # Reusable UI components (incl. notifications/)
-├── consts/                # Shared constants (color tokens)
-├── data/                  # Static/frontend data
-├── hooks/                 # Custom React hooks (incl. useRealTimeNotifications)
-├── layouts/               # Layout components
-├── lib/                   # Shared libraries/utilities
-├── pages/                 # Inertia page components by role
-│   ├── ActivityLogs/
-│   ├── Head/
-│   ├── Market-Supervisor/ # Dashboard, vendors, mapping, applications, payments, reports
-│   ├── Notifications/
-│   ├── Revenue-clerk-collector/
-│   ├── Vendor/
-│   ├── auth/
-│   ├── dashboard/
-│   └── settings/
-├── providers/             # React context providers
-├── routes/                # Wayfinder-generated route helpers
-├── types/                 # TypeScript type definitions
-├── utils/                 # Utility functions
+├── actions/               # Wayfinder auto-generated TypeScript action helpers
+├── components/            # Reusable UI components
+│   ├── ui/                # Base primitives (buttons, dialogs, drawers, badges, dropdowns)
+│   ├── notifications/     # Notification drawer, list, and item components
+│   ├── stall-map/         # Interactive SVG map canvas, controls, and stall cards
+│   └── common/            # Tables, search bars, empty states, stat widgets
+├── consts/                # Centralized constants & color design tokens
+│   └── color.ts           # Canonical stall colors, themes, status badges, chart palettes
+├── data/                  # Static reference data & mapping geometries
+├── hooks/                 # Custom React hooks (useRealTimeNotifications, useDebounce, etc.)
+├── layouts/               # Role-based shell layouts (AppLayout, VendorLayout, AuthLayout)
+├── lib/                   # Utilities, class merger (cn), and formatting helpers
+├── pages/                 # Inertia page views
+│   ├── ActivityLogs/      # System audit logs with instant client-side filtering
+│   ├── Archive/           # Archive & soft-deleted record restoration
+│   ├── Head/              # Head Admin dashboard, user management, analytics
+│   ├── Help/              # Help center, documentation, and user guides
+│   ├── Landing-Page/      # Public landing page with market directory & info
+│   ├── Market-Supervisor/ # Supervisor dashboard, stalls, map, applications, payments, maintenance
+│   ├── Notifications/     # Notification center & history
+│   ├── Revenue-clerk-collector/ # Payment transaction terminal & history
+│   ├── Vendor/            # Vendor dashboard, LOI, applications, stalls, billing, tickets
+│   ├── auth/              # Login, registration, password reset, two-factor
+│   ├── dashboard/         # Role redirect & overview hub
+│   └── settings/          # Profile, password, two-factor, notification preferences
+├── providers/             # React context providers (Theme, Toast, Auth)
+├── routes/                # Wayfinder auto-generated route functions
+├── types/                 # TypeScript interfaces and backend model types
+├── utils/                 # Formatting, currency, dates, stall status utilities
 └── wayfinder/             # Wayfinder runtime helpers
 ```
 
-### Shared Frontend Constants (resources/js/consts/)
+## Shared Design Tokens (`resources/js/consts/color.ts`)
 
-```
-resources/js/consts/
-└── color.ts               # Centralized color and theme constants
-```
+`resources/js/consts/color.ts` is the single source of truth for color tokens and styling utilities across the entire frontend application. Always import via `@/consts/color`.
 
-`resources/js/consts/color.ts` is the single source of truth for UI color tokens and Tailwind class helpers used across the app. Import via `@/consts/color`. It includes:
+Key features include:
 
-- Brand, stall, payment, application, and role status colors
-- **Canonical SVG stall colors** (`STALL_SVG_COLORS`) — all map fill/stroke values derive from here
-- Stall drawer themes (`STALL_DRAWER_STATUS_THEMES`, `getStallDrawerStatusTheme`)
-- Vendor stall drawer themes with icons (`getStallDrawerVendorTheme`)
-- Stall form drawer themes (`STALL_FORM_STATUS_THEMES`, `getStallFormStatusTheme`)
-- Vendor account status badge classes (`getAccountStatusClasses`)
-- Chart, neutral, and semantic color palettes
-- Utility helpers such as `getStallSvgColors`, `getStallStatusColor`, and `getRoleColor`
+- **Canonical SVG Stall Colors (`STALL_SVG_COLORS`)**: Map fill, stroke, hover, and active states for `available`, `occupied`, `reserved`, `maintenance`, and `under_review`.
+- **Stall Drawer Themes (`STALL_DRAWER_STATUS_THEMES`, `getStallDrawerStatusTheme`)**: Badges, gradients, and icon themes for supervisor/admin stall inspection drawers.
+- **Vendor Stall Drawer Themes (`getStallDrawerVendorTheme`)**: Vendor-facing stall overview themes.
+- **Account & Payment Status Badges (`getAccountStatusClasses`, `getPaymentStatusClasses`)**: Consistent Tailwind utility strings for tables and cards.
+- **Role Badges (`getRoleColor`)**: Standardized badge colors for `head`, `market_supervisor`, `revenue_clerk_collector`, and `vendor`.
+- **Chart & Analytics Palettes**: High-contrast, theme-consistent color sets for operational dashboards.
 
-`resources/js/utils/stallStatus.ts` re-exports `STATUS_COLORS` from `@/consts/color` for backward compatibility. Do not define stall color hex values inline in components.
+> [!IMPORTANT]
+> Never hardcode hexadecimal stall colors or arbitrary color classes in components. Always utilize tokens and helper functions exported from `@/consts/color`.
 
 ## Core Entities & Models
 
-- **User** (primary key: user_id): System users with roles (`UserRole` enum: `vendor`, `market_supervisor`, `revenue_clerk_collector`, `head`)
-    - Relationships: vendor(), staff(), ManageVendors()
-- **Vendor** (primary key: vendor_id): Market vendors
-    - Relationships: user(), supervisor(), letterOfIntent(), stallRentals()
-    - Attributes: first_name, last_name, email, contact_number, account_status, approval_status, qr_code
-- **Stall** (primary key: stall_id): Market stalls available for rent
-    - Relationships: section(), establishment(), stallRentals(), rentalApplications()
-    - Attributes: section_id, stall_number, rental_rate, status, establishment_id, svg_cell_id
-- **RentalApplication** (primary key: application_id): Stall rental applications by vendors
-    - Relationships: vendor(), stall(), reviewer()
-    - Attributes: vendor_id, stall_id, application_status, submitted_at, reviewed_at, reviewed_by
-- **StallRental** (primary key: rental_id): Active stall rentals / tenancies
-    - Relationships: rentalBills(), payments, vendor, stall
-- **RentalBill** (primary key: bill_id): Monthly rental bills per tenancy
-    - Relationships: rental(), rentalPayments()
-    - Attributes: rental_id, bill_number, billing_month, due_date, amount_due, amount_paid, status, notes
-    - Statuses via `RentBillStatus` enum (pending, overdue, partial, paid, etc.)
-- **RentalPayment** (primary key: payment_id): Payments applied to bills
-    - Statuses via `RentalPaymentStatus` enum
-- **Establishment** (primary key: establishment_id): Public market and other establishment locations
-- **Section** (primary key: section_id): Sections within Public Market establishments
-- **LetterOfIntent** (primary key: loi_id): Letters of intent from vendors
-- **Staff** (primary key: staff_id): Staff members (Market Supervisor, Revenue Clerk Collector, Head Admin)
-- **ActivityLog** (primary key: id): System activity tracking (role-separated views; auto-cleaned when old)
+- **User** (`user_id`): System accounts with roles defined by `UserRole` enum (`vendor`, `market_supervisor`, `revenue_clerk_collector`, `head`).
+    - _Relationships_: `vendor()`, `staff()`, `activityLogs()`
+- **Vendor** (`vendor_id`): Registered market vendors.
+    - _Attributes_: `first_name`, `last_name`, `email`, `contact_number`, `account_status`, `approval_status`, `qr_code`
+    - _Relationships_: `user()`, `supervisor()`, `letterOfIntent()`, `stallRentals()`, `maintenanceTickets()`
+- **Stall** (`stall_id`): Individual market stalls.
+    - _Attributes_: `section_id`, `establishment_id`, `stall_number`, `rental_rate`, `status`, `svg_cell_id`
+    - _Relationships_: `section()`, `establishment()`, `stallRentals()`, `rentalApplications()`
+- **RentalApplication** (`application_id`): Formal stall applications submitted by vendors.
+    - _Attributes_: `vendor_id`, `stall_id`, `application_status`, `submitted_at`, `reviewed_at`, `reviewed_by`
+    - _Relationships_: `vendor()`, `stall()`, `reviewer()`
+- **StallRental** (`rental_id`): Active tenancy agreements / leases.
+    - _Attributes_: `vendor_id`, `stall_id`, `start_date`, `end_date`, `monthly_rate`, `security_deposit_status`, `deposit_amount`, `rental_status`
+    - _Relationships_: `vendor()`, `stall()`, `rentalBills()`, `maintenanceTickets()`
+- **RentalBill** (`bill_id`): Monthly rental invoices generated for tenancies.
+    - _Attributes_: `rental_id`, `bill_number`, `billing_month`, `due_date`, `amount_due`, `amount_paid`, `status` (`RentBillStatus`), `notes`
+    - _Relationships_: `rental()`, `rentalPayments()`
+- **RentalPayment** (`payment_id`): Recorded payment transactions.
+    - _Attributes_: `bill_id`, `receipt_number`, `amount`, `payment_date`, `payment_method`, `status` (`RentalPaymentStatus`), `collected_by`
+    - _Relationships_: `bill()`, `collector()`
+- **MaintenanceTicket** (`ticket_id`): Stall maintenance and repair requests.
+    - _Attributes_: `rental_id`, `vendor_id`, `issue_type`, `priority`, `status`, `description`, `reported_at`, `resolved_at`, `assigned_to`
+    - _Relationships_: `stallRental()`, `vendor()`, `assignedStaff()`
+- **LetterOfIntent** (`loi_id`): Preliminary intent documents filed by prospective or existing vendors.
+    - _Relationships_: `vendor()`
+- **Establishment** (`establishment_id`): Physical market buildings/locations (e.g. Public Market).
+- **Section** (`section_id`): Market zones/sections (e.g., Fish, Meat, Dry Goods, Fruits/Vegetables).
+- **Staff** (`staff_id`): Administrative personnel profiles (Head Admin, Market Supervisor, Revenue Collector).
+- **ActivityLog** (`id`): Centralized audit trail with subject morphs, causer tracking, and automated retention cleanup.
 
-## User Roles
+## User Roles & Permissions
 
-- **Head** — system administrator (user management, reports/analytics)
-- **Market Supervisor** — manages vendors, stalls/mapping, rental applications, billing overview, walk-in import
-- **Revenue Clerk Collector** — records and tracks vendor payment transactions
-- **Vendor** — applies for stalls, views billing and payment history, submits LOI
+1. **Head (System Administrator)**:
+    - Full administrative oversight, user lifecycle management (create/edit/archive staff).
+    - System-wide revenue, stall occupancy, and collection performance analytics.
+    - Comprehensive audit log inspection and database backup management.
 
-## Key Features
+2. **Market Supervisor**:
+    - Vendor onboarding, document verification, and account approval/rejection.
+    - Interactive SVG stall mapping configuration and real-time stall status monitoring.
+    - Rental application review, tenancy creation, contract management, and walk-in vendor batch import.
+    - Maintenance ticket triage, assignment, and resolution.
 
-- Vendor management (registration, approval/rejection, profiles, QR codes)
-- Walk-in vendor Excel/CSV import (preview + confirm flow)
-- Stall management (availability, SVG stall mapping, rental rates)
-- Rental application processing (submission, review, approval → tenancy + first bill)
-- Monthly rental billing (`GenerateMonthlyBills`, overdue updates)
-- Payment recording and history (RCC; payments applied to `RentalBill`s)
-- Letter of Intent (LOI) management
-- In-app notifications (bell, dropdown, notifications page; real-time polling hook)
-- Activity logging with per-role log views and scheduled cleanup
-- Role-based access control (RBAC)
-- Reports and analytics (Head / Market Supervisor)
-- Data caching (`DashboardCacheService`, `ReferenceDataCacheService`)
-- Excel imports/exports and PDF generation
-- Automatic database backups (Spatie/Laravel-Backup + `RunAutoBackup` job)
+3. **Revenue Clerk Collector (RCC)**:
+    - Payment collection terminal with instant bill lookup, official receipt generation, and PDF printing.
+    - Payment transaction history, reconciliation, and payment voiding (under strict safety guards).
+    - Real-time billing status updates (partial, paid, overdue).
 
-## Existing Documentation
+4. **Vendor**:
+    - Letter of Intent (LOI) submission and tracking.
+    - Browse stall map, check availability, and submit stall rental applications.
+    - View assigned stalls, lease contracts, and monthly rental invoices.
+    - Monitor payment history, download official receipts, and report stall maintenance tickets.
 
-- [AGENTS.md](file:///c:/laragon/www/MEEDO-Market-System/AGENTS.md): Workspace agent rules, guidelines, and in-memory filtering standards
-- [PROJECT_CONTEXT.md](file:///c:/laragon/www/MEEDO-Market-System/PROJECT_CONTEXT.md): System architecture, tech stack, directory structure, entity models, and UI tokens
-- [PROJECT_AUDIT.md](file:///c:/laragon/www/MEEDO-Market-System/PROJECT_AUDIT.md): Comprehensive security, performance, and code quality audit report (68/100)
-- [SECURITY_IMPLEMENTATION_DOCUMENT.md](file:///c:/laragon/www/MEEDO-Market-System/SECURITY_IMPLEMENTATION_DOCUMENT.md): Security controls (CSP headers, rate limiting, authentication, authorization)
-- [TASKS_ROADMAP.md](file:///c:/laragon/www/MEEDO-Market-System/TASKS_ROADMAP.md): Implementation task backlog, completed milestones, and roadmap
-- [DEPLOYMENT.md](file:///c:/laragon/www/MEEDO-Market-System/DEPLOYMENT.md): Deployment, server requirements, and environment setup guide
-- [INSTRUCTIONS.md](file:///c:/laragon/www/MEEDO-Market-System/INSTRUCTIONS.md): Capstone defense preparation, execution flow traces, and Q&A mentor guide
-- `.agents/skills/`: Domain-specific coding guides (Laravel best practices, Inertia React, UI/UX, Tailwind CSS v4, Pest testing, Wayfinder)
+## Key Features & Architectural Highlights
 
-## Development Commands
+- **Interactive SVG Stall Mapping**: Dynamic, two-floor SVG map with responsive pan/zoom, section highlighting, click-to-inspect drawers, and real-time status styling driven by `@/consts/color`.
+- **Automated Billing Engine**: Scheduled command (`GenerateMonthlyRentBills`) automating monthly bill generation with overdue tracking and late fee handling.
+- **Official Receipt & Invoice Generation**: PDF receipt generation using Barryvdh/Dompdf with number-to-words currency conversion.
+- **Walk-in Vendor Import**: Two-step preview-and-commit CSV/Excel importer with validation and duplicate checking.
+- **Client-Side Instant In-Memory Filtering**: High-performance local React state filtering for tabular views (Rental Applications, Maintenance Tickets, Activity Logs, Archive) without full-page reloads or URL clutter.
+- **Real-Time Notification Ecosystem**: Multi-channel notification pipeline with in-app drawer polling (`useRealTimeNotifications`), unread count badges (`NavigationBadgeService`), and SMS alerts (`HttpSmsService`).
+- **Data Caching Layer**: High-speed metric aggregation via `DashboardCacheService` and reference caching via `ReferenceDataCacheService`.
+- **Audit & Archiving**: Automated activity logging via `ActivityLogger` with role-scoped viewing and soft-delete record restoration.
 
-- `composer run dev`: Starts Laravel server, queue worker, and Vite dev server
-- `composer run dev:ssr`: Dev stack with Inertia SSR
-- `composer test`: Clears config, runs Pint `--test`, then Pest
-- `composer lint`: Runs Laravel Pint for code formatting
-- `npm run dev`: Starts Vite dev server
+## Testing Architecture
 
-## Important Notes
+The project maintains comprehensive test coverage using **Pest 4**:
 
-- Follow `.agents/skills/` and `AGENTS.md` for architectural and coding standards
-- Use thin controllers, service/action layer, and form request validation
-- Leverage caching strategies (`DashboardCacheService`, `ReferenceDataCacheService`)
-- Use Pest 4 for testing (feature tests under `tests/Feature`, unit tests under `tests/Unit`)
-- Use Tailwind CSS v4 for styling; prefer shared tokens from `@/consts/color`
-- Use Inertia.js v2 for client-side navigation and forms; prefer Wayfinder route/action helpers over hard-coded URLs
-- In-memory list filtering should be instant in client React state without triggering full Inertia page reload visits
+- **Feature Tests** (`tests/Feature/`):
+    - `Auth/`: Authentication, password resets, role redirection, and session security.
+    - `Head/`: User management, staff creation/archival, and executive report endpoints.
+    - `MarketSupervisor/`: Stall management, application review, contract creation, and vendor onboarding.
+    - `RevenueClerkCollector/`: Payment processing, receipt numbers, bill reconciliation, and voiding safety.
+    - `Vendor/`: Vendor billing, LOI, my stall views, payment history, rental applications, and dashboard modals.
+    - `MaintenanceTicketTest.php`: Ticket submission, status transition, and assignment workflows.
+    - `PaymentSafetyGuardsTest.php`: Security guards against double-payment, overpayment, and invalid voids.
+    - `RentalApplicationLifecycleTest.php`: End-to-end application lifecycle from submission to active tenancy.
+    - `StallMappingApiTest.php` & `StallMappingPerformanceTest.php`: Map coordinate queries and payload benchmarks.
+    - `ActivityLogTest.php`: Role-based log visibility and cleanup schedules.
+    - `NavigationBadgeServiceTest.php`: Badge counter accuracy for all roles.
+
+## Development & Testing Commands
+
+```bash
+# Start full development environment (Laravel Server, Queue Worker, Vite)
+composer run dev
+
+# Start development environment with SSR
+composer run dev:ssr
+
+# Run full test suite (config clear, Pint lint check, Pest tests)
+composer test
+
+# Run code style formatting (Laravel Pint)
+composer lint
+
+# Run specific Pest test file
+vendor/bin/pest tests/Feature/Vendor/VendorPaymentHistoryTest.php
+
+# Start Vite dev server only
+npm run dev
+```
+
+## Important Development Guidelines
+
+- **Agent Guidelines**: Always consult `.agents/skills/` and [AGENTS.md](file:///c:/laragon/www/MEEDO-Market-System/AGENTS.md) before implementing changes.
+- **Clean Routing**: Use Wayfinder route and action helpers (`@/routes`, `@/actions`) instead of hardcoded strings.
+- **Instant In-Memory Filtering**: Views with tab/status filters (e.g. Vendor Rental Applications, Maintenance Tickets, Activity Logs, Archive) must filter in local React state without triggering full Inertia page visits or unnecessary query parameter spam.
+- **Consistent Styling**: Maintain design tokens from `@/consts/color` with Tailwind CSS v4 and avoid arbitrary hex codes.
+- **Service & Action Architecture**: Keep controllers thin by delegating business logic and state transitions to dedicated `Actions/` and `Services/`.

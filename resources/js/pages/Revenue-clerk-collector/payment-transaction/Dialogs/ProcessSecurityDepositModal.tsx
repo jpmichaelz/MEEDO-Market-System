@@ -281,7 +281,7 @@ export default function ProcessSecurityDepositModal({
                             variant="outline"
                             onClick={onClose}
                             disabled={isSubmitting}
-                            className="border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 text-xs font-semibold"
+                            className="border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 text-xs font-semibold cursor-pointer"
                         >
                             Cancel
                         </Button>
@@ -289,12 +289,19 @@ export default function ProcessSecurityDepositModal({
                         <Button
                             type="submit"
                             disabled={isSubmitting}
-                            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 text-xs shadow-xs"
+                            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 text-xs shadow-xs cursor-pointer"
                         >
-                            <CheckCircle2 className="w-4 h-4 mr-1.5" />
-                            {isSubmitting
-                                ? 'Recording...'
-                                : 'Confirm Security Deposit'}
+                            {isSubmitting ? (
+                                <span className="flex items-center gap-1.5">
+                                    <div className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-white border-t-transparent" />
+                                    Recording...
+                                </span>
+                            ) : (
+                                <span className="flex items-center gap-1.5">
+                                    <CheckCircle2 className="w-4 h-4 mr-1" />
+                                    Confirm Security Deposit
+                                </span>
+                            )}
                         </Button>
                     </div>
                 </form>

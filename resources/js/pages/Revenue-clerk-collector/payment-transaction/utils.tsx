@@ -44,6 +44,8 @@ export const getPaymentStatusRowClasses = (
         case 'paid':
         case 'active':
             return 'bg-green-50/60 dark:bg-green-900/15 border-green-200/60 dark:border-green-800/40 hover:bg-green-100/70 dark:hover:bg-green-900/25';
+        case 'advance':
+            return 'bg-indigo-50/60 dark:bg-indigo-900/15 border-indigo-200/60 dark:border-indigo-800/40 hover:bg-indigo-100/70 dark:hover:bg-indigo-900/25';
         case 'partial':
             return 'bg-orange-50/60 dark:bg-orange-900/15 border-orange-200/60 dark:border-orange-800/40 hover:bg-orange-100/70 dark:hover:bg-orange-900/25';
         case 'overdue':
@@ -66,10 +68,12 @@ export const getPaymentStatusDisplay = (
     const lowerStatus = status.toLowerCase();
 
     switch (lowerStatus) {
+        case 'advance':
+            return 'Paid in Advance';
         case 'completed':
         case 'paid':
         case 'active':
-            return 'Completed';
+            return 'Paid';
         case 'pending':
             return 'Pending';
         case 'voided':
@@ -150,7 +154,9 @@ export const formatFilipinoDate = (
     if (!dateString) return '—';
 
     // If string is YYYY-MM-DD, append T00:00:00 to prevent timezone shift off-by-one day
-    const cleanStr = dateString.includes('T') ? dateString : `${dateString}T00:00:00`;
+    const cleanStr = dateString.includes('T')
+        ? dateString
+        : `${dateString}T00:00:00`;
 
     const date = new Date(cleanStr);
     if (isNaN(date.getTime())) return 'Invalid date';

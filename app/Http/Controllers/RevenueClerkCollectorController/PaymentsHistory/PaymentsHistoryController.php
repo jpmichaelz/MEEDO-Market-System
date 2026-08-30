@@ -181,6 +181,9 @@ class PaymentsHistoryController extends Controller
 
         $stall = $rental->stall;
 
+        $outstanding = (float) $rental->calculateOutstandingBalance();
+        $paymentStatus = $outstanding <= 0 ? 'completed' : $rental->payment_status;
+
         return Inertia::render('Revenue-clerk-collector/payments-history/LedgerPage', [
             'rental' => [
                 'rental_id' => $rental->rental_id,
@@ -188,8 +191,8 @@ class PaymentsHistoryController extends Controller
                 'end_date' => $rental->end_date ? $rental->end_date->format('Y-m-d') : null,
                 'monthly_rent' => (float) $rental->monthly_rent,
                 'total_amount' => (float) $rental->total_amount,
-                'current_balance' => (float) $rental->calculateOutstandingBalance(),
-                'payment_status' => $rental->payment_status,
+                'current_balance' => $outstanding,
+                'payment_status' => $paymentStatus,
                 'rental_status' => $rental->rental_status,
                 'notes' => $rental->notes,
                 'vendor' => [

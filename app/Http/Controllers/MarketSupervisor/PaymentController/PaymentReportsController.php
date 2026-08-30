@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\MarketSupervisor\PaymentController;
 
+use App\Enums\RentalPaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Establishment;
 use App\Models\RentalBill;
@@ -19,13 +20,14 @@ class PaymentReportsController extends Controller
      */
     public function index()
     {
-        // Get all rental payments
-        $payments = RentalPayment::with([
-            'rental.vendor.user',
-            'rental.stall.section',
-            'rentalBill',
-            'recordedBy',
-        ])->get()->map(function ($payment) {
+        // Get all rental payments (excluding voided)
+        $payments = RentalPayment::where('status', '!=', RentalPaymentStatus::VOIDED)
+            ->with([
+                'rental.vendor.user',
+                'rental.stall.section',
+                'rentalBill',
+                'recordedBy',
+            ])->get()->map(function ($payment) {
             $rental = $payment->rental;
             $vendor = $rental?->vendor;
 

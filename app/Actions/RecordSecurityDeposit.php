@@ -28,26 +28,31 @@ class RecordSecurityDeposit
         string $paymentMethod = 'cash'
     ): RentalPayment {
         return DB::transaction(function () use ($stallRental, $recordedBy, $occupancyStartDate, $paymentDate, $notes, $paymentMethod) {
-            $stallRental->load('stall');
+            // Concurrency Lock: Pessimistically lock the tenancy row to prevent double-click race conditions
+            $lockedRental = StallRental::where('rental_id', $stallRental->rental_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $lockedRental->load('stall');
 
             // Guard 1: Rental status must be pending
-            if ($stallRental->rental_status !== 'pending') {
-                throw new \Exception("Security deposit can only be recorded for pending stall rentals. Current status: {$stallRental->rental_status}");
+            if ($lockedRental->rental_status !== 'pending') {
+                throw new \Exception("Security deposit can only be recorded for pending stall rentals. Current status: {$lockedRental->rental_status}");
             }
 
             // Guard 2: Security deposit must not already be recorded
-            if ($stallRental->hasSecurityDepositPaid()) {
+            if ($lockedRental->hasSecurityDepositPaid()) {
                 throw new \Exception('Security deposit has already been recorded for this stall rental.');
             }
 
             // Fixed amount equal to stall rental rate
-            $amount = $stallRental->getSecurityDepositAmount();
+            $amount = $lockedRental->getSecurityDepositAmount();
             $effectivePaymentDate = $paymentDate ?? now()->toDateString();
-            $trackingNumber = 'DEP-'.$stallRental->rental_id.'-'.now()->format('YmdHis');
+            $trackingNumber = 'DEP-'.$lockedRental->rental_id.'-'.now()->format('YmdHis');
 
             // Create security deposit payment
             $payment = RentalPayment::create([
-                'rental_id' => $stallRental->rental_id,
+                'rental_id' => $lockedRental->rental_id,
                 'bill_id' => null,
                 'payment_tracking_number' => $trackingNumber,
                 'payment_type' => 'security_deposit',
@@ -60,7 +65,7 @@ class RecordSecurityDeposit
             ]);
 
             // Update stall rental to active and set occupancy start date
-            $stallRental->update([
+            $lockedRental->update([
                 'rental_status' => 'active',
                 'occupancy_start_date' => $occupancyStartDate,
                 'start_date' => $occupancyStartDate,
@@ -71,19 +76,19 @@ class RecordSecurityDeposit
             ]);
 
             // Set stall status to occupied
-            $stallRental->stall()->update(['status' => 'occupied']);
+            $lockedRental->stall()->update(['status' => 'occupied']);
 
             // Generate first monthly rental bill
-            $this->generateFirstBill($stallRental);
+            $this->generateFirstBill($lockedRental);
 
             // Log activity
-            RevenueClerkCollectorLogObserver::recordedRentalPayment($stallRental, $payment, $amount, $recordedBy);
+            RevenueClerkCollectorLogObserver::recordedRentalPayment($lockedRental, $payment, $amount, $recordedBy);
 
             // Notify Market Supervisors (+ Head) and Vendor about the security deposit payment
-            $stallRental->loadMissing(['vendor.user', 'stall']);
-            $vendor = $stallRental->vendor;
+            $lockedRental->loadMissing(['vendor.user', 'stall']);
+            $vendor = $lockedRental->vendor;
             $vendorName = $vendor?->first_name ? trim(($vendor->first_name ?? '').' '.($vendor->last_name ?? '')) : ($vendor?->full_name ?? 'Vendor');
-            $stallNumber = $stallRental->stall?->stall_number ?? 'Stall';
+            $stallNumber = $lockedRental->stall?->stall_number ?? 'Stall';
 
             $depositNotification = new SecurityDepositReceivedNotification($vendorName, $stallNumber, $amount);
 
@@ -100,6 +105,14 @@ class RecordSecurityDeposit
                     $vendor->user
                 );
             }
+
+            // Invalidate Navigation Badge Cache so sidebar count updates instantly
+            app(\App\Services\NavigationBadgeService::class)->clearCacheForRoles([
+                'revenue_clerk_collector',
+                'rcc',
+                'market_supervisor',
+                'supervisor',
+            ]);
 
             return $payment;
         });

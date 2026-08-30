@@ -27,13 +27,13 @@ export const useDeleteVendor = (refreshVendors: () => void) => {
 
         // Show modern confirmation dialog with SweetAlert2
         Swal.fire({
-            title: 'Are you sure?',
-            text: `You are about to delete ${getVendorName(vendor)}. This action cannot be undone.`,
+            title: 'Archive Vendor?',
+            text: `You are about to archive ${getVendorName(vendor)}. Their contract and financial records will be safely preserved in the Archive.`,
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonColor: '#dc2626', // red-600
+            confirmButtonColor: '#2563eb', // blue-600
             cancelButtonColor: '#6b7280', // gray-500
-            confirmButtonText: 'Yes, delete it!',
+            confirmButtonText: 'Yes, archive vendor',
         }).then(async (result: SweetAlertResult) => {
             if (result.isConfirmed) {
                 try {

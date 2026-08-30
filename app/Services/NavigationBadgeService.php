@@ -66,9 +66,19 @@ class NavigationBadgeService
             ->whereIn('application_status', ['pending', 'submitted', 'under_review'])
             ->count();
 
-        // 2. Payment transactions needing resolution (unpaid, pending, or overdue bills)
-        $pendingPayments = RentalBill::query()
-            ->whereIn('status', ['pending', 'unpaid', 'overdue', 'partial'])
+        // 2. Payment transactions needing resolution (unsettled active tenancies or pending security deposits)
+        $pendingPayments = StallRental::query()
+            ->where(function ($query) {
+                $query->where('rental_status', 'pending')
+                    ->orWhere(function ($q) {
+                        $q->where('rental_status', 'active')
+                            ->where(function ($sub) {
+                                $sub->where('current_balance', '>', 0)
+                                    ->orWhere('payment_status', '!=', 'paid');
+                            });
+                    });
+            })
+            ->whereHas('vendor')
             ->count();
 
         // 3. Vendors needing approval
@@ -123,12 +133,23 @@ class NavigationBadgeService
      */
     protected function getRccBadges(): array
     {
-        $pendingBills = RentalBill::query()
-            ->whereIn('status', ['pending', 'unpaid', 'overdue', 'partial'])
+        // Count active tenancies with outstanding balance OR pending security deposits
+        $pendingPayments = StallRental::query()
+            ->where(function ($query) {
+                $query->where('rental_status', 'pending')
+                    ->orWhere(function ($q) {
+                        $q->where('rental_status', 'active')
+                            ->where(function ($sub) {
+                                $sub->where('current_balance', '>', 0)
+                                    ->orWhere('payment_status', '!=', 'paid');
+                            });
+                    });
+            })
+            ->whereHas('vendor')
             ->count();
 
         return [
-            'paymentTransactions' => $pendingBills,
+            'paymentTransactions' => $pendingPayments,
         ];
     }
 

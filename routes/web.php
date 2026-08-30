@@ -181,8 +181,10 @@ Route::middleware(['auth', 'role:head'])->prefix('head')->name('head.')->group(f
     Route::get('/users/{user}/edit', [UpdateUserController::class, 'edit'])->name('users.edit');
     Route::put('/users/{user}', [UpdateUserController::class, 'update'])->name('users.update');
 
-    // User Deletion
+    // User Deletion / Restore / Force Delete
     Route::delete('/users/{user_id}', [DeleteUserController::class, 'destroy'])->name('users.destroy');
+    Route::post('/users/{user_id}/restore', [DeleteUserController::class, 'restore'])->name('users.restore');
+    Route::delete('/users/{user_id}/force-delete', [DeleteUserController::class, 'forceDelete'])->name('users.force-delete');
 
     // Reports
     Route::get('/reports', function () {
@@ -210,8 +212,10 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
     Route::get('vendors/{id}/edit', [VendorDetailsController::class, 'edit'])->name('vendors.edit');
     Route::patch('vendors/{id}/details', [VendorDetailsController::class, 'update'])->name('vendors.update');
 
-    // Delete Vendor
+    // Delete / Archive Vendor
     Route::delete('vendors/{id}', [DeleteVendorController::class, 'destroy'])->name('vendors.destroy');
+    Route::post('vendors/{id}/restore', [DeleteVendorController::class, 'restore'])->name('vendors.restore');
+    Route::delete('vendors/{id}/force-delete', [DeleteVendorController::class, 'forceDelete'])->name('vendors.force-delete');
 
     // Manage Payments and routing
     Route::get('manage-payments', [PaymentController::class, 'index'])->name('payment.index');

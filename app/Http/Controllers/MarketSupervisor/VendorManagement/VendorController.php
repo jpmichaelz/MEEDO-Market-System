@@ -77,8 +77,7 @@ class VendorController extends Controller
                 'establishments.name as establishment',
                 'rental_applications.application_id',
                 'rental_applications.created_at as application_created_at',
-                'rental_applications.application_status as rental_status',
-                DB::raw('TIMESTAMPDIFF(YEAR, vendors.birthdate, CURDATE()) as age'),
+                $this->getAgeSqlExpression(),
                 DB::raw('COALESCE(term_counts.pending_termination_requests, 0) as pending_termination_requests')
             );
 
@@ -168,7 +167,7 @@ class VendorController extends Controller
     /**
      * Display the specified vendor.
      */
-    public function show(string $id)
+    public function show(Request $request, string $id)
     {
         $auth = Auth::user();
 
@@ -212,7 +211,7 @@ class VendorController extends Controller
                 'stalls.status as stall_status',
                 'establishments.name as establishment',
                 'rental_applications.application_status as rental_status',
-                DB::raw('TIMESTAMPDIFF(YEAR, vendors.birthdate, CURDATE()) as age')
+                $this->getAgeSqlExpression()
             )
             ->firstOrFail();
 
@@ -340,5 +339,18 @@ class VendorController extends Controller
                 'error' => 'Failed to reject letter of intent. Please try again.',
             ], 500);
         }
+    }
+
+    /**
+     * Get database-compatible age calculation SQL expression.
+     */
+    private function getAgeSqlExpression(): \Illuminate\Contracts\Database\Query\Expression
+    {
+        $driver = DB::connection()->getDriverName();
+        $sql = $driver === 'sqlite'
+            ? "CAST(strftime('%Y', 'now') - strftime('%Y', vendors.birthdate) AS INTEGER) as age"
+            : 'TIMESTAMPDIFF(YEAR, vendors.birthdate, CURDATE()) as age';
+
+        return DB::raw($sql);
     }
 }

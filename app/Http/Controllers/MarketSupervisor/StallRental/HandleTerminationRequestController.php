@@ -50,7 +50,7 @@ class HandleTerminationRequestController extends Controller
                 ]);
 
                 // Notify vendor
-                $vendorUser = $rental->vendor?->user;
+                $vendorUser = $rental->terminationRequestedByUser ?? $rental->vendor?->user;
                 if ($vendorUser) {
                     $vendorUser->notify(new TerminationRequestRejectedNotification($rental, $validated['rejection_reason']));
                 }

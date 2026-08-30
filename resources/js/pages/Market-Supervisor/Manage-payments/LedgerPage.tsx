@@ -98,12 +98,17 @@ function LedgerPage() {
     const unitLabel = isMarket ? 'Stall' : 'Unit / Space';
 
     const isFullyPaid = useMemo(() => {
-        return normalizePaymentStatus(rental.payment_status) === 'completed';
-    }, [rental.payment_status]);
+        return (
+            rental.current_balance <= 0 ||
+            normalizePaymentStatus(rental.payment_status) === 'completed'
+        );
+    }, [rental.current_balance, rental.payment_status]);
 
     const headerBannerTheme = useMemo(() => {
-        return getPaymentStatusBannerTheme(rental.payment_status);
-    }, [rental.payment_status]);
+        const effectiveStatus =
+            rental.current_balance <= 0 ? 'completed' : rental.payment_status;
+        return getPaymentStatusBannerTheme(effectiveStatus);
+    }, [rental.current_balance, rental.payment_status]);
 
     const vendorDisplayName = useMemo(() => {
         return (
@@ -176,7 +181,9 @@ function LedgerPage() {
                             className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-200/70 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition-all shadow-2xs hover:shadow-xs"
                         >
                             <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-500 dark:text-slate-400 shrink-0" />
-                            <span>Back to {rental.vendor.first_name}&apos;s Stalls</span>
+                            <span>
+                                Back to {rental.vendor.first_name}&apos;s Stalls
+                            </span>
                         </Link>
 
                         <Button
@@ -225,7 +232,11 @@ function LedgerPage() {
                                                 {rental.stall.stall_number}
                                             </h1>
                                             <StatusBadge
-                                                status={rental.payment_status}
+                                                status={
+                                                    rental.current_balance <= 0
+                                                        ? 'completed'
+                                                        : rental.payment_status
+                                                }
                                             />
                                         </div>
 
@@ -334,6 +345,46 @@ function LedgerPage() {
                         </div>
                     </div>
 
+                    {/* Prominent Payment Status Banner */}
+                    {isFullyPaid ? (
+                        <div className="flex items-center gap-3 p-3 sm:p-4 rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200/90 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-200 shadow-2xs print:hidden">
+                            <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 shrink-0 border border-emerald-300/60 dark:border-emerald-700/60">
+                                <CheckCircle2 className="w-5 h-5" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <p className="text-xs sm:text-sm font-bold text-emerald-900 dark:text-emerald-100">
+                                    Rent is Fully Paid for this Month
+                                </p>
+                                <p className="text-[11px] sm:text-xs text-emerald-700 dark:text-emerald-400 mt-0.5">
+                                    All dues for this billing period are settled
+                                    with ₱0.00 outstanding balance. The next
+                                    monthly rental bill will be generated in the
+                                    upcoming billing cycle.
+                                </p>
+                            </div>
+                        </div>
+                    ) : (
+                        rental.current_balance > 0 && (
+                            <div className="flex items-center gap-3 p-3 sm:p-4 rounded-2xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/90 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 shadow-2xs print:hidden">
+                                <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 shrink-0 border border-amber-300/60 dark:border-amber-700/60">
+                                    <Wallet className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <p className="text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-100">
+                                        Outstanding Rent Due:{' '}
+                                        {formatCurrency(
+                                            rental.current_balance,
+                                            'PHP',
+                                        )}
+                                    </p>
+                                    <p className="text-[11px] sm:text-xs text-amber-700 dark:text-amber-400 mt-0.5">
+                                        Remaining balance is pending collection.
+                                    </p>
+                                </div>
+                            </div>
+                        )
+                    )}
+
                     {/* CONTAINER 2: Dedicated Payment Records & Ledger Table */}
                     <div className="bg-slate-50/90 dark:bg-slate-900/90 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden p-3.5 sm:p-6 space-y-3 sm:space-y-4 print:border-none print:shadow-none print:p-0">
                         {/* Table Header Section */}
@@ -346,7 +397,8 @@ function LedgerPage() {
                                     Payment Records & Ledger
                                 </h2>
                                 <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400">
-                                    Official receipts and breakdown of all payments collected for this rental
+                                    Official receipts and breakdown of all
+                                    payments collected for this rental
                                 </p>
                             </div>
 
@@ -367,7 +419,8 @@ function LedgerPage() {
                                         No Payment Records
                                     </h3>
                                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                        No payment transactions recorded for this rental yet.
+                                        No payment transactions recorded for
+                                        this rental yet.
                                     </p>
                                 </div>
                             ) : (
@@ -515,7 +568,9 @@ function LedgerPage() {
                                                         <FileText className="w-6 h-6" />
                                                     </div>
                                                     <span className="text-xs font-medium">
-                                                        No payment transactions recorded for this rental yet.
+                                                        No payment transactions
+                                                        recorded for this rental
+                                                        yet.
                                                     </span>
                                                 </div>
                                             </td>
@@ -599,7 +654,10 @@ function LedgerPage() {
                     !open && setSelectedReceiptPayment(null)
                 }
             >
-                <DialogContent showCloseButton={false} className="max-w-xl w-[calc(100vw-1.5rem)] max-h-[94vh] overflow-hidden bg-white text-gray-900 p-0 flex flex-col border border-emerald-300 shadow-2xl rounded-2xl">
+                <DialogContent
+                    showCloseButton={false}
+                    className="max-w-xl w-[calc(100vw-1.5rem)] max-h-[94vh] overflow-hidden bg-white text-gray-900 p-0 flex flex-col border border-emerald-300 shadow-2xl rounded-2xl"
+                >
                     <DialogHeader className="sr-only">
                         <DialogTitle>Official Receipt Preview</DialogTitle>
                     </DialogHeader>
@@ -622,7 +680,9 @@ function LedgerPage() {
                                     </div>
                                     <p className="text-xs text-emerald-100 mt-0.5 truncate font-medium">
                                         {rental.vendor?.full_name || 'Tenant'}
-                                        {receiptStallInfo ? ` · ${receiptStallInfo}` : ''}
+                                        {receiptStallInfo
+                                            ? ` · ${receiptStallInfo}`
+                                            : ''}
                                     </p>
                                 </div>
                             </div>
@@ -661,7 +721,9 @@ function LedgerPage() {
                                         }
                                         stallInfo={receiptStallInfo}
                                         collections={receiptCollections}
-                                        totalAmount={selectedReceiptPayment.amount}
+                                        totalAmount={
+                                            selectedReceiptPayment.amount
+                                        }
                                         paymentMethod={
                                             selectedReceiptPayment.payment_method ||
                                             'cash'

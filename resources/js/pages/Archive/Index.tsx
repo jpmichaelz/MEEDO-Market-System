@@ -23,12 +23,13 @@ import { ActivityTimelineView } from '../ActivityLogs/components/ActivityTimelin
 import { LogInspectorSheet } from '../ActivityLogs/components/LogInspectorSheet';
 import { PurgeLogsDialog } from '../ActivityLogs/Dialog/PurgeLogsDialog';
 import type { ActivityLogsPageProps, LogEntry } from '../ActivityLogs/types';
+import { ArchivedVendorsTable, type ArchivedVendor } from './components/ArchivedVendorsTable';
 
 const breadcrumbs = [{ title: 'Archive & Logs Repository', href: '/archive' }];
 
 export default function ArchiveIndex() {
-    const { props } = usePage<PageProps & ActivityLogsPageProps>();
-    const { logs, filters, permissions }: ActivityLogsPageProps = props;
+    const { props } = usePage<PageProps & ActivityLogsPageProps & { archivedVendors?: ArchivedVendor[] }>();
+    const { logs, filters, permissions, archivedVendors = [] } = props as any;
 
     const [activeTab, setActiveTab] = useState<
         'logs' | 'vendors' | 'applications'
@@ -592,34 +593,14 @@ export default function ArchiveIndex() {
                             )}
                         </div>
                     ) : activeTab === 'vendors' ? (
-                        <div className="rounded-xl border border-slate-200/90 dark:border-white/5 bg-white dark:bg-[#161B26] p-6 sm:p-8 text-center shadow-2xs dark:shadow-xl">
-                            <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 w-12 h-12 mx-auto mb-3 flex items-center justify-center border border-blue-200 dark:border-blue-800/60 shadow-2xs">
-                                <UserX className="w-6 h-6" />
-                            </div>
-                            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                                Archived Vendor Directory
-                            </h3>
-                            <p className="text-xs text-slate-500 max-w-md mx-auto mt-1 leading-relaxed">
-                                Terminated contracts, deactivated accounts, and
-                                historical stall leaseholder files are securely
-                                stored here for official records and audit
-                                compliance.
-                            </p>
-                            <div className="mt-4 flex justify-center">
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => {
-                                        setActiveTab('logs');
-                                        setSelectedSubjectType('Stall');
-                                    }}
-                                    className="h-7.5 text-xs font-semibold rounded-lg"
-                                >
-                                    <History className="w-3 h-3 mr-1" />
-                                    View Stall & Vendor Audit Trails
-                                </Button>
-                            </div>
-                        </div>
+                        <ArchivedVendorsTable
+                            vendors={archivedVendors}
+                            canRestore={permissions?.can_restore_vendors ?? true}
+                            canDelete={permissions?.can_delete_vendors ?? true}
+                            onReload={() => {
+                                router.reload({ only: ['archivedVendors'] });
+                            }}
+                        />
                     ) : (
                         <div className="rounded-xl border border-slate-200/90 dark:border-white/5 bg-white dark:bg-[#161B26] p-6 sm:p-8 text-center shadow-2xs dark:shadow-xl">
                             <div className="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 w-12 h-12 mx-auto mb-3 flex items-center justify-center border border-indigo-200 dark:border-indigo-800/60 shadow-2xs">

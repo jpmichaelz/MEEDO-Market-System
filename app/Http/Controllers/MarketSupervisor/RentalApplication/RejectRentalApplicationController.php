@@ -10,6 +10,7 @@ use App\Notifications\ApplicationRejectedNotification;
 use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class RejectRentalApplicationController extends Controller
@@ -32,44 +33,47 @@ class RejectRentalApplicationController extends Controller
 
         $rentalApplication = RentalApplication::with(['vendor.user', 'stall', 'stallRental'])->findOrFail($id);
 
-        $wasPreviouslyApproved = $rentalApplication->application_status === 'approved';
-        $existingStallRental = $rentalApplication->stallRental;
+        DB::transaction(function () use ($auth, $validated, $rentalApplication, $request) {
+            $wasPreviouslyApproved = $rentalApplication->application_status === 'approved';
+            $existingStallRental = $rentalApplication->stallRental;
 
-        if ($wasPreviouslyApproved && $existingStallRental) {
-            Log::info('Terminating existing tenancy due to application rejection', [
-                'rental_id' => $existingStallRental->rental_id,
-            ]);
+            if ($wasPreviouslyApproved && $existingStallRental) {
+                Log::info('Terminating existing tenancy due to application rejection', [
+                    'rental_id' => $existingStallRental->rental_id,
+                ]);
 
-            $existingStallRental->update([
-                'rental_status' => 'terminated',
-                'end_date' => now(),
-            ]);
+                $existingStallRental->update([
+                    'rental_status' => 'terminated',
+                    'end_date' => now(),
+                ]);
 
-            $existingStallRental->rentalBills()
-                ->whereIn('status', ['pending', 'partial', 'overdue'])
-                ->delete();
+                // Cancel unpaid / partial bills to preserve financial audit history
+                $existingStallRental->rentalBills()
+                    ->whereIn('status', ['pending', 'partial', 'overdue'])
+                    ->update(['status' => 'cancelled']);
 
+                $otherActiveRentals = StallRental::where('stall_id', $rentalApplication->stall_id)
+                    ->where('rental_status', 'active')
+                    ->where('rental_id', '!=', $existingStallRental->rental_id)
+                    ->count();
+
+                if ($otherActiveRentals === 0) {
+                    $rentalApplication->stall()?->update(['status' => 'available']);
+                }
+            }
+
+            // Mark application as rejected
+            $rentalApplication->markAsRejected($auth->user_id, $validated['rejection_reason']);
+
+            // Set stall to available if no other active rentals
             $otherActiveRentals = StallRental::where('stall_id', $rentalApplication->stall_id)
                 ->where('rental_status', 'active')
-                ->where('rental_id', '!=', $existingStallRental->rental_id)
                 ->count();
 
             if ($otherActiveRentals === 0) {
                 $rentalApplication->stall()?->update(['status' => 'available']);
             }
-        }
-
-        // Mark application as rejected
-        $rentalApplication->markAsRejected($auth->user_id, $validated['rejection_reason']);
-
-        // Set stall to available if no other active rentals
-        $otherActiveRentals = StallRental::where('stall_id', $rentalApplication->stall_id)
-            ->where('rental_status', 'active')
-            ->count();
-
-        if ($otherActiveRentals === 0) {
-            $rentalApplication->stall()?->update(['status' => 'available']);
-        }
+        });
 
         // Send notification to Vendor
         $vendorUser = $rentalApplication->vendor?->user;

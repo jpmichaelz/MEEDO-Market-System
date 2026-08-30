@@ -54,17 +54,18 @@ beforeEach(function () {
     ]);
 });
 
-test('recording payment exceeding outstanding balance throws an exception', function () {
+test('recording payment exceeding specific target bill outstanding balance throws an exception', function () {
     $action = new RecordRentalPayment;
 
     expect(fn () => $action->execute(
         stallRental: $this->stallRental,
         amount: 2500.00,
-        recordedBy: $this->rccUser
+        recordedBy: $this->rccUser,
+        targetBill: $this->bill
     ))->toThrow(Exception::class, 'exceeds the total outstanding balance');
 });
 
-test('recording valid payment succeeds and updates bill', function () {
+test('recording valid full payment succeeds and updates bill', function () {
     $action = new RecordRentalPayment;
 
     $payment = $action->execute(
@@ -79,20 +80,52 @@ test('recording valid payment succeeds and updates bill', function () {
     expect($this->bill->fresh()->status)->toBe('paid');
 });
 
-test('recording duplicate payment on the same day for the same bill throws an exception', function () {
+test('recording same-day split payments succeeds without false duplicate errors', function () {
     $action = new RecordRentalPayment;
 
-    // First payment succeeds
+    // First split payment: ₱500
+    $payment1 = $action->execute(
+        stallRental: $this->stallRental,
+        amount: 500.00,
+        recordedBy: $this->rccUser,
+        paymentDate: now()->toDateString(),
+        idempotencyKey: 'token-part-1'
+    );
+
+    expect($payment1)->not->toBeNull();
+    expect($this->bill->fresh()->status)->toBe('partial');
+    expect((float) $this->bill->fresh()->amount_paid)->toBe(500.00);
+
+    // Second split payment on the same date: ₱500
+    $payment2 = $action->execute(
+        stallRental: $this->stallRental,
+        amount: 500.00,
+        recordedBy: $this->rccUser,
+        paymentDate: now()->toDateString(),
+        idempotencyKey: 'token-part-2'
+    );
+
+    expect($payment2)->not->toBeNull();
+    expect($this->bill->fresh()->status)->toBe('paid');
+    expect((float) $this->bill->fresh()->amount_paid)->toBe(1000.00);
+});
+
+test('submitting duplicate request with same idempotency key is safely rejected', function () {
+    $action = new RecordRentalPayment;
+
+    // First payment with idempotency key
     $action->execute(
         stallRental: $this->stallRental,
         amount: 500.00,
-        recordedBy: $this->rccUser
+        recordedBy: $this->rccUser,
+        idempotencyKey: 'same-token-123'
     );
 
-    // Second payment with exact same amount and date throws duplicate exception
+    // Rapid double click re-sending the same key
     expect(fn () => $action->execute(
         stallRental: $this->stallRental,
         amount: 500.00,
-        recordedBy: $this->rccUser
-    ))->toThrow(Exception::class, 'has already been recorded');
+        recordedBy: $this->rccUser,
+        idempotencyKey: 'same-token-123'
+    ))->toThrow(Exception::class, 'This payment has already been processed.');
 });

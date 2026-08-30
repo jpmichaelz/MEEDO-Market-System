@@ -258,3 +258,103 @@ test('artisan command stalls:expire-pending-deposits expires unpaid approved ren
     // Stall restored to available
     expect($this->stall->fresh()->status)->toBe('available');
 });
+
+test('supervisor rejecting previously approved application cancels bills instead of deleting to preserve payment history', function () {
+    $supervisor = User::factory()->create(['role' => 'market_supervisor']);
+    $rcc = User::factory()->create(['role' => 'revenue_clerk_collector']);
+    $user = User::factory()->create(['role' => 'vendor']);
+    $vendor = Vendor::factory()->create(['user_id' => $user->user_id]);
+
+    $app = RentalApplication::create([
+        'vendor_id' => $vendor->vendor_id,
+        'stall_id' => $this->stall->stall_id,
+        'application_status' => 'approved',
+        'submitted_at' => now(),
+    ]);
+
+    $rental = StallRental::create([
+        'vendor_id' => $vendor->vendor_id,
+        'stall_id' => $this->stall->stall_id,
+        'application_id' => $app->application_id,
+        'intended_start_date' => '2026-09-01',
+        'start_date' => '2026-09-01',
+        'end_date' => '2026-10-01',
+        'rental_status' => 'active',
+        'monthly_rent' => 1500.00,
+        'total_amount' => 1500.00,
+        'current_balance' => 750.00,
+    ]);
+
+    $this->stall->update(['status' => 'occupied']);
+
+    // Create a partial bill
+    $bill = RentalBill::create([
+        'rental_id' => $rental->rental_id,
+        'bill_number' => 'BILL-PARTIAL-01',
+        'billing_month' => now()->startOfMonth()->toDateString(),
+        'due_date' => now()->addDays(10)->toDateString(),
+        'amount_due' => 1500.00,
+        'amount_paid' => 750.00,
+        'status' => 'partial',
+    ]);
+
+    // Create payment attached to this bill
+    $payment = \App\Models\RentalPayment::create([
+        'rental_id' => $rental->rental_id,
+        'bill_id' => $bill->bill_id,
+        'payment_type' => 'monthly_rental',
+        'amount' => 750.00,
+        'payment_date' => now()->toDateString(),
+        'status' => \App\Enums\RentalPaymentStatus::COMPLETED,
+        'recorded_by' => $rcc->user_id,
+    ]);
+
+    // Supervisor rejects the application
+    $response = $this->actingAs($supervisor)->patch(
+        route('market-supervisor.rental-applications.reject', $app->application_id),
+        [
+            'rejection_reason' => 'Invalid business permit discovered.',
+            'notes' => 'Contract terminated due to fraud.',
+        ]
+    );
+
+    $response->assertSessionHasNoErrors();
+
+    // Bill must be marked CANCELLED, NOT deleted!
+    expect($bill->fresh()->status)->toBe('cancelled');
+
+    // Payment record must still exist and point to the bill
+    expect($payment->fresh())->not->toBeNull();
+
+    // Tenancy terminated and stall available
+    expect($rental->fresh()->rental_status)->toBe('terminated');
+    expect($app->fresh()->application_status)->toBe('rejected');
+    expect($this->stall->fresh()->status)->toBe('available');
+});
+
+test('market supervisor can view rental applications list even when vendor is archived or soft deleted', function () {
+    $supervisor = User::factory()->create(['role' => 'market_supervisor']);
+    $user = User::factory()->create(['role' => 'vendor']);
+    $vendor = Vendor::factory()->create(['user_id' => $user->user_id]);
+
+    $app = RentalApplication::create([
+        'vendor_id' => $vendor->vendor_id,
+        'stall_id' => $this->stall->stall_id,
+        'application_status' => 'pending',
+        'submitted_at' => now(),
+    ]);
+
+    // Soft delete the vendor (archive)
+    $vendor->delete();
+
+    // Supervisor visits rental applications page
+    $response = $this->actingAs($supervisor)->get(route('market-supervisor.rental-applications.index'));
+
+    $response->assertOk();
+    $response->assertInertia(fn ($page) => $page
+        ->component('Market-Supervisor/Rental-applications/Index')
+        ->has('initialApplications.data', 1)
+    );
+});
+
+

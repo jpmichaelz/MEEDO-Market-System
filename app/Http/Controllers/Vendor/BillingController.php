@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Vendor;
 
+use App\Enums\RentalPaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\RentalBill;
 use App\Models\RentalPayment;
@@ -24,13 +25,15 @@ class BillingController extends Controller
         $recentPayments = collect();
 
         if ($vendor) {
-            $totalPaid = (float) RentalPayment::whereHas('rental', function ($q) use ($vendor) {
-                $q->where('vendor_id', $vendor->vendor_id);
-            })->sum('amount');
+            $totalPaid = (float) RentalPayment::where('status', '!=', RentalPaymentStatus::VOIDED)
+                ->whereHas('rental', function ($q) use ($vendor) {
+                    $q->where('vendor_id', $vendor->vendor_id);
+                })->sum('amount');
 
-            $recentPayments = RentalPayment::whereHas('rental', function ($q) use ($vendor) {
-                $q->where('vendor_id', $vendor->vendor_id);
-            })
+            $recentPayments = RentalPayment::where('status', '!=', RentalPaymentStatus::VOIDED)
+                ->whereHas('rental', function ($q) use ($vendor) {
+                    $q->where('vendor_id', $vendor->vendor_id);
+                })
                 ->orderByDesc('payment_date')
                 ->take(5)
                 ->get();
@@ -115,7 +118,7 @@ class BillingController extends Controller
                 ->get()
             : collect();
 
-        return Inertia::render('Vendor/Billing/PaymentHistory', [
+        return Inertia::render('Vendor/PaymentHistory/PaymentHistory', [
             'payments' => $payments,
         ]);
     }

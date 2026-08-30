@@ -365,13 +365,13 @@ export default function OfficialReceipt({
             </div>
 
             {/* 7. Received Amount / Collection Officer */}
-            <div className="border border-black rounded-[6px] mb-[3px] p-[2px_5px_3px_5px] bg-white">
-                <div className="text-[6.5pt] italic mb-[12px]">
+            <div className="border border-black rounded-[6px] mb-[3px] p-[2px_5px_2px_5px] bg-white">
+                <div className="text-[6.5pt] italic mb-[2px]">
                     Received the amount stated above
                 </div>
-                <div className="text-right mt-[4px]">
-                    <span className="text-[7pt] italic mr-[4px]">By:</span>
-                    <div className="inline-block w-[150px] text-center">
+                <div className="flex items-start justify-end mt-[2px]">
+                    <span className="text-[7pt] italic mr-[5px] pt-[1px]">By:</span>
+                    <div className="w-[150px] text-center">
                         <div className="text-[7.5pt] font-bold uppercase leading-none mb-[1px]">
                             {collectionOfficer}
                         </div>
