@@ -14,30 +14,29 @@ class VendorQrCodeService
     /**
      * Generate or ensure the QR code SVG file and DB fields exist for a given Vendor.
      *
-     * @param  Vendor  $vendor
      * @return string Relative filename (e.g. "vendor_1.svg") or null on failure
      */
     public function ensureQrCode(Vendor $vendor): ?string
     {
         try {
             $user = $vendor->user;
-            $username = $user?->username ?? 'vendor_' . $vendor->vendor_id;
+            $username = $user?->username ?? 'vendor_'.$vendor->vendor_id;
 
             $qrValue = json_encode([
                 'vendor_id' => $vendor->vendor_id,
                 'user_id' => $vendor->user_id,
                 'username' => $username,
-                'name' => trim($vendor->first_name . ' ' . $vendor->last_name),
+                'name' => trim($vendor->first_name.' '.$vendor->last_name),
             ]);
 
-            $fileName = 'vendor_' . $vendor->vendor_id . '.svg';
+            $fileName = 'vendor_'.$vendor->vendor_id.'.svg';
             $qrcodesDir = storage_path('app/public/qrcodes');
 
             if (! is_dir($qrcodesDir)) {
                 mkdir($qrcodesDir, 0755, true);
             }
 
-            $filePath = $qrcodesDir . '/' . $fileName;
+            $filePath = $qrcodesDir.'/'.$fileName;
 
             // Generate file if it doesn't exist on disk or vendor is missing qr_code
             if (! file_exists($filePath) || empty($vendor->qr_code) || empty($vendor->qr_value)) {

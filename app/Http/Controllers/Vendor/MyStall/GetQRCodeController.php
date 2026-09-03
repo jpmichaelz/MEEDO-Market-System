@@ -36,7 +36,7 @@ class GetQRCodeController extends Controller
         }
 
         return response()->json([
-            'qr_code' => asset('storage/qrcodes/' . $qrFileName),
+            'qr_code' => asset('storage/qrcodes/'.$qrFileName),
         ], 200);
     }
 }

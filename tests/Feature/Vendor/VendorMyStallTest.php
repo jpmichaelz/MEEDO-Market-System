@@ -55,6 +55,8 @@ beforeEach(function () {
 test('approved vendor can view mystall page with active rentals and qr code', function () {
     $response = $this->actingAs($this->vendorUser)->get(route('vendor.mystall.index'));
 
+    $expectedQr = asset('storage/qrcodes/vendor_'.$this->vendor->vendor_id.'.svg');
+
     $response->assertSuccessful()
         ->assertInertia(fn ($page) => $page
             ->component('Vendor/Stall/MyStall')
@@ -62,7 +64,7 @@ test('approved vendor can view mystall page with active rentals and qr code', fu
             ->where('stalls.0.stall_number', 'STALL-MEAT-05')
             ->where('stalls.0.rental_rate', '2200.00')
             ->where('stalls.0.is_active', true)
-            ->where('qr_code', asset('storage/qrcodes/vendor_qr_12345.png'))
+            ->where('qr_code', $expectedQr)
             ->where('vendor_name', trim($this->vendor->first_name.' '.$this->vendor->last_name))
         );
 });
@@ -72,18 +74,19 @@ test('vendor can retrieve qr code endpoint', function () {
 
     $response->assertSuccessful()
         ->assertJson([
-            'qr_code' => asset('storage/qrcodes/vendor_qr_12345.png'),
+            'qr_code' => asset('storage/qrcodes/vendor_'.$this->vendor->vendor_id.'.svg'),
         ]);
 });
 
 test('vendor returns 404 when retrieving non-existent qr code', function () {
-    $this->vendor->update(['qr_code' => null]);
+    // A user with vendor role but without an associated vendor record returns 404
+    $userWithoutVendor = User::factory()->create(['role' => 'vendor']);
 
-    $response = $this->actingAs($this->vendorUser)->getJson(route('vendor.vendorqrcode.index'));
+    $response = $this->actingAs($userWithoutVendor)->getJson(route('vendor.vendorqrcode.index'));
 
     $response->assertNotFound()
         ->assertJson([
-            'message' => 'QR code not found',
+            'message' => 'Vendor not found',
         ]);
 });
 

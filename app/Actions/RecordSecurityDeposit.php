@@ -10,6 +10,7 @@ use App\Models\RentalPayment;
 use App\Models\StallRental;
 use App\Models\User;
 use App\Notifications\SecurityDepositReceivedNotification;
+use App\Notifications\VendorSecurityDepositPaidNotification;
 use App\Observers\Logs\RevenueClerkCollectorLogObserver;
 use App\Services\NavigationBadgeService;
 use App\Services\NotificationService;
@@ -64,7 +65,7 @@ class RecordSecurityDeposit
                 throw new \Exception("Official Receipt Number '{$effectiveOrNumber}' has already been issued.");
             }
 
-            $trackingNumber = 'DEP-' . $lockedRental->rental_id . '-' . now()->format('YmdHis');
+            $trackingNumber = 'DEP-'.$lockedRental->rental_id.'-'.now()->format('YmdHis');
 
             // Create security deposit payment
             $payment = RentalPayment::create([
@@ -115,7 +116,7 @@ class RecordSecurityDeposit
             // Notify Market Supervisors (+ Head) and Vendor about the security deposit payment
             $lockedRental->loadMissing(['vendor.user', 'stall']);
             $vendor = $lockedRental->vendor;
-            $vendorName = $vendor?->first_name ? trim(($vendor->first_name ?? '') . ' ' . ($vendor->last_name ?? '')) : ($vendor?->full_name ?? 'Vendor');
+            $vendorName = $vendor?->first_name ? trim(($vendor->first_name ?? '').' '.($vendor->last_name ?? '')) : ($vendor?->full_name ?? 'Vendor');
             $stallNumber = $lockedRental->stall?->stall_number ?? 'Stall';
 
             $depositNotification = new SecurityDepositReceivedNotification($vendorName, $stallNumber, $amount);
@@ -128,7 +129,7 @@ class RecordSecurityDeposit
 
             // 2. Notify Vendor with vendor-friendly confirmation message
             if ($vendor?->user) {
-                $vendorNotification = new \App\Notifications\VendorSecurityDepositPaidNotification($stallNumber, $amount);
+                $vendorNotification = new VendorSecurityDepositPaidNotification($stallNumber, $amount);
                 app(NotificationService::class)->send(
                     $vendorNotification,
                     $vendor->user
@@ -157,7 +158,7 @@ class RecordSecurityDeposit
         $billingMonth = $nextMonth->format('Y-m-01');
         $dueDate = $nextMonth;
 
-        $billNumber = 'BILL-' . $stallRental->rental_id . '-' . now()->format('YmdHis');
+        $billNumber = 'BILL-'.$stallRental->rental_id.'-'.now()->format('YmdHis');
 
         $bill = RentalBill::create([
             'rental_id' => $stallRental->rental_id,

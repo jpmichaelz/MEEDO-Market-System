@@ -78,9 +78,9 @@ class GetVendorPaymentsController extends Controller
         if (! $vendor) {
             $vendor = (clone $baseQuery)
                 ->where('qr_code', $identifier)
-                ->orWhere('qr_code', 'vendor_' . $identifier . '.svg')
-                ->orWhere('qr_value', 'like', '%"vendor_id":' . $cleanNumericId . '%')
-                ->orWhere('qr_value', 'like', '%"username":"' . $identifier . '"%')
+                ->orWhere('qr_code', 'vendor_'.$identifier.'.svg')
+                ->orWhere('qr_value', 'like', '%"vendor_id":'.$cleanNumericId.'%')
+                ->orWhere('qr_value', 'like', '%"username":"'.$identifier.'"%')
                 ->first();
         }
 
@@ -150,7 +150,7 @@ class GetVendorPaymentsController extends Controller
         }
 
         $isFullyPaid = count($report) > 0 && ! $hasPendingSecurityDeposit && ! $hasOverdue && collect($report)->every(
-            fn($p) => in_array($p['status'], ['completed', 'advance'])
+            fn ($p) => in_array($p['status'], ['completed', 'advance'])
         );
 
         $statusSummary = 'no_rentals';
@@ -168,7 +168,7 @@ class GetVendorPaymentsController extends Controller
             'vendor' => [
                 'vendor_id' => $vendor->vendor_id,
                 'user_id' => $vendor->user_id,
-                'vendor_name' => trim($vendor->first_name . ' ' . $vendor->last_name) ?: ($vendor->user?->username ?? 'Vendor'),
+                'vendor_name' => trim($vendor->first_name.' '.$vendor->last_name) ?: ($vendor->user?->username ?? 'Vendor'),
                 'username' => $vendor->user?->username ?? null,
                 'email' => $vendor->email,
                 'contact_number' => $vendor->contact_number,

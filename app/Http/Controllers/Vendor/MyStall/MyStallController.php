@@ -25,7 +25,7 @@ class MyStallController extends Controller
         if ($vendor) {
             $qrFileName = $this->qrCodeService->ensureQrCode($vendor);
             if ($qrFileName) {
-                $qrCodeUrl = asset('storage/qrcodes/' . $qrFileName);
+                $qrCodeUrl = asset('storage/qrcodes/'.$qrFileName);
             }
 
             $allRentals = $vendor->stallRentals()
@@ -62,7 +62,7 @@ class MyStallController extends Controller
         return Inertia::render('Vendor/Stall/MyStall', [
             'stalls' => $stallsData,
             'qr_code' => $qrCodeUrl,
-            'vendor_name' => $vendor ? trim($vendor->first_name . ' ' . $vendor->last_name) : '',
+            'vendor_name' => $vendor ? trim($vendor->first_name.' '.$vendor->last_name) : '',
         ]);
     }
 }

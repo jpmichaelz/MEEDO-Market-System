@@ -35,9 +35,9 @@ class GenerateMissingVendorQrCodesCommand extends Command
 
         foreach ($vendors as $vendor) {
             $force = $this->option('force');
-            $fileName = 'vendor_' . $vendor->vendor_id . '.svg';
+            $fileName = 'vendor_'.$vendor->vendor_id.'.svg';
             $validFileNames[] = $fileName;
-            $filePath = storage_path('app/public/qrcodes/' . $fileName);
+            $filePath = storage_path('app/public/qrcodes/'.$fileName);
 
             if ($force || empty($vendor->qr_code) || ! file_exists($filePath)) {
                 $qrCodeService->ensureQrCode($vendor);
@@ -50,7 +50,7 @@ class GenerateMissingVendorQrCodesCommand extends Command
         if ($this->option('clean')) {
             $qrcodesDir = storage_path('app/public/qrcodes');
             if (is_dir($qrcodesDir)) {
-                $files = glob($qrcodesDir . '/vendor_*.svg');
+                $files = glob($qrcodesDir.'/vendor_*.svg');
                 $cleaned = 0;
                 foreach ($files as $file) {
                     $basename = basename($file);

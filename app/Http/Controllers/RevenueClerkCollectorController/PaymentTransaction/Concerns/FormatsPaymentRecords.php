@@ -61,7 +61,7 @@ trait FormatsPaymentRecords
 
             // Find current month bill (bills matching current calendar month)
             $currentMonthBill = $rental->rentalBills
-                ->first(fn($bill) => $bill->billing_month && $bill->billing_month->isSameMonth(now()));
+                ->first(fn ($bill) => $bill->billing_month && $bill->billing_month->isSameMonth(now()));
 
             // Find any overdue bills
             $hasOverdue = $rental->rentalBills->contains('status', 'overdue');
@@ -70,7 +70,7 @@ trait FormatsPaymentRecords
             $partialBill = $rental->rentalBills->firstWhere('status', 'partial');
 
             // Find future paid bills (advance bills with billing_month > now())
-            $futurePaidBills = $paidBills->filter(fn($bill) => $bill->billing_month && $bill->billing_month->isAfter(now()->endOfMonth()));
+            $futurePaidBills = $paidBills->filter(fn ($bill) => $bill->billing_month && $bill->billing_month->isAfter(now()->endOfMonth()));
             $isAdvance = $futurePaidBills->isNotEmpty();
             $advanceMonthsCount = $futurePaidBills->count();
             $advanceCoveredUntil = $latestPaidBill?->billing_month ? $latestPaidBill->billing_month->format('M Y') : null;
@@ -119,9 +119,9 @@ trait FormatsPaymentRecords
         return [
             'item' => [
                 'id' => $rental->rental_id,
-                'referenceNumber' => 'RNT-' . str_pad($rental->rental_id, 6, '0', STR_PAD_LEFT),
+                'referenceNumber' => 'RNT-'.str_pad($rental->rental_id, 6, '0', STR_PAD_LEFT),
                 'vendorId' => (string) $vendor->vendor_id,
-                'vendorName' => $vendor->first_name . ' ' . $vendor->last_name,
+                'vendorName' => $vendor->first_name.' '.$vendor->last_name,
                 'vendorEmail' => $vendor->email ?? 'no-email@example.com',
                 'vendorContact' => $vendor->contact_number ?? '-',
                 'vendorAccountStatus' => $vendor->account_status ?? 'active',

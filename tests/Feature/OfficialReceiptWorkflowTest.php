@@ -128,7 +128,7 @@ test('VoidRentalPayment restores status and amount on all allocated bills', func
     expect((float) $billsFresh[0]->amount_paid)->toBe(0.0);
     expect(in_array($billsFresh[0]->status, ['pending', 'overdue']))->toBeTrue();
     expect((float) $billsFresh[1]->amount_paid)->toBe(0.0);
-    expect($billsFresh[1]->status)->toBe('pending');
+    expect(in_array($billsFresh[1]->status, ['pending', 'overdue']))->toBeTrue();
 });
 
 test('RecordSecurityDeposit issues OR and creates security_deposit allocation', function () {

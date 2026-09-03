@@ -26,8 +26,19 @@ class VendorApprovalMiddleware
         if ($user->role && $user->role->value === 'vendor') {
             $vendor = $user->vendor;
 
+            // If vendor record does not exist
+            if (! $vendor) {
+                if ($request->expectsJson() || $request->isXmlHttpRequest() || $request->ajax()) {
+                    return response()->json([
+                        'message' => 'Vendor not found',
+                    ], 404);
+                }
+
+                return redirect()->route('vendor.pending-approval');
+            }
+
             // If vendor is NOT approved yet
-            if (! $vendor || $vendor->approval_status !== 'approved') {
+            if ($vendor->approval_status !== 'approved') {
                 // Allowed routes for pending/unapproved vendors
                 $allowedRouteNames = [
                     'vendor.pending-approval',
@@ -39,6 +50,12 @@ class VendorApprovalMiddleware
                 ];
 
                 if (! in_array($request->route()?->getName(), $allowedRouteNames)) {
+                    if ($request->expectsJson() || $request->isXmlHttpRequest() || $request->ajax()) {
+                        return response()->json([
+                            'message' => 'Your vendor account is pending approval.',
+                        ], 403);
+                    }
+
                     return redirect()->route('vendor.pending-approval');
                 }
             } else {
