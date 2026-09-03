@@ -688,6 +688,7 @@ function QRCodeScanner() {
                                 }
                                 onScanNext={handleRescan}
                                 autoOpenFirstOnLoad={true}
+                                hideVendorColumn={true}
                                 onPaymentRecorded={() => {
                                     if (scannedVendor?.vendor_id) {
                                         fetchVendorPayments(

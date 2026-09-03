@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -23,7 +23,8 @@ class ForcePasswordChangeController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed', 'different:current_password'],
         ]);
 
-        $user = Auth::user();
+        /** @var User $user */
+        $user = $request->user();
 
         if (! Hash::check($request->current_password, $user->password)) {
             throw ValidationException::withMessages([

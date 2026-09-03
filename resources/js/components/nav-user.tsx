@@ -23,6 +23,7 @@ export function NavUser() {
                 <DropdownMenuTrigger asChild>
                     <button
                         type="button"
+                        aria-label="User profile menu"
                         className="
                             group
                             flex
@@ -31,8 +32,7 @@ export function NavUser() {
                             rounded-xl
                             border border-slate-200/90 dark:border-slate-800
                             bg-white/90 dark:bg-slate-900/90
-                            px-2.5
-                            py-1.5
+                            p-1 md:px-2.5 md:py-1.5
                             text-left
                             shadow-2xs
                             transition-all
@@ -42,10 +42,11 @@ export function NavUser() {
                             data-[state=open]:border-blue-500/50
                             data-[state=open]:bg-blue-50/60 dark:data-[state=open]:bg-slate-800/80
                             cursor-pointer
+                            min-h-[44px] min-w-[44px] justify-center md:justify-start
                         "
                     >
                         <UserInfo user={user} />
-                        <ChevronDown className="size-3.5 text-slate-400 dark:text-slate-500 transition-transform duration-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 group-data-[state=open]:rotate-180" />
+                        <ChevronDown className="hidden md:block size-3.5 text-slate-400 dark:text-slate-500 transition-transform duration-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 group-data-[state=open]:rotate-180" />
                     </button>
                 </DropdownMenuTrigger>
 

@@ -9,6 +9,7 @@ import {
     SidebarMenuSubButton,
     SidebarMenuSubItem,
     SidebarTrigger,
+    useSidebar,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { prepareOptimisticNavigation } from '@/lib/optimistic-navigation';
@@ -26,9 +27,14 @@ export function NavMain({
     items?: NavItem[];
     supportItems?: NavItem[];
 }) {
+    const { setOpenMobile } = useSidebar();
     const { isCurrentUrl } = useCurrentUrl();
     const { url, props } = usePage<SharedData>();
     const navigationBadges = props.navigationBadges || {};
+
+    const handleNavClick = () => {
+        setOpenMobile(false);
+    };
 
     const resolvedGroups: NavGroup[] =
         groups && groups.length > 0 ? groups : [{ items }];
@@ -189,6 +195,7 @@ export function NavMain({
                                                 href={child.href || '#'}
                                                 prefetch={['click']}
                                                 cacheFor="30s"
+                                                onClick={handleNavClick}
                                                 onMouseDown={() =>
                                                     prepareOptimisticNavigation(
                                                         child.href,
@@ -244,6 +251,7 @@ export function NavMain({
                             href={item.href || '#'}
                             prefetch={['click']}
                             cacheFor="30s"
+                            onClick={handleNavClick}
                             onMouseDown={() =>
                                 prepareOptimisticNavigation(item.href)
                             }

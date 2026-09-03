@@ -2,10 +2,9 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import {
     AlertCircle,
     ArrowLeft,
+    BadgeCheck,
     Building2,
     Calendar,
-    CheckCircle,
-    CheckCircle2,
     Clock,
     CreditCard,
     Eye,
@@ -136,7 +135,7 @@ function LedgerPage() {
         {
             value: 'completed',
             label: 'Fully Paid',
-            icon: <CheckCircle className="w-4 h-4" />,
+            icon: <BadgeCheck className="w-4 h-4 text-emerald-600" />,
             color: 'green',
         },
         {
@@ -473,19 +472,36 @@ function LedgerPage() {
           selectedReceiptPayment.recorded_by.username
         : 'REVENUE CLERK';
 
+    // Check if security deposit has been paid
+    const securityDepositPayment = useMemo(() => {
+        return (rental.payments || []).find(
+            (p) => p.payment_type === 'security_deposit',
+        );
+    }, [rental.payments]);
+
+    const securityDepositAmount = securityDepositPayment
+        ? securityDepositPayment.amount
+        : 0;
+
+    // True outstanding rent due: if fully paid/advance, balance is 0
+    const displayBalance = useMemo(() => {
+        if (isAdv || isFullyPaid) return 0;
+        return Math.max(0, rental.current_balance || 0);
+    }, [isAdv, isFullyPaid, rental.current_balance]);
+
     return (
         <>
             <Head
                 title={`${unitLabel} ${rental.stall.stall_number} - Payment Ledger`}
             />
 
-            <div className="p-2.5 sm:p-5 md:p-6 bg-slate-100/80 dark:bg-[#0b0f19] transition-colors duration-300 min-h-screen">
-                <div className="mx-auto max-w-5xl space-y-3.5 sm:space-y-5">
+            <div className="p-2.5 sm:p-5 md:p-6 bg-slate-100/70 dark:bg-[#0b0f19] transition-colors duration-300 min-h-screen">
+                <div className="mx-auto max-w-5xl space-y-4">
                     {/* Navigation and Top Actions */}
-                    <div className="flex items-center justify-between gap-2 print:hidden">
+                    <div className="flex items-center justify-between gap-3 print:hidden">
                         <Link
                             href={`/rcc/payments-history/vendor/${rental.vendor.id}`}
-                            className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-200/70 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition-all shadow-2xs hover:shadow-xs"
+                            className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold border border-slate-200/80 dark:border-slate-800 transition-all shadow-2xs hover:shadow-xs"
                         >
                             <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-500 dark:text-slate-400 shrink-0" />
                             <span>
@@ -493,71 +509,85 @@ function LedgerPage() {
                             </span>
                         </Link>
 
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={handlePrint}
-                            className="h-7 sm:h-9 px-2.5 sm:px-3 rounded-xl border-slate-300/80 dark:border-slate-700 bg-slate-50/90 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 shadow-2xs hover:bg-slate-200/60 dark:hover:bg-slate-700 cursor-pointer transition-colors"
-                        >
-                            <Printer className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-                            <span className="hidden xs:inline">
-                                Print Summary
-                            </span>
-                            <span className="xs:hidden">Print</span>
-                        </Button>
+                        <div className="flex items-center gap-2">
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={handlePrint}
+                                className="h-8 sm:h-9 px-3 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 shadow-2xs hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+                            >
+                                <Printer className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                                <span className="hidden xs:inline">
+                                    Print Summary
+                                </span>
+                                <span className="xs:hidden">Print</span>
+                            </Button>
+                        </div>
                     </div>
 
-                    {/* CONTAINER 1: Unit Profile & Summary Header */}
-                    <div className="bg-slate-50/90 dark:bg-slate-900/90 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden print:border-none print:shadow-none">
-                        {/* Whole Top Header Banner (Fully Status Themed) */}
-                        <div
-                            className={`p-3.5 sm:p-6 border-b ${headerBannerTheme.border} ${headerBannerTheme.bg} transition-colors duration-300`}
-                        >
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-                                <div className="space-y-0.5 sm:space-y-1 min-w-0">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <h1 className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                                            {unitLabel}{' '}
-                                            {rental.stall.stall_number}
-                                        </h1>
-                                        <StatusBadge
-                                            status={effectiveStatus}
-                                            isAdvance={isAdv}
-                                        />
-                                    </div>
+                    {/* HERO CARD: Unit Profile & Integrated Real-time Status Callout + KPI Strip */}
+                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden print:border-none print:shadow-none">
+                        {/* Unit Profile Header */}
+                        <div className="p-4 sm:p-6 border-b border-slate-100 dark:border-slate-800/80">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div className="flex items-start gap-3.5 sm:gap-4">
+                                    {isAdv ? (
+                                        <div className="h-12 w-12 sm:h-14 sm:w-14 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/80 dark:border-indigo-800/60 p-2.5 flex items-center justify-center shadow-2xs shrink-0 text-indigo-600 dark:text-indigo-400 ring-4 ring-indigo-50/50 dark:ring-indigo-950/30">
+                                            <Sparkles className="w-6 h-6 sm:w-7 sm:h-7" />
+                                        </div>
+                                    ) : isFullyPaid ? (
+                                        <div className="h-12 w-12 sm:h-14 sm:w-14 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/60 p-2.5 flex items-center justify-center shadow-2xs shrink-0 text-emerald-600 dark:text-emerald-400 ring-4 ring-emerald-50/50 dark:ring-emerald-950/30">
+                                            <BadgeCheck className="w-6 h-6 sm:w-7 sm:h-7" />
+                                        </div>
+                                    ) : (
+                                        <div className="h-12 w-12 sm:h-14 sm:w-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-2.5 flex items-center justify-center shadow-2xs shrink-0 overflow-hidden ring-4 ring-slate-100 dark:ring-slate-800/40">
+                                            <Receipt className="w-6 h-6 sm:w-7 sm:h-7 text-slate-500" />
+                                        </div>
+                                    )}
 
-                                    <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 font-medium">
-                                        <span className="inline-flex items-center gap-1">
-                                            <Building2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
-                                            <span className="truncate">
-                                                {establishmentName}
+                                    <div className="space-y-1 min-w-0">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+                                                {unitLabel}{' '}
+                                                {rental.stall.stall_number}
+                                            </h1>
+                                            <StatusBadge
+                                                status={effectiveStatus}
+                                                isAdvance={isAdv}
+                                            />
+                                        </div>
+
+                                        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-slate-500 dark:text-slate-400 font-medium">
+                                            <span className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
+                                                <Building2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                                                <span className="truncate">
+                                                    {establishmentName}
+                                                </span>
                                             </span>
-                                        </span>
-                                        {rental.stall.section?.section_name && (
-                                            <span className="inline-flex items-center gap-1">
-                                                <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-                                                Section:{' '}
-                                                {
-                                                    rental.stall.section
-                                                        .section_name
-                                                }
+                                            {rental.stall.section?.section_name && (
+                                                <span className="inline-flex items-center gap-1.5">
+                                                    <MapPin className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                                                    <span>
+                                                        Sec: {rental.stall.section.section_name}
+                                                    </span>
+                                                </span>
+                                            )}
+                                            <span className="inline-flex items-center gap-1.5">
+                                                <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                                <span className="truncate">
+                                                    {vendorDisplayName}
+                                                </span>
                                             </span>
-                                        )}
-                                        <span className="inline-flex items-center gap-1">
-                                            <User className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-500 shrink-0" />
-                                            <span className="truncate">
-                                                {vendorDisplayName}
-                                            </span>
-                                        </span>
+                                        </div>
                                     </div>
                                 </div>
 
-                                {/* Financial Rate Pill */}
-                                <div className="flex items-center sm:flex-col sm:items-end justify-between border-t sm:border-t-0 pt-2.5 sm:pt-0 border-slate-200/70 dark:border-slate-800">
-                                    <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                {/* Financial Rate Callout */}
+                                <div className="flex items-center sm:flex-col sm:items-end justify-between border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-100 dark:border-slate-800">
+                                    <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                         Monthly Rental Rate
                                     </span>
-                                    <span className="text-base sm:text-2xl font-black text-emerald-600 dark:text-emerald-400">
+                                    <span className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white font-mono tabular-nums tracking-tight">
                                         {formatCurrency(
                                             rental.monthly_rent,
                                             'PHP',
@@ -565,157 +595,144 @@ function LedgerPage() {
                                     </span>
                                 </div>
                             </div>
+
+                            {/* Integrated Sleek Status Callout */}
+                            <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800/80">
+                                {isAdv ? (
+                                    <div className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/60 dark:border-indigo-900/40 text-indigo-900 dark:text-indigo-200 text-xs">
+                                        <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                                        <span className="font-semibold">Paid in Advance:</span>
+                                        <span className="text-indigo-800 dark:text-indigo-300">
+                                            Rental fees are paid ahead of schedule and covered until{' '}
+                                            <span className="font-bold underline decoration-indigo-300 dark:decoration-indigo-700">
+                                                {rental.advance_covered_until || rental.advanceCoveredUntil || 'Next Cycle'}
+                                            </span>
+                                            . No outstanding dues are currently pending.
+                                        </span>
+                                    </div>
+                                ) : isFullyPaid ? (
+                                    <div className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-900/40 text-emerald-900 dark:text-emerald-200 text-xs">
+                                        <BadgeCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                                        <span className="font-semibold">Current Month Settled:</span>
+                                        <span className="text-emerald-800 dark:text-emerald-300">
+                                            All dues for this billing period are settled with ₱0.00 outstanding balance. Next monthly rental bill will be generated in the upcoming cycle.
+                                        </span>
+                                    </div>
+                                ) : (
+                                    <div className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-900/40 text-amber-900 dark:text-amber-200 text-xs">
+                                        <Wallet className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                                        <span className="font-semibold">Rent Payment Due:</span>
+                                        <span className="text-amber-800 dark:text-amber-300">
+                                            Outstanding rental balance of{' '}
+                                            <span className="font-bold font-mono">
+                                                {formatCurrency(displayBalance, 'PHP')}
+                                            </span>
+                                            . Please record payments to settle this stall rental.
+                                        </span>
+                                    </div>
+                                )}
+                            </div>
                         </div>
 
                         {/* Quick Stats Grid */}
-                        <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-slate-200/70 dark:divide-slate-800 bg-slate-100/50 dark:bg-slate-900/60 text-xs">
-                            <div className="p-2.5 sm:p-4.5 space-y-0.5 sm:space-y-1">
+                        <div className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-slate-100 dark:divide-slate-800/80 bg-slate-50/60 dark:bg-slate-900/40 text-xs">
+                            <div className="p-3.5 sm:p-4 space-y-1">
                                 <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-                                    <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-400 shrink-0" />
-                                    <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider truncate">
+                                    <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                    <span className="text-[10px] font-bold uppercase tracking-wider truncate">
                                         Contract Duration
                                     </span>
                                 </div>
-                                <div className="font-semibold text-[11px] sm:text-xs text-slate-800 dark:text-slate-200 leading-snug">
+                                <div className="font-semibold text-xs text-slate-800 dark:text-slate-200 leading-snug">
                                     {formatFilipinoDate(rental.start_date)} –{' '}
                                     {formatFilipinoDate(rental.end_date)}
                                 </div>
                             </div>
 
-                            <div className="p-2.5 sm:p-4.5 space-y-0.5 sm:space-y-1">
+                            <div className="p-3.5 sm:p-4 space-y-1">
                                 <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-                                    <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-500 shrink-0" />
-                                    <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider truncate">
-                                        Total Paid
+                                    <BadgeCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                                    <span className="text-[10px] font-bold uppercase tracking-wider truncate">
+                                        Total Paid (Collections)
                                     </span>
                                 </div>
-                                <div className="font-bold text-emerald-700 dark:text-emerald-400 text-xs sm:text-base leading-snug">
+                                <div className="font-bold text-slate-900 dark:text-white font-mono tabular-nums text-sm sm:text-base leading-snug">
                                     {formatCurrency(totalPaidCalculated, 'PHP')}
                                 </div>
                             </div>
 
-                            <div className="p-2.5 sm:p-4.5 space-y-0.5 sm:space-y-1">
+                            <div className="p-3.5 sm:p-4 space-y-1">
                                 <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-                                    <Wallet className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-500 shrink-0" />
-                                    <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider truncate">
-                                        Current Balance
+                                    <Wallet className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                                    <span className="text-[10px] font-bold uppercase tracking-wider truncate">
+                                        Outstanding Rent Due
                                     </span>
                                 </div>
                                 <div
-                                    className={`font-bold text-xs sm:text-base leading-snug ${
-                                        isAdv
-                                            ? 'text-indigo-700 dark:text-indigo-400'
-                                            : rental.current_balance > 0
-                                              ? 'text-amber-700 dark:text-amber-400'
-                                              : 'text-slate-800 dark:text-slate-200'
+                                    className={`font-bold font-mono tabular-nums text-sm sm:text-base leading-snug ${
+                                        displayBalance > 0
+                                            ? 'text-amber-600 dark:text-amber-400'
+                                            : 'text-emerald-600 dark:text-emerald-400'
                                     }`}
                                 >
                                     {isAdv
                                         ? '₱0.00 (Advance)'
                                         : formatCurrency(
-                                              rental.current_balance,
+                                              displayBalance,
                                               'PHP',
                                           )}
                                 </div>
                             </div>
 
-                            <div className="p-2.5 sm:p-4.5 space-y-0.5 sm:space-y-1">
+                            <div className="p-3.5 sm:p-4 space-y-1">
                                 <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-                                    <ShieldCheck className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-blue-500 shrink-0" />
-                                    <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider truncate">
-                                        Assigned Collector
+                                    <ShieldCheck className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                                    <span className="text-[10px] font-bold uppercase tracking-wider truncate">
+                                        {securityDepositAmount > 0
+                                            ? 'Security Deposit Held'
+                                            : 'Assigned Collector'}
                                     </span>
                                 </div>
-                                <div className="font-semibold text-[11px] sm:text-xs text-slate-800 dark:text-slate-200 truncate leading-snug">
-                                    {lastCollector}
+                                <div className="font-semibold text-xs text-slate-800 dark:text-slate-200 truncate leading-snug">
+                                    {securityDepositAmount > 0 ? (
+                                        <span className="font-bold font-mono tabular-nums text-slate-900 dark:text-white">
+                                            {formatCurrency(
+                                                securityDepositAmount,
+                                                'PHP',
+                                            )}{' '}
+                                            <span className="text-[10px] font-normal text-slate-500">
+                                                (1-Mo Deposit)
+                                            </span>
+                                        </span>
+                                    ) : (
+                                        lastCollector
+                                    )}
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    {/* Prominent Payment Status Banner */}
-                    {isAdv ? (
-                        <div className="flex items-center gap-3 p-3 sm:p-4 rounded-2xl bg-indigo-50/90 dark:bg-indigo-950/40 border border-indigo-200/90 dark:border-indigo-800/60 text-indigo-900 dark:text-indigo-200 shadow-2xs print:hidden">
-                            <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 shrink-0 border border-indigo-300/60 dark:border-indigo-700/60">
-                                <Sparkles className="w-5 h-5" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                                <p className="text-xs sm:text-sm font-bold text-indigo-900 dark:text-indigo-100">
-                                    Rent is Paid in Advance
-                                </p>
-                                <p className="text-[11px] sm:text-xs text-indigo-700 dark:text-indigo-300 mt-0.5">
-                                    Rental fees are paid ahead of schedule and
-                                    covered until{' '}
-                                    <span className="font-semibold">
-                                        {rental.advance_covered_until ||
-                                            rental.advanceCoveredUntil ||
-                                            'Next Cycle'}
-                                    </span>
-                                    . No outstanding dues are currently pending.
-                                </p>
-                            </div>
-                        </div>
-                    ) : isFullyPaid ? (
-                        <div className="flex items-center gap-3 p-3 sm:p-4 rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200/90 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-200 shadow-2xs print:hidden">
-                            <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 shrink-0 border border-emerald-300/60 dark:border-emerald-700/60">
-                                <CheckCircle2 className="w-5 h-5" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                                <p className="text-xs sm:text-sm font-bold text-emerald-900 dark:text-emerald-100">
-                                    Rent is Fully Paid for this Month
-                                </p>
-                                <p className="text-[11px] sm:text-xs text-emerald-700 dark:text-emerald-400 mt-0.5">
-                                    All dues for this billing period are settled
-                                    with ₱0.00 outstanding balance. The next
-                                    monthly rental bill will be generated in the
-                                    upcoming billing cycle.
-                                </p>
-                            </div>
-                        </div>
-                    ) : (
-                        rental.current_balance > 0 && (
-                            <div className="flex items-center gap-3 p-3 sm:p-4 rounded-2xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/90 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 shadow-2xs print:hidden">
-                                <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 shrink-0 border border-amber-300/60 dark:border-amber-700/60">
-                                    <Wallet className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                    <p className="text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-100">
-                                        Outstanding Rent Due:{' '}
-                                        {formatCurrency(
-                                            rental.current_balance,
-                                            'PHP',
-                                        )}
-                                    </p>
-                                    <p className="text-[11px] sm:text-xs text-amber-700 dark:text-amber-400 mt-0.5">
-                                        Please record payments to settle the
-                                        remaining balance for this stall rental.
-                                    </p>
-                                </div>
-                            </div>
-                        )
-                    )}
-
                     {/* CONTAINER 2: Centralized Rental & Payment Ledger with Filters */}
-                    <div className="bg-slate-50/90 dark:bg-slate-900/90 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden p-3 sm:p-5 md:p-6 space-y-4 print:border-none print:shadow-none print:p-0">
+                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden p-4 sm:p-6 space-y-4 print:border-none print:shadow-none print:p-0">
                         {/* Table Header Section */}
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200/70 dark:border-slate-800">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                             <div className="space-y-0.5">
-                                <h2 className="text-sm sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                                    <div className="p-1 sm:p-1.5 rounded-lg bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/60 shrink-0">
-                                        <Receipt className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                                <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                                    <div className="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200/80 dark:border-blue-900/60 shrink-0">
+                                        <Receipt className="w-4 h-4" />
                                     </div>
                                     <span>
                                         Centralized Rental & Payment Ledger
                                     </span>
                                 </h2>
-                                <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400">
+                                <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
                                     Chronological audit trail of official
                                     receipts, payments, and monthly rental bills
                                 </p>
                             </div>
 
                             <div className="flex items-center gap-2 self-start sm:self-auto">
-                                <span className="text-[10px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300/60 dark:border-slate-700">
+                                <span className="text-[10px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-mono tabular-nums">
                                     {filteredEntries.length} of{' '}
                                     {centralizedEntries.length} Record
                                     {centralizedEntries.length === 1 ? '' : 's'}
@@ -724,7 +741,8 @@ function LedgerPage() {
                         </div>
 
                         {/* Instant In-Memory Filter Controls Bar */}
-                        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 sm:gap-3 pt-1 print:hidden">
+                        {/* Instant In-Memory Filter Controls Bar (Mobile & Desktop Optimized) */}
+                        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 sm:gap-3 pt-1 print:hidden">
                             {/* Search Input */}
                             <div className="relative flex-1 w-full">
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
@@ -734,8 +752,8 @@ function LedgerPage() {
                                     onChange={(e) =>
                                         setSearchQuery(e.target.value)
                                     }
-                                    placeholder="Search by OR / Bill #, description, notes..."
-                                    className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-all shadow-2xs"
+                                    placeholder="Search by OR / Bill #, description..."
+                                    className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all shadow-2xs"
                                 />
                                 {searchQuery && (
                                     <button
@@ -749,15 +767,15 @@ function LedgerPage() {
                             </div>
 
                             {/* Type Filter & Status Filter Controls */}
-                            <div className="flex flex-wrap items-center gap-2">
-                                {/* Type Filter Pills */}
-                                <div className="inline-flex items-center p-1 rounded-xl bg-slate-200/60 dark:bg-slate-800/60 border border-slate-300/60 dark:border-slate-700/60 text-xs font-semibold">
+                            <div className="flex items-center justify-between sm:justify-end gap-2 flex-wrap sm:flex-nowrap">
+                                {/* Segmented Type Toggle (Full width on tiny screens, inline on sm+) */}
+                                <div className="grid grid-cols-3 sm:flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60 text-xs font-semibold w-full sm:w-auto">
                                     <button
                                         type="button"
                                         onClick={() => setTypeFilter('all')}
-                                        className={`px-2.5 sm:px-3 py-1 rounded-lg transition-all cursor-pointer text-xs ${
+                                        className={`px-3 py-1.5 sm:py-1 rounded-lg transition-all text-center cursor-pointer ${
                                             typeFilter === 'all'
-                                                ? 'bg-white dark:bg-slate-900 text-blue-700 dark:text-blue-400 shadow-xs font-bold'
+                                                ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs font-bold'
                                                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                                         }`}
                                     >
@@ -766,13 +784,13 @@ function LedgerPage() {
                                     <button
                                         type="button"
                                         onClick={() => setTypeFilter('payment')}
-                                        className={`px-2.5 sm:px-3 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1 text-xs ${
+                                        className={`px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1 ${
                                             typeFilter === 'payment'
-                                                ? 'bg-white dark:bg-slate-900 text-blue-700 dark:text-blue-400 shadow-xs font-bold'
+                                                ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs font-bold'
                                                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                                         }`}
                                     >
-                                        <Receipt className="w-3 h-3" />
+                                        <Receipt className="w-3.5 h-3.5 shrink-0" />
                                         <span>
                                             Receipts (
                                             {(rental.payments || []).length})
@@ -781,13 +799,13 @@ function LedgerPage() {
                                     <button
                                         type="button"
                                         onClick={() => setTypeFilter('bill')}
-                                        className={`px-2.5 sm:px-3 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1 text-xs ${
+                                        className={`px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1 ${
                                             typeFilter === 'bill'
-                                                ? 'bg-white dark:bg-slate-900 text-blue-700 dark:text-blue-400 shadow-xs font-bold'
+                                                ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs font-bold'
                                                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                                         }`}
                                     >
-                                        <Calendar className="w-3 h-3" />
+                                        <Calendar className="w-3.5 h-3.5 shrink-0" />
                                         <span>
                                             Bills ({(rental.bills || []).length}
                                             )
@@ -795,97 +813,83 @@ function LedgerPage() {
                                     </button>
                                 </div>
 
-                                {/* Status Filter Dropdown / Pill */}
-                                <StatusFilter
-                                    value={statusFilter}
-                                    onChange={setStatusFilter}
-                                    options={statusOptions}
-                                    emptyLabel="All Statuses"
-                                />
+                                <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                                    {/* Status Filter Dropdown / Pill */}
+                                    <StatusFilter
+                                        value={statusFilter}
+                                        onChange={setStatusFilter}
+                                        options={statusOptions}
+                                        emptyLabel="All Statuses"
+                                    />
 
-                                {/* Reset Filter Button */}
-                                {(searchQuery ||
-                                    typeFilter !== 'all' ||
-                                    statusFilter) && (
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => {
-                                            setSearchQuery('');
-                                            setTypeFilter('all');
-                                            setStatusFilter('');
-                                        }}
-                                        className="h-8 px-2.5 text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
-                                    >
-                                        Reset
-                                    </Button>
-                                )}
+                                    {/* Reset Filter Button */}
+                                    {(searchQuery ||
+                                        typeFilter !== 'all' ||
+                                        statusFilter) && (
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => {
+                                                setSearchQuery('');
+                                                setTypeFilter('all');
+                                                setStatusFilter('');
+                                            }}
+                                            className="h-8 px-2 text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
+                                        >
+                                            Reset
+                                        </Button>
+                                    )}
+                                </div>
                             </div>
                         </div>
 
                         {/* 1. Mobile & Tablet Enhanced Card View (Visible on screens < lg) */}
-                        <div className="block lg:hidden space-y-3 print:hidden">
+                        <div className="block lg:hidden space-y-2.5 print:hidden">
                             {filteredEntries.length === 0 ? (
-                                <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 p-8 text-center">
-                                    <Receipt className="mx-auto mb-2.5 h-8 w-8 text-slate-400 dark:text-slate-600" />
-                                    <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                                <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 p-8 text-center">
+                                    <Receipt className="mx-auto mb-2 h-7 w-7 text-slate-400 dark:text-slate-600" />
+                                    <h3 className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">
                                         No Records Found
                                     </h3>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                        No ledger records match the selected
-                                        filter criteria.
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                        No ledger records match the selected filter criteria.
                                     </p>
                                 </div>
                             ) : (
                                 filteredEntries.map((item) => (
                                     <div
                                         key={item.id}
-                                        className={`group relative rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between gap-3 ${
+                                        className={`group rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 shadow-2xs hover:border-slate-300 dark:hover:border-slate-700 transition-all ${
                                             item.isAdvance
-                                                ? 'ring-1 ring-indigo-300/50 dark:ring-indigo-700/50 bg-gradient-to-b from-indigo-50/30 to-white dark:from-indigo-950/20 dark:to-slate-900'
+                                                ? 'ring-1 ring-indigo-200 dark:ring-indigo-900/60 bg-gradient-to-b from-indigo-50/20 to-white dark:from-indigo-950/10 dark:to-slate-900'
                                                 : ''
                                         }`}
                                     >
                                         {/* Card Header: Category + Ref + Date + Status */}
-                                        <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-slate-800">
-                                            <div className="flex items-center gap-2.5 min-w-0">
+                                        <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
+                                            <div className="flex items-center gap-2 min-w-0">
                                                 <div
-                                                    className={`h-9 w-9 rounded-xl border flex items-center justify-center shrink-0 shadow-2xs ${
+                                                    className={`h-7 w-7 rounded-lg border flex items-center justify-center shrink-0 ${
                                                         item.type === 'payment'
-                                                            ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800/60 text-blue-600 dark:text-blue-400'
-                                                            : 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-200 dark:border-indigo-800/60 text-indigo-600 dark:text-indigo-400'
+                                                            ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-900 text-blue-600 dark:text-blue-400'
+                                                            : 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-200 dark:border-indigo-900 text-indigo-600 dark:text-indigo-400'
                                                     }`}
                                                 >
                                                     {item.type === 'payment' ? (
-                                                        <Receipt className="w-4 h-4" />
+                                                        <Receipt className="w-3.5 h-3.5" />
                                                     ) : (
-                                                        <Calendar className="w-4 h-4" />
+                                                        <Calendar className="w-3.5 h-3.5" />
                                                     )}
                                                 </div>
                                                 <div className="min-w-0">
-                                                    <div className="flex items-center gap-1.5 flex-wrap">
-                                                        <span
-                                                            className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md uppercase tracking-wider ${
-                                                                item.type ===
-                                                                'payment'
-                                                                    ? 'bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300'
-                                                                    : 'bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300'
-                                                            }`}
-                                                        >
+                                                    <div className="flex items-center gap-1.5">
+                                                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                                                             {item.category}
                                                         </span>
-                                                        <span className="text-xs font-bold text-slate-900 dark:text-white font-mono break-all">
+                                                        <span className="text-xs font-bold text-slate-900 dark:text-white font-mono truncate">
                                                             {item.ref_no}
                                                         </span>
                                                     </div>
-                                                    <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5">
-                                                        <Calendar className="w-3 h-3 text-slate-400 shrink-0" />
-                                                        <span>
-                                                            {formatFilipinoDate(
-                                                                item.date,
-                                                            )}
-                                                        </span>
-                                                    </p>
                                                 </div>
                                             </div>
 
@@ -896,32 +900,29 @@ function LedgerPage() {
                                         </div>
 
                                         {/* Card Body: Title, Method, and Amount */}
-                                        <div className="space-y-2 text-xs">
-                                            <div className="flex items-start justify-between gap-2">
-                                                <div className="space-y-0.5 min-w-0 flex-1">
-                                                    <p className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm capitalize flex items-center gap-1.5">
-                                                        {item.isAdvance && (
-                                                            <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
-                                                        )}
-                                                        <span>
-                                                            {item.title}
-                                                        </span>
+                                        <div className="py-2.5 space-y-1.5 text-xs">
+                                            <div className="flex items-start justify-between gap-3">
+                                                <div className="min-w-0">
+                                                    <p className="font-semibold text-slate-900 dark:text-white text-xs leading-snug">
+                                                        {item.title}
                                                     </p>
-                                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1 capitalize">
-                                                        {item.type ===
-                                                        'payment' ? (
-                                                            <CreditCard className="w-3 h-3 text-slate-400 shrink-0" />
-                                                        ) : (
-                                                            <Clock className="w-3 h-3 text-slate-400 shrink-0" />
-                                                        )}
+                                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5">
+                                                        <Calendar className="w-3 h-3 text-slate-400 shrink-0" />
                                                         <span>
-                                                            {item.methodOrDue}
+                                                            {formatFilipinoDate(
+                                                                item.date,
+                                                            )}
                                                         </span>
+                                                        <span className="text-slate-300 dark:text-slate-700">·</span>
+                                                        <span className="capitalize">{item.methodOrDue}</span>
                                                     </p>
                                                 </div>
 
                                                 <div className="text-right shrink-0">
-                                                    <span className="text-base sm:text-lg font-black text-emerald-700 dark:text-emerald-400 block">
+                                                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">
+                                                        Amount
+                                                    </span>
+                                                    <span className="font-bold text-slate-900 dark:text-white font-mono tabular-nums text-sm">
                                                         {formatCurrency(
                                                             item.amount,
                                                             'PHP',
@@ -931,8 +932,8 @@ function LedgerPage() {
                                             </div>
 
                                             {item.notes && (
-                                                <div className="p-2 rounded-lg bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 text-[11px] text-slate-600 dark:text-slate-300 break-words leading-snug">
-                                                    <span className="font-semibold text-slate-800 dark:text-slate-200">
+                                                <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-300 leading-snug break-words">
+                                                    <span className="font-semibold text-slate-700 dark:text-slate-200">
                                                         Coverage Details:{' '}
                                                     </span>
                                                     {item.notes}
@@ -942,9 +943,9 @@ function LedgerPage() {
 
                                         {/* Card Footer: View OR Action for Payments */}
                                         {item.rawPayment && (
-                                            <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
-                                                <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1 font-medium text-[10px] sm:text-[11px]">
-                                                    <ShieldCheck className="w-3.5 h-3.5 text-blue-500" />
+                                            <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+                                                <span className="text-slate-500 dark:text-slate-400 text-[10px] font-medium flex items-center gap-1">
+                                                    <ShieldCheck className="w-3.5 h-3.5 text-blue-500 shrink-0" />
                                                     Official Receipt (AF 51)
                                                 </span>
 
@@ -957,7 +958,7 @@ function LedgerPage() {
                                                             item.rawPayment!,
                                                         )
                                                     }
-                                                    className="h-7 px-3 text-xs font-bold text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800 hover:bg-blue-50 dark:hover:bg-blue-950 bg-blue-50/50 dark:bg-blue-950/40 rounded-lg shadow-2xs inline-flex items-center gap-1 cursor-pointer"
+                                                    className="h-7 px-3 text-xs font-bold text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-900 hover:bg-blue-50 dark:hover:bg-blue-950/60 bg-blue-50/50 dark:bg-blue-950/30 rounded-lg inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
                                                 >
                                                     <Eye className="w-3.5 h-3.5" />
                                                     <span>View Receipt</span>
@@ -1064,7 +1065,7 @@ function LedgerPage() {
                                                         </span>
                                                     </span>
                                                 </td>
-                                                <td className="py-2.5 px-3 text-right font-bold text-slate-900 dark:text-white whitespace-nowrap text-xs sm:text-sm">
+                                                <td className="py-2.5 px-3 text-right font-bold text-slate-900 dark:text-white whitespace-nowrap text-xs sm:text-sm font-mono tabular-nums">
                                                     {formatCurrency(
                                                         item.amount,
                                                         'PHP',

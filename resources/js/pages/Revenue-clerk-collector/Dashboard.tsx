@@ -92,7 +92,8 @@ function RevenueDashboard({ stats, pendingCollection }: RevenueDashboardProps) {
                                         />
                                     </div>
                                     <p className="text-xs text-slate-500 dark:text-gray-400 mt-0.5">
-                                        Here's an overview of your market collections today.
+                                        Here's an overview of your market
+                                        collections today.
                                     </p>
                                 </div>
 

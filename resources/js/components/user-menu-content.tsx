@@ -1,5 +1,3 @@
-import { Link } from '@inertiajs/react';
-import { LogOut, Settings } from 'lucide-react';
 import {
     DropdownMenuGroup,
     DropdownMenuItem,
@@ -9,6 +7,8 @@ import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
 import { logout } from '@/routes';
 import { edit } from '@/routes/profile';
 import type { User } from '@/types';
+import { Link } from '@inertiajs/react';
+import { Archive, CircleHelp, LogOut, Settings } from 'lucide-react';
 
 type Props = {
     user: User;
@@ -64,6 +64,72 @@ export function UserMenuContent({ user }: Props) {
                             <Settings size={14} />
                         </div>
                         <span>Settings</span>
+                    </Link>
+                </DropdownMenuItem>
+
+                {/* Activity Logs */}
+                <DropdownMenuItem asChild>
+                    <Link
+                        href="/archive"
+                        onClick={cleanup}
+                        className="
+                            group
+                            flex
+                            items-center
+                            gap-2.5
+                            rounded-lg
+                            px-2.5
+                            py-2
+                            text-sm
+                            font-medium
+                            text-slate-700
+                            dark:text-slate-300
+                            transition-all
+                            duration-150
+                            hover:bg-slate-100
+                            dark:hover:bg-slate-800
+                            hover:text-slate-900
+                            dark:hover:text-white
+                            cursor-pointer
+                        "
+                    >
+                        <div className="flex size-7 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/50 text-purple-600 dark:text-purple-400 transition-colors group-hover:bg-purple-600 group-hover:text-white dark:group-hover:bg-purple-600 dark:group-hover:text-white">
+                            <Archive size={14} />
+                        </div>
+                        <span>Activity Logs</span>
+                    </Link>
+                </DropdownMenuItem>
+
+                {/* Help & Support */}
+                <DropdownMenuItem asChild>
+                    <Link
+                        href="/help"
+                        onClick={cleanup}
+                        className="
+                            group
+                            flex
+                            items-center
+                            gap-2.5
+                            rounded-lg
+                            px-2.5
+                            py-2
+                            text-sm
+                            font-medium
+                            text-slate-700
+                            dark:text-slate-300
+                            transition-all
+                            duration-150
+                            hover:bg-slate-100
+                            dark:hover:bg-slate-800
+                            hover:text-slate-900
+                            dark:hover:text-white
+                            cursor-pointer
+                        "
+                    >
+                        <div className="flex size-7 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 transition-colors group-hover:bg-emerald-600 group-hover:text-white dark:group-hover:bg-emerald-600 dark:group-hover:text-white">
+                            <CircleHelp size={14} />
+                        </div>
+                        <span>Help & Support</span>
                     </Link>
                 </DropdownMenuItem>
 

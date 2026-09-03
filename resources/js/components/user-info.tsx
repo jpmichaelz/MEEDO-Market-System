@@ -23,7 +23,7 @@ export function UserInfo({
     return (
         <div className="flex items-center gap-2">
             {/* Modern Avatar */}
-            <div className="relative">
+            <div className="relative shrink-0">
                 <Avatar className="h-8 w-8 rounded-full ring-2 ring-blue-100 dark:ring-blue-900/50 transition-all duration-300 group-hover:ring-blue-400 dark:group-hover:ring-blue-600">
                     <AvatarImage src={user.avatar} alt={displayName} />
                     <AvatarFallback
@@ -45,14 +45,14 @@ export function UserInfo({
                 <span className="absolute bottom-0 right-0 h-2 w-2 rounded-full bg-green-500 ring-2 ring-white dark:ring-slate-900" />
             </div>
 
-            {/* Name + Email */}
-            <div className="flex flex-col leading-tight">
-                <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 transition-colors duration-300">
+            {/* Name + Email - Visible on desktop (md:) only to keep mobile header clean and spacious */}
+            <div className="hidden md:flex flex-col leading-tight min-w-0">
+                <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 transition-colors duration-300 truncate max-w-[120px]">
                     {displayName}
                 </span>
 
                 {showEmail && (
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 transition-colors duration-300">
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400 transition-colors duration-300 truncate max-w-[120px]">
                         {user.email}
                     </span>
                 )}

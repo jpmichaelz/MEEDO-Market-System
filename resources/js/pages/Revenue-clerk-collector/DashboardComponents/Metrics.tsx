@@ -1,3 +1,4 @@
+import { PesoSign } from '@/components/CurrencyIcon';
 import { Link } from '@inertiajs/react';
 import {
     AlertTriangle,
@@ -7,7 +8,6 @@ import {
     SquareArrowOutUpRight,
 } from 'lucide-react';
 import { route } from 'ziggy-js';
-import { PesoSign } from '@/components/CurrencyIcon';
 
 interface DashboardStats {
     totalRevenue: number;
@@ -30,7 +30,7 @@ const formatPHP = (v: number) =>
 
 export default function Metrics({ stats, onExportCSV }: MetricsProps) {
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
             {/* Card 1: Total Revenue */}
             <div className="relative bg-green-100/60 border border-green-300/50 rounded-lg p-3 shadow-sm hover:shadow-xl hover:scale-102 transition-all duration-300 ease-out hover:border-green-400/60 hover:bg-green-200/70 overflow-hidden group">
                 <div className="absolute top-0 left-0 w-full h-1 bg-green-600" />
@@ -78,9 +78,7 @@ export default function Metrics({ stats, onExportCSV }: MetricsProps) {
                         <p className="text-lg font-bold text-blue-900 mt-0.5">
                             {stats.paidPayments}
                         </p>
-                        <p className="text-xs text-blue-700 mt-0.5">
-                            Payments
-                        </p>
+                        <p className="text-xs text-blue-700 mt-0.5">Payments</p>
                     </div>
                 </div>
             </div>
@@ -105,9 +103,7 @@ export default function Metrics({ stats, onExportCSV }: MetricsProps) {
                         <p className="text-lg font-bold text-amber-900 mt-0.5">
                             {stats.partialPayments}
                         </p>
-                        <p className="text-xs text-amber-700 mt-0.5">
-                            Pending
-                        </p>
+                        <p className="text-xs text-amber-700 mt-0.5">Pending</p>
                     </div>
                 </div>
             </div>
