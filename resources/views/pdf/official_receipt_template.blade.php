@@ -455,7 +455,7 @@
                         <div class="header-title">OFFICIAL RECEIPT</div>
                         <div class="header-subtitle">Republic of the Philippines</div>
                         <div class="header-office">{{ $officeName ?? 'OFFICE OF THE TREASURER' }}</div>
-                        <div class="header-location">{{ $locationName ?? 'Province of Davao De Oro' }}</div>
+                        <div class="header-location">{{ $locationName ?? 'Municipality of Balingasag, Misamis Oriental' }}</div>
                     </td>
                     <td class="header-logo-slot">
                         @if(!empty($rightLogo))

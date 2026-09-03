@@ -139,3 +139,25 @@ test('vendor cannot view another vendor rental ledger', function () {
 
     $response->assertNotFound();
 });
+
+test('vendor payment history correctly identifies advance payment status', function () {
+    $futureBill = RentalBill::create([
+        'rental_id' => $this->rental->rental_id,
+        'bill_number' => 'BILL-ADV-01',
+        'billing_month' => now()->addMonths(2)->startOfMonth()->toDateString(),
+        'due_date' => now()->addMonths(2)->startOfMonth()->addDays(5)->toDateString(),
+        'amount_due' => 1800.00,
+        'amount_paid' => 1800.00,
+        'status' => 'paid',
+    ]);
+
+    $response = $this->actingAs($this->vendorUser)->get(route('vendor.payment-history.index'));
+
+    $response->assertSuccessful()
+        ->assertInertia(fn ($page) => $page
+            ->component('Vendor/PaymentHistory/PaymentHistory')
+            ->where('active_stalls.0.payment_status', 'advance')
+            ->where('active_stalls.0.is_advance', true)
+            ->where('active_stalls.0.advance_covered_until', now()->addMonths(2)->format('M Y'))
+        );
+});

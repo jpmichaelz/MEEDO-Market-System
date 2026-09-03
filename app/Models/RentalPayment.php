@@ -17,6 +17,7 @@ class RentalPayment extends Model
         'rental_id',
         'bill_id',
         'payment_tracking_number',
+        'or_number',
         'idempotency_key',
         'payment_type',
         'amount',
@@ -70,5 +71,10 @@ class RentalPayment extends Model
     public function voidedBy()
     {
         return $this->belongsTo(User::class, 'voided_by', 'user_id');
+    }
+
+    public function allocations()
+    {
+        return $this->hasMany(PaymentAllocation::class, 'payment_id', 'payment_id');
     }
 }

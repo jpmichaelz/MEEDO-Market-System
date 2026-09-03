@@ -30,8 +30,11 @@ type UnifiedApplication = Omit<Application, 'submittedBy'> & {
 };
 
 // Status badge utility using centralized color constants
-const getStatusBadge = (status: string) => {
+const getStatusBadge = (status: string, reason?: string | null) => {
     const s = (status || 'pending').toLowerCase();
+    const isRaffleLost =
+        s === 'cancelled' && reason?.toLowerCase().includes('raffle');
+
     const config = {
         approved: {
             classes: 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/80 dark:text-emerald-200 dark:border-emerald-700',
@@ -49,9 +52,9 @@ const getStatusBadge = (status: string) => {
             label: 'Under Review',
         },
         cancelled: {
-            classes: 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950/80 dark:text-rose-200 dark:border-rose-700',
-            dot: 'bg-rose-500',
-            label: 'Cancelled',
+            classes: 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800/80 dark:text-slate-300 dark:border-slate-700',
+            dot: 'bg-slate-400',
+            label: isRaffleLost ? 'Lost Raffle' : 'Cancelled',
         },
         pending: {
             classes: 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-700',
@@ -68,7 +71,9 @@ const getStatusBadge = (status: string) => {
         <span
             className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border shadow-2xs ${config.classes}`}
         >
-            <span className={`w-1.5 h-1.5 rounded-full ${config.dot} ${s === 'approved' ? 'animate-pulse' : ''}`} />
+            <span
+                className={`w-1.5 h-1.5 rounded-full ${config.dot} ${s === 'approved' ? 'animate-pulse' : ''}`}
+            />
             {config.label}
         </span>
     );

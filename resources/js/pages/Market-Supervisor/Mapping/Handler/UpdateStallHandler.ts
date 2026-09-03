@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { useCallback } from 'react';
+import { toast } from 'sonner';
 import type { Stall } from '../types';
 import type { UpdateStallConfig } from './HandlerTypes';
 import type { StallFormData } from './StallActionsHandler';
@@ -29,6 +30,7 @@ export const useUpdateStallHandler = (config: UpdateStallConfig) => {
                 const error =
                     'Stall does not exist. Cannot update a non-existent stall.';
                 setSubmitError(error);
+                toast.error(error);
                 setIsSubmitting(false);
                 throw new Error(error);
             }
@@ -44,6 +46,7 @@ export const useUpdateStallHandler = (config: UpdateStallConfig) => {
                 const response = await axios.put(url, payload);
                 const savedStall = response.data;
                 setSubmitSuccess(true);
+                toast.success(`Stall ${savedStall.stall_number} updated successfully!`);
 
                 setDynamicStallMap((prevMap) => {
                     const updatedMap = new Map(prevMap);
@@ -127,6 +130,7 @@ export const useUpdateStallHandler = (config: UpdateStallConfig) => {
                 }
 
                 setSubmitError(message);
+                toast.error(message);
                 throw err;
             } finally {
                 setIsSubmitting(false);

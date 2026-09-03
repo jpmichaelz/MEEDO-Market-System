@@ -187,51 +187,98 @@ export default function LoiGenerator() {
     });
 
     return (
-        <div className="min-h-[100dvh] bg-slate-200/60 text-slate-900 flex flex-col justify-between selection:bg-blue-600 selection:text-white">
+        <div className="min-h-[100dvh] bg-slate-100/80 text-slate-900 flex flex-col justify-between selection:bg-blue-600 selection:text-white font-sans">
             <Head title="Generate LOI - Public Market Application" />
 
-            <main className="py-3 sm:py-5 px-3 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full flex-1 flex flex-col space-y-3 sm:space-y-4">
-                {/* Top Navigation Bar */}
+            <main className="py-3 sm:py-6 px-3.5 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full flex-1 flex flex-col space-y-3 sm:space-y-4">
+                {/* Top Navigation & Status Bar */}
                 <div className="flex items-center justify-between">
                     <Link
                         href="/"
-                        className="inline-flex items-center gap-2 rounded-lg bg-white hover:bg-slate-100/80 border border-slate-300/80 px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 shadow-2xs transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300/80 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 shadow-2xs transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600 min-h-[38px]"
                     >
                         <ArrowLeft className="h-4 w-4 text-slate-500" />
                         <span>Back to Home</span>
                     </Link>
-                </div>
 
-                {/* Compact Friendly Header Banner */}
-                <div className="relative overflow-hidden rounded-xl sm:rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 px-4 py-3 sm:px-5 sm:py-3.5 text-white shadow-sm">
-                    <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-1.5">
-                        <div>
-                            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] sm:text-xs font-semibold uppercase tracking-wider backdrop-blur-md mb-1 border border-white/20">
-                                <Sparkles className="h-3 w-3 text-yellow-300 animate-pulse" />
-                                Easy Letter Helper
-                            </div>
-                            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-white">
-                                Create Your Market Stall Application Letter
-                            </h1>
-                            <p className="text-xs sm:text-sm text-blue-100 max-w-2xl leading-snug">
-                                Fill out 2 simple steps to instantly create and
-                                print your official Letter of Intent.
-                            </p>
-                        </div>
+                    {/* Mobile Step Badge */}
+                    <div className="lg:hidden text-xs font-semibold text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-full shadow-2xs">
+                        Step <span className="text-blue-600 font-bold">{currentStep}</span> of {STEPS.length}
                     </div>
                 </div>
 
-                {/* 2-Column Wizard Body Layout */}
+                {/* Compact Header Banner */}
+                <div className="relative overflow-hidden rounded-xl sm:rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 px-4 py-3 sm:px-6 sm:py-4 text-white shadow-xs">
+                    <div className="relative z-10 space-y-1">
+                        <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] sm:text-xs font-semibold uppercase tracking-wider backdrop-blur-md border border-white/20">
+                            <Sparkles className="h-3 w-3 text-amber-300 animate-pulse" />
+                            MEEDO Letter of Intent
+                        </div>
+                        <h1 className="text-base sm:text-xl font-bold tracking-tight text-white">
+                            Create Stall Application Letter
+                        </h1>
+                        <p className="text-xs sm:text-sm text-blue-100 max-w-2xl leading-snug">
+                            Fill out the required information to generate and download your official Letter of Intent.
+                        </p>
+                    </div>
+                </div>
+
+                {/* Mobile Stepper Bar (visible on < lg) */}
+                <div className="lg:hidden bg-white rounded-xl border border-slate-200/90 p-2.5 shadow-2xs">
+                    <div className="grid grid-cols-3 gap-1.5">
+                        {STEPS.map((step) => {
+                            const Icon = step.icon;
+                            const isActive = currentStep === step.id;
+                            const isCompleted = currentStep > step.id;
+
+                            return (
+                                <button
+                                    key={step.id}
+                                    type="button"
+                                    onClick={() => {
+                                        if (isCompleted) setCurrentStep(step.id);
+                                    }}
+                                    disabled={!isCompleted && !isActive}
+                                    className={`flex items-center justify-center gap-1.5 py-2 px-1.5 rounded-lg border text-center transition-all ${
+                                        isActive
+                                            ? 'bg-blue-50 border-blue-500 text-blue-700 font-bold ring-1 ring-blue-400/30'
+                                            : isCompleted
+                                              ? 'bg-emerald-50 border-emerald-300 text-emerald-700 font-semibold cursor-pointer'
+                                              : 'bg-slate-50 border-slate-200 text-slate-400 opacity-60 cursor-not-allowed'
+                                    }`}
+                                >
+                                    <div
+                                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                                            isCompleted
+                                                ? 'bg-emerald-600 text-white'
+                                                : isActive
+                                                  ? 'bg-blue-600 text-white'
+                                                  : 'bg-slate-200 text-slate-500'
+                                        }`}
+                                    >
+                                        {isCompleted ? (
+                                            <CheckCircle2 className="h-3 w-3" />
+                                        ) : (
+                                            step.id
+                                        )}
+                                    </div>
+                                    <span className="text-[11px] truncate">
+                                        {step.shortTitle}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+
+                {/* 2-Column Wizard Layout for Desktop, Stacked for Mobile */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 items-start">
-                    {/* Left Stepper Sidebar Panel */}
-                    <div className="lg:col-span-4 bg-white rounded-xl border border-slate-200/90 p-2.5 sm:p-4 shadow-2xs lg:sticky lg:top-4">
-                        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 px-1 hidden lg:block">
-                            Simple Steps
+                    {/* Desktop Stepper Sidebar */}
+                    <div className="hidden lg:block lg:col-span-4 bg-white rounded-xl border border-slate-200/90 p-4 shadow-2xs lg:sticky lg:top-4">
+                        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-1">
+                            Application Steps
                         </h2>
-                        <nav
-                            aria-label="Progress Stepper"
-                            className="grid grid-cols-3 lg:flex lg:flex-col gap-2"
-                        >
+                        <nav aria-label="Progress Stepper" className="flex flex-col gap-2.5">
                             {STEPS.map((step) => {
                                 const Icon = step.icon;
                                 const isActive = currentStep === step.id;
@@ -242,11 +289,10 @@ export default function LoiGenerator() {
                                         key={step.id}
                                         type="button"
                                         onClick={() => {
-                                            if (isCompleted)
-                                                setCurrentStep(step.id);
+                                            if (isCompleted) setCurrentStep(step.id);
                                         }}
                                         disabled={!isCompleted && !isActive}
-                                        className={`relative flex flex-col sm:flex-row lg:flex-row items-center text-center sm:text-left lg:text-left gap-1.5 sm:gap-3 p-2 sm:p-3 rounded-lg border transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                                        className={`relative flex items-center text-left gap-3 p-3 rounded-lg border transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600 ${
                                             isActive
                                                 ? 'bg-blue-50 border-blue-500 shadow-2xs ring-1 ring-blue-400/30'
                                                 : isCompleted
@@ -255,7 +301,7 @@ export default function LoiGenerator() {
                                         }`}
                                     >
                                         <div
-                                            className={`flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-md text-xs sm:text-sm font-bold transition-all ${
+                                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold transition-all ${
                                                 isCompleted
                                                     ? 'bg-emerald-600 text-white shadow-2xs'
                                                     : isActive
@@ -264,24 +310,19 @@ export default function LoiGenerator() {
                                             }`}
                                         >
                                             {isCompleted ? (
-                                                <CheckCircle2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                                                <CheckCircle2 className="h-4 w-4" />
                                             ) : (
-                                                <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                                                <Icon className="h-4 w-4" />
                                             )}
                                         </div>
                                         <div className="min-w-0 flex-1">
-                                            <span className="text-[9px] sm:text-[10px] font-bold tracking-wider text-slate-400 uppercase block">
+                                            <span className="text-[10px] font-bold tracking-wider text-slate-400 uppercase block">
                                                 Step 0{step.id}
                                             </span>
-                                            <p className="text-[11px] sm:text-xs lg:text-sm font-bold text-slate-800 truncate">
-                                                <span className="hidden sm:inline">
-                                                    {step.title}
-                                                </span>
-                                                <span className="sm:hidden">
-                                                    {step.shortTitle}
-                                                </span>
+                                            <p className="text-xs lg:text-sm font-bold text-slate-800 truncate">
+                                                {step.title}
                                             </p>
-                                            <p className="text-[11px] text-slate-500 truncate hidden lg:block">
+                                            <p className="text-[11px] text-slate-500 truncate">
                                                 {step.description}
                                             </p>
                                         </div>
@@ -291,9 +332,9 @@ export default function LoiGenerator() {
                         </nav>
                     </div>
 
-                    {/* Right Step Content Main Container */}
-                    <div className="lg:col-span-8 bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col min-h-[380px]">
-                        <div className="p-4 sm:p-6 flex-1 overflow-y-auto">
+                    {/* Step Content Card */}
+                    <div className="lg:col-span-8 bg-white rounded-xl sm:rounded-2xl border border-slate-200 shadow-2xs overflow-hidden flex flex-col min-h-[360px]">
+                        <div className="p-4 sm:p-6 lg:p-7 flex-1">
                             <AnimatePresence mode="wait">
                                 {currentStep === 1 && (
                                     <motion.div
@@ -368,20 +409,20 @@ export default function LoiGenerator() {
                             </AnimatePresence>
                         </div>
 
-                        {/* Navigation Footer */}
-                        <div className="bg-slate-50 border-t border-slate-200 px-5 py-4 flex items-center justify-between shrink-0">
+                        {/* Navigation Footer Toolbar */}
+                        <div className="bg-slate-50/90 border-t border-slate-200 px-4 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between gap-3 shrink-0">
                             <button
                                 type="button"
                                 onClick={handlePrev}
                                 disabled={currentStep === 1}
-                                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600 min-h-[44px] ${
                                     currentStep === 1
                                         ? 'opacity-30 cursor-not-allowed text-slate-400'
-                                        : 'text-slate-700 hover:bg-slate-200/60'
+                                        : 'text-slate-700 bg-white border border-slate-300 hover:bg-slate-100/80 shadow-2xs'
                                 }`}
                             >
                                 <ArrowLeft className="h-4 w-4" />
-                                Previous
+                                <span>Previous</span>
                             </button>
 
                             {currentStep < STEPS.length ? (
@@ -392,7 +433,7 @@ export default function LoiGenerator() {
                                         (currentStep === 1 && !isStep1Valid) ||
                                         (currentStep === 2 && !isStep2Valid)
                                     }
-                                    className="inline-flex items-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 text-xs sm:text-sm font-medium transition-all shadow-2xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-40 disabled:cursor-not-allowed"
+                                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 text-xs sm:text-sm font-semibold transition-all shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-40 disabled:cursor-not-allowed min-h-[44px]"
                                 >
                                     <span>Next Step</span>
                                     <ArrowRight className="h-4 w-4" />
@@ -402,13 +443,13 @@ export default function LoiGenerator() {
                                     type="button"
                                     onClick={handlePrint}
                                     disabled={isPrinting}
-                                    className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 text-xs sm:text-sm font-medium transition-all shadow-2xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:opacity-50"
+                                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 text-xs sm:text-sm font-bold transition-all shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:opacity-50 min-h-[44px]"
                                 >
                                     <Download className="h-4 w-4" />
                                     <span>
                                         {isPrinting
                                             ? 'Downloading PDF...'
-                                            : 'Download & Complete'}
+                                            : 'Download PDF'}
                                     </span>
                                 </button>
                             )}

@@ -169,17 +169,27 @@ export default function VendorStallDrawer({
                                 </span>
                             </div>
 
-                            {/* Establishment - Only show for public market */}
-                            {currentEstablishment === 'public_market' && (
-                                <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
-                                    <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                                        Establishment
+                            {/* Establishment */}
+                            <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                                <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                                    Establishment
+                                </span>
+                                <span className="text-sm font-semibold text-gray-900 dark:text-gray-100 capitalize">
+                                    {stall.establishment?.replace(
+                                        '_',
+                                        ' ',
+                                    ) || 'Not specified'}
+                                </span>
+                            </div>
+
+                            {/* Section */}
+                            {stall.section_name && (
+                                <div className="flex items-center justify-between p-3 bg-blue-50/70 dark:bg-blue-950/30 rounded-lg border border-blue-200/50 dark:border-blue-800/40">
+                                    <span className="text-sm font-medium text-blue-700 dark:text-blue-300">
+                                        Market Section
                                     </span>
-                                    <span className="text-sm font-semibold text-gray-900 dark:text-gray-100 capitalize">
-                                        {stall.establishment?.replace(
-                                            '_',
-                                            ' ',
-                                        ) || 'Not specified'}
+                                    <span className="text-sm font-bold text-blue-900 dark:text-blue-100">
+                                        {stall.section_name}
                                     </span>
                                 </div>
                             )}

@@ -19,13 +19,18 @@ class RecordSecurityDepositController extends Controller
         $vendor = Vendor::findOrFail($vendorId);
         $stallRental = $vendor->stallRentals()->findOrFail($request->rental_id);
 
+        $occupancyStartDate = $stallRental->intended_start_date?->toDateString()
+            ?? $request->occupancy_start_date
+            ?? now()->toDateString();
+
         $payment = $action->execute(
             $stallRental,
             Auth::user(),
-            $request->occupancy_start_date,
+            $occupancyStartDate,
             $request->payment_date,
             $request->notes,
-            $request->payment_method
+            $request->payment_method,
+            $request->or_number
         );
 
         return redirect()->route('rcc.payment-transaction.index')->with([

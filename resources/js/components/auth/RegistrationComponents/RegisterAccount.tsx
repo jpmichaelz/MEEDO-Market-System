@@ -111,8 +111,8 @@ export default function RegisterAccount({
     };
 
     return (
-        <section className="space-y-2.5 sm:space-y-3">
-            <div className="space-y-3 sm:space-y-3.5">
+        <section className="space-y-3.5 sm:space-y-4">
+            <div className="space-y-3.5 sm:space-y-4">
                 {lockoutSeconds > 0 && (
                     <div
                         className="relative overflow-hidden rounded-xl border border-red-300 bg-red-50/95 p-3 text-red-900 shadow-sm animate-in fade-in zoom-in-95 duration-200 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200"
@@ -138,7 +138,7 @@ export default function RegisterAccount({
 
                 {/* Security Section */}
                 <section
-                    className="space-y-2 sm:space-y-2.5"
+                    className="space-y-3.5 sm:space-y-4"
                     aria-labelledby="security-section-heading"
                 >
                     <h3 id="security-section-heading" className="sr-only">
@@ -147,13 +147,13 @@ export default function RegisterAccount({
                     <div className="relative">
                         <Label
                             htmlFor="username"
-                            className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-0.5 block"
+                            className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5 block"
                         >
                             Username
                         </Label>
                         <div className="relative">
-                            <span className="absolute inset-y-0 left-0 flex items-center px-2 border-r border-blue-300 pointer-events-none">
-                                <UserCircle className="h-3.5 w-3.5 text-blue-400" />
+                            <span className="absolute inset-y-0 left-0 flex items-center px-2.5 border-r border-blue-200 dark:border-blue-800/60 pointer-events-none">
+                                <UserCircle className="h-4 w-4 text-blue-500" />
                             </span>
                             <Input
                                 id="username"
@@ -169,7 +169,7 @@ export default function RegisterAccount({
                                 tabIndex={1}
                                 autoComplete="username"
                                 placeholder="Choose a unique username"
-                                className={`h-8 sm:h-8.5 text-xs sm:text-sm border-blue-200 focus:border-blue-400 pl-9 ${
+                                className={`h-10 sm:h-9.5 text-base sm:text-sm border-blue-200 focus:border-blue-400 pl-10 min-h-[42px] ${
                                     hasError('username')
                                         ? 'border-red-500 focus:border-red-500'
                                         : ''
@@ -179,17 +179,17 @@ export default function RegisterAccount({
                         <InputError message={errors.username || formErrors.username} className="mt-1" />
                     </div>
 
-                    <div className="space-y-2 sm:space-y-2.5">
+                    <div className="space-y-3.5 sm:space-y-4">
                         <div className="relative">
                             <Label
                                 htmlFor="password"
-                                className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-0.5 block"
+                                className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5 block"
                             >
                                 Password
                             </Label>
                             <div className="relative">
-                                <span className="absolute inset-y-0 left-0 flex items-center px-2 border-r border-blue-300 pointer-events-none">
-                                    <Lock className="h-3.5 w-3.5 text-blue-400" />
+                                <span className="absolute inset-y-0 left-0 flex items-center px-2.5 border-r border-blue-200 dark:border-blue-800/60 pointer-events-none">
+                                    <Lock className="h-4 w-4 text-blue-500" />
                                 </span>
                                 <Input
                                     id="password"
@@ -206,7 +206,7 @@ export default function RegisterAccount({
                                     tabIndex={2}
                                     autoComplete="new-password"
                                     placeholder="Create strong password"
-                                    className={`h-8 sm:h-8.5 text-xs sm:text-sm pr-8 pl-9 border-blue-200 focus:border-blue-400 w-full ${
+                                    className={`h-10 sm:h-9.5 text-base sm:text-sm pr-9 pl-10 border-blue-200 focus:border-blue-400 w-full min-h-[42px] ${
                                         hasError('password')
                                             ? 'border-red-500 focus:border-red-500'
                                             : ''
@@ -219,7 +219,7 @@ export default function RegisterAccount({
                                         setShowPassword(newValue);
                                         setShowConfirmPassword(newValue);
                                     }}
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer z-10 p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer z-10 p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                                     tabIndex={-1}
                                     aria-label={
                                         showPassword
@@ -228,9 +228,9 @@ export default function RegisterAccount({
                                     }
                                 >
                                     {showPassword ? (
-                                        <EyeOffIcon className="h-3.5 w-3.5" />
+                                        <EyeOffIcon className="h-4 w-4" />
                                     ) : (
-                                        <EyeIcon className="h-3.5 w-3.5" />
+                                        <EyeIcon className="h-4 w-4" />
                                     )}
                                 </button>
                             </div>
@@ -240,13 +240,13 @@ export default function RegisterAccount({
                         <div className="relative">
                             <Label
                                 htmlFor="password_confirmation"
-                                className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-0.5 block"
+                                className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5 block"
                             >
                                 Confirm Password
                             </Label>
                             <div className="relative">
-                                <span className="absolute inset-y-0 left-0 flex items-center px-2 border-r border-blue-300 pointer-events-none">
-                                    <Lock className="h-3.5 w-3.5 text-blue-400" />
+                                <span className="absolute inset-y-0 left-0 flex items-center px-2.5 border-r border-blue-200 dark:border-blue-800/60 pointer-events-none">
+                                    <Lock className="h-4 w-4 text-blue-500" />
                                 </span>
                                 <Input
                                     id="password_confirmation"
@@ -267,7 +267,7 @@ export default function RegisterAccount({
                                     tabIndex={3}
                                     autoComplete="new-password"
                                     placeholder="Confirm password"
-                                    className={`h-8 sm:h-8.5 text-xs sm:text-sm pr-8 pl-9 border-blue-200 focus:border-blue-400 w-full ${
+                                    className={`h-10 sm:h-9.5 text-base sm:text-sm pr-9 pl-10 border-blue-200 focus:border-blue-400 w-full min-h-[42px] ${
                                         hasError('password_confirmation')
                                             ? 'border-red-500 focus:border-red-500'
                                             : ''
@@ -280,7 +280,7 @@ export default function RegisterAccount({
                                         setShowPassword(newValue);
                                         setShowConfirmPassword(newValue);
                                     }}
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer z-10 p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer z-10 p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                                     tabIndex={-1}
                                     aria-label={
                                         showConfirmPassword
@@ -289,9 +289,9 @@ export default function RegisterAccount({
                                     }
                                 >
                                     {showConfirmPassword ? (
-                                        <EyeOffIcon className="h-3.5 w-3.5" />
+                                        <EyeOffIcon className="h-4 w-4" />
                                     ) : (
-                                        <EyeIcon className="h-3.5 w-3.5" />
+                                        <EyeIcon className="h-4 w-4" />
                                     )}
                                 </button>
                             </div>
@@ -301,21 +301,21 @@ export default function RegisterAccount({
                 </section>
             </div>
 
-            <footer className="grid grid-cols-2 gap-2 sm:gap-2.5 pt-2 sm:pt-2.5">
+            <footer className="grid grid-cols-2 gap-2.5 sm:gap-3 pt-2.5 sm:pt-3">
                 <Button
                     type="button"
                     onClick={prevStep}
                     variant="outline"
-                    className="w-full rounded-lg border border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800 h-8.5 sm:h-9 text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                    className="w-full rounded-lg border border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800 h-11 sm:h-10.5 min-h-[46px] text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                     tabIndex={4}
                 >
-                    <ArrowLeftFromLine className="mr-1.5 h-3.5 w-3.5" />
+                    <ArrowLeftFromLine className="mr-1.5 h-4 w-4" />
                     <span>Previous</span>
                 </Button>
                 <Button
                     type="submit"
                     onClick={() => setHasSubmitted(true)}
-                    className={`w-full rounded-lg h-8.5 sm:h-9 text-xs sm:text-sm font-semibold shadow-2xs transition-colors ${
+                    className={`w-full rounded-lg h-11 sm:h-10.5 min-h-[46px] text-xs sm:text-sm font-semibold shadow-xs transition-colors ${
                         lockoutSeconds > 0
                             ? 'bg-red-600 text-white cursor-not-allowed hover:bg-red-600'
                             : 'bg-blue-600 text-white hover:bg-blue-700 cursor-pointer'
@@ -325,12 +325,12 @@ export default function RegisterAccount({
                 >
                     {processing ? (
                         <>
-                            <Spinner className="mr-1.5 h-3.5 w-3.5" />
-                            <span>Creating Account...</span>
+                            <Spinner className="mr-1.5 h-4 w-4" />
+                            <span>Creating...</span>
                         </>
                     ) : lockoutSeconds > 0 ? (
                         <>
-                            <Lock className="mr-1.5 h-3.5 w-3.5 animate-pulse" />
+                            <Lock className="mr-1.5 h-4 w-4 animate-pulse" />
                             <span>
                                 Locked (
                                 {Math.floor(lockoutSeconds / 60)}:
@@ -341,7 +341,7 @@ export default function RegisterAccount({
                     ) : (
                         <>
                             <span>Create Account</span>
-                            <UserPlus className="ml-1.5 h-3.5 w-3.5" />
+                            <UserPlus className="ml-1.5 h-4 w-4" />
                         </>
                     )}
                 </Button>

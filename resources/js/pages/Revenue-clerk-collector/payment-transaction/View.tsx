@@ -378,7 +378,13 @@ export default function ViewModal({
 
                                 <Field
                                     icon={<FileText size={12} />}
-                                    label="Reference Number"
+                                    label="Official Receipt (OR) #"
+                                    value={payment?.orNumber || 'Pending Issuance'}
+                                    colSpan="col-span-2 sm:col-span-1"
+                                />
+                                <Field
+                                    icon={<FileText size={12} />}
+                                    label="Contract Reference #"
                                     value={payment?.referenceNumber}
                                     colSpan="col-span-2 sm:col-span-1"
                                 />

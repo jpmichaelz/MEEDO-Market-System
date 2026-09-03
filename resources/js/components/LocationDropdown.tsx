@@ -39,7 +39,7 @@ export function LocationDropdown({
         <div className={`relative ${className}`}>
             <Label
                 htmlFor={label.toLowerCase().replace(/\s+/g, '-')}
-                className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-0.5 block"
+                className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5 block"
             >
                 {label}
             </Label>
@@ -52,7 +52,7 @@ export function LocationDropdown({
                 >
                     <SelectTrigger
                         id={label.toLowerCase().replace(/\s+/g, '-')}
-                        className="h-8 sm:h-8.5 text-xs sm:text-sm border-blue-300 focus:border-blue-400"
+                        className="h-10 sm:h-9 text-base sm:text-sm border-blue-200 focus:border-blue-400 min-h-[42px]"
                         tabIndex={tabIndex}
                     >
                         {isLoading ? (

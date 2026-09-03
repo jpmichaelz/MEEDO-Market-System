@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { useCallback } from 'react';
+import { toast } from 'sonner';
 import type { Stall } from '../types';
 import type { CreateStallConfig } from './HandlerTypes';
 import type { StallFormData } from './StallActionsHandler';
@@ -32,6 +33,7 @@ export const useCreateStallHandler = (config: CreateStallConfig) => {
                 const response = await axios.post(url, payload);
                 const savedStall = response.data;
                 setSubmitSuccess(true);
+                toast.success(`Stall ${savedStall.stall_number} assigned successfully!`);
 
                 setDynamicStallMap((prevMap) => {
                     const updatedMap = new Map(prevMap);
@@ -104,6 +106,7 @@ export const useCreateStallHandler = (config: CreateStallConfig) => {
                 }
 
                 setSubmitError(message);
+                toast.error(message);
                 throw err;
             } finally {
                 setIsSubmitting(false);

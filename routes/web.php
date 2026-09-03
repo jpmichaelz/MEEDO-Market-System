@@ -187,9 +187,8 @@ Route::middleware(['auth', 'role:head'])->prefix('head')->name('head.')->group(f
     Route::delete('/users/{user_id}/force-delete', [DeleteUserController::class, 'forceDelete'])->name('users.force-delete');
 
     // Reports
-    Route::get('/reports', function () {
-        return Inertia::render('Head/Reports');
-    })->name('reports.index');
+    Route::get('/reports', [PaymentReportsController::class, 'index'])->name('reports.index');
+    Route::get('/reports/print-rcd', [PaymentReportsController::class, 'printRcd'])->name('reports.print-rcd');
 });
 
 // For Market Supervisor Routing
@@ -224,6 +223,7 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
 
     // Payments Reports and routing
     Route::get('payment-reports', [PaymentReportsController::class, 'index'])->name('payment-reports.index');
+    Route::get('payment-reports/print-rcd', [PaymentReportsController::class, 'printRcd'])->name('payment-reports.print-rcd');
 
     // Rent Bills (All)
     Route::get('rent-bills', [RentBillController::class, 'index'])->name('rent-bills.index');
@@ -321,6 +321,7 @@ Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name
         return Inertia::render('Revenue-clerk-collector/payment-transaction/QRCodeScanner');
     })->name('payment-transaction.scan-qr');
 
+    Route::get('/payment-transaction/next-or-number', [PaymentReceiptController::class, 'getNextOrNumber'])->name('payment-transaction.next-or-number');
     Route::get('/payment-transaction/{id}', function ($id) {
         return Inertia::render('Revenue-clerk-collector/payment-transaction/Show', ['id' => $id]);
     })->name('payment-transaction.show');

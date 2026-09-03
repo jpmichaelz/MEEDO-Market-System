@@ -66,7 +66,9 @@ function convertInteger(number: number): string {
     return '';
 }
 
-export function numberToWords(amount: number | string | null | undefined): string {
+export function numberToWords(
+    amount: number | string | null | undefined,
+): string {
     const num = typeof amount === 'string' ? parseFloat(amount) : (amount ?? 0);
     if (isNaN(num) || num <= 0) return 'ZERO PESOS ONLY';
 

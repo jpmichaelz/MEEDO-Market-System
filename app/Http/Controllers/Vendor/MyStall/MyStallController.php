@@ -4,20 +4,30 @@ namespace App\Http\Controllers\Vendor\MyStall;
 
 use App\Http\Controllers\Controller;
 use App\Models\Vendor;
+use App\Services\VendorQrCodeService;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
 class MyStallController extends Controller
 {
-    //
+    public function __construct(
+        private VendorQrCodeService $qrCodeService
+    ) {}
+
     public function index()
     {
         $user = Auth::user();
         $vendor = Vendor::where('user_id', $user->user_id)->first();
 
         $stallsData = [];
+        $qrCodeUrl = null;
 
         if ($vendor) {
+            $qrFileName = $this->qrCodeService->ensureQrCode($vendor);
+            if ($qrFileName) {
+                $qrCodeUrl = asset('storage/qrcodes/' . $qrFileName);
+            }
+
             $allRentals = $vendor->stallRentals()
                 ->with(['stall.section', 'stall.establishment', 'rentalBills'])
                 ->get();
@@ -51,10 +61,8 @@ class MyStallController extends Controller
 
         return Inertia::render('Vendor/Stall/MyStall', [
             'stalls' => $stallsData,
-            'qr_code' => $vendor && $vendor->qr_code
-                ? asset('storage/qrcodes/'.$vendor->qr_code)
-                : null,
-            'vendor_name' => $vendor ? trim($vendor->first_name.' '.$vendor->last_name) : '',
+            'qr_code' => $qrCodeUrl,
+            'vendor_name' => $vendor ? trim($vendor->first_name . ' ' . $vendor->last_name) : '',
         ]);
     }
 }

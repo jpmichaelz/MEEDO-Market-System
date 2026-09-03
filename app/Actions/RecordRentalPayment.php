@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Enums\RentalPaymentStatus;
+use App\Models\PaymentAllocation;
 use App\Models\RentalBill;
 use App\Models\RentalPayment;
 use App\Models\StallRental;
@@ -11,6 +12,7 @@ use App\Notifications\PaymentReceivedNotification;
 use App\Observers\Logs\RevenueClerkCollectorLogObserver;
 use App\Services\NavigationBadgeService;
 use App\Services\NotificationService;
+use App\Services\OfficialReceiptService;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -31,7 +33,8 @@ class RecordRentalPayment
         ?string $paymentTrackingNumber = null,
         ?string $paymentMethod = null,
         ?string $paymentDate = null,
-        ?string $idempotencyKey = null
+        ?string $idempotencyKey = null,
+        ?string $orNumber = null
     ): RentalPayment {
         return DB::transaction(function () use (
             $stallRental,
@@ -42,7 +45,8 @@ class RecordRentalPayment
             $paymentTrackingNumber,
             $paymentMethod,
             $paymentDate,
-            $idempotencyKey
+            $idempotencyKey,
+            $orNumber
         ) {
             // Concurrency Lock: Pessimistically lock the tenancy row to prevent double-click race conditions
             $lockedRental = StallRental::where('rental_id', $stallRental->rental_id)
@@ -59,6 +63,14 @@ class RecordRentalPayment
                 if ($existingPayment) {
                     throw new \Exception('This payment has already been processed.');
                 }
+            }
+
+            // Resolve OR Number
+            $effectiveOrNumber = ! empty($orNumber) ? trim($orNumber) : OfficialReceiptService::getNextOrNumber();
+
+            // Validate OR Number uniqueness
+            if (RentalPayment::where('or_number', $effectiveOrNumber)->exists()) {
+                throw new \Exception("Official Receipt Number '{$effectiveOrNumber}' has already been issued.");
             }
 
             $remainingAmount = $amount;
@@ -120,7 +132,8 @@ class RecordRentalPayment
                 'amount' => $amount,
                 'payment_date' => $paymentDate ?? now()->toDateString(),
                 'payment_method' => $paymentMethod ?? 'cash',
-                'payment_tracking_number' => $paymentTrackingNumber,
+                'payment_tracking_number' => $paymentTrackingNumber ?? $effectiveOrNumber,
+                'or_number' => $effectiveOrNumber,
                 'idempotency_key' => $idempotencyKey,
                 'notes' => $enrichedNotes,
                 'recorded_by' => $recordedBy?->user_id,
@@ -134,12 +147,42 @@ class RecordRentalPayment
                 $recordedBy
             );
 
+            // Apply payment across bills and generate PaymentAllocation records
             foreach ($billsToPay as $bill) {
                 if ($remainingAmount <= 0) {
                     break;
                 }
 
-                $remainingAmount = $this->applyPaymentToBill($bill, $remainingAmount);
+                $billRemaining = $bill->calculateRemainingBalance();
+                $monthLabel = Carbon::parse($bill->billing_month)->format('M Y');
+
+                if ($remainingAmount >= $billRemaining) {
+                    $allocatedAmount = $billRemaining;
+                    $allocationStatus = 'full';
+                    $bill->update([
+                        'amount_paid' => $bill->amount_due,
+                        'status' => 'paid',
+                    ]);
+                    $remainingAmount -= $billRemaining;
+                } else {
+                    $allocatedAmount = $remainingAmount;
+                    $allocationStatus = 'partial';
+                    $bill->update([
+                        'amount_paid' => $bill->amount_paid + $remainingAmount,
+                        'status' => 'partial',
+                    ]);
+                    $remainingAmount = 0;
+                }
+
+                PaymentAllocation::create([
+                    'payment_id' => $payment->payment_id,
+                    'bill_id' => $bill->bill_id,
+                    'charge_type' => 'monthly_rent',
+                    'amount_applied' => $allocatedAmount,
+                    'billing_period_label' => $monthLabel,
+                    'allocation_status' => $allocationStatus,
+                    'notes' => "Allocated to Bill #{$bill->bill_id} ({$monthLabel})",
+                ]);
             }
 
             $lockedRental->refresh();
@@ -261,33 +304,5 @@ class RecordRentalPayment
         }
 
         return $generatedBills;
-    }
-
-    /**
-     * Apply payment amount to a specific bill.
-     *
-     * @return float Remaining amount after payment
-     */
-    protected function applyPaymentToBill(RentalBill $bill, float $amount): float
-    {
-        $remainingBalance = $bill->calculateRemainingBalance();
-
-        if ($amount >= $remainingBalance) {
-            // Full payment for this bill
-            $bill->update([
-                'amount_paid' => $bill->amount_due,
-                'status' => 'paid',
-            ]);
-
-            return $amount - $remainingBalance;
-        } else {
-            // Partial payment
-            $bill->update([
-                'amount_paid' => $bill->amount_paid + $amount,
-                'status' => 'partial',
-            ]);
-
-            return 0;
-        }
     }
 }

@@ -1,8 +1,7 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { Html5Qrcode } from 'html5-qrcode';
 import {
     AlertTriangle,
-    ArrowRight,
     Building2,
     CheckCircle2,
     Clock,
@@ -13,6 +12,7 @@ import {
     UserCheck,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
 
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
@@ -51,37 +51,130 @@ function QRCodeScanner() {
     // Inline vendor payments state
     const [vendorPayments, setVendorPayments] = useState<Payment[]>([]);
     const [isFetchingPayments, setIsFetchingPayments] = useState(false);
-    const [hasPendingSecurityDeposit, setHasPendingSecurityDeposit] = useState(false);
+    const [hasPendingSecurityDeposit, setHasPendingSecurityDeposit] =
+        useState(false);
     const [resolvedVendorName, setResolvedVendorName] = useState<string>('');
 
     const scannerRef = useRef<Html5Qrcode | null>(null);
     const activeInvocationRef = useRef<number>(0);
     const lastInvalidQrRef = useRef<string | null>(null);
 
-    const fetchVendorPayments = useCallback(async (vendorId: number) => {
-        setIsFetchingPayments(true);
-        try {
-            const res = await fetch(`/rcc/vendors/${vendorId}/payments`, {
-                headers: {
-                    Accept: 'application/json',
-                },
-            });
-            if (res.ok) {
-                const data = await res.json();
-                setVendorPayments(data.payments || []);
-                setHasPendingSecurityDeposit(!!data.hasPendingSecurityDeposit);
-                if (data.vendor?.vendor_name) {
-                    setResolvedVendorName(data.vendor.vendor_name);
+    const fetchVendorPayments = useCallback(
+        async (vendorIdentifier: string | number) => {
+            setIsFetchingPayments(true);
+            try {
+                const encodedId = encodeURIComponent(
+                    String(vendorIdentifier).trim(),
+                );
+                const res = await fetch(`/rcc/vendors/${encodedId}/payments`, {
+                    headers: {
+                        Accept: 'application/json',
+                    },
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const payments: Payment[] = data.payments || [];
+                    setVendorPayments(payments);
+                    setHasPendingSecurityDeposit(
+                        !!data.hasPendingSecurityDeposit,
+                    );
+                    if (data.vendor?.vendor_name) {
+                        setResolvedVendorName(data.vendor.vendor_name);
+                    }
+                    if (data.vendor?.vendor_id) {
+                        setScannedVendor({
+                            vendor_id: data.vendor.vendor_id,
+                            vendor_name: data.vendor.vendor_name,
+                        });
+                    }
+
+                    setStatus('success');
+                    setError(null);
+                    setScanTime(
+                        new Date().toLocaleTimeString([], {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            second: '2-digit',
+                        }),
+                    );
+
+                    if (scannerRef.current?.isScanning) {
+                        scannerRef.current.stop().catch(() => {});
+                    }
+
+                    // Informative status feedback toasts
+                    if (
+                        data.hasPendingSecurityDeposit ||
+                        data.statusSummary === 'security_deposit_required'
+                    ) {
+                        toast.warning(
+                            'Vendor Verified: 1-month Security Deposit payment is pending collection.',
+                        );
+                    } else if (
+                        data.hasOverdue ||
+                        data.statusSummary === 'overdue'
+                    ) {
+                        toast.error(
+                            'Vendor Verified: Outstanding or overdue rental dues detected.',
+                        );
+                    } else if (
+                        data.isFullyPaid ||
+                        (payments.length > 0 &&
+                            payments.every(
+                                (p: Payment) =>
+                                    p.status === 'completed' ||
+                                    p.status === 'advance',
+                            ))
+                    ) {
+                        toast.success(
+                            'Vendor Verified: Account is in good standing! All current dues are paid.',
+                        );
+                    } else if (payments.length > 0) {
+                        toast.info(
+                            'Vendor Verified: Current monthly rental payment is pending collection.',
+                        );
+                    } else {
+                        toast.info(
+                            'Vendor Verified: This vendor has no active stall rental records yet.',
+                        );
+                    }
+                } else if (res.status === 404) {
+                    const errData = await res.json().catch(() => ({}));
+                    setScannedVendor(null);
+                    setResolvedVendorName('');
+                    setVendorPayments([]);
+                    setHasPendingSecurityDeposit(false);
+                    setStatus('idle');
+                    const errorMsg =
+                        errData.message ||
+                        `Vendor '${vendorIdentifier}' was not found in the database records. Please scan a valid registered vendor pass.`;
+                    setError(errorMsg);
+                    toast.error(errorMsg);
+                } else {
+                    setScannedVendor(null);
+                    setResolvedVendorName('');
+                    setVendorPayments([]);
+                    setStatus('idle');
+                    const errorMsg =
+                        'Failed to load vendor payment records. Please try scanning again.';
+                    setError(errorMsg);
+                    toast.error(errorMsg);
                 }
-            } else {
+            } catch {
+                setScannedVendor(null);
+                setResolvedVendorName('');
                 setVendorPayments([]);
+                setStatus('idle');
+                const errorMsg =
+                    'Network error while fetching vendor records. Please check your connection.';
+                setError(errorMsg);
+                toast.error(errorMsg);
+            } finally {
+                setIsFetchingPayments(false);
             }
-        } catch {
-            setVendorPayments([]);
-        } finally {
-            setIsFetchingPayments(false);
-        }
-    }, []);
+        },
+        [],
+    );
 
     // 1. Fetch cameras once on mount
     useEffect(() => {
@@ -137,23 +230,20 @@ function QRCodeScanner() {
                     return;
                 }
                 lastInvalidQrRef.current = null;
-                setScannedVendor(payload);
-                setResolvedVendorName(payload.vendor_name);
-                setScanTime(
-                    new Date().toLocaleTimeString([], {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        second: '2-digit',
-                    }),
-                );
-                setStatus('success');
-                setError(null);
 
-                fetchVendorPayments(payload.vendor_id);
-
-                if (scanner.isScanning) {
-                    scanner.stop().catch(() => {});
+                // Mobile Haptic Vibration Feedback (only if supported and user has interacted)
+                if (
+                    typeof window !== 'undefined' &&
+                    'vibrate' in navigator &&
+                    typeof navigator.vibrate === 'function'
+                ) {
+                    try {
+                        navigator.vibrate([40, 60, 40]);
+                    } catch {}
                 }
+
+                setError(null);
+                fetchVendorPayments(payload.vendor_id);
             };
 
             const config = {
@@ -245,8 +335,8 @@ function QRCodeScanner() {
         <>
             <Head title="Scan Stall QR" />
 
-            <div className="p-2 sm:p-3 lg:p-4 pb-8 sm:pb-10 lg:pb-12 bg-slate-100 dark:bg-gray-900 transition-colors duration-300 min-h-[calc(100vh-4rem)] space-y-5">
-                <div className="mx-auto max-w-[1600px]">
+            <div className="p-3 sm:p-4 lg:p-6 pb-24 sm:pb-32 lg:pb-36 bg-slate-100 dark:bg-gray-900 transition-colors duration-300 min-h-[calc(100vh-4rem)] space-y-5">
+                <div className="mx-auto max-w-[1400px]">
                     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[340px_1fr]">
                         {/* LEFT COLUMN: Controls & Header Panel */}
                         <div className="space-y-4">
@@ -260,7 +350,8 @@ function QRCodeScanner() {
                                             Stall QR Scanner
                                         </h1>
                                         <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 leading-relaxed">
-                                            Position vendor QR code in the camera frame
+                                            Position vendor QR code in the
+                                            camera frame
                                         </p>
                                     </div>
                                 </div>
@@ -357,14 +448,18 @@ function QRCodeScanner() {
                                         <div className="min-w-0">
                                             <div className="flex items-center gap-1.5 truncate">
                                                 <h2 className="text-base font-bold text-gray-900 dark:text-white truncate">
-                                                    {resolvedVendorName || scannedVendor.vendor_name}
+                                                    {resolvedVendorName ||
+                                                        scannedVendor.vendor_name}
                                                 </h2>
                                                 <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                                             </div>
 
                                             <div className="mt-1 flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
                                                 <span className="font-mono bg-white dark:bg-gray-800 px-2 py-0.5 rounded border border-gray-200 dark:border-gray-700">
-                                                    ID: #{scannedVendor.vendor_id}
+                                                    {typeof scannedVendor.vendor_id ===
+                                                    'number'
+                                                        ? `ID: #${scannedVendor.vendor_id}`
+                                                        : `Vendor: ${scannedVendor.vendor_id}`}
                                                 </span>
                                                 <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300 font-medium">
                                                     <UserCheck className="h-3.5 w-3.5" />
@@ -378,7 +473,9 @@ function QRCodeScanner() {
                                         <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 text-xs text-amber-800 dark:text-amber-300 font-medium flex items-center gap-2">
                                             <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
                                             <span>
-                                                Mandatory Security Deposit is pending. Deposit must be paid first before rental payments.
+                                                Mandatory Security Deposit is
+                                                pending. Deposit must be paid
+                                                first before rental payments.
                                             </span>
                                         </div>
                                     )}
@@ -412,7 +509,7 @@ function QRCodeScanner() {
 
                         {/* RIGHT COLUMN: Extra Large Scanner Viewport */}
                         <div className="relative overflow-hidden rounded-3xl border border-gray-200 bg-black shadow-lg dark:border-gray-800">
-                            <div className="relative h-[480px] sm:h-[580px] lg:h-[620px] w-full">
+                            <div className="relative h-[360px] sm:h-[500px] lg:h-[600px] w-full">
                                 <div
                                     id="qr-reader"
                                     className="h-full w-full overflow-hidden rounded-3xl [&_video]:w-full [&_video]:h-full [&_video]:object-cover"
@@ -420,19 +517,19 @@ function QRCodeScanner() {
 
                                 {/* Viewfinder Target */}
                                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                                    <div className="relative h-[260px] w-[260px] sm:h-[320px] sm:w-[320px] rounded-3xl border border-white/30">
+                                    <div className="relative h-[220px] w-[220px] sm:h-[300px] sm:w-[300px] rounded-3xl border border-white/30">
                                         {/* Corner Frame Accents */}
-                                        <span className="absolute -top-0.5 -left-0.5 h-8 w-8 border-t-4 border-l-4 border-emerald-500 rounded-tl-xl" />
-                                        <span className="absolute -top-0.5 -right-0.5 h-8 w-8 border-t-4 border-r-4 border-emerald-500 rounded-tr-xl" />
-                                        <span className="absolute -bottom-0.5 -left-0.5 h-8 w-8 border-b-4 border-l-4 border-emerald-500 rounded-bl-xl" />
-                                        <span className="absolute -bottom-0.5 -right-0.5 h-8 w-8 border-b-4 border-r-4 border-emerald-500 rounded-br-xl" />
+                                        <span className="absolute -top-0.5 -left-0.5 h-7 w-7 sm:h-8 sm:w-8 border-t-4 border-l-4 border-emerald-500 rounded-tl-xl" />
+                                        <span className="absolute -top-0.5 -right-0.5 h-7 w-7 sm:h-8 sm:w-8 border-t-4 border-r-4 border-emerald-500 rounded-tr-xl" />
+                                        <span className="absolute -bottom-0.5 -left-0.5 h-7 w-7 sm:h-8 sm:w-8 border-b-4 border-l-4 border-emerald-500 rounded-bl-xl" />
+                                        <span className="absolute -bottom-0.5 -right-0.5 h-7 w-7 sm:h-8 sm:w-8 border-b-4 border-r-4 border-emerald-500 rounded-br-xl" />
 
                                         {/* Subtle Center Icon */}
                                         {!scannedVendor &&
                                             status === 'scanning' && (
                                                 <div className="absolute inset-0 flex items-center justify-center">
-                                                    <div className="relative flex h-24 w-24 items-center justify-center rounded-full border border-white/20 bg-black/20 backdrop-blur-xs">
-                                                        <QrCode className="h-10 w-10 text-white/80" />
+                                                    <div className="relative flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-full border border-white/20 bg-black/20 backdrop-blur-xs">
+                                                        <QrCode className="h-8 w-8 sm:h-10 sm:w-10 text-white/80" />
                                                         <div className="absolute inset-0 animate-ping rounded-full border border-emerald-400/30" />
                                                     </div>
                                                 </div>
@@ -445,9 +542,9 @@ function QRCodeScanner() {
                                 </div>
 
                                 {/* Subtitle Helper */}
-                                <div className="pointer-events-none absolute bottom-4 left-1/2 w-full -translate-x-1/2 px-4 text-center">
-                                    <p className="text-xs font-semibold text-white/90 drop-shadow-sm tracking-wide bg-black/30 px-3 py-1 rounded-full inline-block backdrop-blur-xs">
-                                        Hold QR code steady inside the target frame
+                                <div className="pointer-events-none absolute bottom-3 sm:bottom-4 left-1/2 w-full -translate-x-1/2 px-4 text-center">
+                                    <p className="text-[11px] sm:text-xs font-semibold text-white/90 drop-shadow-sm tracking-wide bg-black/40 px-3 py-1 rounded-full inline-block backdrop-blur-xs">
+                                        Hold QR code steady inside the frame
                                     </p>
                                 </div>
 
@@ -474,21 +571,121 @@ function QRCodeScanner() {
                     {/* INLINE SCANNED VENDOR TRANSACTIONS SECTION */}
                     {scannedVendor && (
                         <div className="mt-6 rounded-2xl bg-white dark:bg-gray-800 p-4 sm:p-5 border border-gray-200 dark:border-gray-700 shadow-sm space-y-4">
-                            <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-700/60 pb-3">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 dark:border-gray-700/60 pb-3">
                                 <div>
                                     <h2 className="text-base font-bold text-gray-900 dark:text-white">
-                                        Payment Records for {resolvedVendorName || scannedVendor.vendor_name}
+                                        Payment Records for{' '}
+                                        {resolvedVendorName ||
+                                            scannedVendor.vendor_name}
                                     </h2>
                                     <p className="text-xs text-gray-500 dark:text-gray-400">
-                                        Recorded stall rentals and active payment statuses
+                                        Recorded stall rentals and active
+                                        payment statuses
                                     </p>
                                 </div>
+
+                                <button
+                                    type="button"
+                                    onClick={handleRescan}
+                                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3.5 py-1.5 text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 shadow-2xs cursor-pointer transition-colors"
+                                >
+                                    <RefreshCw className="h-3.5 w-3.5" />
+                                    Scan Next Vendor
+                                </button>
                             </div>
+
+                            {/* ACCOUNT STATUS HERO BANNER (MOBILE-OPTIMIZED) */}
+                            {!isFetchingPayments &&
+                                vendorPayments.length > 0 && (
+                                    <>
+                                        {/* State 1: All Dues Paid / In Good Standing (e.g. Biano) */}
+                                        {!hasPendingSecurityDeposit &&
+                                            vendorPayments.every(
+                                                (p) =>
+                                                    p.status === 'completed' ||
+                                                    p.status === 'advance',
+                                            ) && (
+                                                <div className="rounded-2xl border border-emerald-200/90 dark:border-emerald-900/60 bg-gradient-to-br from-emerald-50/90 to-teal-50/50 dark:from-emerald-950/40 dark:to-teal-950/20 p-4 sm:p-5 space-y-3 shadow-xs">
+                                                    <div className="flex items-start gap-3">
+                                                        <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs shrink-0 mt-0.5">
+                                                            <CheckCircle2 className="h-6 w-6" />
+                                                        </div>
+                                                        <div className="space-y-1 min-w-0 flex-1">
+                                                            <div className="flex flex-wrap items-center gap-2">
+                                                                <h3 className="text-sm sm:text-base font-bold text-emerald-900 dark:text-emerald-100">
+                                                                    Account in
+                                                                    Good
+                                                                    Standing
+                                                                </h3>
+                                                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700">
+                                                                    All Paid Up
+                                                                </span>
+                                                            </div>
+                                                            <p className="text-xs text-emerald-800/90 dark:text-emerald-300/90 leading-relaxed">
+                                                                This vendor has
+                                                                no outstanding
+                                                                or overdue
+                                                                balances for the
+                                                                current period.
+                                                            </p>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1 border-t border-emerald-200/60 dark:border-emerald-900/40">
+                                                        <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium flex-1">
+                                                            Would the vendor
+                                                            like to pay upcoming
+                                                            rent in advance?
+                                                        </p>
+                                                        <div className="flex items-center gap-2">
+                                                            <button
+                                                                type="button"
+                                                                onClick={
+                                                                    handleRescan
+                                                                }
+                                                                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-emerald-300 dark:border-emerald-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 shadow-2xs transition-colors cursor-pointer"
+                                                            >
+                                                                <RefreshCw className="h-3.5 w-3.5" />
+                                                                Done / Scan Next
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                        {/* State 2: Mandatory Security Deposit Required */}
+                                        {hasPendingSecurityDeposit && (
+                                            <div className="rounded-2xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/90 dark:bg-amber-950/30 p-4 sm:p-5 space-y-3 shadow-xs">
+                                                <div className="flex items-start gap-3">
+                                                    <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-amber-500 text-white shadow-xs shrink-0 mt-0.5">
+                                                        <AlertTriangle className="h-6 w-6" />
+                                                    </div>
+                                                    <div className="space-y-1 min-w-0 flex-1">
+                                                        <h3 className="text-sm sm:text-base font-bold text-amber-900 dark:text-amber-100">
+                                                            Security Deposit
+                                                            Required
+                                                        </h3>
+                                                        <p className="text-xs text-amber-800 dark:text-amber-300/90 leading-relaxed">
+                                                            This is a pending
+                                                            stall tenancy. The
+                                                            1-month advance
+                                                            security deposit
+                                                            must be collected to
+                                                            activate the stall.
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </>
+                                )}
 
                             <PaymentTransactionList
                                 payments={vendorPayments}
                                 loading={isFetchingPayments}
-                                hasPendingSecurityDeposit={hasPendingSecurityDeposit}
+                                hasPendingSecurityDeposit={
+                                    hasPendingSecurityDeposit
+                                }
                                 onScanNext={handleRescan}
                                 autoOpenFirstOnLoad={true}
                                 onPaymentRecorded={() => {

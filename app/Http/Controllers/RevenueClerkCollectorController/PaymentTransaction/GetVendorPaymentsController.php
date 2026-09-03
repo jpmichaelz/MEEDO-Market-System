@@ -16,31 +16,123 @@ class GetVendorPaymentsController extends Controller
      */
     public function __invoke($vendorId): JsonResponse
     {
-        $vendor = Vendor::where('vendor_id', $vendorId)
-            ->with([
-                'user',
-                'stallRentals' => function ($query) {
-                    $query->whereIn('rental_status', ['active', 'pending'])
-                        ->with([
-                            'stall.section',
-                            'rentalBills',
-                            'rentalPayments' => function ($pq) {
-                                $pq->with('recordedBy');
-                            },
-                        ]);
-                },
-            ])->first();
+        $identifier = trim(urldecode((string) $vendorId));
 
-        if (! $vendor) {
+        if (empty($identifier)) {
             return response()->json([
                 'vendor' => null,
                 'payments' => [],
                 'hasPendingSecurityDeposit' => false,
+                'message' => 'Empty vendor identifier provided.',
+            ], 400);
+        }
+
+        // Clean common prefixes (e.g. "vendor_1.svg" -> 1, "VND-000002" -> 2, "vendor-1" -> 1)
+        $cleanNumericId = null;
+        if (preg_match('/^(?:vendor[_-]?|vnd[_-]?|rnt[_-]?)0*(\d+)(?:\.svg)?$/i', $identifier, $matches)) {
+            $cleanNumericId = (int) $matches[1];
+        } elseif (is_numeric($identifier)) {
+            $cleanNumericId = (int) $identifier;
+        }
+
+        $baseQuery = Vendor::with([
+            'user',
+            'stallRentals' => function ($query) {
+                $query->whereIn('rental_status', ['active', 'pending'])
+                    ->with([
+                        'stall.section',
+                        'stall.establishment',
+                        'rentalBills',
+                        'rentalPayments' => function ($pq) {
+                            $pq->with('recordedBy');
+                        },
+                    ]);
+            },
+        ]);
+
+        $vendor = null;
+
+        // 1. Primary lookup: By numeric vendor_id
+        if ($cleanNumericId !== null) {
+            $vendor = (clone $baseQuery)->where('vendor_id', $cleanNumericId)->first();
+        }
+
+        // 2. Secondary lookup: By numeric user_id
+        if (! $vendor && $cleanNumericId !== null) {
+            $vendor = (clone $baseQuery)->where('user_id', $cleanNumericId)->first();
+        }
+
+        // 3. Lookup by username
+        if (! $vendor) {
+            $vendor = (clone $baseQuery)->whereHas('user', function ($uq) use ($identifier) {
+                $uq->where('username', $identifier);
+            })->first();
+        }
+
+        // 4. Lookup by email
+        if (! $vendor) {
+            $vendor = (clone $baseQuery)->where('email', $identifier)->first();
+        }
+
+        // 5. Lookup by qr_code filename or qr_value contents
+        if (! $vendor) {
+            $vendor = (clone $baseQuery)
+                ->where('qr_code', $identifier)
+                ->orWhere('qr_code', 'vendor_' . $identifier . '.svg')
+                ->orWhere('qr_value', 'like', '%"vendor_id":' . $cleanNumericId . '%')
+                ->orWhere('qr_value', 'like', '%"username":"' . $identifier . '"%')
+                ->first();
+        }
+
+        // 6. Lookup by stall number
+        if (! $vendor) {
+            $vendor = (clone $baseQuery)->whereHas('stallRentals', function ($rq) use ($identifier) {
+                $rq->whereHas('stall', function ($sq) use ($identifier) {
+                    $sq->where('stall_number', $identifier);
+                });
+            })->first();
+        }
+
+        // 7. Lookup by rental reference ID
+        if (! $vendor && $cleanNumericId !== null) {
+            $vendor = (clone $baseQuery)->whereHas('stallRentals', function ($rq) use ($cleanNumericId) {
+                $rq->where('rental_id', $cleanNumericId);
+            })->first();
+        }
+
+        // 8. Lookup by contact number
+        if (! $vendor) {
+            $vendor = (clone $baseQuery)->where('contact_number', $identifier)->first();
+        }
+
+        // Check if vendor exists in trashed/archived state
+        if (! $vendor) {
+            $archivedVendor = Vendor::onlyTrashed()
+                ->where('vendor_id', $cleanNumericId)
+                ->orWhere('user_id', $cleanNumericId)
+                ->first();
+
+            if ($archivedVendor) {
+                return response()->json([
+                    'vendor' => null,
+                    'payments' => [],
+                    'hasPendingSecurityDeposit' => false,
+                    'message' => "Vendor record (#{$archivedVendor->vendor_id}) is archived / inactive.",
+                ], 404);
+            }
+
+            return response()->json([
+                'vendor' => null,
+                'payments' => [],
+                'hasPendingSecurityDeposit' => false,
+                'message' => "Vendor identifier '{$identifier}' was not found in the records.",
             ], 404);
         }
 
         $report = [];
         $hasPendingSecurityDeposit = false;
+        $hasOverdue = false;
+        $totalBalance = 0.0;
 
         foreach ($vendor->stallRentals as $rental) {
             $formatted = $this->formatRentalReportItem($rental, $vendor);
@@ -49,12 +141,35 @@ class GetVendorPaymentsController extends Controller
             if ($formatted['isPendingDeposit']) {
                 $hasPendingSecurityDeposit = true;
             }
+
+            if ($formatted['paymentStatus'] === 'overdue') {
+                $hasOverdue = true;
+            }
+
+            $totalBalance += (float) ($formatted['item']['balance'] ?? 0);
+        }
+
+        $isFullyPaid = count($report) > 0 && ! $hasPendingSecurityDeposit && ! $hasOverdue && collect($report)->every(
+            fn($p) => in_array($p['status'], ['completed', 'advance'])
+        );
+
+        $statusSummary = 'no_rentals';
+        if ($hasPendingSecurityDeposit) {
+            $statusSummary = 'security_deposit_required';
+        } elseif ($hasOverdue) {
+            $statusSummary = 'overdue';
+        } elseif ($isFullyPaid) {
+            $statusSummary = 'good_standing';
+        } elseif (count($report) > 0) {
+            $statusSummary = 'pending_payment';
         }
 
         return response()->json([
             'vendor' => [
                 'vendor_id' => $vendor->vendor_id,
-                'vendor_name' => $vendor->first_name.' '.$vendor->last_name,
+                'user_id' => $vendor->user_id,
+                'vendor_name' => trim($vendor->first_name . ' ' . $vendor->last_name) ?: ($vendor->user?->username ?? 'Vendor'),
+                'username' => $vendor->user?->username ?? null,
                 'email' => $vendor->email,
                 'contact_number' => $vendor->contact_number,
                 'account_status' => $vendor->account_status,
@@ -62,6 +177,10 @@ class GetVendorPaymentsController extends Controller
             ],
             'payments' => $report,
             'hasPendingSecurityDeposit' => $hasPendingSecurityDeposit,
+            'hasOverdue' => $hasOverdue,
+            'isFullyPaid' => $isFullyPaid,
+            'totalBalance' => $totalBalance,
+            'statusSummary' => $statusSummary,
         ]);
     }
 }

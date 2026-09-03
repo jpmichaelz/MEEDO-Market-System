@@ -5,7 +5,7 @@ import type { AuthLayoutProps } from '@/types';
 
 export default function AuthSplitLayout({ children, title }: AuthLayoutProps) {
     return (
-        <main className="flex min-h-screen flex-col lg:flex-row overflow-hidden relative">
+        <main className="flex min-h-[100dvh] flex-col lg:flex-row overflow-x-hidden relative">
             {/* Top-Left Back Button with Bluish Background */}
             <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-20 animate-in fade-in duration-200">
                 <Link
@@ -17,20 +17,23 @@ export default function AuthSplitLayout({ children, title }: AuthLayoutProps) {
                 </Link>
             </div>
 
-            {/* Left Panel - Soft Gray/Background with Form */}
-            <section className="w-full lg:w-1/2 bg-background flex items-center justify-center px-3 py-4 sm:px-6 sm:py-6 relative">
-                <div className="w-full max-w-lg">
-                    <div className="text-center mb-3.5 sm:mb-4 flex flex-col items-center">
+            {/* Left Panel - Compact Header & Form Container */}
+            <section className="w-full lg:w-1/2 bg-background flex flex-col justify-start pt-10 pb-6 px-4 sm:pt-7 sm:pb-8 sm:px-6 relative min-h-[100dvh]">
+                <div className="w-full max-w-md mx-auto flex flex-col">
+                    {/* Compact Header */}
+                    <div className="text-center mb-3 sm:mb-4 flex flex-col items-center shrink-0">
                         <img
                             src="/Images/Logo.png"
                             alt="Meedo Logo"
-                            className="relative max-w-24 sm:max-w-26 mb-2"
+                            className="relative max-w-[76px] sm:max-w-[88px] mb-1.5 object-contain"
                         />
-                        <h1 className="text-gray-900 dark:text-white text-lg sm:text-xl font-bold tracking-tight">
+                        <h1 className="text-gray-900 dark:text-white text-base sm:text-lg font-bold tracking-tight">
                             {title || 'Create your account to get started'}
                         </h1>
                     </div>
-                    <div className="space-y-0">{children}</div>
+
+                    {/* Form Body */}
+                    <div className="w-full">{children}</div>
                 </div>
             </section>
 

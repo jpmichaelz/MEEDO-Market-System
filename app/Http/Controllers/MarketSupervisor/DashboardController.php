@@ -4,6 +4,7 @@ namespace App\Http\Controllers\MarketSupervisor;
 
 use App\Http\Controllers\Controller;
 use App\Models\RentalApplication;
+use App\Models\StallRental;
 use App\Models\Vendor;
 use App\Services\Cache\DashboardCacheService;
 use Illuminate\Support\Collection;
@@ -20,7 +21,7 @@ class DashboardController extends Controller
     }
 
     /**
-     * Get consolidated pending rental and LOI applications.
+     * Get consolidated pending rental, LOI, and contract termination applications.
      */
     private function getPendingApplications(): Collection
     {
@@ -45,7 +46,8 @@ class DashboardController extends Controller
                     'application_id' => $application->application_id,
                     'application_type' => 'rental',
                     'application_status' => $application->application_status,
-                    'submitted_at' => $application->submitted_at->format('M d, Y'),
+                    'submitted_at' => $application->submitted_at ? $application->submitted_at->format('M d, Y') : 'N/A',
+                    'raw_submitted_at' => $application->submitted_at,
                     'vendor_name' => $application->vendor ? ($application->vendor->first_name.' '.$application->vendor->last_name) : 'N/A',
                     'stall_number' => $application->stall?->stall_number ?? 'N/A',
                     'stall_establishment' => $application->stall?->establishment?->name ?? 'N/A',
@@ -68,7 +70,8 @@ class DashboardController extends Controller
                     'application_id' => $vendor->vendor_id,
                     'application_type' => 'loi',
                     'application_status' => 'pending',
-                    'submitted_at' => $vendor->created_at->format('M d, Y'),
+                    'submitted_at' => $vendor->created_at ? $vendor->created_at->format('M d, Y') : 'N/A',
+                    'raw_submitted_at' => $vendor->created_at,
                     'vendor_name' => $vendor->first_name.' '.$vendor->last_name,
                     'stall_number' => 'N/A',
                     'stall_establishment' => 'Letter of Intent',
@@ -77,8 +80,37 @@ class DashboardController extends Controller
                 ];
             });
 
-        return $pendingApplications->concat($pendingLois)
-            ->sortByDesc('submitted_at')
+        // Get pending contract termination requests (limit 4)
+        $pendingTerminations = StallRental::with(['vendor.user', 'stall.establishment'])
+            ->where('termination_request_status', 'pending')
+            ->orderBy('termination_requested_at', 'desc')
+            ->limit(4)
+            ->get()
+            ->map(function (StallRental $rental) {
+                $vendorName = trim(($rental->vendor?->first_name ?? '').' '.($rental->vendor?->last_name ?? ''))
+                    ?: ($rental->vendor?->user?->name ?? 'Vendor');
+
+                $submittedDate = $rental->termination_requested_at ?? $rental->updated_at;
+
+                return [
+                    'application_id' => $rental->rental_id,
+                    'application_type' => 'contract_termination',
+                    'application_status' => 'pending',
+                    'submitted_at' => $submittedDate ? $submittedDate->format('M d, Y') : 'N/A',
+                    'raw_submitted_at' => $submittedDate,
+                    'vendor_name' => $vendorName,
+                    'stall_number' => $rental->stall?->stall_number ?? 'N/A',
+                    'stall_establishment' => $rental->stall?->establishment?->name ?? 'N/A',
+                    'has_conflict' => false,
+                    'competing_count' => 1,
+                    'termination_reason' => $rental->termination_reason ?? 'voluntary',
+                ];
+            });
+
+        return $pendingApplications
+            ->concat($pendingLois)
+            ->concat($pendingTerminations)
+            ->sortByDesc('raw_submitted_at')
             ->values();
     }
 }

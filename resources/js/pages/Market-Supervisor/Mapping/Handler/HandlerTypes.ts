@@ -1,48 +1,57 @@
-import type { ReactZoomPanPinchContentRef } from 'react-zoom-pan-pinch';
+import React from 'react';
 import type { BulkEditFormData, Stall } from '../types';
-import type { StallFormData } from './StallActionsHandler';
 
-/** Shared styling actions used by multiple handlers */
+/** Shared SVG element refs */
+export interface SvgElementRefs {
+    svgElements: React.RefObject<Map<string, Element>>;
+}
+
+/** Stall visual styling actions */
 export interface StallStylingActions {
     applyStallStyling: (
-        el: Element,
-        svgPath: string,
-        stallNumber?: string,
+        rect: SVGRectElement,
+        statusPath: string,
+        stallNumber: string,
     ) => void;
     getStallStatusPath: (status: string, isOccupied: boolean) => string;
 }
 
-/** SVG Interaction Handler config */
-export interface SvgInteractionConfig {
-    refs: {
-        map: React.RefObject<HTMLDivElement | null>;
-        svgElements: React.RefObject<Map<string, Element> | null>;
-        stallMap: React.RefObject<Map<string, Stall>>;
-        occupiedSet: React.RefObject<Set<string>>;
-        isBulkEditMode: React.RefObject<boolean>;
-        transformRef?: React.RefObject<ReactZoomPanPinchContentRef | null>;
-    };
+/** Update Stall Handler config */
+export interface UpdateStallConfig {
     data: {
-        currentEstablishment: string;
-        minScale?: number;
-        maxScale?: number;
+        stallMap: Map<string, Stall>;
     };
     actions: {
-        clearSelection: () => void;
-        toggleStallSelection: (svgCellId: string) => void;
-        setMarkerPos: (pos: { x: number; y: number } | null) => void;
-        setSelectedStall: (stall: string | null) => void;
-        setIsDrawerOpen: (open: boolean) => void;
-        setSelectedStallData: (data: Stall | null) => void;
-        setFormData: (
-            data: StallFormData | ((prev: StallFormData) => StallFormData),
+        setIsSubmitting: (submitting: boolean) => void;
+        setSubmitError: (error: string | null) => void;
+        setSubmitSuccess: (success: boolean) => void;
+        setDynamicStallMap: (
+            map:
+                | Map<string, Stall>
+                | ((prev: Map<string, Stall>) => Map<string, Stall>),
         ) => void;
-        setIsEditMode: (edit: boolean) => void;
-        getAutoSectionId: (establishment: string) => number | null;
-        setHoveredCellId?: (id: string | null) => void;
-        setHoverPosition?: (pos: { x: number; y: number } | null) => void;
+        setOccupiedStalls: (
+            stalls: string[] | ((prev: string[]) => string[]),
+        ) => void;
     };
+    refs: SvgElementRefs;
     styling: StallStylingActions;
+}
+
+/** Stall Actions Handler config */
+export interface StallActionsConfig {
+    data: {
+        stallMap: Map<string, Stall>;
+        currentEstablishment: string;
+        selectedStallData: Stall | null;
+    };
+    actions: {
+        setIsFetchingStall: (fetching: boolean) => void;
+        setSubmitError: (error: string | null) => void;
+        setIsSubmitting: (submitting: boolean) => void;
+        setSubmitSuccess: (success: boolean) => void;
+        setFormData: (data: any) => void;
+    };
 }
 
 /** Bulk Actions Handler config */
@@ -55,6 +64,7 @@ export interface BulkActionsConfig {
         setBulkSubmitError: (error: string | null) => void;
         setBulkSubmitSuccess: (success: boolean) => void;
         setIsBulkEditModalOpen: (open: boolean) => void;
+        setIsAssignStallsModalOpen?: (open: boolean) => void;
         setIsBulkEditMode: (mode: boolean) => void;
         setBulkFormData: (
             data:
@@ -62,6 +72,14 @@ export interface BulkActionsConfig {
                 | ((prev: BulkEditFormData) => BulkEditFormData),
         ) => void;
         setIsBulkSubmitting: (submitting: boolean) => void;
+        setDynamicStallMap: (
+            map:
+                | Map<string, Stall>
+                | ((prev: Map<string, Stall>) => Map<string, Stall>),
+        ) => void;
+        setOccupiedStalls: (
+            stalls: string[] | ((prev: string[]) => string[]),
+        ) => void;
     };
     refs: {
         svgElements: React.RefObject<Map<string, Element>>;
@@ -84,33 +102,34 @@ export interface CreateStallConfig {
             stalls: string[] | ((prev: string[]) => string[]),
         ) => void;
     };
-    refs: {
-        svgElements: React.MutableRefObject<Map<string, Element>>;
-    };
+    refs: SvgElementRefs;
     styling: StallStylingActions;
 }
 
-/** Update Stall Handler config */
-export interface UpdateStallConfig extends CreateStallConfig {
-    data: {
-        stallMap: Map<string, Stall>;
+/** SVG Interaction Handler config */
+export interface SvgInteractionConfig {
+    refs: {
+        map: React.RefObject<HTMLDivElement | null>;
+        svgElements: React.RefObject<Map<string, Element>>;
+        stallMap: React.RefObject<Map<string, Stall>>;
+        occupiedSet: React.RefObject<Set<string>>;
+        isBulkEditMode: React.RefObject<boolean>;
     };
-}
-
-/** Stall Actions Handler config */
-export interface StallActionsConfig {
     data: {
-        stallMap: Map<string, Stall>;
         currentEstablishment: string;
-        selectedStallData: Stall | null;
     };
     actions: {
-        setIsFetchingStall: (fetching: boolean) => void;
-        setSubmitError: (error: string | null) => void;
-        setIsSubmitting: (submitting: boolean) => void;
-        setSubmitSuccess: (success: boolean) => void;
-        setFormData: (
-            data: StallFormData | ((prev: StallFormData) => StallFormData),
-        ) => void;
+        clearSelection: () => void;
+        toggleStallSelection: (svgCellId: string) => void;
+        setMarkerPos: (pos: any) => void;
+        setSelectedStall: (stall: string | null) => void;
+        setIsDrawerOpen: (open: boolean) => void;
+        setSelectedStallData: (stall: Stall | null) => void;
+        setFormData: (data: any) => void;
+        setIsEditMode: (mode: boolean) => void;
+        getAutoSectionId: (establishment: string) => number | null;
+        setHoveredCellId: (id: string | null) => void;
+        setHoverPosition: (pos: any) => void;
     };
+    styling: StallStylingActions;
 }

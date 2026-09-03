@@ -1,6 +1,4 @@
 // Components
-import { Form, Head } from '@inertiajs/react';
-import { Mail } from 'lucide-react';
 import PasswordResetProcessing from '@/components/auth/ResetPassword/PasswordResetProcessing';
 import PasswordResetSuccess from '@/components/auth/ResetPassword/PasswordResetSuccess';
 import InputError from '@/components/input-error';
@@ -11,6 +9,8 @@ import { Label } from '@/components/ui/label';
 import AuthLayout from '@/layouts/auth-layout';
 import { login } from '@/routes';
 import { email } from '@/routes/password';
+import { Form, Head } from '@inertiajs/react';
+import { Mail } from 'lucide-react';
 
 export default function ForgotPassword({ status }: { status?: string }) {
     const isSuccess = !!status;

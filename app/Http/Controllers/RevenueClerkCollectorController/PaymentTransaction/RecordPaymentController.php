@@ -31,7 +31,8 @@ class RecordPaymentController extends Controller
                 $request->payment_tracking_number,
                 $request->payment_method,
                 $request->payment_date,
-                $request->idempotency_key
+                $request->idempotency_key,
+                $request->or_number
             );
         } catch (\Exception $e) {
             return back()

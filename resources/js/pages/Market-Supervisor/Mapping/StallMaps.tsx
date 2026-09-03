@@ -4,6 +4,7 @@ import type { ReactZoomPanPinchContentRef } from 'react-zoom-pan-pinch';
 
 import { useSidebar } from '@/components/ui/sidebar';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
+import AssignStallsModal from './components/AssignStallsModal';
 import BulkEditDrawer from './components/BulkEditDrawer';
 import Drawer from './components/Drawer';
 import DrawerForm from './components/DrawerForm';
@@ -13,7 +14,11 @@ import MapTooltip from './components/MapTooltip';
 import OccupancySummaryBar from './components/OccupancySummaryBar';
 import StallDrawer from './components/StallDrawer';
 import { useStallMapping } from './hooks/useStallMapping';
-import type { Section, Stall } from './types';
+import type {
+    BulkAssignStallsFormData,
+    Section,
+    Stall,
+} from './types';
 import { ESTABLISHMENT_MAPS, ESTABLISHMENT_SVG_DIMENSIONS } from './types';
 
 const breadcrumbs = [
@@ -154,6 +159,7 @@ export default function StallMap({
         isBulkEditMode,
         selectedStalls,
         isBulkEditModalOpen,
+        isAssignStallsModalOpen,
         bulkFormData,
         isBulkSubmitting,
         bulkSubmitError,
@@ -173,6 +179,8 @@ export default function StallMap({
         handleBulkFormChange,
         handleBulkFormSubmit,
         setIsBulkEditModalOpen,
+        setIsAssignStallsModalOpen,
+        saveBulkAssignStalls,
     } = useStallMapping({
         initialStalls: filteredStalls,
         currentEstablishment: selectedEstablishment,
@@ -243,43 +251,58 @@ export default function StallMap({
             if (!rect) return;
 
             const stallData = stallMap.get(id);
+            const isAssigned = Boolean(stallData && stallData.stall_number);
+
             const stallNum =
-                stallData?.stall_number.toLowerCase() || id.toLowerCase();
+                stallData?.stall_number.toLowerCase() || '';
             const vendorName = stallData?.vendor?.name?.toLowerCase() || '';
             const businessName =
                 stallData?.vendor?.business_name?.toLowerCase() || '';
 
             const isMatchSearch =
                 !query ||
-                stallNum.includes(query) ||
-                vendorName.includes(query) ||
-                businessName.includes(query);
+                (isAssigned &&
+                    (stallNum.includes(query) ||
+                        vendorName.includes(query) ||
+                        businessName.includes(query)));
 
             const isOccupied =
-                occupiedSet.has(id) || stallData?.status === 'occupied';
-            const effectiveStatus = isOccupied
-                ? 'occupied'
-                : stallData?.status || 'available';
+                isAssigned &&
+                (stallData?.status === 'occupied' || occupiedSet.has(id));
+
+            const effectiveStatus = !isAssigned
+                ? null
+                : isOccupied
+                  ? 'occupied'
+                  : stallData?.status || 'available';
 
             const isMatchStatus =
-                !activeStatusFilter || effectiveStatus === activeStatusFilter;
+                !activeStatusFilter ||
+                (isAssigned && effectiveStatus === activeStatusFilter);
 
             const isMatchSection =
                 !selectedSectionId ||
-                stallData?.section_id === selectedSectionId;
+                (isAssigned && stallData?.section_id === selectedSectionId);
 
             if (isMatchSearch && isMatchStatus && isMatchSection) {
-                matchedCellIds.push(id);
+                if (isAssigned) {
+                    matchedCellIds.push(id);
+                }
                 rect.style.opacity = '1';
                 if (query || activeStatusFilter || selectedSectionId) {
-                    rect.style.filter =
-                        'drop-shadow(0 0 6px rgba(59, 130, 246, 0.9))';
-                    rect.style.strokeWidth = '2';
+                    if (isAssigned) {
+                        rect.style.filter =
+                            'drop-shadow(0 0 6px rgba(59, 130, 246, 0.9))';
+                        rect.style.strokeWidth = '2';
+                    } else {
+                        rect.style.opacity = '0.2';
+                        rect.style.filter = '';
+                    }
                 } else if (!isBulkEditMode) {
                     rect.style.filter = '';
                 }
             } else {
-                rect.style.opacity = '0.25';
+                rect.style.opacity = '0.2';
                 rect.style.filter = '';
             }
         });
@@ -331,6 +354,7 @@ export default function StallMap({
                     toggleBulkEditMode={toggleBulkEditMode}
                     clearBulkSelection={clearBulkSelection}
                     setIsBulkEditModalOpen={setIsBulkEditModalOpen}
+                    setIsAssignStallsModalOpen={setIsAssignStallsModalOpen}
                     searchQuery={searchQuery}
                     setSearchQuery={setSearchQuery}
                     sections={sections}
@@ -340,10 +364,30 @@ export default function StallMap({
 
                 {/* Floating Occupancy KPI Summary Capsule (Bottom-Center) */}
                 <OccupancySummaryBar
-                    stalls={filteredStalls}
+                    stalls={Array.from(stallMap.values())}
                     occupiedStalls={occupiedStalls}
                     activeStatusFilter={activeStatusFilter}
                     setActiveStatusFilter={setActiveStatusFilter}
+                    currentEstablishment={selectedEstablishment}
+                    selectedSectionId={selectedSectionId}
+                />
+
+                {/* Hover Tooltip */}
+                <MapTooltip
+                    hoveredCellId={hoveredCellId}
+                    position={hoverPosition}
+                    stall={
+                        hoveredCellId
+                            ? stallMap.get(hoveredCellId) || null
+                            : null
+                    }
+                    isOccupied={
+                        hoveredCellId
+                            ? occupiedStalls.includes(hoveredCellId) ||
+                              stallMap.get(hoveredCellId)?.status === 'occupied'
+                            : false
+                    }
+                    sections={sections}
                 />
 
                 {/* Map Container with Loading and Error States */}
@@ -406,6 +450,7 @@ export default function StallMap({
                     <StallDrawer
                         stall={stall}
                         isFetchingStall={isFetchingStall}
+                        sections={sections}
                         onEditStall={() => setIsEditMode(true)}
                         onClose={clearSelection}
                     />
@@ -437,13 +482,35 @@ export default function StallMap({
                 isOpen={isBulkEditModalOpen}
                 selectedCount={selectedStalls.size}
                 formData={bulkFormData}
+                establishments={availableEstablishments}
                 isSubmitting={isBulkSubmitting}
                 submitError={bulkSubmitError}
                 submitSuccess={bulkSubmitSuccess}
-                establishments={availableEstablishments}
                 onClose={() => setIsBulkEditModalOpen(false)}
                 onFormChange={handleBulkFormChange}
                 onSubmit={handleBulkSubmit}
+            />
+
+            {/* Assign Stalls to Floor Plan Modal (Bulk Cell Mapping) */}
+            <AssignStallsModal
+                isOpen={isAssignStallsModalOpen}
+                selectedStalls={
+                    selectedStalls.size > 0
+                        ? selectedStalls
+                        : selectedStall
+                          ? new Set([selectedStall])
+                          : new Set()
+                }
+                stallMap={stallMap}
+                currentEstablishment={selectedEstablishment}
+                sections={sections}
+                isSubmitting={isBulkSubmitting}
+                submitError={bulkSubmitError}
+                submitSuccess={bulkSubmitSuccess}
+                onClose={() => setIsAssignStallsModalOpen(false)}
+                onSubmit={(formData: BulkAssignStallsFormData) => {
+                    saveBulkAssignStalls(formData);
+                }}
             />
 
             {/* Animations */}

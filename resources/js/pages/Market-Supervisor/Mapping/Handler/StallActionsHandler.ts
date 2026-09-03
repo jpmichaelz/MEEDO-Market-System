@@ -1,6 +1,10 @@
 import { useCallback } from 'react';
 
-import { getAutoSectionId, getStallNumberPrefix } from '@/consts/establishments';
+import {
+    getAutoSectionId,
+    getNextStallNumber,
+    getStallNumberPrefix,
+} from '@/consts/establishments';
 import type { Stall } from '../types';
 import type { StallActionsConfig } from './HandlerTypes';
 
@@ -14,7 +18,7 @@ export interface StallFormData {
 
 export const useStallActionsHandler = (config: StallActionsConfig) => {
     const { data, actions } = config;
-    const { currentEstablishment, selectedStallData } = data;
+    const { currentEstablishment, selectedStallData, stallMap } = data;
     const {
         setIsFetchingStall,
         setSubmitError,
@@ -82,21 +86,42 @@ export const useStallActionsHandler = (config: StallActionsConfig) => {
 
             setSubmitError(null);
 
-            // Auto-assign section and stall number prefix when establishment changes in create mode
+            // Auto-assign section and auto-incrementing stall number when establishment changes in create mode
             if (field === 'establishment' && !selectedStallData) {
                 const autoSectionId = getAutoSectionId(value as string);
-                const stallPrefix = getStallNumberPrefix(value as string);
+                const nextStallNumber = getNextStallNumber(
+                    value as string,
+                    stallMap,
+                    autoSectionId,
+                );
                 setFormData((prev: StallFormData) => ({
                     ...prev,
                     section_id: autoSectionId,
-                    stall_number: stallPrefix,
+                    stall_number: nextStallNumber,
                 }));
+            }
+
+            // Auto-increment stall number when section changes in create mode
+            if (field === 'section_id' && !selectedStallData) {
+                setFormData((prev: StallFormData) => {
+                    const nextStallNumber = getNextStallNumber(
+                        prev.establishment,
+                        stallMap,
+                        value ? Number(value) : null,
+                    );
+                    return {
+                        ...prev,
+                        section_id: value ? Number(value) : null,
+                        stall_number: nextStallNumber,
+                    };
+                });
             }
         },
         [
             setFormData,
             setSubmitError,
             selectedStallData,
+            stallMap,
         ],
     );
 

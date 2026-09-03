@@ -83,6 +83,7 @@ export default function ProcessPaymentModal({
         formData,
         errors,
         breakdown,
+        suggestedOr,
         handleInputChange,
         handleProceedToReview,
         handleBackToEntry,
@@ -574,8 +575,33 @@ export default function ProcessPaymentModal({
                                     </div>
                                 </div>
 
-                                {/* Date & Notes */}
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                {/* OR Number, Date & Notes */}
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                    <div>
+                                        <div className="flex items-center justify-between mb-1">
+                                            <label className="block text-[11px] font-semibold text-gray-700 dark:text-gray-300">
+                                                Official Receipt (OR) #
+                                            </label>
+                                            <span className="text-[9px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950 px-1 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">
+                                                Auto-Inc
+                                            </span>
+                                        </div>
+                                        <div className="relative">
+                                            <Receipt className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
+                                            <input
+                                                type="text"
+                                                value={formData.or_number || ''}
+                                                onChange={(e) =>
+                                                    handleInputChange(
+                                                        'or_number',
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                className="w-full pl-8 pr-2.5 py-1.5 text-xs font-semibold border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500/30 placeholder:text-gray-400"
+                                                placeholder={suggestedOr || '5019981 B'}
+                                            />
+                                        </div>
+                                    </div>
                                     <div>
                                         <label className="block text-[11px] font-semibold text-gray-700 dark:text-gray-300 mb-1">
                                             Payment Date
@@ -791,20 +817,18 @@ export default function ProcessPaymentModal({
                                         <div className="p-1 sm:p-2 bg-white rounded-xs">
                                             <OfficialReceipt
                                                 receiptNumber={
-                                                    payment.referenceNumber ||
-                                                    String(payment.id).padStart(
-                                                        7,
-                                                        '0',
-                                                    )
+                                                    formData.or_number ||
+                                                    suggestedOr ||
+                                                    '5019981 B'
                                                 }
                                                 paymentDate={
                                                     formData.paymentDate
                                                         ? formatFilipinoDate(
                                                               formData.paymentDate,
-                                                          )
+                                                           )
                                                         : new Date().toLocaleDateString(
                                                               'en-US',
-                                                          )
+                                                           )
                                                 }
                                                 payorName={payment.vendorName}
                                                 stallInfo={
@@ -821,7 +845,7 @@ export default function ProcessPaymentModal({
                                                                       '642-01',
                                                                   amount: m.amountAllocated,
                                                               }),
-                                                          )
+                                                           )
                                                         : [
                                                               {
                                                                   natureOfCollection: `Monthly Stall Rental${payment.stallNumber ? ` (Stall ${payment.stallNumber})` : ''}`,
@@ -838,7 +862,7 @@ export default function ProcessPaymentModal({
                                                 }
                                                 collectionOfficer="COLLECTING OFFICER"
                                                 officeName="OFFICE OF THE TREASURER"
-                                                locationName="Province of Davao De Oro"
+                                                locationName="Municipality of Balingasag, Misamis Oriental"
                                             />
                                         </div>
                                     </div>

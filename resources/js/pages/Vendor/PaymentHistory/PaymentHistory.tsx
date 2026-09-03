@@ -1,5 +1,5 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { AlertCircle, CheckCircle, Clock, XCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle, Clock, Sparkles, XCircle } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 import PaymentsTableSkeleton from '@/components/skeletons/market-supervisor/PaymentsTableSkeleton';
@@ -24,6 +24,12 @@ function PaymentHistory() {
     };
 
     const statusOptions = [
+        {
+            value: 'advance',
+            label: 'Paid in Advance',
+            icon: <Sparkles className="w-4 h-4 text-indigo-500" />,
+            color: 'indigo' as const,
+        },
         {
             value: 'completed',
             label: 'Full Paid',
@@ -69,9 +75,11 @@ function PaymentHistory() {
                     false);
 
             // Status filter
-            const normalizedStallStatus = normalizePaymentStatus(
-                stall.payment_status,
-            );
+            const effectiveStatus =
+                stall.is_advance || stall.isAdvance
+                    ? 'advance'
+                    : stall.payment_status;
+            const normalizedStallStatus = normalizePaymentStatus(effectiveStatus);
             const matchesStatus =
                 !statusFilter || normalizedStallStatus === statusFilter;
 

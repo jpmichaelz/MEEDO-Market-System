@@ -1,7 +1,6 @@
 import { router } from '@inertiajs/react';
 import {
     AlertTriangle,
-    CalendarCheck,
     CheckCircle,
     Clock,
     Eye,
@@ -43,6 +42,7 @@ interface PaymentTransactionListProps {
     onScanNext?: () => void;
     autoOpenFirstOnLoad?: boolean;
     onPaymentRecorded?: () => void;
+    openPaymentTrigger?: number;
 }
 
 export default function PaymentTransactionList({
@@ -52,6 +52,7 @@ export default function PaymentTransactionList({
     onScanNext,
     autoOpenFirstOnLoad = false,
     onPaymentRecorded,
+    openPaymentTrigger = 0,
 }: PaymentTransactionListProps) {
     const [selectedPayment, setSelectedPayment] = useState<Payment | null>(
         null,
@@ -78,11 +79,14 @@ export default function PaymentTransactionList({
         paymentMethod: string;
         paymentDate: string;
         notes?: string;
+        orNumber?: string;
         isSecurityDeposit: boolean;
     } | null>(null);
 
     // Server-side error from the controller (e.g. duplicate payment guard)
-    const [paymentServerError, setPaymentServerError] = useState<string | null>(null);
+    const [paymentServerError, setPaymentServerError] = useState<string | null>(
+        null,
+    );
 
     // Check if THIS specific payment's vendor has an unpaid security deposit in the list
     const isDepositRequiredForPayment = (item: Payment) => {
@@ -124,6 +128,22 @@ export default function PaymentTransactionList({
             }
         }
     }, [autoOpenFirstOnLoad, loading, payments, hasAutoOpened]);
+
+    // Handle manual external trigger (e.g. from Account Status Hero Banner "Accept Advance Payment" button)
+    useEffect(() => {
+        if (openPaymentTrigger > 0 && payments.length > 0) {
+            const firstRecord = payments[0];
+            if (firstRecord) {
+                if (firstRecord.isPendingSecurityDeposit) {
+                    setDepositPaymentToProcess(firstRecord);
+                    setSecurityDepositModalOpen(true);
+                } else {
+                    setPaymentToProcess(firstRecord);
+                    setProcessPaymentModalOpen(true);
+                }
+            }
+        }
+    }, [openPaymentTrigger, payments]);
 
     // Reset auto-open flag if payments empty out
     useEffect(() => {
@@ -175,6 +195,7 @@ export default function PaymentTransactionList({
                 amount: parseFloat(data.amount),
                 payment_method: data.paymentMethod,
                 payment_date: data.paymentDate,
+                or_number: data.or_number,
                 notes: data.notes ?? '',
                 idempotency_key: data.idempotency_key,
             },
@@ -184,11 +205,23 @@ export default function PaymentTransactionList({
                     setPaymentServerError(null);
                     setProcessPaymentModalOpen(false);
                     setPaymentToProcess(null);
+                    setSuccessPaymentData({
+                        payment: currentPayment,
+                        amountPaid: parseFloat(data.amount),
+                        paymentMethod: data.paymentMethod,
+                        paymentDate: data.paymentDate,
+                        notes: data.notes,
+                        orNumber: data.or_number,
+                        isSecurityDeposit: false,
+                    });
+                    setSuccessModalOpen(true);
                     onPaymentRecorded?.();
                 },
                 onError: (errors) => {
                     // Server returned a validation/business-logic error — keep modal open
-                    setPaymentServerError(errors.amount ?? 'An error occurred. Please try again.');
+                    setPaymentServerError(
+                        errors.amount ?? 'An error occurred. Please try again.',
+                    );
                 },
                 onFinish: () => setIsSubmitting(false),
             },
@@ -253,20 +286,26 @@ export default function PaymentTransactionList({
                                         className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
                                             payment.isPendingSecurityDeposit
                                                 ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300'
-                                                : payment.status === 'advance' || payment.isAdvance
+                                                : payment.status ===
+                                                        'advance' ||
+                                                    payment.isAdvance
                                                   ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300'
-                                                  : payment.status === 'completed'
+                                                  : payment.status ===
+                                                      'completed'
                                                     ? 'bg-green-100 text-green-800 dark:bg-green-950/50 dark:text-green-400'
-                                                    : payment.status === 'partial'
+                                                    : payment.status ===
+                                                        'partial'
                                                       ? 'bg-orange-100 text-orange-800 dark:bg-orange-950/50 dark:text-orange-400'
-                                                      : payment.status === 'overdue'
+                                                      : payment.status ===
+                                                          'overdue'
                                                         ? 'bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-400'
                                                         : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950/50 dark:text-yellow-400'
                                         }`}
                                     >
                                         {payment.isPendingSecurityDeposit
                                             ? 'Deposit Due'
-                                            : payment.status === 'advance' || payment.isAdvance
+                                            : payment.status === 'advance' ||
+                                                payment.isAdvance
                                               ? 'Paid in Advance'
                                               : payment.status === 'completed'
                                                 ? 'Paid'
@@ -279,7 +318,8 @@ export default function PaymentTransactionList({
                                     <span className="text-[10px] text-gray-500 dark:text-gray-400">
                                         {payment.isPendingSecurityDeposit
                                             ? `${payment.daysRemaining !== undefined ? `${payment.daysRemaining} days left` : '5 days max'}`
-                                            : payment.status === 'advance' || payment.isAdvance
+                                            : payment.status === 'advance' ||
+                                                payment.isAdvance
                                               ? `Until ${payment.advanceCoveredUntil || 'Next Cycle'}`
                                               : payment.status === 'completed'
                                                 ? `Paid on ${formatFilipinoDate(payment.paymentDate)}`
@@ -318,13 +358,21 @@ export default function PaymentTransactionList({
                                     <div className="flex items-center gap-1.5">
                                         <PhilippinePeso className="h-4 w-4 text-gray-400" />
                                         <span className="text-lg font-bold text-gray-900 dark:text-gray-100">
-                                            {formatCurrency(payment.amount, 'PHP')}
+                                            {formatCurrency(
+                                                payment.amount,
+                                                'PHP',
+                                            )}
                                         </span>
                                     </div>
                                     <span className="text-[10px] font-medium text-gray-500 dark:text-gray-400">
                                         {payment.isPendingSecurityDeposit
                                             ? 'Deposit Amount'
-                                            : payment.status === 'advance' || payment.isAdvance || (payment.status === 'completed' && (!payment.balance || payment.balance <= 0))
+                                            : payment.status === 'advance' ||
+                                                payment.isAdvance ||
+                                                (payment.status ===
+                                                    'completed' &&
+                                                    (!payment.balance ||
+                                                        payment.balance <= 0))
                                               ? '₱0.00 Balance Due'
                                               : payment.status === 'partial'
                                                 ? `₱${payment.balance?.toFixed(2)} Remaining`
@@ -343,7 +391,9 @@ export default function PaymentTransactionList({
                                             <Receipt className="h-3.5 w-3.5 mr-1" />
                                             Record Deposit
                                         </Button>
-                                    ) : payment.status === 'completed' || payment.status === 'advance' || payment.isAdvance ? (
+                                    ) : payment.status === 'completed' ||
+                                      payment.status === 'advance' ||
+                                      payment.isAdvance ? (
                                         <Button
                                             size="sm"
                                             variant="outline"
@@ -364,7 +414,9 @@ export default function PaymentTransactionList({
                                             }
                                         >
                                             <Receipt className="h-3.5 w-3.5 mr-1" />
-                                            {payment.status === 'partial' ? 'Pay Balance' : 'Record Payment'}
+                                            {payment.status === 'partial'
+                                                ? 'Pay Balance'
+                                                : 'Record Payment'}
                                         </Button>
                                     )}
                                     <Button
@@ -392,7 +444,7 @@ export default function PaymentTransactionList({
                         <Table className="w-full min-w-150">
                             <TableHeader className="bg-gray-50 dark:bg-gray-900/50 sticky top-0 z-10">
                                 <TableRow className="hover:bg-transparent">
-                                    <TableHead className="min-w-[150px] xs:min-w-[180px] text-xs font-semibold text-gray-700 dark:text-gray-300 py-1.5 md:py-2 px-2.5">
+                                    <TableHead className="min-w-37 xs:min-w-[180px] text-xs font-semibold text-gray-700 dark:text-gray-300 py-1.5 md:py-2 px-2.5">
                                         <span className="hidden xs:inline">
                                             Vendor Name
                                         </span>
@@ -400,10 +452,10 @@ export default function PaymentTransactionList({
                                             Vendor
                                         </span>
                                     </TableHead>
-                                    <TableHead className="min-w-[80px] xs:min-w-[100px] text-xs font-semibold text-gray-700 dark:text-gray-300 py-1.5 md:py-2 px-2.5">
+                                    <TableHead className="min-w-20 xs:min-w-[100px] text-xs font-semibold text-gray-700 dark:text-gray-300 py-1.5 md:py-2 px-2.5">
                                         Stall
                                     </TableHead>
-                                    <TableHead className="min-w-[120px] xs:min-w-[150px] text-xs font-semibold text-gray-700 dark:text-gray-300 py-1.5 md:py-2 px-2.5">
+                                    <TableHead className="min-w-30 xs:min-w-[150px] text-xs font-semibold text-gray-700 dark:text-gray-300 py-1.5 md:py-2 px-2.5">
                                         <span className="hidden sm:inline">
                                             Establishment
                                         </span>
@@ -411,13 +463,13 @@ export default function PaymentTransactionList({
                                             Estab.
                                         </span>
                                     </TableHead>
-                                    <TableHead className="min-w-[100px] xs:min-w-[120px] text-xs font-semibold text-gray-700 dark:text-gray-300 text-center py-1.5 md:py-2 px-2.5">
+                                    <TableHead className="min-w-25 xs:min-w-[120px] text-xs font-semibold text-gray-700 dark:text-gray-300 text-center py-1.5 md:py-2 px-2.5">
                                         Amount
                                     </TableHead>
-                                    <TableHead className="min-w-[80px] xs:min-w-[100px] text-xs font-semibold text-gray-700 dark:text-gray-300 text-center py-1.5 md:py-2 px-2.5">
+                                    <TableHead className="min-w-20 xs:min-w-[100px] text-xs font-semibold text-gray-700 dark:text-gray-300 text-center py-1.5 md:py-2 px-2.5">
                                         Status
                                     </TableHead>
-                                    <TableHead className="text-center pr-2 sm:pr-4 min-w-[100px] xs:min-w-[120px] text-xs font-semibold text-gray-700 dark:text-gray-300 py-1.5 md:py-2 px-2.5">
+                                    <TableHead className="text-center pr-2 sm:pr-4 min-w-25 xs:min-w-[120px] text-xs font-semibold text-gray-700 dark:text-gray-300 py-1.5 md:py-2 px-2.5">
                                         <span className="hidden xs:inline">
                                             Actions
                                         </span>
@@ -497,9 +549,9 @@ export default function PaymentTransactionList({
                                                 </span>
                                             </TableCell>
                                             <TableCell className="py-1.5 md:py-2 px-2.5">
-                                                <span className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 truncate block max-w-[100px] xs:max-w-none">
+                                                <span className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 truncate block max-w-25 xs:max-w-none">
                                                     {payment.establishment ||
-                                                        'Main Market'}
+                                                        '-'}
                                                 </span>
                                             </TableCell>
                                             <TableCell className="py-1.5 md:py-2 px-2.5 text-center">
@@ -516,9 +568,17 @@ export default function PaymentTransactionList({
                                                     <span className="text-[10px] font-medium text-gray-500 dark:text-gray-400">
                                                         {payment.isPendingSecurityDeposit
                                                             ? 'Deposit Amount'
-                                                            : payment.status === 'advance' || payment.isAdvance || (payment.status === 'completed' && (!payment.balance || payment.balance <= 0))
+                                                            : payment.status ===
+                                                                    'advance' ||
+                                                                payment.isAdvance ||
+                                                                (payment.status ===
+                                                                    'completed' &&
+                                                                    (!payment.balance ||
+                                                                        payment.balance <=
+                                                                            0))
                                                               ? '₱0.00 Balance Due'
-                                                              : payment.status === 'partial'
+                                                              : payment.status ===
+                                                                  'partial'
                                                                 ? `₱${payment.balance?.toFixed(2)} Left`
                                                                 : 'Monthly Rate'}
                                                     </span>
@@ -541,15 +601,20 @@ export default function PaymentTransactionList({
                                                                 </span>
                                                             </div>
                                                         </>
-                                                    ) : payment.status === 'advance' || payment.isAdvance ? (
+                                                    ) : payment.status ===
+                                                          'advance' ||
+                                                      payment.isAdvance ? (
                                                         <>
                                                             <Sparkles className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
                                                             <div className="flex flex-col items-center sm:items-start">
                                                                 <span className="text-xs sm:text-sm font-bold text-indigo-600 dark:text-indigo-400">
-                                                                    Paid in Advance
+                                                                    Paid in
+                                                                    Advance
                                                                 </span>
                                                                 <span className="text-[10px] text-indigo-700/80 dark:text-indigo-300/80 font-semibold">
-                                                                    Until {payment.advanceCoveredUntil || 'Next Cycle'}
+                                                                    Until{' '}
+                                                                    {payment.advanceCoveredUntil ||
+                                                                        'Next Cycle'}
                                                                 </span>
                                                             </div>
                                                         </>
@@ -574,7 +639,11 @@ export default function PaymentTransactionList({
                                                             <Clock className="h-3.5 w-3.5 text-amber-500 shrink-0" />
                                                             <div className="flex flex-col items-center sm:items-start">
                                                                 <span className="text-xs sm:text-sm font-bold text-amber-600 dark:text-amber-400">
-                                                                    Partial (₱{payment.balance?.toFixed(2)} Left)
+                                                                    Partial (₱
+                                                                    {payment.balance?.toFixed(
+                                                                        2,
+                                                                    )}{' '}
+                                                                    Left)
                                                                 </span>
                                                                 <span className="text-[10px] text-gray-500 dark:text-gray-400">
                                                                     Due{' '}
@@ -640,7 +709,11 @@ export default function PaymentTransactionList({
                                                             <Receipt className="h-3.5 w-3.5 mr-1" />
                                                             Record Deposit
                                                         </Button>
-                                                    ) : payment.status === 'completed' || payment.status === 'advance' || payment.isAdvance ? (
+                                                    ) : payment.status ===
+                                                          'completed' ||
+                                                      payment.status ===
+                                                          'advance' ||
+                                                      payment.isAdvance ? (
                                                         <Button
                                                             size="sm"
                                                             variant="outline"
@@ -667,7 +740,8 @@ export default function PaymentTransactionList({
                                                             }}
                                                         >
                                                             <Receipt className="h-3.5 w-3.5 mr-1" />
-                                                            {payment.status === 'partial'
+                                                            {payment.status ===
+                                                            'partial'
                                                                 ? 'Pay Balance'
                                                                 : 'Record Payment'}
                                                         </Button>
@@ -727,7 +801,7 @@ export default function PaymentTransactionList({
                     setDepositPaymentToProcess(null);
                 }}
                 payment={depositPaymentToProcess}
-                onSuccess={(payment, amount, method, date, notes) => {
+                onSuccess={(payment, amount, method, date, notes, orNumber) => {
                     setDepositPaymentToProcess(null);
                     setSuccessPaymentData({
                         payment,
@@ -735,6 +809,7 @@ export default function PaymentTransactionList({
                         paymentMethod: method,
                         paymentDate: date,
                         notes,
+                        orNumber,
                         isSecurityDeposit: true,
                     });
                     setSuccessModalOpen(true);
@@ -754,6 +829,7 @@ export default function PaymentTransactionList({
                     paymentMethod={successPaymentData.paymentMethod}
                     paymentDate={successPaymentData.paymentDate}
                     notes={successPaymentData.notes}
+                    orNumber={successPaymentData.orNumber}
                     isSecurityDeposit={successPaymentData.isSecurityDeposit}
                     onScanNext={onScanNext}
                 />

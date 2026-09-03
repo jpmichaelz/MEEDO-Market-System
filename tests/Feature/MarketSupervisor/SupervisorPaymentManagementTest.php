@@ -144,7 +144,9 @@ test('market supervisor can view payment reports analytics', function () {
     $response->assertSuccessful()
         ->assertInertia(fn ($page) => $page
             ->component('Market-Supervisor/Payment-reports/Index')
-            ->has('paymentHistory')
-            ->has('stalls')
+            ->has('analytics')
+            ->has('generatedReport')
+            ->has('filters')
+            ->has('referenceData')
         );
 });

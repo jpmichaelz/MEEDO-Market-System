@@ -48,7 +48,8 @@ const CompactRecentActivities: React.FC<CompactRecentActivitiesProps> = ({
     } = useQuery({
         queryKey: ['activity-logs', 'recent'],
         queryFn: fetchRecentActivities,
-        staleTime: 30 * 1000,
+        staleTime: 60 * 1000,
+        refetchOnWindowFocus: false,
     });
 
     const activities = allActivities.slice(0, limit);

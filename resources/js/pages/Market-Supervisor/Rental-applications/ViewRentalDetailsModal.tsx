@@ -113,6 +113,7 @@ export function ViewRentalDetailsModal({
                                 <div className="scale-90 origin-left">
                                     <StatusPill
                                         status={application?.application_status}
+                                        reason={application?.rejection_reason}
                                     />
                                 </div>
                             </div>

@@ -108,25 +108,12 @@
         {!! nl2br(e($body ?? '')) !!}
     </div>
 
-    <table style="width: 100%; margin-top: 60px; border-collapse: collapse;">
-        <tr>
-            <!-- Left Column: Vendor / Applicant Signature -->
-            <td style="width: 50%; vertical-align: top;">
-                <p style="margin: 0; font-size: 10pt;">Very respectfully yours,</p>
-                <div class="signature-line" style="margin: 45px 0 5px 0; width: 220px;"></div>
-                <strong>{{ $recipient ?? 'APPLICANT NAME' }}</strong><br>
-                <span style="font-size: 8.5pt; color: #333;">Applicant Signature over Printed Name</span>
-            </td>
-
-            <!-- Right Column: Mayor Signature -->
-            <td style="width: 50%; vertical-align: top; text-align: left;">
-                <p style="margin: 0; font-size: 10pt;">Approved by:</p>
-                <div class="signature-line" style="margin: 45px 0 5px 0; width: 220px;"></div>
-                <strong>HON. MUNICIPAL MAYOR</strong><br>
-                <span style="font-size: 8.5pt; color: #333;">Municipal Mayor</span>
-            </td>
-        </tr>
-    </table>
+    <div style="margin-top: 60px;">
+        <p style="margin: 0; font-size: 10pt;">Very respectfully yours,</p>
+        <div class="signature-line" style="margin: 45px 0 5px 0; width: 220px;"></div>
+        <strong>{{ $recipient ?? 'APPLICANT NAME' }}</strong><br>
+        <span style="font-size: 8.5pt; color: #333;">Applicant Signature over Printed Name</span>
+    </div>
 
 </body>
 </html>

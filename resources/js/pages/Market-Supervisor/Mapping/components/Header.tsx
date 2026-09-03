@@ -12,6 +12,7 @@ interface HeaderProps {
     toggleBulkEditMode: () => void;
     clearBulkSelection: () => void;
     setIsBulkEditModalOpen: (open: boolean) => void;
+    setIsAssignStallsModalOpen?: (open: boolean) => void;
     searchQuery: string;
     setSearchQuery: (query: string) => void;
     sections?: Section[];
@@ -28,6 +29,7 @@ function Header({
     toggleBulkEditMode,
     clearBulkSelection,
     setIsBulkEditModalOpen,
+    setIsAssignStallsModalOpen,
     searchQuery,
     setSearchQuery,
     sections,
@@ -57,10 +59,7 @@ function Header({
                     >
                         <option value="">All Sections</option>
                         {sections.map((sec) => (
-                            <option
-                                key={sec.section_id}
-                                value={sec.section_id}
-                            >
+                            <option key={sec.section_id} value={sec.section_id}>
                                 {sec.section_name}
                             </option>
                         ))}
@@ -114,7 +113,7 @@ function Header({
                                         d="M6 18L18 6M6 6l12 12"
                                     />
                                 </svg>
-                                Exit Bulk
+                                Exit Multi-Select
                             </span>
                         ) : (
                             <span className="flex items-center gap-1.5">
@@ -128,21 +127,62 @@ function Header({
                                         strokeLinecap="round"
                                         strokeLinejoin="round"
                                         strokeWidth={2}
-                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                                        d="M4 6h16M4 10h16M4 14h16M4 18h16"
                                     />
                                 </svg>
-                                Bulk Edit
+                                Multi-Select
                             </span>
                         )}
                     </button>
 
                     {isBulkEditMode && selectedStalls.size > 0 && (
-                        <button
-                            onClick={() => setIsBulkEditModalOpen(true)}
-                            className="px-3 py-1.5 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 transition-all duration-200 shadow-xs flex items-center gap-1.5 h-8 cursor-pointer"
-                        >
-                            Edit ({selectedStalls.size})
-                        </button>
+                        <>
+                            {/* 1. Assign Stalls Button */}
+                            {setIsAssignStallsModalOpen && (
+                                <button
+                                    onClick={() => setIsAssignStallsModalOpen(true)}
+                                    className="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-lg transition-all duration-200 shadow-xs flex items-center gap-1.5 h-8 cursor-pointer"
+                                    title="Assign selected cells to stalls with auto-incrementing numbers"
+                                >
+                                    <svg
+                                        className="w-3.5 h-3.5"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                    >
+                                        <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth={2}
+                                            d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                                        />
+                                    </svg>
+                                    Assign Stalls ({selectedStalls.size})
+                                </button>
+                            )}
+
+                            {/* 2. Bulk Edit Button */}
+                            <button
+                                onClick={() => setIsBulkEditModalOpen(true)}
+                                className="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-white text-xs font-semibold rounded-lg transition-all duration-200 shadow-xs flex items-center gap-1.5 h-8 cursor-pointer"
+                                title="Bulk edit rates and status for existing stalls"
+                            >
+                                <svg
+                                    className="w-3.5 h-3.5"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                                    />
+                                </svg>
+                                Edit ({selectedStalls.size})
+                            </button>
+                        </>
                     )}
                 </div>
             </div>

@@ -7,7 +7,7 @@ import {
     CreditCard,
     QrCode,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -32,6 +32,7 @@ interface ProcessSecurityDepositModalProps {
         method: string,
         date: string,
         notes?: string,
+        orNumber?: string,
     ) => void;
 }
 
@@ -43,15 +44,29 @@ export default function ProcessSecurityDepositModal({
 }: ProcessSecurityDepositModalProps) {
     const today = new Date().toISOString().split('T')[0];
 
-    const [occupancyStartDate, setOccupancyStartDate] = useState(
-        payment?.intendedStartDate || today,
-    );
     const [paymentDate, setPaymentDate] = useState(today);
     const [paymentMethod, setPaymentMethod] = useState<
         'cash' | 'gcash' | 'bank_transfer' | 'check'
     >('cash');
+    const [orNumber, setOrNumber] = useState('');
+    const [suggestedOr, setSuggestedOr] = useState('5019981 B');
     const [notes, setNotes] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
+
+    // Fetch next sequential OR number
+    useEffect(() => {
+        if (isOpen) {
+            fetch('/rcc/payment-transaction/next-or-number')
+                .then((res) => (res.ok ? res.json() : null))
+                .then((data) => {
+                    if (data?.next_or_number) {
+                        setSuggestedOr(data.next_or_number);
+                        setOrNumber((prev) => prev || data.next_or_number);
+                    }
+                })
+                .catch(() => {});
+        }
+    }, [isOpen]);
 
     if (!isOpen || !payment) return null;
 
@@ -60,14 +75,16 @@ export default function ProcessSecurityDepositModal({
         setIsSubmitting(true);
 
         const currentPayment = payment;
+        const effectiveOrNumber = orNumber || suggestedOr;
 
         router.post(
             `/rcc/vendors/${payment.vendorId}/record-security-deposit`,
             {
                 rental_id: payment.id,
-                occupancy_start_date: occupancyStartDate,
+                occupancy_start_date: payment.intendedStartDate || today,
                 payment_date: paymentDate,
                 payment_method: paymentMethod,
+                or_number: effectiveOrNumber,
                 notes: notes,
             },
             {
@@ -82,6 +99,7 @@ export default function ProcessSecurityDepositModal({
                             paymentMethod,
                             paymentDate,
                             notes,
+                            effectiveOrNumber,
                         );
                     }
                 },
@@ -121,29 +139,42 @@ export default function ProcessSecurityDepositModal({
                     onSubmit={handleSubmit}
                     className="p-4 sm:p-6 space-y-4 sm:space-y-5 overflow-y-auto max-h-[75vh]"
                 >
-                    {/* Info Card */}
-                    <div className="p-3.5 rounded-xl bg-white dark:bg-[#11141F] border border-gray-200 dark:border-gray-800 shadow-2xs grid grid-cols-2 gap-4">
+                    {/* Info Card with Supervisor Approved Occupancy Date */}
+                    <div className="p-3.5 rounded-xl bg-white dark:bg-[#11141F] border border-gray-200 dark:border-gray-800 shadow-2xs grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                         <div>
                             <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
                                 Vendor
                             </span>
-                            <p className="text-sm font-bold text-gray-900 dark:text-white mt-0.5">
+                            <p className="text-sm font-bold text-gray-900 dark:text-white mt-0.5 truncate">
                                 {payment.vendorName}
                             </p>
-                            <p className="text-xs text-gray-500 dark:text-gray-400">
+                            <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
                                 {payment.vendorContact}
                             </p>
                         </div>
                         <div>
                             <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
-                                Stall & Establishment
+                                Stall & Section
                             </span>
                             <p className="text-sm font-bold text-gray-900 dark:text-white mt-0.5">
                                 Stall #{payment.stallNumber}
                             </p>
-                            <p className="text-xs text-gray-500 dark:text-gray-400">
+                            <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
                                 {payment.establishment}
                             </p>
+                        </div>
+                        <div>
+                            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium flex items-center gap-1">
+                                <Calendar className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                Approved Occupancy Date
+                            </span>
+                            <p className="text-sm font-bold text-emerald-700 dark:text-emerald-400 mt-0.5">
+                                {payment.intendedStartDate ||
+                                    'Effective Upon Payment'}
+                            </p>
+                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-600/80 dark:text-emerald-400/80 bg-emerald-50 dark:bg-emerald-950/50 px-1.5 py-0.5 rounded border border-emerald-200/60 dark:border-emerald-800/40">
+                                Set by Market Supervisor
+                            </span>
                         </div>
                     </div>
 
@@ -174,27 +205,30 @@ export default function ProcessSecurityDepositModal({
                         )}
                     </div>
 
-                    {/* Date Inputs */}
+                    {/* Cashier Payment Inputs */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <Label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
-                                Occupancy Start Date{' '}
-                                <span className="text-rose-500">*</span>
-                            </Label>
+                            <div className="flex items-center justify-between">
+                                <Label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                                    Official Receipt (OR) #
+                                </Label>
+                                <span className="text-[9px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950 px-1 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">
+                                    Auto-Inc
+                                </span>
+                            </div>
                             <div className="relative">
                                 <Input
-                                    type="date"
-                                    value={occupancyStartDate}
+                                    type="text"
+                                    value={orNumber}
                                     onChange={(e) =>
-                                        setOccupancyStartDate(e.target.value)
+                                        setOrNumber(e.target.value)
                                     }
-                                    required
-                                    className="bg-white dark:bg-[#0B0D14] border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white text-sm pl-9"
+                                    placeholder={suggestedOr || '5019981 B'}
+                                    className="bg-white dark:bg-[#0B0D14] border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white text-sm"
                                 />
-                                <Calendar className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
                             </div>
                             <p className="text-[11px] text-gray-500 dark:text-gray-400">
-                                Actual date vendor occupies stall
+                                Official Receipt reference number
                             </p>
                         </div>
 
@@ -215,7 +249,9 @@ export default function ProcessSecurityDepositModal({
                                 />
                                 <Calendar className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
                             </div>
-                            {/* Payment Date Input */}
+                            <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                                Date payment is collected at cashier
+                            </p>
                         </div>
                     </div>
 
@@ -225,39 +261,35 @@ export default function ProcessSecurityDepositModal({
                             Payment Method{' '}
                             <span className="text-rose-500">*</span>
                         </Label>
-                        <div className="grid grid-cols-3 gap-2">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                             {[
                                 { id: 'cash', label: 'Cash', icon: Banknote },
                                 { id: 'gcash', label: 'GCash', icon: QrCode },
                                 {
                                     id: 'bank_transfer',
-                                    label: 'Bank Transfer',
+                                    label: 'Bank',
                                     icon: Building2,
                                 },
-                            ].map((method) => {
-                                const Icon = method.icon;
-                                const isSelected = paymentMethod === method.id;
-
-                                return (
-                                    <button
-                                        key={method.id}
-                                        type="button"
-                                        onClick={() =>
-                                            setPaymentMethod(method.id as any)
-                                        }
-                                        className={`p-3 rounded-xl border text-xs font-semibold flex flex-col items-center gap-1.5 transition-all ${
-                                            isSelected
-                                                ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-500 dark:border-emerald-500 text-emerald-900 dark:text-emerald-200 shadow-2xs ring-1 ring-emerald-500/30'
-                                                : 'bg-white dark:bg-[#0B0D14] border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:hover:border-gray-700'
-                                        }`}
-                                    >
-                                        <Icon
-                                            className={`w-4 h-4 ${isSelected ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400'}`}
-                                        />
-                                        <span>{method.label}</span>
-                                    </button>
-                                );
-                            })}
+                                {
+                                    id: 'check',
+                                    label: 'Check',
+                                    icon: CreditCard,
+                                },
+                            ].map(({ id, label, icon: Icon }) => (
+                                <button
+                                    key={id}
+                                    type="button"
+                                    onClick={() => setPaymentMethod(id as any)}
+                                    className={`flex flex-col items-center justify-center p-2.5 rounded-xl border text-xs font-semibold transition-all ${
+                                        paymentMethod === id
+                                            ? 'border-emerald-600 bg-emerald-50/80 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-500 shadow-xs ring-1 ring-emerald-500/30'
+                                            : 'border-gray-200 bg-white dark:bg-[#0B0D14] text-gray-700 hover:border-gray-300 dark:border-gray-700 dark:text-gray-300'
+                                    }`}
+                                >
+                                    <Icon className="h-4 w-4 mb-1" />
+                                    {label}
+                                </button>
+                            ))}
                         </div>
                     </div>
 

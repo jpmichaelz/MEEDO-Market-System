@@ -26,7 +26,7 @@ export default function NotificationBell({ className }: NotificationBellProps) {
         useRealTimeNotifications({
             enabled: !!auth?.user,
             initialCount: auth?.user?.unread_notifications_count ?? 0,
-            pollingInterval: 10000,
+            pollingInterval: 30000,
             showToastOnNew: true,
         });
 

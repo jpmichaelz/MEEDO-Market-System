@@ -343,6 +343,12 @@ export const VENDOR_ACCOUNT_STATUS_DEFAULT_BADGE_CLASS =
  * Payment status color mappings
  */
 export const PAYMENT_STATUS_COLORS: Record<string, StatusColor> = {
+    advance: {
+        bg: 'bg-indigo-100 dark:bg-indigo-950/40',
+        text: 'text-indigo-800 dark:text-indigo-300',
+        border: 'border-indigo-500',
+        hex: '#6366f1',
+    },
     completed: {
         bg: 'bg-green-100 dark:bg-green-900/20',
         text: 'text-green-800 dark:text-green-400',
@@ -366,6 +372,12 @@ export const PAYMENT_STATUS_COLORS: Record<string, StatusColor> = {
         text: 'text-yellow-800 dark:text-yellow-400',
         border: 'border-yellow-500',
         hex: '#eab308',
+    },
+    upcoming: {
+        bg: 'bg-sky-100 dark:bg-sky-950/40',
+        text: 'text-sky-800 dark:text-sky-300',
+        border: 'border-sky-500',
+        hex: '#0ea5e9',
     },
     voided: {
         bg: 'bg-rose-100 dark:bg-rose-900/20',
@@ -577,6 +589,10 @@ export function normalizePaymentStatus(
     }
 
     switch (status.toLowerCase()) {
+        case 'advance':
+            return 'advance';
+        case 'upcoming':
+            return 'upcoming';
         case 'completed':
         case 'paid':
         case 'active':
@@ -615,6 +631,10 @@ export function getPaymentStatusRowClasses(
     status: string | undefined | null,
 ): string {
     switch (normalizePaymentStatus(status)) {
+        case 'advance':
+            return 'bg-indigo-50/60 dark:bg-indigo-900/15 border-indigo-200/60 dark:border-indigo-800/40 hover:bg-indigo-100/70 dark:hover:bg-indigo-900/25';
+        case 'upcoming':
+            return 'bg-sky-50/60 dark:bg-sky-900/15 border-sky-200/60 dark:border-sky-800/40 hover:bg-sky-100/70 dark:hover:bg-sky-900/25';
         case 'completed':
             return 'bg-green-50/60 dark:bg-green-900/15 border-green-200/60 dark:border-green-800/40 hover:bg-green-100/70 dark:hover:bg-green-900/25';
         case 'partial':
@@ -641,6 +661,11 @@ export function getPaymentStatusBannerTheme(
     status: string | undefined | null,
 ): PaymentStatusBannerTheme {
     switch (normalizePaymentStatus(status)) {
+        case 'advance':
+            return {
+                bg: 'bg-indigo-50 dark:bg-indigo-950/40',
+                border: 'border-indigo-200/80 dark:border-indigo-800/60',
+            };
         case 'completed':
             return {
                 bg: 'bg-emerald-50 dark:bg-emerald-950/40',

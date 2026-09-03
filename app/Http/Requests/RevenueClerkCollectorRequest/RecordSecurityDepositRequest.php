@@ -27,9 +27,10 @@ class RecordSecurityDepositRequest extends FormRequest
     {
         return [
             'rental_id' => 'required|exists:stall_rentals,rental_id',
-            'occupancy_start_date' => 'required|date',
+            'occupancy_start_date' => 'nullable|date',
             'payment_date' => 'required|date',
             'payment_method' => 'required|string|in:cash,gcash,bank_transfer,check',
+            'or_number' => 'nullable|string|max:64|unique:rental_payments,or_number',
             'notes' => 'nullable|string|max:1000',
         ];
     }

@@ -21,7 +21,7 @@ interface DashboardStats {
 
 interface PendingApplication {
     application_id: number;
-    application_type: 'rental' | 'loi';
+    application_type: 'rental' | 'loi' | 'contract_termination';
     application_status: string;
     submitted_at: string;
     vendor_name: string;
@@ -29,6 +29,7 @@ interface PendingApplication {
     stall_establishment: string;
     has_conflict?: boolean;
     competing_count?: number;
+    termination_reason?: string;
 }
 
 function SupervisorDashboard({

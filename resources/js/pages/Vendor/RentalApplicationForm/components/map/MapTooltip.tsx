@@ -63,6 +63,17 @@ export default function MapTooltip({
 
                         {/* Body Details */}
                         <div className="mt-2 space-y-1 text-xs">
+                            {stall.section_name && (
+                                <div className="flex justify-between items-center gap-2">
+                                    <span className="text-slate-400 font-medium">
+                                        Section:
+                                    </span>
+                                    <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30 truncate">
+                                        {stall.section_name}
+                                    </span>
+                                </div>
+                            )}
+
                             <div className="flex justify-between items-start gap-2">
                                 <span className="text-slate-400 font-medium">
                                     Availability:

@@ -7,6 +7,7 @@ export interface RecordPaymentData {
     amount: string;
     paymentMethod: 'cash' | 'gcash' | 'bank_transfer' | 'check';
     paymentDate: string;
+    or_number?: string;
     notes?: string;
     idempotency_key?: string;
 }
@@ -198,6 +199,7 @@ export function createInitialRecordPaymentData(): RecordPaymentData {
         amount: '0',
         paymentMethod: 'cash',
         paymentDate: new Date().toISOString().split('T')[0],
+        or_number: '',
         notes: '',
         idempotency_key: generateIdempotencyKey(),
     };
@@ -219,6 +221,26 @@ export function useRecordPaymentHandler({
         createInitialRecordPaymentData(),
     );
     const [errors, setErrors] = useState<RecordPaymentErrors>({});
+    const [suggestedOr, setSuggestedOr] = useState<string>('5019981 B');
+
+    // Fetch next sequential OR number
+    const fetchNextOr = async () => {
+        try {
+            const res = await fetch('/rcc/payment-transaction/next-or-number');
+            if (res.ok) {
+                const data = await res.json();
+                if (data.next_or_number) {
+                    setSuggestedOr(data.next_or_number);
+                    setFormData((prev) => ({
+                        ...prev,
+                        or_number: prev.or_number || data.next_or_number,
+                    }));
+                }
+            }
+        } catch {
+            // fallback gracefully
+        }
+    };
 
     useEffect(() => {
         if (payment && payment.id !== formData.paymentId) {
@@ -228,10 +250,12 @@ export function useRecordPaymentHandler({
                     amount: (payment.balance || payment.amount || 0).toString(),
                     paymentMethod: 'cash',
                     paymentDate: new Date().toISOString().split('T')[0],
+                    or_number: suggestedOr,
                     notes: `Payment for ${payment.vendorName} - ${payment.stallNumber}`,
                     idempotency_key: generateIdempotencyKey(),
                 });
                 setStep('entry');
+                fetchNextOr();
             }, 0);
 
             return () => clearTimeout(timer);
@@ -292,6 +316,7 @@ export function useRecordPaymentHandler({
             amount: '',
             paymentMethod: 'cash',
             paymentDate: new Date().toISOString().split('T')[0],
+            or_number: '',
             notes: '',
         });
         setErrors({});
@@ -305,6 +330,7 @@ export function useRecordPaymentHandler({
         formData,
         errors,
         breakdown,
+        suggestedOr,
         handleInputChange,
         handleProceedToReview,
         handleBackToEntry,

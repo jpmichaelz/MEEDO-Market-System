@@ -25,6 +25,7 @@ class IndexPaymentRecordController extends Controller
                     $query->whereIn('rental_status', ['active', 'pending'])
                         ->with([
                             'stall.section',
+                            'stall.establishment',
                             'rentalBills',
                             'rentalPayments' => function ($pq) {
                                 $pq->with('recordedBy');

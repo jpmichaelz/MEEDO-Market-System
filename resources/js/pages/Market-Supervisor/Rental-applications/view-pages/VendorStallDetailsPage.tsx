@@ -42,6 +42,8 @@ export function VendorStallDetailsPage({
                 return 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/30 dark:text-blue-400 dark:border-blue-900';
             case 'rejected':
                 return 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-400 dark:border-red-900';
+            case 'cancelled':
+                return 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-900/60 dark:text-slate-400 dark:border-slate-800';
             default:
                 return 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900';
         }
@@ -213,10 +215,14 @@ export function VendorStallDetailsPage({
 
                                 {application?.rejection_reason && (
                                     <div className="mt-2.5 pt-2 border-t">
-                                        <div className="text-[10px] font-medium text-red-700 mb-1">
-                                            Rejection Reason
+                                        <div className="text-[10px] font-semibold text-rose-700 dark:text-rose-400 mb-1">
+                                            {application.rejection_reason
+                                                .toLowerCase()
+                                                .includes('raffle')
+                                                ? 'Raffle Selection Outcome'
+                                                : 'Rejection / Cancellation Reason'}
                                         </div>
-                                        <p className="text-[11px] bg-red-50/50 p-2 rounded border">
+                                        <p className="text-[11px] bg-rose-50/70 dark:bg-rose-950/30 text-rose-800 dark:text-rose-200 p-2 rounded-lg border border-rose-200/70 dark:border-rose-900/50">
                                             {application.rejection_reason}
                                         </p>
                                     </div>

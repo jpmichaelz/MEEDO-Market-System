@@ -48,10 +48,12 @@ function StatusBadge({ status }: { status?: string }) {
     const color = getPaymentStatusColor(status);
 
     const labelMap: Record<string, string> = {
+        advance: 'Paid in Advance',
         completed: 'Fully Paid',
         partial: 'Partial Pay',
         overdue: 'Overdue',
         pending: 'Pending',
+        upcoming: 'Upcoming Cycle',
         voided: 'Voided',
     };
     const label = labelMap[normalized] || 'Pending';
@@ -144,19 +146,34 @@ function LedgerPage() {
 
     // Prepare Official Receipt data for the selected payment
     const receiptCollections: CollectionItem[] = selectedReceiptPayment
-        ? [
-              {
+        ? selectedReceiptPayment.allocations &&
+          selectedReceiptPayment.allocations.length > 0
+            ? selectedReceiptPayment.allocations.map((alloc) => ({
                   natureOfCollection:
-                      selectedReceiptPayment.payment_type === 'security_deposit'
-                          ? 'Security Deposit'
-                          : `Monthly Rental (${unitLabel} ${rental.stall.stall_number})`,
+                      alloc.charge_type === 'security_deposit'
+                          ? 'Security Deposit (1-Month)'
+                          : `Monthly Stall Rental - ${alloc.billing_period_label || 'Rental Bill'}`,
                   accountCode:
-                      selectedReceiptPayment.payment_type === 'security_deposit'
+                      alloc.charge_type === 'security_deposit'
                           ? '652-01'
                           : '642-01',
-                  amount: selectedReceiptPayment.amount,
-              },
-          ]
+                  amount: Number(alloc.amount_applied),
+              }))
+            : [
+                  {
+                      natureOfCollection:
+                          selectedReceiptPayment.payment_type ===
+                          'security_deposit'
+                              ? 'Security Deposit'
+                              : `Monthly Rental (${unitLabel} ${rental.stall.stall_number})`,
+                      accountCode:
+                          selectedReceiptPayment.payment_type ===
+                          'security_deposit'
+                              ? '652-01'
+                              : '642-01',
+                      amount: selectedReceiptPayment.amount,
+                  },
+              ]
         : [];
 
     const receiptStallInfo = `${unitLabel} ${rental.stall.stall_number} (${establishmentName})`;
@@ -403,62 +420,65 @@ function LedgerPage() {
                             </div>
 
                             <div className="flex items-center gap-2">
-                                <span className="text-[10px] sm:text-xs font-semibold px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300/60 dark:border-slate-700">
+                                <span className="text-[10px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300/60 dark:border-slate-700">
                                     {rental.payments.length} Transaction
                                     {rental.payments.length === 1 ? '' : 's'}
                                 </span>
                             </div>
                         </div>
 
-                        {/* 1. Mobile-First Card View (Visible on Mobile Only) */}
-                        <div className="block sm:hidden space-y-3 print:hidden">
+                        {/* 1. Mobile & Tablet Card View (Visible on screens < lg) */}
+                        <div className="block lg:hidden space-y-3 print:hidden">
                             {rental.payments.length === 0 ? (
                                 <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 p-8 text-center">
                                     <Receipt className="mx-auto mb-2.5 h-8 w-8 text-slate-400 dark:text-slate-600" />
                                     <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                                        No Payment Records
+                                        No Payment Records Found
                                     </h3>
                                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                        No payment transactions recorded for
-                                        this rental yet.
+                                        No payment transactions have been recorded
+                                        for this stall rental yet.
                                     </p>
                                 </div>
                             ) : (
                                 rental.payments.map((payment) => {
+                                    const formattedMethod =
+                                        payment.payment_method || 'cash';
                                     const formattedType = payment.payment_type
                                         ? payment.payment_type.replace('_', ' ')
-                                        : 'Monthly Rental';
-                                    const formattedMethod =
-                                        payment.payment_method || 'Cash';
+                                        : 'Rental Payment';
 
                                     return (
                                         <div
-                                            key={`mobile-${payment.id}`}
+                                            key={payment.id}
                                             onClick={() =>
                                                 setSelectedReceiptPayment(
                                                     payment,
                                                 )
                                             }
-                                            className="group relative rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700/60 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+                                            className="group relative rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-xs hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col justify-between gap-3 hover:border-blue-300 dark:hover:border-blue-700/60"
                                         >
                                             <div>
                                                 {/* Top Row: Receipt Icon, OR #, Date & Payment Status */}
-                                                <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800/80">
-                                                    <div className="flex items-center gap-2.5">
-                                                        <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 flex items-center justify-center text-blue-600 dark:text-blue-400 group-hover:scale-105 transition-transform shrink-0 shadow-2xs">
-                                                            <Receipt className="w-5 h-5" />
+                                                <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+                                                    <div className="flex items-center gap-2.5 min-w-0">
+                                                        <div className="h-9 w-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800/60 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0 shadow-2xs">
+                                                            <Receipt className="w-4 h-4" />
                                                         </div>
-                                                        <div>
-                                                            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5 font-mono">
-                                                                {payment.payment_tracking_number ||
+                                                        <div className="min-w-0">
+                                                            <h3 className="text-xs font-bold text-slate-900 dark:text-white font-mono break-all">
+                                                                {payment.or_number ||
+                                                                    payment.payment_tracking_number ||
                                                                     `#${payment.id}`}
                                                             </h3>
-                                                            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5">
-                                                                <Calendar className="w-3 h-3 text-slate-400" />
-                                                                {formatFilipinoDate(
-                                                                    payment.payment_date ??
-                                                                        payment.created_at,
-                                                                )}
+                                                            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5">
+                                                                <Calendar className="w-3 h-3 text-slate-400 shrink-0" />
+                                                                <span>
+                                                                    {formatFilipinoDate(
+                                                                        payment.payment_date ??
+                                                                            payment.created_at,
+                                                                    )}
+                                                                </span>
                                                             </p>
                                                         </div>
                                                     </div>
@@ -472,7 +492,7 @@ function LedgerPage() {
                                                 </div>
 
                                                 {/* Middle Details Grid */}
-                                                <div className="grid grid-cols-2 gap-2.5 py-3 text-xs">
+                                                <div className="grid grid-cols-2 gap-2 py-2.5 text-xs">
                                                     <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
                                                         <FileText className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                                                         <span className="truncate">
@@ -488,9 +508,7 @@ function LedgerPage() {
                                                         <span className="truncate">
                                                             Method:{' '}
                                                             <span className="font-semibold text-slate-800 dark:text-slate-200 capitalize">
-                                                                {
-                                                                    formattedMethod
-                                                                }
+                                                                {formattedMethod}
                                                             </span>
                                                         </span>
                                                     </div>
@@ -511,16 +529,26 @@ function LedgerPage() {
                                             </div>
 
                                             {/* Bottom Action Footer */}
-                                            <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
-                                                <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1 font-medium text-[11px]">
+                                            <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
+                                                <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1 font-medium text-[10px] sm:text-[11px]">
                                                     <ShieldCheck className="w-3.5 h-3.5 text-blue-500" />
                                                     Official Receipt (AF 51)
                                                 </span>
 
-                                                <div className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 dark:text-blue-400 group-hover:translate-x-0.5 transition-transform">
-                                                    <span>View Receipt</span>
-                                                    <ChevronRight className="w-3.5 h-3.5" />
-                                                </div>
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={() =>
+                                                        setSelectedReceiptPayment(
+                                                            payment,
+                                                        )
+                                                    }
+                                                    className="h-7 px-3 text-xs font-bold text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800 hover:bg-blue-50 dark:hover:bg-blue-950 bg-blue-50/50 dark:bg-blue-950/40 rounded-lg shadow-2xs inline-flex items-center gap-1 cursor-pointer"
+                                                >
+                                                    <Eye className="w-3.5 h-3.5" />
+                                                    <span>View OR</span>
+                                                </Button>
                                             </div>
                                         </div>
                                     );
@@ -528,30 +556,30 @@ function LedgerPage() {
                             )}
                         </div>
 
-                        {/* 2. Desktop & Tablet Structured Table (Hidden on Mobile, Visible on sm+ & Print) */}
-                        <div className="hidden sm:block print:block overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/40 dark:bg-slate-950/40">
-                            <table className="w-full text-left text-xs sm:text-sm">
+                        {/* 2. Desktop Structured Table (Visible on lg+ & Print) */}
+                        <div className="hidden lg:block print:block rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/40 dark:bg-slate-950/40 overflow-x-auto">
+                            <table className="w-full text-left text-xs sm:text-sm min-w-[750px]">
                                 <thead className="bg-slate-200/70 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800 font-bold text-[10px] sm:text-[11px] uppercase tracking-wider">
                                     <tr>
-                                        <th className="py-2.5 sm:py-3 px-2.5 sm:px-3.5">
+                                        <th className="py-2.5 px-3 w-[15%]">
                                             Date
                                         </th>
-                                        <th className="py-2.5 sm:py-3 px-2.5 sm:px-3.5">
+                                        <th className="py-2.5 px-3 w-[18%]">
                                             Ref / OR No.
                                         </th>
-                                        <th className="py-2.5 sm:py-3 px-2.5 sm:px-3.5">
+                                        <th className="py-2.5 px-3 w-[22%]">
                                             Payment Type
                                         </th>
-                                        <th className="py-2.5 sm:py-3 px-2.5 sm:px-3.5">
+                                        <th className="py-2.5 px-3 w-[14%]">
                                             Method
                                         </th>
-                                        <th className="py-2.5 sm:py-3 px-2.5 sm:px-3.5 text-right">
+                                        <th className="py-2.5 px-3 w-[13%] text-right">
                                             Amount Paid
                                         </th>
-                                        <th className="py-2.5 sm:py-3 px-2.5 sm:px-3.5 text-center">
+                                        <th className="py-2.5 px-3 w-[10%] text-center">
                                             Status
                                         </th>
-                                        <th className="py-2.5 sm:py-3 px-2.5 sm:px-3.5 text-center print:hidden">
+                                        <th className="py-2.5 px-3 w-[8%] text-center print:hidden">
                                             Receipt
                                         </th>
                                     </tr>
@@ -581,40 +609,46 @@ function LedgerPage() {
                                                 key={payment.id}
                                                 className="hover:bg-slate-200/40 dark:hover:bg-slate-800/50 transition-colors"
                                             >
-                                                <td className="py-2.5 sm:py-3 px-2.5 sm:px-3.5 whitespace-nowrap font-medium text-slate-900 dark:text-slate-100">
+                                                <td className="py-2.5 px-3 font-medium text-slate-900 dark:text-slate-100 text-xs whitespace-nowrap">
                                                     {formatFilipinoDate(
                                                         payment.payment_date ??
                                                             payment.created_at,
                                                     )}
                                                 </td>
-                                                <td className="py-2.5 sm:py-3 px-2.5 sm:px-3.5 whitespace-nowrap">
-                                                    <span className="font-mono text-[11px] sm:text-xs px-1.5 sm:px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold border border-slate-300/60 dark:border-slate-700">
-                                                        {payment.payment_tracking_number ||
+                                                <td className="py-2.5 px-3">
+                                                    <span className="font-mono text-[10px] sm:text-[11px] px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold border border-slate-300/60 dark:border-slate-700 break-all inline-block">
+                                                        {payment.or_number ||
+                                                            payment.payment_tracking_number ||
                                                             `#${payment.id}`}
                                                     </span>
                                                 </td>
-                                                <td className="py-2.5 sm:py-3 px-2.5 sm:px-3.5 capitalize font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap">
-                                                    {payment.payment_type
-                                                        ? payment.payment_type.replace(
-                                                              '_',
-                                                              ' ',
-                                                          )
-                                                        : 'Rental'}
+                                                <td className="py-2.5 px-3 capitalize font-medium text-slate-800 dark:text-slate-200 whitespace-normal break-words text-xs leading-tight">
+                                                    {payment.payment_type ===
+                                                    'security_deposit'
+                                                        ? '1-Month Security Deposit (Required)'
+                                                        : payment.payment_type
+                                                          ? payment.payment_type.replace(
+                                                                '_',
+                                                                ' ',
+                                                            )
+                                                          : 'Rental'}
                                                 </td>
-                                                <td className="py-2.5 sm:py-3 px-2.5 sm:px-3.5 capitalize text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                                                <td className="py-2.5 px-3 capitalize text-slate-600 dark:text-slate-400 text-xs whitespace-nowrap">
                                                     <span className="inline-flex items-center gap-1">
-                                                        <CreditCard className="w-3 h-3 text-slate-400" />
-                                                        {payment.payment_method ||
-                                                            'Cash'}
+                                                        <CreditCard className="w-3 h-3 text-slate-400 shrink-0" />
+                                                        <span>
+                                                            {payment.payment_method ||
+                                                                'Cash'}
+                                                        </span>
                                                     </span>
                                                 </td>
-                                                <td className="py-2.5 sm:py-3 px-2.5 sm:px-3.5 text-right font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                                                <td className="py-2.5 px-3 text-right font-bold text-slate-900 dark:text-white whitespace-nowrap text-xs sm:text-sm">
                                                     {formatCurrency(
                                                         payment.amount,
                                                         'PHP',
                                                     )}
                                                 </td>
-                                                <td className="py-2.5 sm:py-3 px-2.5 sm:px-3.5 text-center whitespace-nowrap">
+                                                <td className="py-2.5 px-3 text-center whitespace-nowrap">
                                                     <StatusBadge
                                                         status={
                                                             payment.payment_status ||
@@ -622,7 +656,7 @@ function LedgerPage() {
                                                         }
                                                     />
                                                 </td>
-                                                <td className="py-2.5 sm:py-3 px-2.5 sm:px-3.5 text-center print:hidden whitespace-nowrap">
+                                                <td className="py-2.5 px-3 text-center print:hidden whitespace-nowrap">
                                                     <Button
                                                         variant="outline"
                                                         size="sm"
@@ -631,7 +665,7 @@ function LedgerPage() {
                                                                 payment,
                                                             )
                                                         }
-                                                        className="h-6 sm:h-7 px-2 sm:px-2.5 text-[11px] sm:text-xs text-blue-700 dark:text-blue-400 border-blue-300 dark:border-blue-800 hover:bg-blue-100/60 dark:hover:bg-blue-950/60 bg-blue-50/50 dark:bg-blue-950/30 inline-flex items-center gap-1 cursor-pointer font-semibold rounded-lg shadow-2xs transition-colors"
+                                                        className="h-6 sm:h-7 px-2 text-[11px] sm:text-xs text-blue-700 dark:text-blue-400 border-blue-300 dark:border-blue-800 hover:bg-blue-100/60 dark:hover:bg-blue-950/60 bg-blue-50/50 dark:bg-blue-950/30 inline-flex items-center gap-1 cursor-pointer font-semibold rounded-lg shadow-2xs transition-colors"
                                                     >
                                                         <Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                                                         <span>View OR</span>
@@ -705,6 +739,7 @@ function LedgerPage() {
                                 <div className="p-1 sm:p-2 bg-white rounded-xs">
                                     <OfficialReceipt
                                         receiptNumber={
+                                            selectedReceiptPayment.or_number ||
                                             selectedReceiptPayment.payment_tracking_number ||
                                             String(
                                                 selectedReceiptPayment.id,
@@ -729,6 +764,7 @@ function LedgerPage() {
                                             'cash'
                                         }
                                         collectionOfficer={receiptCollectorName}
+                                        locationName="Municipality of Balingasag, Misamis Oriental"
                                     />
                                 </div>
                             </div>

@@ -13,7 +13,6 @@ import ApplicationStatusTrackerCard from './components/dashboard/ApplicationStat
 import BillingMetricsGrid from './components/dashboard/BillingMetricsGrid';
 import GettingStartedBanner from './components/dashboard/GettingStartedBanner';
 import PaymentQrPassModal from './components/dashboard/PaymentQrPassModal';
-import QuickActionsGrid from './components/dashboard/QuickActionsGrid';
 import SecurityDepositCountdownCard from './components/dashboard/SecurityDepositCountdownCard';
 import PaymentReceivedCelebrationModal from './components/PaymentReceivedCelebrationModal';
 
@@ -424,9 +423,10 @@ function VendorDashboard({
                                 </div>
 
                                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-                                    The Market Supervisor will execute the raffle
-                                    draw at the scheduled time. Results will be
-                                    published immediately after the draw.
+                                    The Market Supervisor will execute the
+                                    raffle draw at the scheduled time. Results
+                                    will be published immediately after the
+                                    draw.
                                 </p>
                             </div>
                         )}

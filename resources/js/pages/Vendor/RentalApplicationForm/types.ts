@@ -42,6 +42,8 @@ export interface Stall {
     vendor?: string;
     price?: string;
     svg_cell_id?: string;
+    section_id?: number;
+    section_name?: string;
 }
 
 export interface RentalApplicationData {
@@ -86,13 +88,14 @@ export interface RentalApplication {
     stallNumber: string;
     stallLocation: string;
     applicationDate: string;
-    status: 'pending' | 'approved' | 'rejected' | 'under_review';
+    status: 'pending' | 'approved' | 'rejected' | 'under_review' | 'cancelled';
     paymentStatus?: 'full_pay' | 'partial_pay';
     monthlyRent: number;
     submittedBy?: string;
     reviewedBy?: string;
     reviewDate?: string;
     notes?: string;
+    rejection_reason?: string | null;
     scheduled_raffle_at?: string | null;
 }
 
@@ -103,7 +106,7 @@ export interface RentalApplicationTableProps {
     searchTerm: string;
     statusFilter: string;
     onViewDetails: (application: RentalApplication) => void;
-    getStatusBadge: (status: string) => React.ReactNode;
+    getStatusBadge: (status: string, reason?: string | null) => React.ReactNode;
     onToggleApproval?: (
         application: RentalApplication,
         checked: boolean,

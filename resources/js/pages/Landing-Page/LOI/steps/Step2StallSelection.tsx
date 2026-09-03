@@ -19,23 +19,25 @@ export default function Step2StallSelection({
 }: Step2StallSelectionProps) {
     return (
         <div className="space-y-4 max-w-xl mx-auto">
+            {/* Step Header */}
             <div className="border-b border-slate-200 pb-3">
                 <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-                    <Building2 className="h-5 w-5 text-blue-600" />
-                    Step 2: Choose Market Stall Location
+                    <Building2 className="h-5 w-5 text-blue-600 shrink-0" />
+                    <span>Market & Section</span>
                 </h2>
                 <p className="text-xs text-slate-600 mt-0.5">
-                    Select which public market building and section you wish to apply for.
+                    Select where you plan to establish your market stall.
                 </p>
             </div>
 
             <div className="space-y-4">
+                {/* Establishment Field */}
                 <div>
                     <label
                         htmlFor="market-establishment"
-                        className="block text-xs font-bold text-slate-800 mb-1"
+                        className="block text-xs sm:text-sm font-semibold text-slate-800 mb-1.5"
                     >
-                        Select Market Building / Location{' '}
+                        Market Location / Building{' '}
                         <span className="text-rose-500" aria-hidden="true">
                             *
                         </span>
@@ -46,11 +48,9 @@ export default function Step2StallSelection({
                         aria-required="true"
                         value={data.stallLocation}
                         onChange={(e) => setData('stallLocation', e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:bg-white focus:border-blue-600 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-all"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base sm:text-sm font-medium text-slate-900 focus:border-blue-600 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-all min-h-[44px] shadow-2xs"
                     >
-                        <option value="">
-                            -- Click here to select market location --
-                        </option>
+                        <option value="">-- Select market location --</option>
                         {establishments.map((est) => (
                             <option key={est.id} value={est.name}>
                                 {formatName(est.name)}
@@ -59,13 +59,14 @@ export default function Step2StallSelection({
                     </select>
                 </div>
 
+                {/* Section Field */}
                 {isPublicMarket && (
                     <div>
                         <label
                             htmlFor="market-section"
-                            className="block text-xs font-bold text-slate-800 mb-1"
+                            className="block text-xs sm:text-sm font-semibold text-slate-800 mb-1.5"
                         >
-                            Select Market Section{' '}
+                            Market Section{' '}
                             <span className="text-rose-500" aria-hidden="true">
                                 *
                             </span>
@@ -76,11 +77,9 @@ export default function Step2StallSelection({
                             aria-required="true"
                             value={data.section}
                             onChange={(e) => setData('section', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:bg-white focus:border-blue-600 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-all"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base sm:text-sm font-medium text-slate-900 focus:border-blue-600 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-all min-h-[44px] shadow-2xs"
                         >
-                            <option value="">
-                                -- Click here to select market section --
-                            </option>
+                            <option value="">-- Select market section --</option>
                             {sections.map((sec) => (
                                 <option key={sec.section_id} value={sec.section_name}>
                                     {sec.section_name}
@@ -90,10 +89,11 @@ export default function Step2StallSelection({
                     </div>
                 )}
 
-                <div className="rounded-lg border border-blue-200 bg-blue-50/70 p-3 text-xs text-blue-900 flex items-start gap-2.5">
+                {/* Information Card */}
+                <div className="rounded-lg border border-blue-200/80 bg-blue-50/70 p-3 sm:p-3.5 text-xs text-blue-900 flex items-start gap-2.5">
                     <Info className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
-                    <span className="leading-normal">
-                        Choosing your exact market section helps the Market Office review your application faster.
+                    <span className="leading-relaxed">
+                        Selecting the correct market section helps the MEEDO Office process your application and assign the right stall faster.
                     </span>
                 </div>
             </div>

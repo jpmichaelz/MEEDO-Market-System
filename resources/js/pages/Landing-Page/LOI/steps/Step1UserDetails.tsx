@@ -35,23 +35,25 @@ export default function Step1UserDetails({
 }: Step1UserDetailsProps) {
     return (
         <div className="space-y-4 max-w-xl mx-auto">
+            {/* Step Header */}
             <div className="border-b border-slate-200 pb-3">
                 <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-                    <User className="h-5 w-5 text-blue-600" />
-                    Step 1: Your Personal Information
+                    <User className="h-5 w-5 text-blue-600 shrink-0" />
+                    <span>Personal Details</span>
                 </h2>
                 <p className="text-xs text-slate-600 mt-0.5">
-                    Please type your complete name and address as you want them to appear on your official letter.
+                    Enter your complete name and address for your application letter.
                 </p>
             </div>
 
             <div className="space-y-4">
+                {/* Full Name Field */}
                 <div>
                     <label
                         htmlFor="applicant-name"
-                        className="block text-xs font-bold text-slate-800 mb-1"
+                        className="block text-xs sm:text-sm font-semibold text-slate-800 mb-1.5"
                     >
-                        Your Complete Full Name{' '}
+                        Full Name{' '}
                         <span className="text-rose-500" aria-hidden="true">
                             *
                         </span>
@@ -61,47 +63,40 @@ export default function Step1UserDetails({
                         type="text"
                         required
                         aria-required="true"
-                        placeholder="Type your full name here (e.g., Juan Dela Cruz)"
+                        placeholder="e.g., Juan Dela Cruz"
                         value={data.recipient}
                         onChange={(e) => setData('recipient', e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-blue-600 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-all font-medium"
+                        className="w-full rounded-lg border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-blue-600 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-all font-medium min-h-[44px]"
                     />
-                    <p className="text-[11px] text-slate-500 mt-1">
-                        Example: Juan Dela Cruz
-                    </p>
                 </div>
 
-                <div className="space-y-2">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-slate-100 pb-2">
-                        <div>
-                            <label className="block text-xs sm:text-sm font-bold text-slate-900">
-                                Your Home Address / Inyong Adress{' '}
-                                <span className="text-rose-500" aria-hidden="true">
-                                    *
-                                </span>
-                            </label>
-                            <p className="text-[11px] text-slate-500">
-                                Pilia ang imong Lungsod ug Barangay sa ubos (Select your Town and Barangay)
-                            </p>
-                        </div>
+                {/* Address Section */}
+                <div className="space-y-2.5 pt-1">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pb-1 border-b border-slate-100">
+                        <label className="block text-xs sm:text-sm font-semibold text-slate-900">
+                            Home Address{' '}
+                            <span className="text-rose-500" aria-hidden="true">
+                                *
+                            </span>
+                        </label>
                         <button
                             type="button"
                             onClick={() => setUsePsgc(!usePsgc)}
-                            className="self-start sm:self-auto text-xs font-bold text-blue-600 hover:text-blue-700 hover:underline transition-colors py-0.5"
+                            className="inline-flex items-center text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline transition-colors py-1"
                         >
                             {usePsgc
-                                ? '✍️ Type full address manually'
-                                : '📍 Select Town & Barangay from list'}
+                                ? '✍️ Type address manually'
+                                : '📍 Select from Municipality list'}
                         </button>
                     </div>
 
                     {usePsgc ? (
-                        <div className="space-y-4 bg-slate-50/80 p-4 rounded-xl border border-slate-200 shadow-2xs">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div className="space-y-3.5 bg-slate-50/90 p-3.5 sm:p-4 rounded-xl border border-slate-200">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 {/* City / Municipality */}
                                 <div className="space-y-1">
-                                    <label className="block text-xs font-bold text-slate-800">
-                                        1. Lungsod / Syudad (Town / City){' '}
+                                    <label className="block text-xs font-medium text-slate-700">
+                                        Municipality / City{' '}
                                         <span className="text-rose-500">*</span>
                                     </label>
                                     <select
@@ -111,7 +106,7 @@ export default function Step1UserDetails({
                                             setSelectedBarangay('');
                                         }}
                                         disabled={isLoadingLocations || !cities.length}
-                                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-3 text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 font-semibold shadow-2xs disabled:opacity-50"
+                                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base sm:text-sm text-slate-900 font-medium shadow-2xs focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 disabled:opacity-50 min-h-[44px]"
                                     >
                                         {cities.map((c) => (
                                             <option key={c.code} value={c.code}>
@@ -123,14 +118,14 @@ export default function Step1UserDetails({
 
                                 {/* Barangay */}
                                 <div className="space-y-1">
-                                    <label className="block text-xs font-bold text-slate-800">
-                                        2. Barangay <span className="text-rose-500">*</span>
+                                    <label className="block text-xs font-medium text-slate-700">
+                                        Barangay <span className="text-rose-500">*</span>
                                     </label>
                                     <select
                                         value={selectedBarangay}
                                         onChange={(e) => setSelectedBarangay(e.target.value)}
                                         disabled={isLoadingLocations || !barangays.length}
-                                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-3 text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 font-semibold shadow-2xs disabled:opacity-50"
+                                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base sm:text-sm text-slate-900 font-medium shadow-2xs focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 disabled:opacity-50 min-h-[44px]"
                                     >
                                         <option value="">Select Barangay</option>
                                         {barangays.map((b) => (
@@ -142,40 +137,41 @@ export default function Step1UserDetails({
                                 </div>
                             </div>
 
-                            {/* House / Street / Zone Details (Optional) */}
+                            {/* Street / Zone Details (Optional) */}
                             <div className="space-y-1">
                                 <div className="flex items-center justify-between">
-                                    <label className="block text-xs font-bold text-slate-800">
-                                        3. Zone / Purok / Street Name
+                                    <label className="block text-xs font-medium text-slate-700">
+                                        Zone / Purok / Street
                                     </label>
-                                    <span className="text-[11px] font-semibold text-slate-500 bg-slate-200/70 px-2 py-0.5 rounded">
-                                        Optional (Pwede pasagdan nga walay sulod)
+                                    <span className="text-[10px] sm:text-xs text-slate-400">
+                                        Optional
                                     </span>
                                 </div>
                                 <input
                                     type="text"
-                                    placeholder="Optional: Ipahiangay ang Zone o Purok (e.g., Zone 4, Purok 2)"
+                                    placeholder="e.g., Zone 4, Purok 2"
                                     value={streetDetail}
                                     onChange={(e) => setStreetDetail(e.target.value)}
-                                    className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 font-medium"
+                                    className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 font-medium min-h-[44px]"
                                 />
                             </div>
 
+                            {/* Address Summary Preview */}
                             {data.address ? (
-                                <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg flex items-start gap-2.5">
+                                <div className="p-3 bg-blue-50/80 border border-blue-200 rounded-lg flex items-start gap-2.5">
                                     <CheckCircle2 className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
-                                    <div className="text-xs text-blue-950">
-                                        <span className="font-bold block text-[11px] uppercase tracking-wider text-blue-700">
-                                            Inyong Kompleto nga Adress (Your Official Address):
+                                    <div className="min-w-0 flex-1 text-xs">
+                                        <span className="font-semibold text-blue-800 block text-[11px] uppercase tracking-wider">
+                                            Formatted Official Address:
                                         </span>
-                                        <span className="font-bold text-sm text-slate-900 block mt-0.5">
+                                        <p className="font-semibold text-slate-900 text-xs sm:text-sm mt-0.5 break-words">
                                             {data.address}
-                                        </span>
+                                        </p>
                                     </div>
                                 </div>
                             ) : (
-                                <p className="text-xs text-amber-700 bg-amber-50 p-2.5 rounded-lg border border-amber-200 font-medium">
-                                    ⚠️ Please select your Barangay to complete your address.
+                                <p className="text-xs text-amber-800 bg-amber-50 p-2.5 rounded-lg border border-amber-200 font-medium">
+                                    Please select your Barangay to complete your address.
                                 </p>
                             )}
                         </div>
@@ -186,10 +182,10 @@ export default function Step1UserDetails({
                                 required
                                 aria-required="true"
                                 rows={3}
-                                placeholder="Isulat ang imong kumpletong adress dinhi (e.g., Zone 4, Brgy. Poblacion, Balingasag, Misamis Oriental)"
+                                placeholder="e.g., Zone 4, Brgy. Poblacion, Balingasag, Misamis Oriental"
                                 value={data.address}
                                 onChange={(e) => setData('address', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 transition-all font-medium"
+                                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 transition-all font-medium"
                             />
                         </div>
                     )}

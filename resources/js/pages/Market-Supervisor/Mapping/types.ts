@@ -10,22 +10,43 @@ export interface Stall {
     establishment: string;
     svg_cell_id: string;
     section_id?: number;
+    section_name?: string;
+    section?: {
+        id?: number;
+        section_id?: number;
+        name?: string;
+        section_name?: string;
+        description?: string;
+    };
 }
 
 export interface VendorDetails {
     name: string;
     first_name: string;
     last_name: string;
-    business_name: string;
-    contact: string;
-    email: string;
-    address: string;
+    business_name?: string;
+    contact?: string;
+    email?: string;
+    address?: string;
     account_status?: string;
     approval_status?: string;
     qr_code?: string | null;
     rental_start_date?: string;
     rental_end_date?: string;
-    monthly_rent: number;
+    monthly_rent?: number;
+}
+
+export interface BulkAssignStallsCell {
+    svg_cell_id: string;
+    stall_number: string;
+}
+
+export interface BulkAssignStallsFormData {
+    establishment: string;
+    section_id?: number | null;
+    rental_rate: number;
+    status: 'available' | 'maintenance';
+    cells: BulkAssignStallsCell[];
 }
 
 export interface MarkerPosition {
@@ -36,6 +57,7 @@ export interface MarkerPosition {
 export interface Section {
     section_id: number;
     section_name: string;
+    description?: string;
 }
 
 export interface ContainerSize {
@@ -56,8 +78,9 @@ export interface StallModalProps {
 
 export interface BulkEditFormData {
     rental_rate?: number;
-    status: 'available' | 'occupied' | 'maintenance';
-    establishment: string;
+    status?: 'available' | 'maintenance';
+    section_id?: number | null;
+    establishment?: string;
 }
 
 export interface MapMarkerProps {

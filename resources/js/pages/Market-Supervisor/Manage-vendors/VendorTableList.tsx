@@ -234,6 +234,10 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
             key: 'approval_status',
             label: 'Approval',
             type: 'switch',
+            isDisabled: (vendor) =>
+                vendor.vendor?.approval_status === 'rejected' ||
+                vendor.vendor?.account_status === 'inactive' ||
+                vendor.vendor?.account_status === 'archived',
             onToggle: (vendor, checked) => {
                 handleApprovalWithLoiCheck(
                     vendor,
@@ -411,6 +415,10 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                     vendor.vendor?.approval_status || 'pending';
                 const isApproved = approvalStatus === 'approved';
                 const isRejected = approvalStatus === 'rejected';
+                const isInactive =
+                    vendor.vendor?.account_status === 'inactive' ||
+                    vendor.vendor?.account_status === 'archived';
+                const isDisabled = isRejected || isInactive;
 
                 let pillClass =
                     'bg-amber-50/80 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/50 hover:bg-amber-100/80';
@@ -424,7 +432,7 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                     label = 'Approved';
                 } else if (isRejected) {
                     pillClass =
-                        'bg-rose-50/80 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/50 hover:bg-rose-100/80';
+                        'bg-rose-50/80 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/50 opacity-70';
                     textClass = 'text-rose-700 dark:text-rose-300';
                     label = 'Rejected';
                 }
@@ -435,10 +443,15 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <div
-                                        className={`flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border transition-all duration-200 cursor-pointer ${pillClass}`}
+                                        className={`flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full border transition-all duration-200 ${
+                                            isDisabled
+                                                ? 'cursor-not-allowed opacity-75'
+                                                : 'cursor-pointer'
+                                        } ${pillClass}`}
                                     >
                                         <Switch
                                             checked={isApproved}
+                                            disabled={isDisabled}
                                             onCheckedChange={(
                                                 checked: boolean,
                                             ) => {
@@ -449,7 +462,7 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                                                     proceedWithApproval,
                                                 );
                                             }}
-                                            className="data-[state=checked]:bg-emerald-600 data-[state=unchecked]:bg-amber-500 scale-85 sm:scale-90 cursor-pointer"
+                                            className="data-[state=checked]:bg-emerald-600 data-[state=unchecked]:bg-amber-500 scale-85 sm:scale-90 cursor-pointer disabled:cursor-not-allowed"
                                         />
 
                                         <span
@@ -460,9 +473,13 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                                     </div>
                                 </TooltipTrigger>
                                 <TooltipContent side="top">
-                                    {isApproved
-                                        ? 'Click switch to revoke approval'
-                                        : 'Click switch to approve vendor'}
+                                    {isRejected
+                                        ? 'Vendor rejected - Cannot toggle approval'
+                                        : isInactive
+                                          ? 'Vendor account is inactive'
+                                          : isApproved
+                                            ? 'Click switch to revoke approval'
+                                            : 'Click switch to approve vendor'}
                                 </TooltipContent>
                             </Tooltip>
                         </TooltipProvider>
@@ -587,6 +604,7 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                 actions={mobileActions as MobileTableAction<vendor>[]}
                 statusFields={mobileStatusFields as MobileTableStatus<vendor>[]}
                 bulkActionsComponent={BulkActionsComponent}
+                onRowClick={handleViewVendor}
                 getItemName={(vendor) =>
                     `${vendor.vendor?.first_name ?? vendor.first_name ?? ''} ${vendor.vendor?.last_name ?? vendor.last_name ?? ''}`
                 }

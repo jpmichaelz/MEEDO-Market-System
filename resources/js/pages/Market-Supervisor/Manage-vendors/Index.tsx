@@ -265,7 +265,7 @@ function ManageVendors() {
             vendor,
             setViewingVendor,
             setIsViewModalOpen,
-            false,
+            true,
         );
     };
 

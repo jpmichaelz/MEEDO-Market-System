@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\MarketSupervisor;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Stall\BulkAssignStallsRequest;
 use App\Http\Requests\Stall\BulkUpdateStallsRequest;
 use App\Http\Requests\Stall\UpdateStallRequest;
 use App\Http\Resources\StallResource;
@@ -111,6 +112,28 @@ class StallMappingController extends Controller
             return response()->json([
                 'message' => $e->getMessage(),
                 'status' => 'bulk_update_error',
+            ], 422);
+        }
+    }
+
+    /**
+     * Bulk assign / create stalls from SVG floor plan cells.
+     */
+    public function bulkAssignStalls(BulkAssignStallsRequest $request)
+    {
+        try {
+            $result = $this->stallService->bulkAssignStalls($request->validated());
+
+            return response()->json([
+                'status' => 'success',
+                'message' => "Successfully assigned {$result['count']} stall(s) to the map.",
+                'count' => $result['count'],
+                'stalls' => StallResource::collection($result['stalls']),
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+                'status' => 'bulk_assign_stalls_error',
             ], 422);
         }
     }

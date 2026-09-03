@@ -1,5 +1,15 @@
+export interface PaymentAllocationItem {
+    id: number;
+    bill_id: number | null;
+    charge_type: string;
+    amount_applied: number;
+    billing_period_label: string | null;
+    allocation_status: string;
+}
+
 export interface StallPayment {
     id: number;
+    or_number?: string | null;
     payment_tracking_number?: string | null;
     payment_type?: string | null;
     amount: number;
@@ -8,6 +18,7 @@ export interface StallPayment {
     payment_status?: string | null;
     created_at: string;
     notes?: string | null;
+    allocations?: PaymentAllocationItem[];
     recorded_by: {
         id: number;
         username: string;
@@ -23,6 +34,15 @@ export interface ActiveStall {
     monthly_rent: number;
     total_amount: number;
     payment_status: string;
+    status?: string;
+    current_balance?: number;
+    balance?: number;
+    is_advance?: boolean;
+    isAdvance?: boolean;
+    advance_covered_until?: string | null;
+    advanceCoveredUntil?: string | null;
+    advance_months_count?: number;
+    last_payment_date?: string | null;
     notes: string | null;
     stall: {
         id: number;
@@ -69,6 +89,7 @@ export type VendorPaymentFilters = {
 
 export interface Payment {
     id?: number;
+    or_number?: string | null;
     referenceNumber?: string;
     vendorName?: string;
     vendorEmail?: string;
@@ -96,10 +117,15 @@ export interface RentalBillDetail {
     amount_due: number;
     amount_paid: number;
     status: string;
+    is_advance?: boolean;
+    is_upcoming?: boolean;
+    allocation?: PaymentAllocationItem | null;
+    payment?: StallPaymentDetailed | null;
 }
 
 export interface StallPaymentDetailed {
     id: number;
+    or_number?: string | null;
     payment_tracking_number: string | null;
     payment_type: string | null;
     amount: number;
@@ -108,6 +134,7 @@ export interface StallPaymentDetailed {
     payment_status: string;
     created_at: string;
     notes: string | null;
+    allocations?: PaymentAllocationItem[];
     recorded_by: {
         id: number;
         username: string;
@@ -124,6 +151,12 @@ export interface RentalLedgerData {
     total_amount: number;
     current_balance: number;
     payment_status: string;
+    status?: string;
+    is_advance?: boolean;
+    isAdvance?: boolean;
+    advance_covered_until?: string | null;
+    advanceCoveredUntil?: string | null;
+    advance_months_count?: number;
     rental_status: string;
     notes: string | null;
     vendor: {
@@ -160,4 +193,3 @@ export type PaymentStatusBadgeVariant =
     | 'secondary'
     | 'outline'
     | 'destructive';
-

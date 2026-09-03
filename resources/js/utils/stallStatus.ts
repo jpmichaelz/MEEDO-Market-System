@@ -124,6 +124,7 @@ export const applyStallStyling = (
 
 /**
  * Update stall number text overlay on SVG element
+ * Displays only the clean stall number in a compact, non-intrusive badge.
  */
 const updateStallNumber = (rect: SVGRectElement, stallNumber?: string) => {
     const parentElement = rect.parentElement;
@@ -138,49 +139,60 @@ const updateStallNumber = (rect: SVGRectElement, stallNumber?: string) => {
     // If no stall number provided, we're done
     if (!stallNumber) return;
 
-    const rectBBox = rect.getBBox();
+    // Extract ONLY the number from the stall number (e.g., "MARKET-16" -> "16", "MEAT-001" -> "1")
+    const match = stallNumber.match(/\d+/g);
+    let displayNum = stallNumber;
+    if (match && match.length > 0) {
+        const lastDigits = match[match.length - 1];
+        const parsed = parseInt(lastDigits, 10);
+        displayNum = isNaN(parsed) ? lastDigits : parsed.toString();
+    }
 
-    // Create text element first to measure its size
-    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    const rectBBox = rect.getBBox();
 
     // Calculate center position
     const centerX = rectBBox.x + rectBBox.width / 2;
     const centerY = rectBBox.y + rectBBox.height / 2;
 
-    // Configure text
+    // Compute compact font size based on bounding box
+    const minDim = Math.min(rectBBox.width, rectBBox.height);
+    const fontSize = Math.max(9, Math.min(12, Math.floor(minDim * 0.45)));
+
+    // Create text element
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
     text.setAttribute('x', centerX.toString());
-    text.setAttribute('y', centerY.toString());
+    text.setAttribute('y', (centerY + 0.5).toString());
     text.setAttribute('text-anchor', 'middle');
-    text.setAttribute('dominant-baseline', 'middle');
+    text.setAttribute('dominant-baseline', 'central');
     text.setAttribute('class', 'stall-number');
-    text.style.fontFamily = 'Arial, sans-serif';
-    text.style.fontSize = '14px';
-    text.style.fontWeight = 'bold';
+    text.style.fontFamily = 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    text.style.fontSize = `${fontSize}px`;
+    text.style.fontWeight = '700';
     text.style.fill = '#ffffff';
     text.style.pointerEvents = 'none';
-    // Add strong text shadow for readability
-    text.style.textShadow =
-        '0 0 3px #000000, 0 0 3px #000000, 0 0 3px #000000, 0 0 3px #000000';
-    text.textContent = stallNumber;
+    text.textContent = displayNum;
 
-    // Create background rectangle that fits around the text
+    // Create a compact rounded background badge that fits neatly within the stall
+    const badgeHeight = Math.max(14, fontSize + 5);
+    const charWidth = fontSize * 0.65;
+    const badgeWidth = Math.max(badgeHeight, Math.min(rectBBox.width * 0.9, displayNum.length * charWidth + 8));
+
     const bgRect = document.createElementNS(
         'http://www.w3.org/2000/svg',
         'rect',
     );
     bgRect.setAttribute('class', 'stall-number-bg');
     bgRect.style.pointerEvents = 'none';
-    bgRect.style.fill = 'rgba(0, 0, 0, 0.5)'; // Dark semi-transparent background
-    bgRect.style.rx = '4'; // Rounded corners
-    bgRect.style.ry = '4';
+    bgRect.style.fill = 'rgba(15, 23, 42, 0.85)'; // Slate-900 high contrast dark backdrop
+    bgRect.style.stroke = 'rgba(255, 255, 255, 0.4)';
+    bgRect.style.strokeWidth = '0.75';
+    bgRect.setAttribute('rx', (badgeHeight / 2).toString());
+    bgRect.setAttribute('ry', (badgeHeight / 2).toString());
 
-    // Position background slightly bigger than the text
-    const bgWidth = 80;
-    const bgHeight = 24;
-    bgRect.setAttribute('x', (centerX - bgWidth / 2).toString());
-    bgRect.setAttribute('y', (centerY - bgHeight / 2).toString());
-    bgRect.setAttribute('width', bgWidth.toString());
-    bgRect.setAttribute('height', bgHeight.toString());
+    bgRect.setAttribute('x', (centerX - badgeWidth / 2).toString());
+    bgRect.setAttribute('y', (centerY - badgeHeight / 2).toString());
+    bgRect.setAttribute('width', badgeWidth.toString());
+    bgRect.setAttribute('height', badgeHeight.toString());
 
     // Insert elements (bg first, then text)
     parentElement.appendChild(bgRect);

@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Enums\RentalPaymentStatus;
 use App\Enums\UserRole;
+use App\Models\PaymentAllocation;
 use App\Models\RentalBill;
 use App\Models\RentalPayment;
 use App\Models\StallRental;
@@ -12,6 +13,7 @@ use App\Notifications\SecurityDepositReceivedNotification;
 use App\Observers\Logs\RevenueClerkCollectorLogObserver;
 use App\Services\NavigationBadgeService;
 use App\Services\NotificationService;
+use App\Services\OfficialReceiptService;
 use Illuminate\Support\Facades\DB;
 
 class RecordSecurityDeposit
@@ -23,12 +25,13 @@ class RecordSecurityDeposit
     public function execute(
         StallRental $stallRental,
         User $recordedBy,
-        string $occupancyStartDate,
+        ?string $occupancyStartDate = null,
         ?string $paymentDate = null,
         ?string $notes = null,
-        string $paymentMethod = 'cash'
+        string $paymentMethod = 'cash',
+        ?string $orNumber = null
     ): RentalPayment {
-        return DB::transaction(function () use ($stallRental, $recordedBy, $occupancyStartDate, $paymentDate, $notes, $paymentMethod) {
+        return DB::transaction(function () use ($stallRental, $recordedBy, $occupancyStartDate, $paymentDate, $notes, $paymentMethod, $orNumber) {
             // Concurrency Lock: Pessimistically lock the tenancy row to prevent double-click race conditions
             $lockedRental = StallRental::where('rental_id', $stallRental->rental_id)
                 ->lockForUpdate()
@@ -46,16 +49,29 @@ class RecordSecurityDeposit
                 throw new \Exception('Security deposit has already been recorded for this stall rental.');
             }
 
+            // Resolve effective occupancy start date (defaults to supervisor-approved intended_start_date)
+            $effectiveOccupancyStartDate = $occupancyStartDate
+                ?? $lockedRental->intended_start_date?->toDateString()
+                ?? now()->toDateString();
+
             // Fixed amount equal to stall rental rate
             $amount = $lockedRental->getSecurityDepositAmount();
             $effectivePaymentDate = $paymentDate ?? now()->toDateString();
-            $trackingNumber = 'DEP-'.$lockedRental->rental_id.'-'.now()->format('YmdHis');
+            $effectiveOrNumber = ! empty($orNumber) ? trim($orNumber) : OfficialReceiptService::getNextOrNumber();
+
+            // Validate OR Number uniqueness
+            if (RentalPayment::where('or_number', $effectiveOrNumber)->exists()) {
+                throw new \Exception("Official Receipt Number '{$effectiveOrNumber}' has already been issued.");
+            }
+
+            $trackingNumber = 'DEP-' . $lockedRental->rental_id . '-' . now()->format('YmdHis');
 
             // Create security deposit payment
             $payment = RentalPayment::create([
                 'rental_id' => $lockedRental->rental_id,
                 'bill_id' => null,
                 'payment_tracking_number' => $trackingNumber,
+                'or_number' => $effectiveOrNumber,
                 'payment_type' => 'security_deposit',
                 'amount' => $amount,
                 'payment_date' => $effectivePaymentDate,
@@ -65,12 +81,23 @@ class RecordSecurityDeposit
                 'status' => RentalPaymentStatus::COMPLETED,
             ]);
 
+            // Create payment allocation
+            PaymentAllocation::create([
+                'payment_id' => $payment->payment_id,
+                'bill_id' => null,
+                'charge_type' => 'security_deposit',
+                'amount_applied' => $amount,
+                'billing_period_label' => 'Security Deposit (1-Month)',
+                'allocation_status' => 'full',
+                'notes' => '1-month advance security deposit',
+            ]);
+
             // Update stall rental to active and set occupancy start date
             $lockedRental->update([
                 'rental_status' => 'active',
-                'occupancy_start_date' => $occupancyStartDate,
-                'start_date' => $occupancyStartDate,
-                'end_date' => now()->parse($occupancyStartDate)->addMonth(),
+                'occupancy_start_date' => $effectiveOccupancyStartDate,
+                'start_date' => $effectiveOccupancyStartDate,
+                'end_date' => now()->parse($effectiveOccupancyStartDate)->addMonth(),
                 'security_deposit_due_at' => null,
                 'payment_status' => 'paid',
                 'current_balance' => 0,
@@ -88,7 +115,7 @@ class RecordSecurityDeposit
             // Notify Market Supervisors (+ Head) and Vendor about the security deposit payment
             $lockedRental->loadMissing(['vendor.user', 'stall']);
             $vendor = $lockedRental->vendor;
-            $vendorName = $vendor?->first_name ? trim(($vendor->first_name ?? '').' '.($vendor->last_name ?? '')) : ($vendor?->full_name ?? 'Vendor');
+            $vendorName = $vendor?->first_name ? trim(($vendor->first_name ?? '') . ' ' . ($vendor->last_name ?? '')) : ($vendor?->full_name ?? 'Vendor');
             $stallNumber = $lockedRental->stall?->stall_number ?? 'Stall';
 
             $depositNotification = new SecurityDepositReceivedNotification($vendorName, $stallNumber, $amount);
@@ -99,10 +126,11 @@ class RecordSecurityDeposit
                 UserRole::SUPERVISOR->value
             );
 
-            // 2. Notify Vendor
+            // 2. Notify Vendor with vendor-friendly confirmation message
             if ($vendor?->user) {
+                $vendorNotification = new \App\Notifications\VendorSecurityDepositPaidNotification($stallNumber, $amount);
                 app(NotificationService::class)->send(
-                    $depositNotification,
+                    $vendorNotification,
                     $vendor->user
                 );
             }
@@ -129,7 +157,7 @@ class RecordSecurityDeposit
         $billingMonth = $nextMonth->format('Y-m-01');
         $dueDate = $nextMonth;
 
-        $billNumber = 'BILL-'.$stallRental->rental_id.'-'.now()->format('YmdHis');
+        $billNumber = 'BILL-' . $stallRental->rental_id . '-' . now()->format('YmdHis');
 
         $bill = RentalBill::create([
             'rental_id' => $stallRental->rental_id,

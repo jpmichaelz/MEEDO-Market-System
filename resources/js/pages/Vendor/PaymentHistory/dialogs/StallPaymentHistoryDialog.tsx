@@ -20,28 +20,34 @@ import { formatCurrency, formatFilipinoDate } from '../utils';
 function StatusPill({ status }: { status?: string }) {
     const normalized = normalizePaymentStatus(status);
     const configs = {
+        advance: {
+            dot: 'bg-indigo-400',
+            text: 'text-indigo-800 dark:text-indigo-300',
+            bg: 'bg-indigo-100 dark:bg-indigo-950/50 border-indigo-300 dark:border-indigo-800',
+            label: 'Paid in Advance',
+        },
         completed: {
             dot: 'bg-emerald-400',
-            text: 'text-emerald-800',
-            bg: 'bg-emerald-100 border-emerald-300',
+            text: 'text-emerald-800 dark:text-emerald-300',
+            bg: 'bg-emerald-100 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-800',
             label: 'Full Paid',
         },
         partial: {
             dot: 'bg-amber-400',
-            text: 'text-amber-800',
-            bg: 'bg-amber-100 border-amber-300',
+            text: 'text-amber-800 dark:text-amber-300',
+            bg: 'bg-amber-100 dark:bg-amber-950/50 border-amber-300 dark:border-amber-800',
             label: 'Partial Pay',
         },
         overdue: {
             dot: 'bg-red-400',
-            text: 'text-red-800',
-            bg: 'bg-red-100 border-red-300',
+            text: 'text-red-800 dark:text-red-300',
+            bg: 'bg-red-100 dark:bg-red-950/50 border-red-300 dark:border-red-800',
             label: 'Overdue',
         },
         pending: {
             dot: 'bg-amber-400',
-            text: 'text-amber-800',
-            bg: 'bg-amber-100 border-amber-300',
+            text: 'text-amber-800 dark:text-amber-300',
+            bg: 'bg-amber-100 dark:bg-amber-950/50 border-amber-300 dark:border-amber-800',
             label: 'Pending',
         },
     } as const;

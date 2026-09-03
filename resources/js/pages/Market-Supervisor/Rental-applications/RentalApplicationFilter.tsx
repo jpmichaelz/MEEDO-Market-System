@@ -131,6 +131,7 @@ export default function RentalApplicationFilter({
                             <option value="pending">Pending</option>
                             <option value="approved">Approved</option>
                             <option value="rejected">Rejected</option>
+                            <option value="cancelled">Cancelled (Raffle Lost)</option>
                         </select>
                         <div className="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
                             <svg

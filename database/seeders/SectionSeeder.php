@@ -18,38 +18,66 @@ class SectionSeeder extends Seeder
     {
         $sections = [
             [
-                'section_name' => 'Meat Section',
-                'description' => 'Fresh meat, poultry, and processed meat products',
+                'section_name' => 'Eatery',
+                'description' => 'Prepared food, meal services, and dining stalls',
             ],
             [
-                'section_name' => 'Fish Section',
-                'description' => 'Fresh and processed seafood products',
+                'section_name' => 'Cafeteria',
+                'description' => 'Beverages, refreshments, quick bites, and cafe services',
             ],
             [
-                'section_name' => 'Vegetable Section',
-                'description' => 'Fresh vegetables, fruits, and agricultural produce',
+                'section_name' => 'Tobacco',
+                'description' => 'Tobacco products, cigars, cigarettes, and related retail',
             ],
             [
-                'section_name' => 'Dry Goods Section',
-                'description' => 'Dry goods, spices, grains, and cooking ingredients',
+                'section_name' => 'Grocery',
+                'description' => 'Packaged goods, canned items, condiments, and household groceries',
             ],
             [
-                'section_name' => 'Food Court',
-                'description' => 'Prepared food, beverages, and dining services',
+                'section_name' => 'Fancy',
+                'description' => 'Accessories, gift items, novelties, cosmetics, and fashion goods',
             ],
             [
-                'section_name' => 'General Merchandise',
-                'description' => 'Household items, clothing, and general supplies',
+                'section_name' => 'Dry Goods',
+                'description' => 'Textiles, dry goods, grains, and general supplies',
+            ],
+            [
+                'section_name' => 'Grinding',
+                'description' => 'Grain milling, coconut grating, coffee and spice grinding services',
+            ],
+            [
+                'section_name' => 'Fruit',
+                'description' => 'Fresh fruits and seasonal agricultural produce',
+            ],
+            [
+                'section_name' => 'Vegetable',
+                'description' => 'Fresh vegetables, root crops, herbs, and leafy greens',
+            ],
+            [
+                'section_name' => 'Salted Fish',
+                'description' => 'Dried, salted fish (bulad/daing), and processed seafood',
+            ],
+            [
+                'section_name' => 'Meat',
+                'description' => 'Fresh meat, pork, beef, poultry, and processed meats',
+            ],
+            [
+                'section_name' => 'Fish',
+                'description' => 'Fresh fish and live/fresh seafood products',
             ],
         ];
 
         foreach ($sections as $section) {
-            DB::table('sections')->insert($section + [
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+            DB::table('sections')->updateOrInsert(
+                ['section_name' => $section['section_name']],
+                [
+                    'description' => $section['description'],
+                    'updated_at' => now(),
+                    'created_at' => now(),
+                ]
+            );
         }
 
-        $this->command->info('✅ Created '.count($sections).' market sections');
+        $this->command->info('✅ Seeded '.count($sections).' market sections');
     }
 }

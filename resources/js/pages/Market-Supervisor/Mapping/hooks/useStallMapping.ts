@@ -44,11 +44,13 @@ export const useStallMapping = ({
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    // Bulk edit states
+    // Bulk edit & assign states
     const [selectedStalls, setSelectedStalls] = useState<Set<string>>(
         new Set(),
     );
     const [isBulkEditModalOpen, setIsBulkEditModalOpen] = useState(false);
+    const [isAssignStallsModalOpen, setIsAssignStallsModalOpen] =
+        useState(false);
     const [bulkFormData, setBulkFormData] = useState<BulkEditFormData>({
         rental_rate: undefined,
         status: 'available',
@@ -156,9 +158,12 @@ export const useStallMapping = ({
             setBulkSubmitError,
             setBulkSubmitSuccess,
             setIsBulkEditModalOpen,
+            setIsAssignStallsModalOpen,
             setIsBulkEditMode,
             setBulkFormData,
             setIsBulkSubmitting,
+            setDynamicStallMap,
+            setOccupiedStalls,
         },
         refs: {
             svgElements: svgElementsRef,
@@ -175,6 +180,7 @@ export const useStallMapping = ({
         clearBulkSelection,
         handleBulkFormChange,
         handleBulkFormSubmit,
+        saveBulkAssignStalls,
     } = bulkActionsHandler;
 
     // Initialize stall actions handler
@@ -315,7 +321,7 @@ export const useStallMapping = ({
             const rect = el.querySelector('rect');
             if (!rect) return;
 
-            if (isBulkEditModeRef.current && selectedStalls.has(id)) {
+            if (selectedStalls.has(id)) {
                 const svgRect = rect as SVGRectElement;
                 svgRect.style.setProperty('fill', '#2563eb', 'important');
                 svgRect.style.setProperty('stroke', '#1e40af', 'important');
@@ -350,7 +356,6 @@ export const useStallMapping = ({
         occupiedSet,
         applyStallStyling,
         getStallStatusPath,
-        isBulkEditModeRef,
     ]);
 
     useEffect(() => {
@@ -398,6 +403,7 @@ export const useStallMapping = ({
         isBulkEditMode,
         selectedStalls,
         isBulkEditModalOpen,
+        isAssignStallsModalOpen,
         bulkFormData,
         isBulkSubmitting,
         bulkSubmitError,
@@ -429,5 +435,7 @@ export const useStallMapping = ({
         handleBulkFormChange,
         handleBulkFormSubmit,
         setIsBulkEditModalOpen,
+        setIsAssignStallsModalOpen,
+        saveBulkAssignStalls,
     };
 };

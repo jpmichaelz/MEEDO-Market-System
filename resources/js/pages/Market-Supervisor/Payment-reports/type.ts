@@ -1,50 +1,185 @@
-export type Period = 'weekly' | 'monthly' | 'yearly';
+export type Period = 'daily' | 'weekly' | 'monthly' | 'yearly' | 'all';
 
-export interface PaymentHistoryItem {
-    type: 'payment' | 'bill';
-    id: number;
-    ref: string;
-    vendor: string;
+export type ReportType =
+    | 'rcd'
+    | 'daily_collection'
+    | 'monthly_revenue'
+    | 'vendor_delinquency'
+    | 'stall_inventory';
+
+export interface FinancialMetrics {
+    total_collected: number;
+    total_billed: number;
+    total_outstanding: number;
+    total_overdue: number;
+    collection_rate: number;
+    collection_growth_percent: number;
+    completed_transactions_count: number;
+    overdue_accounts_count: number;
+}
+
+export interface MonthlyTrendItem {
+    label: string;
+    month_num: number;
+    revenue: number;
+    collected: number;
+    billed: number;
+    balance: number;
+}
+
+export interface RevenueBySectionItem {
+    section_id: number;
+    section_name: string;
+    revenue: number;
+    total_stalls: number;
+    occupied_stalls: number;
+    occupancy_rate: number;
+}
+
+export interface RevenueByEstablishmentItem {
+    establishment_id: number;
+    name: string;
+    revenue: number;
+    total_stalls: number;
+    occupied_stalls: number;
+    vacant_stalls: number;
+    maintenance_stalls?: number;
+    occupancy_rate: number;
+}
+
+export interface OccupancyMetrics {
+    total_stalls: number;
+    occupied_stalls: number;
+    vacant_stalls: number;
+    maintenance_stalls: number;
+    reserved_stalls: number;
+    occupancy_rate: number;
+}
+
+export interface DelinquentAccountItem {
+    rental_id: number;
+    vendor_id: number;
+    vendor_name: string;
+    contact_number: string;
+    stall_number: string;
+    section_name: string;
+    establishment_name: string;
+    overdue_bills_count: number;
+    oldest_due_date: string;
+    days_overdue: number;
+    total_overdue_amount: number;
+}
+
+export interface RecentCollectionItem {
+    payment_id: number;
+    or_number: string;
+    payment_tracking_number: string;
+    vendor_name: string;
     stall_number: string;
     amount: number;
     payment_method: string;
-    balance: number;
-    status: string;
-    date: string;
+    payment_date: string;
+    collector_name: string;
 }
 
-export interface StallOccupancyItem {
-    stall_id: number;
-    stall_number: string;
-    status: string;
-    rental_rate: number;
-    svg_cell_id: string | null;
-    section_name: string;
-    establishment_name: string;
-    vendor_name: string | null;
-    contact_no: string;
-    date_occupied: string;
+export interface GeneratedReport {
+    report_type: ReportType;
+    report_title: string;
+    reporting_period: string;
+    filter_summary: string;
+    records: Record<string, any>[];
+    summary: Record<string, any>;
+    fund?: string;
+    date_formatted?: string;
+    raw_date?: string;
+    report_no?: string;
+    accountable_officer?: {
+        name: string;
+        position: string;
+    };
+    liquidating_officer?: {
+        name: string;
+        position: string;
+    };
+    collections_section?: {
+        af51: {
+            type: string;
+            serial_from: string;
+            serial_to: string;
+            amount: number;
+        };
+        total_amount: number;
+    };
+    accountability_forms?: {
+        af51: {
+            name: string;
+            beginning: { qty: string | number; from: string; to: string };
+            receipts: { qty: string | number; from: string; to: string };
+            issued: { qty: string | number; from: string; to: string };
+            ending: { qty: string | number; from: string; to: string };
+        };
+    };
+    summary_collections?: {
+        beginning_balance?: number | null;
+        cash: number;
+        checks?: number | null;
+        total: number;
+        remittance: number;
+        balance?: number | null;
+    };
+    checks_list?: Array<{
+        check_no: string;
+        payee: string;
+        amount: number;
+    }>;
+    amount_in_words?: string;
+}
+
+export interface ReportFilters {
+    period: Period;
+    year: number;
+    month: number;
+    date: string;
+    establishment: string;
+    section: string;
+    report_type: ReportType;
+    stall_status: string;
+    payment_method: string;
+    collector_id?: string;
+    fund?: string;
+    report_no?: string;
+}
+
+export interface ReferenceData {
+    establishments: string[];
+    sections: { section_id: number; section_name: string }[];
+    collectors: { staff_id: number; first_name: string; last_name: string }[];
+}
+
+export interface AnalyticsProps {
+    financialMetrics: FinancialMetrics;
+    monthlyTrend: MonthlyTrendItem[];
+    revenueBySection: RevenueBySectionItem[];
+    revenueByEstablishment?: RevenueByEstablishmentItem[];
+    occupancyMetrics: OccupancyMetrics;
+    delinquentAccounts: DelinquentAccountItem[];
+    recentCollections: RecentCollectionItem[];
 }
 
 export interface PageProps {
-    paymentHistory: PaymentHistoryItem[];
-    stalls: StallOccupancyItem[];
-    establishments: string[];
-    sections: { section_id: number; section_name: string }[];
+    analytics: AnalyticsProps;
+    generatedReport: GeneratedReport;
+    filters: ReportFilters;
+    referenceData: ReferenceData;
     auth: {
         user: {
+            user_id?: number;
             first_name: string;
             last_name: string;
-            role: string;
+            username?: string;
+            role: string | { value: string };
             [key: string]: any;
         };
     };
     [key: string]: unknown;
-}
-
-export interface ChartDataItem {
-    label: string;
-    revenue: number;
-    completed: number;
-    pending: number;
 }

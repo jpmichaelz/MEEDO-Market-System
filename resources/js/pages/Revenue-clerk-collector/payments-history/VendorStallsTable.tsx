@@ -1,25 +1,27 @@
 import {
+    AlertTriangle,
     Building2,
     Calendar,
+    CheckCircle,
     ChevronRight,
+    Clock,
     MapPin,
     PhilippinePeso,
     Receipt,
+    Sparkles,
     Store,
 } from 'lucide-react';
 
 import SearchBarFilter from '@/components/Filters/SearchBarFilter';
-import StatusFilter from '@/components/Filters/StatusFilter';
-import { getPaymentStatusColor, normalizePaymentStatus } from '@/consts/color';
+import StatusFilter, {
+    type StatusOption,
+} from '@/components/Filters/StatusFilter';
+import {
+    getPaymentStatusRowClasses,
+    normalizePaymentStatus,
+} from '@/consts/color';
 import type { ActiveStall } from './types';
 import { formatCurrency, formatFilipinoDate } from './utils';
-
-interface StatusOption {
-    value: string;
-    label: string;
-    icon: React.ReactNode;
-    color: 'green' | 'yellow' | 'red';
-}
 
 interface VendorStallsTableProps {
     active_stalls: ActiveStall[];
@@ -32,28 +34,93 @@ interface VendorStallsTableProps {
     onSelectStall: (stall: ActiveStall) => void;
 }
 
-function StatusPill({ status }: { status?: string }) {
-    const normalized = normalizePaymentStatus(status);
-    const color = getPaymentStatusColor(status);
+function StatusPill({ stall }: { stall: ActiveStall }) {
+    const isAdv =
+        stall.is_advance ||
+        stall.isAdvance ||
+        stall.payment_status === 'advance' ||
+        stall.status === 'advance';
+    const normalized = isAdv
+        ? 'advance'
+        : normalizePaymentStatus(stall.payment_status);
 
-    const labelMap: Record<string, string> = {
-        completed: 'Fully Paid',
-        partial: 'Partial Pay',
-        overdue: 'Overdue',
-        pending: 'Pending',
-    };
-    const label = labelMap[normalized] || 'Pending';
+    if (isAdv) {
+        return (
+            <div className="flex flex-col items-end gap-0.5">
+                <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] sm:text-xs font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300 border border-indigo-300/80 dark:border-indigo-800/60 shadow-2xs leading-tight">
+                    <Sparkles className="h-3 w-3 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                    Paid in Advance
+                </span>
+                <span className="text-[10px] font-semibold text-indigo-700/80 dark:text-indigo-300/80">
+                    Until{' '}
+                    {stall.advance_covered_until ||
+                        stall.advanceCoveredUntil ||
+                        'Next Cycle'}
+                </span>
+            </div>
+        );
+    }
+
+    if (normalized === 'completed') {
+        const lastPayment =
+            stall.last_payment_date || stall.payments?.[0]?.payment_date;
+        return (
+            <div className="flex flex-col items-end gap-0.5">
+                <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] sm:text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-400 border border-emerald-300/80 dark:border-emerald-800/60 shadow-2xs leading-tight">
+                    <CheckCircle className="h-3 w-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    Fully Paid
+                </span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                    {lastPayment
+                        ? `Paid on ${formatFilipinoDate(lastPayment)}`
+                        : 'Up to date'}
+                </span>
+            </div>
+        );
+    }
+
+    if (normalized === 'partial') {
+        const rem = stall.current_balance ?? stall.balance;
+        return (
+            <div className="flex flex-col items-end gap-0.5">
+                <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] sm:text-xs font-semibold bg-orange-100 text-orange-800 dark:bg-orange-950/50 dark:text-orange-400 border border-orange-300/80 dark:border-orange-800/60 shadow-2xs leading-tight">
+                    <Clock className="h-3 w-3 text-orange-600 dark:text-orange-400 shrink-0" />
+                    Partial Pay
+                </span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                    {rem !== undefined && rem > 0
+                        ? `₱${rem.toFixed(2)} left · `
+                        : ''}
+                    Due {formatFilipinoDate(stall.end_date)}
+                </span>
+            </div>
+        );
+    }
+
+    if (normalized === 'overdue') {
+        return (
+            <div className="flex flex-col items-end gap-0.5">
+                <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] sm:text-xs font-semibold bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-400 border border-red-300/80 dark:border-red-800/60 shadow-2xs leading-tight">
+                    <AlertTriangle className="h-3 w-3 text-red-600 dark:text-red-400 shrink-0" />
+                    Overdue
+                </span>
+                <span className="text-[10px] text-red-600/80 dark:text-red-400/80 font-medium">
+                    Since {formatFilipinoDate(stall.end_date)}
+                </span>
+            </div>
+        );
+    }
 
     return (
-        <span
-            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] sm:text-xs font-semibold ${color.bg} ${color.text} ${color.border} shadow-2xs leading-tight`}
-        >
-            <span
-                className="h-1.5 w-1.5 rounded-full animate-pulse shrink-0"
-                style={{ backgroundColor: color.hex }}
-            />
-            {label}
-        </span>
+        <div className="flex flex-col items-end gap-0.5">
+            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] sm:text-xs font-semibold bg-yellow-100 text-yellow-800 dark:bg-yellow-950/50 dark:text-yellow-400 border border-yellow-300/80 dark:border-yellow-800/60 shadow-2xs leading-tight">
+                <Clock className="h-3 w-3 text-yellow-600 dark:text-yellow-400 shrink-0" />
+                Pending
+            </span>
+            <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                Due {formatFilipinoDate(stall.end_date)}
+            </span>
+        </div>
     );
 }
 
@@ -130,35 +197,43 @@ export default function VendorStallsTable({
                             stall.stall.establishment?.name,
                         );
                         const paymentCount = stall.payments?.length || 0;
+                        const isAdv =
+                            stall.is_advance ||
+                            stall.isAdvance ||
+                            stall.payment_status === 'advance' ||
+                            stall.status === 'advance';
+                        const effectiveStatus = isAdv
+                            ? 'advance'
+                            : stall.payment_status;
 
                         return (
                             <div
                                 key={stall.rental_id}
                                 onClick={() => onSelectStall(stall)}
-                                className="group relative rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#161B26] p-4 sm:p-5 shadow-xs hover:shadow-md hover:border-blue-400 dark:hover:border-blue-600/70 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+                                className={`group relative rounded-xl border p-4 sm:p-5 shadow-xs hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col justify-between ${getPaymentStatusRowClasses(
+                                    effectiveStatus,
+                                )}`}
                             >
                                 <div>
                                     {/* Top Row: Unit Badge & Payment Status */}
-                                    <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800/80">
-                                        <div className="flex items-center gap-2.5">
+                                    <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-200/70 dark:border-slate-800/80">
+                                        <div className="flex items-center gap-2.5 min-w-0 flex-1">
                                             <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 flex items-center justify-center text-blue-600 dark:text-blue-400 group-hover:scale-105 transition-transform shrink-0 shadow-2xs">
                                                 <Store className="w-5 h-5" />
                                             </div>
-                                            <div>
-                                                <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                                            <div className="min-w-0 flex-1">
+                                                <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-1.5 truncate">
                                                     {unitLabel}{' '}
                                                     {stall.stall.stall_number}
                                                 </h3>
-                                                <p className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5">
-                                                    <Building2 className="w-3 h-3 text-slate-400" />
+                                                <p className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5 truncate">
+                                                    <Building2 className="w-3 h-3 text-slate-400 shrink-0" />
                                                     {establishmentFormatted}
                                                 </p>
                                             </div>
                                         </div>
 
-                                        <StatusPill
-                                            status={stall.payment_status}
-                                        />
+                                        <StatusPill stall={stall} />
                                     </div>
 
                                     {/* Middle Details Grid */}
@@ -207,11 +282,25 @@ export default function VendorStallsTable({
                                                 </span>
                                             </span>
                                         </div>
+
+                                        {isAdv && (
+                                            <div className="col-span-2 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 text-indigo-900 dark:text-indigo-200">
+                                                <Sparkles className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                                                <span className="text-[11px] font-medium">
+                                                    Advance payment active until{' '}
+                                                    <span className="font-bold text-indigo-700 dark:text-indigo-300">
+                                                        {stall.advance_covered_until ||
+                                                            stall.advanceCoveredUntil ||
+                                                            'Next Cycle'}
+                                                    </span>
+                                                </span>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
 
                                 {/* Bottom Action Footer */}
-                                <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
+                                <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800/80 flex items-center justify-between text-xs">
                                     <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5 font-medium">
                                         <Receipt className="w-3.5 h-3.5 text-blue-500" />
                                         {paymentCount} payment record

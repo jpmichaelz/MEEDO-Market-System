@@ -5,11 +5,23 @@ namespace App\Http\Controllers\RevenueClerkCollectorController\PaymentTransactio
 use App\Http\Controllers\Controller;
 use App\Models\RentalPayment;
 use App\Services\NumberToWordsService;
+use App\Services\OfficialReceiptService;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 
 class PaymentReceiptController extends Controller
 {
+    /**
+     * Get the next suggested sequential Official Receipt number.
+     */
+    public function getNextOrNumber(): JsonResponse
+    {
+        return response()->json([
+            'next_or_number' => OfficialReceiptService::getNextOrNumber(),
+        ]);
+    }
+
     /**
      * Prepare data payload for the Official Receipt (Accountable Form No. 51).
      */
@@ -19,6 +31,7 @@ class PaymentReceiptController extends Controller
             'rental.vendor.user',
             'rental.stall.establishment',
             'rentalBill',
+            'allocations.rentalBill',
             'recordedBy',
         ]);
 
@@ -38,26 +51,46 @@ class PaymentReceiptController extends Controller
             ? 'Stall #'.$stall->stall_number.' ('.$establishmentName.')'
             : null;
 
-        $receiptNumber = $payment->payment_tracking_number
-            ?: str_pad((string) $payment->payment_id, 7, '0', STR_PAD_LEFT);
+        $receiptNumber = $payment->or_number
+            ?: ($payment->payment_tracking_number ?: str_pad((string) $payment->payment_id, 7, '0', STR_PAD_LEFT));
 
-        $natureOfCollection = match ($payment->payment_type) {
-            'security_deposit' => 'Security Deposit',
-            default => 'Monthly Stall Rental'.($payment->rentalBill ? ' (Bill #'.$payment->rentalBill->bill_id.')' : ''),
-        };
+        $collections = [];
 
-        $accountCode = match ($payment->payment_type) {
-            'security_deposit' => '652-01',
-            default => '642-01',
-        };
+        if ($payment->allocations->isNotEmpty()) {
+            foreach ($payment->allocations as $alloc) {
+                $accountCode = match ($alloc->charge_type) {
+                    'security_deposit' => '652-01',
+                    default => '642-01',
+                };
 
-        $collections = [
-            [
+                $label = match ($alloc->charge_type) {
+                    'security_deposit' => 'Security Deposit (1-Month)',
+                    default => 'Monthly Stall Rental - '.($alloc->billing_period_label ?? 'Rental Bill'),
+                };
+
+                $collections[] = [
+                    'natureOfCollection' => $label,
+                    'accountCode' => $accountCode,
+                    'amount' => (float) $alloc->amount_applied,
+                ];
+            }
+        } else {
+            $natureOfCollection = match ($payment->payment_type) {
+                'security_deposit' => 'Security Deposit',
+                default => 'Monthly Stall Rental'.($payment->rentalBill ? ' (Bill #'.$payment->rentalBill->bill_id.')' : ''),
+            };
+
+            $accountCode = match ($payment->payment_type) {
+                'security_deposit' => '652-01',
+                default => '642-01',
+            };
+
+            $collections[] = [
                 'natureOfCollection' => $natureOfCollection,
                 'accountCode' => $accountCode,
                 'amount' => (float) $payment->amount,
-            ],
-        ];
+            ];
+        }
 
         $paymentDate = $payment->payment_date
             ? $payment->payment_date->format('m/d/Y')
@@ -83,7 +116,7 @@ class PaymentReceiptController extends Controller
             'checkDate' => '',
             'collectionOfficer' => strtoupper($collectorName),
             'officeName' => 'OFFICE OF THE TREASURER',
-            'locationName' => 'Province of Davao De Oro',
+            'locationName' => 'Municipality of Balingasag, Misamis Oriental',
             'leftLogo' => null,
             'rightLogo' => null,
         ];
@@ -111,7 +144,7 @@ class PaymentReceiptController extends Controller
         $pdf = Pdf::loadView('pdf.official_receipt_template', $data);
         $pdf->setPaper([0, 0, 255.12, 552.76], 'portrait'); // ~90mm x 195mm (matches ~0.495 ratio)
 
-        $filename = 'Official_Receipt_'.($data['receiptNumber']).'.pdf';
+        $filename = 'Official_Receipt_'.str_replace(' ', '_', $data['receiptNumber']).'.pdf';
 
         return $pdf->download($filename);
     }

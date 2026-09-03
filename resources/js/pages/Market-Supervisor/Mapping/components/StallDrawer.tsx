@@ -7,11 +7,12 @@ import {
     getStallSvgColors,
 } from '@/consts/color';
 
-import type { Stall } from '../types';
+import type { Section, Stall } from '../types';
 
 interface StallDrawerProps {
     stall: Stall;
     isFetchingStall?: boolean;
+    sections?: Section[];
     onEditStall: () => void;
     onClose: () => void;
 }
@@ -23,6 +24,7 @@ function formatStatusLabel(status: string): string {
 export default function StallDrawer({
     stall,
     isFetchingStall = false,
+    sections = [],
     onEditStall,
     onClose,
 }: StallDrawerProps) {
@@ -104,6 +106,15 @@ export default function StallDrawer({
         : null;
     const canEditStall = stall.status === 'available';
 
+    // Resolve section name
+    const sectionName =
+        stall?.section_name ||
+        stall?.section?.name ||
+        stall?.section?.section_name ||
+        (stall?.section_id
+            ? sections.find((s) => s.section_id === stall.section_id)?.section_name
+            : null);
+
     const headerTheme = getStallDrawerStatusTheme(stall.status);
 
     return (
@@ -155,13 +166,23 @@ export default function StallDrawer({
                         </h2>
 
                         <p
-                            className={`text-sm ${headerTheme.subtitle} uppercase tracking-wider`}
+                            className={`text-sm ${headerTheme.subtitle} uppercase tracking-wider flex items-center gap-1.5 flex-wrap`}
                         >
-                            {stall?.id
-                                ? stall.establishment
-                                    ? stall.establishment.replace('_', ' ')
-                                    : 'No establishment assigned'
-                                : 'No establishment assigned'}
+                            <span>
+                                {stall?.id
+                                    ? stall.establishment
+                                        ? stall.establishment.replace(/_/g, ' ')
+                                        : 'No establishment assigned'
+                                    : 'No establishment assigned'}
+                            </span>
+                            {sectionName && (
+                                <>
+                                    <span className="opacity-40">•</span>
+                                    <span className="font-semibold text-blue-600 dark:text-blue-400">
+                                        {sectionName}
+                                    </span>
+                                </>
+                            )}
                         </p>
                     </div>
                 </div>
@@ -221,6 +242,35 @@ export default function StallDrawer({
                         </p>
                     </div>
                 </div>
+
+                {/* Section Information Banner */}
+                {sectionName && (
+                    <div className="flex items-center gap-3 p-3 rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200/70 dark:border-blue-800/60 shadow-xs">
+                        <div className="w-8 h-8 rounded-lg bg-blue-600/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                            <svg
+                                className="w-4 h-4"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+                                />
+                            </svg>
+                        </div>
+                        <div className="min-w-0 flex-1">
+                            <p className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                                Market Section
+                            </p>
+                            <p className="text-sm font-bold text-gray-900 dark:text-white truncate">
+                                {sectionName}
+                            </p>
+                        </div>
+                    </div>
+                )}
 
                 {/* Dynamic Content Based on Status */}
                 {isOccupied && vendorDetails ? (
@@ -450,28 +500,30 @@ export default function StallDrawer({
             </div>
 
             {/* Footer */}
-            <div className="border-t border-gray-200 dark:border-gray-700 p-4 space-y-3">
-                {/* Edit Stall Button - Only show for available stalls */}
+            <div className="border-t border-gray-200 dark:border-gray-700 p-4 space-y-2.5">
+                {/* Actions for Available Stalls */}
                 {canEditStall && (
-                    <button
-                        onClick={onEditStall}
-                        className="w-full px-4 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition text-sm font-semibold flex items-center justify-center gap-2"
-                    >
-                        <svg
-                            className="w-4 h-4"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
+                    <div className="flex flex-col gap-2">
+                        <button
+                            onClick={onEditStall}
+                            className="w-full px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-xs"
                         >
-                            <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                            />
-                        </svg>
-                        Edit Stall
-                    </button>
+                            <svg
+                                className="w-4 h-4"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                                />
+                            </svg>
+                            Edit Stall Settings
+                        </button>
+                    </div>
                 )}
 
                 {/* Show disabled button for non-available stalls */}

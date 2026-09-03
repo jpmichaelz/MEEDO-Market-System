@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 
-import { getStallNumberPrefix } from '@/consts/establishments';
+import { getNextStallNumber, getStallNumberPrefix } from '@/consts/establishments';
 import { applyStallStyling, getStallStatusSvg } from '../types';
 import type { SvgInteractionConfig } from './HandlerTypes';
 
@@ -196,11 +196,13 @@ export const useSvgInteractionHandler = (config: SvgInteractionConfig) => {
                     const autoSectionId = getAutoSectionId(
                         effectiveEstablishment,
                     );
-                    const stallPrefix = getStallNumberPrefix(
+                    const nextStallNumber = getNextStallNumber(
                         effectiveEstablishment,
+                        stallMapRef.current,
+                        autoSectionId,
                     );
                     setFormData({
-                        stall_number: stallPrefix,
+                        stall_number: nextStallNumber,
                         status: 'available',
                         rental_rate: 0,
                         establishment: effectiveEstablishment,

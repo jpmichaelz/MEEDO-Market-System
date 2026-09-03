@@ -33,6 +33,7 @@ interface PaymentSuccessModalProps {
     paymentMethod: string;
     paymentDate: string;
     notes?: string;
+    orNumber?: string;
     isSecurityDeposit?: boolean;
     onScanNext?: () => void;
 }
@@ -45,12 +46,19 @@ export default function PaymentSuccessModal({
     paymentMethod,
     paymentDate,
     notes,
+    orNumber,
     isSecurityDeposit = false,
     onScanNext,
 }: PaymentSuccessModalProps) {
     const [copied, setCopied] = useState(false);
 
     if (!isOpen || !payment) return null;
+
+    const effectiveOrNumber =
+        orNumber ||
+        payment.orNumber ||
+        payment.referenceNumber ||
+        String(payment.id).padStart(7, '0');
 
     const handlePrint = () => {
         window.print();
@@ -63,7 +71,7 @@ export default function PaymentSuccessModal({
     };
 
     const handleCopyRef = () => {
-        const ref = payment.referenceNumber || String(payment.id);
+        const ref = effectiveOrNumber;
         navigator.clipboard.writeText(ref);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
@@ -177,17 +185,17 @@ export default function PaymentSuccessModal({
                         type="button"
                         onClick={handleCopyRef}
                         className="flex items-center gap-1 text-[11px] font-mono text-emerald-800 hover:text-emerald-950 bg-white hover:bg-emerald-100/70 px-2.5 py-1 rounded-md border border-emerald-300 shadow-2xs transition-colors cursor-pointer"
-                        title="Click to copy Reference Number"
+                        title="Click to copy Official Receipt (OR) Number"
                     >
                         {copied ? (
                             <>
                                 <Check className="w-3 h-3 text-emerald-600 font-bold" />
-                                <span className="text-emerald-600 font-sans font-bold">Copied!</span>
+                                <span className="text-emerald-600 font-sans font-bold">Copied OR!</span>
                             </>
                         ) : (
                             <>
                                 <Copy className="w-3 h-3 text-emerald-600" />
-                                <span>{payment.referenceNumber || `#${payment.id}`}</span>
+                                <span>OR #{effectiveOrNumber}</span>
                             </>
                         )}
                     </button>
@@ -199,7 +207,7 @@ export default function PaymentSuccessModal({
                         {/* Official Receipt physical document */}
                         <div className="p-1 sm:p-2 bg-white rounded-xs">
                             <OfficialReceipt
-                                receiptNumber={payment.referenceNumber || String(payment.id).padStart(7, '0')}
+                                receiptNumber={effectiveOrNumber}
                                 paymentDate={paymentDate}
                                 payorName={payment.vendorName}
                                 stallInfo={stallInfo}

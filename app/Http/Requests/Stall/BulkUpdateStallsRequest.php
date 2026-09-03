@@ -42,6 +42,7 @@ class BulkUpdateStallsRequest extends FormRequest
                 'array',
             ],
             'updates.rental_rate' => [
+                'sometimes',
                 'nullable',
                 'numeric',
                 'decimal:0,2',
@@ -49,14 +50,22 @@ class BulkUpdateStallsRequest extends FormRequest
                 'max:999999.99',
             ],
             'updates.status' => [
-                'required',
+                'sometimes',
+                'nullable',
                 'string',
-                Rule::in(['available', 'occupied', 'maintenance']),
+                Rule::in(['available', 'maintenance']),
             ],
             'updates.establishment' => [
-                'required',
+                'sometimes',
+                'nullable',
                 'string',
                 Rule::in(['public_market', 'public_gymnasium', 'bus_terminal', 'lambago_cafe_barangay_6', 'lambago_cafe_barangay_3']),
+            ],
+            'updates.section_id' => [
+                'sometimes',
+                'nullable',
+                'integer',
+                'exists:sections,section_id',
             ],
         ];
     }

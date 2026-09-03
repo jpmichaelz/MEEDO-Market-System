@@ -28,7 +28,7 @@ export interface OfficialReceiptProps {
 }
 
 export default function OfficialReceipt({
-    receiptNumber = '2187491',
+    receiptNumber = '5019981 B',
     paymentDate,
     payorName = 'VENDOR NAME',
     stallInfo,
@@ -42,7 +42,7 @@ export default function OfficialReceipt({
     checkDate = '',
     collectionOfficer = 'COLLECTING OFFICER',
     officeName = 'OFFICE OF THE TREASURER',
-    locationName = 'Province of Davao De Oro',
+    locationName = 'Municipality of Balingasag, Misamis Oriental',
     leftLogo,
     rightLogo,
     className = '',

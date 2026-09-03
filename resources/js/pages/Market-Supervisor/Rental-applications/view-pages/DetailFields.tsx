@@ -42,43 +42,57 @@ export function SectionLabel({ children }: { children: React.ReactNode }) {
     );
 }
 
-export function StatusPill({ status }: { status?: string }) {
+export function StatusPill({
+    status,
+    reason,
+}: {
+    status?: string;
+    reason?: string | null;
+}) {
     const s = (status ?? 'pending').toLowerCase();
+    const isRaffleLost =
+        s === 'cancelled' && reason?.toLowerCase().includes('raffle');
     const cfg = {
         approved: {
             dot: 'bg-emerald-400',
-            text: 'text-emerald-800',
-            bg: 'bg-emerald-100 border-emerald-300',
+            text: 'text-emerald-800 dark:text-emerald-300',
+            bg: 'bg-emerald-100 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-800',
             label: 'Approved',
         },
         rejected: {
             dot: 'bg-red-400',
-            text: 'text-red-800',
-            bg: 'bg-red-100 border-red-300',
+            text: 'text-red-800 dark:text-red-300',
+            bg: 'bg-red-100 dark:bg-red-950/60 border-red-300 dark:border-red-800',
             label: 'Rejected',
         },
         under_review: {
             dot: 'bg-blue-400',
-            text: 'text-blue-800',
-            bg: 'bg-blue-100 border-blue-300',
+            text: 'text-blue-800 dark:text-blue-300',
+            bg: 'bg-blue-100 dark:bg-blue-950/60 border-blue-300 dark:border-blue-800',
             label: 'Under Review',
+        },
+        cancelled: {
+            dot: 'bg-slate-400',
+            text: 'text-slate-700 dark:text-slate-300',
+            bg: 'bg-slate-100 dark:bg-slate-800/80 border-slate-300 dark:border-slate-700',
+            label: isRaffleLost ? 'Lost Raffle' : 'Cancelled',
         },
         draft: {
             dot: 'bg-slate-400',
-            text: 'text-slate-800',
-            bg: 'bg-slate-100 border-slate-300',
+            text: 'text-slate-800 dark:text-slate-300',
+            bg: 'bg-slate-100 dark:bg-slate-800/80 border-slate-300 dark:border-slate-700',
             label: 'Draft',
         },
         pending: {
             dot: 'bg-amber-400',
-            text: 'text-amber-800',
-            bg: 'bg-amber-100 border-amber-300',
+            text: 'text-amber-800 dark:text-amber-300',
+            bg: 'bg-amber-100 dark:bg-amber-950/60 border-amber-300 dark:border-amber-800',
             label: 'Pending',
         },
     }[s] ?? {
         dot: 'bg-amber-400',
-        text: 'text-amber-800',
-        bg: 'bg-amber-100 border-amber-300',
+        text: 'text-amber-800 dark:text-amber-300',
+        bg: 'bg-amber-100 dark:bg-amber-950/60 border-amber-300 dark:border-amber-800',
         label: STATUS_LABELS[s] ?? 'Pending',
     };
 
@@ -130,7 +144,9 @@ export function ApplicationStatusCard({
                 ? 'bg-blue-50 border-blue-200 dark:bg-blue-950/20 dark:border-blue-800'
                 : applicationStatus === 'rejected'
                     ? 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800'
-                    : 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800';
+                    : applicationStatus === 'cancelled'
+                        ? 'bg-slate-50 border-slate-200 dark:bg-slate-900/40 dark:border-slate-800'
+                        : 'bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800';
 
     const statusIconClass =
         applicationStatus === 'approved'
@@ -139,7 +155,9 @@ export function ApplicationStatusCard({
                 ? 'text-blue-600'
                 : applicationStatus === 'rejected'
                     ? 'text-red-600'
-                    : 'text-amber-600';
+                    : applicationStatus === 'cancelled'
+                        ? 'text-slate-600'
+                        : 'text-amber-600';
 
     return (
         <div
@@ -152,7 +170,10 @@ export function ApplicationStatusCard({
                         Application Status
                     </span>
                 </div>
-                <StatusPill status={applicationStatus} />
+                <StatusPill
+                    status={applicationStatus}
+                    reason={rejectionReason}
+                />
             </div>
 
             {reviewedAt && (
@@ -176,13 +197,16 @@ export function ApplicationStatusCard({
                 </div>
             )}
 
-            {applicationStatus === 'rejected' && (
+            {(applicationStatus === 'rejected' ||
+                applicationStatus === 'cancelled') && (
                 <div className="mt-2.5">
-                    <p className="text-[11px] font-semibold text-red-600 dark:text-red-400 mb-1">
-                        Reason for Rejection
+                    <p className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 mb-1">
+                        {rejectionReason?.toLowerCase().includes('raffle')
+                            ? 'Raffle Selection Outcome'
+                            : 'Reason for Cancellation / Rejection'}
                     </p>
-                    <p className="text-xs text-red-700 dark:text-red-300 bg-white/70 dark:bg-red-950/30 rounded-lg p-2.5 border border-red-200/70">
-                        {rejectionReason || 'No rejection reason provided'}
+                    <p className="text-xs text-rose-700 dark:text-rose-300 bg-white/70 dark:bg-rose-950/30 rounded-lg p-2.5 border border-rose-200/70 dark:border-rose-900/60">
+                        {rejectionReason || 'No reason provided'}
                     </p>
                 </div>
             )}

@@ -8,6 +8,7 @@ use App\Models\Section;
 use App\Models\Stall;
 use App\Models\StallRental;
 use App\Models\Vendor;
+use App\Services\Cache\ReferenceDataCacheService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -32,7 +33,7 @@ class StallService
                 'svg_cell_id',
                 'section_id',
             ])
-            ->with(['establishment:id,name'])
+            ->with(['establishment:id,name', 'section:section_id,section_name'])
             ->get();
 
         $occupiedStallIds = $stalls
@@ -113,7 +114,7 @@ class StallService
     public function getStallBySvgCellId(string $svgCellId, ?string $establishment = null): ?Stall
     {
         $query = Stall::where('svg_cell_id', $svgCellId)
-            ->with(['rentalApplications.vendor', 'establishment']);
+            ->with(['rentalApplications.vendor', 'establishment', 'section']);
 
         if ($establishment) {
             $query->whereHas('establishment', function ($q) use ($establishment) {
@@ -223,6 +224,62 @@ class StallService
     }
 
     /**
+     * Bulk assign / create stalls from SVG floor plan cells.
+     */
+    public function bulkAssignStalls(array $data): array
+    {
+        return DB::transaction(function () use ($data) {
+            $establishmentName = $data['establishment'];
+            $establishment = Establishment::where('name', $establishmentName)->firstOrFail();
+
+            $sectionId = $data['section_id'] ?? null;
+            $rentalRate = $data['rental_rate'] ?? 0;
+            $status = $data['status'] ?? 'available';
+            $cells = $data['cells'] ?? [];
+
+            $createdStalls = collect();
+
+            foreach ($cells as $cell) {
+                $svgCellId = $cell['svg_cell_id'];
+                $stallNumber = $cell['stall_number'];
+
+                // Check if stall already exists for this svg_cell_id in this establishment
+                $stall = Stall::where('establishment_id', $establishment->id)
+                    ->where('svg_cell_id', $svgCellId)
+                    ->first();
+
+                if ($stall) {
+                    $stall->update([
+                        'stall_number' => $stallNumber,
+                        'rental_rate' => $rentalRate,
+                        'section_id' => $sectionId,
+                        'status' => $status,
+                    ]);
+                } else {
+                    $stall = Stall::create([
+                        'stall_number' => $stallNumber,
+                        'establishment_id' => $establishment->id,
+                        'section_id' => $sectionId,
+                        'rental_rate' => $rentalRate,
+                        'status' => $status,
+                        'svg_cell_id' => $svgCellId,
+                    ]);
+                }
+
+                $stall->load(['establishment', 'section']);
+                $createdStalls->push($stall);
+            }
+
+            app(ReferenceDataCacheService::class)->clearStallMapping();
+
+            return [
+                'stalls' => $createdStalls,
+                'count' => $createdStalls->count(),
+            ];
+        });
+    }
+
+    /**
      * Check stall availability in real-time.
      */
     public function checkStallAvailability(int $stallId): array
@@ -299,6 +356,7 @@ class StallService
             'establishment' => $stall->establishment?->name,
             'svg_cell_id' => $stall->svg_cell_id,
             'section_id' => $stall->section_id,
+            'section_name' => $stall->section?->section_name,
         ];
     }
 
@@ -358,24 +416,23 @@ class StallService
     {
         $updateData = [];
 
-        // Only update rental_rate if it's provided (not null/undefined)
-        if (isset($updates['rental_rate']) && $updates['rental_rate'] !== null) {
+        if (array_key_exists('rental_rate', $updates) && $updates['rental_rate'] !== null) {
             $updateData['rental_rate'] = $updates['rental_rate'];
         }
 
-        // Always update status and establishment
-        $updateData['status'] = $updates['status'];
+        if (! empty($updates['status'])) {
+            $updateData['status'] = $updates['status'];
+        }
 
-        // Get establishment for ID
-        $establishment = Establishment::where('name', $updates['establishment'])->first();
-        $updateData['establishment_id'] = $establishment?->id;
+        if (! empty($updates['establishment'])) {
+            $establishment = Establishment::where('name', $updates['establishment'])->first();
+            if ($establishment) {
+                $updateData['establishment_id'] = $establishment->id;
+            }
+        }
 
-        // Only set section_id for public_market
-        if ($updates['establishment'] === 'public_market') {
-            $updateData['section_id'] = $this->getDefaultSectionId($updates['establishment']);
-        } else {
-            // For other establishments, set section_id to null
-            $updateData['section_id'] = null;
+        if (array_key_exists('section_id', $updates)) {
+            $updateData['section_id'] = $updates['section_id'];
         }
 
         return $updateData;

@@ -40,6 +40,11 @@ class RentalBill extends Model
         return $this->hasMany(RentalPayment::class, 'bill_id', 'bill_id');
     }
 
+    public function allocations()
+    {
+        return $this->hasMany(PaymentAllocation::class, 'bill_id', 'bill_id');
+    }
+
     public function calculateRemainingBalance()
     {
         return $this->amount_due - $this->amount_paid;

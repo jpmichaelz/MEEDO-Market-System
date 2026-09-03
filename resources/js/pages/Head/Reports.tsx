@@ -28,6 +28,7 @@ import {
 
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
+import { printReportViaIframe } from '@/pages/Market-Supervisor/Payment-reports/utils';
 
 // ─── Breadcrumbs ─────────────────────────────────────────────────────────────
 const breadcrumbs: BreadcrumbItem[] = [
@@ -322,7 +323,9 @@ function HeadReports() {
         100
     ).toFixed(1);
 
-    const handlePrint = () => window.print();
+    const handlePrint = () => {
+        printReportViaIframe('/head/reports/print-rcd?auto_print=1');
+    };
 
     const handleExportCSV = () => {
         const headers = [

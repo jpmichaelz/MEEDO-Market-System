@@ -116,3 +116,26 @@ test('rcc can view tenant ledger on payments history', function () {
             ->has('rental.payments', 1)
         );
 });
+
+test('rcc payment history correctly identifies advance payment status', function () {
+    $futureBill = RentalBill::create([
+        'rental_id' => $this->rental->rental_id,
+        'bill_number' => 'BILL-HIST-ADV-01',
+        'billing_month' => now()->addMonths(2)->startOfMonth()->toDateString(),
+        'due_date' => now()->addMonths(2)->startOfMonth()->addDays(5)->toDateString(),
+        'amount_due' => 1700.00,
+        'amount_paid' => 1700.00,
+        'status' => 'paid',
+    ]);
+
+    $response = $this->actingAs($this->rcc)
+        ->get(route('rcc.payments-history.vendor', $this->vendor->vendor_id));
+
+    $response->assertSuccessful()
+        ->assertInertia(fn ($page) => $page
+            ->component('Revenue-clerk-collector/payments-history/VendorStallsPage')
+            ->where('active_stalls.0.payment_status', 'advance')
+            ->where('active_stalls.0.is_advance', true)
+            ->where('active_stalls.0.advance_covered_until', now()->addMonths(2)->format('M Y'))
+        );
+});

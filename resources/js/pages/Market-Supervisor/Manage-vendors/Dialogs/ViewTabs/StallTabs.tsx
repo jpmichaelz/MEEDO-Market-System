@@ -125,7 +125,11 @@ function StallCard({ rental, index, totalStalls }: StallCardProps) {
     const sectionName = rental.stall?.section?.section_name;
     const stallStatus = rental.stall?.status || 'available';
     const rentalStatus = rental.rental_status || 'active';
-    const isApplication = rental.is_application ?? (rentalStatus === 'pending');
+    const isApplication = rental.is_application ?? (
+        rentalStatus === 'pending' || 
+        rentalStatus === 'approved' || 
+        rentalStatus === 'under_review'
+    );
     const isOccupied = !isApplication && (stallStatus === 'occupied' || rentalStatus === 'active');
     const stallImagePath = getStallStatusSvg(stallStatus, isOccupied);
 
@@ -321,7 +325,7 @@ export const StallTabs = React.memo(function StallTabs({
         if (Array.isArray(list) && list.length > 0) {
             return list.map((r) => ({
                 ...r,
-                is_application: false,
+                is_application: r.rental_status === 'pending',
             }));
         }
 
@@ -330,20 +334,22 @@ export const StallTabs = React.memo(function StallTabs({
             vendor?.stall_number ?? vendor?.vendor?.stall_number;
 
         if (fallbackStallNumber) {
+            const currentRentalStatus =
+                vendor?.rental_status || 'approved';
             const isAppPending =
-                vendor?.rental_status === 'pending' ||
-                !vendor?.rental_status;
+                currentRentalStatus === 'pending' ||
+                currentRentalStatus === 'under_review';
 
             return [
                 {
                     rental_id: vendor?.application_id || 1,
-                    rental_status: vendor?.rental_status || 'pending',
+                    rental_status: currentRentalStatus,
                     is_application: isAppPending,
                     application_created_at: vendor?.application_created_at,
                     monthly_rent: vendor?.stall_rental_rate,
                     stall: {
                         stall_number: fallbackStallNumber,
-                        status: vendor?.stall_status || 'available',
+                        status: vendor?.stall_status || 'occupied',
                         rental_rate: vendor?.stall_rental_rate,
                         establishment: {
                             id: 1,

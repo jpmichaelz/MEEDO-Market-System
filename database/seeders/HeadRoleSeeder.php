@@ -14,16 +14,18 @@ class HeadRoleSeeder extends Seeder
      */
     public function run(): void
     {
-        // Create Head Role User 1
-        $headUser1 = User::create([
+        // Create Head Role User
+        $headUser = User::firstOrCreate([
             'username' => 'head_admin',
+        ], [
             'password' => Hash::make('password123'),
             'role' => 'head',
         ]);
 
-        // Create corresponding staff record for Head User 1
-        Staff::create([
-            'user_id' => $headUser1->user_id,
+        // Create corresponding staff record for Head User
+        Staff::firstOrCreate([
+            'user_id' => $headUser->user_id,
+        ], [
             'first_name' => 'Juan',
             'last_name' => 'Dela Cruz',
             'contact_number' => '09123456789',
@@ -32,27 +34,8 @@ class HeadRoleSeeder extends Seeder
             'employment_status' => 'active',
         ]);
 
-        // Create Head Role User 2
-        $headUser2 = User::create([
-            'username' => 'head_supervisor',
-            'password' => Hash::make('password123'),
-            'role' => 'head',
-        ]);
-
-        // Create corresponding staff record for Head User 2
-        Staff::create([
-            'user_id' => $headUser2->user_id,
-            'first_name' => 'Maria',
-            'last_name' => 'Santos',
-            'contact_number' => '09987654321',
-            'email' => 'maria.santos@meedo.gov',
-            'position' => 'Head of Market Operations',
-            'employment_status' => 'active',
-        ]);
-
-        $this->command->info('Head role users and staff records created successfully!');
-        $this->command->info('Login credentials:');
-        $this->command->info('Username: head_admin, Password: password123');
-        $this->command->info('Username: head_supervisor, Password: password123');
+        $this->command->info('✅ Head role user created successfully!');
+        $this->command->info('📋 Login credentials:');
+        $this->command->info('   Username: head_admin, Password: password123');
     }
 }

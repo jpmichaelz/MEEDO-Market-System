@@ -7,7 +7,9 @@ export interface RentalApplication {
         | 'under_review'
         | 'approved'
         | 'pending'
-        | 'rejected';
+        | 'rejected'
+        | 'cancelled';
+    has_conflict?: boolean;
     submitted_at: string;
     reviewed_at?: string;
     reviewed_by?: number;
@@ -56,6 +58,7 @@ export const STATUS_LABELS: Record<string, string> = {
     approved: 'Approved',
     pending: 'Pending',
     rejected: 'Rejected',
+    cancelled: 'Cancelled',
 };
 
 export const ESTABLISHMENT_LABELS: Record<string, string> = {

@@ -62,26 +62,21 @@ createInertiaApp({
             <StrictMode>
                 <QueryProvider>
                     <Toaster
-                        position="top-center"
+                        position="top-right"
                         richColors
+                        closeButton
                         theme="light"
                         toastOptions={{
-                            // 'rounded-[22px]' gives it that signature "blob" or "squircle" look
-                            // 'border-none' and 'shadow-2xl' make it pop like a physical object
                             className:
-                                'p-4 !rounded-[22px] !border-none !shadow-[0_20px_50px_rgba(0,0,0,0.2)]',
+                                'text-sm font-medium shadow-lg border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900',
                             classNames: {
-                                title: 'text-white! font-bold text-[14px] tracking-tight',
+                                title: 'font-semibold text-slate-900 dark:text-white text-[13px]',
                                 description:
-                                    'text-white/90! text-[12px] font-medium',
-                                success: 'bg-emerald-600! text-white!',
-                                error: 'bg-rose-600! text-white!',
-                                warning: 'bg-amber-500! text-white!',
-                                info: 'bg-blue-600! text-white!',
+                                    'text-slate-600 dark:text-slate-300 text-[12px] mt-0.5 leading-relaxed',
                                 actionButton:
-                                    'bg-white! text-slate-900! font-semibold text-xs rounded-xl px-3 py-1.5 shadow-xs hover:bg-slate-100! transition-colors',
+                                    'bg-blue-600! hover:bg-blue-700! text-white! font-semibold text-xs rounded-lg px-3 py-1.5 shadow-xs transition-colors',
                                 cancelButton:
-                                    'bg-white/20! text-white! text-xs rounded-xl px-3 py-1.5 hover:bg-white/30! transition-colors',
+                                    'bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg px-3 py-1.5 transition-colors',
                             },
                         }}
                     />

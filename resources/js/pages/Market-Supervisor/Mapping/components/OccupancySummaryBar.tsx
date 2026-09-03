@@ -6,6 +6,8 @@ interface OccupancySummaryBarProps {
     occupiedStalls: string[];
     activeStatusFilter: string | null;
     setActiveStatusFilter: (status: string | null) => void;
+    currentEstablishment?: string;
+    selectedSectionId?: number | null;
 }
 
 function OccupancySummaryBar({
@@ -13,31 +15,56 @@ function OccupancySummaryBar({
     occupiedStalls,
     activeStatusFilter,
     setActiveStatusFilter,
+    currentEstablishment,
+    selectedSectionId,
 }: OccupancySummaryBarProps) {
-    const totalCount = stalls.length;
+    const effectiveEstablishment =
+        !currentEstablishment || currentEstablishment === 'all'
+            ? 'public_gymnasium'
+            : currentEstablishment;
 
-    // Memoize status counts calculation
+    // Filter to strictly include only ASSIGNED stalls belonging to the currently viewed establishment
+    const assignedStalls = useMemo(() => {
+        return stalls.filter((stall) => {
+            // Must have a valid stall_number (registered/assigned stall in the system)
+            const isAssigned = Boolean(
+                stall.stall_number && stall.stall_number.trim().length > 0,
+            );
+            // Must match the current establishment
+            const matchesEstablishment =
+                stall.establishment === effectiveEstablishment;
+            // Must match selected section if filtered
+            const matchesSection =
+                !selectedSectionId || stall.section_id === selectedSectionId;
+
+            return isAssigned && matchesEstablishment && matchesSection;
+        });
+    }, [stalls, effectiveEstablishment, selectedSectionId]);
+
+    const totalCount = assignedStalls.length;
+
+    // Memoize status counts calculation strictly for assigned stalls
     const counts = useMemo(() => {
         const occupiedSet = new Set(occupiedStalls);
-        return stalls.reduce(
+        return assignedStalls.reduce(
             (acc, stall) => {
                 const isOccupied =
-                    occupiedSet.has(stall.svg_cell_id) ||
-                    stall.status === 'occupied';
+                    stall.status === 'occupied' ||
+                    occupiedSet.has(stall.svg_cell_id);
                 if (isOccupied) {
                     acc.occupied++;
                 } else if (stall.status === 'maintenance') {
                     acc.maintenance++;
                 } else if (stall.status === 'reserved') {
                     acc.reserved++;
-                } else {
+                } else if (stall.status === 'available') {
                     acc.available++;
                 }
                 return acc;
             },
             { available: 0, occupied: 0, reserved: 0, maintenance: 0 },
         );
-    }, [stalls, occupiedStalls]);
+    }, [assignedStalls, occupiedStalls]);
 
     const occupancyRate =
         totalCount > 0 ? Math.round((counts.occupied / totalCount) * 100) : 0;
@@ -48,7 +75,7 @@ function OccupancySummaryBar({
 
     return (
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md px-2.5 py-1.5 rounded-xl shadow-lg border border-gray-200/80 dark:border-gray-700/80 transition-all duration-300 flex items-center gap-1.5 sm:gap-2 max-w-[90vw] overflow-x-auto select-none">
-            {/* Total Stalls Badge */}
+            {/* Total Assigned Stalls Badge */}
             <div className="flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200 border border-gray-300 dark:border-gray-600 shrink-0">
                 <span>{totalCount} Stalls</span>
             </div>
@@ -61,7 +88,7 @@ function OccupancySummaryBar({
                         ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs scale-102'
                         : 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/80 hover:bg-emerald-100 dark:hover:bg-emerald-900/50'
                 }`}
-                title="Filter available stalls"
+                title="Filter available assigned stalls"
             >
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 <span>Avail:</span>
@@ -75,7 +102,7 @@ function OccupancySummaryBar({
                         ? 'bg-red-600 text-white border-red-700 shadow-xs scale-102'
                         : 'bg-red-50 text-red-800 border-red-200 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800/80 hover:bg-red-100 dark:hover:bg-red-900/50'
                 }`}
-                title="Filter occupied stalls"
+                title="Filter occupied assigned stalls"
             >
                 <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
                 <span>Occ:</span>
@@ -89,7 +116,7 @@ function OccupancySummaryBar({
                         ? 'bg-amber-600 text-white border-amber-700 shadow-xs scale-102'
                         : 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/80 hover:bg-amber-100 dark:hover:bg-amber-900/50'
                 }`}
-                title="Filter reserved stalls"
+                title="Filter reserved assigned stalls"
             >
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                 <span>Res:</span>
@@ -103,7 +130,7 @@ function OccupancySummaryBar({
                         ? 'bg-gray-700 text-white border-gray-800 shadow-xs scale-102'
                         : 'bg-gray-100 text-gray-800 border-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700'
                 }`}
-                title="Filter maintenance stalls"
+                title="Filter maintenance assigned stalls"
             >
                 <span className="w-1.5 h-1.5 rounded-full bg-gray-500" />
                 <span>Maint:</span>

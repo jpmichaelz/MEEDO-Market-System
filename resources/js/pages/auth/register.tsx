@@ -12,10 +12,10 @@ import AuthSplitLayout from '@/layouts/auth/auth-split-layout';
 import { login } from '@/routes';
 
 const steps = [
-    { id: 1, name: 'Personal Info' },
-    { id: 2, name: 'Contact & Address' },
-    { id: 3, name: 'LOI Upload' },
-    { id: 4, name: 'Account Setup' },
+    { id: 1, name: 'Personal Info', shortName: 'Personal' },
+    { id: 2, name: 'Contact & Address', shortName: 'Contact' },
+    { id: 3, name: 'Letter of Intent', shortName: 'Intent Letter' },
+    { id: 4, name: 'Account Setup', shortName: 'Account' },
 ];
 
 export default function Register() {
@@ -61,20 +61,29 @@ export default function Register() {
         <AuthSplitLayout title="Create Vendor Account">
             <Head title="Register" />
 
-            {/* Visual Step Progress Stepper */}
-            <div className="mb-3.5 sm:mb-4">
-                <div className="flex items-center justify-between relative px-1 sm:px-2">
-                    <div className="absolute left-6 right-6 top-3.5 -translate-y-1/2 h-0.5 bg-slate-200 dark:bg-slate-800 -z-0" />
+            {/* Visual Step Progress Stepper with Step Counter */}
+            <div className="mb-5 sm:mb-6 shrink-0 space-y-2">
+                <div className="flex items-center justify-between px-1">
+                    <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                        Registration Progress
+                    </span>
+                    <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-full border border-blue-200/60 dark:border-blue-800/60">
+                        Step {currentStep} of {steps.length}
+                    </span>
+                </div>
+
+                <div className="flex items-center justify-between relative px-1 sm:px-2 pt-0.5">
+                    <div className="absolute left-6 right-6 top-4 -translate-y-1/2 h-0.5 bg-slate-200 dark:bg-slate-800 -z-0" />
                     {steps.map((s) => {
                         const isCompleted = currentStep > s.id;
                         const isCurrent = currentStep === s.id;
                         return (
                             <div
                                 key={s.id}
-                                className="relative z-10 flex flex-col items-center gap-0.5 bg-background px-1"
+                                className="relative z-10 flex flex-col items-center gap-1 bg-background px-1"
                             >
                                 <div
-                                    className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold transition-all ${
+                                    className={`flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full text-xs font-semibold transition-all ${
                                         isCompleted
                                             ? 'bg-blue-600 text-white shadow-2xs'
                                             : isCurrent
@@ -89,13 +98,14 @@ export default function Register() {
                                     )}
                                 </div>
                                 <span
-                                    className={`text-[10px] sm:text-[11px] font-medium transition-colors ${
+                                    className={`text-[10px] sm:text-[11px] font-medium transition-colors text-center ${
                                         isCurrent || isCompleted
-                                            ? 'text-slate-900 font-semibold dark:text-slate-100'
+                                            ? 'text-slate-900 font-bold dark:text-slate-100'
                                             : 'text-slate-400 dark:text-slate-500'
                                     }`}
                                 >
-                                    {s.name}
+                                    <span className="sm:hidden">{s.shortName}</span>
+                                    <span className="hidden sm:inline">{s.name}</span>
                                 </span>
                             </div>
                         );
@@ -103,15 +113,15 @@ export default function Register() {
                 </div>
             </div>
 
-            {/* Register form */}
-            <form onSubmit={handleSubmit} className="relative">
+            {/* Register form with balanced margin from stepper */}
+            <form onSubmit={handleSubmit} className="relative mt-3 sm:mt-4">
                 {/* Step 1: Personal Information */}
                 {currentStep === 1 && (
                     <section aria-labelledby="step1-heading">
                         <h2 id="step1-heading" className="sr-only">
                             Step 1: Personal Information
                         </h2>
-                        <div className="space-y-1 mb-2.5">
+                        <div className="space-y-1.5 mb-3 sm:mb-3.5">
                             <label className="flex items-center text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">
                                 <User className="mr-1.5 h-3.5 w-3.5 text-blue-600" />
                                 Personal Information
@@ -134,7 +144,7 @@ export default function Register() {
                         <h2 id="step2-heading" className="sr-only">
                             Step 2: Contact & Location
                         </h2>
-                        <div className="space-y-1 mb-2.5">
+                        <div className="space-y-1.5 mb-3 sm:mb-3.5">
                             <label className="flex items-center text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">
                                 <MapPin className="mr-1.5 h-3.5 w-3.5 text-blue-600" />
                                 Contact & Location
@@ -177,7 +187,7 @@ export default function Register() {
                     <h2 id="step3-heading" className="sr-only">
                         Step 3: Letter of Intent Upload
                     </h2>
-                    <div className="space-y-1 mb-2.5">
+                    <div className="space-y-1.5 mb-3 sm:mb-3.5">
                         <label className="flex items-center text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">
                             <FileImage className="mr-1.5 h-3.5 w-3.5 text-blue-600" />
                             Letter of Intent (LOI) Upload
@@ -200,7 +210,7 @@ export default function Register() {
                         <h2 id="step4-heading" className="sr-only">
                             Step 4: Account Setup
                         </h2>
-                        <div className="space-y-1 mb-2.5">
+                        <div className="space-y-1.5 mb-3 sm:mb-3.5">
                             <label className="flex items-center text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">
                                 <Lock className="mr-1.5 h-3.5 w-3.5 text-blue-600" />
                                 Account Setup
@@ -224,7 +234,7 @@ export default function Register() {
                 )}
 
                 {/* Footer Link */}
-                <div className="text-center text-xs text-slate-500 pt-3 sm:pt-3.5">
+                <div className="text-center text-xs text-slate-500 pt-3 sm:pt-4 shrink-0">
                     Already have an account?{' '}
                     <TextLink
                         href={login()}

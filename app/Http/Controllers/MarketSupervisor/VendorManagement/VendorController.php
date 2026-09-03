@@ -28,9 +28,11 @@ class VendorController extends Controller
         }
 
         // Start with base query - only vendors, with left join to include vendors without vendor records
-        // Get the most recent rental application per vendor to avoid duplicates
+        // Get the most recent valid/active rental application per vendor to avoid duplicates
+        // (Excludes cancelled/rejected applications so lost/rejected applicants do not show as assigned to that stall)
         $latestRentalApps = DB::table('rental_applications')
             ->select('vendor_id', DB::raw('MAX(created_at) as latest_created_at'))
+            ->whereNotIn('application_status', ['cancelled', 'rejected'])
             ->groupBy('vendor_id');
 
         // Subquery: count of pending termination requests for this vendor
@@ -43,7 +45,8 @@ class VendorController extends Controller
             ->leftJoinSub($latestRentalApps, 'latest_rental_apps', 'latest_rental_apps.vendor_id', '=', 'vendors.vendor_id')
             ->leftJoin('rental_applications', function ($join) {
                 $join->on('rental_applications.vendor_id', '=', 'vendors.vendor_id')
-                    ->on('rental_applications.created_at', '=', 'latest_rental_apps.latest_created_at');
+                    ->on('rental_applications.created_at', '=', 'latest_rental_apps.latest_created_at')
+                    ->whereNotIn('rental_applications.application_status', ['cancelled', 'rejected']);
             })
             ->leftJoin('stalls', 'stalls.stall_id', '=', 'rental_applications.stall_id')
             ->leftJoin('sections', 'sections.section_id', '=', 'stalls.section_id')
@@ -180,10 +183,15 @@ class VendorController extends Controller
             'vendor',
             'vendor.letterOfIntent.reviewer',
             'vendor.stallRentals.stall.establishment',
+            'vendor.stallRentals.stall.section',
         ])
             ->leftJoin('vendors', 'users.user_id', '=', 'vendors.user_id')
-            ->leftJoin('rental_applications', 'rental_applications.vendor_id', '=', 'vendors.vendor_id')
+            ->leftJoin('rental_applications', function ($join) {
+                $join->on('rental_applications.vendor_id', '=', 'vendors.vendor_id')
+                    ->whereNotIn('rental_applications.application_status', ['cancelled', 'rejected']);
+            })
             ->leftJoin('stalls', 'stalls.stall_id', '=', 'rental_applications.stall_id')
+            ->leftJoin('sections', 'sections.section_id', '=', 'stalls.section_id')
             ->leftJoin('establishments', 'establishments.id', '=', 'stalls.establishment_id')
             ->where('role', UserRole::VENDOR)
             ->where(function ($query) use ($id) {
@@ -210,7 +218,11 @@ class VendorController extends Controller
                 'vendors.qr_value',
                 'stalls.stall_number',
                 'stalls.status as stall_status',
+                'stalls.rental_rate as stall_rental_rate',
+                'sections.section_name as section_name',
                 'establishments.name as establishment',
+                'rental_applications.application_id',
+                'rental_applications.created_at as application_created_at',
                 'rental_applications.application_status as rental_status',
                 $this->getAgeSqlExpression()
             )

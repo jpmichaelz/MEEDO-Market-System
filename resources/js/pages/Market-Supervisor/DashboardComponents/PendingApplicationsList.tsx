@@ -11,7 +11,7 @@ import { route } from 'ziggy-js';
 
 interface PendingApplication {
     application_id: number;
-    application_type: 'rental' | 'loi';
+    application_type: 'rental' | 'loi' | 'contract_termination';
     application_status: string;
     submitted_at: string;
     vendor_name: string;
@@ -19,6 +19,7 @@ interface PendingApplication {
     stall_establishment: string;
     has_conflict?: boolean;
     competing_count?: number;
+    termination_reason?: string;
 }
 
 interface MergedConflictGroup {
@@ -35,7 +36,7 @@ export default function PendingApplicationsList({
     pendingApplications,
 }: PendingApplicationsListProps) {
     const [filter, setFilter] = useState<
-        'all' | 'loi' | 'rental' | 'conflicts'
+        'all' | 'loi' | 'rental' | 'contract_termination' | 'conflicts'
     >('all');
 
     // Separate merged conflicts vs regular applications
@@ -104,7 +105,7 @@ export default function PendingApplicationsList({
                             className={`px-2 py-1 text-xs font-medium rounded-md transition-colors ${
                                 filter === 'loi'
                                     ? 'bg-blue-600 text-white'
-                                    : 'text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-200'
+                                    : 'text-purple-600 hover:text-purple-800 dark:text-purple-400 dark:hover:text-purple-200'
                             }`}
                         >
                             LOI
@@ -118,6 +119,16 @@ export default function PendingApplicationsList({
                             }`}
                         >
                             Rental
+                        </button>
+                        <button
+                            onClick={() => setFilter('contract_termination')}
+                            className={`px-2 py-1 text-xs font-medium rounded-md transition-colors ${
+                                filter === 'contract_termination'
+                                    ? 'bg-rose-600 text-white'
+                                    : 'text-rose-600 hover:text-rose-800 dark:text-rose-400 dark:hover:text-rose-200'
+                            }`}
+                        >
+                            CT
                         </button>
                         {totalConflicts > 0 && (
                             <button
@@ -134,10 +145,16 @@ export default function PendingApplicationsList({
                         )}
                     </div>
                     <Link
-                        href={route(
-                            'market-supervisor.rental-applications.index',
-                        )}
-                        className="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors"
+                        href={
+                            filter === 'contract_termination'
+                                ? route(
+                                      'market-supervisor.contract-terminations.index',
+                                  )
+                                : route(
+                                      'market-supervisor.rental-applications.index',
+                                  )
+                        }
+                        className="text-xs font-bold text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 transition-colors"
                     >
                         View all →
                     </Link>
@@ -214,21 +231,35 @@ export default function PendingApplicationsList({
                         )
                         .map((application) => (
                             <div
-                                key={application.application_id}
+                                key={`${application.application_type}-${application.application_id}`}
                                 className={`rounded-lg p-2 md:p-2.5 border transition-all duration-200 ${
-                                    application.application_status === 'pending'
-                                        ? 'bg-amber-50/50 dark:bg-amber-900/10 border-amber-200 dark:border-amber-800/40'
+                                    application.application_type ===
+                                    'contract_termination'
+                                        ? 'bg-rose-50/50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/40'
                                         : application.application_status ===
-                                            'under_review'
-                                          ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-300/70 dark:border-blue-600/50'
-                                          : 'bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700'
+                                            'pending'
+                                          ? 'bg-amber-50/50 dark:bg-amber-900/10 border-amber-200 dark:border-amber-800/40'
+                                          : application.application_status ===
+                                              'under_review'
+                                            ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-300/70 dark:border-blue-600/50'
+                                            : 'bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700'
                                 }`}
                             >
                                 <div className="flex items-center justify-between gap-2">
                                     <div className="flex-1 min-w-0">
                                         <div className="flex flex-wrap items-center gap-1.5 md:gap-2">
                                             <div className="flex items-center gap-1.5">
-                                                <div className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
+                                                <div
+                                                    className={`w-1.5 h-1.5 rounded-full animate-pulse ${
+                                                        application.application_type ===
+                                                        'contract_termination'
+                                                            ? 'bg-rose-500'
+                                                            : application.application_type ===
+                                                                'loi'
+                                                              ? 'bg-purple-500'
+                                                              : 'bg-blue-500'
+                                                    }`}
+                                                />
                                                 <span className="text-xs font-semibold text-gray-900 dark:text-white truncate">
                                                     {application.vendor_name}
                                                 </span>
@@ -250,32 +281,51 @@ export default function PendingApplicationsList({
                                                         }
                                                     </span>
                                                 </>
-                                            ) : (
+                                            ) : application.application_type ===
+                                              'loi' ? (
                                                 <span className="text-[10px] md:text-[11px] text-purple-600 dark:text-purple-400 font-medium">
                                                     • Letter of Intent
                                                 </span>
+                                            ) : (
+                                                <>
+                                                    <span className="text-[10px] md:text-[11px] font-medium text-gray-600 dark:text-gray-300">
+                                                        • Stall{' '}
+                                                        {
+                                                            application.stall_number
+                                                        }
+                                                    </span>
+                                                    <span className="text-[10px] md:text-[11px] text-rose-600 dark:text-rose-400 font-semibold">
+                                                        • Contract Termination
+                                                    </span>
+                                                </>
                                             )}
                                         </div>
 
                                         <div className="flex items-center gap-1.5 mt-0.5">
                                             <span
                                                 className={`inline-flex items-center px-1.5 py-0.2 rounded-full text-[10px] md:text-[11px] font-medium ${
-                                                    application.application_status ===
-                                                    'pending'
-                                                        ? 'bg-amber-100/80 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200'
+                                                    application.application_type ===
+                                                    'contract_termination'
+                                                        ? 'bg-rose-100/80 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200 border border-rose-200/80 dark:border-rose-800/40'
                                                         : application.application_status ===
-                                                            'under_review'
-                                                          ? 'bg-blue-100/80 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200'
-                                                          : 'bg-gray-100/80 text-gray-800 dark:bg-gray-700/50 dark:text-gray-300'
+                                                            'pending'
+                                                          ? 'bg-amber-100/80 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200'
+                                                          : application.application_status ===
+                                                              'under_review'
+                                                            ? 'bg-blue-100/80 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200'
+                                                            : 'bg-gray-100/80 text-gray-800 dark:bg-gray-700/50 dark:text-gray-300'
                                                 }`}
                                             >
-                                                {application.application_status ===
-                                                'pending'
-                                                    ? 'Pending'
+                                                {application.application_type ===
+                                                'contract_termination'
+                                                    ? 'Termination Request'
                                                     : application.application_status ===
-                                                        'under_review'
-                                                      ? 'Under Review'
-                                                      : 'Submitted'}
+                                                        'pending'
+                                                      ? 'Pending'
+                                                      : application.application_status ===
+                                                          'under_review'
+                                                        ? 'Under Review'
+                                                        : 'Submitted'}
                                             </span>
                                             <span className="text-[10px] md:text-[11px] text-gray-400">
                                                 {application.submitted_at}
@@ -285,11 +335,28 @@ export default function PendingApplicationsList({
 
                                     <div className="flex items-center gap-1.5 ml-2 shrink-0">
                                         <Link
-                                            href={route(
-                                                'market-supervisor.rental-applications.index',
-                                            )}
-                                            className="p-1.5 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-900/60 dark:text-blue-300 dark:hover:bg-blue-800 transition-colors cursor-pointer"
-                                            title="View Application"
+                                            href={
+                                                application.application_type ===
+                                                'contract_termination'
+                                                    ? route(
+                                                          'market-supervisor.contract-terminations.index',
+                                                      )
+                                                    : route(
+                                                          'market-supervisor.rental-applications.index',
+                                                      )
+                                            }
+                                            className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+                                                application.application_type ===
+                                                'contract_termination'
+                                                    ? 'bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-950/60 dark:text-rose-300 dark:hover:bg-rose-900'
+                                                    : 'bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-900/60 dark:text-blue-300 dark:hover:bg-blue-800'
+                                            }`}
+                                            title={
+                                                application.application_type ===
+                                                'contract_termination'
+                                                    ? 'Review Contract Termination'
+                                                    : 'View Application'
+                                            }
                                         >
                                             <SquareArrowOutUpRight className="w-3.5 h-3.5" />
                                         </Link>
@@ -308,7 +375,7 @@ export default function PendingApplicationsList({
                                 No pending applications
                             </p>
                             <p className="text-[10px] md:text-[11px] mt-0.5 text-gray-500 dark:text-gray-400">
-                                All rental applications have been reviewed
+                                All authorization queues are currently clear
                             </p>
                         </div>
                     )}

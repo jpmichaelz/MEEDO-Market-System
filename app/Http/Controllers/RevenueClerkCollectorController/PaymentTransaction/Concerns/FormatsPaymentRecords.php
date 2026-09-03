@@ -13,9 +13,10 @@ trait FormatsPaymentRecords
         return match ($establishment) {
             'public_market' => 'Public Market',
             'public_gymnasium' => 'Public Gymnasium',
-            'lambago_cafe' => 'Lambago Cafe',
+            'lambago_cafe', 'lambago_cafe_barangay_6' => 'Lambago Cafe (Brgy 6)',
+            'lambago_cafe_barangay_3' => 'Lambago Cafe (Brgy 3)',
             'bus_terminal' => 'Bus Terminal',
-            default => 'Main Market',
+            default => $establishment ? ucwords(str_replace('_', ' ', $establishment)) : '-',
         };
     }
 
@@ -60,7 +61,7 @@ trait FormatsPaymentRecords
 
             // Find current month bill (bills matching current calendar month)
             $currentMonthBill = $rental->rentalBills
-                ->first(fn ($bill) => $bill->billing_month && $bill->billing_month->isSameMonth(now()));
+                ->first(fn($bill) => $bill->billing_month && $bill->billing_month->isSameMonth(now()));
 
             // Find any overdue bills
             $hasOverdue = $rental->rentalBills->contains('status', 'overdue');
@@ -69,7 +70,7 @@ trait FormatsPaymentRecords
             $partialBill = $rental->rentalBills->firstWhere('status', 'partial');
 
             // Find future paid bills (advance bills with billing_month > now())
-            $futurePaidBills = $paidBills->filter(fn ($bill) => $bill->billing_month && $bill->billing_month->isAfter(now()->endOfMonth()));
+            $futurePaidBills = $paidBills->filter(fn($bill) => $bill->billing_month && $bill->billing_month->isAfter(now()->endOfMonth()));
             $isAdvance = $futurePaidBills->isNotEmpty();
             $advanceMonthsCount = $futurePaidBills->count();
             $advanceCoveredUntil = $latestPaidBill?->billing_month ? $latestPaidBill->billing_month->format('M Y') : null;
@@ -118,14 +119,16 @@ trait FormatsPaymentRecords
         return [
             'item' => [
                 'id' => $rental->rental_id,
-                'referenceNumber' => 'RNT-'.str_pad($rental->rental_id, 6, '0', STR_PAD_LEFT),
+                'referenceNumber' => 'RNT-' . str_pad($rental->rental_id, 6, '0', STR_PAD_LEFT),
                 'vendorId' => (string) $vendor->vendor_id,
-                'vendorName' => $vendor->first_name.' '.$vendor->last_name,
+                'vendorName' => $vendor->first_name . ' ' . $vendor->last_name,
                 'vendorEmail' => $vendor->email ?? 'no-email@example.com',
                 'vendorContact' => $vendor->contact_number ?? '-',
                 'vendorAccountStatus' => $vendor->account_status ?? 'active',
                 'vendorApprovalStatus' => $vendor->approval_status ?? 'approved',
                 'paymentType' => 'rental',
+                'orNumber' => $latestPayment?->or_number ?? null,
+                'trackingNumber' => $latestPayment?->payment_tracking_number ?? null,
                 'isPendingSecurityDeposit' => $isPendingDeposit,
                 'intendedStartDate' => $rental->intended_start_date?->toDateString() ?? null,
                 'securityDepositDueAt' => $rental->security_deposit_due_at?->toISOString() ?? null,
@@ -140,12 +143,13 @@ trait FormatsPaymentRecords
                 'status' => $paymentStatus,
                 'paymentDate' => $paymentDate,
                 'description' => $description,
-                'stallNumber' => $rental->stall->stall_number ?? '-',
-                'stallRentalRate' => (float) ($rental->stall->rental_rate ?? 0),
-                'stallStatus' => $rental->stall->status ?? 'available',
-                'establishment' => $this->formatEstablishment($rental->stall->establishment ?? null),
-                'sectionName' => $rental->stall->section->section_name ?? 'General',
-                'sectionDescription' => $rental->stall->section->description ?? null,
+                'stallNumber' => $rental->stall?->stall_number ?? '-',
+                'stallRentalRate' => (float) ($rental->stall?->rental_rate ?? 0),
+                'stallStatus' => $rental->stall?->status ?? 'available',
+                'establishment' => $rental->stall?->establishment?->name
+                    ?? $this->formatEstablishment($rental->stall?->establishment_id ? null : ($rental->stall?->establishment ?? null)),
+                'sectionName' => $rental->stall?->section?->section_name ?? 'General',
+                'sectionDescription' => $rental->stall?->section?->description ?? null,
                 'rentalStatus' => $rental->rental_status ?? 'active',
                 'rentalNotes' => $rental->notes ?? null,
                 'startDate' => $rental->start_date?->toDateString() ?? null,

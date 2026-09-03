@@ -28,6 +28,7 @@ export interface MobileTableStatus<T = any> {
     label: string;
     type?: 'text' | 'switch' | 'badge';
     onToggle?: (item: T, checked: boolean) => void;
+    isDisabled?: (item: T) => boolean;
     renderValue?: (value: unknown, item: T) => React.ReactNode;
 }
 
@@ -48,6 +49,7 @@ export interface MobileViewTableProps<T = any> {
     getItemSubtitle?: (item: T) => string;
     className?: string;
     loading?: boolean;
+    onRowClick?: (item: T) => void;
 }
 
 export function MobileViewTable<T extends object = any>({
@@ -63,6 +65,7 @@ export function MobileViewTable<T extends object = any>({
     getItemName,
     getItemSubtitle,
     className = '',
+    onRowClick,
 }: MobileViewTableProps<T>) {
 
     const renderFieldValue = (field: MobileTableField<T>, item: T) => {
@@ -121,7 +124,8 @@ export function MobileViewTable<T extends object = any>({
                     return (
                         <div
                             key={id}
-                            className={`group rounded-2xl p-4 space-y-4 shadow-2xs transition-all duration-200
+                            onClick={() => onRowClick?.(item)}
+                            className={`group rounded-2xl p-4 space-y-4 shadow-2xs transition-all duration-200 ${onRowClick ? 'cursor-pointer' : ''}
                             ${isSelected
                                     ? 'ring-2 ring-blue-500/40 bg-blue-50/50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800'
                                     : 'bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 hover:shadow-md hover:-translate-y-0.5 hover:border-blue-200 dark:hover:border-blue-900/60'
@@ -130,20 +134,22 @@ export function MobileViewTable<T extends object = any>({
                             {/* Header with Checkbox, ID, Name, and Actions */}
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-3">
-                                    <Checkbox
-                                        checked={isSelected}
-                                        onCheckedChange={(checked) => {
-                                            const newSelected = new Set(selectedItems);
-                                            if (checked) {
-                                                newSelected.add(id);
-                                            } else {
-                                                newSelected.delete(id);
-                                            }
-                                            onSelectionChange(newSelected);
-                                        }}
-                                        aria-label={`Select item ${id}`}
-                                        className="w-4 h-4"
-                                    />
+                                    <div onClick={(e) => e.stopPropagation()}>
+                                        <Checkbox
+                                            checked={isSelected}
+                                            onCheckedChange={(checked) => {
+                                                const newSelected = new Set(selectedItems);
+                                                if (checked) {
+                                                    newSelected.add(id);
+                                                } else {
+                                                    newSelected.delete(id);
+                                                }
+                                                onSelectionChange(newSelected);
+                                            }}
+                                            aria-label={`Select item ${id}`}
+                                            className="w-4 h-4"
+                                        />
+                                    </div>
                                     <span className="text-xs font-mono text-muted-foreground">
                                         #{id}
                                     </span>
@@ -168,7 +174,7 @@ export function MobileViewTable<T extends object = any>({
                                         </div>
                                     </div>
                                 </div>
-                                <div className="flex gap-1">
+                                <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
                                     {actions.map((action) => {
                                         if (action.show && !action.show(item)) {
                                             return null;
@@ -207,7 +213,10 @@ export function MobileViewTable<T extends object = any>({
 
                             {/* Status Fields */}
                             {statusFields.length > 0 && (
-                                <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-700">
+                                <div 
+                                    className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-700"
+                                    onClick={(e) => e.stopPropagation()}
+                                >
                                     <div className="flex items-center gap-4">
                                         {statusFields.map((statusField) => {
                                             const value = (item as Record<string, unknown>)[statusField.key];
@@ -218,14 +227,15 @@ export function MobileViewTable<T extends object = any>({
                                                     </span>
                                                     {statusField.type === 'switch' ? (
                                                         <Switch
-                                                            checked={!!value}
+                                                            checked={value === true || value === 'approved'}
+                                                            disabled={statusField.isDisabled ? statusField.isDisabled(item) : false}
                                                             onCheckedChange={(checked: boolean) => {
                                                                 if (statusField.onToggle) {
                                                                     statusField.onToggle(item, checked);
                                                                 }
                                                             }}
                                                             size="sm"
-                                                            className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-amber-500 scale-75"
+                                                            className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-amber-500 scale-75 disabled:cursor-not-allowed"
                                                         />
                                                     ) : statusField.renderValue ? (
                                                         statusField.renderValue(value, item)

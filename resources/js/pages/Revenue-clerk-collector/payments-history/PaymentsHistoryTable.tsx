@@ -86,10 +86,10 @@ export default function PaymentsHistoryTable({
                             </AvatarFallback>
                         </Avatar>
                         <div className="min-w-0">
-                            <span className="font-semibold text-sm text-slate-900 dark:text-slate-100 block truncate">
+                            <span className="font-semibold text-sm text-slate-900 dark:text-slate-100 block whitespace-normal break-words leading-tight">
                                 {vendor.first_name} {vendor.last_name}
                             </span>
-                            <span className="text-xs text-slate-500 dark:text-slate-400 truncate block">
+                            <span className="text-xs text-slate-500 dark:text-slate-400 block whitespace-normal break-all leading-tight mt-0.5">
                                 {vendor.email}
                             </span>
                         </div>
@@ -104,18 +104,18 @@ export default function PaymentsHistoryTable({
             cell: ({ row }) => {
                 const stalls = row.original.active_stalls;
                 const preview = stalls
-                    .slice(0, 2)
+                    .slice(0, 3)
                     .map((s) => s.stall.stall_number)
                     .join(', ');
-                const extra = stalls.length > 2 ? ` +${stalls.length - 2}` : '';
+                const extra = stalls.length > 3 ? ` +${stalls.length - 3}` : '';
 
                 return (
-                    <div className="flex items-center gap-2">
-                        <Store className="h-4 w-4 text-slate-400 shrink-0" />
-                        <span className="text-sm text-center font-medium text-slate-900 dark:text-slate-100">
+                    <div className="flex items-center gap-1.5 whitespace-normal break-words max-w-[200px]">
+                        <Store className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                        <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                             {stalls.length === 0 ? '—' : `${preview}${extra}`}
                         </span>
-                        <span className="text-xs text-slate-500 dark:text-slate-400">
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
                             ({stalls.length})
                         </span>
                     </div>

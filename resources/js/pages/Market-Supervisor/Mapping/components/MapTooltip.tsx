@@ -1,10 +1,11 @@
-import type { Stall } from '../types';
+import type { Section, Stall } from '../types';
 
 interface MapTooltipProps {
     hoveredCellId: string | null;
     position: { x: number; y: number } | null;
     stall: Stall | null;
     isOccupied: boolean;
+    sections?: Section[];
 }
 
 function formatStatus(status: string): { label: string; color: string } {
@@ -26,6 +27,7 @@ export default function MapTooltip({
     position,
     stall,
     isOccupied,
+    sections = [],
 }: MapTooltipProps) {
     if (!hoveredCellId || !position) return null;
 
@@ -35,6 +37,16 @@ export default function MapTooltip({
         : stall?.status || 'available';
     const statusBadge = formatStatus(effectiveStatus);
 
+    // Resolve section name
+    const sectionName =
+        stall?.section_name ||
+        stall?.section?.name ||
+        stall?.section?.section_name ||
+        (stall?.section_id
+            ? sections.find((s) => s.section_id === stall.section_id)
+                  ?.section_name
+            : null);
+
     return (
         <div
             className="fixed z-50 pointer-events-none transition-all duration-100 ease-out -translate-x-1/2 -translate-y-full -mt-2"
@@ -43,7 +55,7 @@ export default function MapTooltip({
                 top: `${position.y}px`,
             }}
         >
-            <div className="bg-slate-900/95 text-slate-100 p-3 rounded-xl shadow-2xl border border-slate-700/80 backdrop-blur-md min-w-[180px] max-w-[260px] animate-in fade-in zoom-in-95 duration-150">
+            <div className="bg-slate-900/95 text-slate-100 p-3 rounded-xl shadow-2xl border border-slate-700/80 backdrop-blur-md min-w-[200px] max-w-[280px] animate-in fade-in zoom-in-95 duration-150">
                 {!isRegistered ? (
                     /* Simple card for unregistered stall */
                     <div className="text-sm text-slate-300 font-medium text-center py-0.5 tracking-wide">
@@ -65,7 +77,19 @@ export default function MapTooltip({
                         </div>
 
                         {/* Body Details */}
-                        <div className="mt-2 space-y-1 text-xs">
+                        <div className="mt-2 space-y-1.5 text-xs">
+                            {/* Section Info */}
+                            {sectionName && (
+                                <div className="flex justify-between items-center gap-2">
+                                    <span className="text-slate-400 font-medium">
+                                        Section:
+                                    </span>
+                                    <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30 truncate">
+                                        {sectionName}
+                                    </span>
+                                </div>
+                            )}
+
                             {stall.vendor ? (
                                 <>
                                     <div className="flex justify-between items-start gap-2">

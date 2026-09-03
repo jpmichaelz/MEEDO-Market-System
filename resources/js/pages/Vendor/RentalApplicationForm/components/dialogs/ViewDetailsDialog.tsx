@@ -1,4 +1,5 @@
 import {
+    AlertCircle,
     Briefcase,
     Calendar,
     CheckCircle2,
@@ -74,8 +75,16 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 }
 
 // Status Pill Component
-function StatusPill({ status }: { status?: string }) {
+function StatusPill({
+    status,
+    reason,
+}: {
+    status?: string;
+    reason?: string | null;
+}) {
     const s = (status ?? 'pending').toLowerCase();
+    const isRaffleLost =
+        s === 'cancelled' && reason?.toLowerCase().includes('raffle');
     const cfg = {
         approved: {
             dot: 'bg-emerald-400',
@@ -95,6 +104,12 @@ function StatusPill({ status }: { status?: string }) {
             bg: 'bg-blue-100 dark:bg-blue-950/60 border-blue-300 dark:border-blue-800',
             label: 'Under Review',
         },
+        cancelled: {
+            dot: 'bg-slate-400',
+            text: 'text-slate-700 dark:text-slate-300',
+            bg: 'bg-slate-100 dark:bg-slate-800/80 border-slate-300 dark:border-slate-700',
+            label: isRaffleLost ? 'Lost Raffle' : 'Cancelled',
+        },
         pending: {
             dot: 'bg-amber-400',
             text: 'text-amber-800 dark:text-amber-300',
@@ -112,7 +127,9 @@ function StatusPill({ status }: { status?: string }) {
         <span
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold shadow-2xs ${cfg.bg} ${cfg.text}`}
         >
-            <span className={`h-1.5 w-1.5 rounded-full ${cfg.dot} ${s === 'approved' ? 'animate-pulse' : ''}`} />
+            <span
+                className={`h-1.5 w-1.5 rounded-full ${cfg.dot} ${s === 'approved' ? 'animate-pulse' : ''}`}
+            />
             {cfg.label}
         </span>
     );
@@ -170,12 +187,36 @@ export default function ViewDetailsDialog({
                             </div>
                         </div>
 
-                        <StatusPill status={application.status} />
+                        <StatusPill
+                            status={application.status}
+                            reason={application.rejection_reason}
+                        />
                     </div>
                 </DialogHeader>
 
                 {/* Scrollable Form Body using Field grid layout */}
                 <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
+                    {/* REJECTION / CANCELLATION NOTICE BANNER */}
+                    {application.rejection_reason &&
+                        (application.status === 'rejected' ||
+                            application.status === 'cancelled') && (
+                            <div className="p-3.5 rounded-xl bg-rose-50/90 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 flex items-start gap-2.5 shadow-2xs">
+                                <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                                <div className="min-w-0 flex-1">
+                                    <h4 className="text-xs font-bold text-rose-900 dark:text-rose-200">
+                                        {application.rejection_reason
+                                            .toLowerCase()
+                                            .includes('raffle')
+                                            ? 'Raffle Selection Outcome'
+                                            : 'Rejection / Cancellation Reason'}
+                                    </h4>
+                                    <p className="mt-0.5 text-xs text-rose-700 dark:text-rose-300 leading-relaxed font-medium">
+                                        {application.rejection_reason}
+                                    </p>
+                                </div>
+                            </div>
+                        )}
+
                     {/* STALL DETAILS SECTION */}
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                         <SectionLabel>Stall & Lease Details</SectionLabel>
@@ -282,6 +323,15 @@ export default function ViewDetailsDialog({
                             label="Application ID"
                             value={`#${application.id}`}
                         />
+
+                        {application.rejection_reason && (
+                            <Field
+                                icon={<AlertCircle className="w-3.5 h-3.5 text-rose-500" />}
+                                label="Outcome / Reason"
+                                value={application.rejection_reason}
+                                colSpan="col-span-2 sm:col-span-3"
+                            />
+                        )}
                     </div>
                 </div>
 

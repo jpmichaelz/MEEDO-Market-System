@@ -6,6 +6,7 @@ import {
     Clock,
     Mail,
     Phone,
+    Sparkles,
     Store,
     XCircle,
 } from 'lucide-react';
@@ -44,6 +45,12 @@ function VendorStallsPage() {
     };
 
     const statusOptions = [
+        {
+            value: 'advance',
+            label: 'Paid in Advance',
+            icon: <Sparkles className="w-4 h-4 text-indigo-500" />,
+            color: 'indigo' as const,
+        },
         {
             value: 'completed',
             label: 'Full Paid',
@@ -89,9 +96,11 @@ function VendorStallsPage() {
                     false);
 
             // Status filter
-            const normalizedStallStatus = normalizePaymentStatus(
-                stall.payment_status,
-            );
+            const effectiveStatus =
+                stall.is_advance || stall.isAdvance
+                    ? 'advance'
+                    : stall.payment_status;
+            const normalizedStallStatus = normalizePaymentStatus(effectiveStatus);
             const matchesStatus =
                 !statusFilter || normalizedStallStatus === statusFilter;
 

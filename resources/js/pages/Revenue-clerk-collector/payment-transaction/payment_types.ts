@@ -13,6 +13,8 @@ export interface Payment {
     vendorAccountStatus?: string;
     vendorApprovalStatus?: string;
     paymentType: 'rental';
+    orNumber?: string | null;
+    trackingNumber?: string | null;
     isPendingSecurityDeposit?: boolean;
     intendedStartDate?: string | null;
     securityDepositDueAt?: string | null;

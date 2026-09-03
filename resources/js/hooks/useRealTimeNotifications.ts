@@ -1,3 +1,4 @@
+import { router } from '@inertiajs/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -37,7 +38,7 @@ export function useRealTimeNotifications(
 ) {
     const {
         enabled = true,
-        pollingInterval = 10000,
+        pollingInterval = 30000,
         showToastOnNew = true,
         initialCount = 0,
     } = options;
@@ -69,8 +70,13 @@ export function useRealTimeNotifications(
             const currentCount = countData.unread_count || 0;
             setUnreadCount(currentCount);
 
-            if (showToastOnNew && currentCount > 0) {
-                const notifResponse = await fetch('/notifications?limit=10', {
+            // Only fetch full notification list for toast if new notification arrives after initial page load
+            if (
+                showToastOnNew &&
+                currentCount > 0 &&
+                !isFirstMountRef.current
+            ) {
+                const notifResponse = await fetch('/notifications?limit=5', {
                     headers: {
                         Accept: 'application/json',
                         'X-Requested-With': 'XMLHttpRequest',
@@ -90,124 +96,128 @@ export function useRealTimeNotifications(
                         (n: { id: string }) => !seenIds.includes(n.id),
                     );
 
-                    if (unseenUnreads.length > 0) {
-                        // If initial mount, only toast unread items from the last 10 minutes
-                        const nowMs = Date.now();
-                        const itemsToToast = unseenUnreads.filter(
-                            (n: { created_at?: string }) => {
-                                if (!isFirstMountRef.current) return true;
-                                if (!n.created_at) return true;
-                                const createdMs = new Date(n.created_at).getTime();
-                                return nowMs - createdMs < 10 * 60 * 1000;
-                            },
-                        );
+                    // Mark all current unseen items as seen in session
+                    unseenUnreads.forEach((n: { id: string }) =>
+                        markToastIdSeen(n.id),
+                    );
 
-                        // Mark all current unseen items as seen in session
-                        unseenUnreads.forEach((n: { id: string }) =>
-                            markToastIdSeen(n.id),
-                        );
+                    for (const targetNotif of unseenUnreads) {
+                        const navigate = (url?: string) => {
+                            if (!url) return;
+                            router.visit(url);
+                        };
 
-                        for (const targetNotif of itemsToToast) {
-                            const isTerminationRejected =
-                                targetNotif.type ===
-                                    'termination_request_rejected' ||
-                                ((targetNotif.title?.toLowerCase().includes('termination') ||
-                                    targetNotif.message?.toLowerCase().includes('termination')) &&
-                                    (targetNotif.title?.toLowerCase().includes('reject') ||
-                                        targetNotif.message?.toLowerCase().includes('reject')));
+                        const isTerminationRejected =
+                            targetNotif.type ===
+                                'termination_request_rejected' ||
+                            ((targetNotif.title
+                                ?.toLowerCase()
+                                .includes('termination') ||
+                                targetNotif.message
+                                    ?.toLowerCase()
+                                    .includes('termination')) &&
+                                (targetNotif.title
+                                    ?.toLowerCase()
+                                    .includes('reject') ||
+                                    targetNotif.message
+                                        ?.toLowerCase()
+                                        .includes('reject')));
 
-                            const isTerminationRequest =
-                                !isTerminationRejected &&
-                                (targetNotif.type === 'termination_request' ||
-                                    targetNotif.title?.toLowerCase().includes('termination') ||
-                                    targetNotif.message?.toLowerCase().includes('termination'));
+                        const isTerminationRequest =
+                            !isTerminationRejected &&
+                            (targetNotif.type === 'termination_request' ||
+                                targetNotif.title
+                                    ?.toLowerCase()
+                                    .includes('termination') ||
+                                targetNotif.message
+                                    ?.toLowerCase()
+                                    .includes('termination'));
 
-                            if (isTerminationRejected) {
-                                toast.error(
-                                    targetNotif.title ||
-                                        'Termination Request Rejected',
-                                    {
-                                        description:
-                                            targetNotif.message ||
-                                            'Your contract termination request was rejected by the Market Supervisor.',
-                                        action: {
-                                            label: 'View Stall',
-                                            onClick: () => {
-                                                window.location.href =
-                                                    targetNotif.url ||
-                                                    '/vendor/mystall';
-                                            },
-                                        },
-                                        duration: 9000,
+                        if (isTerminationRejected) {
+                            toast.error(
+                                targetNotif.title ||
+                                    'Contract Termination Rejected',
+                                {
+                                    description:
+                                        targetNotif.message ||
+                                        'Your contract termination request was not approved by the Market Supervisor.',
+                                    action: {
+                                        label: 'View Stall',
+                                        onClick: () =>
+                                            navigate(
+                                                targetNotif.url ||
+                                                    '/vendor/mystall',
+                                            ),
                                     },
-                                );
-                            } else if (isTerminationRequest) {
-                                toast.warning(
-                                    targetNotif.title ||
-                                        'Stall Termination Request',
-                                    {
-                                        description:
-                                            targetNotif.message ||
-                                            'A vendor has submitted a contract termination request.',
-                                        action: {
-                                            label: 'Review Request',
-                                            onClick: () => {
-                                                window.location.href =
-                                                    targetNotif.url ||
-                                                    '/market-supervisor/contract-terminations';
-                                            },
-                                        },
-                                        duration: 8000,
+                                    duration: 6000,
+                                },
+                            );
+                        } else if (isTerminationRequest) {
+                            toast.warning(
+                                targetNotif.title || 'New Termination Request',
+                                {
+                                    description:
+                                        targetNotif.message ||
+                                        'A vendor submitted a request to terminate their stall rental contract.',
+                                    action: {
+                                        label: 'Review',
+                                        onClick: () =>
+                                            navigate(
+                                                targetNotif.url ||
+                                                    '/market-supervisor/contract-terminations',
+                                            ),
                                     },
-                                );
-                            } else if (
-                                targetNotif.type?.includes('reject') ||
-                                targetNotif.title?.toLowerCase().includes('reject') ||
-                                targetNotif.title?.toLowerCase().includes('overdue')
-                            ) {
-                                toast.error(targetNotif.title, {
-                                    description: targetNotif.message,
-                                    action: targetNotif.url
-                                        ? {
-                                              label: 'View',
-                                              onClick: () => {
-                                                  window.location.href =
-                                                      targetNotif.url;
-                                              },
-                                          }
-                                        : undefined,
-                                });
-                            } else if (
-                                targetNotif.type?.includes('approv') ||
-                                targetNotif.title?.toLowerCase().includes('approv') ||
-                                targetNotif.title?.toLowerCase().includes('success')
-                            ) {
-                                toast.success(targetNotif.title, {
-                                    description: targetNotif.message,
-                                    action: targetNotif.url
-                                        ? {
-                                              label: 'View',
-                                              onClick: () => {
-                                                  window.location.href =
-                                                      targetNotif.url;
-                                              },
-                                          }
-                                        : undefined,
-                                });
-                            } else {
-                                toast.info(targetNotif.title, {
-                                    description: targetNotif.message,
-                                    action: targetNotif.url
-                                        ? {
-                                              label: 'View',
-                                              onClick: () => {
-                                                  window.location.href =
-                                                      targetNotif.url;
-                                              },
-                                          }
-                                        : undefined,
-                                });
-                            }
+                                    duration: 6000,
+                                },
+                            );
+                        } else if (
+                            targetNotif.type?.includes('reject') ||
+                            targetNotif.title
+                                ?.toLowerCase()
+                                .includes('reject') ||
+                            targetNotif.title?.toLowerCase().includes('overdue')
+                        ) {
+                            toast.error(targetNotif.title || 'Notice', {
+                                description: targetNotif.message,
+                                action: targetNotif.url
+                                    ? {
+                                          label: 'View Details',
+                                          onClick: () =>
+                                              navigate(targetNotif.url),
+                                      }
+                                    : undefined,
+                                duration: 6000,
+                            });
+                        } else if (
+                            targetNotif.type?.includes('approv') ||
+                            targetNotif.title
+                                ?.toLowerCase()
+                                .includes('approv') ||
+                            targetNotif.title?.toLowerCase().includes('success')
+                        ) {
+                            toast.success(targetNotif.title || 'Success', {
+                                description: targetNotif.message,
+                                action: targetNotif.url
+                                    ? {
+                                          label: 'View Details',
+                                          onClick: () =>
+                                              navigate(targetNotif.url),
+                                      }
+                                    : undefined,
+                                duration: 5000,
+                            });
+                        } else {
+                            toast.info(targetNotif.title || 'Notification', {
+                                description: targetNotif.message,
+                                action: targetNotif.url
+                                    ? {
+                                          label: 'View',
+                                          onClick: () =>
+                                              navigate(targetNotif.url),
+                                      }
+                                    : undefined,
+                                duration: 5000,
+                            });
                         }
                     }
                 }
@@ -225,10 +235,7 @@ export function useRealTimeNotifications(
 
         void checkForNewNotifications();
 
-        const interval = setInterval(
-            checkForNewNotifications,
-            pollingInterval,
-        );
+        const interval = setInterval(checkForNewNotifications, pollingInterval);
 
         const handleVisibilityChange = () => {
             if (document.visibilityState === 'visible') {
