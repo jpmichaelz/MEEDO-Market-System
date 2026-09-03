@@ -177,7 +177,7 @@ test('RCC next-or-number endpoint returns JSON with auto-incremented OR', functi
         'bill_id' => $this->currentBill->bill_id,
         'payment_tracking_number' => 'TRK-001',
         'or_number' => '5019981 B',
-        'payment_type' => 'monthly_rent',
+        'payment_type' => 'monthly_rental',
         'amount' => 1500.00,
         'payment_date' => '2026-08-01',
         'payment_method' => 'cash',
