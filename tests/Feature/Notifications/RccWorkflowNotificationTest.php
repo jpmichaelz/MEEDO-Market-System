@@ -10,6 +10,7 @@ use App\Models\Stall;
 use App\Models\StallRental;
 use App\Models\User;
 use App\Models\Vendor;
+use App\Notifications\VendorSecurityDepositPaidNotification;
 use App\Services\NavigationBadgeService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -145,7 +146,7 @@ class RccWorkflowNotificationTest extends TestCase
         // Vendor should also receive notification
         $vendorNotifications = $vendorUser->notifications()->get();
         $this->assertCount(1, $vendorNotifications);
-        $this->assertEquals(\App\Notifications\VendorSecurityDepositPaidNotification::class, $vendorNotifications->first()->type);
+        $this->assertEquals(VendorSecurityDepositPaidNotification::class, $vendorNotifications->first()->type);
     }
 
     public function test_rcc_navigation_badge_counts_unpaid_overdue_and_partial_bills(): void
