@@ -31,4 +31,10 @@ Route::middleware(['auth', 'role:vendor', 'vendor.approved'])->group(function ()
     Route::get('/vendor/establishments', [GetEstablishmentController::class, 'getEstablishment']);
 });
 
-// Add your API routes here
+// Public Heartbeat endpoint for network connectivity detection
+Route::get('/ping', function () {
+    return response()->json([
+        'ok' => true,
+        'ts' => now()->timestamp,
+    ]);
+})->name('api.ping');

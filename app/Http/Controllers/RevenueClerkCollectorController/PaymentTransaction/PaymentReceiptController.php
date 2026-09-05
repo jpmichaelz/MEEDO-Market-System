@@ -123,11 +123,34 @@ class PaymentReceiptController extends Controller
     }
 
     /**
+     * Authorize user access to the receipt.
+     * Vendors may only access their own payment receipts.
+     */
+    protected function authorizeAccess(RentalPayment $payment): void
+    {
+        $user = Auth::user();
+        if (! $user) {
+            abort(401);
+        }
+
+        $roleValue = is_object($user->role) ? $user->role->value : (string) $user->role;
+        if ($roleValue === 'vendor') {
+            $payment->loadMissing('rental');
+            $vendor = $user->vendor;
+            $paymentVendorId = $payment->rental?->vendor_id;
+            if (! $vendor || ! $paymentVendorId || (int) $paymentVendorId !== (int) $vendor->vendor_id) {
+                abort(403, 'Unauthorized access to this receipt.');
+            }
+        }
+    }
+
+    /**
      * Preview the HTML Official Receipt (suitable for iframe preview and print).
      */
     public function preview($paymentId)
     {
         $payment = RentalPayment::findOrFail($paymentId);
+        $this->authorizeAccess($payment);
         $data = $this->prepareReceiptData($payment);
 
         return view('pdf.official_receipt_template', $data);
@@ -139,6 +162,7 @@ class PaymentReceiptController extends Controller
     public function downloadPdf($paymentId)
     {
         $payment = RentalPayment::findOrFail($paymentId);
+        $this->authorizeAccess($payment);
         $data = $this->prepareReceiptData($payment);
 
         $pdf = Pdf::loadView('pdf.official_receipt_template', $data);

@@ -163,63 +163,67 @@ export default function RentalApplicationTable({
                                                 application.status ===
                                                     'cancelled') && (
                                                 <div className="mt-1">
-                                                    <DropdownMenu>
-                                                        <DropdownMenuTrigger asChild>
-                                                            <button
-                                                                type="button"
-                                                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 hover:bg-rose-100/90 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200/90 dark:border-rose-900/60 transition-all duration-150 shadow-2xs hover:shadow-xs cursor-pointer group"
-                                                            >
-                                                                <MessageSquareText className="w-3 h-3 text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform shrink-0" />
-                                                                <span>
-                                                                    {application.rejection_reason
-                                                                        .toLowerCase()
-                                                                        .includes(
-                                                                            'raffle',
-                                                                        )
-                                                                        ? 'Raffle Result'
-                                                                        : 'View Reason'}
-                                                                </span>
-                                                            </button>
-                                                        </DropdownMenuTrigger>
-                                                        <DropdownMenuContent
-                                                            align="start"
-                                                            side="top"
-                                                            sideOffset={6}
-                                                            className="w-72 sm:w-80 p-3.5 bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 shadow-xl rounded-xl z-50 text-slate-800 dark:text-slate-100"
-                                                        >
-                                                            <div className="flex items-start gap-2.5">
-                                                                <div className="w-7 h-7 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
-                                                                    <AlertCircle className="w-4 h-4" />
-                                                                </div>
-                                                                <div className="flex-1 min-w-0">
-                                                                    <h4 className="text-xs font-bold text-rose-900 dark:text-rose-200 leading-tight">
-                                                                        {application.rejection_reason
-                                                                            .toLowerCase()
-                                                                            .includes(
-                                                                                'raffle',
-                                                                            )
-                                                                            ? 'Raffle Draw Outcome'
-                                                                            : 'Reason for Cancellation / Rejection'}
-                                                                    </h4>
-                                                                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-                                                                        {
-                                                                            application.rejection_reason
-                                                                        }
-                                                                    </p>
-                                                                    <div className="mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-400 dark:text-slate-500 font-mono">
-                                                                        Application
-                                                                        #{
-                                                                            application.applicationNumber
-                                                                        }{' '}
-                                                                        • Stall
-                                                                        #{
-                                                                            application.stallNumber
-                                                                        }
+                                                    {(() => {
+                                                        const reasonLower = (application.rejection_reason || '').toLowerCase();
+                                                        const isUnselected =
+                                                            reasonLower.includes('another applicant was selected') ||
+                                                            reasonLower.includes('not selected');
+                                                        const isRaffle = reasonLower.includes('raffle');
+                                                        const isRevoked = application.status === 'cancelled' && !isUnselected && !isRaffle;
+
+                                                        const buttonLabel = isRaffle
+                                                            ? 'Raffle Result'
+                                                            : isUnselected
+                                                              ? 'Selection Outcome'
+                                                              : isRevoked
+                                                                ? 'View Revocation'
+                                                                : 'View Reason';
+
+                                                        const dialogTitle = isRaffle
+                                                            ? 'Raffle Draw Outcome'
+                                                            : isUnselected
+                                                              ? 'Stall Selection Outcome'
+                                                              : isRevoked
+                                                                ? 'Reason for Revocation'
+                                                                : 'Reason for Rejection';
+
+                                                        return (
+                                                            <DropdownMenu>
+                                                                <DropdownMenuTrigger asChild>
+                                                                    <button
+                                                                        type="button"
+                                                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 hover:bg-rose-100/90 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200/90 dark:border-rose-900/60 transition-all duration-150 shadow-2xs hover:shadow-xs cursor-pointer group"
+                                                                    >
+                                                                        <MessageSquareText className="w-3 h-3 text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform shrink-0" />
+                                                                        <span>{buttonLabel}</span>
+                                                                    </button>
+                                                                </DropdownMenuTrigger>
+                                                                <DropdownMenuContent
+                                                                    align="start"
+                                                                    side="top"
+                                                                    sideOffset={6}
+                                                                    className="w-72 sm:w-80 p-3.5 bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 shadow-xl rounded-xl z-50 text-slate-800 dark:text-slate-100"
+                                                                >
+                                                                    <div className="flex items-start gap-2.5">
+                                                                        <div className="w-7 h-7 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
+                                                                            <AlertCircle className="w-4 h-4" />
+                                                                        </div>
+                                                                        <div className="flex-1 min-w-0">
+                                                                            <h4 className="text-xs font-bold text-rose-900 dark:text-rose-200 leading-tight">
+                                                                                {dialogTitle}
+                                                                            </h4>
+                                                                            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
+                                                                                {application.rejection_reason}
+                                                                            </p>
+                                                                            <div className="mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-400 dark:text-slate-500 font-mono">
+                                                                                Application #{application.applicationNumber} • Stall #{application.stallNumber}
+                                                                            </div>
+                                                                        </div>
                                                                     </div>
-                                                                </div>
-                                                            </div>
-                                                        </DropdownMenuContent>
-                                                    </DropdownMenu>
+                                                                </DropdownMenuContent>
+                                                            </DropdownMenu>
+                                                        );
+                                                    })()}
                                                 </div>
                                             )}
                                     </div>
@@ -404,63 +408,69 @@ export default function RentalApplicationTable({
                             {application.rejection_reason &&
                                 (application.status === 'rejected' ||
                                     application.status === 'cancelled') && (
-                                    <div className="flex items-center">
-                                        <DropdownMenu>
-                                            <DropdownMenuTrigger asChild>
-                                                <button
-                                                    type="button"
-                                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 hover:bg-rose-100/90 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200/90 dark:border-rose-900/60 transition-all shadow-2xs hover:shadow-xs cursor-pointer group"
-                                                >
-                                                    <MessageSquareText className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform shrink-0" />
-                                                    <span>
-                                                        {application.rejection_reason
-                                                            .toLowerCase()
-                                                            .includes('raffle')
-                                                            ? 'Raffle Result'
-                                                            : 'View Reason'}
-                                                    </span>
-                                                </button>
-                                            </DropdownMenuTrigger>
-                                            <DropdownMenuContent
-                                                align="start"
-                                                side="top"
-                                                sideOffset={6}
-                                                className="w-72 sm:w-80 p-3.5 bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 shadow-xl rounded-xl z-50 text-slate-800 dark:text-slate-100"
-                                            >
-                                                <div className="flex items-start gap-2.5">
-                                                    <div className="w-7 h-7 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
-                                                        <AlertCircle className="w-4 h-4" />
-                                                    </div>
-                                                    <div className="flex-1 min-w-0">
-                                                        <h4 className="text-xs font-bold text-rose-900 dark:text-rose-200 leading-tight">
-                                                            {application.rejection_reason
-                                                                .toLowerCase()
-                                                                .includes(
-                                                                    'raffle',
-                                                                )
-                                                                ? 'Raffle Draw Outcome'
-                                                                : 'Reason for Cancellation / Rejection'}
-                                                        </h4>
-                                                        <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-                                                            {
-                                                                application.rejection_reason
-                                                            }
-                                                        </p>
-                                                        <div className="mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-400 dark:text-slate-500 font-mono">
-                                                            Application #
-                                                            {
-                                                                application.applicationNumber
-                                                            }{' '}
-                                                            • Stall #
-                                                            {
-                                                                application.stallNumber
-                                                            }
-                                                        </div>
-                                                    </div>
+                                    <div>{(() => {
+                                            const reasonLower = (application.rejection_reason || '').toLowerCase();
+                                            const isUnselected =
+                                                reasonLower.includes('another applicant was selected') ||
+                                                reasonLower.includes('not selected');
+                                            const isRaffle = reasonLower.includes('raffle');
+                                            const isRevoked = application.status === 'cancelled' && !isUnselected && !isRaffle;
+
+                                            const buttonLabel = isRaffle
+                                                ? 'Raffle Result'
+                                                : isUnselected
+                                                  ? 'Selection Outcome'
+                                                  : isRevoked
+                                                    ? 'View Revocation'
+                                                    : 'View Reason';
+
+                                            const dialogTitle = isRaffle
+                                                ? 'Raffle Draw Outcome'
+                                                : isUnselected
+                                                  ? 'Stall Selection Outcome'
+                                                  : isRevoked
+                                                    ? 'Reason for Revocation'
+                                                    : 'Reason for Rejection';
+
+                                            return (
+                                                <div className="mb-2.5">
+                                                    <DropdownMenu>
+                                                        <DropdownMenuTrigger asChild>
+                                                            <button
+                                                                type="button"
+                                                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 hover:bg-rose-100/90 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200/90 dark:border-rose-900/60 transition-all shadow-2xs hover:shadow-xs cursor-pointer group"
+                                                            >
+                                                                <MessageSquareText className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform shrink-0" />
+                                                                <span>{buttonLabel}</span>
+                                                            </button>
+                                                        </DropdownMenuTrigger>
+                                                        <DropdownMenuContent
+                                                            align="start"
+                                                            side="top"
+                                                            sideOffset={6}
+                                                            className="w-72 sm:w-80 p-3.5 bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 shadow-xl rounded-xl z-50 text-slate-800 dark:text-slate-100"
+                                                        >
+                                                            <div className="flex items-start gap-2.5">
+                                                                <div className="w-7 h-7 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
+                                                                    <AlertCircle className="w-4 h-4" />
+                                                                </div>
+                                                                <div className="flex-1 min-w-0">
+                                                                    <h4 className="text-xs font-bold text-rose-900 dark:text-rose-200 leading-tight">
+                                                                        {dialogTitle}
+                                                                    </h4>
+                                                                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
+                                                                        {application.rejection_reason}
+                                                                    </p>
+                                                                    <div className="mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-400 dark:text-slate-500 font-mono">
+                                                                        Application #{application.applicationNumber} • Stall #{application.stallNumber}
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </DropdownMenuContent>
+                                                    </DropdownMenu>
                                                 </div>
-                                            </DropdownMenuContent>
-                                        </DropdownMenu>
-                                    </div>
+                                            );
+                                        })()}</div>
                                 )}
 
                             {/* Rent & Details Grid - Klaro Emerald Green Theme */}

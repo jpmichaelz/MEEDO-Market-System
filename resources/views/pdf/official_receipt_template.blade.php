@@ -5,8 +5,8 @@
     <title>Official Receipt - {{ $receiptNumber ?? 'OR' }}</title>
     <style>
         @page {
-            size: 90mm 195mm;
-            margin: 4mm;
+            size: 80mm 200mm;
+            margin: 3mm 4mm;
         }
 
         * {
@@ -27,8 +27,9 @@
         }
 
         .receipt-container {
-            width: 334px;
+            width: 290px;
             max-width: 100%;
+            height: auto;
             background: #fff;
             padding: 2px;
             margin: 0 auto;
@@ -38,7 +39,7 @@
         /* Border Utilities */
         .border-box {
             border: 1px solid #000;
-            border-radius: 6px;
+            border-radius: 5px;
             margin-bottom: 3px;
             overflow: hidden;
             background: #fff;
@@ -67,24 +68,24 @@
         }
 
         .header-logo-slot {
-            width: 52px;
-            height: 52px;
+            width: 40px;
+            height: 40px;
             text-align: center;
             vertical-align: middle;
-            padding: 2px;
+            padding: 1px;
         }
 
         .header-logo-img {
-            max-width: 48px;
-            max-height: 48px;
+            max-width: 36px;
+            max-height: 36px;
             object-fit: contain;
             display: block;
             margin: 0 auto;
         }
 
         .header-logo-placeholder {
-            width: 46px;
-            height: 46px;
+            width: 36px;
+            height: 36px;
             display: inline-block;
         }
 
@@ -182,12 +183,15 @@
             font-size: 7.5pt;
             font-weight: bold;
             margin-right: 3px;
+            color: #b91c1c;
         }
 
         .no-value {
-            font-size: 10.5pt;
-            font-weight: bold;
+            font-size: 11pt;
+            font-weight: 900;
             letter-spacing: 0.5px;
+            color: #b91c1c;
+            font-family: ui-monospace, monospace;
         }
 
         /* 3. Payor / Refund Section */
@@ -260,9 +264,9 @@
         }
 
         .collection-table td {
-            padding: 2px 4px;
-            font-size: 7.5pt;
-            height: 14px;
+            padding: 1px 3px;
+            font-size: 7pt;
+            height: 17px;
             vertical-align: middle;
             border-bottom: 1px solid #ddd;
         }
@@ -271,8 +275,8 @@
             border-top: 1px solid #000;
             border-bottom: none;
             font-weight: bold;
-            padding: 3px 4px;
-            height: 18px;
+            padding: 2px 3px;
+            height: 19px;
         }
 
         .align-left {
@@ -289,14 +293,14 @@
 
         /* 5. Amount in Words */
         .words-container {
-            padding: 2px 5px 4px 5px;
-            min-height: 26px;
+            padding: 2px 5px 3px 5px;
+            min-height: 22px;
         }
 
         .words-text {
-            font-size: 7.5pt;
+            font-size: 7pt;
             font-weight: bold;
-            line-height: 1.15;
+            line-height: 1.1;
             text-transform: uppercase;
             margin-top: 1px;
         }
@@ -309,27 +313,27 @@
 
         .method-checkboxes {
             width: 32%;
-            padding: 2px 4px;
+            padding: 2px 3px;
             vertical-align: middle;
-            font-size: 7pt;
+            font-size: 6.5pt;
         }
 
         .checkbox-item {
             display: flex;
             align-items: center;
             margin: 1px 0;
-            line-height: 1.1;
+            line-height: 1.05;
         }
 
         .checkbox-box {
             display: inline-block;
-            width: 9px;
-            height: 9px;
+            width: 8px;
+            height: 8px;
             border: 1px solid #000;
             margin-right: 3px;
             text-align: center;
-            line-height: 8px;
-            font-size: 7pt;
+            line-height: 7px;
+            font-size: 6.5pt;
             font-weight: bold;
             vertical-align: middle;
         }
@@ -341,7 +345,7 @@
         }
 
         .check-details-table th {
-            font-size: 6pt;
+            font-size: 5.5pt;
             font-weight: bold;
             text-align: center;
             padding: 1px 2px;
@@ -350,8 +354,8 @@
         }
 
         .check-details-table td {
-            font-size: 6.5pt;
-            padding: 2px 2px;
+            font-size: 6pt;
+            padding: 1.5px 2px;
             height: 13px;
             text-align: center;
             vertical-align: middle;
@@ -359,13 +363,13 @@
 
         /* 7. Received / Collection Officer */
         .officer-container {
-            padding: 2px 5px 3px 5px;
+            padding: 2px 5px 2px 5px;
         }
 
         .received-text {
-            font-size: 6.5pt;
+            font-size: 6pt;
             font-style: italic;
-            margin-bottom: 12px;
+            margin-bottom: 3px;
         }
 
         .officer-signature-area {
@@ -527,7 +531,7 @@
                 <tbody>
                     @php
                         $rows = $collections ?? [];
-                        // Render at least 5 rows to maintain the authentic physical form height
+                        // Render at least 5 rows for compact proportions without excessive height
                         $totalRowsCount = max(5, count($rows));
                     @endphp
 
@@ -640,6 +644,21 @@
         </div>
 
     </div>
+
+    @if(request()->has('auto_print') && request('auto_print') == '1')
+    <script>
+        window.addEventListener('DOMContentLoaded', function() {
+            setTimeout(function() {
+                try {
+                    window.focus();
+                    window.print();
+                } catch (e) {
+                    console.error('Auto print error', e);
+                }
+            }, 250);
+        });
+    </script>
+    @endif
 
 </body>
 </html>

@@ -2,7 +2,6 @@ import { FileText, Plus } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { getApplicationStatusColor } from '@/consts/color';
 
 import type { Application, Filters, Stall } from '../types';
 import ApplicationStats from './ApplicationStats';
@@ -32,37 +31,62 @@ type UnifiedApplication = Omit<Application, 'submittedBy'> & {
 // Status badge utility using centralized color constants
 const getStatusBadge = (status: string, reason?: string | null) => {
     const s = (status || 'pending').toLowerCase();
-    const isRaffleLost =
-        s === 'cancelled' && reason?.toLowerCase().includes('raffle');
+    const reasonLower = (reason || '').toLowerCase();
+    const isRaffleLost = s === 'cancelled' && reasonLower.includes('raffle');
+    const isUnselected =
+        s === 'cancelled' &&
+        (reasonLower.includes('another applicant was selected') ||
+            reasonLower.includes('not selected'));
+    const isRevoked =
+        s === 'cancelled' && !isUnselected && !isRaffleLost && Boolean(reason);
 
     const config = {
         approved: {
-            classes: 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/80 dark:text-emerald-200 dark:border-emerald-700',
+            classes:
+                'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/80 dark:text-emerald-200 dark:border-emerald-700',
             dot: 'bg-emerald-500',
             label: 'Approved',
         },
         rejected: {
-            classes: 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950/80 dark:text-rose-200 dark:border-rose-700',
+            classes:
+                'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950/80 dark:text-rose-200 dark:border-rose-700',
             dot: 'bg-rose-500',
             label: 'Rejected',
         },
         under_review: {
-            classes: 'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-950/80 dark:text-blue-200 dark:border-blue-700',
+            classes:
+                'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-950/80 dark:text-blue-200 dark:border-blue-700',
             dot: 'bg-blue-500',
             label: 'Under Review',
         },
         cancelled: {
-            classes: 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800/80 dark:text-slate-300 dark:border-slate-700',
-            dot: 'bg-slate-400',
-            label: isRaffleLost ? 'Lost Raffle' : 'Cancelled',
+            classes: isRevoked
+                ? 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950/80 dark:text-rose-200 dark:border-rose-700'
+                : isRaffleLost
+                  ? 'bg-purple-100 text-purple-800 border-purple-300 dark:bg-purple-950/80 dark:text-purple-200 dark:border-purple-700'
+                  : 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800/80 dark:text-slate-300 dark:border-slate-700',
+            dot: isRevoked
+                ? 'bg-rose-500'
+                : isRaffleLost
+                  ? 'bg-purple-500'
+                  : 'bg-slate-400',
+            label: isRaffleLost
+                ? 'Lost Raffle'
+                : isUnselected
+                  ? 'Unselected'
+                  : isRevoked
+                    ? 'Revoked'
+                    : 'Cancelled',
         },
         pending: {
-            classes: 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-700',
+            classes:
+                'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-700',
             dot: 'bg-amber-500',
             label: 'Pending',
         },
     }[s] || {
-        classes: 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-700',
+        classes:
+            'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-700',
         dot: 'bg-amber-500',
         label: 'Pending',
     };

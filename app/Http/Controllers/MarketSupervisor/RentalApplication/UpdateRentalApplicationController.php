@@ -88,17 +88,25 @@ class UpdateRentalApplicationController extends Controller
 
                 return back()->with('error', $e->getMessage());
             }
-        } elseif ($validated['application_status'] === 'rejected' || $validated['application_status'] === 'pending') {
-            // If status is being set to rejected or pending, and there was an existing stall rental
+        } elseif (in_array($validated['application_status'], ['rejected', 'cancelled', 'pending'], true)) {
+            $newStatus = $validated['application_status'];
+            $reason = $validated['rejection_reason'] ?? $validated['notes'] ?? 'Application approval was revoked by the Market Supervisor.';
+
+            // If status is being set to rejected, cancelled (revoked), or pending, and there was an existing stall rental
             if ($wasPreviouslyApproved && $existingStallRental) {
                 Log::info('Terminating existing tenancy and handling rental bills', [
                     'rental_id' => $existingStallRental->rental_id,
+                    'new_status' => $newStatus,
                 ]);
 
                 // Mark stall rental as terminated
                 $existingStallRental->update([
                     'rental_status' => 'terminated',
                     'end_date' => now(),
+                    'terminated_at' => now(),
+                    'terminated_by' => $auth->user_id,
+                    'termination_reason' => 'voluntary',
+                    'termination_notes' => "Tenancy terminated due to application status change to {$newStatus}: {$reason}",
                 ]);
 
                 // Cancel unpaid / partial bills to preserve financial audit history
@@ -116,8 +124,16 @@ class UpdateRentalApplicationController extends Controller
                 }
 
                 // Update the rental application's status and reviewed info
-                if ($validated['application_status'] === 'rejected') {
-                    $rentalApplication->markAsRejected($auth->user_id, $validated['rejection_reason'] ?? 'No reason provided');
+                if ($newStatus === 'rejected') {
+                    $rentalApplication->markAsRejected($auth->user_id, $reason);
+                } elseif ($newStatus === 'cancelled') {
+                    $rentalApplication->update([
+                        'application_status' => 'cancelled',
+                        'reviewed_at' => now(),
+                        'reviewed_by' => $auth->user_id,
+                        'rejection_reason' => $reason,
+                        'notes' => $validated['notes'] ?? $reason,
+                    ]);
                 } else {
                     $rentalApplication->update([
                         'application_status' => 'pending',
@@ -125,11 +141,27 @@ class UpdateRentalApplicationController extends Controller
                         'reviewed_by' => $auth->user_id,
                     ]);
                 }
-            } elseif ($validated['application_status'] === 'rejected') {
+            } elseif ($newStatus === 'rejected') {
                 // Mark application as rejected
-                $rentalApplication->markAsRejected($auth->user_id, $validated['rejection_reason'] ?? 'No reason provided');
+                $rentalApplication->markAsRejected($auth->user_id, $reason);
 
                 // Only mark the stall as available if there are no active rentals for it
+                $otherActiveRentals = StallRental::where('stall_id', $rentalApplication->stall_id)
+                    ->where('rental_status', 'active')
+                    ->count();
+                if ($otherActiveRentals === 0) {
+                    $rentalApplication->stall()->update(['status' => 'available']);
+                }
+            } elseif ($newStatus === 'cancelled') {
+                $rentalApplication->update([
+                    'application_status' => 'cancelled',
+                    'reviewed_at' => now(),
+                    'reviewed_by' => $auth->user_id,
+                    'rejection_reason' => $reason,
+                    'notes' => $validated['notes'] ?? $reason,
+                ]);
+
+                // Mark stall as available if no active rentals
                 $otherActiveRentals = StallRental::where('stall_id', $rentalApplication->stall_id)
                     ->where('rental_status', 'active')
                     ->count();
@@ -145,11 +177,25 @@ class UpdateRentalApplicationController extends Controller
                 ]);
             }
 
-            // Send notification to vendor about status change
+            // Send notification to vendor about revocation / cancellation via SMS and notification service
+            $vendor = $rentalApplication->vendor;
+            $stallNumber = $rentalApplication->stall?->stall_number ?? 'assigned stall';
+            if ($newStatus === 'cancelled' && $vendor) {
+                if ($vendor->contact_number) {
+                    $firstName = $vendor->first_name ?? $vendor->full_name ?? 'Vendor';
+                    $smsMessage = "Hello {$firstName}, your rental approval for {$stallNumber} has been REVOKED by the Market Supervisor. Reason: {$reason}. If you wish to lease a stall, please submit a new rental application.";
+                    try {
+                        app(HttpSmsService::class)->send($vendor->contact_number, $smsMessage);
+                    } catch (\Exception $e) {
+                        Log::error('Failed sending revocation SMS to vendor: '.$e->getMessage());
+                    }
+                }
+            }
+
             Log::info('Sending status change notification to vendor:', [
                 'application_id' => $rentalApplication->application_id,
                 'vendor_id' => $rentalApplication->vendor_id,
-                'new_status' => $validated['application_status'],
+                'new_status' => $newStatus,
             ]);
         }
 

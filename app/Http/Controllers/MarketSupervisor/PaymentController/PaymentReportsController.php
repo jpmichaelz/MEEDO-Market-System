@@ -103,14 +103,18 @@ class PaymentReportsController extends Controller
         };
 
         // Reference lists for UI filter dropdowns
-        $establishments = Establishment::all()->pluck('name');
-        $sections = Section::all(['section_id', 'section_name']);
+        $establishments = Establishment::pluck('name');
+        $sections = Section::select(['section_id', 'section_name'])->get();
         $collectors = Staff::whereHas('user', fn ($q) => $q->where('role', 'revenue_clerk_collector'))
-            ->get(['staff_id', 'first_name', 'last_name']);
+            ->select(['staff_id', 'first_name', 'last_name'])
+            ->get();
 
-        $paymentHistory = RentalPayment::where('status', '!=', RentalPaymentStatus::VOIDED)
+        $paymentHistory = RentalPayment::query()
+            ->where('status', '!=', RentalPaymentStatus::VOIDED)
             ->whereNull('voided_at')
-            ->with(['rental.vendor', 'rental.stall.section'])
+            ->select(['payment_id', 'amount', 'or_number', 'payment_date', 'created_at'])
+            ->latest('payment_date')
+            ->take(50)
             ->get()
             ->map(function ($payment) {
                 return [

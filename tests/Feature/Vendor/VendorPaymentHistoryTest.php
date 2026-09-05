@@ -161,3 +161,58 @@ test('vendor payment history correctly identifies advance payment status', funct
             ->where('active_stalls.0.advance_covered_until', now()->addMonths(2)->format('M Y'))
         );
 });
+
+test('vendor can preview and download their own official receipt', function () {
+    $payment = RentalPayment::create([
+        'rental_id' => $this->rental->rental_id,
+        'amount' => 1800.00,
+        'payment_method' => 'cash',
+        'payment_date' => now()->toDateString(),
+        'payment_status' => 'completed',
+        'or_number' => '5019981 B',
+    ]);
+
+    // Preview
+    $previewResponse = $this->actingAs($this->vendorUser)->get(route('payments.receipt.preview', $payment->payment_id));
+    $previewResponse->assertSuccessful()
+        ->assertSee('5019981 B')
+        ->assertSee('OFFICIAL RECEIPT');
+
+    // PDF Download
+    $pdfResponse = $this->actingAs($this->vendorUser)->get(route('payments.receipt.pdf', $payment->payment_id));
+    $pdfResponse->assertSuccessful();
+    expect($pdfResponse->headers->get('content-type'))->toBe('application/pdf');
+});
+
+test('vendor cannot preview or download another vendor official receipt', function () {
+    $otherUser = User::factory()->create(['role' => 'vendor']);
+    $otherVendor = Vendor::factory()->create(['user_id' => $otherUser->user_id, 'approval_status' => 'approved']);
+    $otherRental = StallRental::create([
+        'vendor_id' => $otherVendor->vendor_id,
+        'stall_id' => $this->stall->stall_id,
+        'monthly_rent' => 1800.00,
+        'total_amount' => 1800.00,
+        'current_balance' => 0.00,
+        'rental_status' => 'active',
+        'start_date' => now()->toDateString(),
+        'end_date' => now()->addYear()->toDateString(),
+    ]);
+
+    $otherPayment = RentalPayment::create([
+        'rental_id' => $otherRental->rental_id,
+        'amount' => 1800.00,
+        'payment_method' => 'cash',
+        'payment_date' => now()->toDateString(),
+        'payment_status' => 'completed',
+        'or_number' => '9999999 C',
+    ]);
+
+    // Attempt preview of other vendor's receipt
+    $previewResponse = $this->actingAs($this->vendorUser)->get(route('payments.receipt.preview', $otherPayment->payment_id));
+    $previewResponse->assertForbidden();
+
+    // Attempt download of other vendor's receipt
+    $pdfResponse = $this->actingAs($this->vendorUser)->get(route('payments.receipt.pdf', $otherPayment->payment_id));
+    $pdfResponse->assertForbidden();
+});
+

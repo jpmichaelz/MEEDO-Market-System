@@ -80,6 +80,8 @@ class AppServiceProvider extends ServiceProvider
         Stall::observe(DashboardCacheObserver::class);
         Stall::observe(StallObserver::class);
         RentalPayment::observe(DashboardCacheObserver::class);
+        RentalBill::observe(DashboardCacheObserver::class);
+        StallRental::observe(DashboardCacheObserver::class);
         StallRental::observe(StallRentalObserver::class);
 
         LetterOfIntent::observe(LetterOfIntentObserver::class);

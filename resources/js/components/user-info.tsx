@@ -5,9 +5,11 @@ import type { User } from '@/types';
 export function UserInfo({
     user,
     showEmail = false,
+    alwaysShowText = false,
 }: {
     user: User;
     showEmail?: boolean;
+    alwaysShowText?: boolean;
 }) {
     const getInitials = useInitials();
 
@@ -45,14 +47,18 @@ export function UserInfo({
                 <span className="absolute bottom-0 right-0 h-2 w-2 rounded-full bg-green-500 ring-2 ring-white dark:ring-slate-900" />
             </div>
 
-            {/* Name + Email - Visible on desktop (md:) only to keep mobile header clean and spacious */}
-            <div className="hidden md:flex flex-col leading-tight min-w-0">
-                <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 transition-colors duration-300 truncate max-w-[120px]">
+            {/* Name + Email */}
+            <div
+                className={`${
+                    alwaysShowText ? 'flex' : 'hidden md:flex'
+                } flex-col leading-tight min-w-0`}
+            >
+                <span className="text-xs font-semibold text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200 truncate max-w-[140px]">
                     {displayName}
                 </span>
 
                 {showEmail && (
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 transition-colors duration-300 truncate max-w-[120px]">
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400 transition-colors duration-200 truncate max-w-[140px]">
                         {user.email}
                     </span>
                 )}

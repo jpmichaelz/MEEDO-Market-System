@@ -74,7 +74,7 @@ class HandleInertiaRequests extends Middleware
                         ?? $user->staff?->last_name,
                     'email' => $user->vendor?->email
                         ?? $user->staff?->email,
-                    'unread_notifications_count' => $user->unreadNotifications()->count(),
+                    'unread_notifications_count' => app(\App\Services\NotificationService::class)->getUnreadCount($user),
                     'vendor' => $user->vendor ? [
                         'address' => $user->vendor->address,
                         'approval_status' => $user->vendor->approval_status,

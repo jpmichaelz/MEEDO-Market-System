@@ -23,6 +23,14 @@ class NotificationController extends Controller
     {
         $user = Auth::user();
 
+        if (! $user) {
+            return response()->json([
+                'notifications' => [],
+                'unread_count' => 0,
+                'total' => 0,
+            ], 401);
+        }
+
         $filters = [
             'type' => $request->get('type'),
             'read' => $request->get('read'),
@@ -37,7 +45,9 @@ class NotificationController extends Controller
 
         // Transform database notifications for frontend
         $transformedDbNotifications = $dbNotifications->map(function ($notification) {
-            $data = $notification->data;
+            $data = is_array($notification->data)
+                ? $notification->data
+                : (json_decode($notification->data ?? '', true) ?: []);
 
             return [
                 'id' => $notification->id,
@@ -51,8 +61,8 @@ class NotificationController extends Controller
                 'vendor_id' => $data['vendor_id'] ?? null,
                 'rental_id' => $data['rental_id'] ?? null,
                 'read' => ! is_null($notification->read_at),
-                'time' => $notification->created_at->diffForHumans(),
-                'created_at' => $notification->created_at->toISOString(),
+                'time' => $notification->created_at ? $notification->created_at->diffForHumans() : 'Just now',
+                'created_at' => $notification->created_at ? $notification->created_at->toISOString() : null,
             ];
         });
 
@@ -69,6 +79,12 @@ class NotificationController extends Controller
     public function unreadCount(): JsonResponse
     {
         $user = Auth::user();
+
+        if (! $user) {
+            return response()->json([
+                'unread_count' => 0,
+            ], 401);
+        }
 
         return response()->json([
             'unread_count' => $this->notificationService->getUnreadCount($user),

@@ -28,7 +28,9 @@ class NavigationBadgeService
         }
 
         $role = $user->role instanceof \BackedEnum ? $user->role->value : (string) $user->role;
-        $cacheKey = "nav_badges_role_{$role}";
+        $cacheKey = in_array($role, ['vendor'], true)
+            ? "nav_badges_vendor_{$user->user_id}"
+            : "nav_badges_role_{$role}";
 
         return Cache::remember($cacheKey, self::CACHE_TTL, function () use ($user, $role) {
             return match ($role) {
@@ -46,11 +48,25 @@ class NavigationBadgeService
      *
      * @param  array<int, string>  $roles
      */
-    public function clearCacheForRoles(array $roles): void
+    public function clearCacheForRoles(array $roles, ?int $userId = null): void
     {
         foreach ($roles as $role) {
             Cache::forget("nav_badges_role_{$role}");
         }
+
+        $targetUserId = $userId ?? auth()->id();
+        if ($targetUserId) {
+            Cache::forget("nav_badges_vendor_{$targetUserId}");
+        }
+    }
+
+    /**
+     * Clear cached navigation badge counts for a specific vendor user.
+     */
+    public function clearCacheForUser(User|int $user): void
+    {
+        $userId = $user instanceof User ? $user->user_id : $user;
+        Cache::forget("nav_badges_vendor_{$userId}");
     }
 
     /**

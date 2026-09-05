@@ -36,19 +36,49 @@ export default function NotificationDropdown({
     };
 
     const fetchNotifications = async () => {
+        if (
+            typeof navigator !== 'undefined' &&
+            'onLine' in navigator &&
+            !navigator.onLine
+        ) {
+            return;
+        }
+
         setLoading(true);
         try {
             const response = await fetch('/notifications', {
+                method: 'GET',
+                credentials: 'same-origin',
                 headers: {
                     Accept: 'application/json',
                     'X-Requested-With': 'XMLHttpRequest',
                 },
             });
+
+            if (!response.ok) {
+                setLoading(false);
+                return;
+            }
+
+            const contentType = response.headers.get('content-type') || '';
+            if (!contentType.includes('application/json')) {
+                setLoading(false);
+                return;
+            }
+
             const data = await response.json();
             setNotifications(data.notifications || []);
             syncUnreadCount(data.unread_count || 0);
-        } catch (error) {
-            console.error('Failed to fetch notifications:', error);
+        } catch (error: any) {
+            const isNetworkError =
+                error instanceof TypeError &&
+                (error.message?.toLowerCase().includes('fetch') ||
+                    error.message?.toLowerCase().includes('network') ||
+                    error.message?.toLowerCase().includes('failed'));
+
+            if (!isNetworkError) {
+                console.warn('Failed to fetch notifications:', error);
+            }
             setNotifications([]);
         } finally {
             setLoading(false);

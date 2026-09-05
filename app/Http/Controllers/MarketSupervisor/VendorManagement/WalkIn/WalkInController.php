@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\MarketSupervisor\VendorManagement\WalkIn;
 
 use App\Exports\MarketStateExport;
+use App\Exports\WalkInSampleSheetExport;
+use App\Exports\WalkInTemplateExport;
 use App\Http\Controllers\Controller;
 use App\Imports\WalkInVendorsImport;
 use App\Models\RentalApplication;
@@ -24,6 +26,23 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class WalkInController extends Controller
 {
+    /**
+     * Download sample walk-in vendor template (Excel or CSV).
+     *
+     * @return BinaryFileResponse
+     */
+    public function template(Request $request)
+    {
+        $format = strtolower($request->query('format', 'xlsx'));
+        $fileName = 'walk_in_vendor_template_'.now()->format('Y-m-d');
+
+        if ($format === 'csv') {
+            return Excel::download(new WalkInSampleSheetExport, $fileName.'.csv', \Maatwebsite\Excel\Excel::CSV);
+        }
+
+        return Excel::download(new WalkInTemplateExport, $fileName.'.xlsx', \Maatwebsite\Excel\Excel::XLSX);
+    }
+
     /**
      * Export the current market state to Excel or CSV.
      *

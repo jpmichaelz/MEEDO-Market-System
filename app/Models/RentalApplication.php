@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[ObservedBy([RentalApplicationObserver::class])]
 class RentalApplication extends Model
@@ -60,9 +62,22 @@ class RentalApplication extends Model
         return $this->belongsTo(User::class, 'reviewed_by', 'user_id');
     }
 
-    public function stallRental()
+    public function stallRental(): HasOne
     {
-        return $this->hasOne(StallRental::class, 'application_id', 'application_id');
+        return $this->hasOne(StallRental::class, 'application_id', 'application_id')
+            ->latestOfMany('rental_id');
+    }
+
+    public function stallRentals(): HasMany
+    {
+        return $this->hasMany(StallRental::class, 'application_id', 'application_id');
+    }
+
+    public function currentStallRental(): HasOne
+    {
+        return $this->hasOne(StallRental::class, 'application_id', 'application_id')
+            ->whereIn('rental_status', ['active', 'pending'])
+            ->latestOfMany('rental_id');
     }
 
     /**

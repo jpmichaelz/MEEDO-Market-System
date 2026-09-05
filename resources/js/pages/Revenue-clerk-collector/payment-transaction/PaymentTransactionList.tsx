@@ -10,7 +10,6 @@ import {
     Sparkles,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
 
 import RecordPaymentController from '@/actions/App/Http/Controllers/RevenueClerkCollectorController/PaymentTransaction/RecordPaymentController';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -164,17 +163,6 @@ export default function PaymentTransactionList({
                 return;
             }
 
-            if (
-                payment.balance !== undefined &&
-                payment.balance <= 0 &&
-                payment.status === 'completed'
-            ) {
-                toast.info(
-                    `Rent for Stall ${payment.stallNumber} is already fully paid for this month with no outstanding balance.`,
-                );
-                return;
-            }
-
             setPaymentServerError(null);
             setPaymentToProcess(payment);
             setProcessPaymentModalOpen(true);
@@ -252,24 +240,32 @@ export default function PaymentTransactionList({
                             No payment records found
                         </p>
                         <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 max-w-xs">
-                            This vendor has no active or past payment records yet.
+                            This vendor has no active or past payment records
+                            yet.
                         </p>
                     </div>
                 ) : (
                     payments.map((payment) => (
                         <div
                             key={payment.id}
-                            className={`rounded-2xl border p-4 shadow-xs hover:shadow-md transition-all duration-200 space-y-3.5 ${getPaymentStatusRowClasses(payment.status)}`}
+                            className={`rounded-2xl border p-4 shadow-xs hover:shadow-md transition-all duration-200 space-y-3.5 ${getPaymentStatusRowClasses(payment.status, payment.isPendingSecurityDeposit)}`}
                         >
                             {/* Card Top: Stall, Establishment & Status Badge */}
                             <div className="flex items-start justify-between gap-2.5">
                                 <div className="min-w-0 flex-1">
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex items-center gap-2 flex-wrap">
                                         <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-bold tracking-wide">
                                             Stall {payment.stallNumber || 'N/A'}
                                         </span>
+                                        {payment.isPendingSecurityDeposit && (
+                                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-400/40">
+                                                <Sparkles className="w-2.5 h-2.5 text-amber-600 dark:text-amber-400" />
+                                                New Tenancy
+                                            </span>
+                                        )}
                                         <span className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                                            {payment.establishment || 'Main Public Market'}
+                                            {payment.establishment ||
+                                                'Main Public Market'}
                                         </span>
                                     </div>
                                     {!hideVendorColumn && (
@@ -280,46 +276,68 @@ export default function PaymentTransactionList({
                                 </div>
 
                                 <div className="flex flex-col items-end shrink-0">
-                                    <span
-                                        className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-tight shadow-2xs ${
-                                            payment.isPendingSecurityDeposit
-                                                ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
-                                                : payment.status === 'advance' || payment.isAdvance
-                                                  ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800'
-                                                  : payment.status === 'completed'
-                                                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
-                                                    : payment.status === 'partial'
-                                                      ? 'bg-orange-100 text-orange-800 dark:bg-orange-950/60 dark:text-orange-300 border border-orange-200 dark:border-orange-800'
-                                                      : payment.status === 'overdue'
-                                                        ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-800'
-                                                        : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950/60 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-800'
-                                        }`}
-                                    >
-                                        {payment.isPendingSecurityDeposit
-                                            ? 'Deposit Due'
-                                            : payment.status === 'advance' || payment.isAdvance
-                                              ? 'Paid in Advance'
-                                              : payment.status === 'completed'
-                                                ? 'Paid'
-                                                : payment.status === 'partial'
-                                                  ? 'Partial'
-                                                  : payment.status === 'overdue'
-                                                    ? 'Overdue'
-                                                    : 'Pending'}
-                                    </span>
-                                    <span className="text-[10px] text-gray-500 dark:text-gray-400 mt-1 font-medium">
-                                        {payment.isPendingSecurityDeposit
-                                            ? `${payment.daysRemaining !== undefined ? `${payment.daysRemaining} days left` : '5 days max'}`
-                                            : payment.status === 'advance' || payment.isAdvance
-                                              ? `Until ${payment.advanceCoveredUntil || 'Next Cycle'}`
-                                              : payment.status === 'completed'
-                                                ? `Paid ${formatFilipinoDate(payment.paymentDate)}`
-                                                : payment.status === 'partial'
-                                                  ? `₱${payment.balance?.toFixed(2)} left · Due ${formatFilipinoDate(payment.endDate)}`
-                                                  : payment.status === 'overdue'
-                                                    ? `Due ${formatFilipinoDate(payment.endDate)}`
-                                                    : `Due ${formatFilipinoDate(payment.endDate)}`}
-                                    </span>
+                                    {payment.isPendingSecurityDeposit ? (
+                                        <>
+                                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 dark:bg-amber-950/80 dark:text-amber-200 border border-amber-300 dark:border-amber-700 shadow-2xs">
+                                                <AlertTriangle className="w-3 h-3 text-amber-600 dark:text-amber-400 shrink-0" />
+                                                Action Required
+                                            </span>
+                                            <span className="text-[10px] text-amber-700 dark:text-amber-300 mt-1 font-semibold">
+                                                Deposit Due ·{' '}
+                                                {payment.daysRemaining !==
+                                                undefined
+                                                    ? `${payment.daysRemaining}d left`
+                                                    : '5d max'}
+                                            </span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <span
+                                                className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-tight shadow-2xs ${
+                                                    payment.status ===
+                                                        'advance' ||
+                                                    payment.isAdvance
+                                                        ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800'
+                                                        : payment.status ===
+                                                            'completed'
+                                                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
+                                                          : payment.status ===
+                                                              'partial'
+                                                            ? 'bg-orange-100 text-orange-800 dark:bg-orange-950/60 dark:text-orange-300 border border-orange-200 dark:border-orange-800'
+                                                            : payment.status ===
+                                                                'overdue'
+                                                              ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-800'
+                                                              : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950/60 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-800'
+                                                }`}
+                                            >
+                                                {payment.status === 'advance' ||
+                                                payment.isAdvance
+                                                    ? 'Paid in Advance'
+                                                    : payment.status ===
+                                                        'completed'
+                                                      ? 'Paid'
+                                                      : payment.status ===
+                                                          'partial'
+                                                        ? 'Partial'
+                                                        : payment.status ===
+                                                            'overdue'
+                                                          ? 'Overdue'
+                                                          : 'Pending'}
+                                            </span>
+                                            <span className="text-[10px] text-gray-500 dark:text-gray-400 mt-1 font-medium">
+                                                {payment.status === 'advance' ||
+                                                payment.isAdvance
+                                                    ? `Until ${payment.advanceCoveredUntil || 'Next Cycle'}`
+                                                    : payment.status ===
+                                                        'completed'
+                                                      ? `Paid ${formatFilipinoDate(payment.paymentDate)}`
+                                                      : payment.status ===
+                                                          'partial'
+                                                        ? `₱${payment.balance?.toFixed(2)} left · Due ${formatFilipinoDate(payment.endDate)}`
+                                                        : `Due ${formatFilipinoDate(payment.endDate)}`}
+                                            </span>
+                                        </>
+                                    )}
                                 </div>
                             </div>
 
@@ -329,7 +347,10 @@ export default function PaymentTransactionList({
                                     <div className="flex items-center gap-1">
                                         <PhilippinePeso className="h-4 w-4 text-gray-500 dark:text-gray-400 shrink-0" />
                                         <span className="text-base sm:text-lg font-black text-gray-900 dark:text-white tracking-tight">
-                                            {formatCurrency(payment.amount, 'PHP')}
+                                            {formatCurrency(
+                                                payment.amount,
+                                                'PHP',
+                                            )}
                                         </span>
                                     </div>
                                     <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400">
@@ -337,8 +358,10 @@ export default function PaymentTransactionList({
                                             ? '1-Mo Security Deposit'
                                             : payment.status === 'advance' ||
                                                 payment.isAdvance ||
-                                                (payment.status === 'completed' &&
-                                                    (!payment.balance || payment.balance <= 0))
+                                                (payment.status ===
+                                                    'completed' &&
+                                                    (!payment.balance ||
+                                                        payment.balance <= 0))
                                               ? '₱0.00 Balance Due'
                                               : payment.status === 'partial'
                                                 ? `₱${payment.balance?.toFixed(2)} Remaining`
@@ -350,11 +373,13 @@ export default function PaymentTransactionList({
                                     {payment.isPendingSecurityDeposit ? (
                                         <Button
                                             size="sm"
-                                            className="h-8.5 px-3 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white shadow-xs rounded-xl transition-all cursor-pointer"
-                                            onClick={() => handleRecordPayment(payment)}
+                                            className="h-8.5 px-3 text-xs font-bold bg-amber-600 hover:bg-amber-700 active:scale-95 text-white shadow-xs rounded-xl transition-all cursor-pointer ring-2 ring-amber-500/30"
+                                            onClick={() =>
+                                                handleRecordPayment(payment)
+                                            }
                                         >
                                             <Receipt className="h-3.5 w-3.5 mr-1.5" />
-                                            Deposit
+                                            Record Deposit
                                         </Button>
                                     ) : payment.status === 'completed' ||
                                       payment.status === 'advance' ||
@@ -363,7 +388,9 @@ export default function PaymentTransactionList({
                                             size="sm"
                                             variant="outline"
                                             className="h-8.5 px-3 text-xs font-semibold border-indigo-200 text-indigo-700 bg-indigo-50/70 hover:bg-indigo-100 hover:text-indigo-800 dark:border-indigo-800/60 dark:bg-indigo-950/40 dark:text-indigo-300 active:scale-95 rounded-xl transition-all cursor-pointer"
-                                            onClick={() => handleRecordPayment(payment)}
+                                            onClick={() =>
+                                                handleRecordPayment(payment)
+                                            }
                                         >
                                             <Plus className="h-3.5 w-3.5 mr-1 text-indigo-600" />
                                             Advance
@@ -372,10 +399,14 @@ export default function PaymentTransactionList({
                                         <Button
                                             size="sm"
                                             className="h-8.5 px-3 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white shadow-xs rounded-xl transition-all cursor-pointer"
-                                            onClick={() => handleRecordPayment(payment)}
+                                            onClick={() =>
+                                                handleRecordPayment(payment)
+                                            }
                                         >
                                             <Receipt className="h-3.5 w-3.5 mr-1.5" />
-                                            {payment.status === 'partial' ? 'Pay Balance' : 'Collect'}
+                                            {payment.status === 'partial'
+                                                ? 'Pay Balance'
+                                                : 'Collect'}
                                         </Button>
                                     )}
 
@@ -383,10 +414,14 @@ export default function PaymentTransactionList({
                                         variant="outline"
                                         size="sm"
                                         className="h-8.5 px-2.5 text-xs text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 active:scale-95 rounded-xl transition-all"
-                                        onClick={() => setSelectedPayment(payment)}
+                                        onClick={() =>
+                                            setSelectedPayment(payment)
+                                        }
                                     >
                                         <Eye className="h-3.5 w-3.5" />
-                                        <span className="sr-only sm:not-sr-only sm:ml-1">View</span>
+                                        <span className="sr-only sm:not-sr-only sm:ml-1">
+                                            View
+                                        </span>
                                     </Button>
                                 </div>
                             </div>
@@ -481,7 +516,7 @@ export default function PaymentTransactionList({
                                     payments.map((payment) => (
                                         <TableRow
                                             key={payment.id}
-                                            className={`group transition-colors duration-200 cursor-pointer ${getPaymentStatusRowClasses(payment.status)}`}
+                                            className={`group transition-colors duration-200 cursor-pointer ${getPaymentStatusRowClasses(payment.status, payment.isPendingSecurityDeposit)}`}
                                             onClick={() =>
                                                 setSelectedPayment(payment)
                                             }
@@ -499,16 +534,35 @@ export default function PaymentTransactionList({
                                                                 )[1]?.[0] || ''}
                                                             </AvatarFallback>
                                                         </Avatar>
-                                                        <span className="font-semibold text-xs sm:text-sm text-gray-900 dark:text-gray-100 truncate">
-                                                            {payment.vendorName}
-                                                        </span>
+                                                        <div className="flex items-center gap-1.5 min-w-0">
+                                                            <span className="font-semibold text-xs sm:text-sm text-gray-900 dark:text-gray-100 truncate">
+                                                                {
+                                                                    payment.vendorName
+                                                                }
+                                                            </span>
+                                                            {payment.isPendingSecurityDeposit && (
+                                                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-400/40 shrink-0">
+                                                                    <Sparkles className="w-2.5 h-2.5 text-amber-600 dark:text-amber-400" />
+                                                                    New Tenancy
+                                                                </span>
+                                                            )}
+                                                        </div>
                                                     </div>
                                                 </TableCell>
                                             )}
                                             <TableCell className="py-2 px-3">
-                                                <span className="text-xs sm:text-sm font-medium text-gray-900 dark:text-gray-100">
-                                                    {payment.stallNumber}
-                                                </span>
+                                                <div className="flex items-center gap-1.5">
+                                                    <span className="text-xs sm:text-sm font-medium text-gray-900 dark:text-gray-100">
+                                                        {payment.stallNumber}
+                                                    </span>
+                                                    {hideVendorColumn &&
+                                                        payment.isPendingSecurityDeposit && (
+                                                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-400/40 shrink-0">
+                                                                <Sparkles className="w-2.5 h-2.5 text-amber-600 dark:text-amber-400" />
+                                                                New
+                                                            </span>
+                                                        )}
+                                                </div>
                                             </TableCell>
                                             <TableCell className="py-1.5 md:py-2 px-2.5">
                                                 <span className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 truncate block max-w-25 xs:max-w-none">
@@ -549,20 +603,22 @@ export default function PaymentTransactionList({
                                             <TableCell className="py-1.5 md:py-2 px-2.5 text-center">
                                                 <div className="flex flex-col sm:flex-row sm:items-center justify-center gap-1 sm:gap-2">
                                                     {payment.isPendingSecurityDeposit ? (
-                                                        <>
-                                                            <AlertTriangle className="h-3.5 w-3.5 text-amber-500 shrink-0" />
-                                                            <div className="flex flex-col items-center sm:items-start">
-                                                                <span className="text-xs sm:text-sm font-bold text-amber-600 dark:text-amber-400">
-                                                                    Deposit Due
-                                                                </span>
-                                                                <span className="text-[10px] text-amber-700/80 dark:text-amber-300/80 font-semibold">
-                                                                    {payment.daysRemaining !==
-                                                                    undefined
-                                                                        ? `${payment.daysRemaining} days left`
-                                                                        : '5 days max'}
-                                                                </span>
-                                                            </div>
-                                                        </>
+                                                        <div className="flex flex-col items-center sm:items-start gap-0.5">
+                                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-amber-100 text-amber-900 dark:bg-amber-950/80 dark:text-amber-300 border border-amber-300 dark:border-amber-700 shadow-2xs">
+                                                                <AlertTriangle className="h-3 w-3 text-amber-600 dark:text-amber-400 shrink-0 animate-pulse" />
+                                                                Action Required
+                                                            </span>
+                                                            <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                                                                Security Deposit
+                                                                Due
+                                                            </span>
+                                                            <span className="text-[10px] text-amber-700/80 dark:text-amber-400/80 font-medium">
+                                                                {payment.daysRemaining !==
+                                                                undefined
+                                                                    ? `${payment.daysRemaining} days left`
+                                                                    : '5 days max'}
+                                                            </span>
+                                                        </div>
                                                     ) : payment.status ===
                                                           'advance' ||
                                                       payment.isAdvance ? (
@@ -660,7 +716,7 @@ export default function PaymentTransactionList({
                                                     {payment.isPendingSecurityDeposit ? (
                                                         <Button
                                                             size="sm"
-                                                            className="h-7 sm:h-8 px-2.5 sm:px-3 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs rounded-lg transition-colors cursor-pointer"
+                                                            className="h-7 sm:h-8 px-2.5 sm:px-3 text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-xs rounded-lg transition-all cursor-pointer ring-2 ring-amber-500/30"
                                                             onClick={(e) => {
                                                                 e.stopPropagation();
                                                                 handleRecordPayment(

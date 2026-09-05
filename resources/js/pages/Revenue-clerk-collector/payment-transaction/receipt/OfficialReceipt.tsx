@@ -72,8 +72,8 @@ export default function OfficialReceipt({
         methodLower === 'gcash' ||
         methodLower === 'bank_transfer';
 
-    // Ensure at least 5 rows to maintain the physical form's proportions
-    const totalRowsCount = Math.max(5, collections.length);
+    // Ensure at least 5 rows for a compact official receipt proportion without excessive height
+    const totalRowsCount = Math.max(6, collections.length);
     const tableRows = Array.from(
         { length: totalRowsCount },
         (_, i) => collections[i] || null,
@@ -86,23 +86,40 @@ export default function OfficialReceipt({
     return (
         <div
             id="official-receipt-print-area"
-            className={`w-[365px] sm:w-[385px] max-w-full bg-white text-black font-serif text-[8.5pt] leading-tight select-none print:w-full print:max-w-none print:m-0 p-1 ${className}`}
+            className={`w-[290px] max-w-[290px] min-w-[290px] h-auto mx-auto bg-white text-black font-serif text-[8pt] leading-tight select-none p-[6px] ${className}`}
             style={{
+                width: '290px',
+                maxWidth: '290px',
+                minWidth: '290px',
+                height: 'auto',
+                margin: '0 auto',
+                boxSizing: 'border-box',
                 fontFamily: '"Times New Roman", Times, Georgia, serif',
+                WebkitPrintColorAdjust: 'exact',
+                printColorAdjust: 'exact',
+                backgroundColor: '#ffffff',
+                color: '#000000',
             }}
         >
             {/* 1. Header Section */}
-            <div className="border border-black rounded-[6px] mb-[3px] overflow-hidden bg-white">
+            <div className="border border-black rounded-[5px] mb-[3px] overflow-hidden bg-white">
                 <table className="w-full border-collapse">
                     <tbody>
                         <tr>
                             {/* Left Logo Slot */}
-                            <td className="w-[52px] h-[52px] p-0.5 text-center align-middle">
+                            <td
+                                className="w-[34px] h-[34px] p-0.5 text-center align-middle"
+                                style={{
+                                    width: '34px',
+                                    minWidth: '34px',
+                                    height: '34px',
+                                }}
+                            >
                                 {defaultLeftLogo ? (
                                     <img
                                         src={defaultLeftLogo}
                                         alt="Seal"
-                                        className="max-w-[48px] max-h-[48px] object-contain mx-auto block"
+                                        className="max-w-[30px] max-h-[30px] object-contain mx-auto block"
                                         onError={(e) => {
                                             (
                                                 e.target as HTMLElement
@@ -110,33 +127,46 @@ export default function OfficialReceipt({
                                         }}
                                     />
                                 ) : (
-                                    <div className="w-[46px] h-[46px] inline-block" />
+                                    <div className="w-[30px] h-[30px] inline-block" />
                                 )}
                             </td>
 
                             {/* Center Government Header */}
-                            <td className="p-[2px_4px] text-center align-middle leading-[1.15]">
-                                <div className="text-[11pt] font-bold tracking-[0.5px] uppercase m-0">
+                            <td
+                                className="p-[1px_2px] text-center align-middle leading-[1.1]"
+                                style={{
+                                    textAlign: 'center',
+                                    verticalAlign: 'middle',
+                                }}
+                            >
+                                <div className="text-[9pt] font-bold tracking-[0.5px] uppercase m-0">
                                     OFFICIAL RECEIPT
                                 </div>
-                                <div className="text-[7.5pt] mt-px leading-[1.1]">
+                                <div className="text-[6pt] mt-px leading-[1.05]">
                                     Republic of the Philippines
                                 </div>
-                                <div className="text-[7.5pt] font-bold uppercase mt-px">
+                                <div className="text-[6pt] font-bold uppercase mt-px truncate">
                                     {officeName}
                                 </div>
-                                <div className="text-[7.5pt] mt-px">
+                                <div className="text-[6pt] mt-px truncate">
                                     {locationName}
                                 </div>
                             </td>
 
                             {/* Right Logo Slot */}
-                            <td className="w-[52px] h-[52px] p-0.5 text-center align-middle">
+                            <td
+                                className="w-[34px] h-[34px] p-0.5 text-center align-middle"
+                                style={{
+                                    width: '34px',
+                                    minWidth: '34px',
+                                    height: '34px',
+                                }}
+                            >
                                 {defaultRightLogo ? (
                                     <img
                                         src={defaultRightLogo}
                                         alt="Logo"
-                                        className="max-w-[48px] max-h-[48px] object-contain mx-auto block"
+                                        className="max-w-[30px] max-h-[30px] object-contain mx-auto block"
                                         onError={(e) => {
                                             (
                                                 e.target as HTMLElement
@@ -144,7 +174,7 @@ export default function OfficialReceipt({
                                         }}
                                     />
                                 ) : (
-                                    <div className="w-[46px] h-[46px] inline-block" />
+                                    <div className="w-[30px] h-[30px] inline-block" />
                                 )}
                             </td>
                         </tr>
@@ -153,17 +183,25 @@ export default function OfficialReceipt({
             </div>
 
             {/* 2. Accountable Form & Original / Date & Number Section */}
-            <div className="border border-black rounded-[6px] mb-[3px] overflow-hidden bg-white">
+            <div className="border border-black rounded-[5px] mb-[3px] overflow-hidden bg-white">
                 <table className="w-full border-collapse border-b border-black table-fixed">
                     <tbody>
                         <tr>
-                            <td className="w-[44%] border-r border-black px-[5px] py-[2px] text-[6.5pt] leading-[1.1] align-middle">
-                                <div>Accountable Form No. 51</div>
-                                <div className="text-[5.5pt] text-[#222]">
+                            <td
+                                className="w-[44%] border-r border-black px-[4px] py-[1.5px] text-[6pt] leading-[1.1] align-middle"
+                                style={{ width: '44%' }}
+                            >
+                                <div className="font-semibold">
+                                    Accountable Form No. 51
+                                </div>
+                                <div className="text-[5pt] text-[#222]">
                                     (Revised August 1994)
                                 </div>
                             </td>
-                            <td className="w-[56%] px-[6px] py-[2px] text-[11pt] font-black text-right tracking-[1px] align-middle">
+                            <td
+                                className="w-[56%] px-[5px] py-[1.5px] text-[9.5pt] font-black text-right tracking-[1px] align-middle"
+                                style={{ width: '56%' }}
+                            >
                                 ORIGINAL
                             </td>
                         </tr>
@@ -172,19 +210,25 @@ export default function OfficialReceipt({
                 <table className="w-full border-collapse table-fixed">
                     <tbody>
                         <tr>
-                            <td className="w-[44%] border-r border-black px-[5px] py-[2px] text-[7.5pt] align-middle">
-                                <span className="font-bold text-[7pt] mr-1">
+                            <td
+                                className="w-[44%] border-r border-black px-[4px] py-[1.5px] text-[7pt] align-middle"
+                                style={{ width: '44%' }}
+                            >
+                                <span className="font-bold text-[6.5pt] mr-1">
                                     DATE:
                                 </span>
                                 <span className="font-bold">
                                     {formattedDate}
                                 </span>
                             </td>
-                            <td className="w-[56%] px-[6px] py-[2px] text-right align-middle">
-                                <span className="text-[7.5pt] font-bold mr-[3px]">
+                            <td
+                                className="w-[56%] px-[5px] py-[1.5px] text-right align-middle"
+                                style={{ width: '56%' }}
+                            >
+                                <span className="text-[7pt] font-bold mr-[3px] text-red-700">
                                     NO.
                                 </span>
-                                <span className="text-[10.5pt] font-bold tracking-[0.5px]">
+                                <span className="text-[9.5pt] font-black tracking-[0.5px] text-red-700 font-mono">
                                     {receiptNumber}
                                 </span>
                             </td>
@@ -194,28 +238,34 @@ export default function OfficialReceipt({
             </div>
 
             {/* 3. Payor / Refund Section */}
-            <div className="border border-black rounded-[6px] mb-[3px] overflow-hidden bg-white">
+            <div className="border border-black rounded-[5px] mb-[3px] overflow-hidden bg-white">
                 <table className="w-full border-collapse">
                     <tbody>
                         <tr>
-                            <td className="w-[78%] border-r border-black px-[5px] py-[2px] align-top min-h-[28px]">
-                                <span className="text-[6.5pt] font-bold block mb-[1px]">
+                            <td
+                                className="w-[78%] border-r border-black px-[4px] py-[2px] align-top min-h-[24px]"
+                                style={{ width: '78%' }}
+                            >
+                                <span className="text-[6pt] font-bold block mb-[1px]">
                                     PAYOR
                                 </span>
-                                <div className="text-[8.5pt] font-bold uppercase leading-[1.1]">
+                                <div className="text-[7.5pt] font-bold uppercase leading-[1.1]">
                                     {payorName}
                                 </div>
                                 {stallInfo && (
-                                    <div className="text-[7pt] text-[#111]">
+                                    <div className="text-[6pt] text-[#111]">
                                         {stallInfo}
                                     </div>
                                 )}
                             </td>
-                            <td className="w-[22%] px-[4px] py-[2px] align-top text-center">
-                                <span className="text-[6.5pt] font-bold block mb-[1px]">
+                            <td
+                                className="w-[22%] px-[3px] py-[2px] align-top text-center"
+                                style={{ width: '22%' }}
+                            >
+                                <span className="text-[6pt] font-bold block mb-[1px]">
                                     REFUND
                                 </span>
-                                <div className="text-[7.5pt] font-bold mt-[3px]">
+                                <div className="text-[7pt] font-bold mt-[1px]">
                                     {refund}
                                 </div>
                             </td>
@@ -225,17 +275,26 @@ export default function OfficialReceipt({
             </div>
 
             {/* 4. Main Collection Table */}
-            <div className="border border-black rounded-[6px] mb-[3px] overflow-hidden bg-white">
-                <table className="w-full border-collapse table-fixed text-[7.5pt]">
+            <div className="border border-black rounded-[5px] mb-[3px] overflow-hidden bg-white">
+                <table className="w-full border-collapse table-fixed text-[7pt]">
                     <thead>
                         <tr>
-                            <th className="w-[44%] border-r border-black border-b border-black p-[2px_2px] text-center font-bold text-[6.5pt] uppercase leading-[1.1] bg-white">
+                            <th
+                                className="w-[44%] border-r border-black border-b border-black p-[2px_2px] text-center font-bold text-[6pt] uppercase leading-[1.1] bg-white"
+                                style={{ width: '44%' }}
+                            >
                                 NATURE OF COLLECTION
                             </th>
-                            <th className="w-[27%] border-r border-black border-b border-black p-[2px_2px] text-center font-bold text-[6.5pt] uppercase leading-[1.1] bg-white">
+                            <th
+                                className="w-[27%] border-r border-black border-b border-black p-[2px_2px] text-center font-bold text-[6pt] uppercase leading-[1.1] bg-white"
+                                style={{ width: '27%' }}
+                            >
                                 ACCOUNT CODE
                             </th>
-                            <th className="w-[29%] border-b border-black p-[2px_2px] text-center font-bold text-[6.5pt] uppercase leading-[1.1] bg-white">
+                            <th
+                                className="w-[29%] border-b border-black p-[2px_2px] text-center font-bold text-[6pt] uppercase leading-[1.1] bg-white"
+                                style={{ width: '29%' }}
+                            >
                                 AMOUNT
                             </th>
                         </tr>
@@ -244,15 +303,25 @@ export default function OfficialReceipt({
                         {tableRows.map((row, idx) => (
                             <tr
                                 key={idx}
-                                className="border-b border-[#ddd] h-[14px]"
+                                className="border-b border-[#ddd] h-[17px]"
+                                style={{ height: '17px' }}
                             >
-                                <td className="border-r border-black px-[4px] py-[2px] text-left align-middle truncate">
+                                <td
+                                    className="border-r border-black px-[3px] py-[1px] text-left align-middle truncate"
+                                    style={{ width: '44%' }}
+                                >
                                     {row?.natureOfCollection || ''}
                                 </td>
-                                <td className="border-r border-black px-[4px] py-[2px] text-center align-middle truncate">
+                                <td
+                                    className="border-r border-black px-[3px] py-[1px] text-center align-middle truncate"
+                                    style={{ width: '27%' }}
+                                >
                                     {row?.accountCode || ''}
                                 </td>
-                                <td className="px-[4px] py-[2px] text-right align-middle">
+                                <td
+                                    className="px-[3px] py-[1px] text-right align-middle"
+                                    style={{ width: '29%' }}
+                                >
                                     {row
                                         ? `₱${(typeof row.amount === 'number' ? row.amount : parseFloat(row.amount) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
                                         : ''}
@@ -261,14 +330,17 @@ export default function OfficialReceipt({
                         ))}
 
                         {/* Total Row */}
-                        <tr className="font-bold text-[8pt] h-[18px]">
+                        <tr
+                            className="font-bold text-[7.5pt] h-[19px]"
+                            style={{ height: '19px' }}
+                        >
                             <td
                                 colSpan={2}
-                                className="border-t border-black border-r border-black pr-[6px] py-[3px] text-right tracking-[0.5px] text-[7.5pt]"
+                                className="border-t border-black border-r border-black pr-[5px] py-[2px] text-right tracking-[0.5px] text-[7pt]"
                             >
                                 TOTAL
                             </td>
-                            <td className="border-t border-black px-[4px] py-[3px] text-right text-[8pt]">
+                            <td className="border-t border-black px-[3px] py-[2px] text-right text-[7.5pt]">
                                 ₱
                                 {numericTotal.toLocaleString('en-PH', {
                                     minimumFractionDigits: 2,
@@ -281,36 +353,39 @@ export default function OfficialReceipt({
             </div>
 
             {/* 5. Amount in Words */}
-            <div className="border border-black rounded-[6px] mb-[3px] p-[2px_5px_4px_5px] min-h-[26px] bg-white">
-                <span className="text-[6.5pt] font-bold block mb-[1px]">
+            <div className="border border-black rounded-[5px] mb-[3px] p-[2.5px_5px] min-h-[22px] bg-white">
+                <span className="text-[6pt] font-bold block mb-[1px]">
                     AMOUNT IN WORDS
                 </span>
-                <div className="text-[7.5pt] font-bold uppercase leading-[1.15] mt-[1px]">
+                <div className="text-[6.5pt] font-bold uppercase leading-[1.1] mt-[1px]">
                     {wordsText}
                 </div>
             </div>
 
             {/* 6. Payment Method & Check Details */}
-            <div className="border border-black rounded-[6px] mb-[3px] overflow-hidden bg-white">
+            <div className="border border-black rounded-[5px] mb-[3px] overflow-hidden bg-white">
                 <table className="w-full border-collapse">
                     <tbody>
                         <tr>
                             {/* Checkbox Options */}
-                            <td className="w-[32%] border-r border-black p-[2px_4px] text-[7pt] align-middle">
-                                <div className="flex items-center my-[1px] leading-[1.1]">
-                                    <span className="inline-block w-[9px] h-[9px] border border-black mr-[3px] text-center leading-[8px] text-[7pt] font-bold align-middle">
+                            <td
+                                className="w-[32%] border-r border-black p-[2px_3px] text-[6pt] align-middle"
+                                style={{ width: '32%' }}
+                            >
+                                <div className="flex items-center my-[1px] leading-[1.05]">
+                                    <span className="inline-block w-[8px] h-[8px] border border-black mr-[3px] text-center leading-[7px] text-[6pt] font-bold align-middle">
                                         {isCash ? '✓' : ''}
                                     </span>
                                     <span>Cash</span>
                                 </div>
-                                <div className="flex items-center my-[1px] leading-[1.1]">
-                                    <span className="inline-block w-[9px] h-[9px] border border-black mr-[3px] text-center leading-[8px] text-[7pt] font-bold align-middle">
+                                <div className="flex items-center my-[1px] leading-[1.05]">
+                                    <span className="inline-block w-[8px] h-[8px] border border-black mr-[3px] text-center leading-[7px] text-[6pt] font-bold align-middle">
                                         {isCheck ? '✓' : ''}
                                     </span>
                                     <span>Check</span>
                                 </div>
-                                <div className="flex items-center my-[1px] leading-[1.1]">
-                                    <span className="inline-block w-[9px] h-[9px] border border-black mr-[3px] text-center leading-[8px] text-[7pt] font-bold align-middle">
+                                <div className="flex items-center my-[1px] leading-[1.05]">
+                                    <span className="inline-block w-[8px] h-[8px] border border-black mr-[3px] text-center leading-[7px] text-[6pt] font-bold align-middle">
                                         {isMoneyOrder ? '✓' : ''}
                                     </span>
                                     <span>Money Order</span>
@@ -318,41 +393,59 @@ export default function OfficialReceipt({
                             </td>
 
                             {/* Check Details Table */}
-                            <td className="w-[68%] p-0 align-top">
-                                <table className="w-full border-collapse table-fixed text-[6.5pt]">
+                            <td
+                                className="w-[68%] p-0 align-top"
+                                style={{ width: '68%' }}
+                            >
+                                <table className="w-full border-collapse table-fixed text-[6pt]">
                                     <thead>
                                         <tr className="border-b border-black">
-                                            <th className="w-[38%] border-r border-black p-[1px_2px] text-center font-bold text-[6pt] leading-none">
+                                            <th
+                                                className="w-[38%] border-r border-black p-[1px_2px] text-center font-bold text-[5pt] leading-none"
+                                                style={{ width: '38%' }}
+                                            >
                                                 DRAWER BANK
                                             </th>
-                                            <th className="w-[32%] border-r border-black p-[1px_2px] text-center font-bold text-[6pt] leading-none">
+                                            <th
+                                                className="w-[32%] border-r border-black p-[1px_2px] text-center font-bold text-[5pt] leading-none"
+                                                style={{ width: '32%' }}
+                                            >
                                                 NUMBER
                                             </th>
-                                            <th className="w-[30%] p-[1px_2px] text-center font-bold text-[6pt] leading-none">
+                                            <th
+                                                className="w-[30%] p-[1px_2px] text-center font-bold text-[5pt] leading-none"
+                                                style={{ width: '30%' }}
+                                            >
                                                 DATE
                                             </th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr className="h-[13px]">
-                                            <td className="border-r border-black p-[2px_2px] text-center align-middle truncate">
+                                        <tr
+                                            className="h-[13px]"
+                                            style={{ height: '13px' }}
+                                        >
+                                            <td className="border-r border-black p-[1.5px_2px] text-center align-middle truncate">
                                                 {bankName}
                                             </td>
-                                            <td className="border-r border-black p-[2px_2px] text-center align-middle truncate">
+                                            <td className="border-r border-black p-[1.5px_2px] text-center align-middle truncate">
                                                 {checkNumber}
                                             </td>
-                                            <td className="p-[2px_2px] text-center align-middle truncate">
+                                            <td className="p-[1.5px_2px] text-center align-middle truncate">
                                                 {checkDate}
                                             </td>
                                         </tr>
-                                        <tr className="h-[13px]">
-                                            <td className="border-r border-black p-[2px_2px]">
+                                        <tr
+                                            className="h-[13px]"
+                                            style={{ height: '13px' }}
+                                        >
+                                            <td className="border-r border-black p-[1.5px_2px]">
                                                 &nbsp;
                                             </td>
-                                            <td className="border-r border-black p-[2px_2px]">
+                                            <td className="border-r border-black p-[1.5px_2px]">
                                                 &nbsp;
                                             </td>
-                                            <td className="p-[2px_2px]">
+                                            <td className="p-[1.5px_2px]">
                                                 &nbsp;
                                             </td>
                                         </tr>
@@ -365,18 +458,20 @@ export default function OfficialReceipt({
             </div>
 
             {/* 7. Received Amount / Collection Officer */}
-            <div className="border border-black rounded-[6px] mb-[3px] p-[2px_5px_2px_5px] bg-white">
-                <div className="text-[6.5pt] italic mb-[2px]">
+            <div className="border border-black rounded-[5px] mb-[3px] p-[2.5px_5px] bg-white">
+                <div className="text-[6pt] italic mb-[1.5px]">
                     Received the amount stated above
                 </div>
                 <div className="flex items-start justify-end mt-[2px]">
-                    <span className="text-[7pt] italic mr-[5px] pt-[1px]">By:</span>
-                    <div className="w-[150px] text-center">
-                        <div className="text-[7.5pt] font-bold uppercase leading-none mb-[1px]">
+                    <span className="text-[6pt] italic mr-[5px] pt-[1px]">
+                        By:
+                    </span>
+                    <div className="w-[140px] text-center">
+                        <div className="text-[7pt] font-bold uppercase leading-none mb-[1px]">
                             {collectionOfficer}
                         </div>
                         <div className="border-t border-black w-full my-[1px]" />
-                        <div className="text-[6.5pt] font-bold uppercase tracking-[0.5px]">
+                        <div className="text-[5.5pt] font-bold uppercase tracking-[0.5px]">
                             COLLECTION OFFICER
                         </div>
                     </div>
@@ -384,10 +479,46 @@ export default function OfficialReceipt({
             </div>
 
             {/* 8. Bottom Note */}
-            <div className="text-[6.5pt] leading-[1.15] p-[1px_3px_0_3px] mt-[1px] text-black">
+            <div className="text-[5.5pt] leading-[1.1] p-[0_2px] mt-[1px] text-black">
                 <strong>NOTE:</strong> Write the number and date of this receipt
                 on the back of check or money order receipt.
             </div>
+
+            {/* Direct browser print rules ensuring 1:1 modal replica during any print invocation */}
+            <style>{`
+                @media print {
+                    @page {
+                        size: auto;
+                        margin: 4mm 6mm;
+                    }
+                    body {
+                        background: #ffffff !important;
+                    }
+                    body * {
+                        visibility: hidden;
+                    }
+                    #official-receipt-print-area,
+                    #official-receipt-print-area * {
+                        visibility: visible !important;
+                    }
+                    #official-receipt-print-area {
+                        position: fixed !important;
+                        left: 50% !important;
+                        top: 4mm !important;
+                        transform: translateX(-50%) !important;
+                        width: 290px !important;
+                        max-width: 290px !important;
+                        min-width: 290px !important;
+                        height: auto !important;
+                        margin: 0 !important;
+                        padding: 2px !important;
+                        box-shadow: none !important;
+                        background: #ffffff !important;
+                        page-break-inside: avoid !important;
+                        break-inside: avoid !important;
+                    }
+                }
+            `}</style>
         </div>
     );
 }

@@ -8,11 +8,14 @@ import {
     LayoutDashboard,
     Printer,
 } from 'lucide-react';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import AnalyticsView from './components/AnalyticsView';
-import ReportsGeneratorView from './components/ReportsGeneratorView';
 import type { PageProps } from './type';
 import { breadcrumbs, exportReportCSV, printReportViaIframe } from './utils';
+
+const ReportsGeneratorView = lazy(
+    () => import('./components/ReportsGeneratorView'),
+);
 
 export default function PaymentReportsIndex() {
     const { analytics, generatedReport, filters, referenceData, auth } =
@@ -144,12 +147,21 @@ export default function PaymentReportsIndex() {
                                 onSelectReport={handleSelectReportFromAnalytics}
                             />
                         ) : (
-                            <ReportsGeneratorView
-                                generatedReport={generatedReport}
-                                filters={filters}
-                                referenceData={referenceData}
-                                onTriggerPrint={handleTriggerPrint}
-                            />
+                            <Suspense
+                                fallback={
+                                    <div className="space-y-4 animate-pulse">
+                                        <div className="h-40 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6" />
+                                        <div className="h-96 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6" />
+                                    </div>
+                                }
+                            >
+                                <ReportsGeneratorView
+                                    generatedReport={generatedReport}
+                                    filters={filters}
+                                    referenceData={referenceData}
+                                    onTriggerPrint={handleTriggerPrint}
+                                />
+                            </Suspense>
                         )}
                     </div>
                 </div>

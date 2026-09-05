@@ -1,10 +1,32 @@
-import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { useConnectionState } from '@/hooks/useOnlineStatus';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, WifiOff, X } from 'lucide-react';
+import { CheckCircle2, Loader2, WifiOff, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
+function formatRelativeTime(date: Date | null): string {
+    if (!date) return 'Not synced recently';
+    const now = new Date();
+    const diffSeconds = Math.max(
+        0,
+        Math.floor((now.getTime() - date.getTime()) / 1000),
+    );
+
+    if (diffSeconds < 60) {
+        return 'Just now';
+    }
+    const diffMinutes = Math.floor(diffSeconds / 60);
+    if (diffMinutes < 60) {
+        return `${diffMinutes}m ago`;
+    }
+    const diffHours = Math.floor(diffMinutes / 60);
+    if (diffHours < 24) {
+        return `${diffHours}h ago`;
+    }
+    return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+}
+
 export function NetworkStatusBanner() {
-    const isOnline = useOnlineStatus();
+    const { isOnline, isReconnecting, lastOnlineAt } = useConnectionState();
     const [wasOffline, setWasOffline] = useState(false);
     const [showReconnected, setShowReconnected] = useState(false);
     const [isDismissed, setIsDismissed] = useState(false);
@@ -14,10 +36,10 @@ export function NetworkStatusBanner() {
         if (!isOnline) {
             setWasOffline(true);
             setShowReconnected(false);
-            setIsDismissed(false); // Reset dismissal on new offline state
+            setIsDismissed(false); // Reset dismissal on new offline or reconnecting state
             if (timerRef.current) clearTimeout(timerRef.current);
         } else if (wasOffline) {
-            // Switched back online -> show brief confirmation
+            // Switched back confirmed online -> show brief confirmation
             setShowReconnected(true);
             setIsDismissed(false);
             timerRef.current = setTimeout(() => {
@@ -31,7 +53,8 @@ export function NetworkStatusBanner() {
         };
     }, [isOnline, wasOffline]);
 
-    const isVisible = (!isOnline || showReconnected) && !isDismissed;
+    const isVisible =
+        (!isOnline || showReconnected || isReconnecting) && !isDismissed;
 
     return (
         <AnimatePresence>
@@ -44,14 +67,20 @@ export function NetworkStatusBanner() {
                     exit={{ opacity: 0, y: -10, scale: 0.95 }}
                     transition={{ type: 'spring', stiffness: 400, damping: 28 }}
                     className={`fixed top-16 md:top-20 right-3 sm:right-6 z-50 max-w-[calc(100vw-1.5rem)] sm:max-w-xs rounded-xl p-3 shadow-xl border backdrop-blur-md flex items-start gap-2.5 select-none ${
-                        !isOnline
-                            ? 'bg-amber-500/95 dark:bg-amber-600/95 border-amber-600/40 text-amber-950 dark:text-white shadow-amber-900/20'
-                            : 'bg-emerald-600/95 border-emerald-700/40 text-white shadow-emerald-900/20'
+                        isReconnecting
+                            ? 'bg-sky-600/95 border-sky-700/40 text-white shadow-sky-900/20'
+                            : !isOnline
+                              ? 'bg-amber-500/95 dark:bg-amber-600/95 border-amber-600/40 text-amber-950 dark:text-white shadow-amber-900/20'
+                              : 'bg-emerald-600/95 border-emerald-700/40 text-white shadow-emerald-900/20'
                     }`}
                 >
                     {/* Status Icon */}
                     <div className="shrink-0 pt-0.5">
-                        {!isOnline ? (
+                        {isReconnecting ? (
+                            <div className="p-1.5 rounded-lg bg-white/20">
+                                <Loader2 className="size-4 shrink-0 text-white animate-spin" />
+                            </div>
+                        ) : !isOnline ? (
                             <div className="relative flex items-center justify-center p-1.5 rounded-lg bg-black/10 dark:bg-black/20">
                                 <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
                                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-80" />
@@ -70,13 +99,27 @@ export function NetworkStatusBanner() {
                     <div className="flex-1 min-w-0 pr-1">
                         <div className="flex items-center gap-1.5">
                             <span className="font-semibold text-xs sm:text-sm tracking-tight">
-                                {!isOnline ? 'Offline Mode' : 'Back Online'}
+                                {isReconnecting
+                                    ? 'Reconnecting...'
+                                    : !isOnline
+                                      ? 'Offline Mode'
+                                      : 'Back Online'}
                             </span>
                         </div>
                         <p className="text-[11px] sm:text-xs opacity-90 leading-tight mt-0.5">
-                            {!isOnline
-                                ? 'No internet connection. Actions will not sync.'
-                                : 'Connection restored. Sync is active.'}
+                            {isReconnecting ? (
+                                'Verifying internet connection...'
+                            ) : !isOnline ? (
+                                <>
+                                    No internet.{' '}
+                                    <span className="font-medium opacity-95">
+                                        Last synced:{' '}
+                                        {formatRelativeTime(lastOnlineAt)}
+                                    </span>
+                                </>
+                            ) : (
+                                'Connection restored. Sync is active.'
+                            )}
                         </p>
                     </div>
 

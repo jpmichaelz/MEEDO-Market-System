@@ -4,8 +4,10 @@ import {
     Building2,
     Calendar,
     CheckCircle2,
+    ChevronDown,
     ChevronRight,
     CreditCard,
+    Download,
     Eye,
     FileText,
     MapPin,
@@ -15,6 +17,7 @@ import {
     ShieldCheck,
     User,
     Wallet,
+    X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
@@ -22,9 +25,16 @@ import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
+    DialogDescription,
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {
     getPaymentStatusBannerTheme,
     getPaymentStatusColor,
@@ -34,6 +44,8 @@ import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import OfficialReceipt, {
     type CollectionItem,
 } from '@/pages/Revenue-clerk-collector/payment-transaction/receipt/OfficialReceipt';
+import { downloadReceiptAsImage } from '@/utils/downloadReceiptImage';
+import { printOfficialReceiptElement } from '@/utils/printOfficialReceipt';
 import { getStallStatusSvg } from '@/utils/stallStatus';
 import type { RentalLedgerData, StallPaymentDetailed } from './payment_types';
 import { formatCurrency, formatFilipinoDate } from './utils';
@@ -120,12 +132,43 @@ function LedgerPage() {
         );
     }, [rental.vendor]);
 
+    const [isPrintingOR, setIsPrintingOR] = useState(false);
+    const [isDownloadingImage, setIsDownloadingImage] = useState(false);
+
     const handlePrint = () => {
         window.print();
     };
 
     const handlePrintOR = () => {
-        window.print();
+        const receiptEl = document.getElementById('official-receipt-print-area');
+        if (!receiptEl) {
+            window.print();
+            return;
+        }
+        setIsPrintingOR(true);
+        printOfficialReceiptElement(receiptEl);
+        setTimeout(() => setIsPrintingOR(false), 700);
+    };
+
+    const handleDownloadReceiptImage = async (format: 'png' | 'jpeg' = 'png') => {
+        const receiptEl = document.getElementById('official-receipt-print-area');
+        if (!receiptEl || !selectedReceiptPayment) return;
+        setIsDownloadingImage(true);
+        try {
+            const orNum =
+                selectedReceiptPayment.or_number ||
+                selectedReceiptPayment.payment_tracking_number ||
+                `OR_${selectedReceiptPayment.id}`;
+            const ext = format === 'jpeg' ? 'jpg' : 'png';
+            await downloadReceiptAsImage(receiptEl, {
+                filename: `Official_Receipt_${String(orNum).replace(/\s+/g, '_')}.${ext}`,
+                format,
+            });
+        } catch (err) {
+            console.error('Failed to download receipt image:', err);
+        } finally {
+            setIsDownloadingImage(false);
+        }
     };
 
     const totalPaidCalculated = useMemo(() => {
@@ -681,6 +724,27 @@ function LedgerPage() {
                 </div>
             </div>
 
+            {/* Global & Print Isolation Styles */}
+            <style>{`
+                @media print {
+                    /* Clean up ledger summary printout */
+                    body {
+                        background: #ffffff !important;
+                        color: #000000 !important;
+                        -webkit-print-color-adjust: exact !important;
+                        print-color-adjust: exact !important;
+                    }
+                    @page {
+                        margin: 10mm 12mm;
+                        size: auto;
+                    }
+                    /* Suppress navigation, buttons, and sidebars on ledger print */
+                    .print\\:hidden, nav, header, aside, button {
+                        display: none !important;
+                    }
+                }
+            `}</style>
+
             {/* Official Receipt Modal */}
             <Dialog
                 open={!!selectedReceiptPayment}
@@ -690,10 +754,13 @@ function LedgerPage() {
             >
                 <DialogContent
                     showCloseButton={false}
-                    className="max-w-xl w-[calc(100vw-1.5rem)] max-h-[94vh] overflow-hidden bg-white text-gray-900 p-0 flex flex-col border border-emerald-300 shadow-2xl rounded-2xl"
+                    className="max-w-2xl w-[calc(100vw-1.5rem)] max-h-[94vh] overflow-hidden bg-white text-gray-900 p-0 flex flex-col border border-emerald-300 shadow-2xl rounded-2xl"
                 >
                     <DialogHeader className="sr-only">
                         <DialogTitle>Official Receipt Preview</DialogTitle>
+                        <DialogDescription>
+                            Official receipt preview, print, and image download actions
+                        </DialogDescription>
                     </DialogHeader>
 
                     {/* Header Banner */}
@@ -709,7 +776,7 @@ function LedgerPage() {
                                             Official Receipt
                                         </h3>
                                         <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white border border-white/25 shrink-0">
-                                            Form 51
+                                            Accountable Form 51
                                         </span>
                                     </div>
                                     <p className="text-xs text-emerald-100 mt-0.5 truncate font-medium">
@@ -721,21 +788,22 @@ function LedgerPage() {
                                 </div>
                             </div>
 
-                            <Button
-                                size="sm"
-                                onClick={handlePrintOR}
-                                className="h-8 px-3 text-xs font-bold bg-white text-emerald-800 hover:bg-emerald-50 shadow-xs transition-all cursor-pointer"
+                            {/* Header Close Button */}
+                            <button
+                                type="button"
+                                onClick={() => setSelectedReceiptPayment(null)}
+                                className="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/20 transition-colors shrink-0 cursor-pointer"
+                                title="Close receipt preview"
                             >
-                                <Printer className="w-3.5 h-3.5 mr-1 text-emerald-700" />
-                                <span>Print OR</span>
-                            </Button>
+                                <X className="w-5 h-5" />
+                            </button>
                         </div>
                     </div>
 
-                    {/* Document Viewer Stage (Green Theme) */}
-                    <div className="flex-1 overflow-y-auto p-4 sm:p-6 flex justify-center items-start bg-gradient-to-b from-emerald-50/80 via-teal-50/40 to-emerald-100/30 select-none">
+                    {/* Document Viewer Stage (Professional Document Desk) */}
+                    <div className="flex-1 overflow-y-auto p-4 sm:p-6 flex justify-center items-start bg-gradient-to-b from-slate-100/90 via-emerald-50/40 to-slate-100/90 dark:from-slate-900/40 select-none">
                         {selectedReceiptPayment && (
-                            <div className="relative shadow-xl rounded-sm border border-emerald-200 bg-white transition-all">
+                            <div className="relative shadow-2xl rounded-sm border border-slate-300/80 bg-white transition-all my-auto max-w-full">
                                 <div className="p-1 sm:p-2 bg-white rounded-xs">
                                     <OfficialReceipt
                                         receiptNumber={
@@ -772,19 +840,66 @@ function LedgerPage() {
                     </div>
 
                     {/* Modal Footer */}
-                    <div className="px-4 sm:px-6 py-3 bg-white border-t border-emerald-100 flex items-center justify-between gap-3 shrink-0">
-                        <div className="text-xs text-emerald-900 hidden sm:flex items-center gap-1.5 font-medium">
+                    <div className="px-4 sm:px-6 py-3 bg-white border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
+                        <div className="text-xs text-slate-600 hidden sm:flex items-center gap-1.5 font-medium">
                             <Receipt className="w-4 h-4 text-emerald-600" />
-                            <span>Accountable Form No. 51</span>
+                            <span>Republic of the Philippines · Accountable Form No. 51</span>
                         </div>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => setSelectedReceiptPayment(null)}
-                            className="h-9 px-5 text-xs font-semibold border-emerald-200 text-emerald-900 hover:bg-emerald-50 ml-auto"
-                        >
-                            Close
-                        </Button>
+                        <div className="flex items-center gap-2 ml-auto">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setSelectedReceiptPayment(null)}
+                                className="h-9 px-4 text-xs font-semibold border-slate-300 text-slate-700 hover:bg-slate-100"
+                            >
+                                Close
+                            </Button>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button
+                                        type="button"
+                                        disabled={isDownloadingImage}
+                                        className="h-9 px-4 text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow-xs flex items-center gap-1.5 cursor-pointer"
+                                        title="Download official receipt image (PNG or JPG)"
+                                    >
+                                        <Download className="w-3.5 h-3.5 text-white" />
+                                        <span>{isDownloadingImage ? 'Saving...' : 'Download Image'}</span>
+                                        <ChevronDown className="w-3 h-3 text-white opacity-80" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end" className="w-48 z-50 bg-white text-slate-800 shadow-md">
+                                    <DropdownMenuItem
+                                        onClick={() => handleDownloadReceiptImage('png')}
+                                        className="cursor-pointer text-xs flex items-center gap-2.5 px-3 py-2 hover:bg-emerald-50 hover:text-emerald-800"
+                                    >
+                                        <span className="font-bold text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">PNG</span>
+                                        <div className="flex flex-col">
+                                            <span className="font-medium">Download as PNG</span>
+                                            <span className="text-[10px] text-slate-500">Crisp high-resolution</span>
+                                        </div>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                        onClick={() => handleDownloadReceiptImage('jpeg')}
+                                        className="cursor-pointer text-xs flex items-center gap-2.5 px-3 py-2 hover:bg-emerald-50 hover:text-emerald-800"
+                                    >
+                                        <span className="font-bold text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">JPG</span>
+                                        <div className="flex flex-col">
+                                            <span className="font-medium">Download as JPG</span>
+                                            <span className="text-[10px] text-slate-500">Standard image format</span>
+                                        </div>
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                            <Button
+                                type="button"
+                                onClick={handlePrintOR}
+                                disabled={isPrintingOR}
+                                className="h-9 px-4 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs flex items-center gap-1.5"
+                            >
+                                <Printer className="w-3.5 h-3.5 text-white" />
+                                <span>{isPrintingOR ? 'Printing...' : 'Print OR'}</span>
+                            </Button>
+                        </div>
                     </div>
                 </DialogContent>
             </Dialog>

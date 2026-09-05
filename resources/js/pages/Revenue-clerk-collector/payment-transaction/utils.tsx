@@ -38,7 +38,12 @@ export const getPaymentStatusBadgeVariant = (
  */
 export const getPaymentStatusRowClasses = (
     status: string | undefined | null,
+    isPendingSecurityDeposit?: boolean,
 ): string => {
+    if (isPendingSecurityDeposit) {
+        return 'bg-amber-50/70 dark:bg-amber-950/20 border-amber-300/70 dark:border-amber-800/60 hover:bg-amber-100/70 dark:hover:bg-amber-950/30';
+    }
+
     switch (status?.toLowerCase()) {
         case 'completed':
         case 'paid':

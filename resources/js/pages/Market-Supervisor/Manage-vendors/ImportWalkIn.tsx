@@ -1,6 +1,7 @@
 import {
     AlertCircle,
     CheckCircle2,
+    Download,
     FileSpreadsheet,
     FileText,
     FileUp,
@@ -47,9 +48,38 @@ export default function ImportWalkIn({
     const [file, setFile] = useState<File | null>(null);
     const [isDragging, setIsDragging] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
+    const [isDownloadingTemplate, setIsDownloadingTemplate] = useState<'xlsx' | 'csv' | null>(null);
     const [progress, setProgress] = useState(0);
     const [currentStepIndex, setCurrentStepIndex] = useState(0);
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const handleDownloadTemplate = async (format: 'xlsx' | 'csv') => {
+        setIsDownloadingTemplate(format);
+        try {
+            const response = await axios.get(
+                route('market-supervisor.walk-in.template', { format }),
+                {
+                    responseType: 'blob',
+                },
+            );
+
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            const fileName = `walk_in_vendor_template_${new Date().toISOString().slice(0, 10)}.${format}`;
+            link.setAttribute('download', fileName);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(url);
+            toast.success(`Sample template (${format.toUpperCase()}) downloaded!`);
+        } catch (error) {
+            console.error('Failed to download template:', error);
+            toast.error('Failed to download sample template.');
+        } finally {
+            setIsDownloadingTemplate(null);
+        }
+    };
 
     // Dynamic progress & step text simulation
     useEffect(() => {
@@ -316,28 +346,88 @@ export default function ImportWalkIn({
                                 </div>
                             )}
 
+                            {/* Download Sample Template Bar */}
+                            <div className="flex items-center justify-between gap-3 rounded-2xl border border-blue-200/80 bg-blue-50/70 p-3 dark:border-blue-900/50 dark:bg-blue-950/30">
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-500/20">
+                                        <FileSpreadsheet className="h-4 w-4" />
+                                    </div>
+                                    <div className="min-w-0">
+                                        <p className="text-xs font-black tracking-tight text-slate-900 dark:text-slate-100">
+                                            Sample Template
+                                        </p>
+                                        <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                                            Pre-formatted with sample data & vacant stalls
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-1.5 shrink-0">
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => handleDownloadTemplate('xlsx')}
+                                        disabled={isDownloadingTemplate !== null}
+                                        className="h-8 rounded-lg border-blue-300/80 bg-white px-2.5 text-[11px] font-bold text-blue-700 shadow-2xs hover:bg-blue-50 hover:text-blue-800 dark:border-blue-800/80 dark:bg-slate-900 dark:text-blue-300 dark:hover:bg-slate-800"
+                                    >
+                                        {isDownloadingTemplate === 'xlsx' ? (
+                                            <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />
+                                        ) : (
+                                            <Download className="mr-1.5 h-3 w-3 text-blue-600 dark:text-blue-400" />
+                                        )}
+                                        .XLSX
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => handleDownloadTemplate('csv')}
+                                        disabled={isDownloadingTemplate !== null}
+                                        className="h-8 rounded-lg px-2 text-[11px] font-bold text-slate-600 hover:bg-blue-100/50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                                    >
+                                        {isDownloadingTemplate === 'csv' ? (
+                                            <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                                        ) : (
+                                            <Download className="mr-1 h-3 w-3 text-slate-400" />
+                                        )}
+                                        .CSV
+                                    </Button>
+                                </div>
+                            </div>
+
                             {/* Guidelines Box */}
-                            <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-900/60">
-                                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
-                                <div className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
-                                    <span className="font-bold text-slate-900 dark:text-slate-200">
-                                        Required Columns:
+                            <div className="space-y-1.5 rounded-2xl border border-slate-200/90 bg-slate-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-900/60">
+                                <div className="flex items-start gap-2">
+                                    <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-blue-400" />
+                                    <div className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
+                                        <span className="font-bold text-slate-900 dark:text-slate-200">
+                                            Required Columns:
+                                        </span>{' '}
+                                        <code className="rounded bg-slate-200/70 px-1 py-0.5 font-mono font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+                                            first_name
+                                        </code>
+                                        ,{' '}
+                                        <code className="rounded bg-slate-200/70 px-1 py-0.5 font-mono font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+                                            last_name
+                                        </code>
+                                        ,{' '}
+                                        <code className="rounded bg-slate-200/70 px-1 py-0.5 font-mono font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+                                            email
+                                        </code>
+                                        ,{' '}
+                                        <code className="rounded bg-slate-200/70 px-1 py-0.5 font-mono font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+                                            stall_number
+                                        </code>
+                                    </div>
+                                </div>
+                                <div className="pl-5.5 text-[10.5px] leading-relaxed text-slate-500 dark:text-slate-400">
+                                    <span className="font-semibold text-slate-700 dark:text-slate-300">
+                                        Optional:
                                     </span>{' '}
-                                    <code className="rounded bg-slate-200/60 px-1 py-0.5 font-mono font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-200">
-                                        first_name
-                                    </code>
-                                    ,{' '}
-                                    <code className="rounded bg-slate-200/60 px-1 py-0.5 font-mono font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-200">
-                                        last_name
-                                    </code>
-                                    ,{' '}
-                                    <code className="rounded bg-slate-200/60 px-1 py-0.5 font-mono font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-200">
-                                        email
-                                    </code>
-                                    ,{' '}
-                                    <code className="rounded bg-slate-200/60 px-1 py-0.5 font-mono font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-200">
-                                        stall_number
-                                    </code>
+                                    <span className="font-mono">contact_number</span>,{' '}
+                                    <span className="font-mono">address</span>,{' '}
+                                    <span className="font-mono">rental_start_date</span>,{' '}
+                                    <span className="font-mono">rental_end_date</span>
                                 </div>
                             </div>
                         </div>

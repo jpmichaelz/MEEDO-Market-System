@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\User;
 use App\Notifications\BaseNotification;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 
 class NotificationService
@@ -29,6 +30,9 @@ class NotificationService
 
         if ($allNotifiables->isNotEmpty()) {
             Notification::send($allNotifiables, $notification);
+            foreach ($allNotifiables as $u) {
+                $this->clearUnreadCountCache($u);
+            }
         }
     }
 
@@ -44,11 +48,20 @@ class NotificationService
     }
 
     /**
-     * Get unread notifications count for a user
+     * Get unread notifications count for a user (cached for 30 seconds)
      */
     public function getUnreadCount(User $user): int
     {
-        return $user->unreadNotifications()->count();
+        return (int) Cache::remember("user_unread_notif_count_{$user->user_id}", 30, fn () => $user->unreadNotifications()->count());
+    }
+
+    /**
+     * Clear unread notifications count cache for a user
+     */
+    public function clearUnreadCountCache(User|int $user): void
+    {
+        $userId = $user instanceof User ? $user->user_id : $user;
+        Cache::forget("user_unread_notif_count_{$userId}");
     }
 
     /**
@@ -86,6 +99,7 @@ class NotificationService
 
         if ($notification && ! $notification->read_at) {
             $notification->markAsRead();
+            $this->clearUnreadCountCache($user);
 
             return true;
         }
@@ -98,6 +112,9 @@ class NotificationService
      */
     public function markAllAsRead(User $user): int
     {
-        return $user->unreadNotifications()->update(['read_at' => now()]);
+        $affected = $user->unreadNotifications()->update(['read_at' => now()]);
+        $this->clearUnreadCountCache($user);
+
+        return $affected;
     }
 }

@@ -31,7 +31,9 @@ export default function LoginProcessing({
 
     return (
         <div
-            className={`${absolute ? 'absolute' : 'fixed'} inset-0 z-[100] flex items-center justify-center bg-white/95 backdrop-blur-md animate-in fade-in duration-200`}
+            className={`${
+                absolute ? 'absolute' : 'fixed'
+            } inset-0 z-[100] flex items-center justify-center bg-white/95 backdrop-blur-md animate-in fade-in duration-200`}
         >
             <div className="flex flex-col items-center gap-6 animate-in zoom-in-95 duration-300 max-w-sm px-6 text-center">
                 {/* Logo */}
@@ -56,6 +58,16 @@ export default function LoginProcessing({
                                 Returning to login form in 2 seconds...
                             </p>
                         </div>
+                        {/* Animated Loading Bar */}
+                        <div className="w-52 h-1.5 bg-red-100 rounded-full overflow-hidden mt-1">
+                            <div
+                                className="h-full bg-red-500 rounded-full"
+                                style={{
+                                    animation:
+                                        'drainProgress 2s linear forwards',
+                                }}
+                            />
+                        </div>
                     </div>
                 ) : success ? (
                     /* Step 2: Second loading state (Login Processing / Going to Dashboard) */
@@ -70,6 +82,16 @@ export default function LoginProcessing({
                             <p className="text-sm text-slate-600 font-medium">
                                 Login processing... Redirecting to dashboard...
                             </p>
+                        </div>
+                        {/* Animated Loading Bar */}
+                        <div className="w-52 h-1.5 bg-emerald-100 rounded-full overflow-hidden mt-1">
+                            <div
+                                className="h-full bg-emerald-600 rounded-full"
+                                style={{
+                                    animation:
+                                        'fillProgress 1.4s cubic-bezier(0.4, 0, 0.2, 1) forwards',
+                                }}
+                            />
                         </div>
                     </div>
                 ) : (
@@ -100,9 +122,37 @@ export default function LoginProcessing({
                                 Checking your username and password...
                             </p>
                         </div>
+                        {/* Animated Loading Bar */}
+                        <div className="w-52 h-1.5 bg-blue-100 rounded-full overflow-hidden mt-1 relative">
+                            <div
+                                className="h-full bg-blue-600 rounded-full"
+                                style={{
+                                    animation:
+                                        'indeterminateProgress 1.5s ease-in-out infinite',
+                                }}
+                            />
+                        </div>
                     </div>
                 )}
             </div>
+
+            <style>{`
+                @keyframes fillProgress {
+                    0% { width: 0%; }
+                    25% { width: 35%; }
+                    65% { width: 75%; }
+                    100% { width: 100%; }
+                }
+                @keyframes indeterminateProgress {
+                    0% { transform: translateX(-100%); width: 40%; }
+                    50% { transform: translateX(100%); width: 60%; }
+                    100% { transform: translateX(300%); width: 40%; }
+                }
+                @keyframes drainProgress {
+                    0% { width: 100%; }
+                    100% { width: 0%; }
+                }
+            `}</style>
         </div>
     );
 }

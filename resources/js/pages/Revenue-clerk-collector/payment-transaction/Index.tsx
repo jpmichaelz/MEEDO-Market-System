@@ -1,4 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
+import { AlertTriangle } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
@@ -23,6 +24,10 @@ function PaymentTransactionIndex() {
     const initialPayments = useMemo(
         () => page.props.payments || [],
         [page.props.payments],
+    );
+    const pendingDepositsCount = useMemo(
+        () => initialPayments.filter((p) => p.isPendingSecurityDeposit).length,
+        [initialPayments],
     );
     const [filters, setFilters] = useState<PaymentFilters>({
         search: '',
@@ -60,6 +65,9 @@ function PaymentTransactionIndex() {
     // Apply other filters
     const finalPayments = filteredPayments.filter((payment) => {
         if (filters.paymentStatus) {
+            if (filters.paymentStatus === 'action_required') {
+                return !!payment.isPendingSecurityDeposit;
+            }
             if (filters.paymentStatus === 'partial') {
                 return payment.status === 'partial';
             }
@@ -67,7 +75,10 @@ function PaymentTransactionIndex() {
                 return payment.status === 'completed';
             }
             if (filters.paymentStatus === 'unpaid') {
-                return payment.status === 'pending';
+                return (
+                    payment.status === 'pending' &&
+                    !payment.isPendingSecurityDeposit
+                );
             }
             if (filters.paymentStatus === 'overdue') {
                 return payment.status === 'overdue';
@@ -125,6 +136,61 @@ function PaymentTransactionIndex() {
                             </div>
                         </div>
                     </div>
+                    {/* Action Required Banner for Pending Security Deposits */}
+                    {pendingDepositsCount > 0 && (
+                        <div className="mb-3 sm:mb-4 rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50/80 dark:bg-amber-950/30 p-2.5 sm:p-3 shadow-2xs transition-all duration-200">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                    <div className="p-1.5 sm:p-2 rounded-lg bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30 shrink-0">
+                                        <AlertTriangle className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
+                                    </div>
+                                    <div className="min-w-0">
+                                        <div className="flex items-center gap-2 flex-wrap">
+                                            <h3 className="font-bold text-xs sm:text-sm text-amber-950 dark:text-amber-100">
+                                                Action Required: Pending
+                                                Security Deposits
+                                            </h3>
+                                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-amber-600 text-white shadow-2xs">
+                                                {pendingDepositsCount}{' '}
+                                                {pendingDepositsCount === 1
+                                                    ? 'New Tenancy'
+                                                    : 'New Tenancies'}
+                                            </span>
+                                        </div>
+                                        <p className="text-[11px] sm:text-xs text-amber-900/80 dark:text-amber-300/90 mt-0.5">
+                                            Newly approved vendors must pay
+                                            their 1-month advance security
+                                            deposit within 5 days to activate
+                                            stall access.
+                                        </p>
+                                    </div>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        updateFilter(
+                                            'paymentStatus',
+                                            filters.paymentStatus ===
+                                                'action_required'
+                                                ? ''
+                                                : 'action_required',
+                                        )
+                                    }
+                                    className={`inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 shadow-2xs ${
+                                        filters.paymentStatus ===
+                                        'action_required'
+                                            ? 'bg-amber-700 text-white hover:bg-amber-800'
+                                            : 'bg-amber-600 hover:bg-amber-700 text-white'
+                                    }`}
+                                >
+                                    {filters.paymentStatus === 'action_required'
+                                        ? 'Show All Transactions'
+                                        : 'Filter Action Required'}
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
                     <PaymentTransactionFilter
                         filters={filters}
                         onFilterChange={updateFilter}

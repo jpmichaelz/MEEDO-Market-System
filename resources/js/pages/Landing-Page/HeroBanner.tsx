@@ -1,8 +1,8 @@
+import InstallShortcutButton from '@/components/InstallShortcutButton';
 import { Link } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { Cursor, useTypewriter } from 'react-simple-typewriter';
-import InstallShortcutButton from '@/components/InstallShortcutButton';
 
 export default function HeroBanner() {
     const [text] = useTypewriter({
@@ -55,6 +55,7 @@ export default function HeroBanner() {
                     <div className="flex flex-wrap items-center gap-4">
                         <Link
                             href="/loi-wizard"
+                            prefetch={['mount', 'hover']}
                             className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-base font-medium text-white shadow-md transition-colors hover:bg-blue-700"
                         >
                             <span>Apply for a Stall</span>

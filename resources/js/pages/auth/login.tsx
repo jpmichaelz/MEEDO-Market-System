@@ -155,6 +155,7 @@ export default function Login({
                 <div className="absolute top-5 left-5 sm:top-6 sm:left-6 z-30 animate-in fade-in duration-200">
                     <Link
                         href={home()}
+                        prefetch
                         className="group inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-xs sm:text-sm font-medium text-white shadow-sm backdrop-blur-md hover:bg-white/20 hover:border-white/30 active:scale-95 transition-all duration-200 cursor-pointer"
                     >
                         <ArrowLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-1" />
@@ -427,6 +428,7 @@ export default function Login({
                                                 Don't have an account?{' '}
                                                 <TextLink
                                                     href={register()}
+                                                    prefetch
                                                     className="text-black font-medium hover:text-blue-600"
                                                     tabIndex={5}
                                                 >

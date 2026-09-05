@@ -3,6 +3,7 @@ import {
     Building2,
     Calendar,
     Check,
+    ChevronDown,
     Copy,
     Download,
     FileCheck,
@@ -26,10 +27,18 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { PAYMENT_STATUS_COLORS, normalizePaymentStatus } from '@/consts/color';
 import OfficialReceipt, {
     type CollectionItem,
 } from '@/pages/Revenue-clerk-collector/payment-transaction/receipt/OfficialReceipt';
+import { downloadReceiptAsImage } from '@/utils/downloadReceiptImage';
+import { printOfficialReceiptElement } from '@/utils/printOfficialReceipt';
 import type { ActiveStall, StallPayment, VendorPaymentRow } from './types';
 import { formatCurrency, formatFilipinoDate } from './utils';
 
@@ -167,15 +176,52 @@ export default function ViewModal({
         }
     };
 
+    const [isPrintingOR, setIsPrintingOR] = useState(false);
+    const [isDownloadingImage, setIsDownloadingImage] = useState(false);
+
     const handlePrint = () => {
         window.print();
     };
 
-    const handleDownloadPdf = (paymentId: number) => {
-        window.open(
-            `/rcc/payment-transaction/${paymentId}/receipt/pdf`,
-            '_blank',
+    const handlePrintOR = () => {
+        const receiptEl = document.getElementById(
+            'official-receipt-print-area',
         );
+        if (!receiptEl) {
+            window.print();
+            return;
+        }
+        setIsPrintingOR(true);
+        printOfficialReceiptElement(receiptEl);
+        setTimeout(() => setIsPrintingOR(false), 700);
+    };
+
+    const handleDownloadReceiptImage = async (
+        format: 'png' | 'jpeg' = 'png',
+    ) => {
+        const receiptEl = document.getElementById(
+            'official-receipt-print-area',
+        );
+        if (!receiptEl || !selectedReceiptPayment) return;
+        setIsDownloadingImage(true);
+        try {
+            const orNum =
+                selectedReceiptPayment.payment_tracking_number ||
+                `OR_${selectedReceiptPayment.id}`;
+            const ext = format === 'jpeg' ? 'jpg' : 'png';
+            await downloadReceiptAsImage(receiptEl, {
+                filename: `Official_Receipt_${String(orNum).replace(/\s+/g, '_')}.${ext}`,
+                format,
+            });
+        } catch (err) {
+            console.error('Failed to download receipt image:', err);
+        } finally {
+            setIsDownloadingImage(false);
+        }
+    };
+
+    const handleDownloadPdf = (paymentId: number) => {
+        window.open(`/payments/${paymentId}/receipt/pdf`, '_blank');
     };
 
     const handleCopyRef = (ref: string) => {
@@ -898,27 +944,69 @@ export default function ViewModal({
                                     <Button
                                         type="button"
                                         size="sm"
-                                        onClick={handlePrint}
+                                        onClick={handlePrintOR}
+                                        disabled={isPrintingOR}
                                         className="h-8 px-3 text-xs font-bold bg-white text-emerald-800 hover:bg-emerald-50 shadow-xs transition-all cursor-pointer"
                                     >
                                         <Printer className="w-3.5 h-3.5 mr-1 text-emerald-700" />
-                                        <span>Print</span>
+                                        <span>
+                                            {isPrintingOR
+                                                ? 'Printing...'
+                                                : 'Print OR'}
+                                        </span>
                                     </Button>
 
-                                    <Button
-                                        type="button"
-                                        size="sm"
-                                        variant="outline"
-                                        onClick={() =>
-                                            handleDownloadPdf(
-                                                selectedReceiptPayment.id,
-                                            )
-                                        }
-                                        className="h-8 px-2.5 text-xs font-semibold border-white/30 bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
-                                    >
-                                        <Download className="w-3.5 h-3.5 mr-1" />
-                                        <span>PDF</span>
-                                    </Button>
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="outline"
+                                                disabled={isDownloadingImage}
+                                                className="h-8 px-2.5 text-xs font-semibold border-white/30 bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer flex items-center gap-1"
+                                                title="Download official receipt image (PNG or JPG)"
+                                            >
+                                                <Download className="w-3.5 h-3.5" />
+                                                <span>
+                                                    {isDownloadingImage
+                                                        ? 'Saving...'
+                                                        : 'Image'}
+                                                </span>
+                                                <ChevronDown className="w-3 h-3 opacity-70" />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent
+                                            align="end"
+                                            className="w-40 z-50 bg-white text-slate-800 shadow-md"
+                                        >
+                                            <DropdownMenuItem
+                                                onClick={() =>
+                                                    handleDownloadReceiptImage(
+                                                        'png',
+                                                    )
+                                                }
+                                                className="cursor-pointer text-xs flex items-center gap-2 px-2.5 py-1.5 hover:bg-emerald-50 hover:text-emerald-800"
+                                            >
+                                                <span className="font-bold text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">
+                                                    PNG
+                                                </span>
+                                                <span>High Quality</span>
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem
+                                                onClick={() =>
+                                                    handleDownloadReceiptImage(
+                                                        'jpeg',
+                                                    )
+                                                }
+                                                className="cursor-pointer text-xs flex items-center gap-2 px-2.5 py-1.5 hover:bg-emerald-50 hover:text-emerald-800"
+                                            >
+                                                <span className="font-bold text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">
+                                                    JPG
+                                                </span>
+                                                <span>Standard Image</span>
+                                            </DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
                                 </div>
                             </div>
                         </div>
@@ -1029,16 +1117,80 @@ export default function ViewModal({
                                 </Button>
                                 <Button
                                     type="button"
-                                    onClick={() =>
-                                        handleDownloadPdf(
-                                            selectedReceiptPayment.id,
-                                        )
-                                    }
-                                    className="h-9 px-4 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm cursor-pointer"
+                                    onClick={handlePrintOR}
+                                    disabled={isPrintingOR}
+                                    className="h-9 px-4 text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm cursor-pointer flex items-center gap-1.5"
                                 >
-                                    <Download className="w-3.5 h-3.5 mr-1.5" />
-                                    Download PDF
+                                    <Printer className="w-3.5 h-3.5 mr-1" />
+                                    <span>
+                                        {isPrintingOR
+                                            ? 'Printing...'
+                                            : 'Print OR'}
+                                    </span>
                                 </Button>
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button
+                                            type="button"
+                                            disabled={isDownloadingImage}
+                                            className="h-9 px-4 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm cursor-pointer flex items-center gap-1.5"
+                                            title="Download official receipt image (PNG or JPG)"
+                                        >
+                                            <Download className="w-3.5 h-3.5" />
+                                            <span>
+                                                {isDownloadingImage
+                                                    ? 'Saving...'
+                                                    : 'Download Image'}
+                                            </span>
+                                            <ChevronDown className="w-3 h-3 opacity-80" />
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent
+                                        align="end"
+                                        className="w-48 z-50 bg-white text-slate-800 shadow-md"
+                                    >
+                                        <DropdownMenuItem
+                                            onClick={() =>
+                                                handleDownloadReceiptImage(
+                                                    'png',
+                                                )
+                                            }
+                                            className="cursor-pointer text-xs flex items-center gap-2.5 px-3 py-2 hover:bg-emerald-50 hover:text-emerald-800"
+                                        >
+                                            <span className="font-bold text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">
+                                                PNG
+                                            </span>
+                                            <div className="flex flex-col">
+                                                <span className="font-medium">
+                                                    Download as PNG
+                                                </span>
+                                                <span className="text-[10px] text-slate-500">
+                                                    Best quality & crisp text
+                                                </span>
+                                            </div>
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem
+                                            onClick={() =>
+                                                handleDownloadReceiptImage(
+                                                    'jpeg',
+                                                )
+                                            }
+                                            className="cursor-pointer text-xs flex items-center gap-2.5 px-3 py-2 hover:bg-emerald-50 hover:text-emerald-800"
+                                        >
+                                            <span className="font-bold text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">
+                                                JPG
+                                            </span>
+                                            <div className="flex flex-col">
+                                                <span className="font-medium">
+                                                    Download as JPG
+                                                </span>
+                                                <span className="text-[10px] text-slate-500">
+                                                    Compressed standard image
+                                                </span>
+                                            </div>
+                                        </DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
                             </div>
                         </div>
                     </DialogContent>

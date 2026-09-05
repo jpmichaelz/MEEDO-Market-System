@@ -358,3 +358,145 @@ test('market supervisor can view rental applications list even when vendor is ar
         ->has('initialApplications.data', 1)
     );
 });
+
+test('supervisor revoking approval sets application to cancelled, terminates tenancy, and vendor can submit new application', function () {
+    $supervisor = User::factory()->create(['role' => 'market_supervisor']);
+    $vendorUser = User::factory()->create(['role' => 'vendor']);
+    $vendor = Vendor::factory()->create(['user_id' => $vendorUser->user_id, 'approval_status' => 'approved']);
+
+    $app = RentalApplication::create([
+        'vendor_id' => $vendor->vendor_id,
+        'stall_id' => $this->stall->stall_id,
+        'application_status' => 'approved',
+        'submitted_at' => now(),
+    ]);
+
+    $rental = StallRental::create([
+        'vendor_id' => $vendor->vendor_id,
+        'stall_id' => $this->stall->stall_id,
+        'application_id' => $app->application_id,
+        'intended_start_date' => '2026-09-01',
+        'start_date' => '2026-09-01',
+        'end_date' => '2026-10-01',
+        'rental_status' => 'pending',
+        'monthly_rent' => 1500.00,
+        'total_amount' => 1500.00,
+    ]);
+
+    $this->stall->update(['status' => 'reserved']);
+
+    // Supervisor revokes approval with reason
+    $response = $this->actingAs($supervisor)->patch(
+        route('market-supervisor.rental-applications.update', $app->application_id),
+        [
+            'application_status' => 'cancelled',
+            'rejection_reason' => 'Vendor failed to pay deposit within 5 days.',
+        ]
+    );
+
+    $response->assertSessionHasNoErrors();
+
+    // Application is cancelled with rejection reason
+    expect($app->fresh()->application_status)->toBe('cancelled');
+    expect($app->fresh()->rejection_reason)->toBe('Vendor failed to pay deposit within 5 days.');
+
+    // Tenancy is terminated
+    expect($rental->fresh()->rental_status)->toBe('terminated');
+    expect($rental->fresh()->termination_reason)->toBe('voluntary');
+
+    // Stall is back to available
+    expect($this->stall->fresh()->status)->toBe('available');
+
+    // Vendor is allowed to submit a new application for the stall
+    $newAppResponse = $this->actingAs($vendorUser)->postJson(route('vendor.rental-application.store'), [
+        'name' => 'Vendor One',
+        'address' => 'Sample Address 1',
+        'birthdate' => '1990-01-01',
+        'sex' => 'male',
+        'residence' => 'Town 1',
+        'civilStatus' => 'Single',
+        'occupation' => 'Trader',
+        'annualGrossIncome' => 150000,
+        'contact_number' => '09171111111',
+        'selectedStall' => (string) $this->stall->stall_id,
+    ]);
+
+    $newAppResponse->assertStatus(200)->assertJsonPath('success', true);
+});
+
+test('approving a new application cycle creates a new stall rental without recycling terminated tenancy with paid security deposit', function () {
+    $supervisor = User::factory()->create(['role' => 'market_supervisor']);
+    $rcc = User::factory()->create(['role' => 'revenue_clerk_collector']);
+    $vendorUser = User::factory()->create(['role' => 'vendor']);
+    $vendor = Vendor::factory()->create(['user_id' => $vendorUser->user_id, 'approval_status' => 'approved']);
+
+    // 1. Initial application & rental cycle (Cycle 1)
+    $app1 = RentalApplication::create([
+        'vendor_id' => $vendor->vendor_id,
+        'stall_id' => $this->stall->stall_id,
+        'application_status' => 'approved',
+        'submitted_at' => now()->subDays(10),
+    ]);
+
+    $rental1 = StallRental::create([
+        'vendor_id' => $vendor->vendor_id,
+        'stall_id' => $this->stall->stall_id,
+        'application_id' => $app1->application_id,
+        'intended_start_date' => '2026-08-01',
+        'start_date' => '2026-08-01',
+        'end_date' => '2026-09-01',
+        'rental_status' => 'pending',
+        'monthly_rent' => 1500.00,
+        'total_amount' => 1500.00,
+        'current_balance' => 1500.00,
+    ]);
+
+    $this->stall->update(['status' => 'reserved']);
+
+    // Deposit paid on Cycle 1
+    $recordDepositAction = new RecordSecurityDeposit;
+    $payment1 = $recordDepositAction->execute($rental1, $rcc, '2026-08-01', '2026-08-01', 'OR#001', 'cash');
+
+    expect($rental1->fresh()->rental_status)->toBe('active');
+    expect($rental1->fresh()->hasSecurityDepositPaid())->toBeTrue();
+
+    // 2. Tenancy is terminated and approval revoked
+    $rental1->update(['rental_status' => 'terminated', 'end_date' => now()]);
+    $app1->update(['application_status' => 'cancelled', 'rejection_reason' => 'Contract terminated.']);
+    $this->stall->update(['status' => 'available']);
+
+    // 3. Vendor applies again (Cycle 2)
+    $app2 = RentalApplication::create([
+        'vendor_id' => $vendor->vendor_id,
+        'stall_id' => $this->stall->stall_id,
+        'application_status' => 'pending',
+        'submitted_at' => now(),
+    ]);
+
+    // Supervisor approves new application
+    $approveAction = new ApproveRentalApplicationAndCreateTenancy;
+    $result = $approveAction->execute($app2, $supervisor, '2026-09-10', 'Cycle 2 approved');
+
+    $rental2 = $result['stallRental'];
+
+    // Must be a NEW StallRental record, not recycling rental1!
+    expect($rental2->rental_id)->not->toBe($rental1->rental_id);
+    expect($rental2->rental_status)->toBe('pending');
+    expect($rental2->hasSecurityDepositPaid())->toBeFalse();
+
+    // Old rental1 remains terminated with its original payment intact
+    expect($rental1->fresh()->rental_status)->toBe('terminated');
+    expect($payment1->fresh()->rental_id)->toBe($rental1->rental_id);
+
+    // 4. RCC records deposit on the new rental cycle (Cycle 2)
+    $payment2 = $recordDepositAction->execute($rental2, $rcc, '2026-09-10', '2026-09-10', 'OR#002', 'cash');
+
+    expect($payment2->payment_type)->toBe('security_deposit');
+    expect($payment2->rental_id)->toBe($rental2->rental_id);
+    expect($rental2->fresh()->rental_status)->toBe('active');
+
+    // Attempting a second deposit on the same active rental2 is blocked
+    expect(fn () => $recordDepositAction->execute($rental2->fresh(), $rcc, '2026-09-10', '2026-09-10', 'OR#003', 'cash'))
+        ->toThrow(Exception::class);
+});
+

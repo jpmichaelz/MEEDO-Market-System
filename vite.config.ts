@@ -33,6 +33,11 @@ export default defineConfig({
             registerType: 'autoUpdate',
             workbox: {
                 maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+                // Disable the default SPA NavigationRoute that intercepts
+                // all navigations and serves a cached "index.html".
+                // This app is server-rendered (Laravel + Inertia), so
+                // navigation requests must always reach the server.
+                navigateFallback: null,
             },
             manifest: {
                 name: 'MEEDO Market System',

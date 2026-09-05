@@ -36,6 +36,7 @@ export default function CallToAction() {
                 <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
                     <Link
                         href={register().url}
+                        prefetch
                         className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-base font-medium text-white shadow-sm transition-colors hover:bg-blue-700"
                     >
                         <span>Create Vendor Account</span>
@@ -43,6 +44,7 @@ export default function CallToAction() {
                     </Link>
                     <Link
                         href={login().url}
+                        prefetch
                         className="inline-flex items-center justify-center rounded-lg border border-slate-700 bg-slate-800/80 px-6 py-3 text-base font-medium text-slate-200 transition-colors hover:border-slate-600 hover:bg-slate-800 hover:text-white"
                     >
                         Sign In to Account

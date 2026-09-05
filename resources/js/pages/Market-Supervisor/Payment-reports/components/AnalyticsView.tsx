@@ -11,16 +11,13 @@ import {
     Receipt,
     ShieldAlert,
     TrendingUp,
-    Users,
 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import {
-    Area,
-    AreaChart,
     Bar,
     BarChart,
     CartesianGrid,
     Cell,
-    Legend,
     Pie,
     PieChart,
     ResponsiveContainer,
@@ -48,6 +45,16 @@ export default function AnalyticsView({
         delinquentAccounts,
         recentCollections,
     } = analytics;
+
+    const [isChartsReady, setIsChartsReady] = useState(false);
+
+    useEffect(() => {
+        // Defer mounting heavy recharts until the primary DOM and cards paint
+        const frame = requestAnimationFrame(() => {
+            setIsChartsReady(true);
+        });
+        return () => cancelAnimationFrame(frame);
+    }, []);
 
     // Data for Occupancy Donut
     const occupancyPieData = [
@@ -95,22 +102,28 @@ export default function AnalyticsView({
                     <div className="mt-3 pt-2.5 border-t border-blue-100 dark:border-blue-900/30 flex items-center justify-between text-xs">
                         <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1">
                             <Receipt className="w-3.5 h-3.5" />
-                            {financialMetrics.completed_transactions_count} OR transactions
+                            {financialMetrics.completed_transactions_count} OR
+                            transactions
                         </span>
                         {financialMetrics.collection_growth_percent !== 0 && (
                             <span
                                 className={`inline-flex items-center font-semibold ${
-                                    financialMetrics.collection_growth_percent > 0
+                                    financialMetrics.collection_growth_percent >
+                                    0
                                         ? 'text-emerald-600 dark:text-emerald-400'
                                         : 'text-rose-600 dark:text-rose-400'
                                 }`}
                             >
-                                {financialMetrics.collection_growth_percent > 0 ? (
+                                {financialMetrics.collection_growth_percent >
+                                0 ? (
                                     <ArrowUpRight className="w-3.5 h-3.5 mr-0.5" />
                                 ) : (
                                     <ArrowDownRight className="w-3.5 h-3.5 mr-0.5" />
                                 )}
-                                {Math.abs(financialMetrics.collection_growth_percent)}%
+                                {Math.abs(
+                                    financialMetrics.collection_growth_percent,
+                                )}
+                                %
                             </span>
                         )}
                     </div>
@@ -133,10 +146,12 @@ export default function AnalyticsView({
                     </div>
                     <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
                         <span className="text-slate-500 dark:text-slate-400">
-                            Outstanding: {formatPHP(financialMetrics.total_outstanding)}
+                            Outstanding:{' '}
+                            {formatPHP(financialMetrics.total_outstanding)}
                         </span>
                         <span className="font-semibold text-blue-600 dark:text-blue-400">
-                            {formatPercent(financialMetrics.collection_rate)} collected
+                            {formatPercent(financialMetrics.collection_rate)}{' '}
+                            collected
                         </span>
                     </div>
                 </div>
@@ -158,14 +173,18 @@ export default function AnalyticsView({
                     </div>
                     <div className="mt-3 pt-2.5 border-t border-amber-100 dark:border-amber-900/30 flex items-center justify-between text-xs">
                         <span className="text-amber-800/90 dark:text-amber-300 font-medium">
-                            {financialMetrics.overdue_accounts_count} delinquent accounts
+                            {financialMetrics.overdue_accounts_count} delinquent
+                            accounts
                         </span>
                         {onSelectReport && (
                             <button
-                                onClick={() => onSelectReport('vendor_delinquency')}
+                                onClick={() =>
+                                    onSelectReport('vendor_delinquency')
+                                }
                                 className="text-amber-700 dark:text-amber-400 font-semibold hover:underline cursor-pointer flex items-center"
                             >
-                                View list <ChevronRight className="w-3 h-3 ml-0.5" />
+                                View list{' '}
+                                <ChevronRight className="w-3 h-3 ml-0.5" />
                             </button>
                         )}
                     </div>
@@ -211,54 +230,93 @@ export default function AnalyticsView({
                                 Monthly Collections vs. Billing Obligations
                             </h4>
                             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                Verified monthly revenue receipts compared with generated rental billing
+                                Verified monthly revenue receipts compared with
+                                generated rental billing
                             </p>
                         </div>
                         <div className="flex items-center gap-3 text-xs">
                             <div className="flex items-center gap-1.5">
                                 <span className="w-3 h-3 rounded-xs bg-blue-600"></span>
-                                <span className="text-slate-600 dark:text-slate-400 font-medium">Collected</span>
+                                <span className="text-slate-600 dark:text-slate-400 font-medium">
+                                    Collected
+                                </span>
                             </div>
                             <div className="flex items-center gap-1.5">
                                 <span className="w-3 h-3 rounded-xs bg-slate-300 dark:bg-slate-700"></span>
-                                <span className="text-slate-600 dark:text-slate-400 font-medium">Billed</span>
+                                <span className="text-slate-600 dark:text-slate-400 font-medium">
+                                    Billed
+                                </span>
                             </div>
                         </div>
                     </div>
 
                     <div className="h-64 sm:h-72 w-full">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <BarChart data={monthlyTrend} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                                <XAxis
-                                    dataKey="label"
-                                    axisLine={false}
-                                    tickLine={false}
-                                    tick={{ fontSize: 12, fill: '#64748b' }}
-                                />
-                                <YAxis
-                                    axisLine={false}
-                                    tickLine={false}
-                                    tick={{ fontSize: 11, fill: '#64748b' }}
-                                    tickFormatter={(v) => formatCompactPHP(v)}
-                                />
-                                <Tooltip
-                                    formatter={(v: any, name: any) => [
-                                        formatPHP(v),
-                                        name === 'collected' ? 'Collected Revenue' : 'Amount Billed',
-                                    ]}
-                                    contentStyle={{
-                                        backgroundColor: '#0f172a',
-                                        borderColor: '#1e293b',
-                                        borderRadius: '8px',
-                                        color: '#fff',
-                                        fontSize: '12px',
+                        {isChartsReady ? (
+                            <ResponsiveContainer width="100%" height="100%">
+                                <BarChart
+                                    data={monthlyTrend}
+                                    margin={{
+                                        top: 10,
+                                        right: 10,
+                                        left: -10,
+                                        bottom: 0,
                                     }}
-                                />
-                                <Bar dataKey="billed" fill="#cbd5e1" radius={[4, 4, 0, 0]} maxBarSize={32} />
-                                <Bar dataKey="collected" fill="#2563eb" radius={[4, 4, 0, 0]} maxBarSize={32} />
-                            </BarChart>
-                        </ResponsiveContainer>
+                                >
+                                    <CartesianGrid
+                                        strokeDasharray="3 3"
+                                        vertical={false}
+                                        stroke="#e2e8f0"
+                                    />
+                                    <XAxis
+                                        dataKey="label"
+                                        axisLine={false}
+                                        tickLine={false}
+                                        tick={{ fontSize: 12, fill: '#64748b' }}
+                                    />
+                                    <YAxis
+                                        axisLine={false}
+                                        tickLine={false}
+                                        tick={{ fontSize: 11, fill: '#64748b' }}
+                                        tickFormatter={(v) =>
+                                            formatCompactPHP(v)
+                                        }
+                                    />
+                                    <Tooltip
+                                        formatter={(v: any, name: any) => [
+                                            formatPHP(v),
+                                            name === 'collected'
+                                                ? 'Collected Revenue'
+                                                : 'Amount Billed',
+                                        ]}
+                                        contentStyle={{
+                                            backgroundColor: '#0f172a',
+                                            borderColor: '#1e293b',
+                                            borderRadius: '8px',
+                                            color: '#fff',
+                                            fontSize: '12px',
+                                        }}
+                                    />
+                                    <Bar
+                                        dataKey="billed"
+                                        fill="#cbd5e1"
+                                        radius={[4, 4, 0, 0]}
+                                        maxBarSize={32}
+                                    />
+                                    <Bar
+                                        dataKey="collected"
+                                        fill="#2563eb"
+                                        radius={[4, 4, 0, 0]}
+                                        maxBarSize={32}
+                                    />
+                                </BarChart>
+                            </ResponsiveContainer>
+                        ) : (
+                            <div className="w-full h-full rounded-lg bg-slate-100 dark:bg-slate-800/40 animate-pulse flex items-center justify-center">
+                                <span className="text-xs text-slate-400">
+                                    Loading chart analytics...
+                                </span>
+                            </div>
+                        )}
                     </div>
                 </div>
 
@@ -275,48 +333,76 @@ export default function AnalyticsView({
                     </div>
 
                     <div className="h-48 w-full my-auto relative flex items-center justify-center">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <PieChart>
-                                <Pie
-                                    data={occupancyPieData}
-                                    cx="50%"
-                                    cy="50%"
-                                    innerRadius={55}
-                                    outerRadius={75}
-                                    paddingAngle={3}
-                                    dataKey="value"
-                                >
-                                    {occupancyPieData.map((entry, index) => (
-                                        <Cell key={`cell-${index}`} fill={entry.color} />
-                                    ))}
-                                </Pie>
-                                <Tooltip
-                                    formatter={(v: any) => [`${v} Stalls`, 'Count']}
-                                    contentStyle={{
-                                        backgroundColor: '#0f172a',
-                                        borderColor: '#1e293b',
-                                        borderRadius: '8px',
-                                        color: '#fff',
-                                        fontSize: '12px',
-                                    }}
-                                />
-                            </PieChart>
-                        </ResponsiveContainer>
-                        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                            <span className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-                                {formatPercent(occupancyMetrics.occupancy_rate)}
-                            </span>
-                            <span className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">
-                                Occupancy
-                            </span>
-                        </div>
+                        {isChartsReady ? (
+                            <>
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <PieChart>
+                                        <Pie
+                                            data={occupancyPieData}
+                                            cx="50%"
+                                            cy="50%"
+                                            innerRadius={55}
+                                            outerRadius={75}
+                                            paddingAngle={3}
+                                            dataKey="value"
+                                        >
+                                            {occupancyPieData.map(
+                                                (entry, index) => (
+                                                    <Cell
+                                                        key={`cell-${index}`}
+                                                        fill={entry.color}
+                                                    />
+                                                ),
+                                            )}
+                                        </Pie>
+                                        <Tooltip
+                                            formatter={(v: any) => [
+                                                `${v} Stalls`,
+                                                'Count',
+                                            ]}
+                                            contentStyle={{
+                                                backgroundColor: '#0f172a',
+                                                borderColor: '#1e293b',
+                                                borderRadius: '8px',
+                                                color: '#fff',
+                                                fontSize: '12px',
+                                            }}
+                                        />
+                                    </PieChart>
+                                </ResponsiveContainer>
+                                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                                    <span className="text-2xl font-bold text-slate-900 dark:text-slate-100">
+                                        {formatPercent(
+                                            occupancyMetrics.occupancy_rate,
+                                        )}
+                                    </span>
+                                    <span className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">
+                                        Occupancy
+                                    </span>
+                                </div>
+                            </>
+                        ) : (
+                            <div className="w-32 h-32 rounded-full border-4 border-slate-200 dark:border-slate-800 border-t-blue-500 animate-pulse flex items-center justify-center">
+                                <span className="text-xs font-bold text-slate-500">
+                                    {formatPercent(
+                                        occupancyMetrics.occupancy_rate,
+                                    )}
+                                </span>
+                            </div>
+                        )}
                     </div>
 
                     {/* Legend stats */}
                     <div className="grid grid-cols-2 gap-2 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
                         {occupancyPieData.map((item) => (
-                            <div key={item.name} className="flex items-center gap-1.5">
-                                <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
+                            <div
+                                key={item.name}
+                                className="flex items-center gap-1.5"
+                            >
+                                <span
+                                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                                    style={{ backgroundColor: item.color }}
+                                />
                                 <span className="text-slate-600 dark:text-slate-400 truncate">
                                     {item.name}: <strong>{item.value}</strong>
                                 </span>
@@ -336,7 +422,9 @@ export default function AnalyticsView({
                                 Municipal Establishments Performance & Occupancy
                             </h4>
                             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                Revenue generation, capacity allocation, and occupancy metrics across all MEEDO commercial centers
+                                Revenue generation, capacity allocation, and
+                                occupancy metrics across all MEEDO commercial
+                                centers
                             </p>
                         </div>
                     </div>
@@ -370,7 +458,8 @@ export default function AnalyticsView({
                                     <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
                                         <span>Stall Capacity:</span>
                                         <span className="font-semibold text-slate-700 dark:text-slate-300">
-                                            {est.occupied_stalls} / {est.total_stalls} occupied
+                                            {est.occupied_stalls} /{' '}
+                                            {est.total_stalls} occupied
                                         </span>
                                     </div>
                                     <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
@@ -405,7 +494,9 @@ export default function AnalyticsView({
                         </div>
                         {onSelectReport && (
                             <button
-                                onClick={() => onSelectReport('vendor_delinquency')}
+                                onClick={() =>
+                                    onSelectReport('vendor_delinquency')
+                                }
                                 className="text-xs text-amber-600 dark:text-amber-400 font-semibold hover:underline cursor-pointer"
                             >
                                 Full Report
@@ -425,28 +516,43 @@ export default function AnalyticsView({
                                     <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-500 font-semibold">
                                         <th className="pb-2">Vendor / Stall</th>
                                         <th className="pb-2">Overdue</th>
-                                        <th className="pb-2 text-right">Balance Due</th>
+                                        <th className="pb-2 text-right">
+                                            Balance Due
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-                                    {delinquentAccounts.slice(0, 5).map((acc, i) => (
-                                        <tr key={i} className="hover:bg-amber-50/40 dark:hover:bg-amber-950/20">
-                                            <td className="py-2.5 font-medium text-slate-900 dark:text-slate-100">
-                                                <div>{acc.vendor_name}</div>
-                                                <div className="text-[11px] text-slate-400">
-                                                    Stall {acc.stall_number} ({acc.section_name})
-                                                </div>
-                                            </td>
-                                            <td className="py-2.5 text-amber-700 dark:text-amber-400">
-                                                <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-[11px] font-semibold">
-                                                    {acc.days_overdue} days ({acc.overdue_bills_count} bills)
-                                                </span>
-                                            </td>
-                                            <td className="py-2.5 text-right font-bold text-rose-600 dark:text-rose-400">
-                                                {formatPHP(acc.total_overdue_amount)}
-                                            </td>
-                                        </tr>
-                                    ))}
+                                    {delinquentAccounts
+                                        .slice(0, 5)
+                                        .map((acc, i) => (
+                                            <tr
+                                                key={i}
+                                                className="hover:bg-amber-50/40 dark:hover:bg-amber-950/20"
+                                            >
+                                                <td className="py-2.5 font-medium text-slate-900 dark:text-slate-100">
+                                                    <div>{acc.vendor_name}</div>
+                                                    <div className="text-[11px] text-slate-400">
+                                                        Stall {acc.stall_number}{' '}
+                                                        ({acc.section_name})
+                                                    </div>
+                                                </td>
+                                                <td className="py-2.5 text-amber-700 dark:text-amber-400">
+                                                    <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-[11px] font-semibold">
+                                                        {acc.days_overdue} days
+                                                        (
+                                                        {
+                                                            acc.overdue_bills_count
+                                                        }{' '}
+                                                        bills)
+                                                    </span>
+                                                </td>
+                                                <td className="py-2.5 text-right font-bold text-rose-600 dark:text-rose-400">
+                                                    {formatPHP(
+                                                        acc.total_overdue_amount,
+                                                    )}
+                                                </td>
+                                            </tr>
+                                        ))}
                                 </tbody>
                             </table>
                         </div>
@@ -464,7 +570,9 @@ export default function AnalyticsView({
                         </div>
                         {onSelectReport && (
                             <button
-                                onClick={() => onSelectReport('daily_collection')}
+                                onClick={() =>
+                                    onSelectReport('daily_collection')
+                                }
                                 className="text-xs text-blue-600 dark:text-blue-400 font-semibold hover:underline cursor-pointer"
                             >
                                 View DCR
@@ -484,29 +592,37 @@ export default function AnalyticsView({
                                     <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-500 font-semibold">
                                         <th className="pb-2">OR / Date</th>
                                         <th className="pb-2">Vendor / Stall</th>
-                                        <th className="pb-2 text-right">Amount</th>
+                                        <th className="pb-2 text-right">
+                                            Amount
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-                                    {recentCollections.slice(0, 5).map((pay) => (
-                                        <tr key={pay.payment_id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                                            <td className="py-2.5 font-mono text-[11px] font-semibold text-blue-600 dark:text-blue-400">
-                                                <div>{pay.or_number}</div>
-                                                <div className="text-[10px] text-slate-400 font-sans font-normal">
-                                                    {pay.payment_date}
-                                                </div>
-                                            </td>
-                                            <td className="py-2.5 font-medium text-slate-900 dark:text-slate-100">
-                                                <div>{pay.vendor_name}</div>
-                                                <div className="text-[11px] text-slate-400">
-                                                    Stall {pay.stall_number} • {pay.payment_method}
-                                                </div>
-                                            </td>
-                                            <td className="py-2.5 text-right font-bold text-emerald-600 dark:text-emerald-400">
-                                                {formatPHP(pay.amount)}
-                                            </td>
-                                        </tr>
-                                    ))}
+                                    {recentCollections
+                                        .slice(0, 5)
+                                        .map((pay) => (
+                                            <tr
+                                                key={pay.payment_id}
+                                                className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40"
+                                            >
+                                                <td className="py-2.5 font-mono text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+                                                    <div>{pay.or_number}</div>
+                                                    <div className="text-[10px] text-slate-400 font-sans font-normal">
+                                                        {pay.payment_date}
+                                                    </div>
+                                                </td>
+                                                <td className="py-2.5 font-medium text-slate-900 dark:text-slate-100">
+                                                    <div>{pay.vendor_name}</div>
+                                                    <div className="text-[11px] text-slate-400">
+                                                        Stall {pay.stall_number}{' '}
+                                                        • {pay.payment_method}
+                                                    </div>
+                                                </td>
+                                                <td className="py-2.5 text-right font-bold text-emerald-600 dark:text-emerald-400">
+                                                    {formatPHP(pay.amount)}
+                                                </td>
+                                            </tr>
+                                        ))}
                                 </tbody>
                             </table>
                         </div>

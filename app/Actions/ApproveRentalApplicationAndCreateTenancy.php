@@ -77,8 +77,12 @@ class ApproveRentalApplicationAndCreateTenancy
 
             $depositDueDate = now()->addDays(5);
 
-            if ($existingStallRental) {
-                // Update existing stall rental to pending with deposit due date
+            $isReusable = $existingStallRental
+                && $existingStallRental->rental_status === 'pending'
+                && ! $existingStallRental->hasSecurityDepositPaid();
+
+            if ($isReusable) {
+                // Update existing pending stall rental with updated start date & deposit due date
                 $stallRental = $existingStallRental;
                 $stallRental->update([
                     'intended_start_date' => $occupancyStartDate,
@@ -92,7 +96,7 @@ class ApproveRentalApplicationAndCreateTenancy
                     'current_balance' => $application->stall->rental_rate,
                 ]);
             } else {
-                // Create a new stall rental record in pending status
+                // Create a new stall rental record in pending status for this approval cycle
                 $stallRental = StallRental::create([
                     'vendor_id' => $application->vendor_id,
                     'stall_id' => $application->stall_id,

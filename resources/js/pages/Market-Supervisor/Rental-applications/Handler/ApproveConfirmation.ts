@@ -36,21 +36,22 @@ export const useApproveConfirmation = ({
         application: RentalApplication,
         checked: boolean,
     ) => {
-        // Prevent approving rejected applications
-        if (application.application_status === 'rejected' && checked) {
+        // Prevent approving rejected or cancelled/revoked applications
+        if ((application.application_status === 'rejected' || application.application_status === 'cancelled') && checked) {
+            const statusLabel = application.application_status === 'cancelled' ? 'revoked / cancelled' : 'rejected';
             Swal.fire({
                 title: 'Cannot Approve',
                 html: `
                     <div class="text-left">
-                        <p class="mb-3">This application has been <strong class="text-red-600">rejected</strong> and cannot be approved.</p>
+                        <p class="mb-3">This application has been <strong class="text-red-600">${statusLabel}</strong> and cannot be approved directly.</p>
                         <div class="bg-amber-50 border border-amber-200 rounded p-3 mb-3">
                             <p class="text-sm"><strong>Options:</strong></p>
                             <ul class="text-sm mt-2 ml-4">
-                                <li>• Create a new application for this vendor</li>
+                                <li>• The vendor must submit a new rental application</li>
                                 <li>• Contact administrator for special approval</li>
                             </ul>
                         </div>
-                        <p class="text-xs text-gray-600">Rejection reason: ${application.rejection_reason || 'Not specified'}</p>
+                        <p class="text-xs text-gray-600">Reason: ${application.rejection_reason || 'Not specified'}</p>
                     </div>
                 `,
                 icon: 'warning',

@@ -74,10 +74,10 @@ Route::get('/', function () {
 })->name('home');
 
 // Public LOI Generator Wizard & Download (Unauthenticated access for guest vendors)
-Route::get('/loi-wizard', function () {
+Route::get('/loi-wizard', function (\App\Services\Cache\ReferenceDataCacheService $cache) {
     return Inertia::render('Landing-Page/LOI/LoiGenerator', [
-        'establishments' => Establishment::select('id', 'name')->get(),
-        'sections' => Section::select('section_id', 'section_name')->get(),
+        'establishments' => $cache->getEstablishments(),
+        'sections' => $cache->getSections(),
     ]);
 })->name('public.loi-wizard');
 Route::get('/loi-wizard/download', [LetterOfIntentController::class, 'download'])->middleware('throttle:10,1')->name('public.loi-wizard.download');
@@ -240,6 +240,7 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
     Route::post('rental-applications/schedule-raffle', ScheduleRaffleController::class)->name('rental-applications.schedule-raffle');
 
     // Walk-in Feature
+    Route::get('walk-in/template', [WalkInController::class, 'template'])->name('walk-in.template');
     Route::get('walk-in/export', [WalkInController::class, 'export'])->name('walk-in.export');
     Route::post('walk-in/import', [WalkInController::class, 'import'])->name('walk-in.import');
     Route::post('walk-in/confirm', [WalkInController::class, 'confirmImport'])->name('walk-in.confirm');
@@ -332,6 +333,12 @@ Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name
     Route::get('/payments-history', [PaymentsHistoryController::class, 'index'])->name('payments-history.index');
     Route::get('/payments-history/vendor/{vendorId}', [PaymentsHistoryController::class, 'vendorStalls'])->name('payments-history.vendor');
     Route::get('/payments-history/rental/{rentalId}', [PaymentsHistoryController::class, 'ledger'])->name('payments-history.ledger');
+});
+
+// Shared Official Receipt Routes (Accountable Form No. 51 preview and PDF download)
+Route::middleware(['auth', 'role:revenue_clerk_collector,market_supervisor,head,vendor', 'vendor.approved'])->group(function () {
+    Route::get('/payments/{paymentId}/receipt', [PaymentReceiptController::class, 'preview'])->name('payments.receipt.preview');
+    Route::get('/payments/{paymentId}/receipt/pdf', [PaymentReceiptController::class, 'downloadPdf'])->name('payments.receipt.pdf');
 });
 
 // Landing Page Route

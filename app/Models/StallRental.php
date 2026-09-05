@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\RentalPaymentStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -58,7 +59,10 @@ class StallRental extends Model
 
     public function hasSecurityDepositPaid(): bool
     {
-        return $this->rentalPayments()->where('payment_type', 'security_deposit')->exists();
+        return $this->rentalPayments()
+            ->where('payment_type', 'security_deposit')
+            ->where('status', '!=', RentalPaymentStatus::VOIDED->value)
+            ->exists();
     }
 
     public function isSecurityDepositExpired(): bool
@@ -145,13 +149,26 @@ class StallRental extends Model
 
     public function calculateOutstandingBalance()
     {
-        return $this->rentalBills()
+        if ($this->relationLoaded('rentalBills')) {
+            return (float) $this->rentalBills
+                ->whereIn('status', ['pending', 'overdue', 'partial'])
+                ->sum(fn ($bill) => (float) ($bill->amount_due - $bill->amount_paid));
+        }
+
+        return (float) $this->rentalBills()
             ->whereIn('status', ['pending', 'overdue', 'partial'])
             ->sum(DB::raw('amount_due - amount_paid'));
     }
 
     public function getOutstandingBills()
     {
+        if ($this->relationLoaded('rentalBills')) {
+            return $this->rentalBills
+                ->whereIn('status', ['pending', 'overdue', 'partial'])
+                ->sortBy('due_date')
+                ->values();
+        }
+
         return $this->rentalBills()
             ->whereIn('status', ['pending', 'overdue', 'partial'])
             ->orderBy('due_date', 'asc')
@@ -160,6 +177,13 @@ class StallRental extends Model
 
     public function getOverdueBills()
     {
+        if ($this->relationLoaded('rentalBills')) {
+            return $this->rentalBills
+                ->where('status', 'overdue')
+                ->sortBy('due_date')
+                ->values();
+        }
+
         return $this->rentalBills()
             ->where('status', 'overdue')
             ->orderBy('due_date', 'asc')

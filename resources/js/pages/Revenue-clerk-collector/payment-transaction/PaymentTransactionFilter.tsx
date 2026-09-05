@@ -1,5 +1,6 @@
 import {
     AlertCircle,
+    AlertTriangle,
     CheckCircle,
     Download,
     FileDown,
@@ -25,6 +26,11 @@ interface PaymentTransactionFilterProps {
 }
 
 const paymentStatusOptions = [
+    {
+        value: 'action_required',
+        label: 'Action Required (Deposit)',
+        icon: <AlertTriangle className="w-4 h-4 text-amber-500" />,
+    },
     {
         value: 'paid',
         label: 'Paid',

@@ -247,7 +247,7 @@ export const ApproveConfirmationDialog: React.FC<
                     </div>
 
                     {/* Interactive Form Controls */}
-                    {isApproving && (
+                    {isApproving ? (
                         <div className="space-y-3.5 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-4 shadow-2xs">
                             <div className="space-y-1.5">
                                 <Label
@@ -302,6 +302,40 @@ export const ApproveConfirmationDialog: React.FC<
                                 />
                             </div>
                         </div>
+                    ) : (
+                        <div className="space-y-3.5 rounded-2xl border border-rose-200/90 dark:border-rose-900/50 bg-white dark:bg-slate-900/60 p-4 shadow-2xs">
+                            <div className="space-y-1.5">
+                                <div className="flex justify-between items-center">
+                                    <Label
+                                        htmlFor="revocation_reason"
+                                        className="text-xs font-bold text-rose-800 dark:text-rose-300 flex items-center gap-1.5"
+                                    >
+                                        <ShieldAlert className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
+                                        <span>Reason for Revocation</span>
+                                        <span className="text-rose-500">*</span>
+                                    </Label>
+                                    <span className="text-[10px] text-slate-400 font-mono">
+                                        {notes.length}/500
+                                    </span>
+                                </div>
+                                <textarea
+                                    id="revocation_reason"
+                                    disabled={isSubmitting}
+                                    value={notes}
+                                    onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+                                        setNotes(e.target.value)
+                                    }
+                                    placeholder="State the official reason for revoking approval (e.g., failed to pay security deposit within deadline, document discrepancy, voluntary cancellation)..."
+                                    className="w-full min-h-[74px] p-2.5 text-xs bg-rose-50/30 dark:bg-slate-950 border border-rose-200 dark:border-rose-900/50 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 resize-y placeholder:text-slate-400 text-slate-900 dark:text-slate-100 disabled:opacity-50"
+                                    rows={3}
+                                    maxLength={500}
+                                    required
+                                />
+                                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                    This reason will be recorded in the audit trail and sent to {vendorName} via SMS and in-app notification.
+                                </p>
+                            </div>
+                        </div>
                     )}
 
                     {/* Notice Callout Box */}
@@ -324,7 +358,7 @@ export const ApproveConfirmationDialog: React.FC<
                             <p className="text-[11px] opacity-90 leading-relaxed">
                                 {isApproving
                                     ? `Approving creates the official stall tenancy agreement, activates automated recurring billing, and transmits SMS confirmation to ${vendorName}.`
-                                    : `Revoking will return this application to pending status and release Stall #${stallNumber} for re-assignment.`}
+                                    : `Revoking will permanently set this application to Revoked (cannot be toggled back), terminate any pending/active tenancy, release Stall #${stallNumber} for re-assignment, and notify ${vendorName} to submit a new rental application if they wish to apply again.`}
                             </p>
                         </div>
                     </div>

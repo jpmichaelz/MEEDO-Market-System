@@ -54,7 +54,22 @@ class VendorController extends Controller
             ->leftJoinSub($pendingTerminationSub, 'term_counts', 'term_counts.vendor_id', '=', 'vendors.vendor_id')
             ->with([
                 'vendor.letterOfIntent.reviewer',
-                'vendor.stallRentals.stall.establishment',
+                'vendor.stallRentals' => fn ($query) => $query
+                    ->where('rental_status', 'active')
+                    ->select([
+                        'rental_id',
+                        'vendor_id',
+                        'stall_id',
+                        'rental_status',
+                        'monthly_rent',
+                        'current_balance',
+                        'start_date',
+                        'end_date',
+                    ])
+                    ->with([
+                        'stall' => fn ($q) => $q->select(['stall_id', 'stall_number', 'establishment_id'])
+                            ->with(['establishment' => fn ($e) => $e->select(['id', 'name'])]),
+                    ]),
             ])
             ->where('role', UserRole::VENDOR)
             ->select(

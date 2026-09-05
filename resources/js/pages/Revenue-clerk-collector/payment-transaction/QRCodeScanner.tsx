@@ -5,6 +5,7 @@ import {
     Building2,
     CheckCircle2,
     Clock,
+    CreditCard,
     FlipHorizontal,
     QrCode,
     RefreshCw,
@@ -14,11 +15,13 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
+import { useNotificationSound } from '@/hooks/useNotificationSounds';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
 
 import { parseVendorQr, type VendorQrPayload } from './handler/QRcodeHandler';
 
+import FullyPaidVendorModal from './Dialogs/FullyPaidVendorModal';
 import type { Payment } from './payment_types';
 import PaymentTransactionList from './PaymentTransactionList';
 
@@ -34,6 +37,9 @@ const breadcrumbs: BreadcrumbItem[] = [
 type ScanStatus = 'idle' | 'scanning' | 'success';
 
 function QRCodeScanner() {
+    const playNotificationSound = useNotificationSound();
+    const playNotificationSoundRef = useRef(playNotificationSound);
+    playNotificationSoundRef.current = playNotificationSound;
     const [status, setStatus] = useState<ScanStatus>('idle');
     const [error, setError] = useState<string | null>(null);
     const [scannedVendor, setScannedVendor] = useState<VendorQrPayload | null>(
@@ -54,13 +60,16 @@ function QRCodeScanner() {
     const [hasPendingSecurityDeposit, setHasPendingSecurityDeposit] =
         useState(false);
     const [resolvedVendorName, setResolvedVendorName] = useState<string>('');
+    const [isFullyPaidModalOpen, setIsFullyPaidModalOpen] = useState(false);
+    const [openPaymentTrigger, setOpenPaymentTrigger] = useState<number>(0);
 
     const scannerRef = useRef<Html5Qrcode | null>(null);
     const activeInvocationRef = useRef<number>(0);
     const lastInvalidQrRef = useRef<string | null>(null);
+    const isProcessingRef = useRef<boolean>(false);
 
     const fetchVendorPayments = useCallback(
-        async (vendorIdentifier: string | number) => {
+        async (vendorIdentifier: string | number, showFeedbackToast = true) => {
             setIsFetchingPayments(true);
             try {
                 const encodedId = encodeURIComponent(
@@ -102,43 +111,54 @@ function QRCodeScanner() {
                         scannerRef.current.stop().catch(() => {});
                     }
 
-                    // Informative status feedback toasts
-                    if (
-                        data.hasPendingSecurityDeposit ||
-                        data.statusSummary === 'security_deposit_required'
-                    ) {
-                        toast.warning(
-                            'Vendor Verified: 1-month Security Deposit payment is pending collection.',
-                        );
-                    } else if (
-                        data.hasOverdue ||
-                        data.statusSummary === 'overdue'
-                    ) {
-                        toast.error(
-                            'Vendor Verified: Outstanding or overdue rental dues detected.',
-                        );
-                    } else if (
-                        data.isFullyPaid ||
-                        (payments.length > 0 &&
-                            payments.every(
-                                (p: Payment) =>
-                                    p.status === 'completed' ||
-                                    p.status === 'advance',
-                            ))
-                    ) {
-                        toast.success(
-                            'Vendor Verified: Account is in good standing! All current dues are paid.',
-                        );
-                    } else if (payments.length > 0) {
-                        toast.info(
-                            'Vendor Verified: Current monthly rental payment is pending collection.',
-                        );
-                    } else {
-                        toast.info(
-                            'Vendor Verified: This vendor has no active stall rental records yet.',
-                        );
+                    // Informative status feedback toast (deduplicated with unique ID)
+                    if (showFeedbackToast) {
+                        const TOAST_ID = 'vendor-scan-status';
+                        if (
+                            data.hasPendingSecurityDeposit ||
+                            data.statusSummary === 'security_deposit_required'
+                        ) {
+                            toast.warning(
+                                'Vendor Verified: 1-month Security Deposit payment is pending collection.',
+                                { id: TOAST_ID },
+                            );
+                        } else if (
+                            data.hasOverdue ||
+                            data.statusSummary === 'overdue'
+                        ) {
+                            toast.error(
+                                'Vendor Verified: Outstanding or overdue rental dues detected.',
+                                { id: TOAST_ID },
+                            );
+                        } else if (
+                            data.isFullyPaid ||
+                            (payments.length > 0 &&
+                                payments.every(
+                                    (p: Payment) =>
+                                        p.status === 'completed' ||
+                                        p.status === 'advance',
+                                ))
+                        ) {
+                            toast.success(
+                                'Vendor Verified: Account is in good standing! All current dues are paid.',
+                                { id: TOAST_ID },
+                            );
+                            // Automatically open Fully Paid & Advance Payment Dialog
+                            setIsFullyPaidModalOpen(true);
+                        } else if (payments.length > 0) {
+                            toast.info(
+                                'Vendor Verified: Current monthly rental payment is pending collection.',
+                                { id: TOAST_ID },
+                            );
+                        } else {
+                            toast.info(
+                                'Vendor Verified: This vendor has no active stall rental records yet.',
+                                { id: TOAST_ID },
+                            );
+                        }
                     }
                 } else if (res.status === 404) {
+                    isProcessingRef.current = false;
                     const errData = await res.json().catch(() => ({}));
                     setScannedVendor(null);
                     setResolvedVendorName('');
@@ -149,8 +169,9 @@ function QRCodeScanner() {
                         errData.message ||
                         `Vendor '${vendorIdentifier}' was not found in the database records. Please scan a valid registered vendor pass.`;
                     setError(errorMsg);
-                    toast.error(errorMsg);
+                    toast.error(errorMsg, { id: 'vendor-scan-status' });
                 } else {
+                    isProcessingRef.current = false;
                     setScannedVendor(null);
                     setResolvedVendorName('');
                     setVendorPayments([]);
@@ -158,9 +179,10 @@ function QRCodeScanner() {
                     const errorMsg =
                         'Failed to load vendor payment records. Please try scanning again.';
                     setError(errorMsg);
-                    toast.error(errorMsg);
+                    toast.error(errorMsg, { id: 'vendor-scan-status' });
                 }
             } catch {
+                isProcessingRef.current = false;
                 setScannedVendor(null);
                 setResolvedVendorName('');
                 setVendorPayments([]);
@@ -168,7 +190,7 @@ function QRCodeScanner() {
                 const errorMsg =
                     'Network error while fetching vendor records. Please check your connection.';
                 setError(errorMsg);
-                toast.error(errorMsg);
+                toast.error(errorMsg, { id: 'vendor-scan-status' });
             } finally {
                 setIsFetchingPayments(false);
             }
@@ -197,6 +219,7 @@ function QRCodeScanner() {
         const isCancelled = () => activeInvocationRef.current !== invocationId;
 
         try {
+            isProcessingRef.current = false;
             setError(null);
             setStatus('scanning');
             lastInvalidQrRef.current = null;
@@ -219,6 +242,11 @@ function QRCodeScanner() {
             scannerRef.current = scanner;
 
             const qrCodeSuccessCallback = (decodedText: string) => {
+                // If a scan is already being processed, discard further frames immediately
+                if (isProcessingRef.current) {
+                    return;
+                }
+
                 const payload = parseVendorQr(decodedText);
                 if (!payload) {
                     if (lastInvalidQrRef.current !== decodedText) {
@@ -229,7 +257,18 @@ function QRCodeScanner() {
                     }
                     return;
                 }
+
+                // Immediately lock processing to prevent multiple rapid video frame triggers
+                isProcessingRef.current = true;
                 lastInvalidQrRef.current = null;
+
+                // Play instant success sound immediately on scan!
+                playNotificationSoundRef.current();
+
+                // Stop the scanner immediately upon successful scan detection
+                if (scannerRef.current?.isScanning) {
+                    scannerRef.current.stop().catch(() => {});
+                }
 
                 // Mobile Haptic Vibration Feedback (only if supported and user has interacted)
                 if (
@@ -313,6 +352,8 @@ function QRCodeScanner() {
     }, [startCamera]);
 
     const handleRescan = () => {
+        isProcessingRef.current = false;
+        setIsFullyPaidModalOpen(false);
         setSelectedCameraId('');
         setScannedVendor(null);
         setVendorPayments([]);
@@ -640,6 +681,18 @@ function QRCodeScanner() {
                                                         <div className="flex items-center gap-2">
                                                             <button
                                                                 type="button"
+                                                                onClick={() =>
+                                                                    setOpenPaymentTrigger(
+                                                                        Date.now(),
+                                                                    )
+                                                                }
+                                                                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition-colors cursor-pointer"
+                                                            >
+                                                                <CreditCard className="h-3.5 w-3.5" />
+                                                                Pay Advance
+                                                            </button>
+                                                            <button
+                                                                type="button"
                                                                 onClick={
                                                                     handleRescan
                                                                 }
@@ -689,16 +742,36 @@ function QRCodeScanner() {
                                 onScanNext={handleRescan}
                                 autoOpenFirstOnLoad={true}
                                 hideVendorColumn={true}
+                                openPaymentTrigger={openPaymentTrigger}
                                 onPaymentRecorded={() => {
                                     if (scannedVendor?.vendor_id) {
                                         fetchVendorPayments(
                                             scannedVendor.vendor_id,
+                                            false,
                                         );
                                     }
                                 }}
                             />
                         </div>
                     )}
+
+                    {/* Fully Paid & Advance Payment Information Modal */}
+                    <FullyPaidVendorModal
+                        isOpen={isFullyPaidModalOpen}
+                        onClose={() => setIsFullyPaidModalOpen(false)}
+                        vendorName={
+                            resolvedVendorName ||
+                            scannedVendor?.vendor_name ||
+                            'Vendor'
+                        }
+                        vendorId={scannedVendor?.vendor_id}
+                        payments={vendorPayments}
+                        onPayAdvance={() => {
+                            setIsFullyPaidModalOpen(false);
+                            setOpenPaymentTrigger(Date.now());
+                        }}
+                        onScanNext={handleRescan}
+                    />
                 </div>
             </div>
         </>

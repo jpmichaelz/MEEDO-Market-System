@@ -9,9 +9,32 @@ use App\Models\RentalPayment;
 use App\Models\Section;
 use App\Models\Stall;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class MarketAnalyticsService
 {
+    /**
+     * Cache TTL in seconds (5 minutes).
+     */
+    protected const CACHE_TTL = 300;
+
+    /**
+     * Get the current analytics cache version number.
+     */
+    protected function getCacheVersion(): int
+    {
+        return (int) Cache::get('market_analytics_cache_version', 1);
+    }
+
+    /**
+     * Invalidate all cached analytics calculations.
+     */
+    public function clearCache(): void
+    {
+        Cache::increment('market_analytics_cache_version');
+    }
+
     /**
      * Get aggregate KPI financial metrics for a specific date range or filters.
      *
@@ -19,94 +42,116 @@ class MarketAnalyticsService
      */
     public function getFinancialMetrics(?Carbon $startDate = null, ?Carbon $endDate = null, ?string $establishmentName = null, ?string $sectionName = null): array
     {
-        // 1. Total Collections (Completed, Non-voided Payments)
-        $paymentQuery = RentalPayment::query()
-            ->where('status', '!=', RentalPaymentStatus::VOIDED)
-            ->whereNull('voided_at');
+        $v = $this->getCacheVersion();
+        $key = "market_analytics_v{$v}_financial_".md5(json_encode([
+            $startDate?->toDateString(),
+            $endDate?->toDateString(),
+            $establishmentName,
+            $sectionName,
+        ]));
 
-        if ($startDate && $endDate) {
-            $paymentQuery->whereBetween('payment_date', [$startDate->startOfDay(), $endDate->endOfDay()]);
-        }
-
-        if ($establishmentName && $establishmentName !== 'all') {
-            $paymentQuery->whereHas('rental.stall.establishment', fn ($q) => $q->where('name', $establishmentName));
-        }
-
-        if ($sectionName && $sectionName !== 'all') {
-            $paymentQuery->whereHas('rental.stall.section', fn ($q) => $q->where('section_name', $sectionName));
-        }
-
-        $totalCollected = (float) $paymentQuery->sum('amount');
-        $completedTransactionsCount = (int) $paymentQuery->count();
-
-        // Previous period comparison for growth percentage
-        $prevGrowth = 0.0;
-        if ($startDate && $endDate) {
-            $diffDays = $startDate->diffInDays($endDate) + 1;
-            $prevStart = (clone $startDate)->subDays($diffDays);
-            $prevEnd = (clone $startDate)->subDay();
-
-            $prevCollected = (float) RentalPayment::query()
+        return Cache::remember($key, self::CACHE_TTL, function () use ($startDate, $endDate, $establishmentName, $sectionName) {
+            // 1. Total Collections (Completed, Non-voided Payments)
+            $paymentQuery = RentalPayment::query()
                 ->where('status', '!=', RentalPaymentStatus::VOIDED)
-                ->whereNull('voided_at')
-                ->whereBetween('payment_date', [$prevStart->startOfDay(), $prevEnd->endOfDay()])
-                ->sum('amount');
+                ->whereNull('voided_at');
 
-            if ($prevCollected > 0) {
-                $prevGrowth = round((($totalCollected - $prevCollected) / $prevCollected) * 100, 1);
+            if ($startDate && $endDate) {
+                $paymentQuery->whereBetween('payment_date', [$startDate->startOfDay(), $endDate->endOfDay()]);
             }
-        }
 
-        // 2. Total Billed Obligations
-        $billQuery = RentalBill::query();
+            if ($establishmentName && $establishmentName !== 'all') {
+                $paymentQuery->whereHas('rental.stall.establishment', fn ($q) => $q->where('name', $establishmentName));
+            }
 
-        if ($startDate && $endDate) {
-            $billQuery->whereBetween('due_date', [$startDate->toDateString(), $endDate->toDateString()]);
-        }
+            if ($sectionName && $sectionName !== 'all') {
+                $paymentQuery->whereHas('rental.stall.section', fn ($q) => $q->where('section_name', $sectionName));
+            }
 
-        if ($establishmentName && $establishmentName !== 'all') {
-            $billQuery->whereHas('rental.stall.establishment', fn ($q) => $q->where('name', $establishmentName));
-        }
+            $paymentTotals = (clone $paymentQuery)
+                ->selectRaw('COALESCE(SUM(amount), 0) as total_collected, COUNT(*) as tx_count')
+                ->first();
 
-        if ($sectionName && $sectionName !== 'all') {
-            $billQuery->whereHas('rental.stall.section', fn ($q) => $q->where('section_name', $sectionName));
-        }
+            $totalCollected = (float) ($paymentTotals?->total_collected ?? 0.0);
+            $completedTransactionsCount = (int) ($paymentTotals?->tx_count ?? 0);
 
-        $totalBilled = (float) (clone $billQuery)->sum('amount_due');
-        $totalBillPaid = (float) (clone $billQuery)->sum('amount_paid');
-        $totalOutstanding = max(0.0, $totalBilled - $totalBillPaid);
+            // Previous period comparison for growth percentage
+            $prevGrowth = 0.0;
+            if ($startDate && $endDate) {
+                $diffDays = $startDate->diffInDays($endDate) + 1;
+                $prevStart = (clone $startDate)->subDays($diffDays);
+                $prevEnd = (clone $startDate)->subDay();
 
-        // 3. Overdue Balance (Unpaid bills whose due_date has elapsed)
-        $overdueQuery = RentalBill::query()
-            ->whereIn('status', ['overdue', 'partial', 'pending'])
-            ->where('due_date', '<', now()->toDateString());
+                $prevCollected = (float) RentalPayment::query()
+                    ->where('status', '!=', RentalPaymentStatus::VOIDED)
+                    ->whereNull('voided_at')
+                    ->whereBetween('payment_date', [$prevStart->startOfDay(), $prevEnd->endOfDay()])
+                    ->sum('amount');
 
-        if ($establishmentName && $establishmentName !== 'all') {
-            $overdueQuery->whereHas('rental.stall.establishment', fn ($q) => $q->where('name', $establishmentName));
-        }
+                if ($prevCollected > 0) {
+                    $prevGrowth = round((($totalCollected - $prevCollected) / $prevCollected) * 100, 1);
+                }
+            }
 
-        if ($sectionName && $sectionName !== 'all') {
-            $overdueQuery->whereHas('rental.stall.section', fn ($q) => $q->where('section_name', $sectionName));
-        }
+            // 2. Total Billed Obligations
+            $billQuery = RentalBill::query();
 
-        $totalOverdue = (float) $overdueQuery->selectRaw('SUM(amount_due - amount_paid) as overdue_balance')->value('overdue_balance') ?? 0.0;
-        $overdueAccountsCount = (int) $overdueQuery->distinct('rental_id')->count('rental_id');
+            if ($startDate && $endDate) {
+                $billQuery->whereBetween('due_date', [$startDate->toDateString(), $endDate->toDateString()]);
+            }
 
-        // 4. Collection Efficiency Rate
-        $collectionRate = $totalBilled > 0
-            ? round(($totalCollected / $totalBilled) * 100, 1)
-            : ($totalCollected > 0 ? 100.0 : 0.0);
+            if ($establishmentName && $establishmentName !== 'all') {
+                $billQuery->whereHas('rental.stall.establishment', fn ($q) => $q->where('name', $establishmentName));
+            }
 
-        return [
-            'total_collected' => $totalCollected,
-            'total_billed' => $totalBilled,
-            'total_outstanding' => $totalOutstanding,
-            'total_overdue' => $totalOverdue,
-            'collection_rate' => $collectionRate,
-            'collection_growth_percent' => $prevGrowth,
-            'completed_transactions_count' => $completedTransactionsCount,
-            'overdue_accounts_count' => $overdueAccountsCount,
-        ];
+            if ($sectionName && $sectionName !== 'all') {
+                $billQuery->whereHas('rental.stall.section', fn ($q) => $q->where('section_name', $sectionName));
+            }
+
+            $billTotals = (clone $billQuery)
+                ->selectRaw('COALESCE(SUM(amount_due), 0) as total_billed, COALESCE(SUM(amount_paid), 0) as total_paid')
+                ->first();
+
+            $totalBilled = (float) ($billTotals?->total_billed ?? 0.0);
+            $totalBillPaid = (float) ($billTotals?->total_paid ?? 0.0);
+            $totalOutstanding = max(0.0, $totalBilled - $totalBillPaid);
+
+            // 3. Overdue Balance (Unpaid bills whose due_date has elapsed)
+            $overdueQuery = RentalBill::query()
+                ->whereIn('status', ['overdue', 'partial', 'pending'])
+                ->where('due_date', '<', now()->toDateString());
+
+            if ($establishmentName && $establishmentName !== 'all') {
+                $overdueQuery->whereHas('rental.stall.establishment', fn ($q) => $q->where('name', $establishmentName));
+            }
+
+            if ($sectionName && $sectionName !== 'all') {
+                $overdueQuery->whereHas('rental.stall.section', fn ($q) => $q->where('section_name', $sectionName));
+            }
+
+            $overdueStats = (clone $overdueQuery)
+                ->selectRaw('COALESCE(SUM(amount_due - amount_paid), 0) as overdue_balance, COUNT(DISTINCT rental_id) as overdue_accounts')
+                ->first();
+
+            $totalOverdue = (float) ($overdueStats?->overdue_balance ?? 0.0);
+            $overdueAccountsCount = (int) ($overdueStats?->overdue_accounts ?? 0);
+
+            // 4. Collection Efficiency Rate
+            $collectionRate = $totalBilled > 0
+                ? round(($totalCollected / $totalBilled) * 100, 1)
+                : ($totalCollected > 0 ? 100.0 : 0.0);
+
+            return [
+                'total_collected' => $totalCollected,
+                'total_billed' => $totalBilled,
+                'total_outstanding' => $totalOutstanding,
+                'total_overdue' => $totalOverdue,
+                'collection_rate' => $collectionRate,
+                'collection_growth_percent' => $prevGrowth,
+                'completed_transactions_count' => $completedTransactionsCount,
+                'overdue_accounts_count' => $overdueAccountsCount,
+            ];
+        });
     }
 
     /**
@@ -116,55 +161,65 @@ class MarketAnalyticsService
      */
     public function getMonthlyRevenueTrend(int $year, ?string $establishmentName = null): array
     {
-        $months = [
-            1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr',
-            5 => 'May', 6 => 'Jun', 7 => 'Jul', 8 => 'Aug',
-            9 => 'Sep', 10 => 'Oct', 11 => 'Nov', 12 => 'Dec',
-        ];
+        $v = $this->getCacheVersion();
+        $key = "market_analytics_v{$v}_trend_{$year}_".($establishmentName ?? 'all');
 
-        $paymentsQuery = RentalPayment::query()
-            ->where('status', '!=', RentalPaymentStatus::VOIDED)
-            ->whereNull('voided_at')
-            ->whereYear('payment_date', $year);
-
-        if ($establishmentName && $establishmentName !== 'all') {
-            $paymentsQuery->whereHas('rental.stall.establishment', fn ($q) => $q->where('name', $establishmentName));
-        }
-
-        $payments = $paymentsQuery->get(['amount', 'payment_date']);
-        $monthlyPayments = [];
-        foreach ($payments as $payment) {
-            $monthNum = (int) Carbon::parse($payment->payment_date)->format('n');
-            $monthlyPayments[$monthNum] = ($monthlyPayments[$monthNum] ?? 0.0) + (float) $payment->amount;
-        }
-
-        $billsQuery = RentalBill::query()->whereYear('due_date', $year);
-        if ($establishmentName && $establishmentName !== 'all') {
-            $billsQuery->whereHas('rental.stall.establishment', fn ($q) => $q->where('name', $establishmentName));
-        }
-        $bills = $billsQuery->get(['amount_due', 'due_date']);
-        $monthlyBilled = [];
-        foreach ($bills as $bill) {
-            $monthNum = (int) Carbon::parse($bill->due_date)->format('n');
-            $monthlyBilled[$monthNum] = ($monthlyBilled[$monthNum] ?? 0.0) + (float) $bill->amount_due;
-        }
-
-        $trend = [];
-        foreach ($months as $num => $label) {
-            $collected = (float) ($monthlyPayments[$num] ?? 0.0);
-            $billed = (float) ($monthlyBilled[$num] ?? 0.0);
-
-            $trend[] = [
-                'label' => $label,
-                'month_num' => $num,
-                'revenue' => $collected,
-                'collected' => $collected,
-                'billed' => $billed,
-                'balance' => max(0.0, $billed - $collected),
+        return Cache::remember($key, self::CACHE_TTL, function () use ($year, $establishmentName) {
+            $months = [
+                1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr',
+                5 => 'May', 6 => 'Jun', 7 => 'Jul', 8 => 'Aug',
+                9 => 'Sep', 10 => 'Oct', 11 => 'Nov', 12 => 'Dec',
             ];
-        }
 
-        return $trend;
+            $driver = DB::connection()->getDriverName();
+            $paymentMonthExpr = $driver === 'sqlite'
+                ? "CAST(strftime('%m', payment_date) AS INTEGER)"
+                : 'MONTH(payment_date)';
+            $billMonthExpr = $driver === 'sqlite'
+                ? "CAST(strftime('%m', due_date) AS INTEGER)"
+                : 'MONTH(due_date)';
+
+            $paymentsQuery = RentalPayment::query()
+                ->where('status', '!=', RentalPaymentStatus::VOIDED)
+                ->whereNull('voided_at')
+                ->whereYear('payment_date', $year);
+
+            if ($establishmentName && $establishmentName !== 'all') {
+                $paymentsQuery->whereHas('rental.stall.establishment', fn ($q) => $q->where('name', $establishmentName));
+            }
+
+            $monthlyPayments = (clone $paymentsQuery)
+                ->selectRaw("{$paymentMonthExpr} as month_num, SUM(amount) as total_collected")
+                ->groupBy('month_num')
+                ->pluck('total_collected', 'month_num');
+
+            $billsQuery = RentalBill::query()->whereYear('due_date', $year);
+            if ($establishmentName && $establishmentName !== 'all') {
+                $billsQuery->whereHas('rental.stall.establishment', fn ($q) => $q->where('name', $establishmentName));
+            }
+
+            $monthlyBilled = (clone $billsQuery)
+                ->selectRaw("{$billMonthExpr} as month_num, SUM(amount_due) as total_billed")
+                ->groupBy('month_num')
+                ->pluck('total_billed', 'month_num');
+
+            $trend = [];
+            foreach ($months as $num => $label) {
+                $collected = (float) ($monthlyPayments[$num] ?? 0.0);
+                $billed = (float) ($monthlyBilled[$num] ?? 0.0);
+
+                $trend[] = [
+                    'label' => $label,
+                    'month_num' => $num,
+                    'revenue' => $collected,
+                    'collected' => $collected,
+                    'billed' => $billed,
+                    'balance' => max(0.0, $billed - $collected),
+                ];
+            }
+
+            return $trend;
+        });
     }
 
     /**
@@ -174,33 +229,54 @@ class MarketAnalyticsService
      */
     public function getRevenueBySection(?Carbon $startDate = null, ?Carbon $endDate = null): array
     {
-        $sections = Section::withCount('stalls')->get();
+        $v = $this->getCacheVersion();
+        $key = "market_analytics_v{$v}_rev_section_".md5(json_encode([
+            $startDate?->toDateString(),
+            $endDate?->toDateString(),
+        ]));
 
-        $data = [];
-        foreach ($sections as $section) {
-            $query = RentalPayment::query()
-                ->where('status', '!=', RentalPaymentStatus::VOIDED)
-                ->whereNull('voided_at')
-                ->whereHas('rental.stall', fn ($q) => $q->where('section_id', $section->section_id));
+        return Cache::remember($key, self::CACHE_TTL, function () use ($startDate, $endDate) {
+            $sections = Section::withCount('stalls')->get();
+
+            $revenueQuery = RentalPayment::query()
+                ->join('stall_rentals', 'rental_payments.rental_id', '=', 'stall_rentals.rental_id')
+                ->join('stalls', 'stalls.stall_id', '=', 'stall_rentals.stall_id')
+                ->where('rental_payments.status', '!=', RentalPaymentStatus::VOIDED)
+                ->whereNull('rental_payments.voided_at')
+                ->whereNull('stall_rentals.deleted_at');
 
             if ($startDate && $endDate) {
-                $query->whereBetween('payment_date', [$startDate->startOfDay(), $endDate->endOfDay()]);
+                $revenueQuery->whereBetween('rental_payments.payment_date', [$startDate->startOfDay(), $endDate->endOfDay()]);
             }
 
-            $revenue = (float) $query->sum('amount');
-            $occupiedCount = Stall::where('section_id', $section->section_id)->where('status', 'occupied')->count();
+            $revenueBySectionId = $revenueQuery
+                ->groupBy('stalls.section_id')
+                ->selectRaw('stalls.section_id, SUM(rental_payments.amount) as total_revenue')
+                ->pluck('total_revenue', 'section_id');
 
-            $data[] = [
-                'section_id' => $section->section_id,
-                'section_name' => $section->section_name,
-                'revenue' => $revenue,
-                'total_stalls' => $section->stalls_count,
-                'occupied_stalls' => $occupiedCount,
-                'occupancy_rate' => $section->stalls_count > 0 ? round(($occupiedCount / $section->stalls_count) * 100, 1) : 0,
-            ];
-        }
+            $occupiedCounts = Stall::query()
+                ->where('status', 'occupied')
+                ->groupBy('section_id')
+                ->selectRaw('section_id, COUNT(*) as count')
+                ->pluck('count', 'section_id');
 
-        return $data;
+            $data = [];
+            foreach ($sections as $section) {
+                $revenue = (float) ($revenueBySectionId[$section->section_id] ?? 0.0);
+                $occupiedCount = (int) ($occupiedCounts[$section->section_id] ?? 0);
+
+                $data[] = [
+                    'section_id' => $section->section_id,
+                    'section_name' => $section->section_name,
+                    'revenue' => $revenue,
+                    'total_stalls' => $section->stalls_count,
+                    'occupied_stalls' => $occupiedCount,
+                    'occupancy_rate' => $section->stalls_count > 0 ? round(($occupiedCount / $section->stalls_count) * 100, 1) : 0,
+                ];
+            }
+
+            return $data;
+        });
     }
 
     /**
@@ -210,38 +286,63 @@ class MarketAnalyticsService
      */
     public function getRevenueByEstablishment(?Carbon $startDate = null, ?Carbon $endDate = null): array
     {
-        $establishments = Establishment::withCount('stalls')->get();
+        $v = $this->getCacheVersion();
+        $key = "market_analytics_v{$v}_rev_est_".md5(json_encode([
+            $startDate?->toDateString(),
+            $endDate?->toDateString(),
+        ]));
 
-        $data = [];
-        foreach ($establishments as $est) {
-            $query = RentalPayment::query()
-                ->where('status', '!=', RentalPaymentStatus::VOIDED)
-                ->whereNull('voided_at')
-                ->whereHas('rental.stall', fn ($q) => $q->where('establishment_id', $est->id));
+        return Cache::remember($key, self::CACHE_TTL, function () use ($startDate, $endDate) {
+            $establishments = Establishment::withCount('stalls')->get();
+
+            $revenueQuery = RentalPayment::query()
+                ->join('stall_rentals', 'rental_payments.rental_id', '=', 'stall_rentals.rental_id')
+                ->join('stalls', 'stalls.stall_id', '=', 'stall_rentals.stall_id')
+                ->where('rental_payments.status', '!=', RentalPaymentStatus::VOIDED)
+                ->whereNull('rental_payments.voided_at')
+                ->whereNull('stall_rentals.deleted_at');
 
             if ($startDate && $endDate) {
-                $query->whereBetween('payment_date', [$startDate->startOfDay(), $endDate->endOfDay()]);
+                $revenueQuery->whereBetween('rental_payments.payment_date', [$startDate->startOfDay(), $endDate->endOfDay()]);
             }
 
-            $revenue = (float) $query->sum('amount');
-            $occupiedCount = Stall::where('establishment_id', $est->id)->where('status', 'occupied')->count();
-            $vacantCount = Stall::where('establishment_id', $est->id)->where('status', 'available')->count();
-            $maintenanceCount = Stall::where('establishment_id', $est->id)->where('status', 'maintenance')->count();
-            $totalStalls = $est->stalls_count;
+            $revenueByEstId = $revenueQuery
+                ->groupBy('stalls.establishment_id')
+                ->selectRaw('stalls.establishment_id, SUM(rental_payments.amount) as total_revenue')
+                ->pluck('total_revenue', 'establishment_id');
 
-            $data[] = [
-                'establishment_id' => $est->id,
-                'name' => $est->name,
-                'revenue' => $revenue,
-                'total_stalls' => $totalStalls,
-                'occupied_stalls' => $occupiedCount,
-                'vacant_stalls' => $vacantCount,
-                'maintenance_stalls' => $maintenanceCount,
-                'occupancy_rate' => $totalStalls > 0 ? round(($occupiedCount / $totalStalls) * 100, 1) : 0.0,
-            ];
-        }
+            $stallStatusCounts = Stall::query()
+                ->selectRaw('establishment_id,
+                    SUM(CASE WHEN status = "occupied" THEN 1 ELSE 0 END) as occupied_count,
+                    SUM(CASE WHEN status = "available" THEN 1 ELSE 0 END) as vacant_count,
+                    SUM(CASE WHEN status = "maintenance" THEN 1 ELSE 0 END) as maintenance_count')
+                ->groupBy('establishment_id')
+                ->get()
+                ->keyBy('establishment_id');
 
-        return $data;
+            $data = [];
+            foreach ($establishments as $est) {
+                $revenue = (float) ($revenueByEstId[$est->id] ?? 0.0);
+                $counts = $stallStatusCounts->get($est->id);
+                $occupiedCount = (int) ($counts?->occupied_count ?? 0);
+                $vacantCount = (int) ($counts?->vacant_count ?? 0);
+                $maintenanceCount = (int) ($counts?->maintenance_count ?? 0);
+                $totalStalls = $est->stalls_count;
+
+                $data[] = [
+                    'establishment_id' => $est->id,
+                    'name' => $est->name,
+                    'revenue' => $revenue,
+                    'total_stalls' => $totalStalls,
+                    'occupied_stalls' => $occupiedCount,
+                    'vacant_stalls' => $vacantCount,
+                    'maintenance_stalls' => $maintenanceCount,
+                    'occupancy_rate' => $totalStalls > 0 ? round(($occupiedCount / $totalStalls) * 100, 1) : 0.0,
+                ];
+            }
+
+            return $data;
+        });
     }
 
     /**
@@ -251,29 +352,41 @@ class MarketAnalyticsService
      */
     public function getOccupancyMetrics(?string $establishmentName = null): array
     {
-        $stallQuery = Stall::query();
+        $v = $this->getCacheVersion();
+        $key = "market_analytics_v{$v}_occupancy_".($establishmentName ?? 'all');
 
-        if ($establishmentName && $establishmentName !== 'all') {
-            $stallQuery->whereHas('establishment', fn ($q) => $q->where('name', $establishmentName));
-        }
+        return Cache::remember($key, self::CACHE_TTL, function () use ($establishmentName) {
+            $stallQuery = Stall::query();
 
-        $totalStalls = (int) (clone $stallQuery)->count();
-        $occupiedStalls = (int) (clone $stallQuery)->where('status', 'occupied')->count();
-        $vacantStalls = (int) (clone $stallQuery)->where('status', 'available')->count();
-        $maintenanceStalls = (int) (clone $stallQuery)->where('status', 'maintenance')->count();
-        $reservedStalls = (int) (clone $stallQuery)->where('status', 'reserved')->count();
+            if ($establishmentName && $establishmentName !== 'all') {
+                $stallQuery->whereHas('establishment', fn ($q) => $q->where('name', $establishmentName));
+            }
 
-        $usableStalls = max(1, $totalStalls - $maintenanceStalls);
-        $occupancyRate = $totalStalls > 0 ? round(($occupiedStalls / $totalStalls) * 100, 1) : 0.0;
+            $metrics = $stallQuery->selectRaw('
+                COUNT(*) as total_stalls,
+                SUM(CASE WHEN status = "occupied" THEN 1 ELSE 0 END) as occupied_stalls,
+                SUM(CASE WHEN status = "available" THEN 1 ELSE 0 END) as vacant_stalls,
+                SUM(CASE WHEN status = "maintenance" THEN 1 ELSE 0 END) as maintenance_stalls,
+                SUM(CASE WHEN status = "reserved" THEN 1 ELSE 0 END) as reserved_stalls
+            ')->first();
 
-        return [
-            'total_stalls' => $totalStalls,
-            'occupied_stalls' => $occupiedStalls,
-            'vacant_stalls' => $vacantStalls,
-            'maintenance_stalls' => $maintenanceStalls,
-            'reserved_stalls' => $reservedStalls,
-            'occupancy_rate' => $occupancyRate,
-        ];
+            $totalStalls = (int) ($metrics?->total_stalls ?? 0);
+            $occupiedStalls = (int) ($metrics?->occupied_stalls ?? 0);
+            $vacantStalls = (int) ($metrics?->vacant_stalls ?? 0);
+            $maintenanceStalls = (int) ($metrics?->maintenance_stalls ?? 0);
+            $reservedStalls = (int) ($metrics?->reserved_stalls ?? 0);
+
+            $occupancyRate = $totalStalls > 0 ? round(($occupiedStalls / $totalStalls) * 100, 1) : 0.0;
+
+            return [
+                'total_stalls' => $totalStalls,
+                'occupied_stalls' => $occupiedStalls,
+                'vacant_stalls' => $vacantStalls,
+                'maintenance_stalls' => $maintenanceStalls,
+                'reserved_stalls' => $reservedStalls,
+                'occupancy_rate' => $occupancyRate,
+            ];
+        });
     }
 
     /**
@@ -283,43 +396,61 @@ class MarketAnalyticsService
      */
     public function getDelinquentAccounts(int $limit = 10): array
     {
-        return RentalBill::with([
-            'rental.vendor',
-            'rental.stall.section',
-            'rental.stall.establishment',
-        ])
-            ->whereIn('status', ['overdue', 'partial', 'pending'])
-            ->where('due_date', '<', now()->toDateString())
-            ->get()
-            ->groupBy('rental_id')
-            ->map(function ($bills) {
-                $firstBill = $bills->first();
-                $rental = $firstBill?->rental;
-                $vendor = $rental?->vendor;
-                $stall = $rental?->stall;
+        $v = $this->getCacheVersion();
+        $key = "market_analytics_v{$v}_delinquent_{$limit}";
 
-                $totalBalance = $bills->sum(fn ($b) => (float) ($b->amount_due - $b->amount_paid));
-                $oldestDueDate = $bills->min('due_date');
-                $daysOverdue = $oldestDueDate ? Carbon::parse($oldestDueDate)->diffInDays(now()) : 0;
+        return Cache::remember($key, self::CACHE_TTL, function () use ($limit) {
+            $topRentalIds = RentalBill::query()
+                ->whereIn('status', ['overdue', 'partial', 'pending'])
+                ->where('due_date', '<', now()->toDateString())
+                ->groupBy('rental_id')
+                ->selectRaw('rental_id, SUM(amount_due - amount_paid) as total_balance')
+                ->orderByDesc('total_balance')
+                ->limit($limit)
+                ->pluck('rental_id');
 
-                return [
-                    'rental_id' => $rental?->rental_id,
-                    'vendor_id' => $vendor?->vendor_id,
-                    'vendor_name' => $vendor ? $vendor->first_name.' '.$vendor->last_name : 'N/A',
-                    'contact_number' => $vendor?->contact_number ?? 'N/A',
-                    'stall_number' => $stall?->stall_number ?? 'N/A',
-                    'section_name' => $stall?->section?->section_name ?? 'N/A',
-                    'establishment_name' => $stall?->establishment?->name ?? 'N/A',
-                    'overdue_bills_count' => $bills->count(),
-                    'oldest_due_date' => $oldestDueDate ? Carbon::parse($oldestDueDate)->format('M d, Y') : 'N/A',
-                    'days_overdue' => (int) $daysOverdue,
-                    'total_overdue_amount' => (float) $totalBalance,
-                ];
-            })
-            ->sortByDesc('total_overdue_amount')
-            ->take($limit)
-            ->values()
-            ->toArray();
+            if ($topRentalIds->isEmpty()) {
+                return [];
+            }
+
+            return RentalBill::with([
+                'rental.vendor',
+                'rental.stall.section',
+                'rental.stall.establishment',
+            ])
+                ->whereIn('rental_id', $topRentalIds)
+                ->whereIn('status', ['overdue', 'partial', 'pending'])
+                ->where('due_date', '<', now()->toDateString())
+                ->get()
+                ->groupBy('rental_id')
+                ->map(function ($bills) {
+                    $firstBill = $bills->first();
+                    $rental = $firstBill?->rental;
+                    $vendor = $rental?->vendor;
+                    $stall = $rental?->stall;
+
+                    $totalBalance = $bills->sum(fn ($b) => (float) ($b->amount_due - $b->amount_paid));
+                    $oldestDueDate = $bills->min('due_date');
+                    $daysOverdue = $oldestDueDate ? Carbon::parse($oldestDueDate)->diffInDays(now()) : 0;
+
+                    return [
+                        'rental_id' => $rental?->rental_id,
+                        'vendor_id' => $vendor?->vendor_id,
+                        'vendor_name' => $vendor ? $vendor->first_name.' '.$vendor->last_name : 'N/A',
+                        'contact_number' => $vendor?->contact_number ?? 'N/A',
+                        'stall_number' => $stall?->stall_number ?? 'N/A',
+                        'section_name' => $stall?->section?->section_name ?? 'N/A',
+                        'establishment_name' => $stall?->establishment?->name ?? 'N/A',
+                        'overdue_bills_count' => $bills->count(),
+                        'oldest_due_date' => $oldestDueDate ? Carbon::parse($oldestDueDate)->format('M d, Y') : 'N/A',
+                        'days_overdue' => (int) $daysOverdue,
+                        'total_overdue_amount' => (float) $totalBalance,
+                    ];
+                })
+                ->sortByDesc('total_overdue_amount')
+                ->values()
+                ->toArray();
+        });
     }
 
     /**
@@ -329,33 +460,39 @@ class MarketAnalyticsService
      */
     public function getRecentCollections(int $limit = 10): array
     {
-        return RentalPayment::with([
-            'rental.vendor',
-            'rental.stall.section',
-            'recordedBy.staff',
-        ])
-            ->where('status', '!=', RentalPaymentStatus::VOIDED)
-            ->whereNull('voided_at')
-            ->latest('payment_date')
-            ->take($limit)
-            ->get()
-            ->map(function ($payment) {
-                $rental = $payment->rental;
-                $vendor = $rental?->vendor;
-                $collector = $payment->recordedBy?->staff;
+        $v = $this->getCacheVersion();
+        $key = "market_analytics_v{$v}_recent_collections_{$limit}";
 
-                return [
-                    'payment_id' => $payment->payment_id,
-                    'or_number' => $payment->or_number ?? 'N/A',
-                    'payment_tracking_number' => $payment->payment_tracking_number ?? 'N/A',
-                    'vendor_name' => $vendor ? $vendor->first_name.' '.$vendor->last_name : 'N/A',
-                    'stall_number' => $rental?->stall?->stall_number ?? 'N/A',
-                    'amount' => (float) $payment->amount,
-                    'payment_method' => $payment->payment_method ?? 'Cash',
-                    'payment_date' => $payment->payment_date ? Carbon::parse($payment->payment_date)->format('M d, Y') : $payment->created_at->format('M d, Y'),
-                    'collector_name' => $collector ? $collector->first_name.' '.$collector->last_name : ($payment->recordedBy?->username ?? 'System'),
-                ];
-            })
-            ->toArray();
+        return Cache::remember($key, self::CACHE_TTL, function () use ($limit) {
+            return RentalPayment::with([
+                'rental.vendor',
+                'rental.stall.section',
+                'recordedBy.staff',
+            ])
+                ->where('status', '!=', RentalPaymentStatus::VOIDED)
+                ->whereNull('voided_at')
+                ->latest('payment_date')
+                ->take($limit)
+                ->get()
+                ->map(function ($payment) {
+                    $rental = $payment->rental;
+                    $vendor = $rental?->vendor;
+                    $collector = $payment->recordedBy?->staff;
+
+                    return [
+                        'payment_id' => $payment->payment_id,
+                        'or_number' => $payment->or_number ?? 'N/A',
+                        'payment_tracking_number' => $payment->payment_tracking_number ?? 'N/A',
+                        'vendor_name' => $vendor ? $vendor->first_name.' '.$vendor->last_name : 'N/A',
+                        'stall_number' => $rental?->stall?->stall_number ?? 'N/A',
+                        'amount' => (float) $payment->amount,
+                        'payment_method' => $payment->payment_method ?? 'Cash',
+                        'payment_date' => $payment->payment_date ? Carbon::parse($payment->payment_date)->format('M d, Y') : $payment->created_at->format('M d, Y'),
+                        'collector_name' => $collector ? $collector->first_name.' '.$collector->last_name : ($payment->recordedBy?->username ?? 'System'),
+                    ];
+                })
+                ->toArray();
+        });
     }
 }
+

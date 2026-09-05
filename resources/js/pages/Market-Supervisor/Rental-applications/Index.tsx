@@ -179,14 +179,18 @@ function RentalApplicationsIndex() {
         notes?: string,
     ) => {
         const targetId = application.application_id;
-        const newStatus = checked ? 'approved' : 'pending';
+        const newStatus = checked ? 'approved' : 'cancelled';
 
-        // 1. Instant Optimistic UI update: switch turns green immediately
+        // 1. Instant Optimistic UI update: switch turns green on approve, or cancelled/revoked on revoke
         const prevApplications = [...applications];
         setApplications((prev) =>
             prev.map((app) =>
                 app.application_id === targetId
-                    ? { ...app, application_status: newStatus }
+                    ? {
+                          ...app,
+                          application_status: newStatus,
+                          rejection_reason: !checked ? notes : app.rejection_reason,
+                      }
                     : app,
             ),
         );
@@ -203,6 +207,10 @@ function RentalApplicationsIndex() {
             if (notes) {
                 requestData.notes = notes;
             }
+        } else {
+            requestData.rejection_reason =
+                notes || 'Application approval was revoked by the Market Supervisor.';
+            requestData.notes = notes;
         }
 
         // Send notification to vendor when application is approved (only if actually approved)
@@ -242,7 +250,7 @@ function RentalApplicationsIndex() {
                             );
                     }
                     toast.success(
-                        `Application ${newStatus === 'approved' ? 'approved' : 'set to pending'}`,
+                        `Application ${newStatus === 'approved' ? 'approved' : 'revoked successfully'}`,
                     );
                     router.reload({ only: ['navigationBadges'] });
                 },

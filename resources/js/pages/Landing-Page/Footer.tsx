@@ -68,6 +68,7 @@ export default function Footer() {
                             <li>
                                 <Link
                                     href={login().url}
+                                    prefetch
                                     className="transition-colors hover:text-blue-400"
                                 >
                                     Vendor Portal Login

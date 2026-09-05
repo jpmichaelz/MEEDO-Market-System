@@ -2,25 +2,17 @@ import { router } from '@inertiajs/react';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import {
+    BALINGASAG_BARANGAYS,
+    DEFAULT_REGIONS,
     fetchBarangays,
     fetchCitiesMunicipalities,
     fetchProvinces,
     fetchRegions,
+    MISAMIS_ORIENTAL_CITIES,
+    REGION_10_PROVINCES,
     type LocationItem,
 } from '@/data/locations';
 import { useStepValidation } from './useStepValidation';
-
-const DEFAULT_REGIONS: LocationItem[] = [
-    { code: '100000000', name: 'Northern Mindanao (Region X)' },
-];
-
-const DEFAULT_PROVINCES: LocationItem[] = [
-    { code: '104300000', name: 'Misamis Oriental' },
-];
-
-const DEFAULT_CITIES: LocationItem[] = [
-    { code: '104302000', name: 'Balingasag' },
-];
 
 export function useRegisterForm() {
     const {
@@ -41,15 +33,15 @@ export function useRegisterForm() {
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [processing, setProcessing] = useState(false);
-    // Pre-seed location state with Balingasag, Misamis Oriental (Region X) defaults
+    // Pre-seed location state with Balingasag, Misamis Oriental (Region X) defaults for 0ms initial load
     const [selectedRegion, setSelectedRegion] = useState('100000000');
     const [selectedProvince, setSelectedProvince] = useState('104300000');
     const [selectedCity, setSelectedCity] = useState('104302000');
     const [selectedBarangay, setSelectedBarangay] = useState('');
     const [regions, setRegions] = useState<LocationItem[]>(DEFAULT_REGIONS);
-    const [provinces, setProvinces] = useState<LocationItem[]>(DEFAULT_PROVINCES);
-    const [cities, setCities] = useState<LocationItem[]>(DEFAULT_CITIES);
-    const [barangays, setBarangays] = useState<LocationItem[]>([]);
+    const [provinces, setProvinces] = useState<LocationItem[]>(REGION_10_PROVINCES);
+    const [cities, setCities] = useState<LocationItem[]>(MISAMIS_ORIENTAL_CITIES);
+    const [barangays, setBarangays] = useState<LocationItem[]>(BALINGASAG_BARANGAYS);
     const [isLoadingLocations, setIsLoadingLocations] = useState(false);
 
     // LOI File State
@@ -105,114 +97,94 @@ export function useRegisterForm() {
         });
     };
 
-    // Preload location dropdowns with defaults (Region X -> Misamis Oriental -> Balingasag) on mount
-    useEffect(() => {
-        setIsLoadingLocations(true);
+    // Location change handlers - directly fetch with automatic in-memory deduplication & cache
+    const handleRegionChange = async (code: string) => {
+        setSelectedRegion(code);
+        setSelectedProvince('');
+        setSelectedCity('');
+        setSelectedBarangay('');
+        setProvinces([]);
+        setCities([]);
+        setBarangays([]);
 
-        Promise.all([
-            fetchRegions(),
-            fetchProvinces('100000000'),
-            fetchCitiesMunicipalities('104300000'),
-            fetchBarangays('104302000'),
-        ])
-            .then(([regList, provList, cityList, brgyList]) => {
-                if (regList && regList.length > 0) setRegions(regList);
-                if (provList && provList.length > 0) setProvinces(provList);
-                if (cityList && cityList.length > 0) {
+        if (!code) return;
+        setIsLoadingLocations(true);
+        try {
+            const res = await fetchProvinces(code);
+            setProvinces(res);
+            if (res.length > 0) {
+                const misOr = res.find((p) =>
+                    p.name.toLowerCase().includes('misamis oriental'),
+                );
+                if (misOr) {
+                    setSelectedProvince(misOr.code);
+                    const cityList = await fetchCitiesMunicipalities(misOr.code);
                     setCities(cityList);
                     const balingasag = cityList.find((c) =>
                         c.name.toLowerCase().includes('balingasag'),
                     );
                     if (balingasag) {
                         setSelectedCity(balingasag.code);
+                        const brgyList = await fetchBarangays(balingasag.code);
+                        setBarangays(brgyList);
                     }
                 }
-                if (brgyList && brgyList.length > 0) {
-                    setBarangays(brgyList);
-                }
-            })
-            .catch((err) => console.error('Failed to load locations:', err))
-            .finally(() => setIsLoadingLocations(false));
-    }, []);
-
-    // Fetch provinces when region changes dynamically
-    useEffect(() => {
-        if (!selectedRegion) {
-            setProvinces([]);
-            setCities([]);
-            setBarangays([]);
-            return;
+            }
+        } catch (err) {
+            console.error('Failed to load provinces:', err);
+        } finally {
+            setIsLoadingLocations(false);
         }
-        if (selectedRegion === '100000000' && provinces.length > 1) return;
-
-        fetchProvinces(selectedRegion)
-            .then((res) => {
-                setProvinces(res);
-                if (res.length > 0) {
-                    const misOr = res.find((p) =>
-                        p.name.toLowerCase().includes('misamis oriental'),
-                    );
-                    if (misOr) {
-                        setSelectedProvince(misOr.code);
-                    }
-                }
-            })
-            .catch((err) => console.error('Failed to load provinces:', err));
-    }, [selectedRegion, provinces.length]);
-
-    // Fetch cities/municipalities when province changes dynamically
-    useEffect(() => {
-        if (!selectedProvince) {
-            setCities([]);
-            setBarangays([]);
-            return;
-        }
-        if (selectedProvince === '104300000' && cities.length > 1) return;
-
-        fetchCitiesMunicipalities(selectedProvince)
-            .then((res) => {
-                setCities(res);
-                const balingasag = res.find((c) =>
-                    c.name.toLowerCase().includes('balingasag'),
-                );
-                if (balingasag) {
-                    setSelectedCity(balingasag.code);
-                } else if (res.length > 0) {
-                    setSelectedCity(res[0].code);
-                }
-            })
-            .catch((err) => console.error('Failed to load cities:', err));
-    }, [selectedProvince, cities.length]);
-
-    // Fetch barangays when city changes dynamically
-    useEffect(() => {
-        if (!selectedCity) {
-            setBarangays([]);
-            return;
-        }
-        if (selectedCity === '104302000' && barangays.length > 0) return;
-
-        fetchBarangays(selectedCity)
-            .then(setBarangays)
-            .catch((err) => console.error('Failed to load barangays:', err));
-    }, [selectedCity, barangays.length]);
-
-    // Location change handlers
-    const handleRegionChange = (code: string) => {
-        setSelectedRegion(code);
-        setSelectedProvince('');
-        setSelectedCity('');
-        setSelectedBarangay('');
     };
-    const handleProvinceChange = (code: string) => {
+
+    const handleProvinceChange = async (code: string) => {
         setSelectedProvince(code);
         setSelectedCity('');
         setSelectedBarangay('');
+        setCities([]);
+        setBarangays([]);
+
+        if (!code) return;
+        setIsLoadingLocations(true);
+        try {
+            const res = await fetchCitiesMunicipalities(code);
+            setCities(res);
+            const balingasag = res.find((c) =>
+                c.name.toLowerCase().includes('balingasag'),
+            );
+            if (balingasag) {
+                setSelectedCity(balingasag.code);
+                const brgyList = await fetchBarangays(balingasag.code);
+                setBarangays(brgyList);
+            } else if (res.length > 0) {
+                setSelectedCity(res[0].code);
+                const brgyList = await fetchBarangays(res[0].code);
+                setBarangays(brgyList);
+            }
+        } catch (err) {
+            console.error('Failed to load cities:', err);
+        } finally {
+            setIsLoadingLocations(false);
+        }
     };
-    const handleCityChange = (code: string) => {
+
+    const handleCityChange = async (code: string) => {
         setSelectedCity(code);
         setSelectedBarangay('');
+        setBarangays([]);
+
+        if (!code) return;
+        setIsLoadingLocations(true);
+        try {
+            const res = await fetchBarangays(code);
+            setBarangays(res);
+        } catch (err) {
+            console.error('Failed to load barangays:', err);
+        } finally {
+            setIsLoadingLocations(false);
+        }
     };
+
     const handleBarangayChange = (code: string) => setSelectedBarangay(code);
 
     const completeAddress = useCallback(() => {

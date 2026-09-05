@@ -1,4 +1,5 @@
 import {
+    AlertTriangle,
     Banknote,
     Building2,
     Calendar,
@@ -32,7 +33,22 @@ interface ViewModalProps {
     onClose: () => void;
 }
 
-function StatusPill({ status }: { status?: string }) {
+function StatusPill({
+    status,
+    isPendingSecurityDeposit,
+}: {
+    status?: string;
+    isPendingSecurityDeposit?: boolean;
+}) {
+    if (isPendingSecurityDeposit) {
+        return (
+            <span className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold bg-amber-100 text-amber-900 dark:bg-amber-950/80 dark:text-amber-300 border-amber-300 dark:border-amber-700 shadow-2xs">
+                <AlertTriangle className="h-3 w-3 text-amber-600 dark:text-amber-400 shrink-0" />
+                Action Required: Deposit Due
+            </span>
+        );
+    }
+
     const s = (status ?? 'pending').toLowerCase();
     const cfg = {
         completed: {
@@ -211,18 +227,22 @@ export default function ViewModal({
     };
 
     const statusCardClass =
-        status === 'completed'
-            ? 'bg-emerald-50/80 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-900/60'
-            : status === 'overdue'
-              ? 'bg-red-50/80 border-red-200 dark:bg-red-950/20 dark:border-red-900/60'
-              : 'bg-amber-50/80 border-amber-200 dark:bg-amber-950/20 dark:border-amber-900/60';
+        payment?.isPendingSecurityDeposit
+            ? 'bg-amber-50/90 border-amber-300 dark:bg-amber-950/30 dark:border-amber-800/80'
+            : status === 'completed'
+              ? 'bg-emerald-50/80 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-900/60'
+              : status === 'overdue'
+                ? 'bg-red-50/80 border-red-200 dark:bg-red-950/20 dark:border-red-900/60'
+                : 'bg-amber-50/80 border-amber-200 dark:bg-amber-950/20 dark:border-amber-900/60';
 
     const statusIconClass =
-        status === 'completed'
-            ? 'text-emerald-600 dark:text-emerald-400'
-            : status === 'overdue'
-              ? 'text-red-600 dark:text-red-400'
-              : 'text-amber-600 dark:text-amber-400';
+        payment?.isPendingSecurityDeposit
+            ? 'text-amber-600 dark:text-amber-400'
+            : status === 'completed'
+              ? 'text-emerald-600 dark:text-emerald-400'
+              : status === 'overdue'
+                ? 'text-red-600 dark:text-red-400'
+                : 'text-amber-600 dark:text-amber-400';
 
     return (
         <Dialog open={isOpen} onOpenChange={resetOnClose}>
@@ -258,7 +278,12 @@ export default function ViewModal({
                                     {fullName || 'Payment Details'}
                                 </DialogTitle>
                                 <div className="shrink-0">
-                                    <StatusPill status={status} />
+                                    <StatusPill
+                                        status={status}
+                                        isPendingSecurityDeposit={
+                                            payment?.isPendingSecurityDeposit
+                                        }
+                                    />
                                 </div>
                             </div>
                         </div>
@@ -300,6 +325,30 @@ export default function ViewModal({
                     {/* ═══ TAB 1: Overview ═══ */}
                     {activeTab === 'overview' && (
                         <div className="space-y-4">
+                            {/* Action Required: Pending Security Deposit Banner */}
+                            {payment?.isPendingSecurityDeposit && (
+                                <div className="rounded-xl border border-amber-300 dark:border-amber-800/80 bg-amber-50/90 dark:bg-amber-950/40 p-3.5 flex items-start gap-3 shadow-2xs">
+                                    <div className="p-2 rounded-lg bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30 shrink-0 mt-0.5">
+                                        <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <div className="flex items-center gap-2 flex-wrap">
+                                            <h4 className="text-xs sm:text-sm font-bold text-amber-950 dark:text-amber-100">
+                                                Action Required: Initial Security Deposit Pending
+                                            </h4>
+                                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-600 text-white shadow-2xs">
+                                                {payment.daysRemaining !== undefined
+                                                    ? `${payment.daysRemaining} days remaining`
+                                                    : '5-day deadline'}
+                                            </span>
+                                        </div>
+                                        <p className="text-xs text-amber-900/80 dark:text-amber-300/90 mt-1 leading-relaxed">
+                                            This is a newly approved vendor tenancy. The 1-month advance security deposit ({formatCurrency(payment.amount, 'PHP')}) must be recorded before the vendor can activate their stall and commence operations.
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
+
                             {/* Financial Hero Summary Card */}
                             <div className="bg-white dark:bg-[#11141F] rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-3">
                                 <div className="flex items-center justify-between">
@@ -440,10 +489,19 @@ export default function ViewModal({
                                             Status Overview
                                         </span>
                                     </div>
-                                    <StatusPill status={status} />
+                                    <StatusPill
+                                        status={status}
+                                        isPendingSecurityDeposit={
+                                            payment?.isPendingSecurityDeposit
+                                        }
+                                    />
                                 </div>
 
-                                {status === 'completed' && (
+                                {payment?.isPendingSecurityDeposit ? (
+                                    <p className="text-xs text-amber-900 dark:text-amber-200 leading-relaxed font-medium">
+                                        1-month advance security deposit is required for this newly assigned stall. Collection must be recorded within 5 days to activate stall access.
+                                    </p>
+                                ) : status === 'completed' ? (
                                     <p className="text-xs text-emerald-800 dark:text-emerald-300 leading-relaxed">
                                         Payment has been recorded successfully
                                         by{' '}
@@ -453,7 +511,7 @@ export default function ViewModal({
                                         </span>
                                         . No outstanding balance remaining.
                                     </p>
-                                )}
+                                ) : null}
 
                                 {status === 'partial' && (
                                     <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">

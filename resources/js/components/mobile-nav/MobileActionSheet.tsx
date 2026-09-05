@@ -51,7 +51,9 @@ export function MobileActionSheet({
     title = 'Menu & Account',
     sections = [],
 }: MobileActionSheetProps) {
-    const { auth } = usePage<SharedData>().props;
+    const page = usePage<SharedData>();
+    const { auth } = page.props;
+    const currentUrl = page.url || '';
     const user = auth?.user;
     const getInitials = useInitials();
     const { appearance, updateAppearance } = useAppearance();
@@ -153,15 +155,29 @@ export function MobileActionSheet({
                             <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800/80 bg-white/70 dark:bg-slate-900/60">
                                 {section.items.map((item) => {
                                     const Icon = item.icon;
+                                    const isItemActive =
+                                        currentUrl === item.href ||
+                                        (item.href !== '/' &&
+                                            currentUrl.startsWith(item.href));
                                     return (
                                         <Link
                                             key={item.label}
                                             href={item.href}
                                             onClick={handleLinkClick}
-                                            className="flex items-center justify-between p-3 text-slate-700 dark:text-slate-200 hover:bg-blue-50/60 dark:hover:bg-blue-950/40 hover:text-blue-600 dark:hover:text-blue-400 transition-colors min-h-[44px]"
+                                            className={`flex items-center justify-between p-3 transition-colors min-h-[44px] ${
+                                                isItemActive
+                                                    ? 'bg-blue-50/90 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-semibold'
+                                                    : 'text-slate-700 dark:text-slate-200 hover:bg-blue-50/60 dark:hover:bg-blue-950/40 hover:text-blue-600 dark:hover:text-blue-400'
+                                            }`}
                                         >
                                             <div className="flex items-center gap-3 min-w-0">
-                                                <div className="size-8 rounded-xl bg-blue-100/70 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                                                <div
+                                                    className={`size-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                                                        isItemActive
+                                                            ? 'bg-blue-600 text-white shadow-xs'
+                                                            : 'bg-blue-100/70 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400'
+                                                    }`}
+                                                >
                                                     <Icon className="size-4" />
                                                 </div>
                                                 <div className="flex flex-col min-w-0">
@@ -169,7 +185,13 @@ export function MobileActionSheet({
                                                         {item.label}
                                                     </span>
                                                     {item.description && (
-                                                        <span className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                                                        <span
+                                                            className={`text-[10px] truncate ${
+                                                                isItemActive
+                                                                    ? 'text-blue-600/80 dark:text-blue-300 font-medium'
+                                                                    : 'text-slate-500 dark:text-slate-400'
+                                                            }`}
+                                                        >
                                                             {item.description}
                                                         </span>
                                                     )}

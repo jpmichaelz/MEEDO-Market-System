@@ -201,9 +201,13 @@ export function ApplicationStatusCard({
                 applicationStatus === 'cancelled') && (
                 <div className="mt-2.5">
                     <p className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 mb-1">
-                        {rejectionReason?.toLowerCase().includes('raffle')
-                            ? 'Raffle Selection Outcome'
-                            : 'Reason for Cancellation / Rejection'}
+                        {(() => {
+                            const reasonLower = (rejectionReason || '').toLowerCase();
+                            if (reasonLower.includes('raffle')) return 'Raffle Selection Outcome';
+                            if (reasonLower.includes('another applicant was selected') || reasonLower.includes('not selected')) return 'Stall Selection Outcome';
+                            if (applicationStatus === 'cancelled') return 'Reason for Revocation';
+                            return 'Reason for Rejection';
+                        })()}
                     </p>
                     <p className="text-xs text-rose-700 dark:text-rose-300 bg-white/70 dark:bg-rose-950/30 rounded-lg p-2.5 border border-rose-200/70 dark:border-rose-900/60">
                         {rejectionReason || 'No reason provided'}

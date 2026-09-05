@@ -1,3 +1,12 @@
+import {
+    BALINGASAG_BARANGAYS,
+    fetchBarangays,
+    fetchCitiesMunicipalities,
+    MISAMIS_ORIENTAL_CITIES,
+    REGION_10_PROVINCES,
+    type LocationItem,
+} from '@/data/locations';
+import type { LoiFormData, LoiPageProps } from '@/types/loi-types';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -11,13 +20,6 @@ import {
     User,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import {
-    fetchBarangays,
-    fetchCitiesMunicipalities,
-    fetchProvinces,
-    type LocationItem,
-} from '@/data/locations';
-import type { LoiFormData, LoiPageProps } from '@/types/loi-types';
 import { generateLoiBody, handlePrintAction } from './LoiHandler';
 import Step1UserDetails from './steps/Step1UserDetails';
 import Step2StallSelection from './steps/Step2StallSelection';
@@ -60,16 +62,20 @@ export default function LoiGenerator() {
         'pdf',
     );
 
-    // PSGC Location Selector State
+    // PSGC Location Selector State - pre-seeded for 0ms instant loading
     const [usePsgc, setUsePsgc] = useState(true);
     const [selectedProvince, setSelectedProvince] = useState('104300000'); // Misamis Oriental
-    const [selectedCity, setSelectedCity] = useState('');
+    const [selectedCity, setSelectedCity] = useState('104302000'); // Balingasag
     const [selectedBarangay, setSelectedBarangay] = useState('');
     const [streetDetail, setStreetDetail] = useState('');
 
-    const [provinces, setProvinces] = useState<LocationItem[]>([]);
-    const [cities, setCities] = useState<LocationItem[]>([]);
-    const [barangays, setBarangays] = useState<LocationItem[]>([]);
+    const [provinces, setProvinces] =
+        useState<LocationItem[]>(REGION_10_PROVINCES);
+    const [cities, setCities] = useState<LocationItem[]>(
+        MISAMIS_ORIENTAL_CITIES,
+    );
+    const [barangays, setBarangays] =
+        useState<LocationItem[]>(BALINGASAG_BARANGAYS);
     const [isLoadingLocations, setIsLoadingLocations] = useState(false);
 
     const { data, setData } = useForm<LoiFormData>({
@@ -80,16 +86,15 @@ export default function LoiGenerator() {
         section: sections.length > 0 ? sections[0].section_name : '',
     });
 
-    // Fetch provinces & default to Region 10
+    // Fetch cities for selected province when changed
     useEffect(() => {
-        fetchProvinces('100000000')
-            .then(setProvinces)
-            .catch(() => {});
-    }, []);
+        if (!selectedProvince) {
+            setCities([]);
+            setBarangays([]);
+            return;
+        }
+        if (selectedProvince === '104300000' && cities.length > 1) return;
 
-    // Fetch cities for selected province
-    useEffect(() => {
-        if (!selectedProvince) return;
         setIsLoadingLocations(true);
         fetchCitiesMunicipalities(selectedProvince)
             .then((res) => {
@@ -105,20 +110,22 @@ export default function LoiGenerator() {
             })
             .catch(() => {})
             .finally(() => setIsLoadingLocations(false));
-    }, [selectedProvince]);
+    }, [selectedProvince, cities.length]);
 
-    // Fetch barangays for selected city
+    // Fetch barangays for selected city when changed
     useEffect(() => {
         if (!selectedCity) {
             setBarangays([]);
             return;
         }
+        if (selectedCity === '104302000' && barangays.length > 0) return;
+
         setIsLoadingLocations(true);
         fetchBarangays(selectedCity)
             .then(setBarangays)
             .catch(() => {})
             .finally(() => setIsLoadingLocations(false));
-    }, [selectedCity]);
+    }, [selectedCity, barangays.length]);
 
     // Auto-update address when PSGC fields change
     useEffect(() => {
@@ -195,6 +202,7 @@ export default function LoiGenerator() {
                 <div className="flex items-center justify-between">
                     <Link
                         href="/"
+                        prefetch
                         className="inline-flex items-center gap-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300/80 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 shadow-2xs transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600 min-h-[38px]"
                     >
                         <ArrowLeft className="h-4 w-4 text-slate-500" />
@@ -203,7 +211,11 @@ export default function LoiGenerator() {
 
                     {/* Mobile Step Badge */}
                     <div className="lg:hidden text-xs font-semibold text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-full shadow-2xs">
-                        Step <span className="text-blue-600 font-bold">{currentStep}</span> of {STEPS.length}
+                        Step{' '}
+                        <span className="text-blue-600 font-bold">
+                            {currentStep}
+                        </span>{' '}
+                        of {STEPS.length}
                     </div>
                 </div>
 
@@ -218,7 +230,8 @@ export default function LoiGenerator() {
                             Create Stall Application Letter
                         </h1>
                         <p className="text-xs sm:text-sm text-blue-100 max-w-2xl leading-snug">
-                            Fill out the required information to generate and download your official Letter of Intent.
+                            Fill out the required information to generate and
+                            download your official Letter of Intent.
                         </p>
                     </div>
                 </div>
@@ -236,7 +249,8 @@ export default function LoiGenerator() {
                                     key={step.id}
                                     type="button"
                                     onClick={() => {
-                                        if (isCompleted) setCurrentStep(step.id);
+                                        if (isCompleted)
+                                            setCurrentStep(step.id);
                                     }}
                                     disabled={!isCompleted && !isActive}
                                     className={`flex items-center justify-center gap-1.5 py-2 px-1.5 rounded-lg border text-center transition-all ${
@@ -278,7 +292,10 @@ export default function LoiGenerator() {
                         <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-1">
                             Application Steps
                         </h2>
-                        <nav aria-label="Progress Stepper" className="flex flex-col gap-2.5">
+                        <nav
+                            aria-label="Progress Stepper"
+                            className="flex flex-col gap-2.5"
+                        >
                             {STEPS.map((step) => {
                                 const Icon = step.icon;
                                 const isActive = currentStep === step.id;
@@ -289,7 +306,8 @@ export default function LoiGenerator() {
                                         key={step.id}
                                         type="button"
                                         onClick={() => {
-                                            if (isCompleted) setCurrentStep(step.id);
+                                            if (isCompleted)
+                                                setCurrentStep(step.id);
                                         }}
                                         disabled={!isCompleted && !isActive}
                                         className={`relative flex items-center text-left gap-3 p-3 rounded-lg border transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600 ${

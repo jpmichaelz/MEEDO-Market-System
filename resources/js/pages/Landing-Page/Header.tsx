@@ -136,6 +136,7 @@ export default function Header() {
                             {/* Login - Secondary */}
                             <Link
                                 href={login().url}
+                                prefetch={['mount', 'hover']}
                                 className={`inline-flex items-center whitespace-nowrap rounded-lg border border-slate-300 bg-card font-medium text-slate-700 transition-all duration-300 hover:border-blue-500 hover:text-blue-600 hover:shadow-sm ${
                                     scrolled
                                         ? 'px-3 py-1.5 text-xs'
@@ -153,6 +154,7 @@ export default function Header() {
                             {/* Register - Primary CTA */}
                             <Link
                                 href={register().url}
+                                prefetch={['mount', 'hover']}
                                 className={`inline-flex items-center whitespace-nowrap rounded-lg bg-blue-600 font-medium text-white shadow-sm transition-all duration-300 hover:bg-blue-700 hover:shadow-md ${
                                     scrolled
                                         ? 'px-3 py-1.5 text-xs'
@@ -211,10 +213,7 @@ export default function Header() {
                     ))}
 
                     <div className="pt-4 space-y-3">
-                        <Link
-                            href="/policy"
-                            className="block py-2"
-                        >
+                        <Link href="/policy" className="block py-2">
                             Policies
                         </Link>
                         <Link
@@ -239,6 +238,7 @@ export default function Header() {
                                 {/* Login - Secondary */}
                                 <Link
                                     href={login().url}
+                                    prefetch="hover"
                                     className="inline-flex items-center rounded-lg border border-slate-300 bg-white font-medium text-slate-700 transition-all duration-300 hover:border-blue-500 hover:text-blue-600 hover:shadow-sm px-4 py-2 text-sm w-full justify-center"
                                 >
                                     <LogIn className="mr-2 h-4 w-4" />
@@ -248,6 +248,7 @@ export default function Header() {
                                 {/* Register - Primary CTA */}
                                 <Link
                                     href={register().url}
+                                    prefetch="hover"
                                     className="inline-flex items-center rounded-lg bg-blue-600 font-medium text-white shadow-sm transition-all duration-300 hover:bg-blue-700 hover:shadow-md px-4 py-2 text-sm w-full justify-center"
                                 >
                                     <UserPlus className="mr-2 h-4 w-4" />

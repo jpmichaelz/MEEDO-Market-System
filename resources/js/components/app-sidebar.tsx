@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { FileCheck, LayoutGrid, PhilippinePeso, Wrench } from 'lucide-react';
+import { FileCheck, History, LayoutGrid, PhilippinePeso, Wrench } from 'lucide-react';
 
 import type { MenuGroup, MenuItem } from '@/components/sidebar/menuConfig';
 import {
@@ -61,7 +61,7 @@ export function AppSidebar() {
                 {
                     label: 'Payment History',
                     href: PaymentHistory.index().url,
-                    icon: LayoutGrid,
+                    icon: History,
                 },
                 {
                     label: 'Maintenance',

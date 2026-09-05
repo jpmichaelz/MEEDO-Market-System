@@ -123,7 +123,31 @@ export default function RentalApplicationTableList({
                     <span>{formatFilipinoTime(String(value))}</span>
                     {app.rejection_reason &&
                         (app.application_status === 'rejected' ||
-                            app.application_status === 'cancelled') && (
+                            app.application_status === 'cancelled') && (() => {
+                            const reasonLower = (app.rejection_reason || '').toLowerCase();
+                            const isUnselected =
+                                reasonLower.includes('another applicant was selected') ||
+                                reasonLower.includes('not selected');
+                            const isRaffle = reasonLower.includes('raffle');
+                            const isRevoked = app.application_status === 'cancelled' && !isUnselected && !isRaffle;
+
+                            const buttonLabel = isRaffle
+                                ? 'Raffle Result'
+                                : isUnselected
+                                  ? 'Selection Outcome'
+                                  : isRevoked
+                                    ? 'View Revocation'
+                                    : 'View Reason';
+
+                            const dialogTitle = isRaffle
+                                ? 'Raffle Draw Outcome'
+                                : isUnselected
+                                  ? 'Stall Selection Outcome'
+                                  : isRevoked
+                                    ? 'Reason for Revocation'
+                                    : 'Reason for Rejection';
+
+                            return (
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                     <button
@@ -132,13 +156,7 @@ export default function RentalApplicationTableList({
                                         className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 hover:bg-rose-100/90 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200/90 dark:border-rose-900/60 transition-all duration-150 shadow-2xs hover:shadow-xs cursor-pointer group"
                                     >
                                         <MessageSquareText className="w-3 h-3 text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform shrink-0" />
-                                        <span>
-                                            {app.rejection_reason
-                                                .toLowerCase()
-                                                .includes('raffle')
-                                                ? 'Raffle Result'
-                                                : 'View Reason'}
-                                        </span>
+                                        <span>{buttonLabel}</span>
                                     </button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent
@@ -154,11 +172,7 @@ export default function RentalApplicationTableList({
                                         </div>
                                         <div className="flex-1 min-w-0 text-left">
                                             <h4 className="text-xs font-bold text-rose-900 dark:text-rose-200 leading-tight">
-                                                {app.rejection_reason
-                                                    .toLowerCase()
-                                                    .includes('raffle')
-                                                    ? 'Raffle Draw Outcome'
-                                                    : 'Reason for Cancellation / Rejection'}
+                                                {dialogTitle}
                                             </h4>
                                             <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
                                                 {app.rejection_reason}
@@ -167,7 +181,8 @@ export default function RentalApplicationTableList({
                                     </div>
                                 </DropdownMenuContent>
                             </DropdownMenu>
-                        )}
+                        );
+                    })()}
                 </div>
             ),
         },
@@ -206,27 +221,47 @@ export default function RentalApplicationTableList({
                 const isApproved = app.application_status === 'approved';
                 const isRejected = app.application_status === 'rejected';
                 const isCancelled = app.application_status === 'cancelled';
+                const reasonLower = (app.rejection_reason || '').toLowerCase();
                 const isRaffleLost =
+                    isCancelled && reasonLower.includes('raffle');
+                const isUnselected =
                     isCancelled &&
-                    app.rejection_reason?.toLowerCase().includes('raffle');
+                    (reasonLower.includes('another applicant was selected') ||
+                        reasonLower.includes('not selected'));
+                const isRevoked =
+                    isCancelled &&
+                    !isUnselected &&
+                    !isRaffleLost &&
+                    Boolean(app.rejection_reason);
+
+                let textColor = 'text-amber-600 dark:text-amber-400';
+                let labelText = app.application_status
+                    ? app.application_status.replace('_', ' ')
+                    : 'Pending';
+
+                if (isApproved) {
+                    textColor = 'text-emerald-600 dark:text-emerald-400';
+                    labelText = 'Approved';
+                } else if (isRejected) {
+                    textColor = 'text-rose-600 dark:text-rose-400';
+                    labelText = 'Rejected';
+                } else if (isRaffleLost) {
+                    textColor = 'text-purple-600 dark:text-purple-400';
+                    labelText = 'Lost Raffle';
+                } else if (isUnselected) {
+                    textColor = 'text-slate-600 dark:text-slate-400';
+                    labelText = 'Unselected';
+                } else if (isRevoked) {
+                    textColor = 'text-rose-600 dark:text-rose-400';
+                    labelText = 'Revoked';
+                } else if (isCancelled) {
+                    textColor = 'text-slate-600 dark:text-slate-400';
+                    labelText = 'Cancelled';
+                }
 
                 return (
-                    <span
-                        className={`text-xs font-medium ${
-                            isApproved
-                                ? 'text-emerald-600 dark:text-emerald-400'
-                                : isRejected
-                                  ? 'text-rose-600 dark:text-rose-400'
-                                  : isCancelled
-                                    ? 'text-slate-600 dark:text-slate-400'
-                                    : 'text-amber-600 dark:text-amber-400'
-                        }`}
-                    >
-                        {isRaffleLost
-                            ? 'Lost Raffle'
-                            : app.application_status
-                              ? app.application_status.replace('_', ' ')
-                              : 'Pending'}
+                    <span className={`text-xs font-medium ${textColor}`}>
+                        {labelText}
                     </span>
                 );
             },
@@ -437,10 +472,36 @@ export default function RentalApplicationTableList({
                     dotClass = 'bg-rose-500';
                     label = 'Rejected';
                 } else if (isCancelled) {
-                    badgeClass =
-                        'bg-slate-100 text-slate-700 border-slate-300/80 dark:bg-slate-900/60 dark:text-slate-400 dark:border-slate-800';
-                    dotClass = 'bg-slate-400';
-                    label = isRaffleLost ? 'Lost Raffle' : 'Cancelled';
+                    const reasonLower = (app.rejection_reason || '').toLowerCase();
+                    const isUnselected =
+                        reasonLower.includes('another applicant was selected') ||
+                        reasonLower.includes('not selected');
+                    const isRevoked =
+                        !isUnselected &&
+                        !isRaffleLost &&
+                        Boolean(app.rejection_reason);
+
+                    if (isRaffleLost) {
+                        badgeClass =
+                            'bg-purple-50 text-purple-700 border-purple-200/80 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-800/60';
+                        dotClass = 'bg-purple-500';
+                        label = 'Lost Raffle';
+                    } else if (isUnselected) {
+                        badgeClass =
+                            'bg-slate-100 text-slate-700 border-slate-300/80 dark:bg-slate-900/60 dark:text-slate-300 dark:border-slate-800';
+                        dotClass = 'bg-slate-400';
+                        label = 'Unselected';
+                    } else if (isRevoked) {
+                        badgeClass =
+                            'bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800/60';
+                        dotClass = 'bg-rose-500';
+                        label = 'Revoked';
+                    } else {
+                        badgeClass =
+                            'bg-slate-100 text-slate-700 border-slate-300/80 dark:bg-slate-900/60 dark:text-slate-400 dark:border-slate-800';
+                        dotClass = 'bg-slate-400';
+                        label = 'Cancelled';
+                    }
                 }
 
                 return (
@@ -459,7 +520,31 @@ export default function RentalApplicationTableList({
 
                         {app.rejection_reason &&
                             (app.application_status === 'rejected' ||
-                                app.application_status === 'cancelled') && (
+                                app.application_status === 'cancelled') && (() => {
+                                const reasonLower = (app.rejection_reason || '').toLowerCase();
+                                const isUnselected =
+                                    reasonLower.includes('another applicant was selected') ||
+                                    reasonLower.includes('not selected');
+                                const isRaffle = reasonLower.includes('raffle');
+                                const isRevoked = app.application_status === 'cancelled' && !isUnselected && !isRaffle;
+
+                                const buttonLabel = isRaffle
+                                    ? 'Raffle Result'
+                                    : isUnselected
+                                      ? 'Selection Outcome'
+                                      : isRevoked
+                                        ? 'View Revocation'
+                                        : 'View Reason';
+
+                                const dialogTitle = isRaffle
+                                    ? 'Raffle Draw Outcome'
+                                    : isUnselected
+                                      ? 'Stall Selection Outcome'
+                                      : isRevoked
+                                        ? 'Reason for Revocation'
+                                        : 'Reason for Rejection';
+
+                                return (
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
                                         <button
@@ -468,13 +553,7 @@ export default function RentalApplicationTableList({
                                             className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 hover:bg-rose-100/90 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200/90 dark:border-rose-900/60 transition-all duration-150 shadow-2xs hover:shadow-xs cursor-pointer group"
                                         >
                                             <MessageSquareText className="w-3 h-3 text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform shrink-0" />
-                                            <span>
-                                                {app.rejection_reason
-                                                    .toLowerCase()
-                                                    .includes('raffle')
-                                                    ? 'Raffle Result'
-                                                    : 'View Reason'}
-                                            </span>
+                                            <span>{buttonLabel}</span>
                                         </button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent
@@ -490,11 +569,7 @@ export default function RentalApplicationTableList({
                                             </div>
                                             <div className="flex-1 min-w-0 text-left">
                                                 <h4 className="text-xs font-bold text-rose-900 dark:text-rose-200 leading-tight">
-                                                    {app.rejection_reason
-                                                        .toLowerCase()
-                                                        .includes('raffle')
-                                                        ? 'Raffle Draw Outcome'
-                                                        : 'Reason for Cancellation / Rejection'}
+                                                    {dialogTitle}
                                                 </h4>
                                                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
                                                     {app.rejection_reason}
@@ -512,7 +587,8 @@ export default function RentalApplicationTableList({
                                         </div>
                                     </DropdownMenuContent>
                                 </DropdownMenu>
-                            )}
+                            );
+                        })()}
                     </div>
                 );
             },
@@ -520,6 +596,9 @@ export default function RentalApplicationTableList({
         {
             accessorKey: 'quick_approve',
             header: 'Quick Approve',
+            meta: {
+                className: 'w-[140px] px-1 py-1.5',
+            },
             cell: ({ row }) => {
                 const app = row.original;
                 const isProcessing = processingApplicationIds.includes(
@@ -557,10 +636,29 @@ export default function RentalApplicationTableList({
                     textClass = 'text-rose-700 dark:text-rose-300';
                     label = 'Rejected';
                 } else if (isCancelled) {
-                    pillClass =
-                        'bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800 opacity-70';
-                    textClass = 'text-slate-600 dark:text-slate-400';
-                    label = 'Cancelled';
+                    const reasonLower = (app.rejection_reason || '').toLowerCase();
+                    const isRaffleLost = reasonLower.includes('raffle');
+                    const isUnselected =
+                        reasonLower.includes('another applicant was selected') ||
+                        reasonLower.includes('not selected');
+                    const isRevoked =
+                        !isUnselected &&
+                        !isRaffleLost &&
+                        Boolean(app.rejection_reason);
+
+                    pillClass = isRevoked
+                        ? 'bg-rose-50/80 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/50 opacity-80'
+                        : 'bg-slate-100/80 dark:bg-slate-900/40 border-slate-300 dark:border-slate-800 opacity-70';
+                    textClass = isRevoked
+                        ? 'text-rose-700 dark:text-rose-300'
+                        : 'text-slate-700 dark:text-slate-400';
+                    label = isRaffleLost
+                        ? 'Lost Raffle'
+                        : isUnselected
+                          ? 'Unselected'
+                          : isRevoked
+                            ? 'Revoked'
+                            : 'Cancelled';
                 } else if (hasConflict) {
                     pillClass =
                         'bg-amber-50/80 dark:bg-amber-950/30 border-amber-300 dark:border-amber-700/60 opacity-80';
@@ -579,7 +677,7 @@ export default function RentalApplicationTableList({
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <div
-                                        className={`flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 rounded-full border transition-all duration-200 ${
+                                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border transition-all duration-200 ${
                                             isDisabled
                                                 ? 'cursor-not-allowed opacity-75'
                                                 : 'cursor-pointer'
@@ -599,11 +697,11 @@ export default function RentalApplicationTableList({
                                                     checked,
                                                 )
                                             }
-                                            className="data-[state=checked]:bg-emerald-600 data-[state=unchecked]:bg-amber-500 scale-75 sm:scale-80 cursor-pointer disabled:cursor-not-allowed transition-colors duration-200"
+                                            className="data-[state=checked]:bg-emerald-600 data-[state=unchecked]:bg-amber-500 scale-75 cursor-pointer disabled:cursor-not-allowed transition-colors duration-200"
                                         />
 
                                         <span
-                                            className={`text-[10px] sm:text-[11px] font-semibold transition-colors ${textClass}`}
+                                            className={`text-[11px] font-semibold transition-colors ${textClass}`}
                                         >
                                             {isProcessing
                                                 ? 'Updating...'
@@ -615,9 +713,9 @@ export default function RentalApplicationTableList({
                                     {isProcessing
                                         ? 'Synchronizing status with server...'
                                         : isCancelled
-                                          ? 'Cancelled / Lost in raffle - Cannot toggle approval'
+                                          ? (app.rejection_reason ? `Revoked / Cancelled: ${app.rejection_reason} (Vendor must re-apply)` : 'Cancelled / Lost in raffle - Cannot toggle approval')
                                           : isRejected
-                                            ? 'Rejected - Cannot toggle approval'
+                                            ? (app.rejection_reason ? `Rejected: ${app.rejection_reason}` : 'Rejected - Cannot toggle approval')
                                             : hasConflict
                                               ? 'Conflicting application - Must be resolved via raffle'
                                               : isUnderReview
@@ -635,6 +733,9 @@ export default function RentalApplicationTableList({
         {
             accessorKey: 'submitted_at',
             header: 'Submitted',
+            meta: {
+                className: 'w-[100px] px-1 py-1.5',
+            },
             cell: ({ row }) => {
                 const rawDate = row.getValue('submitted_at') as string;
                 if (!rawDate) return <span className="text-slate-400">—</span>;
@@ -668,19 +769,22 @@ export default function RentalApplicationTableList({
         {
             id: 'actions',
             header: 'Actions',
+            meta: {
+                className: 'w-[75px] px-1 py-1.5',
+            },
             cell: ({ row }) => {
                 const app = row.original;
 
                 return (
                     <TooltipProvider>
-                        <div className="flex justify-center items-center gap-1">
+                        <div className="flex justify-center items-center gap-0.5">
                             {/* View Details Button */}
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <Button
                                         variant="ghost"
                                         size="icon"
-                                        className="h-6.5 w-6.5 sm:h-7 sm:w-7 rounded-lg text-slate-600 dark:text-slate-300 group-hover:bg-white dark:group-hover:bg-zinc-800 group-hover:shadow-2xs group-hover:border-slate-200/80 dark:group-hover:border-zinc-700/80 hover:text-blue-600 hover:bg-blue-50 dark:hover:text-blue-300 dark:hover:bg-blue-950/50 transition-all duration-150 cursor-pointer active:scale-95 border border-transparent"
+                                        className="h-7 w-7 rounded-lg text-slate-600 dark:text-slate-300 hover:text-blue-600 hover:bg-blue-50 dark:hover:text-blue-300 dark:hover:bg-blue-950/50 transition-all duration-150 cursor-pointer active:scale-95"
                                         onClick={() =>
                                             handleViewApplication(app)
                                         }
@@ -700,7 +804,7 @@ export default function RentalApplicationTableList({
                                         <Button
                                             variant="ghost"
                                             size="icon"
-                                            className="h-6.5 w-6.5 sm:h-7 sm:w-7 rounded-lg text-slate-500 dark:text-slate-400 group-hover:bg-white dark:group-hover:bg-zinc-800 group-hover:shadow-2xs group-hover:border-slate-200/80 dark:group-hover:border-zinc-700/80 hover:text-rose-600 hover:bg-rose-50 dark:hover:text-rose-400 dark:hover:bg-rose-950/50 transition-all duration-150 cursor-pointer active:scale-95 border border-transparent disabled:opacity-40 disabled:cursor-not-allowed"
+                                            className="h-7 w-7 rounded-lg text-slate-500 dark:text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:text-rose-400 dark:hover:bg-rose-950/50 transition-all duration-150 cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
                                             onClick={() =>
                                                 handleRejectApplication(app)
                                             }

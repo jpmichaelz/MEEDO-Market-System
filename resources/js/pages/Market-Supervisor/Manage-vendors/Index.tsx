@@ -1,6 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import axios from 'axios';
-import { Download, FileUp, MoreHorizontal } from 'lucide-react';
+import { Download, FileSpreadsheet, FileUp, MoreHorizontal } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { route } from 'ziggy-js';
@@ -11,6 +11,8 @@ import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { LoadingStateOverlay } from '@/components/ui/loading';
@@ -314,6 +316,34 @@ function ManageVendors() {
         }
     };
 
+    const handleDownloadTemplate = async (format: 'xlsx' | 'csv') => {
+        setIsExporting(true);
+        try {
+            const response = await axios.get(
+                route('market-supervisor.walk-in.template', { format }),
+                {
+                    responseType: 'blob',
+                },
+            );
+
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            const fileName = `walk_in_vendor_template_${new Date().toISOString().slice(0, 10)}.${format}`;
+            link.setAttribute('download', fileName);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(url);
+            toast.success(`Sample template (${format.toUpperCase()}) downloaded!`);
+        } catch (error) {
+            console.error('Template download failed:', error);
+            toast.error('Failed to download template');
+        } finally {
+            setIsExporting(false);
+        }
+    };
+
     return (
         <>
             <LoadingStateOverlay
@@ -370,14 +400,37 @@ function ManageVendors() {
                                                     <MoreHorizontal className="h-3.5 w-3.5" />
                                                 </Button>
                                             </DropdownMenuTrigger>
-                                            <DropdownMenuContent align="end">
+                                            <DropdownMenuContent align="end" className="w-56">
+                                                <DropdownMenuLabel className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                                    Import Template
+                                                </DropdownMenuLabel>
+                                                <DropdownMenuItem
+                                                    onClick={() =>
+                                                        handleDownloadTemplate('xlsx')
+                                                    }
+                                                >
+                                                    <FileSpreadsheet className="h-4 w-4 mr-2 text-blue-600 dark:text-blue-400" />
+                                                    Sample Template (.xlsx)
+                                                </DropdownMenuItem>
+                                                <DropdownMenuItem
+                                                    onClick={() =>
+                                                        handleDownloadTemplate('csv')
+                                                    }
+                                                >
+                                                    <FileSpreadsheet className="h-4 w-4 mr-2 text-slate-500" />
+                                                    Sample Template (.csv)
+                                                </DropdownMenuItem>
+                                                <DropdownMenuSeparator />
+                                                <DropdownMenuLabel className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                                    Market Data Export
+                                                </DropdownMenuLabel>
                                                 <DropdownMenuItem
                                                     onClick={() =>
                                                         handleExport('xlsx')
                                                     }
                                                 >
                                                     <Download className="h-4 w-4 mr-2" />
-                                                    Export Excel
+                                                    Export All Stalls (.xlsx)
                                                 </DropdownMenuItem>
                                                 <DropdownMenuItem
                                                     onClick={() =>
@@ -385,7 +438,7 @@ function ManageVendors() {
                                                     }
                                                 >
                                                     <Download className="h-4 w-4 mr-2" />
-                                                    Export CSV
+                                                    Export All Stalls (.csv)
                                                 </DropdownMenuItem>
                                             </DropdownMenuContent>
                                         </DropdownMenu>
