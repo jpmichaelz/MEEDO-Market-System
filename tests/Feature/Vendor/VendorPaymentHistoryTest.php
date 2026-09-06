@@ -215,4 +215,3 @@ test('vendor cannot preview or download another vendor official receipt', functi
     $pdfResponse = $this->actingAs($this->vendorUser)->get(route('payments.receipt.pdf', $otherPayment->payment_id));
     $pdfResponse->assertForbidden();
 });
-

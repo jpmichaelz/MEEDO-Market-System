@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Services\Cache\ReferenceDataCacheService;
 use App\Services\NavigationBadgeService;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Middleware;
@@ -74,7 +75,7 @@ class HandleInertiaRequests extends Middleware
                         ?? $user->staff?->last_name,
                     'email' => $user->vendor?->email
                         ?? $user->staff?->email,
-                    'unread_notifications_count' => app(\App\Services\NotificationService::class)->getUnreadCount($user),
+                    'unread_notifications_count' => app(NotificationService::class)->getUnreadCount($user),
                     'vendor' => $user->vendor ? [
                         'address' => $user->vendor->address,
                         'approval_status' => $user->vendor->approval_status,

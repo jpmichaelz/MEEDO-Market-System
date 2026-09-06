@@ -55,9 +55,8 @@ use App\Http\Controllers\Vendor\RentalApplication\ShowRentalApplicationControlle
 use App\Http\Controllers\Vendor\RentalApplication\StoreRentalApplicationController;
 use App\Http\Controllers\Vendor\StallRental\RequestTerminationController;
 use App\Http\Controllers\Vendor\VendorPaymentController\PaymentHistoryController;
-use App\Models\Establishment;
-use App\Models\Section;
 use App\Models\User;
+use App\Services\Cache\ReferenceDataCacheService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -74,7 +73,7 @@ Route::get('/', function () {
 })->name('home');
 
 // Public LOI Generator Wizard & Download (Unauthenticated access for guest vendors)
-Route::get('/loi-wizard', function (\App\Services\Cache\ReferenceDataCacheService $cache) {
+Route::get('/loi-wizard', function (ReferenceDataCacheService $cache) {
     return Inertia::render('Landing-Page/LOI/LoiGenerator', [
         'establishments' => $cache->getEstablishments(),
         'sections' => $cache->getSections(),

@@ -499,4 +499,3 @@ test('approving a new application cycle creates a new stall rental without recyc
     expect(fn () => $recordDepositAction->execute($rental2->fresh(), $rcc, '2026-09-10', '2026-09-10', 'OR#003', 'cash'))
         ->toThrow(Exception::class);
 });
-

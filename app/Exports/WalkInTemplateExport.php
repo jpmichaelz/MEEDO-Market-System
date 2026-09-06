@@ -16,9 +16,6 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class WalkInTemplateExport implements WithMultipleSheets
 {
-    /**
-     * @return array
-     */
     public function sheets(): array
     {
         return [

@@ -27,6 +27,7 @@ test('market supervisor can download walk-in template in xlsx format', function 
         $sheets = $export->sheets();
         expect($sheets)->toHaveCount(2);
         expect($sheets[0])->toBeInstanceOf(WalkInSampleSheetExport::class);
+
         return true;
     });
 
@@ -49,6 +50,7 @@ test('market supervisor can download walk-in template in csv format', function (
     $expectedName = 'walk_in_vendor_template_'.$now->format('Y-m-d').'.csv';
     Excel::assertDownloaded($expectedName, function (WalkInSampleSheetExport $export) {
         expect($export->headings())->toContain('first_name', 'last_name', 'email', 'stall_number');
+
         return true;
     });
 
@@ -69,7 +71,7 @@ test('walk-in template export contains sample collection and available stalls', 
         'rental_rate' => 150.00,
     ]);
 
-    $sampleSheet = new WalkInSampleSheetExport();
+    $sampleSheet = new WalkInSampleSheetExport;
     $collection = $sampleSheet->collection();
 
     expect($collection)->not->toBeEmpty();
