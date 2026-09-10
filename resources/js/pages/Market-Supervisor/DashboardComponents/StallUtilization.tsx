@@ -29,10 +29,15 @@ export default function StallUtilization({
             : 0;
 
     return (
-        <div className="bg-slate-50/80 dark:bg-gray-800/80 p-2 md:p-2.5 rounded-lg shadow-sm border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300 flex flex-col justify-between">
-            <h2 className="text-xs md:text-xs font-semibold mb-1.5 text-gray-900 dark:text-white">
-                Stall Utilization
-            </h2>
+        <div className="bg-white dark:bg-[#161B26] p-3.5 sm:p-4.5 rounded-2xl shadow-sm border border-slate-200/90 dark:border-slate-800 transition-all duration-200 flex flex-col justify-between">
+            <div className="flex items-center justify-between mb-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+                <h2 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+                    Stall Utilization
+                </h2>
+                <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-md">
+                    {occupancyPercentage}% Occupied
+                </span>
+            </div>
 
             <div className="relative h-36 md:h-40">
                 <ResponsiveContainer width="100%" height="100%">

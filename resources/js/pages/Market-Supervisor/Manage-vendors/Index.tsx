@@ -350,12 +350,11 @@ function ManageVendors() {
                 isLoading={isExporting}
                 message="Exporting market state..."
             >
-                <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1.5 sm:p-2 md:p-2.5 transition-colors duration-300">
-                    <div className="mx-auto max-w-[1600px] space-y-2.5 sm:space-y-3">
-                        {/* Top unified container – Header and KPI Cards */}
-                        <div className="rounded-xl border border-slate-200/80 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-2xs dark:shadow-xl overflow-hidden transition-colors duration-300">
-                            {/* Header section - Refined neutral surface with blue accent elements */}
-                            <div className="relative border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 px-3.5 sm:px-4 py-2.5 sm:py-3 transition-colors duration-300">
+                <div className="w-full space-y-3.5 sm:space-y-4">
+                    {/* Top unified container – Header and KPI Cards */}
+                    <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#161B26] shadow-sm dark:shadow-xl overflow-hidden transition-all duration-200">
+                        {/* Header section - Refined neutral surface with blue accent elements */}
+                        <div className="relative border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 px-3.5 sm:px-4 py-2.5 sm:py-3 transition-colors duration-300">
                                 <div className="relative flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                                     {/* Title + Subtext */}
                                     <div className="flex flex-col">
@@ -459,7 +458,7 @@ function ManageVendors() {
                         </div>
 
                         {/* Separate Vendors Table Container with Filter */}
-                        <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-sm dark:shadow-xl overflow-hidden transition-colors duration-300">
+                        <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#161B26] shadow-sm dark:shadow-xl overflow-hidden transition-all duration-200">
                             {/* Filter Bar */}
                             <VendorFilter
                                 filters={filters}
@@ -468,7 +467,7 @@ function ManageVendors() {
                                 vendors={vendors}
                             />
 
-                            <div className="p-2.5 sm:p-3 md:p-3.5">
+                            <div className="p-3 sm:p-3.5 md:p-4">
                                 <VendorTableList
                                     vendors={vendors}
                                     loading={loading}
@@ -479,7 +478,6 @@ function ManageVendors() {
                                 />
                             </div>
                         </div>
-                    </div>
                 </div>
             </LoadingStateOverlay>
 

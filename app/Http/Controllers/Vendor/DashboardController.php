@@ -142,9 +142,6 @@ class DashboardController extends Controller
         }
 
         return Inertia::render('Vendor/Dashboard', [
-            'auth' => [
-                'user' => $user,
-            ],
             'current_status' => $currentStatus,
             'status_details' => $statusDetails,
             'pending_application_details' => $pendingApplicationDetails,

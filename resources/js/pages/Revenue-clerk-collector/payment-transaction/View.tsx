@@ -209,15 +209,15 @@ export default function ViewModal({
     const status = payment?.status ?? 'pending';
     const totalAmount = payment?.amount ?? 0;
     const balance = payment?.balance ?? 0;
-    const amountPaid =
-        payment?.amount != null && payment?.balance != null
-            ? Math.max(0, payment.amount - payment.balance)
-            : totalAmount;
+    const overdueBalance = payment?.overdueBalance ?? 0;
+    const amountPaid = payment?.amountPaid ?? 0;
 
     const paidPercentage =
         totalAmount > 0
             ? Math.min(100, Math.round((amountPaid / totalAmount) * 100))
-            : 100;
+            : balance === 0
+              ? 100
+              : 0;
 
     const resetOnClose = (open: boolean) => {
         if (!open) {
@@ -226,23 +226,21 @@ export default function ViewModal({
         }
     };
 
-    const statusCardClass =
-        payment?.isPendingSecurityDeposit
-            ? 'bg-amber-50/90 border-amber-300 dark:bg-amber-950/30 dark:border-amber-800/80'
-            : status === 'completed'
-              ? 'bg-emerald-50/80 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-900/60'
-              : status === 'overdue'
-                ? 'bg-red-50/80 border-red-200 dark:bg-red-950/20 dark:border-red-900/60'
-                : 'bg-amber-50/80 border-amber-200 dark:bg-amber-950/20 dark:border-amber-900/60';
+    const statusCardClass = payment?.isPendingSecurityDeposit
+        ? 'bg-amber-50/90 border-amber-300 dark:bg-amber-950/30 dark:border-amber-800/80'
+        : status === 'completed'
+          ? 'bg-emerald-50/80 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-900/60'
+          : status === 'overdue'
+            ? 'bg-red-50/80 border-red-200 dark:bg-red-950/20 dark:border-red-900/60'
+            : 'bg-amber-50/80 border-amber-200 dark:bg-amber-950/20 dark:border-amber-900/60';
 
-    const statusIconClass =
-        payment?.isPendingSecurityDeposit
-            ? 'text-amber-600 dark:text-amber-400'
-            : status === 'completed'
-              ? 'text-emerald-600 dark:text-emerald-400'
-              : status === 'overdue'
-                ? 'text-red-600 dark:text-red-400'
-                : 'text-amber-600 dark:text-amber-400';
+    const statusIconClass = payment?.isPendingSecurityDeposit
+        ? 'text-amber-600 dark:text-amber-400'
+        : status === 'completed'
+          ? 'text-emerald-600 dark:text-emerald-400'
+          : status === 'overdue'
+            ? 'text-red-600 dark:text-red-400'
+            : 'text-amber-600 dark:text-amber-400';
 
     return (
         <Dialog open={isOpen} onOpenChange={resetOnClose}>
@@ -334,16 +332,27 @@ export default function ViewModal({
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center gap-2 flex-wrap">
                                             <h4 className="text-xs sm:text-sm font-bold text-amber-950 dark:text-amber-100">
-                                                Action Required: Initial Security Deposit Pending
+                                                Action Required: Initial
+                                                Security Deposit Pending
                                             </h4>
                                             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-600 text-white shadow-2xs">
-                                                {payment.daysRemaining !== undefined
+                                                {payment.daysRemaining !==
+                                                undefined
                                                     ? `${payment.daysRemaining} days remaining`
                                                     : '5-day deadline'}
                                             </span>
                                         </div>
                                         <p className="text-xs text-amber-900/80 dark:text-amber-300/90 mt-1 leading-relaxed">
-                                            This is a newly approved vendor tenancy. The 1-month advance security deposit ({formatCurrency(payment.amount, 'PHP')}) must be recorded before the vendor can activate their stall and commence operations.
+                                            This is a newly approved vendor
+                                            tenancy. The 1-month advance
+                                            security deposit (
+                                            {formatCurrency(
+                                                payment.amount,
+                                                'PHP',
+                                            )}
+                                            ) must be recorded before the vendor
+                                            can activate their stall and
+                                            commence operations.
                                         </p>
                                     </div>
                                 </div>
@@ -401,7 +410,6 @@ export default function ViewModal({
                                     />
                                 </div>
                             </div>
-
                             {/* Details Grid */}
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
                                 <SectionLabel>Vendor Information</SectionLabel>
@@ -428,7 +436,9 @@ export default function ViewModal({
                                 <Field
                                     icon={<FileText size={12} />}
                                     label="Official Receipt (OR) #"
-                                    value={payment?.orNumber || 'Pending Issuance'}
+                                    value={
+                                        payment?.orNumber || 'Pending Issuance'
+                                    }
                                     colSpan="col-span-2 sm:col-span-1"
                                 />
                                 <Field
@@ -499,7 +509,10 @@ export default function ViewModal({
 
                                 {payment?.isPendingSecurityDeposit ? (
                                     <p className="text-xs text-amber-900 dark:text-amber-200 leading-relaxed font-medium">
-                                        1-month advance security deposit is required for this newly assigned stall. Collection must be recorded within 5 days to activate stall access.
+                                        1-month advance security deposit is
+                                        required for this newly assigned stall.
+                                        Collection must be recorded within 5
+                                        days to activate stall access.
                                     </p>
                                 ) : status === 'completed' ? (
                                     <p className="text-xs text-emerald-800 dark:text-emerald-300 leading-relaxed">
@@ -689,7 +702,7 @@ export default function ViewModal({
                 {/* ── Footer ── */}
                 <div className="shrink-0 px-4 sm:px-6 py-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B0D14]">
                     <div className="flex items-center justify-between gap-2">
-                        {payment?.id && payment?.status === 'completed' ? (
+                        {payment?.id && (payment?.orNumber || payment?.status === 'completed' || payment?.status === 'partial' || payment?.status === 'advance') && !payment?.isPendingSecurityDeposit ? (
                             <Button
                                 variant="outline"
                                 size="sm"
@@ -699,7 +712,7 @@ export default function ViewModal({
                                         '_blank',
                                     )
                                 }
-                                className="rounded-lg h-9 px-3.5 text-xs font-semibold border-emerald-300 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+                                className="rounded-lg h-9 px-3.5 text-xs font-semibold border-emerald-300 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 cursor-pointer"
                             >
                                 <Receipt className="w-3.5 h-3.5 mr-1.5" />
                                 Official Receipt (PDF)

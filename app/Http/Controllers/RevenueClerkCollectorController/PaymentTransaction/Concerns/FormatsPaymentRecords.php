@@ -77,15 +77,68 @@ trait FormatsPaymentRecords
 
             $monthlyAmount = (float) ($currentMonthBill?->amount_due ?? $rental->stall?->rental_rate ?? $rental->monthly_rent ?? 0);
 
-            // Calculate outstanding balance
+            // Calculate outstanding balance and overdue balance
             $balance = (float) $rental->calculateOutstandingBalance();
+            $overdueBalance = (float) $rental->calculateOverdueBalance();
+
+            // Calculate actual amount paid based on current month bill, or latest active bill
+            $targetBillForPaid = $currentMonthBill ?? $rental->rentalBills
+                ->whereIn('status', ['pending', 'overdue', 'partial', 'paid'])
+                ->sortByDesc('billing_month')
+                ->first();
+
+            // If tenancy just started and has a completed security deposit / first payment,
+            // check total active payments recorded for this tenancy
+            $totalRecordedPayments = (float) $rental->rentalPayments
+                ->filter(fn ($p) => ! ($p->status instanceof \BackedEnum ? $p->status->value === 'voided' : $p->status === 'voided'))
+                ->sum('amount');
+
+            // Amount paid for the target bill or latest payment
+            $latestPayment = $rental->relationLoaded('latestPayment') && $rental->latestPayment
+                ? $rental->latestPayment
+                : ($rental->relationLoaded('rentalPayments')
+                    ? $rental->rentalPayments->sortByDesc('payment_date')->first()
+                    : $rental->latestPayment()->with('recordedBy')->first());
+            $actualAmountPaid = (float) ($targetBillForPaid?->amount_paid ?? 0);
+
+            // If target bill is not yet due (future month e.g. next month's bill created by deposit),
+            // and the tenancy was just activated with security deposit:
+            $isDepositCoveredTenancy = $rental->rental_status === 'active' &&
+                $rental->rentalBills->count() === 1 &&
+                $targetBillForPaid &&
+                $targetBillForPaid->status === 'pending' &&
+                $targetBillForPaid->billing_month &&
+                $targetBillForPaid->billing_month->isAfter(now());
+
+            if ($isDepositCoveredTenancy && $actualAmountPaid == 0 && $latestPayment?->payment_type === 'security_deposit') {
+                // The vendor paid their deposit, which covered stall activation; the first bill is for next month!
+                $actualAmountPaid = (float) $latestPayment->amount;
+                $balance = 0; // Not due yet until next month
+            }
+
+            $currentMonthBalance = $currentMonthBill ? (float) $currentMonthBill->calculateRemainingBalance() : 0;
+
+            // Generate itemized unpaid bills list (monthly envelopes)
+            $unpaidBills = $rental->getOutstandingBills()->map(function (RentalBill $bill) {
+                return [
+                    'billId' => $bill->bill_id,
+                    'monthLabel' => $bill->billing_month ? $bill->billing_month->format('M Y') : 'Unknown',
+                    'dueDate' => $bill->due_date ? $bill->due_date->toDateString() : null,
+                    'amountDue' => (float) $bill->amount_due,
+                    'amountPaid' => (float) $bill->amount_paid,
+                    'remainingBalance' => (float) $bill->calculateRemainingBalance(),
+                    'status' => $bill->status,
+                ];
+            })->values()->all();
 
             // Resolve Status
             if ($isAdvance) {
                 $paymentStatus = 'advance';
+            } elseif ($isDepositCoveredTenancy) {
+                $paymentStatus = 'completed';
             } elseif ($currentMonthBill && $currentMonthBill->status === 'paid') {
                 $paymentStatus = 'completed';
-            } elseif ($rental->payment_status === 'paid' || $balance <= 0) {
+            } elseif ($rental->payment_status === 'paid' && $balance <= 0) {
                 $paymentStatus = 'completed';
             } elseif ($hasOverdue) {
                 $paymentStatus = 'overdue';
@@ -98,6 +151,8 @@ trait FormatsPaymentRecords
                     'overdue' => 'overdue',
                     default => 'pending',
                 };
+            } elseif ($balance > 0) {
+                $paymentStatus = $hasOverdue ? 'overdue' : 'pending';
             } else {
                 $paymentStatus = match ($rental->payment_status) {
                     'paid' => 'completed',
@@ -107,7 +162,13 @@ trait FormatsPaymentRecords
                 };
             }
 
-            $latestPayment = $rental->rentalPayments->sortByDesc('payment_date')->first();
+            if (! $latestPayment) {
+                $latestPayment = $rental->relationLoaded('latestPayment') && $rental->latestPayment
+                    ? $rental->latestPayment
+                    : ($rental->relationLoaded('rentalPayments')
+                        ? $rental->rentalPayments->sortByDesc('payment_date')->first()
+                        : $rental->latestPayment()->with('recordedBy')->first());
+            }
             $paymentMethod = $latestPayment->payment_method ?? 'cash';
             $paymentDate = $latestPayment?->payment_date?->toDateString() ?? null;
             $paidMonthName = $latestPaidBill?->billing_month ? $latestPaidBill->billing_month->format('M Y') : null;
@@ -134,7 +195,11 @@ trait FormatsPaymentRecords
                 'securityDepositDueAt' => $rental->security_deposit_due_at?->toISOString() ?? null,
                 'daysRemaining' => $rental->daysUntilDepositExpiry(),
                 'amount' => $monthlyAmount,
+                'amountPaid' => $isPendingDeposit ? 0 : $actualAmountPaid,
                 'balance' => (float) $balance,
+                'overdueBalance' => $isPendingDeposit ? 0 : $overdueBalance,
+                'currentMonthBalance' => $isPendingDeposit ? $monthlyAmount : $currentMonthBalance,
+                'unpaidBills' => $isPendingDeposit ? [] : $unpaidBills,
                 'isAdvance' => $isAdvance,
                 'advanceCoveredUntil' => $advanceCoveredUntil,
                 'advanceMonthsCount' => $advanceMonthsCount,

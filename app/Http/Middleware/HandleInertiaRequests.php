@@ -76,7 +76,14 @@ class HandleInertiaRequests extends Middleware
                     'email' => $user->vendor?->email
                         ?? $user->staff?->email,
                     'unread_notifications_count' => app(NotificationService::class)->getUnreadCount($user),
+                    'pending_toasts' => app(NotificationService::class)->getPendingToasts($user),
                     'vendor' => $user->vendor ? [
+                        'vendor_id' => $user->vendor->vendor_id,
+                        'first_name' => $user->vendor->first_name,
+                        'last_name' => $user->vendor->last_name,
+                        'email' => $user->vendor->email,
+                        'contact_number' => $user->vendor->contact_number,
+                        'account_status' => $user->vendor->account_status,
                         'address' => $user->vendor->address,
                         'approval_status' => $user->vendor->approval_status,
                         'loi_status' => $user->vendor->letterOfIntent?->approval_status,

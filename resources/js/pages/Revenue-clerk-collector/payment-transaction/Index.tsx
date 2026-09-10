@@ -110,12 +110,12 @@ function PaymentTransactionIndex() {
     });
 
     return (
-        <div className="p-1.5 sm:p-2 md:p-2.5 pb-8 sm:pb-10 bg-slate-100 dark:bg-gray-900 transition-colors duration-300">
+        <div className="p-1.5 sm:p-2 md:p-2.5 pb-8 sm:pb-10 bg-slate-100/90 dark:bg-gray-900 transition-colors duration-300">
             <div className="mx-auto max-w-[1600px] space-y-3">
-                {/* Main unified container – everything list-related */}
-                <div className="rounded-xl bg-white/90 dark:bg-gray-800/90 p-3 sm:p-4 shadow-xs border border-white/20 dark:border-gray-700/30 backdrop-blur-xl transition-all duration-300">
+                {/* Main unified container – clearly elevated from background with depth */}
+                <div className="rounded-2xl bg-white dark:bg-[#11141F] p-3 sm:p-5 shadow-lg shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-gray-800/80 transition-all duration-300">
                     {/* Full-width header inside container */}
-                    <div className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 border border-blue-200 dark:border-blue-700/30 rounded-xl p-3 sm:p-4 mb-3 sm:mb-4">
+                    <div className="bg-gradient-to-r from-blue-50/90 via-blue-50 to-indigo-50/80 dark:from-blue-950/40 dark:via-blue-900/20 dark:to-indigo-950/30 border border-blue-200/80 dark:border-blue-800/40 rounded-xl p-3.5 sm:p-4 mb-3 sm:mb-4 shadow-xs">
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                             <div>
                                 <h1 className="text-lg sm:text-xl font-bold text-blue-900 dark:text-blue-100">

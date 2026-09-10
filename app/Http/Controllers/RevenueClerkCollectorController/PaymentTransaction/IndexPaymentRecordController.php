@@ -27,8 +27,9 @@ class IndexPaymentRecordController extends Controller
                             'stall.section',
                             'stall.establishment',
                             'rentalBills',
+                            'latestPayment.recordedBy',
                             'rentalPayments' => function ($pq) {
-                                $pq->with('recordedBy');
+                                $pq->latest('payment_date')->take(5)->with('recordedBy');
                             },
                         ]);
                 },

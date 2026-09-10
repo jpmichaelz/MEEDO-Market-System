@@ -39,6 +39,22 @@ function VendorMaintenanceIndex({
 }: Props) {
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [previewPhotoUrl, setPreviewPhotoUrl] = useState<string | null>(null);
+    const [selectedStallId, setSelectedStallId] = useState<string | number | null>(null);
+
+    // Check query params on mount (e.g. from My Stall page shortcut)
+    React.useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('action') === 'report') {
+            const stallIdParam = params.get('stall_id');
+            if (stallIdParam) {
+                setSelectedStallId(stallIdParam);
+            }
+            setIsCreateOpen(true);
+            // Clean up the URL query params without reloading to maintain clean URL rule
+            window.history.replaceState({}, '', window.location.pathname);
+        }
+    }, []);
 
     // Pure local React filter state (keeps URL clean as /vendor/maintenance-tickets)
     const [filters, setFilters] = useState({
@@ -151,8 +167,12 @@ function VendorMaintenanceIndex({
             {/* Report New Issue Modal */}
             <ReportMaintenanceModal
                 open={isCreateOpen}
-                onOpenChange={setIsCreateOpen}
+                onOpenChange={(open) => {
+                    setIsCreateOpen(open);
+                    if (!open) setSelectedStallId(null);
+                }}
                 rentedStalls={rentedStalls}
+                initialStallId={selectedStallId}
                 onPreviewPhoto={(url) => setPreviewPhotoUrl(url)}
             />
 

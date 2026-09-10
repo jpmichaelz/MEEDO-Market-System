@@ -11,6 +11,7 @@ import {
     Download,
     Eye,
     FileText,
+    Layers,
     MapPin,
     Printer,
     Receipt,
@@ -54,6 +55,25 @@ interface PageProps {
     [key: string]: unknown;
 }
 
+export interface LedgerInstallmentItem {
+    id: number;
+    or_number?: string | null;
+    payment_tracking_number?: string | null;
+    date: string | null;
+    amount: number;
+    method: string | null;
+    status: string;
+    notes?: string | null;
+    rawPayment: StallPaymentDetailed;
+}
+
+export interface LedgerAllocationItem {
+    bill_id: number | null;
+    label: string | null;
+    amount: number;
+    status: string;
+}
+
 interface CentralizedLedgerItem {
     id: string;
     type: 'payment' | 'bill';
@@ -64,10 +84,13 @@ interface CentralizedLedgerItem {
     methodOrDue: string;
     amount: number;
     amountPaid?: number;
+    remainingBalance?: number;
     status: string;
     isAdvance: boolean;
     notes?: string | null;
     rawPayment?: StallPaymentDetailed;
+    installments?: LedgerInstallmentItem[];
+    allocations?: LedgerAllocationItem[];
 }
 
 function StatusBadge({
@@ -131,6 +154,13 @@ function LedgerPage() {
         'all',
     );
     const [statusFilter, setStatusFilter] = useState('');
+    const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>(
+        {},
+    );
+
+    const toggleRow = (id: string) => {
+        setExpandedRows((prev) => ({ ...prev, [id]: !prev[id] }));
+    };
 
     const statusOptions: StatusOption[] = [
         {
@@ -184,6 +214,19 @@ function LedgerPage() {
                 ? `OR #${p.or_number}`
                 : p.payment_tracking_number || `#${p.id}`;
 
+            const paymentAllocations: LedgerAllocationItem[] = (
+                p.allocations || []
+            ).map((alloc) => ({
+                bill_id: alloc.bill_id,
+                label:
+                    alloc.billing_period_label ||
+                    (alloc.charge_type === 'security_deposit'
+                        ? 'Security Deposit'
+                        : 'Rental Allocation'),
+                amount: Number(alloc.amount_applied),
+                status: alloc.allocation_status,
+            }));
+
             return {
                 id: `payment-${p.id}`,
                 type: 'payment',
@@ -211,6 +254,7 @@ function LedgerPage() {
                         ? '1-month advance security deposit held for stall occupancy'
                         : null),
                 rawPayment: p,
+                allocations: paymentAllocations,
             };
         });
 
@@ -223,38 +267,46 @@ function LedgerPage() {
                     b.is_upcoming || b.status === 'upcoming',
                 );
 
+                // Find all payments that paid towards this bill
+                const matchingPayments =
+                    b.payments && b.payments.length > 0
+                        ? b.payments
+                        : (rental.payments || []).filter((p) => {
+                              if (
+                                  p.allocations &&
+                                  p.allocations.some((a) => a.bill_id === b.id)
+                              ) {
+                                  return true;
+                              }
+                              if (p.bill_id === b.id) return true;
+                              return false;
+                          });
+
+                const installments: LedgerInstallmentItem[] =
+                    matchingPayments.map((p) => {
+                        const alloc = p.allocations?.find(
+                            (a) => a.bill_id === b.id,
+                        );
+                        const amountApplied = alloc
+                            ? Number(alloc.amount_applied)
+                            : Number(p.amount);
+                        return {
+                            id: p.id,
+                            or_number: p.or_number,
+                            payment_tracking_number: p.payment_tracking_number,
+                            date: p.payment_date ?? p.created_at,
+                            amount: amountApplied,
+                            method: p.payment_method || 'Cash',
+                            status: p.payment_status || 'completed',
+                            notes: p.notes,
+                            rawPayment: p,
+                        };
+                    });
+
                 const billPayment: StallPaymentDetailed | undefined = b.payment
                     ? b.payment
-                    : (b.status === 'paid' || isBillAdv || b.amount_paid > 0) &&
-                        (rental.payments || []).length > 0
-                      ? {
-                            id: rental.payments[0].id,
-                            or_number: rental.payments[0].or_number,
-                            payment_tracking_number:
-                                rental.payments[0].payment_tracking_number,
-                            payment_type: rental.payments[0].payment_type,
-                            amount:
-                                b.amount_paid > 0
-                                    ? b.amount_paid
-                                    : b.amount_due,
-                            payment_date:
-                                rental.payments[0].payment_date ??
-                                b.billing_month ??
-                                b.due_date,
-                            payment_method:
-                                rental.payments[0].payment_method || 'Cash',
-                            payment_status: isBillAdv
-                                ? 'advance'
-                                : rental.payments[0].payment_status ||
-                                  'completed',
-                            created_at: rental.payments[0].created_at,
-                            notes:
-                                rental.payments[0].notes ||
-                                (isBillAdv
-                                    ? `Advance payment for ${formatFilipinoDate(b.billing_month || '')}`
-                                    : null),
-                            recorded_by: rental.payments[0].recorded_by,
-                        }
+                    : installments.length > 0
+                      ? installments[0].rawPayment
                       : undefined;
 
                 const billOrDisplay = billPayment?.or_number
@@ -268,6 +320,11 @@ function LedgerPage() {
                     (isBillUpcoming
                         ? 'Scheduled Cycle'
                         : b.bill_number || `#${b.id}`);
+
+                const remainingBalance = Math.max(
+                    0,
+                    b.amount_due - (b.amount_paid || 0),
+                );
 
                 return {
                     id: `bill-${b.id}`,
@@ -287,6 +344,7 @@ function LedgerPage() {
                         : 'Monthly Cycle',
                     amount: b.amount_due,
                     amountPaid: b.amount_paid,
+                    remainingBalance,
                     status: isBillUpcoming ? 'upcoming' : b.status,
                     isAdvance: isBillAdv,
                     notes: isBillAdv
@@ -301,6 +359,7 @@ function LedgerPage() {
                             ? `Settled via ${billOrDisplay}`
                             : null,
                     rawPayment: billPayment,
+                    installments,
                 };
             },
         );
@@ -585,8 +644,8 @@ function LedgerPage() {
                 title={`${unitLabel} ${rental.stall.stall_number} - Payment Ledger`}
             />
 
-            <div className="p-2.5 sm:p-5 md:p-6 bg-slate-100/70 dark:bg-[#0b0f19] transition-colors duration-300 min-h-screen">
-                <div className="mx-auto max-w-5xl space-y-4">
+            <div className="p-2.5 sm:p-5 md:p-6 pb-28 sm:pb-36 bg-slate-100/70 dark:bg-[#0b0f19] transition-colors duration-300 min-h-screen">
+                <div className="mx-auto max-w-5xl space-y-4 pb-12 sm:pb-20">
                     {/* Navigation and Top Actions */}
                     <div className="flex items-center justify-between gap-3 print:hidden">
                         <Link
@@ -1005,130 +1064,349 @@ function LedgerPage() {
                                         </p>
                                     </div>
                                 ) : (
-                                    filteredEntries.map((item) => (
-                                        <div
-                                            key={item.id}
-                                            className={`rounded-xl border p-3.5 shadow-2xs transition-all ${
-                                                item.isAdvance
-                                                    ? 'border-indigo-200/90 dark:border-indigo-900/60 bg-gradient-to-r from-indigo-50/25 via-white to-white dark:from-indigo-950/15 dark:via-slate-900 dark:to-slate-900'
-                                                    : 'border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
-                                            }`}
-                                        >
-                                            {/* Main Row: Icon + Title/Details on Left, Amount + Status on Right */}
-                                            <div className="flex items-start justify-between gap-3">
-                                                {/* Left: Transaction Icon + Full Title & Date/Ref */}
-                                                <div className="flex items-start gap-2.5 min-w-0 flex-1">
-                                                    <div
-                                                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border mt-0.5 ${
-                                                            item.isAdvance
-                                                                ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-200/80 dark:border-indigo-800/60 text-indigo-600 dark:text-indigo-400 shadow-2xs'
-                                                                : item.type ===
-                                                                    'payment'
-                                                                  ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200/80 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400 shadow-2xs'
-                                                                  : 'bg-blue-50 dark:bg-blue-950/60 border-blue-200/80 dark:border-blue-800/60 text-blue-600 dark:text-blue-400 shadow-2xs'
-                                                        }`}
-                                                    >
-                                                        {item.isAdvance ? (
-                                                            <Sparkles className="w-4 h-4" />
-                                                        ) : item.type ===
-                                                          'payment' ? (
-                                                            <Receipt className="w-4 h-4" />
-                                                        ) : (
-                                                            <Calendar className="w-4 h-4" />
-                                                        )}
+                                    filteredEntries.map((item) => {
+                                        const hasInstallments = Boolean(
+                                            item.installments &&
+                                            item.installments.length > 0,
+                                        );
+                                        const hasAllocations = Boolean(
+                                            item.allocations &&
+                                            item.allocations.length > 1,
+                                        );
+                                        const isPartialBill =
+                                            item.type === 'bill' &&
+                                            (item.status === 'partial' ||
+                                                (item.amountPaid !==
+                                                    undefined &&
+                                                    item.amountPaid > 0 &&
+                                                    item.amountPaid <
+                                                        item.amount));
+                                        const canExpand =
+                                            hasInstallments ||
+                                            hasAllocations ||
+                                            isPartialBill;
+                                        const isExpanded = Boolean(
+                                            expandedRows[item.id],
+                                        );
+
+                                        return (
+                                            <div
+                                                key={item.id}
+                                                className={`rounded-xl border p-3.5 shadow-2xs transition-all ${
+                                                    item.isAdvance
+                                                        ? 'border-indigo-200/90 dark:border-indigo-900/60 bg-gradient-to-r from-indigo-50/25 via-white to-white dark:from-indigo-950/15 dark:via-slate-900 dark:to-slate-900'
+                                                        : 'border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
+                                                }`}
+                                            >
+                                                {/* Main Row: Icon + Title/Details on Left, Amount + Status on Right */}
+                                                <div className="flex items-start justify-between gap-3">
+                                                    {/* Left: Transaction Icon + Full Title & Date/Ref */}
+                                                    <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                                                        <div
+                                                            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border mt-0.5 ${
+                                                                item.isAdvance
+                                                                    ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-200/80 dark:border-indigo-800/60 text-indigo-600 dark:text-indigo-400 shadow-2xs'
+                                                                    : item.type ===
+                                                                        'payment'
+                                                                      ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200/80 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400 shadow-2xs'
+                                                                      : 'bg-blue-50 dark:bg-blue-950/60 border-blue-200/80 dark:border-blue-800/60 text-blue-600 dark:text-blue-400 shadow-2xs'
+                                                            }`}
+                                                        >
+                                                            {item.isAdvance ? (
+                                                                <Sparkles className="w-4 h-4" />
+                                                            ) : item.type ===
+                                                              'payment' ? (
+                                                                <Receipt className="w-4 h-4" />
+                                                            ) : (
+                                                                <Calendar className="w-4 h-4" />
+                                                            )}
+                                                        </div>
+
+                                                        <div className="min-w-0 flex-1">
+                                                            {/* Full Transaction Title - Most important */}
+                                                            <h4 className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm leading-snug break-words">
+                                                                {item.title}
+                                                            </h4>
+                                                            {/* Date and OR/Bill number underneath */}
+                                                            <div className="flex items-center flex-wrap gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                                                <span>
+                                                                    {formatFilipinoDate(
+                                                                        item.date,
+                                                                    )}
+                                                                </span>
+                                                                <span className="text-slate-300 dark:text-slate-600">
+                                                                    ·
+                                                                </span>
+                                                                <span className="font-mono font-medium text-slate-700 dark:text-slate-300">
+                                                                    {
+                                                                        item.ref_no
+                                                                    }
+                                                                </span>
+                                                                {item.methodOrDue && (
+                                                                    <>
+                                                                        <span className="text-slate-300 dark:text-slate-600">
+                                                                            ·
+                                                                        </span>
+                                                                        <span className="uppercase text-[10px] text-slate-500 dark:text-slate-400 font-medium">
+                                                                            {
+                                                                                item.methodOrDue
+                                                                            }
+                                                                        </span>
+                                                                    </>
+                                                                )}
+                                                            </div>
+                                                        </div>
                                                     </div>
 
-                                                    <div className="min-w-0 flex-1">
-                                                        {/* Full Transaction Title - Most important */}
-                                                        <h4 className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm leading-snug break-words">
-                                                            {item.title}
-                                                        </h4>
-                                                        {/* Date and OR/Bill number underneath */}
-                                                        <div className="flex items-center flex-wrap gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                                                            <span>
-                                                                {formatFilipinoDate(
-                                                                    item.date,
-                                                                )}
-                                                            </span>
-                                                            <span className="text-slate-300 dark:text-slate-600">
-                                                                ·
-                                                            </span>
-                                                            <span className="font-mono font-medium text-slate-700 dark:text-slate-300">
-                                                                {item.ref_no}
-                                                            </span>
-                                                            {item.methodOrDue && (
-                                                                <>
-                                                                    <span className="text-slate-300 dark:text-slate-600">
-                                                                        ·
-                                                                    </span>
-                                                                    <span className="uppercase text-[10px] text-slate-500 dark:text-slate-400 font-medium">
-                                                                        {
-                                                                            item.methodOrDue
-                                                                        }
-                                                                    </span>
-                                                                </>
+                                                    {/* Right: Payment Amount Prominent + Status Badge below */}
+                                                    <div className="text-right shrink-0 flex flex-col items-end">
+                                                        <span
+                                                            className={`font-bold font-mono tabular-nums text-sm sm:text-base ${
+                                                                item.type ===
+                                                                'payment'
+                                                                    ? 'text-emerald-600 dark:text-emerald-400'
+                                                                    : 'text-slate-900 dark:text-white'
+                                                            }`}
+                                                        >
+                                                            {formatCurrency(
+                                                                item.amount,
+                                                                'PHP',
                                                             )}
+                                                        </span>
+                                                        <div className="mt-1">
+                                                            <StatusBadge
+                                                                status={
+                                                                    item.status
+                                                                }
+                                                                isAdvance={
+                                                                    item.isAdvance
+                                                                }
+                                                            />
                                                         </div>
                                                     </div>
                                                 </div>
 
-                                                {/* Right: Payment Amount Prominent + Status Badge below */}
-                                                <div className="text-right shrink-0 flex flex-col items-end">
-                                                    <span
-                                                        className={`font-bold font-mono tabular-nums text-sm sm:text-base ${
-                                                            item.type ===
-                                                            'payment'
-                                                                ? 'text-emerald-600 dark:text-emerald-400'
-                                                                : 'text-slate-900 dark:text-white'
-                                                        }`}
-                                                    >
-                                                        {formatCurrency(
-                                                            item.amount,
-                                                            'PHP',
-                                                        )}
-                                                    </span>
-                                                    <div className="mt-1">
-                                                        <StatusBadge
-                                                            status={item.status}
-                                                            isAdvance={
-                                                                item.isAdvance
-                                                            }
-                                                        />
+                                                {/* Description / Note below main transaction info */}
+                                                {item.notes && (
+                                                    <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800/70 text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                                                        <span className="font-semibold text-slate-700 dark:text-slate-300 mr-1">
+                                                            Note:
+                                                        </span>
+                                                        <span>
+                                                            {item.notes}
+                                                        </span>
                                                     </div>
-                                                </div>
-                                            </div>
+                                                )}
 
-                                            {/* Description / Note below main transaction info */}
-                                            {item.notes && (
-                                                <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800/70 text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
-                                                    <span className="font-semibold text-slate-700 dark:text-slate-300 mr-1">
-                                                        Note:
-                                                    </span>
-                                                    <span>{item.notes}</span>
-                                                </div>
-                                            )}
-
-                                            {/* View OR action at bottom-right */}
-                                            {item.rawPayment && (
+                                                {/* Card Actions: Expand Button & View OR */}
                                                 <div
-                                                    className={`flex items-center justify-end pt-2 ${item.notes ? 'mt-1' : 'mt-2.5 border-t border-slate-100 dark:border-slate-800/70'}`}
+                                                    className={`flex items-center justify-between gap-2 pt-2.5 ${item.notes ? 'mt-1' : 'mt-2.5 border-t border-slate-100 dark:border-slate-800/70'}`}
                                                 >
-                                                    <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                            setSelectedReceiptPayment(
-                                                                item.rawPayment!,
-                                                            )
-                                                        }
-                                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50/70 dark:bg-blue-950/50 border border-blue-200/80 dark:border-blue-900/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 active:scale-95 transition-all cursor-pointer shadow-2xs"
-                                                    >
-                                                        <Eye className="w-3.5 h-3.5" />
-                                                        <span>View OR</span>
-                                                    </button>
+                                                    {canExpand ? (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                toggleRow(
+                                                                    item.id,
+                                                                )
+                                                            }
+                                                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer"
+                                                        >
+                                                            <ChevronDown
+                                                                className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                                                                    isExpanded
+                                                                        ? 'rotate-180'
+                                                                        : ''
+                                                                }`}
+                                                            />
+                                                            <span>
+                                                                {item.type ===
+                                                                'bill'
+                                                                    ? `${item.installments?.length || 0} Installment${(item.installments?.length ?? 0) === 1 ? '' : 's'}`
+                                                                    : `${item.allocations?.length || 0} Allocations`}
+                                                            </span>
+                                                        </button>
+                                                    ) : (
+                                                        <div />
+                                                    )}
+
+                                                    {item.rawPayment && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                setSelectedReceiptPayment(
+                                                                    item.rawPayment!,
+                                                                )
+                                                            }
+                                                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50/70 dark:bg-blue-950/50 border border-blue-200/80 dark:border-blue-900/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 active:scale-95 transition-all cursor-pointer shadow-2xs"
+                                                        >
+                                                            <Eye className="w-3.5 h-3.5" />
+                                                            <span>View OR</span>
+                                                        </button>
+                                                    )}
                                                 </div>
-                                            )}
-                                        </div>
-                                    ))
+
+                                                {/* Accordion Expandable Content (Mobile) */}
+                                                {canExpand && isExpanded && (
+                                                    <div className="mt-3 p-3 rounded-xl bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 space-y-2.5 animate-in fade-in duration-150">
+                                                        {item.type ===
+                                                        'bill' ? (
+                                                            <>
+                                                                <div className="flex items-center justify-between text-[11px] pb-2 border-b border-slate-200/60 dark:border-slate-800">
+                                                                    <span className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1">
+                                                                        <Receipt className="w-3.5 h-3.5 text-blue-500" />
+                                                                        Bill
+                                                                        Installments
+                                                                    </span>
+                                                                    <span className="font-mono text-slate-500 dark:text-slate-400">
+                                                                        Paid:{' '}
+                                                                        <strong className="text-emerald-600 dark:text-emerald-400">
+                                                                            ₱
+                                                                            {(
+                                                                                item.amountPaid ||
+                                                                                0
+                                                                            ).toFixed(
+                                                                                2,
+                                                                            )}
+                                                                        </strong>{' '}
+                                                                        / ₱
+                                                                        {item.amount.toFixed(
+                                                                            2,
+                                                                        )}
+                                                                    </span>
+                                                                </div>
+
+                                                                {item.installments &&
+                                                                item
+                                                                    .installments
+                                                                    .length >
+                                                                    0 ? (
+                                                                    <div className="space-y-1.5">
+                                                                        {item.installments.map(
+                                                                            (
+                                                                                inst,
+                                                                                idx,
+                                                                            ) => (
+                                                                                <div
+                                                                                    key={
+                                                                                        inst.id ||
+                                                                                        idx
+                                                                                    }
+                                                                                    className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 flex items-center justify-between text-xs"
+                                                                                >
+                                                                                    <div className="min-w-0">
+                                                                                        <p className="font-mono font-semibold text-slate-800 dark:text-slate-200 truncate">
+                                                                                            {inst.or_number
+                                                                                                ? `OR #${inst.or_number}`
+                                                                                                : `#${inst.id}`}
+                                                                                        </p>
+                                                                                        <p className="text-[10px] text-slate-500">
+                                                                                            {inst.date
+                                                                                                ? formatFilipinoDate(
+                                                                                                      inst.date,
+                                                                                                  )
+                                                                                                : 'Paid'}{' '}
+                                                                                            ·{' '}
+                                                                                            <span className="uppercase">
+                                                                                                {
+                                                                                                    inst.method
+                                                                                                }
+                                                                                            </span>
+                                                                                        </p>
+                                                                                    </div>
+                                                                                    <div className="flex items-center gap-2">
+                                                                                        <span className="font-bold font-mono text-emerald-600 dark:text-emerald-400">
+                                                                                            ₱
+                                                                                            {inst.amount.toFixed(
+                                                                                                2,
+                                                                                            )}
+                                                                                        </span>
+                                                                                        <button
+                                                                                            type="button"
+                                                                                            onClick={() =>
+                                                                                                setSelectedReceiptPayment(
+                                                                                                    inst.rawPayment,
+                                                                                                )
+                                                                                            }
+                                                                                            className="p-1 rounded text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/40 cursor-pointer"
+                                                                                            title="View Official Receipt"
+                                                                                        >
+                                                                                            <Eye className="w-3.5 h-3.5" />
+                                                                                        </button>
+                                                                                    </div>
+                                                                                </div>
+                                                                            ),
+                                                                        )}
+                                                                    </div>
+                                                                ) : (
+                                                                    <p className="text-[11px] text-slate-500 italic">
+                                                                        No
+                                                                        recorded
+                                                                        installments
+                                                                        yet.
+                                                                    </p>
+                                                                )}
+
+                                                                {item.remainingBalance !==
+                                                                    undefined &&
+                                                                    item.remainingBalance >
+                                                                        0 && (
+                                                                        <div className="pt-1.5 flex items-center justify-between text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                                                                            <span>
+                                                                                Remaining
+                                                                                Balance:
+                                                                            </span>
+                                                                            <span className="font-mono">
+                                                                                ₱
+                                                                                {item.remainingBalance.toFixed(
+                                                                                    2,
+                                                                                )}
+                                                                            </span>
+                                                                        </div>
+                                                                    )}
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <div className="text-[11px] font-bold text-slate-700 dark:text-slate-300 pb-1.5 border-b border-slate-200/60 dark:border-slate-800 flex items-center gap-1">
+                                                                    <Layers className="w-3.5 h-3.5 text-blue-500" />
+                                                                    Billing
+                                                                    Month
+                                                                    Allocations
+                                                                </div>
+                                                                <div className="space-y-1.5">
+                                                                    {item.allocations?.map(
+                                                                        (
+                                                                            alloc,
+                                                                            idx,
+                                                                        ) => (
+                                                                            <div
+                                                                                key={
+                                                                                    idx
+                                                                                }
+                                                                                className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 flex items-center justify-between text-xs"
+                                                                            >
+                                                                                <span className="font-medium text-slate-700 dark:text-slate-300">
+                                                                                    {
+                                                                                        alloc.label
+                                                                                    }
+                                                                                </span>
+                                                                                <span className="font-bold font-mono text-slate-900 dark:text-white">
+                                                                                    ₱
+                                                                                    {alloc.amount.toFixed(
+                                                                                        2,
+                                                                                    )}
+                                                                                </span>
+                                                                            </div>
+                                                                        ),
+                                                                    )}
+                                                                </div>
+                                                            </>
+                                                        )}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        );
+                                    })
                                 )}
                             </div>
 
@@ -1180,94 +1458,507 @@ function LedgerPage() {
                                                 </td>
                                             </tr>
                                         ) : (
-                                            filteredEntries.map((item) => (
-                                                <tr
-                                                    key={item.id}
-                                                    className={`transition-colors ${
-                                                        item.isAdvance
-                                                            ? 'bg-indigo-50/40 dark:bg-indigo-950/20 hover:bg-indigo-50/70 dark:hover:bg-indigo-950/40'
-                                                            : 'hover:bg-slate-200/40 dark:hover:bg-slate-800/50'
-                                                    }`}
-                                                >
-                                                    <td className="py-2.5 px-3 font-medium text-slate-900 dark:text-slate-100 text-xs whitespace-nowrap">
-                                                        {formatFilipinoDate(
-                                                            item.date,
-                                                        )}
-                                                    </td>
-                                                    <td className="py-2.5 px-3">
-                                                        <span className="font-mono text-[10px] sm:text-[11px] px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold border border-slate-300/60 dark:border-slate-700 break-all inline-block">
-                                                            {item.ref_no}
-                                                        </span>
-                                                    </td>
-                                                    <td className="py-2.5 px-3">
-                                                        <div className="flex flex-col gap-0.5 min-w-0">
-                                                            <span className="capitalize font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 whitespace-normal break-words leading-tight">
-                                                                {item.isAdvance && (
-                                                                    <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
-                                                                )}
-                                                                {item.title}
-                                                            </span>
-                                                            {item.notes && (
-                                                                <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium whitespace-normal break-words leading-snug">
-                                                                    {item.notes}
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                    </td>
-                                                    <td className="py-2.5 px-3 text-slate-600 dark:text-slate-400 text-xs capitalize whitespace-nowrap">
-                                                        <span className="inline-flex items-center gap-1">
-                                                            {item.type ===
-                                                            'payment' ? (
-                                                                <CreditCard className="w-3 h-3 text-slate-400 shrink-0" />
-                                                            ) : (
-                                                                <Clock className="w-3 h-3 text-slate-400 shrink-0" />
-                                                            )}
-                                                            <span>
-                                                                {
-                                                                    item.methodOrDue
-                                                                }
-                                                            </span>
-                                                        </span>
-                                                    </td>
-                                                    <td className="py-2.5 px-3 text-right font-bold text-slate-900 dark:text-white whitespace-nowrap text-xs sm:text-sm font-mono tabular-nums">
-                                                        {formatCurrency(
-                                                            item.amount,
-                                                            'PHP',
-                                                        )}
-                                                    </td>
-                                                    <td className="py-2.5 px-3 text-center whitespace-nowrap">
-                                                        <StatusBadge
-                                                            status={item.status}
-                                                            isAdvance={
+                                            filteredEntries.map((item) => {
+                                                const hasInstallments = Boolean(
+                                                    item.installments &&
+                                                    item.installments.length >
+                                                        0,
+                                                );
+                                                const hasAllocations = Boolean(
+                                                    item.allocations &&
+                                                    item.allocations.length > 1,
+                                                );
+                                                const isPartialBill =
+                                                    item.type === 'bill' &&
+                                                    (item.status ===
+                                                        'partial' ||
+                                                        (item.amountPaid !==
+                                                            undefined &&
+                                                            item.amountPaid >
+                                                                0 &&
+                                                            item.amountPaid <
+                                                                item.amount));
+                                                const canExpand =
+                                                    hasInstallments ||
+                                                    hasAllocations ||
+                                                    isPartialBill;
+                                                const isExpanded = Boolean(
+                                                    expandedRows[item.id],
+                                                );
+
+                                                return (
+                                                    <>
+                                                        <tr
+                                                            key={item.id}
+                                                            className={`transition-colors ${
                                                                 item.isAdvance
-                                                            }
-                                                        />
-                                                    </td>
-                                                    <td className="py-2.5 px-3 text-center print:hidden whitespace-nowrap">
-                                                        {item.rawPayment ? (
-                                                            <Button
-                                                                variant="outline"
-                                                                size="sm"
-                                                                onClick={() =>
-                                                                    setSelectedReceiptPayment(
-                                                                        item.rawPayment!,
-                                                                    )
-                                                                }
-                                                                className="h-6 sm:h-7 px-2 text-[11px] sm:text-xs text-blue-700 dark:text-blue-400 border-blue-300 dark:border-blue-800 hover:bg-blue-100/60 dark:hover:bg-blue-950/60 bg-blue-50/50 dark:bg-blue-950/30 inline-flex items-center gap-1 cursor-pointer font-semibold rounded-lg shadow-2xs transition-colors"
-                                                            >
-                                                                <Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                                                                <span>
-                                                                    View OR
+                                                                    ? 'bg-indigo-50/40 dark:bg-indigo-950/20 hover:bg-indigo-50/70 dark:hover:bg-indigo-950/40'
+                                                                    : isExpanded
+                                                                      ? 'bg-slate-100/80 dark:bg-slate-800/60'
+                                                                      : 'hover:bg-slate-200/40 dark:hover:bg-slate-800/50'
+                                                            }`}
+                                                        >
+                                                            <td className="py-2.5 px-3 font-medium text-slate-900 dark:text-slate-100 text-xs whitespace-nowrap">
+                                                                <div className="flex items-center gap-1.5">
+                                                                    {canExpand ? (
+                                                                        <button
+                                                                            type="button"
+                                                                            onClick={() =>
+                                                                                toggleRow(
+                                                                                    item.id,
+                                                                                )
+                                                                            }
+                                                                            className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                                                                            title={
+                                                                                isExpanded
+                                                                                    ? 'Collapse details'
+                                                                                    : 'Expand installments'
+                                                                            }
+                                                                        >
+                                                                            <ChevronDown
+                                                                                className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                                                                                    isExpanded
+                                                                                        ? 'rotate-180 text-blue-600 dark:text-blue-400'
+                                                                                        : ''
+                                                                                }`}
+                                                                            />
+                                                                        </button>
+                                                                    ) : (
+                                                                        <span className="w-5" />
+                                                                    )}
+                                                                    <span>
+                                                                        {formatFilipinoDate(
+                                                                            item.date,
+                                                                        )}
+                                                                    </span>
+                                                                </div>
+                                                            </td>
+                                                            <td className="py-2.5 px-3">
+                                                                <span className="font-mono text-[10px] sm:text-[11px] px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold border border-slate-300/60 dark:border-slate-700 break-all inline-block">
+                                                                    {
+                                                                        item.ref_no
+                                                                    }
                                                                 </span>
-                                                            </Button>
-                                                        ) : (
-                                                            <span className="text-slate-400 text-xs">
-                                                                —
-                                                            </span>
-                                                        )}
-                                                    </td>
-                                                </tr>
-                                            ))
+                                                            </td>
+                                                            <td className="py-2.5 px-3">
+                                                                <div className="flex flex-col gap-0.5 min-w-0">
+                                                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                                                        <span className="capitalize font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 whitespace-normal break-words leading-tight">
+                                                                            {item.isAdvance && (
+                                                                                <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                                                                            )}
+                                                                            {
+                                                                                item.title
+                                                                            }
+                                                                        </span>
+
+                                                                        {/* Inline Badge Toggle for Installments */}
+                                                                        {canExpand && (
+                                                                            <button
+                                                                                type="button"
+                                                                                onClick={() =>
+                                                                                    toggleRow(
+                                                                                        item.id,
+                                                                                    )
+                                                                                }
+                                                                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border transition-all cursor-pointer ${
+                                                                                    isExpanded
+                                                                                        ? 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-700'
+                                                                                        : 'bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/60 text-slate-700 dark:text-slate-300 border-slate-300/80 dark:border-slate-700 hover:border-blue-300'
+                                                                                }`}
+                                                                            >
+                                                                                <ChevronDown
+                                                                                    className={`w-3 h-3 transition-transform duration-200 ${
+                                                                                        isExpanded
+                                                                                            ? 'rotate-180'
+                                                                                            : ''
+                                                                                    }`}
+                                                                                />
+                                                                                <span>
+                                                                                    {item.type ===
+                                                                                    'bill'
+                                                                                        ? `${item.installments?.length || 0} Installment${(item.installments?.length ?? 0) === 1 ? '' : 's'}`
+                                                                                        : `${item.allocations?.length || 0} Allocations`}
+                                                                                </span>
+                                                                            </button>
+                                                                        )}
+                                                                    </div>
+
+                                                                    {item.notes && (
+                                                                        <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium whitespace-normal break-words leading-snug">
+                                                                            {
+                                                                                item.notes
+                                                                            }
+                                                                        </span>
+                                                                    )}
+                                                                </div>
+                                                            </td>
+                                                            <td className="py-2.5 px-3 text-slate-600 dark:text-slate-400 text-xs capitalize whitespace-nowrap">
+                                                                <span className="inline-flex items-center gap-1">
+                                                                    {item.type ===
+                                                                    'payment' ? (
+                                                                        <CreditCard className="w-3 h-3 text-slate-400 shrink-0" />
+                                                                    ) : (
+                                                                        <Clock className="w-3 h-3 text-slate-400 shrink-0" />
+                                                                    )}
+                                                                    <span>
+                                                                        {
+                                                                            item.methodOrDue
+                                                                        }
+                                                                    </span>
+                                                                </span>
+                                                            </td>
+                                                            <td className="py-2.5 px-3 text-right font-bold text-slate-900 dark:text-white whitespace-nowrap text-xs sm:text-sm font-mono tabular-nums">
+                                                                {formatCurrency(
+                                                                    item.amount,
+                                                                    'PHP',
+                                                                )}
+                                                            </td>
+                                                            <td className="py-2.5 px-3 text-center whitespace-nowrap">
+                                                                <StatusBadge
+                                                                    status={
+                                                                        item.status
+                                                                    }
+                                                                    isAdvance={
+                                                                        item.isAdvance
+                                                                    }
+                                                                />
+                                                            </td>
+                                                            <td className="py-2.5 px-3 text-center print:hidden whitespace-nowrap">
+                                                                <div className="inline-flex items-center gap-1.5 justify-center">
+                                                                    {item.rawPayment && (
+                                                                        <Button
+                                                                            variant="outline"
+                                                                            size="sm"
+                                                                            onClick={() =>
+                                                                                setSelectedReceiptPayment(
+                                                                                    item.rawPayment!,
+                                                                                )
+                                                                            }
+                                                                            className="h-6 sm:h-7 px-2 text-[11px] sm:text-xs text-blue-700 dark:text-blue-400 border-blue-300 dark:border-blue-800 hover:bg-blue-100/60 dark:hover:bg-blue-950/60 bg-blue-50/50 dark:bg-blue-950/30 inline-flex items-center gap-1 cursor-pointer font-semibold rounded-lg shadow-2xs transition-colors"
+                                                                        >
+                                                                            <Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                                                                            <span>
+                                                                                View
+                                                                                OR
+                                                                            </span>
+                                                                        </Button>
+                                                                    )}
+
+                                                                    {canExpand && (
+                                                                        <Button
+                                                                            variant="ghost"
+                                                                            size="sm"
+                                                                            onClick={() =>
+                                                                                toggleRow(
+                                                                                    item.id,
+                                                                                )
+                                                                            }
+                                                                            className="h-6 sm:h-7 px-1.5 text-[11px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                                                                            title={
+                                                                                isExpanded
+                                                                                    ? 'Collapse details'
+                                                                                    : 'Expand installments'
+                                                                            }
+                                                                        >
+                                                                            <ChevronDown
+                                                                                className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                                                                                    isExpanded
+                                                                                        ? 'rotate-180 text-blue-600'
+                                                                                        : ''
+                                                                                }`}
+                                                                            />
+                                                                        </Button>
+                                                                    )}
+
+                                                                    {!item.rawPayment &&
+                                                                        !canExpand && (
+                                                                            <span className="text-slate-400 text-xs">
+                                                                                —
+                                                                            </span>
+                                                                        )}
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+
+                                                        {/* Accordion Expandable Sub-Row (Desktop) */}
+                                                        {canExpand &&
+                                                            isExpanded && (
+                                                                <tr
+                                                                    key={`${item.id}-sub`}
+                                                                    className="bg-slate-50/90 dark:bg-slate-900/90 border-b border-slate-200/90 dark:border-slate-800 animate-in fade-in duration-150"
+                                                                >
+                                                                    <td
+                                                                        colSpan={
+                                                                            7
+                                                                        }
+                                                                        className="py-3 px-6"
+                                                                    >
+                                                                        <div className="rounded-xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-[#0B0D14] p-4 shadow-2xs space-y-3">
+                                                                            {item.type ===
+                                                                            'bill' ? (
+                                                                                <>
+                                                                                    <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+                                                                                        <div className="flex items-center gap-2">
+                                                                                            <div className="p-1 bg-blue-50 dark:bg-blue-950/60 rounded-md text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800">
+                                                                                                <Receipt className="w-3.5 h-3.5" />
+                                                                                            </div>
+                                                                                            <h5 className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                                                                                                Recorded
+                                                                                                Installments
+                                                                                                &
+                                                                                                Receipts
+                                                                                                (
+                                                                                                {item
+                                                                                                    .installments
+                                                                                                    ?.length ||
+                                                                                                    0}
+
+                                                                                                )
+                                                                                            </h5>
+                                                                                        </div>
+                                                                                        <div className="flex items-center gap-3 text-xs font-mono">
+                                                                                            <span className="text-slate-500">
+                                                                                                Billed:{' '}
+                                                                                                <strong>
+                                                                                                    ₱
+                                                                                                    {item.amount.toFixed(
+                                                                                                        2,
+                                                                                                    )}
+                                                                                                </strong>
+                                                                                            </span>
+                                                                                            <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+                                                                                                Paid:
+                                                                                                ₱
+                                                                                                {(
+                                                                                                    item.amountPaid ||
+                                                                                                    0
+                                                                                                ).toFixed(
+                                                                                                    2,
+                                                                                                )}
+                                                                                            </span>
+                                                                                            <span className="text-amber-600 dark:text-amber-400 font-bold">
+                                                                                                Unpaid
+                                                                                                Balance:
+                                                                                                ₱
+                                                                                                {(
+                                                                                                    item.remainingBalance ??
+                                                                                                    0
+                                                                                                ).toFixed(
+                                                                                                    2,
+                                                                                                )}
+                                                                                            </span>
+                                                                                        </div>
+                                                                                    </div>
+
+                                                                                    {item.installments &&
+                                                                                    item
+                                                                                        .installments
+                                                                                        .length >
+                                                                                        0 ? (
+                                                                                        <div className="overflow-x-auto">
+                                                                                            <table className="w-full text-xs">
+                                                                                                <thead>
+                                                                                                    <tr className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800">
+                                                                                                        <th className="py-1.5 px-3">
+                                                                                                            Installment
+                                                                                                            Date
+                                                                                                        </th>
+                                                                                                        <th className="py-1.5 px-3">
+                                                                                                            Official
+                                                                                                            Receipt
+                                                                                                            (OR
+                                                                                                            #)
+                                                                                                        </th>
+                                                                                                        <th className="py-1.5 px-3">
+                                                                                                            Payment
+                                                                                                            Method
+                                                                                                        </th>
+                                                                                                        <th className="py-1.5 px-3 text-right">
+                                                                                                            Amount
+                                                                                                            Applied
+                                                                                                        </th>
+                                                                                                        <th className="py-1.5 px-3 text-center">
+                                                                                                            Status
+                                                                                                        </th>
+                                                                                                        <th className="py-1.5 px-3 text-right">
+                                                                                                            Action
+                                                                                                        </th>
+                                                                                                    </tr>
+                                                                                                </thead>
+                                                                                                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+                                                                                                    {item.installments.map(
+                                                                                                        (
+                                                                                                            inst,
+                                                                                                            i,
+                                                                                                        ) => (
+                                                                                                            <tr
+                                                                                                                key={
+                                                                                                                    inst.id ||
+                                                                                                                    i
+                                                                                                                }
+                                                                                                                className="hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                                                                                                            >
+                                                                                                                <td className="py-2 px-3 text-slate-700 dark:text-slate-300">
+                                                                                                                    {inst.date
+                                                                                                                        ? formatFilipinoDate(
+                                                                                                                              inst.date,
+                                                                                                                          )
+                                                                                                                        : '—'}
+                                                                                                                </td>
+                                                                                                                <td className="py-2 px-3 font-mono font-semibold text-slate-900 dark:text-white">
+                                                                                                                    {inst.or_number
+                                                                                                                        ? `OR #${inst.or_number}`
+                                                                                                                        : `#${inst.id}`}
+                                                                                                                </td>
+                                                                                                                <td className="py-2 px-3 uppercase text-slate-600 dark:text-slate-400">
+                                                                                                                    {
+                                                                                                                        inst.method
+                                                                                                                    }
+                                                                                                                </td>
+                                                                                                                <td className="py-2 px-3 text-right font-bold font-mono text-emerald-600 dark:text-emerald-400">
+                                                                                                                    ₱
+                                                                                                                    {inst.amount.toFixed(
+                                                                                                                        2,
+                                                                                                                    )}
+                                                                                                                </td>
+                                                                                                                <td className="py-2 px-3 text-center">
+                                                                                                                    <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                                                                                                                        {
+                                                                                                                            inst.status
+                                                                                                                        }
+                                                                                                                    </span>
+                                                                                                                </td>
+                                                                                                                <td className="py-2 px-3 text-right">
+                                                                                                                    <Button
+                                                                                                                        variant="outline"
+                                                                                                                        size="sm"
+                                                                                                                        onClick={() =>
+                                                                                                                            setSelectedReceiptPayment(
+                                                                                                                                inst.rawPayment,
+                                                                                                                            )
+                                                                                                                        }
+                                                                                                                        className="h-6 px-2 text-[11px] text-blue-600 hover:text-blue-700 border-blue-200 dark:border-blue-900 bg-blue-50/50 dark:bg-blue-950/40 cursor-pointer"
+                                                                                                                    >
+                                                                                                                        <Eye className="w-3 h-3 mr-1" />
+                                                                                                                        View
+                                                                                                                        OR
+                                                                                                                    </Button>
+                                                                                                                </td>
+                                                                                                            </tr>
+                                                                                                        ),
+                                                                                                    )}
+                                                                                                </tbody>
+                                                                                            </table>
+                                                                                        </div>
+                                                                                    ) : (
+                                                                                        <p className="text-xs text-slate-500 italic py-2">
+                                                                                            No
+                                                                                            installment
+                                                                                            payments
+                                                                                            recorded
+                                                                                            yet
+                                                                                            for
+                                                                                            this
+                                                                                            billing
+                                                                                            month.
+                                                                                        </p>
+                                                                                    )}
+
+                                                                                    {item.remainingBalance !==
+                                                                                        undefined &&
+                                                                                        item.remainingBalance >
+                                                                                            0 && (
+                                                                                            <div className="p-2.5 rounded-lg bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 flex items-center justify-between text-xs text-amber-800 dark:text-amber-300">
+                                                                                                <span className="flex items-center gap-1.5 font-medium">
+                                                                                                    <Clock className="w-3.5 h-3.5 text-amber-600" />
+                                                                                                    Partial
+                                                                                                    Payment:
+                                                                                                    This
+                                                                                                    bill
+                                                                                                    has
+                                                                                                    an
+                                                                                                    unpaid
+                                                                                                    remaining
+                                                                                                    balance.
+                                                                                                </span>
+                                                                                                <span className="font-mono font-bold">
+                                                                                                    ₱
+                                                                                                    {item.remainingBalance.toFixed(
+                                                                                                        2,
+                                                                                                    )}{' '}
+                                                                                                    to
+                                                                                                    be
+                                                                                                    collected
+                                                                                                </span>
+                                                                                            </div>
+                                                                                        )}
+                                                                                </>
+                                                                            ) : (
+                                                                                <>
+                                                                                    <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+                                                                                        <div className="flex items-center gap-2">
+                                                                                            <div className="p-1 bg-indigo-50 dark:bg-indigo-950/60 rounded-md text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800">
+                                                                                                <Layers className="w-3.5 h-3.5" />
+                                                                                            </div>
+                                                                                            <h5 className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                                                                                                Billing
+                                                                                                Month
+                                                                                                Allocations
+                                                                                                (
+                                                                                                {item
+                                                                                                    .allocations
+                                                                                                    ?.length ||
+                                                                                                    0}
+
+                                                                                                )
+                                                                                            </h5>
+                                                                                        </div>
+                                                                                        <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                                                                                            Total:
+                                                                                            ₱
+                                                                                            {item.amount.toFixed(
+                                                                                                2,
+                                                                                            )}
+                                                                                        </span>
+                                                                                    </div>
+
+                                                                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                                                                        {item.allocations?.map(
+                                                                                            (
+                                                                                                alloc,
+                                                                                                i,
+                                                                                            ) => (
+                                                                                                <div
+                                                                                                    key={
+                                                                                                        i
+                                                                                                    }
+                                                                                                    className="p-2.5 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/60 flex items-center justify-between text-xs"
+                                                                                                >
+                                                                                                    <span className="font-semibold text-slate-700 dark:text-slate-300">
+                                                                                                        {
+                                                                                                            alloc.label
+                                                                                                        }
+                                                                                                    </span>
+                                                                                                    <span className="font-mono font-bold text-slate-900 dark:text-white">
+                                                                                                        ₱
+                                                                                                        {alloc.amount.toFixed(
+                                                                                                            2,
+                                                                                                        )}
+                                                                                                    </span>
+                                                                                                </div>
+                                                                                            ),
+                                                                                        )}
+                                                                                    </div>
+                                                                                </>
+                                                                            )}
+                                                                        </div>
+                                                                    </td>
+                                                                </tr>
+                                                            )}
+                                                    </>
+                                                );
+                                            })
                                         )}
                                     </tbody>
                                 </table>

@@ -101,11 +101,22 @@ export default function NotificationDropdown({
     }, [isOpen]);
 
     const handleMarkAllAsRead = async () => {
+        // Optimistically clear local state immediately
+        setNotifications((prev) =>
+            (prev || []).map((n) => ({ ...n, read: true })),
+        );
+        syncUnreadCount(0);
+        window.dispatchEvent(
+            new CustomEvent('notifications:count-updated', { detail: 0 }),
+        );
+
         try {
             const response = await fetch('/notifications/mark-all-read', {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
                     'X-CSRF-TOKEN':
                         document
                             .querySelector('meta[name="csrf-token"]')
@@ -114,10 +125,13 @@ export default function NotificationDropdown({
             });
 
             if (response.ok) {
-                setNotifications((prev) =>
-                    (prev || []).map((n) => ({ ...n, read: true })),
-                );
+                // Ensure state and broadcast are locked at 0
                 syncUnreadCount(0);
+                window.dispatchEvent(
+                    new CustomEvent('notifications:count-updated', { detail: 0 }),
+                );
+            } else {
+                console.warn('Failed to persist mark all as read on server');
             }
         } catch (error) {
             console.error('Failed to mark all as read:', error);
@@ -125,6 +139,19 @@ export default function NotificationDropdown({
     };
 
     const handleMarkAsRead = async (notificationId: string) => {
+        const nextCount = Math.max(0, unreadCount - 1);
+        setNotifications((prev) =>
+            (prev || []).map((n) =>
+                n.id === notificationId ? { ...n, read: true } : n,
+            ),
+        );
+        syncUnreadCount(nextCount);
+        window.dispatchEvent(
+            new CustomEvent('notifications:count-updated', {
+                detail: nextCount,
+            }),
+        );
+
         try {
             const response = await fetch(
                 `/notifications/${notificationId}/read`,
@@ -132,6 +159,8 @@ export default function NotificationDropdown({
                     method: 'PATCH',
                     headers: {
                         'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
                         'X-CSRF-TOKEN':
                             document
                                 .querySelector('meta[name="csrf-token"]')
@@ -140,13 +169,8 @@ export default function NotificationDropdown({
                 },
             );
 
-            if (response.ok) {
-                setNotifications((prev) =>
-                    (prev || []).map((n) =>
-                        n.id === notificationId ? { ...n, read: true } : n,
-                    ),
-                );
-                syncUnreadCount(Math.max(0, unreadCount - 1));
+            if (!response.ok) {
+                console.warn('Failed to mark notification as read on server');
             }
         } catch (error) {
             console.error('Failed to mark as read:', error);
@@ -159,11 +183,30 @@ export default function NotificationDropdown({
     ) => {
         event.stopPropagation();
 
+        const deletedNotification = notifications.find(
+            (n) => n.id === notificationId,
+        );
+        setNotifications((prev) =>
+            (prev || []).filter((n) => n.id !== notificationId),
+        );
+
+        if (deletedNotification && !deletedNotification.read) {
+            const nextCount = Math.max(0, unreadCount - 1);
+            syncUnreadCount(nextCount);
+            window.dispatchEvent(
+                new CustomEvent('notifications:count-updated', {
+                    detail: nextCount,
+                }),
+            );
+        }
+
         try {
             const response = await fetch(`/notifications/${notificationId}`, {
                 method: 'DELETE',
                 headers: {
                     'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
                     'X-CSRF-TOKEN':
                         document
                             .querySelector('meta[name="csrf-token"]')
@@ -171,16 +214,8 @@ export default function NotificationDropdown({
                 },
             });
 
-            if (response.ok) {
-                const deletedNotification = notifications.find(
-                    (n) => n.id === notificationId,
-                );
-                setNotifications((prev) =>
-                    (prev || []).filter((n) => n.id !== notificationId),
-                );
-                if (deletedNotification && !deletedNotification.read) {
-                    syncUnreadCount(Math.max(0, unreadCount - 1));
-                }
+            if (!response.ok) {
+                console.warn('Failed to delete notification on server');
             }
         } catch (error) {
             console.error('Failed to delete notification:', error);
@@ -243,8 +278,9 @@ export default function NotificationDropdown({
                     )}
                     {unreadCount > 0 && (
                         <button
+                            type="button"
                             onClick={handleMarkAllAsRead}
-                            className="text-[10px] font-semibold text-blue-100 hover:text-white uppercase transition-colors"
+                            className="text-[11px] font-semibold text-blue-100 hover:text-white px-2 py-0.5 rounded-md hover:bg-blue-600/60 active:scale-95 transition-all cursor-pointer"
                         >
                             Mark all read
                         </button>

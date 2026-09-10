@@ -1,7 +1,6 @@
 import { router } from '@inertiajs/react';
 import {
     Banknote,
-    Building2,
     Calendar,
     CheckCircle2,
     CreditCard,
@@ -45,9 +44,9 @@ export default function ProcessSecurityDepositModal({
     const today = new Date().toISOString().split('T')[0];
 
     const [paymentDate, setPaymentDate] = useState(today);
-    const [paymentMethod, setPaymentMethod] = useState<
-        'cash' | 'gcash' | 'bank_transfer' | 'check'
-    >('cash');
+    const [paymentMethod, setPaymentMethod] = useState<'cash' | 'gcash'>(
+        'cash',
+    );
     const [orNumber, setOrNumber] = useState('');
     const [suggestedOr, setSuggestedOr] = useState('5019981 B');
     const [notes, setNotes] = useState('');
@@ -89,6 +88,7 @@ export default function ProcessSecurityDepositModal({
             },
             {
                 preserveScroll: true,
+                preserveState: true,
                 onSuccess: () => {
                     toast.success('Security deposit recorded successfully!');
                     onClose();
@@ -255,41 +255,75 @@ export default function ProcessSecurityDepositModal({
                         </div>
                     </div>
 
-                    {/* Payment Method */}
+                    {/* Payment Method (Cash & GCash Only) */}
                     <div className="space-y-2">
                         <Label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
                             Payment Method{' '}
                             <span className="text-rose-500">*</span>
                         </Label>
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <div className="grid grid-cols-2 gap-3">
                             {[
-                                { id: 'cash', label: 'Cash', icon: Banknote },
-                                { id: 'gcash', label: 'GCash', icon: QrCode },
                                 {
-                                    id: 'bank_transfer',
-                                    label: 'Bank',
-                                    icon: Building2,
+                                    id: 'cash',
+                                    label: 'Cash (Physical)',
+                                    description: 'Cash payment at cashier',
+                                    icon: Banknote,
                                 },
                                 {
-                                    id: 'check',
-                                    label: 'Check',
-                                    icon: CreditCard,
+                                    id: 'gcash',
+                                    label: 'GCash (E-Wallet)',
+                                    description: 'Direct mobile wallet QR',
+                                    icon: QrCode,
                                 },
-                            ].map(({ id, label, icon: Icon }) => (
-                                <button
-                                    key={id}
-                                    type="button"
-                                    onClick={() => setPaymentMethod(id as any)}
-                                    className={`flex flex-col items-center justify-center p-2.5 rounded-xl border text-xs font-semibold transition-all ${
-                                        paymentMethod === id
-                                            ? 'border-emerald-600 bg-emerald-50/80 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-500 shadow-xs ring-1 ring-emerald-500/30'
-                                            : 'border-gray-200 bg-white dark:bg-[#0B0D14] text-gray-700 hover:border-gray-300 dark:border-gray-700 dark:text-gray-300'
-                                    }`}
-                                >
-                                    <Icon className="h-4 w-4 mb-1" />
-                                    {label}
-                                </button>
-                            ))}
+                            ].map(({ id, label, description, icon: Icon }) => {
+                                const isGcash = id === 'gcash';
+                                const isSelected = paymentMethod === id;
+                                return (
+                                    <button
+                                        key={id}
+                                        type="button"
+                                        onClick={() =>
+                                            setPaymentMethod(
+                                                id as 'cash' | 'gcash',
+                                            )
+                                        }
+                                        className={`relative flex items-center gap-3 p-3 text-left rounded-xl border transition-all cursor-pointer ${
+                                            isSelected
+                                                ? isGcash
+                                                    ? 'border-blue-500 bg-blue-50/90 text-blue-900 dark:bg-blue-950/40 dark:text-blue-200 dark:border-blue-500 shadow-xs ring-2 ring-blue-500/20'
+                                                    : 'border-emerald-600 bg-emerald-50/90 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200 dark:border-emerald-500 shadow-xs ring-2 ring-emerald-500/20'
+                                                : 'border-gray-200 bg-white dark:bg-[#0B0D14] text-gray-700 hover:border-gray-300 hover:bg-gray-50/50 dark:border-gray-700 dark:text-gray-300'
+                                        }`}
+                                    >
+                                        {isSelected && (
+                                            <CheckCircle2
+                                                className={`absolute top-2 right-2 w-3.5 h-3.5 ${
+                                                    isGcash
+                                                        ? 'text-blue-600 dark:text-blue-400'
+                                                        : 'text-emerald-600 dark:text-emerald-400'
+                                                }`}
+                                            />
+                                        )}
+                                        <div
+                                            className={`p-2 rounded-xl shrink-0 ${
+                                                isGcash
+                                                    ? 'bg-blue-600 text-white shadow-xs'
+                                                    : 'bg-emerald-600 text-white shadow-xs'
+                                            }`}
+                                        >
+                                            <Icon className="w-5 h-5" />
+                                        </div>
+                                        <div className="min-w-0 flex-1">
+                                            <span className="block text-xs font-bold text-gray-900 dark:text-white">
+                                                {label}
+                                            </span>
+                                            <span className="block text-[10px] text-gray-500 dark:text-gray-400 truncate">
+                                                {description}
+                                            </span>
+                                        </div>
+                                    </button>
+                                );
+                            })}
                         </div>
                     </div>
 

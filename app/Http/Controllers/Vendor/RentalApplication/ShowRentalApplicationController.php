@@ -34,7 +34,11 @@ class ShowRentalApplicationController extends Controller
         // Fetch rental applications for this vendor with eager loading
         $applications = collect();
         if ($vendor) {
-            $applications = RentalApplication::with(['stall:stall_id,stall_number,establishment_id,rental_rate', 'stall.establishment:id,name', 'vendor:vendor_id,first_name,last_name'])
+            $applications = RentalApplication::with([
+                'stall:stall_id,stall_number,establishment_id,rental_rate',
+                'stall.establishment:id,name',
+                'vendor:vendor_id,first_name,last_name,contact_number,address,birthdate,sex,residence,civil_status,occupation,annual_gross_income',
+            ])
                 ->where('vendor_id', $vendor->vendor_id)
                 ->orderBy('submitted_at', 'desc')
                 ->get()
@@ -48,6 +52,17 @@ class ShowRentalApplicationController extends Controller
                     'status' => $application->application_status,
                     'monthlyRent' => (float) ($application->stall?->rental_rate ?? 0),
                     'submittedBy' => $application->vendor ? ($application->vendor->first_name.' '.$application->vendor->last_name) : 'Unknown',
+                    'applicant' => $application->vendor ? [
+                        'name' => trim($application->vendor->first_name.' '.$application->vendor->last_name),
+                        'contact_number' => $application->vendor->contact_number,
+                        'address' => $application->vendor->address,
+                        'birthdate' => $application->vendor->birthdate,
+                        'sex' => $application->vendor->sex,
+                        'residence' => $application->vendor->residence,
+                        'civilStatus' => $application->vendor->civil_status,
+                        'occupation' => $application->vendor->occupation,
+                        'annualGrossIncome' => $application->vendor->annual_gross_income,
+                    ] : null,
                     'reviewedBy' => $application->reviewed_by,
                     'reviewDate' => $application->reviewed_at?->format('M d, Y'),
                     'rejection_reason' => $application->rejection_reason,

@@ -12,7 +12,7 @@ export default function AppHeaderLayout({
             <AppSidebarHeader breadcrumbs={breadcrumbs} />
 
             <div className="flex flex-1 overflow-hidden pt-18">
-                <main className="flex-1 overflow-y-auto bg-[#f8fafc] dark:bg-slate-950 max-lg:[zoom:0.8]">
+                <main className="flex-1 overflow-y-auto bg-[#f8fafc] dark:bg-gray-900 max-lg:[zoom:0.8]">
                     <AppContent variant="header">{children}</AppContent>
                 </main>
             </div>

@@ -121,10 +121,12 @@ export interface RentalBillDetail {
     is_upcoming?: boolean;
     allocation?: PaymentAllocationItem | null;
     payment?: StallPaymentDetailed | null;
+    payments?: StallPaymentDetailed[];
 }
 
 export interface StallPaymentDetailed {
     id: number;
+    bill_id?: number | null;
     or_number?: string | null;
     payment_tracking_number: string | null;
     payment_type: string | null;

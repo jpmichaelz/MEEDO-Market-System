@@ -32,6 +32,9 @@ const HEARTBEAT_TIMEOUT_MS = 5_000; // 5s — fail fast
  * On disconnect  → isOnline = false immediately (no heartbeat needed)
  * On reconnect   → isReconnecting = true, heartbeat fires, then isOnline = true
  */
+// Module-level cache so we do not flood /api/ping on every page navigation
+let hasConfirmedInitialOnline = false;
+
 export function useConnectionState(): ConnectionState {
     const [state, setState] = useState<ConnectionState>(() => ({
         isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
@@ -57,6 +60,7 @@ export function useConnectionState(): ConnectionState {
                 cache: 'no-store',
                 signal: controller.signal,
             });
+            hasConfirmedInitialOnline = true;
             // Heartbeat succeeded — confirmed online
             const now = new Date();
             setState((prev) => ({
@@ -83,7 +87,6 @@ export function useConnectionState(): ConnectionState {
 
     useEffect(() => {
         const handleOffline = () => {
-            // navigator says we're offline — believe it immediately, no heartbeat needed
             setState((prev) => ({
                 ...prev,
                 isOnline: false,
@@ -93,7 +96,6 @@ export function useConnectionState(): ConnectionState {
         };
 
         const handleOnline = () => {
-            // navigator says we're back — don't trust it yet, run heartbeat first
             setState((prev) => ({
                 ...prev,
                 isNavigatorOnline: true,
@@ -105,9 +107,12 @@ export function useConnectionState(): ConnectionState {
         window.addEventListener('offline', handleOffline);
         window.addEventListener('online', handleOnline);
 
-        // Initial heartbeat on mount only if navigator already says online,
-        // so the confirmed isOnline gets its first timestamp
-        if (typeof navigator !== 'undefined' && navigator.onLine) {
+        // Run initial heartbeat once on initial load (not on every component re-mount)
+        if (
+            typeof navigator !== 'undefined' &&
+            navigator.onLine &&
+            !hasConfirmedInitialOnline
+        ) {
             runHeartbeat();
         }
 

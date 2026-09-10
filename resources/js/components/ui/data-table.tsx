@@ -174,7 +174,7 @@ export function DataTable<TData, TValue>({
                       return (
                         <TableHead 
                           key={header.id} 
-                          className={`h-9.5 px-3 py-2 text-xs font-bold text-slate-700 dark:text-zinc-300 ${
+                          className={`h-8.5 md:h-9.5 px-2 md:px-3 py-1.5 md:py-2 text-[11px] md:text-xs font-bold text-slate-700 dark:text-zinc-300 ${
                             isVendorColumn ? 'text-left' : 'text-center'
                           } ${columnMeta?.className || ''}`}
                         >
@@ -234,7 +234,7 @@ export function DataTable<TData, TValue>({
                       return (
                         <TableCell 
                           key={cell.id}
-                          className={`px-3 py-2 text-xs ${row.getIsSelected() 
+                          className={`px-2 md:px-3 py-1.5 md:py-2 text-[11px] md:text-xs ${row.getIsSelected() 
                             ? "text-slate-800 dark:text-slate-200 font-medium"
                             : "text-slate-700 dark:text-slate-300"
                           } ${alignmentClass} ${columnMeta?.className || ''}`}

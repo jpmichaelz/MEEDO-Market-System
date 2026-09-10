@@ -33,6 +33,7 @@ interface ReportMaintenanceModalProps {
     onOpenChange: (open: boolean) => void;
     rentedStalls: MaintenanceStall[];
     onPreviewPhoto: (url: string) => void;
+    initialStallId?: string | number | null;
 }
 
 export const ReportMaintenanceModal: React.FC<ReportMaintenanceModalProps> = ({
@@ -40,6 +41,7 @@ export const ReportMaintenanceModal: React.FC<ReportMaintenanceModalProps> = ({
     onOpenChange,
     rentedStalls,
     onPreviewPhoto,
+    initialStallId,
 }) => {
     const [selectedPhotoPreview, setSelectedPhotoPreview] = useState<
         string | null
@@ -56,11 +58,21 @@ export const ReportMaintenanceModal: React.FC<ReportMaintenanceModalProps> = ({
         photo: File | null;
     }>({
         stall_id:
-            rentedStalls.length === 1 ? String(rentedStalls[0].stall_id) : '',
+            initialStallId !== undefined && initialStallId !== null
+                ? String(initialStallId)
+                : rentedStalls.length === 1
+                  ? String(rentedStalls[0].stall_id)
+                  : '',
         issue_type: 'electrical',
         description: '',
         photo: null,
     });
+
+    React.useEffect(() => {
+        if (open && initialStallId !== undefined && initialStallId !== null) {
+            setData('stall_id', String(initialStallId));
+        }
+    }, [open, initialStallId]);
 
     const handlePhotoFile = (file: File) => {
         if (!file.type.startsWith('image/')) {

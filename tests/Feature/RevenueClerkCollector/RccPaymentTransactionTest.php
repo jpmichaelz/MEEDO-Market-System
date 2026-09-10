@@ -205,3 +205,17 @@ test('non rcc role cannot record payments', function () {
 
     $response->assertForbidden();
 });
+
+test('rcc cannot record payment with future payment date', function () {
+    $futureDate = now()->addDays(2)->toDateString();
+
+    $response = $this->actingAs($this->rcc)
+        ->post(route('rcc.vendors.record-payment', $this->vendor->vendor_id), [
+            'rental_id' => $this->rental->rental_id,
+            'amount' => 1000.00,
+            'payment_date' => $futureDate,
+            'payment_method' => 'cash',
+        ]);
+
+    $response->assertSessionHasErrors('payment_date');
+});

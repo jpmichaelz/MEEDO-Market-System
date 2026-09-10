@@ -141,6 +141,12 @@ class StallRental extends Model
         return $this->hasMany(RentalPayment::class, 'rental_id', 'rental_id');
     }
 
+    public function latestPayment()
+    {
+        return $this->hasOne(RentalPayment::class, 'rental_id', 'rental_id')
+            ->latestOfMany('payment_date');
+    }
+
     public function getActiveStatusAttribute()
     {
         return $this->rental_status === 'active' &&
@@ -165,12 +171,16 @@ class StallRental extends Model
         if ($this->relationLoaded('rentalBills')) {
             return $this->rentalBills
                 ->whereIn('status', ['pending', 'overdue', 'partial'])
-                ->sortBy('due_date')
+                ->sortBy([
+                    ['billing_month', 'asc'],
+                    ['due_date', 'asc'],
+                ])
                 ->values();
         }
 
         return $this->rentalBills()
             ->whereIn('status', ['pending', 'overdue', 'partial'])
+            ->orderBy('billing_month', 'asc')
             ->orderBy('due_date', 'asc')
             ->get();
     }
@@ -210,6 +220,26 @@ class StallRental extends Model
         }
 
         return (float) $bill->calculateRemainingBalance();
+    }
+
+    public function calculateOverdueBalance(): float
+    {
+        $currentMonthStart = now()->startOfMonth();
+
+        if ($this->relationLoaded('rentalBills')) {
+            return (float) $this->rentalBills
+                ->filter(fn ($bill) => in_array($bill->status, ['pending', 'overdue', 'partial'], true)
+                    && ($bill->status === 'overdue' || ($bill->billing_month && $bill->billing_month->lt($currentMonthStart))))
+                ->sum(fn ($bill) => (float) ($bill->amount_due - $bill->amount_paid));
+        }
+
+        return (float) $this->rentalBills()
+            ->whereIn('status', ['pending', 'overdue', 'partial'])
+            ->where(function ($q) use ($currentMonthStart) {
+                $q->where('status', 'overdue')
+                    ->orWhere('billing_month', '<', $currentMonthStart);
+            })
+            ->sum(DB::raw('amount_due - amount_paid'));
     }
 
     public function syncPaymentStatusFromCurrentBill(): void

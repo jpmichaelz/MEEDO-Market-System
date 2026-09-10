@@ -3,6 +3,16 @@
 
 export type SortDirection = '' | 'asc' | 'desc';
 
+export interface UnpaidBillItem {
+    billId: number;
+    monthLabel: string;
+    dueDate: string | null;
+    amountDue: number;
+    amountPaid: number;
+    remainingBalance: number;
+    status: string;
+}
+
 export interface Payment {
     id: number;
     referenceNumber: string;
@@ -20,12 +30,16 @@ export interface Payment {
     securityDepositDueAt?: string | null;
     daysRemaining?: number;
     amount: number;
+    amountPaid?: number;
     balance?: number;
+    overdueBalance?: number;
+    currentMonthBalance?: number;
+    unpaidBills?: UnpaidBillItem[];
     isAdvance?: boolean;
     advanceCoveredUntil?: string | null;
     advanceMonthsCount?: number;
     paidMonthName?: string | null;
-    paymentMethod: 'cash';
+    paymentMethod: 'cash' | 'gcash';
     status: 'pending' | 'completed' | 'partial' | 'overdue' | 'advance';
     paymentDate: string | null;
     description?: string;

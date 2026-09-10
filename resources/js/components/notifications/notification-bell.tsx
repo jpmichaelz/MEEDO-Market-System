@@ -26,6 +26,7 @@ export default function NotificationBell({ className }: NotificationBellProps) {
         useRealTimeNotifications({
             enabled: !!auth?.user,
             initialCount: auth?.user?.unread_notifications_count ?? 0,
+            initialPendingToasts: auth?.user?.pending_toasts ?? [],
             pollingInterval: 30000,
             showToastOnNew: true,
         });
@@ -44,30 +45,30 @@ export default function NotificationBell({ className }: NotificationBellProps) {
                 <Button
                     variant="ghost"
                     size="icon"
+                    aria-label="Notifications"
                     className={cn(
-                        'relative rounded-full h-12 w-12 transition-all duration-300',
-                        'hover:bg-slate-100 hover:text-blue-600',
-                        isOpen && 'bg-slate-100',
+                        'relative rounded-xl h-10 w-10 md:h-11 md:w-11 transition-all duration-200',
+                        'hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400',
+                        'focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-hidden',
+                        isOpen &&
+                            'bg-blue-50/80 dark:bg-slate-800 text-blue-600 dark:text-blue-400',
                         className,
                     )}
                 >
                     <Bell
                         className={cn(
-                            'h-9 w-9 transition-transform duration-300',
-                            unreadCount > 0 && 'animate-bell-ring',
+                            'h-5 w-5 md:h-5.5 md:w-5.5 text-slate-600 dark:text-slate-300 transition-transform duration-300',
+                            unreadCount > 0 &&
+                                'animate-bell-ring text-blue-600 dark:text-blue-400',
                         )}
                     />
 
                     {unreadCount > 0 && (
-                        <span className="absolute top-1.5 right-1.5 flex h-2.5 w-2.5">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                            <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500 ring-2 ring-white dark:ring-slate-900"></span>
-                        </span>
-                    )}
-
-                    {unreadCount > 1 && (
-                        <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-white dark:ring-slate-900">
-                            {unreadCount > 9 ? '9+' : unreadCount}
+                        <span className="absolute -top-1 -right-1 flex h-5 min-w-[20px] px-1 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-xs ring-2 ring-white dark:ring-slate-900">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-60"></span>
+                            <span className="relative">
+                                {unreadCount > 99 ? '99+' : unreadCount}
+                            </span>
                         </span>
                     )}
                 </Button>

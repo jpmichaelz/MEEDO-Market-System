@@ -225,21 +225,8 @@ class RecordRentalPayment
             return collect([$targetBill]);
         }
 
-        $currentMonthBill = $stallRental->getCurrentMonthBill();
-        $outstandingBills = $stallRental->getOutstandingBills();
-
-        if (
-            $currentMonthBill
-            && in_array($currentMonthBill->status, ['pending', 'overdue', 'partial'], true)
-        ) {
-            $otherBills = $outstandingBills
-                ->filter(fn (RentalBill $bill) => $bill->bill_id !== $currentMonthBill->bill_id)
-                ->values();
-
-            return collect([$currentMonthBill])->concat($otherBills);
-        }
-
-        return $outstandingBills;
+        // Always resolve bills in strict chronological order (oldest unpaid envelope first)
+        return $stallRental->getOutstandingBills();
     }
 
     /**

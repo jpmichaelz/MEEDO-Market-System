@@ -43,6 +43,8 @@ interface PaymentTransactionListProps {
     onPaymentRecorded?: () => void;
     openPaymentTrigger?: number;
     hideVendorColumn?: boolean;
+    targetStallNumber?: string;
+    targetRentalId?: number;
 }
 
 export default function PaymentTransactionList({
@@ -54,6 +56,8 @@ export default function PaymentTransactionList({
     onPaymentRecorded,
     openPaymentTrigger = 0,
     hideVendorColumn = false,
+    targetStallNumber,
+    targetRentalId,
 }: PaymentTransactionListProps) {
     const [selectedPayment, setSelectedPayment] = useState<Payment | null>(
         null,
@@ -102,7 +106,10 @@ export default function PaymentTransactionList({
         );
     };
 
-    // Automatically launch payment process modal when autoOpenFirstOnLoad is true and payments finish loading
+    // Automatically launch payment process modal:
+    // 1. If a specific stall or rental was scanned/targeted, open that EXACT stall/rental.
+    // 2. Otherwise, if vendor has only 1 stall, auto-open it.
+    // 3. If vendor has multiple stalls and no specific stall was targeted, do NOT auto-open (let collector choose stall).
     useEffect(() => {
         if (
             !autoOpenFirstOnLoad ||
@@ -113,11 +120,30 @@ export default function PaymentTransactionList({
             return;
         }
 
-        // Find pending security deposit record first, or first unpaid/partial rental record
-        const depositRecord = payments.find((p) => p.isPendingSecurityDeposit);
-        const unpaidRecord = payments.find((p) => p.status !== 'completed');
+        let target: Payment | undefined;
 
-        const target = depositRecord || unpaidRecord;
+        // 1. Check if exact rental ID was targeted
+        if (targetRentalId) {
+            target = payments.find((p) => Number(p.id) === Number(targetRentalId));
+        }
+
+        // 2. Check if exact stall number was targeted
+        if (!target && targetStallNumber) {
+            const cleanTargetStall = targetStallNumber.toLowerCase().replace(/^stall[\s-_]*/i, '').trim();
+            target = payments.find((p) => {
+                const currentStall = (p.stallNumber || '').toLowerCase().replace(/^stall[\s-_]*/i, '').trim();
+                return currentStall === cleanTargetStall;
+            });
+        }
+
+        // 3. Fallback: If only 1 stall exists for this vendor, auto-open it
+        if (!target && payments.length === 1) {
+            const depositRecord = payments.find((p) => p.isPendingSecurityDeposit);
+            const unpaidRecord = payments.find((p) => p.status !== 'completed');
+            target = depositRecord || unpaidRecord || payments[0];
+        }
+
+        // If target resolved, open modal for that exact stall
         if (target) {
             setHasAutoOpened(true);
             if (target.isPendingSecurityDeposit) {
@@ -128,7 +154,7 @@ export default function PaymentTransactionList({
                 setProcessPaymentModalOpen(true);
             }
         }
-    }, [autoOpenFirstOnLoad, loading, payments, hasAutoOpened]);
+    }, [autoOpenFirstOnLoad, loading, payments, hasAutoOpened, targetRentalId, targetStallNumber]);
 
     // Handle manual external trigger (e.g. from Account Status Hero Banner "Accept Advance Payment" button)
     useEffect(() => {
@@ -146,12 +172,10 @@ export default function PaymentTransactionList({
         }
     }, [openPaymentTrigger, payments]);
 
-    // Reset auto-open flag if payments empty out
+    // Reset auto-open flag if payments empty out, or when a different vendor / target stall is loaded
     useEffect(() => {
-        if (payments.length === 0) {
-            setHasAutoOpened(false);
-        }
-    }, [payments]);
+        setHasAutoOpened(false);
+    }, [payments, targetRentalId, targetStallNumber]);
 
     const handleRecordPayment = (payment: Payment) => {
         if (payment.isPendingSecurityDeposit) {
@@ -191,6 +215,7 @@ export default function PaymentTransactionList({
             },
             {
                 preserveScroll: true,
+                preserveState: true,
                 onSuccess: () => {
                     setPaymentServerError(null);
                     setProcessPaymentModalOpen(false);
@@ -209,9 +234,14 @@ export default function PaymentTransactionList({
                 },
                 onError: (errors) => {
                     // Server returned a validation/business-logic error — keep modal open
-                    setPaymentServerError(
-                        errors.amount ?? 'An error occurred. Please try again.',
-                    );
+                    const serverMsg =
+                        errors.error ||
+                        errors.payment_date ||
+                        errors.amount ||
+                        errors.message ||
+                        Object.values(errors)[0] ||
+                        'An error occurred while processing the payment. Please try again.';
+                    setPaymentServerError(serverMsg);
                 },
                 onFinish: () => setIsSubmitting(false),
             },

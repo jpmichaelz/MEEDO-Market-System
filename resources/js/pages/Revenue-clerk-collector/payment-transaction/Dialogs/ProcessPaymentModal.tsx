@@ -2,7 +2,6 @@ import {
     AlertCircle,
     ArrowLeft,
     Banknote,
-    Building2,
     Calendar,
     CheckCircle2,
     CreditCard,
@@ -13,7 +12,7 @@ import {
     User,
     Wallet,
 } from 'lucide-react';
-import type { ComponentType } from 'react';
+import { useEffect, type ComponentType } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -25,9 +24,9 @@ import {
 } from '@/components/ui/dialog';
 import {
     numberToWords,
+    useRecordPaymentHandler,
     type RecordPaymentData,
     type RecordPaymentErrors,
-    useRecordPaymentHandler,
 } from '../handler/RecordPaymentHandler';
 import type { Payment } from '../payment_types';
 import OfficialReceipt from '../receipt/OfficialReceipt';
@@ -43,7 +42,7 @@ interface ProcessPaymentModalProps {
 }
 
 interface MethodOption {
-    id: 'cash' | 'gcash' | 'bank_transfer';
+    id: 'cash' | 'gcash';
     label: string;
     description: string;
     icon: ComponentType<{ className?: string }>;
@@ -52,21 +51,15 @@ interface MethodOption {
 const PAYMENT_METHODS: MethodOption[] = [
     {
         id: 'cash',
-        label: 'Cash',
-        description: 'Physical cash received',
+        label: 'Cash (Physical)',
+        description: 'Physical cash received at cashier',
         icon: Banknote,
     },
     {
         id: 'gcash',
-        label: 'GCash',
-        description: 'Mobile e-wallet transfer',
+        label: 'GCash (E-Wallet)',
+        description: 'Direct mobile wallet QR / transfer',
         icon: QrCode,
-    },
-    {
-        id: 'bank_transfer',
-        label: 'Bank Transfer',
-        description: 'Online bank deposit/wire',
-        icon: Building2,
     },
 ];
 
@@ -84,6 +77,8 @@ export default function ProcessPaymentModal({
         errors,
         breakdown,
         suggestedOr,
+        isSubmitting,
+        setIsSubmitting,
         handleInputChange,
         handleProceedToReview,
         handleBackToEntry,
@@ -91,17 +86,51 @@ export default function ProcessPaymentModal({
         handleClose,
     } = useRecordPaymentHandler({ payment, onSubmit, onClose });
 
+    // Reset local submission state if a server error returns
+    useEffect(() => {
+        if (serverError) {
+            setIsSubmitting(false);
+        }
+    }, [serverError, setIsSubmitting]);
+
     if (!isOpen || !payment) return null;
+
+    const effectiveLoading = Boolean(loading || isSubmitting);
 
     const mergedErrors: RecordPaymentErrors = {
         ...errors,
-        ...(serverError ? { amount: serverError } : {}),
+        paymentDate:
+            errors.paymentDate ||
+            (serverError && serverError.toLowerCase().includes('payment date')
+                ? serverError
+                : undefined),
     };
 
     const monthlyRate = payment.stallRentalRate || payment.amount || 3000;
     const currentDue =
         payment.balance && payment.balance > 0 ? payment.balance : monthlyRate;
     const currentAmount = parseFloat(formData.amount) || 0;
+
+    // Overdue calculations for dynamic quick presets and waterfall settlement
+    const overdueBalance = Number(payment.overdueBalance) || 0;
+    const hasOverdue = overdueBalance > 0;
+    const unpaidBills = payment.unpaidBills || [];
+    const oldestBill = unpaidBills.length > 0 ? unpaidBills[0] : null;
+    const oldestBillRemaining = oldestBill
+        ? Number(
+              oldestBill.remainingBalance ||
+                  oldestBill.amountDue - oldestBill.amountPaid,
+          )
+        : overdueBalance > 0
+          ? overdueBalance
+          : currentDue;
+    const oldestBillLabel = oldestBill ? oldestBill.monthLabel : null;
+    const totalOutstandingBalance =
+        payment.balance && payment.balance > 0
+            ? Number(payment.balance)
+            : overdueBalance > 0
+              ? overdueBalance + monthlyRate
+              : currentDue;
 
     const isAdvance = currentAmount > currentDue;
     const isPartial = currentAmount > 0 && currentAmount < currentDue;
@@ -122,14 +151,23 @@ export default function ProcessPaymentModal({
     };
 
     return (
-        <Dialog open={isOpen} onOpenChange={onClose}>
+        <Dialog
+            open={isOpen}
+            onOpenChange={(open) => {
+                if (!effectiveLoading && !open) handleClose();
+            }}
+        >
             <DialogContent
                 onPointerDownOutside={(e) => e.preventDefault()}
                 onInteractOutside={(e) => e.preventDefault()}
-                className={`w-[calc(100vw-1rem)] max-h-[94vh] sm:max-h-[90vh] overflow-hidden mx-2 sm:mx-4 bg-gray-50 dark:bg-[#0B0D14] p-0 gap-0 rounded-2xl flex flex-col transition-all duration-300 [&>button]:text-white [&>button]:hover:bg-white/20 [&>button]:hover:opacity-100 ${
+                className={`w-[calc(100vw-1.5rem)] max-h-[94vh] sm:max-h-[92vh] overflow-hidden mx-2 sm:mx-auto bg-gray-50 dark:bg-[#0B0D14] p-0 gap-0 rounded-2xl flex flex-col transition-all duration-300 [&>button]:text-white [&>button]:hover:bg-white/20 [&>button]:hover:opacity-100 ${
+                    effectiveLoading
+                        ? '[&>button]:pointer-events-none [&>button]:opacity-30'
+                        : ''
+                } ${
                     step === 'review'
-                        ? 'max-w-4xl sm:w-[90vw]'
-                        : 'max-w-xl sm:w-[95vw]'
+                        ? 'max-w-5xl sm:w-[94vw]'
+                        : 'max-w-3xl sm:w-[92vw]'
                 }`}
             >
                 {/* Print Isolation Style */}
@@ -164,7 +202,8 @@ export default function ProcessPaymentModal({
                                 <button
                                     type="button"
                                     onClick={handleBackToEntry}
-                                    className="p-1.5 bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 rounded-lg text-white transition-colors cursor-pointer"
+                                    disabled={effectiveLoading}
+                                    className="p-1.5 bg-white/15 hover:bg-white/25 disabled:opacity-40 disabled:cursor-not-allowed backdrop-blur-md border border-white/20 rounded-lg text-white transition-colors cursor-pointer"
                                     title="Back to Edit"
                                 >
                                     <ArrowLeft className="w-4 h-4" />
@@ -221,9 +260,24 @@ export default function ProcessPaymentModal({
                         onSubmit={handleProceedToReview}
                         className="flex flex-col flex-1 min-h-0"
                     >
-                        <div className="flex-1 overflow-y-auto overscroll-contain p-3 sm:p-4 space-y-3">
+                        <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-4">
+                            {/* Server Error Alert Banner */}
+                            {serverError && (
+                                <div className="p-3.5 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 rounded-xl text-xs font-semibold text-red-700 dark:text-red-300 flex items-start gap-2.5 shadow-2xs animate-in fade-in duration-200">
+                                    <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
+                                    <div className="flex-1">
+                                        <p className="font-bold">
+                                            Payment Error
+                                        </p>
+                                        <p className="font-normal text-red-600 dark:text-red-300 mt-0.5 leading-relaxed">
+                                            {serverError}
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
+
                             {/* Summary Card */}
-                            <section className="bg-white dark:bg-[#11141F] rounded-xl border border-gray-200 dark:border-gray-800 shadow-2xs p-3 sm:p-4 space-y-2.5">
+                            <section className="bg-white dark:bg-[#11141F] rounded-xl border border-gray-200 dark:border-gray-800 shadow-2xs p-4 sm:p-5 space-y-3">
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-1.5">
                                         <div className="p-1 bg-emerald-50 dark:bg-emerald-900/20 rounded-md">
@@ -271,7 +325,7 @@ export default function ProcessPaymentModal({
                             </section>
 
                             {/* Payment Entry Card */}
-                            <section className="bg-white dark:bg-[#11141F] rounded-xl border border-gray-200 dark:border-gray-800 shadow-2xs p-3 sm:p-4 space-y-3">
+                            <section className="bg-white dark:bg-[#11141F] rounded-xl border border-gray-200 dark:border-gray-800 shadow-2xs p-4 sm:p-5 space-y-3.5">
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-1.5">
                                         <div className="p-1 bg-emerald-50 dark:bg-emerald-900/20 rounded-md">
@@ -319,116 +373,257 @@ export default function ProcessPaymentModal({
                                         />
                                     </div>
 
-                                    {/* Quick Presets (Current month, +1, +2, +3 months advance, 50% partial) */}
+                                    {/* Quick Presets (Dynamic: Overdue settlement presets vs Advance presets) */}
                                     <div className="flex flex-wrap gap-1.5">
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                handleInputChange(
-                                                    'amount',
-                                                    currentDue.toFixed(2),
-                                                )
-                                            }
-                                            className={`px-2 py-1 text-[11px] font-semibold rounded-md border transition-all cursor-pointer ${
-                                                currentAmount === currentDue
-                                                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
-                                                    : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100'
-                                            }`}
-                                        >
-                                            Current Due (₱
-                                            {currentDue.toLocaleString()})
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                handleInputChange(
-                                                    'amount',
-                                                    (
+                                        {hasOverdue ? (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        handleInputChange(
+                                                            'amount',
+                                                            oldestBillRemaining.toFixed(
+                                                                2,
+                                                            ),
+                                                        )
+                                                    }
+                                                    className={`px-2.5 py-1 text-[11px] font-semibold rounded-md border transition-all cursor-pointer ${
+                                                        Math.abs(
+                                                            currentAmount -
+                                                                oldestBillRemaining,
+                                                        ) < 0.01
+                                                            ? 'bg-amber-600 text-white border-amber-600 shadow-2xs'
+                                                            : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-800 hover:bg-amber-100'
+                                                    }`}
+                                                    title={
+                                                        oldestBillLabel
+                                                            ? `Pay ${oldestBillLabel}`
+                                                            : 'Pay Oldest Overdue'
+                                                    }
+                                                >
+                                                    Pay Oldest Overdue
+                                                    {oldestBillLabel
+                                                        ? ` (${oldestBillLabel})`
+                                                        : ''}{' '}
+                                                    (₱
+                                                    {oldestBillRemaining.toLocaleString(
+                                                        'en-PH',
+                                                        {
+                                                            minimumFractionDigits: 2,
+                                                        },
+                                                    )}
+                                                    )
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        handleInputChange(
+                                                            'amount',
+                                                            totalOutstandingBalance.toFixed(
+                                                                2,
+                                                            ),
+                                                        )
+                                                    }
+                                                    className={`px-2.5 py-1 text-[11px] font-semibold rounded-md border transition-all cursor-pointer ${
+                                                        Math.abs(
+                                                            currentAmount -
+                                                                totalOutstandingBalance,
+                                                        ) < 0.01
+                                                            ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
+                                                            : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100'
+                                                    }`}
+                                                >
+                                                    Pay Total Balance (₱
+                                                    {totalOutstandingBalance.toLocaleString(
+                                                        'en-PH',
+                                                        {
+                                                            minimumFractionDigits: 2,
+                                                        },
+                                                    )}
+                                                    )
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        handleInputChange(
+                                                            'amount',
+                                                            (
+                                                                oldestBillRemaining *
+                                                                0.5
+                                                            ).toFixed(2),
+                                                        )
+                                                    }
+                                                    className={`px-2 py-1 text-[11px] font-medium rounded-md border transition-all cursor-pointer ${
+                                                        Math.abs(
+                                                            currentAmount -
+                                                                oldestBillRemaining *
+                                                                    0.5,
+                                                        ) < 0.01
+                                                            ? 'bg-gray-800 text-white border-gray-800 dark:bg-gray-200 dark:text-gray-900 shadow-2xs'
+                                                            : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:bg-gray-200'
+                                                    }`}
+                                                >
+                                                    50% Partial Oldest (₱
+                                                    {(
+                                                        oldestBillRemaining *
+                                                        0.5
+                                                    ).toLocaleString('en-PH', {
+                                                        minimumFractionDigits: 2,
+                                                    })}
+                                                    )
+                                                </button>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        handleInputChange(
+                                                            'amount',
+                                                            currentDue.toFixed(
+                                                                2,
+                                                            ),
+                                                        )
+                                                    }
+                                                    className={`px-2 py-1 text-[11px] font-semibold rounded-md border transition-all cursor-pointer ${
+                                                        Math.abs(
+                                                            currentAmount -
+                                                                currentDue,
+                                                        ) < 0.01
+                                                            ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
+                                                            : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100'
+                                                    }`}
+                                                >
+                                                    Current Due (₱
+                                                    {currentDue.toLocaleString(
+                                                        'en-PH',
+                                                        {
+                                                            minimumFractionDigits: 2,
+                                                        },
+                                                    )}
+                                                    )
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        handleInputChange(
+                                                            'amount',
+                                                            (
+                                                                currentDue +
+                                                                monthlyRate
+                                                            ).toFixed(2),
+                                                        )
+                                                    }
+                                                    className={`px-2 py-1 text-[11px] font-semibold rounded-md border transition-all cursor-pointer ${
+                                                        Math.abs(
+                                                            currentAmount -
+                                                                (currentDue +
+                                                                    monthlyRate),
+                                                        ) < 0.01
+                                                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                                                            : 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100'
+                                                    }`}
+                                                >
+                                                    +1 Month Advance (₱
+                                                    {(
                                                         currentDue + monthlyRate
-                                                    ).toFixed(2),
-                                                )
-                                            }
-                                            className={`px-2 py-1 text-[11px] font-semibold rounded-md border transition-all cursor-pointer ${
-                                                currentAmount ===
-                                                currentDue + monthlyRate
-                                                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
-                                                    : 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100'
-                                            }`}
-                                        >
-                                            +1 Month Advance (₱
-                                            {(
-                                                currentDue + monthlyRate
-                                            ).toLocaleString()}
-                                            )
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                handleInputChange(
-                                                    'amount',
-                                                    (
+                                                    ).toLocaleString('en-PH', {
+                                                        minimumFractionDigits: 2,
+                                                    })}
+                                                    )
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        handleInputChange(
+                                                            'amount',
+                                                            (
+                                                                currentDue +
+                                                                monthlyRate * 2
+                                                            ).toFixed(2),
+                                                        )
+                                                    }
+                                                    className={`px-2 py-1 text-[11px] font-semibold rounded-md border transition-all cursor-pointer ${
+                                                        Math.abs(
+                                                            currentAmount -
+                                                                (currentDue +
+                                                                    monthlyRate *
+                                                                        2),
+                                                        ) < 0.01
+                                                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                                                            : 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100'
+                                                    }`}
+                                                >
+                                                    +2 Months Advance (₱
+                                                    {(
                                                         currentDue +
                                                         monthlyRate * 2
-                                                    ).toFixed(2),
-                                                )
-                                            }
-                                            className={`px-2 py-1 text-[11px] font-semibold rounded-md border transition-all cursor-pointer ${
-                                                currentAmount ===
-                                                currentDue + monthlyRate * 2
-                                                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
-                                                    : 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100'
-                                            }`}
-                                        >
-                                            +2 Months Advance (₱
-                                            {(
-                                                currentDue +
-                                                monthlyRate * 2
-                                            ).toLocaleString()}
-                                            )
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                handleInputChange(
-                                                    'amount',
-                                                    (
+                                                    ).toLocaleString('en-PH', {
+                                                        minimumFractionDigits: 2,
+                                                    })}
+                                                    )
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        handleInputChange(
+                                                            'amount',
+                                                            (
+                                                                currentDue +
+                                                                monthlyRate * 3
+                                                            ).toFixed(2),
+                                                        )
+                                                    }
+                                                    className={`px-2 py-1 text-[11px] font-semibold rounded-md border transition-all cursor-pointer ${
+                                                        Math.abs(
+                                                            currentAmount -
+                                                                (currentDue +
+                                                                    monthlyRate *
+                                                                        3),
+                                                        ) < 0.01
+                                                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                                                            : 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100'
+                                                    }`}
+                                                >
+                                                    +3 Months Advance (₱
+                                                    {(
                                                         currentDue +
                                                         monthlyRate * 3
-                                                    ).toFixed(2),
-                                                )
-                                            }
-                                            className={`px-2 py-1 text-[11px] font-semibold rounded-md border transition-all cursor-pointer ${
-                                                currentAmount ===
-                                                currentDue + monthlyRate * 3
-                                                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
-                                                    : 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100'
-                                            }`}
-                                        >
-                                            +3 Months Advance (₱
-                                            {(
-                                                currentDue +
-                                                monthlyRate * 3
-                                            ).toLocaleString()}
-                                            )
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                handleInputChange(
-                                                    'amount',
-                                                    (currentDue * 0.5).toFixed(
-                                                        2,
-                                                    ),
-                                                )
-                                            }
-                                            className="px-2 py-1 text-[11px] font-medium rounded-md border bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:bg-gray-200 cursor-pointer"
-                                        >
-                                            50% Partial (₱
-                                            {(
-                                                currentDue * 0.5
-                                            ).toLocaleString()}
-                                            )
-                                        </button>
+                                                    ).toLocaleString('en-PH', {
+                                                        minimumFractionDigits: 2,
+                                                    })}
+                                                    )
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        handleInputChange(
+                                                            'amount',
+                                                            (
+                                                                currentDue * 0.5
+                                                            ).toFixed(2),
+                                                        )
+                                                    }
+                                                    className={`px-2 py-1 text-[11px] font-medium rounded-md border transition-all cursor-pointer ${
+                                                        Math.abs(
+                                                            currentAmount -
+                                                                currentDue *
+                                                                    0.5,
+                                                        ) < 0.01
+                                                            ? 'bg-gray-800 text-white border-gray-800 dark:bg-gray-200 dark:text-gray-900 shadow-2xs'
+                                                            : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:bg-gray-200'
+                                                    }`}
+                                                >
+                                                    50% Partial (₱
+                                                    {(
+                                                        currentDue * 0.5
+                                                    ).toLocaleString('en-PH', {
+                                                        minimumFractionDigits: 2,
+                                                    })}
+                                                    )
+                                                </button>
+                                            </>
+                                        )}
                                     </div>
 
                                     {mergedErrors.amount && (
@@ -442,11 +637,13 @@ export default function ProcessPaymentModal({
                                 {currentAmount > 0 && (
                                     <div
                                         className={`rounded-lg p-3 border space-y-2 transition-all ${
-                                            isAdvance
-                                                ? 'bg-indigo-50/60 dark:bg-indigo-950/20 border-indigo-200 dark:border-indigo-900/50'
-                                                : isPartial
-                                                  ? 'bg-amber-50/60 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900/50'
-                                                  : 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/50'
+                                            hasOverdue
+                                                ? 'bg-amber-50/60 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900/50'
+                                                : isAdvance
+                                                  ? 'bg-indigo-50/60 dark:bg-indigo-950/20 border-indigo-200 dark:border-indigo-900/50'
+                                                  : isPartial
+                                                    ? 'bg-amber-50/60 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900/50'
+                                                    : 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/50'
                                         }`}
                                     >
                                         <div className="flex items-center justify-between">
@@ -454,18 +651,22 @@ export default function ProcessPaymentModal({
                                                 <Badge
                                                     variant="outline"
                                                     className={
-                                                        isAdvance
-                                                            ? 'bg-indigo-100 text-indigo-800 border-indigo-300 dark:bg-indigo-900/50 dark:text-indigo-200'
-                                                            : isPartial
-                                                              ? 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-900/50 dark:text-amber-200'
-                                                              : 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-900/50 dark:text-emerald-200'
+                                                        hasOverdue
+                                                            ? 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-900/50 dark:text-amber-200'
+                                                            : isAdvance
+                                                              ? 'bg-indigo-100 text-indigo-800 border-indigo-300 dark:bg-indigo-900/50 dark:text-indigo-200'
+                                                              : isPartial
+                                                                ? 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-900/50 dark:text-amber-200'
+                                                                : 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-900/50 dark:text-emerald-200'
                                                     }
                                                 >
-                                                    {isAdvance
-                                                        ? `🟣 Advance Payment (${breakdown.months.length} Months Covered)`
-                                                        : isPartial
-                                                          ? '🟡 Partial Installment'
-                                                          : '🟢 Current Month Full Settlement'}
+                                                    {hasOverdue
+                                                        ? `🟠 Settling Overdue Envelopes (${breakdown.months.length} Month${breakdown.months.length > 1 ? 's' : ''})`
+                                                        : isAdvance
+                                                          ? `🟣 Advance Payment (${breakdown.months.length} Months Covered)`
+                                                          : isPartial
+                                                            ? '🟡 Partial Installment'
+                                                            : '🟢 Current Month Full Settlement'}
                                                 </Badge>
                                             </div>
                                             <span className="text-xs font-bold text-gray-900 dark:text-white">
@@ -490,9 +691,19 @@ export default function ProcessPaymentModal({
                                                         <span>
                                                             {m.monthName}
                                                         </span>
+                                                        {m.isOverdue && (
+                                                            <span className="text-[9px] uppercase px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 font-bold">
+                                                                Overdue
+                                                            </span>
+                                                        )}
                                                         {m.isAdvance && (
-                                                            <span className="text-[9px] uppercase px-1 py-0.2 rounded bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 font-bold">
+                                                            <span className="text-[9px] uppercase px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 font-bold">
                                                                 Advance
+                                                            </span>
+                                                        )}
+                                                        {m.isCurrentMonth && (
+                                                            <span className="text-[9px] uppercase px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200 font-bold">
+                                                                Current
                                                             </span>
                                                         )}
                                                     </span>
@@ -527,17 +738,19 @@ export default function ProcessPaymentModal({
                                     </div>
                                 )}
 
-                                {/* Payment Method Cards */}
+                                {/* Payment Method Cards (Cash & GCash Only) */}
                                 <div>
                                     <label className="block text-[11px] font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                                         Payment Method
                                     </label>
-                                    <div className="grid grid-cols-3 gap-2">
+                                    <div className="grid grid-cols-2 gap-3">
                                         {PAYMENT_METHODS.map((method) => {
                                             const Icon = method.icon;
                                             const isSelected =
                                                 formData.paymentMethod ===
                                                 method.id;
+                                            const isGcash =
+                                                method.id === 'gcash';
                                             return (
                                                 <button
                                                     key={method.id}
@@ -548,27 +761,40 @@ export default function ProcessPaymentModal({
                                                             method.id,
                                                         )
                                                     }
-                                                    className={`relative flex flex-col items-center justify-center p-2.5 text-center rounded-lg border transition-all cursor-pointer ${
+                                                    className={`relative flex items-center gap-3 p-3 text-left rounded-xl border transition-all cursor-pointer ${
                                                         isSelected
-                                                            ? 'bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-500 shadow-2xs ring-1 ring-emerald-500/30'
-                                                            : 'bg-white dark:bg-[#0B0D14] border-gray-200 dark:border-gray-800 hover:border-gray-300'
+                                                            ? isGcash
+                                                                ? 'bg-blue-50/90 dark:bg-blue-950/40 border-blue-500 shadow-xs ring-2 ring-blue-500/20'
+                                                                : 'bg-emerald-50/90 dark:bg-emerald-950/40 border-emerald-500 shadow-xs ring-2 ring-emerald-500/20'
+                                                            : 'bg-white dark:bg-[#0B0D14] border-gray-200 dark:border-gray-800 hover:border-gray-300 hover:bg-gray-50/50 dark:hover:bg-gray-900/50'
                                                     }`}
                                                 >
                                                     {isSelected && (
-                                                        <CheckCircle2 className="absolute top-1.5 right-1.5 w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                                                        <CheckCircle2
+                                                            className={`absolute top-2 right-2 w-3.5 h-3.5 ${
+                                                                isGcash
+                                                                    ? 'text-blue-600 dark:text-blue-400'
+                                                                    : 'text-emerald-600 dark:text-emerald-400'
+                                                            }`}
+                                                        />
                                                     )}
                                                     <div
-                                                        className={`p-1.5 rounded-md mb-1 ${
-                                                            isSelected
-                                                                ? 'bg-emerald-500 text-white'
-                                                                : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400'
+                                                        className={`p-2 rounded-xl shrink-0 ${
+                                                            isGcash
+                                                                ? 'bg-blue-600 text-white shadow-xs'
+                                                                : 'bg-emerald-600 text-white shadow-xs'
                                                         }`}
                                                     >
-                                                        <Icon className="w-3.5 h-3.5" />
+                                                        <Icon className="w-5 h-5" />
                                                     </div>
-                                                    <span className="text-xs font-semibold text-gray-900 dark:text-white">
-                                                        {method.label}
-                                                    </span>
+                                                    <div className="min-w-0 flex-1">
+                                                        <span className="block text-xs font-bold text-gray-900 dark:text-white">
+                                                            {method.label}
+                                                        </span>
+                                                        <span className="block text-[10px] text-gray-500 dark:text-gray-400 truncate">
+                                                            {method.description}
+                                                        </span>
+                                                    </div>
                                                 </button>
                                             );
                                         })}
@@ -598,18 +824,34 @@ export default function ProcessPaymentModal({
                                                     )
                                                 }
                                                 className="w-full pl-8 pr-2.5 py-1.5 text-xs font-semibold border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500/30 placeholder:text-gray-400"
-                                                placeholder={suggestedOr || '5019981 B'}
+                                                placeholder={
+                                                    suggestedOr || '5019981 B'
+                                                }
                                             />
                                         </div>
                                     </div>
                                     <div>
-                                        <label className="block text-[11px] font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                                            Payment Date
-                                        </label>
+                                        <div className="flex items-center justify-between mb-1">
+                                            <label className="block text-[11px] font-semibold text-gray-700 dark:text-gray-300">
+                                                Payment Date
+                                            </label>
+                                            <span className="text-[10px] text-gray-400 font-medium">
+                                                Max: Today
+                                            </span>
+                                        </div>
                                         <div className="relative">
-                                            <Calendar className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
+                                            <Calendar
+                                                className={`absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none ${
+                                                    mergedErrors.paymentDate
+                                                        ? 'text-red-500'
+                                                        : 'text-gray-400'
+                                                }`}
+                                            />
                                             <input
                                                 type="date"
+                                                max={new Date().toLocaleDateString(
+                                                    'en-CA',
+                                                )}
                                                 value={formData.paymentDate}
                                                 onChange={(e) =>
                                                     handleInputChange(
@@ -617,9 +859,26 @@ export default function ProcessPaymentModal({
                                                         e.target.value,
                                                     )
                                                 }
-                                                className="w-full pl-8 pr-2.5 py-1.5 text-xs border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500/30"
+                                                className={`w-full pl-8 pr-2.5 py-1.5 text-xs border rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white outline-none transition-all ${
+                                                    mergedErrors.paymentDate
+                                                        ? 'border-red-500 ring-2 ring-red-500/20 bg-red-50/20'
+                                                        : 'border-gray-200 dark:border-gray-700 focus:ring-2 focus:ring-emerald-500/30'
+                                                }`}
                                             />
                                         </div>
+                                        {mergedErrors.paymentDate ? (
+                                            <div className="mt-1.5 p-2 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 rounded-lg flex items-start gap-1.5 animate-in fade-in duration-150">
+                                                <AlertCircle className="w-3.5 h-3.5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
+                                                <p className="text-[11px] leading-tight text-red-700 dark:text-red-300 font-medium">
+                                                    {mergedErrors.paymentDate}
+                                                </p>
+                                            </div>
+                                        ) : (
+                                            <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-1">
+                                                Valid for today or past dates
+                                                only.
+                                            </p>
+                                        )}
                                     </div>
                                     <div>
                                         <label className="block text-[11px] font-semibold text-gray-700 dark:text-gray-300 mb-1">
@@ -677,10 +936,17 @@ export default function ProcessPaymentModal({
                         className="flex flex-col flex-1 min-h-0"
                     >
                         <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-3">
-                            {mergedErrors.amount && (
-                                <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 rounded-lg text-xs font-semibold text-red-600 dark:text-red-400 flex items-center gap-2">
-                                    <AlertCircle className="w-4 h-4 shrink-0" />
-                                    <span>{mergedErrors.amount}</span>
+                            {serverError && (
+                                <div className="p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 rounded-xl text-xs font-semibold text-red-700 dark:text-red-300 flex items-start gap-2.5 shadow-2xs">
+                                    <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
+                                    <div className="flex-1">
+                                        <p className="font-bold">
+                                            Payment Error
+                                        </p>
+                                        <p className="font-normal text-red-600 dark:text-red-300 mt-0.5 leading-relaxed">
+                                            {serverError}
+                                        </p>
+                                    </div>
                                 </div>
                             )}
 
@@ -739,8 +1005,11 @@ export default function ProcessPaymentModal({
                                                 <span className="text-gray-500">
                                                     Payment Method
                                                 </span>
-                                                <span className="font-bold uppercase text-gray-900 dark:text-white">
-                                                    {formData.paymentMethod}
+                                                <span className="font-bold text-gray-900 dark:text-white">
+                                                    {formData.paymentMethod ===
+                                                    'gcash'
+                                                        ? 'GCash (E-Wallet)'
+                                                        : 'Cash (Physical)'}
                                                 </span>
                                             </div>
                                             <div className="flex justify-between py-1.5 border-t border-gray-100 dark:border-gray-800 text-sm">
@@ -825,10 +1094,10 @@ export default function ProcessPaymentModal({
                                                     formData.paymentDate
                                                         ? formatFilipinoDate(
                                                               formData.paymentDate,
-                                                           )
+                                                          )
                                                         : new Date().toLocaleDateString(
                                                               'en-US',
-                                                           )
+                                                          )
                                                 }
                                                 payorName={payment.vendorName}
                                                 stallInfo={
@@ -845,7 +1114,7 @@ export default function ProcessPaymentModal({
                                                                       '642-01',
                                                                   amount: m.amountAllocated,
                                                               }),
-                                                           )
+                                                          )
                                                         : [
                                                               {
                                                                   natureOfCollection: `Monthly Stall Rental${payment.stallNumber ? ` (Stall ${payment.stallNumber})` : ''}`,
@@ -876,7 +1145,7 @@ export default function ProcessPaymentModal({
                                 type="button"
                                 variant="outline"
                                 onClick={handleBackToEntry}
-                                disabled={loading}
+                                disabled={effectiveLoading}
                                 className="h-9 text-xs font-semibold cursor-pointer"
                             >
                                 <ArrowLeft className="w-3.5 h-3.5 mr-1" />
@@ -885,10 +1154,10 @@ export default function ProcessPaymentModal({
                             <Button
                                 type="submit"
                                 onClick={handleSubmit}
-                                disabled={loading}
-                                className="h-9 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 cursor-pointer shadow-md"
+                                disabled={effectiveLoading}
+                                className="h-9 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 cursor-pointer shadow-md disabled:opacity-60 disabled:cursor-not-allowed"
                             >
-                                {loading ? (
+                                {effectiveLoading ? (
                                     <span className="flex items-center gap-1.5">
                                         <div className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-white border-t-transparent" />
                                         Recording & Generating OR...

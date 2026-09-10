@@ -36,7 +36,7 @@ class RecordPaymentController extends Controller
             );
         } catch (\Exception $e) {
             return back()
-                ->withErrors(['amount' => $e->getMessage()])
+                ->withErrors(['error' => $e->getMessage()])
                 ->withInput();
         }
 

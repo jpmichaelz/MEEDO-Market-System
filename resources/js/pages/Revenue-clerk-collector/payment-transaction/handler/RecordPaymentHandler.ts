@@ -5,7 +5,7 @@ import type { Payment } from '../payment_types';
 export interface RecordPaymentData {
     paymentId: number;
     amount: string;
-    paymentMethod: 'cash' | 'gcash' | 'bank_transfer' | 'check';
+    paymentMethod: 'cash' | 'gcash';
     paymentDate: string;
     or_number?: string;
     notes?: string;
@@ -18,6 +18,7 @@ export interface MonthAllocation {
     monthIndex: number;
     monthName: string;
     isCurrentMonth: boolean;
+    isOverdue?: boolean;
     isAdvance: boolean;
     amountAllocated: number;
     monthDue: number;
@@ -117,42 +118,80 @@ export function calculatePaymentBreakdown(
     }
 
     const monthlyRate = payment.stallRentalRate || payment.amount || 3000;
-    const currentDue = payment.balance && payment.balance > 0 ? payment.balance : monthlyRate;
+    const unpaidBills = payment.unpaidBills && payment.unpaidBills.length > 0 ? payment.unpaidBills : null;
 
     const months: MonthAllocation[] = [];
     let remainingAmount = totalAmount;
     let monthIdx = 0;
 
     const baseDate = new Date();
-
-    // 1. Current Due Month
     const currentMonthDate = new Date(baseDate.getFullYear(), baseDate.getMonth(), 1);
     const currentMonthLabel = currentMonthDate.toLocaleDateString('en-US', {
         month: 'long',
         year: 'numeric',
     });
 
-    const currentAllocation = Math.min(remainingAmount, currentDue);
-    const isCurrentFull = currentAllocation >= currentDue;
-    const currentRemaining = Math.max(0, currentDue - currentAllocation);
+    if (unpaidBills && unpaidBills.length > 0) {
+        // 1. Waterfall allocation across actual server-provided unpaid billing envelopes
+        for (const bill of unpaidBills) {
+            if (remainingAmount <= 0) break;
 
-    months.push({
-        monthIndex: 0,
-        monthName: currentMonthLabel,
-        isCurrentMonth: true,
-        isAdvance: false,
-        amountAllocated: currentAllocation,
-        monthDue: currentDue,
-        status: isCurrentFull ? 'full' : 'partial',
-        remainingBalance: currentRemaining,
-    });
+            const billDue = bill.remainingBalance > 0
+                ? bill.remainingBalance
+                : Math.max(0, bill.amountDue - bill.amountPaid);
 
-    remainingAmount -= currentAllocation;
-    monthIdx++;
+            if (billDue <= 0) continue;
 
-    // 2. Advance Months
+            const allocation = Math.min(remainingAmount, billDue);
+            const isFull = allocation >= billDue;
+            const remaining = Math.max(0, billDue - allocation);
+
+            // Check if this unpaid bill is for current month or overdue
+            const isCurrentMonth = bill.monthLabel.toLowerCase().includes(currentMonthLabel.toLowerCase());
+            const isOverdue = !isCurrentMonth && bill.status === 'overdue';
+
+            months.push({
+                monthIndex: monthIdx,
+                monthName: bill.monthLabel,
+                isCurrentMonth,
+                isOverdue,
+                isAdvance: false,
+                amountAllocated: allocation,
+                monthDue: billDue,
+                status: isFull ? 'full' : 'partial',
+                remainingBalance: remaining,
+            });
+
+            remainingAmount -= allocation;
+            monthIdx++;
+        }
+    } else {
+        // No itemized unpaid bills provided: settle current due first
+        const currentDue = payment.balance && payment.balance > 0 ? payment.balance : monthlyRate;
+        const currentAllocation = Math.min(remainingAmount, currentDue);
+        const isCurrentFull = currentAllocation >= currentDue;
+        const currentRemaining = Math.max(0, currentDue - currentAllocation);
+
+        months.push({
+            monthIndex: 0,
+            monthName: currentMonthLabel,
+            isCurrentMonth: true,
+            isOverdue: Boolean(payment.overdueBalance && payment.overdueBalance > 0),
+            isAdvance: false,
+            amountAllocated: currentAllocation,
+            monthDue: currentDue,
+            status: isCurrentFull ? 'full' : 'partial',
+            remainingBalance: currentRemaining,
+        });
+
+        remainingAmount -= currentAllocation;
+        monthIdx++;
+    }
+
+    // 2. Advance Months (if remainingAmount still > 0 after settling all overdue/current envelopes)
+    let advanceStep = 1;
     while (remainingAmount > 0) {
-        const advDate = new Date(baseDate.getFullYear(), baseDate.getMonth() + monthIdx, 1);
+        const advDate = new Date(baseDate.getFullYear(), baseDate.getMonth() + advanceStep, 1);
         const advMonthLabel = advDate.toLocaleDateString('en-US', {
             month: 'long',
             year: 'numeric',
@@ -166,6 +205,7 @@ export function calculatePaymentBreakdown(
             monthIndex: monthIdx,
             monthName: advMonthLabel,
             isCurrentMonth: false,
+            isOverdue: false,
             isAdvance: true,
             amountAllocated: advAllocation,
             monthDue: monthlyRate,
@@ -175,7 +215,8 @@ export function calculatePaymentBreakdown(
 
         remainingAmount -= advAllocation;
         monthIdx++;
-    }
+        advanceStep++;
+    }   
 
     const fullMonthsCount = months.filter((m) => m.status === 'full').length;
     const lastMonth = months[months.length - 1];
@@ -221,7 +262,7 @@ export function useRecordPaymentHandler({
         createInitialRecordPaymentData(),
     );
     const [errors, setErrors] = useState<RecordPaymentErrors>({});
-    const [suggestedOr, setSuggestedOr] = useState<string>('5019981 B');
+    const [suggestedOr, setSuggestedOr] = useState<string>('');
 
     // Fetch next sequential OR number
     const fetchNextOr = async () => {
@@ -233,7 +274,7 @@ export function useRecordPaymentHandler({
                     setSuggestedOr(data.next_or_number);
                     setFormData((prev) => ({
                         ...prev,
-                        or_number: prev.or_number || data.next_or_number,
+                        or_number: data.next_or_number,
                     }));
                 }
             }
@@ -267,7 +308,20 @@ export function useRecordPaymentHandler({
         value: string,
     ) => {
         setFormData((prev) => ({ ...prev, [field]: value }));
-        if (errors[field]) {
+
+        // Clear error or perform reactive check
+        if (field === 'paymentDate') {
+            const todayStr = new Date().toLocaleDateString('en-CA');
+            if (value && value > todayStr) {
+                setErrors((prev) => ({
+                    ...prev,
+                    paymentDate:
+                        'Payment date cannot be in the future. Please select today or a past date.',
+                }));
+            } else {
+                setErrors((prev) => ({ ...prev, paymentDate: '' }));
+            }
+        } else if (errors[field]) {
             setErrors((prev) => ({ ...prev, [field]: '' }));
         }
     };
@@ -280,6 +334,12 @@ export function useRecordPaymentHandler({
         }
         if (!formData.paymentDate) {
             newErrors.paymentDate = 'Payment date is required';
+        } else {
+            const todayStr = new Date().toLocaleDateString('en-CA');
+            if (formData.paymentDate > todayStr) {
+                newErrors.paymentDate =
+                    'Payment date cannot be in the future. Please select today or a past date.';
+            }
         }
         if (!formData.paymentMethod) {
             newErrors.paymentMethod = 'Payment method is required';
@@ -298,18 +358,25 @@ export function useRecordPaymentHandler({
         return false;
     };
 
+    const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+
     const handleBackToEntry = () => {
+        setIsSubmitting(false);
         setStep('entry');
     };
 
-    const handleSubmit = (e: FormEvent) => {
-        e.preventDefault();
+    const handleSubmit = (e?: FormEvent) => {
+        if (e) e.preventDefault();
+        if (isSubmitting) return;
+
         if (validateForm()) {
+            setIsSubmitting(true);
             onSubmit(formData);
         }
     };
 
     const handleClose = () => {
+        setIsSubmitting(false);
         setStep('entry');
         setFormData({
             paymentId: 0,
@@ -331,6 +398,8 @@ export function useRecordPaymentHandler({
         errors,
         breakdown,
         suggestedOr,
+        isSubmitting,
+        setIsSubmitting,
         handleInputChange,
         handleProceedToReview,
         handleBackToEntry,

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\RevenueClerkCollectorController\PaymentTransactio
 
 use App\Http\Controllers\Controller;
 use App\Models\RentalPayment;
+use App\Models\StallRental;
 use App\Services\NumberToWordsService;
 use App\Services\OfficialReceiptService;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -149,7 +150,18 @@ class PaymentReceiptController extends Controller
      */
     public function preview($paymentId)
     {
-        $payment = RentalPayment::findOrFail($paymentId);
+        $payment = RentalPayment::find($paymentId);
+
+        // Fallback: If $paymentId passed is a StallRental ID, look up its latest completed/active payment
+        if (! $payment) {
+            $rental = StallRental::find($paymentId);
+            $payment = $rental?->latestPayment ?? $rental?->rentalPayments()->latest('payment_date')->first();
+        }
+
+        if (! $payment) {
+            abort(404, 'No payment receipt found for this record.');
+        }
+
         $this->authorizeAccess($payment);
         $data = $this->prepareReceiptData($payment);
 
@@ -161,7 +173,18 @@ class PaymentReceiptController extends Controller
      */
     public function downloadPdf($paymentId)
     {
-        $payment = RentalPayment::findOrFail($paymentId);
+        $payment = RentalPayment::find($paymentId);
+
+        // Fallback: If $paymentId passed is a StallRental ID, look up its latest completed/active payment
+        if (! $payment) {
+            $rental = StallRental::find($paymentId);
+            $payment = $rental?->latestPayment ?? $rental?->rentalPayments()->latest('payment_date')->first();
+        }
+
+        if (! $payment) {
+            abort(404, 'No payment receipt found for this record.');
+        }
+
         $this->authorizeAccess($payment);
         $data = $this->prepareReceiptData($payment);
 

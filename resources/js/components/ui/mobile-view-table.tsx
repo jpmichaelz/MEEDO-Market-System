@@ -98,7 +98,7 @@ export function MobileViewTable<T extends object = any>({
             )}
 
             {/* Mobile Select All */}
-            <div className="mb-4 flex items-center gap-2 px-4">
+            <div className="mb-2.5 flex items-center gap-2 px-3 sm:px-4">
                 <Checkbox
                     checked={selectedItems.size === data.length && data.length > 0}
                     onCheckedChange={(checked) => {
@@ -109,12 +109,12 @@ export function MobileViewTable<T extends object = any>({
                         }
                     }}
                     aria-label="Select all items"
-                    className="w-4 h-4"
+                    className="w-3.5 h-3.5"
                 />
-                <span className="text-sm font-medium">Select All</span>
+                <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Select All</span>
             </div>
 
-            <div className="p-4 space-y-4">
+            <div className="p-2.5 sm:p-3.5 space-y-2.5 sm:space-y-3">
                 {data.map((item) => {
                     const id = getId(item);
                     const isSelected = selectedItems.has(id);
@@ -125,15 +125,15 @@ export function MobileViewTable<T extends object = any>({
                         <div
                             key={id}
                             onClick={() => onRowClick?.(item)}
-                            className={`group rounded-2xl p-4 space-y-4 shadow-2xs transition-all duration-200 ${onRowClick ? 'cursor-pointer' : ''}
+                            className={`group rounded-xl p-3 sm:p-3.5 space-y-2.5 shadow-2xs transition-all duration-200 ${onRowClick ? 'cursor-pointer' : ''}
                             ${isSelected
                                     ? 'ring-2 ring-blue-500/40 bg-blue-50/50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800'
                                     : 'bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 hover:shadow-md hover:-translate-y-0.5 hover:border-blue-200 dark:hover:border-blue-900/60'
                                 }`}
                         >
                             {/* Header with Checkbox, ID, Name, and Actions */}
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-3">
+                            <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
                                     <div onClick={(e) => e.stopPropagation()}>
                                         <Checkbox
                                             checked={isSelected}
@@ -147,34 +147,34 @@ export function MobileViewTable<T extends object = any>({
                                                 onSelectionChange(newSelected);
                                             }}
                                             aria-label={`Select item ${id}`}
-                                            className="w-4 h-4"
+                                            className="w-3.5 h-3.5"
                                         />
                                     </div>
-                                    <span className="text-xs font-mono text-muted-foreground">
+                                    <span className="text-[10px] sm:text-xs font-mono text-muted-foreground shrink-0">
                                         #{id}
                                     </span>
-                                    <div className="flex items-center gap-2">
-                                        <Avatar className="h-8 w-8 border border-white shadow-sm ring-1 ring-slate-200 dark:ring-slate-700 dark:border-slate-900 transition-all duration-200 group-hover:scale-105">
-                                            <AvatarFallback className="bg-gradient-to-br from-blue-500 to-indigo-500 text-white text-xs font-semibold">
+                                    <div className="flex items-center gap-2 min-w-0">
+                                        <Avatar className="h-7 w-7 shrink-0 border border-white shadow-sm ring-1 ring-slate-200 dark:ring-slate-700 dark:border-slate-900 transition-all duration-200 group-hover:scale-105">
+                                            <AvatarFallback className="bg-gradient-to-br from-blue-500 to-indigo-500 text-white text-[10px] font-semibold">
                                                 {getInitials(
                                                     String(((item as Record<string, unknown>).vendor as Record<string, unknown>)?.first_name || (item as Record<string, unknown>).first_name || ''),
                                                     String(((item as Record<string, unknown>).vendor as Record<string, unknown>)?.last_name || (item as Record<string, unknown>).last_name || '')
                                                 )}
                                             </AvatarFallback>
                                         </Avatar>
-                                        <div>
-                                            <div className="font-semibold text-sm text-slate-900 dark:text-slate-100">
+                                        <div className="min-w-0">
+                                            <div className="font-semibold text-xs sm:text-sm text-slate-900 dark:text-slate-100 truncate">
                                                 {itemName}
                                             </div>
                                             {itemSubtitle && (
-                                                <div className="text-xs text-muted-foreground">
+                                                <div className="text-[10px] sm:text-xs text-muted-foreground truncate">
                                                     {itemSubtitle}
                                                 </div>
                                             )}
                                         </div>
                                     </div>
                                 </div>
-                                <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
+                                <div className="flex gap-0.5 shrink-0" onClick={(e) => e.stopPropagation()}>
                                     {actions.map((action) => {
                                         if (action.show && !action.show(item)) {
                                             return null;
@@ -185,10 +185,10 @@ export function MobileViewTable<T extends object = any>({
                                                 key={action.key}
                                                 variant={action.variant || 'ghost'}
                                                 size="icon"
-                                                className={`h-8 w-8 ${action.className || ''}`}
+                                                className={`h-7 w-7 ${action.className || ''}`}
                                                 onClick={(e) => action.onClick(item, e)}
                                             >
-                                                <Icon className="h-4 w-4" />
+                                                <Icon className="h-3.5 w-3.5" />
                                             </Button>
                                         );
                                     })}
@@ -197,13 +197,13 @@ export function MobileViewTable<T extends object = any>({
 
                             {/* Fields */}
                             {fields.length > 0 && (
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                                     {fields.map((field) => (
                                         <div key={field.key} className={field.className}>
-                                            <span className="text-xs font-medium text-muted-foreground block mb-1">
+                                            <span className="text-[10px] sm:text-[11px] font-medium text-muted-foreground block mb-0.5">
                                                 {field.label}
                                             </span>
-                                            <span className="text-slate-900 dark:text-slate-100">
+                                            <span className="text-slate-900 dark:text-slate-100 text-xs">
                                                 {renderFieldValue(field, item)}
                                             </span>
                                         </div>

@@ -322,9 +322,7 @@ Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name
     })->name('payment-transaction.scan-qr');
 
     Route::get('/payment-transaction/next-or-number', [PaymentReceiptController::class, 'getNextOrNumber'])->name('payment-transaction.next-or-number');
-    Route::get('/payment-transaction/{id}', function ($id) {
-        return Inertia::render('Revenue-clerk-collector/payment-transaction/Show', ['id' => $id]);
-    })->name('payment-transaction.show');
+    Route::get('/payment-transaction/{id}', fn () => redirect()->route('rcc.payment-transaction.index'))->name('payment-transaction.show');
 
     Route::get('/payment-transaction/{paymentId}/receipt', [PaymentReceiptController::class, 'preview'])->name('payment-transaction.receipt.preview');
     Route::get('/payment-transaction/{paymentId}/receipt/pdf', [PaymentReceiptController::class, 'downloadPdf'])->name('payment-transaction.receipt.pdf');

@@ -56,12 +56,40 @@ class NotificationService
     }
 
     /**
+     * Get recent unread notifications formatted for instant toast presentation (cached for 30 seconds)
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getPendingToasts(User $user, int $limit = 3): array
+    {
+        return Cache::remember("user_pending_toasts_{$user->user_id}", 30, function () use ($user, $limit) {
+            $unreads = $user->unreadNotifications()->latest()->limit($limit)->get();
+
+            return $unreads->map(function ($notification) {
+                $data = is_array($notification->data)
+                    ? $notification->data
+                    : (json_decode($notification->data ?? '', true) ?: []);
+
+                return [
+                    'id' => (string) $notification->id,
+                    'type' => (string) $notification->type,
+                    'title' => (string) ($data['title'] ?? 'Notification'),
+                    'message' => (string) ($data['message'] ?? 'You have a pending notification.'),
+                    'url' => isset($data['url']) ? (string) $data['url'] : null,
+                    'priority' => (string) ($data['priority'] ?? 'normal'),
+                ];
+            })->all();
+        });
+    }
+
+    /**
      * Clear unread notifications count cache for a user
      */
     public function clearUnreadCountCache(User|int $user): void
     {
         $userId = $user instanceof User ? $user->user_id : $user;
         Cache::forget("user_unread_notif_count_{$userId}");
+        Cache::forget("user_pending_toasts_{$userId}");
     }
 
     /**

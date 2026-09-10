@@ -108,3 +108,32 @@ test('rcc can download official receipt as pdf', function () {
     $response->assertSuccessful()
         ->assertHeader('content-type', 'application/pdf');
 });
+
+test('rcc can download official receipt for partial payment', function () {
+    $partialPayment = RentalPayment::create([
+        'rental_id' => $this->rental->rental_id,
+        'bill_id' => $this->bill->bill_id,
+        'payment_tracking_number' => 'OR#PARTIAL-999',
+        'or_number' => '9998881 B',
+        'payment_type' => 'monthly_rental',
+        'amount' => 750.00,
+        'payment_date' => now()->toDateString(),
+        'payment_method' => 'cash',
+        'status' => RentalPaymentStatus::COMPLETED,
+        'recorded_by' => $this->rcc->user_id,
+    ]);
+
+    $response = $this->actingAs($this->rcc)
+        ->get(route('rcc.payment-transaction.receipt.pdf', $partialPayment->payment_id));
+
+    $response->assertSuccessful()
+        ->assertHeader('content-type', 'application/pdf');
+});
+
+test('rcc can preview official receipt by rental id fallback', function () {
+    $response = $this->actingAs($this->rcc)
+        ->get(route('rcc.payment-transaction.receipt.preview', $this->rental->rental_id));
+
+    $response->assertSuccessful()
+        ->assertSee('JUAN DELA CRUZ');
+});

@@ -38,8 +38,17 @@ class AddSecurityHeaders
         // Only send the origin as referrer for cross-origin requests
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
 
+        // Cross-Origin isolation & subresource protection
+        $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
+        $response->headers->set('Cross-Origin-Resource-Policy', 'same-origin');
+
         // Restrict access to sensitive browser APIs (allow camera for QR code scanning)
         $response->headers->set('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(), payment=()');
+
+        // HTTP Strict Transport Security (HSTS) - enforce HTTPS in production or over secure connections
+        if ($request->isSecure() || app()->isProduction()) {
+            $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+        }
 
         // Legacy XSS filter — still respected by some older browsers
         $response->headers->set('X-XSS-Protection', '1; mode=block');
@@ -52,11 +61,11 @@ class AddSecurityHeaders
                 implode('; ', [
                     "default-src 'self'",
                     "script-src 'self' 'unsafe-inline'",
-                    "style-src 'self' 'unsafe-inline'",
+                    "style-src 'self' 'unsafe-inline' https://fonts.bunny.net",
+                    "font-src 'self' data: https://fonts.bunny.net",
                     "img-src 'self' data: blob:",
-                    "font-src 'self' data:",
                     "connect-src 'self'",
-                    "frame-ancestors 'none'",
+                    "frame-ancestors 'self'",
                     "base-uri 'self'",
                     "form-action 'self'",
                 ])

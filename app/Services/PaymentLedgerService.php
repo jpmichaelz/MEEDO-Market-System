@@ -120,9 +120,10 @@ class PaymentLedgerService
                     }
                 }
 
-                if (! $matchingPayment && ($bill->status === 'paid' || $bill->amount_paid > 0)) {
-                    $matchingPayment = $rental->rentalPayments->first();
-                }
+                $matchingPayments = $rental->rentalPayments->filter(function ($p) use ($bill) {
+                    return $p->bill_id === $bill->bill_id
+                        || $p->allocations->contains('bill_id', $bill->bill_id);
+                });
 
                 $isUpcoming = $bill->status === 'pending' && $bill->due_date && $bill->due_date->isFuture();
 
@@ -146,6 +147,7 @@ class PaymentLedgerService
                         'allocation_status' => $matchingAllocation->allocation_status,
                     ] : null,
                     'payment' => $matchingPayment ? $this->formatPaymentDto($matchingPayment) : null,
+                    'payments' => $matchingPayments->map(fn (RentalPayment $p) => $this->formatPaymentDto($p))->values(),
                 ];
             })->values(),
             'payments' => $rental->rentalPayments->map(fn (RentalPayment $p) => $this->formatPaymentDto($p))->values(),
@@ -161,6 +163,7 @@ class PaymentLedgerService
     {
         return [
             'id' => $payment->payment_id,
+            'bill_id' => $payment->bill_id,
             'or_number' => $payment->or_number ?? $payment->payment_tracking_number ?? str_pad((string) $payment->payment_id, 7, '0', STR_PAD_LEFT),
             'payment_tracking_number' => $payment->payment_tracking_number,
             'payment_type' => $payment->payment_type,

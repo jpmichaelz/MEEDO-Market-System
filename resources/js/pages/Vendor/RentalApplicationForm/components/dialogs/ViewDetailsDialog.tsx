@@ -143,16 +143,43 @@ export default function ViewDetailsDialog({
     if (!application) return null;
 
     let parsedNotes: Record<string, any> = {};
+    let isJsonNotes = false;
     if (application.notes) {
         try {
             parsedNotes =
                 typeof application.notes === 'string'
                     ? JSON.parse(application.notes)
                     : application.notes;
+            isJsonNotes = typeof parsedNotes === 'object' && parsedNotes !== null && !Array.isArray(parsedNotes);
         } catch {
             // Raw text note
+            isJsonNotes = false;
         }
     }
+
+    const applicant = application.applicant;
+
+    // Resolve applicant details prioritizing structured applicant object or parsed snapshot notes
+    const applicantName =
+        applicant?.name ||
+        parsedNotes.name ||
+        application.submittedBy ||
+        '—';
+    const contactNumber = applicant?.contact_number || parsedNotes.contact_number || '—';
+    const residence = applicant?.residence || parsedNotes.residence || '—';
+    const birthdate = applicant?.birthdate || parsedNotes.birthdate || '—';
+    const rawSex = applicant?.sex || parsedNotes.sex;
+    const sex = rawSex ? String(rawSex).toUpperCase() : '—';
+    const rawCivilStatus = applicant?.civilStatus || parsedNotes.civilStatus;
+    const civilStatus = rawCivilStatus ? String(rawCivilStatus).toUpperCase() : '—';
+    const occupation = applicant?.occupation || parsedNotes.occupation || '—';
+    const incomeValue = applicant?.annualGrossIncome ?? parsedNotes.annualGrossIncome;
+    const address = applicant?.address || parsedNotes.address || '—';
+
+    // Supervisor remarks if notes column contains approval/rejection remarks instead of JSON snapshot
+    const supervisorRemarks = !isJsonNotes && typeof application.notes === 'string' && application.notes.trim()
+        ? application.notes.trim()
+        : null;
 
     const formatIncome = (income: any) => {
         if (!income) return '—';
@@ -248,56 +275,56 @@ export default function ViewDetailsDialog({
                         <Field
                             icon={<User className="w-3.5 h-3.5" />}
                             label="Full Name"
-                            value={parsedNotes.name || application.submittedBy || '—'}
+                            value={applicantName}
                         />
 
                         <Field
                             icon={<Phone className="w-3.5 h-3.5" />}
                             label="Contact Number"
-                            value={parsedNotes.contact_number}
+                            value={contactNumber}
                         />
 
                         <Field
                             icon={<Home className="w-3.5 h-3.5" />}
                             label="Residence"
-                            value={parsedNotes.residence}
+                            value={residence}
                         />
 
                         <Field
                             icon={<Calendar className="w-3.5 h-3.5" />}
                             label="Birthdate"
-                            value={parsedNotes.birthdate}
+                            value={birthdate}
                         />
 
                         <Field
                             icon={<UserCheck className="w-3.5 h-3.5" />}
                             label="Sex"
-                            value={parsedNotes.sex ? String(parsedNotes.sex).toUpperCase() : undefined}
+                            value={sex}
                         />
 
                         <Field
                             icon={<Heart className="w-3.5 h-3.5" />}
                             label="Civil Status"
-                            value={parsedNotes.civilStatus ? String(parsedNotes.civilStatus).toUpperCase() : undefined}
+                            value={civilStatus}
                         />
 
                         <Field
                             icon={<Briefcase className="w-3.5 h-3.5" />}
                             label="Occupation"
-                            value={parsedNotes.occupation}
+                            value={occupation}
                         />
 
                         <Field
                             icon={<PesoSign className="w-3.5 h-3.5" />}
                             label="Annual Gross Income"
-                            value={formatIncome(parsedNotes.annualGrossIncome)}
+                            value={formatIncome(incomeValue)}
                             colSpan="col-span-2 sm:col-span-2"
                         />
 
                         <Field
                             icon={<MapPin className="w-3.5 h-3.5" />}
                             label="Complete Address"
-                            value={parsedNotes.address}
+                            value={address}
                             colSpan="col-span-2 sm:col-span-3"
                         />
                     </div>
@@ -323,6 +350,15 @@ export default function ViewDetailsDialog({
                             label="Application ID"
                             value={`#${application.id}`}
                         />
+
+                        {supervisorRemarks && (
+                            <Field
+                                icon={<FileText className="w-3.5 h-3.5 text-blue-500" />}
+                                label="Supervisor Remarks / Notes"
+                                value={supervisorRemarks}
+                                colSpan="col-span-2 sm:col-span-3"
+                            />
+                        )}
 
                         {application.rejection_reason && (
                             <Field

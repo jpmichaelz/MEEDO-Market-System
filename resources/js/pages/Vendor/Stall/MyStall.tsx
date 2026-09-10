@@ -7,7 +7,6 @@ import {
     Calendar,
     CheckCircle2,
     Clock,
-    Download,
     FileText,
     Hash,
     History,
@@ -15,15 +14,17 @@ import {
     MapPin,
     PhilippinePeso,
     Plus,
+    QrCode,
     Store,
+    Wrench,
 } from 'lucide-react';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 
 import VendorTableSkeleton from '@/components/skeletons/market-supervisor/VendorTableSkeleton';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
-import { downloadVendorQrCard } from '@/utils/downloadVendorQrCard';
+import PaymentQrPassModal from '../components/dashboard/PaymentQrPassModal';
 import { RequestTerminationDialog } from './Dialogs/RequestTerminationDialog';
 import {
     formatRentalRate,
@@ -32,6 +33,7 @@ import {
     getStatusText,
     useStallsData,
 } from './handlers/MyStallHandlers';
+import type { StallDetails } from './handlers/type';
 
 const breadcrumbs = [
     {
@@ -47,9 +49,9 @@ function MyStall() {
         vendor_name?: string;
     };
     const [activeTab, setActiveTab] = useState<'active' | 'history'>('active');
-    const [downloadingStallId, setDownloadingStallId] = useState<
-        string | number | null
-    >(null);
+    const [isQrModalOpen, setIsQrModalOpen] = useState(false);
+    const [selectedStallForQr, setSelectedStallForQr] =
+        useState<StallDetails | null>(null);
 
     const [isTerminationDialogOpen, setIsTerminationDialogOpen] =
         useState(false);
@@ -59,31 +61,6 @@ function MyStall() {
         selectedStallNumberForTermination,
         setSelectedStallNumberForTermination,
     ] = useState<string | null>(null);
-
-    const downloadQrCode = useCallback(
-        async (
-            stallNumber: string | null | undefined,
-            stallId: string | number,
-        ) => {
-            if (!qr_code) {
-                return;
-            }
-
-            setDownloadingStallId(stallId);
-            try {
-                await downloadVendorQrCard({
-                    vendorName: vendor_name || 'Vendor',
-                    stallNumber: stallNumber || `Stall #${stallId}`,
-                    qrCodeUrl: qr_code,
-                });
-            } catch (error) {
-                console.error('Failed to generate vendor QR card:', error);
-            } finally {
-                setDownloadingStallId(null);
-            }
-        },
-        [qr_code, vendor_name],
-    );
 
     // Filter active vs terminated stalls
     const activeStalls = useMemo(() => {
@@ -404,30 +381,38 @@ function MyStall() {
                                                             )
                                                         )}
 
+                                                        {stall.stall_id && (
+                                                            <Link
+                                                                href={`/vendor/maintenance-tickets?action=report&stall_id=${stall.stall_id}`}
+                                                                className="w-full sm:w-auto"
+                                                            >
+                                                                <Button
+                                                                    type="button"
+                                                                    variant="outline"
+                                                                    size="sm"
+                                                                    className="w-full sm:w-auto text-xs text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800/60 hover:bg-amber-50 dark:hover:bg-amber-950/30 gap-1.5 cursor-pointer min-h-[44px] sm:min-h-[38px] justify-center font-semibold rounded-xl shadow-xs transition-all hover:scale-[1.02] active:scale-95"
+                                                                >
+                                                                    <Wrench size={14} />
+                                                                    Report Issue
+                                                                </Button>
+                                                            </Link>
+                                                        )}
+
                                                         {qr_code &&
                                                             stall.stall_id && (
                                                                 <Button
                                                                     type="button"
                                                                     size="sm"
-                                                                    className="w-full sm:w-auto text-xs bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 cursor-pointer min-h-[44px] sm:min-h-[38px] justify-center font-bold rounded-xl shadow-xs"
-                                                                    disabled={
-                                                                        downloadingStallId ===
-                                                                        stall.stall_id
-                                                                    }
-                                                                    onClick={() =>
-                                                                        downloadQrCode(
-                                                                            stall.stall_number,
-                                                                            stall.stall_id!,
-                                                                        )
-                                                                    }
+                                                                    className="w-full sm:w-auto text-xs bg-blue-600 hover:bg-blue-700 text-white gap-1.5 cursor-pointer min-h-[44px] sm:min-h-[38px] justify-center font-bold rounded-xl shadow-xs transition-all hover:scale-[1.02] active:scale-95"
+                                                                    onClick={() => {
+                                                                        setSelectedStallForQr(stall);
+                                                                        setIsQrModalOpen(true);
+                                                                    }}
                                                                 >
-                                                                    <Download
+                                                                    <QrCode
                                                                         size={14}
                                                                     />
-                                                                    {downloadingStallId ===
-                                                                    stall.stall_id
-                                                                        ? 'Preparing card…'
-                                                                        : 'Download QR Card'}
+                                                                    Show QR Code
                                                                 </Button>
                                                             )}
                                                     </div>
@@ -641,6 +626,26 @@ function MyStall() {
                 stallNumber={selectedStallNumberForTermination}
                 establishmentName={activeStalls.find(s => s.rental_id === selectedRentalIdForTermination)?.establishment}
                 monthlyRent={activeStalls.find(s => s.rental_id === selectedRentalIdForTermination)?.rental_rate}
+            />
+
+            {/* QR Pass Template Modal */}
+            <PaymentQrPassModal
+                open={isQrModalOpen}
+                onOpenChange={setIsQrModalOpen}
+                qrCodeUrl={qr_code}
+                vendor={{
+                    first_name: vendor_name?.split(' ')[0] || 'Vendor',
+                    last_name: vendor_name?.split(' ').slice(1).join(' ') || '',
+                }}
+                statusDetails={{
+                    stall_number: selectedStallForQr?.stall_number
+                        ? String(selectedStallForQr.stall_number)
+                        : undefined,
+                    establishment_name: selectedStallForQr?.establishment,
+                    section_name: selectedStallForQr?.location,
+                    rental_status: selectedStallForQr?.rental_status,
+                }}
+                userFirstName={vendor_name?.split(' ')[0] || 'Vendor'}
             />
         </>
     );

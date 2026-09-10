@@ -2,6 +2,8 @@ export type VendorQrPayload = {
     vendor_id: string | number;
     vendor_name: string;
     raw_identifier?: string;
+    target_stall_number?: string;
+    target_rental_id?: number;
 };
 
 export function parseVendorQr(raw: string): VendorQrPayload | null {
@@ -14,7 +16,7 @@ export function parseVendorQr(raw: string): VendorQrPayload | null {
         return null;
     }
 
-    // 1. Try parsing JSON format (e.g. {"vendor_id": 1, "username": "johndoe"} or {"user_id": 8})
+    // 1. Try parsing JSON format (e.g. {"vendor_id": 1, "stall_number": "A-01", "rental_id": 5})
     try {
         const parsed = JSON.parse(trimmed);
         const data = (
@@ -32,6 +34,17 @@ export function parseVendorQr(raw: string): VendorQrPayload | null {
             data.vendor_id_number ??
             data.rental_id ??
             data.stall_id;
+
+        const targetStall =
+            data.stall_number ??
+            data.stallNumber ??
+            data.stall_no ??
+            data.stall;
+
+        const targetRental =
+            data.rental_id ??
+            data.rentalId ??
+            data.stall_rental_id;
 
         const rawName =
             data.vendor_name ??
@@ -54,6 +67,8 @@ export function parseVendorQr(raw: string): VendorQrPayload | null {
                 vendor_id: Number.isFinite(numId) ? numId : String(rawId),
                 vendor_name,
                 raw_identifier: String(rawId),
+                target_stall_number: targetStall ? String(targetStall).trim() : undefined,
+                target_rental_id: targetRental ? Number(targetRental) : undefined,
             };
         }
 
@@ -67,6 +82,8 @@ export function parseVendorQr(raw: string): VendorQrPayload | null {
                         ? rawName.trim()
                         : username,
                 raw_identifier: username,
+                target_stall_number: targetStall ? String(targetStall).trim() : undefined,
+                target_rental_id: targetRental ? Number(targetRental) : undefined,
             };
         }
     } catch {
@@ -84,8 +101,16 @@ export function parseVendorQr(raw: string): VendorQrPayload | null {
             params.get('vendor') ||
             params.get('user_id') ||
             params.get('userId') ||
-            params.get('id') ||
+            params.get('id');
+
+        const targetStall =
+            params.get('stall_number') ||
+            params.get('stallNumber') ||
             params.get('stall');
+
+        const targetRental =
+            params.get('rental_id') ||
+            params.get('rentalId');
 
         const rawName =
             params.get('vendor_name') ||
@@ -104,6 +129,8 @@ export function parseVendorQr(raw: string): VendorQrPayload | null {
                 vendor_id: Number.isFinite(numId) ? numId : rawId,
                 vendor_name,
                 raw_identifier: rawId,
+                target_stall_number: targetStall ? String(targetStall).trim() : undefined,
+                target_rental_id: targetRental ? Number(targetRental) : undefined,
             };
         }
 

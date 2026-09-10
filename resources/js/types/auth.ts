@@ -11,9 +11,25 @@ export type User = {
     created_at: string;
     updated_at: string;
     unread_notifications_count?: number;
+    pending_toasts?: Array<{
+        id: string;
+        type: string;
+        title: string;
+        message: string;
+        url: string | null;
+        priority: string;
+    }>;
     vendor?: {
+        vendor_id: number;
+        first_name?: string;
+        last_name?: string;
+        email?: string;
+        contact_number?: string;
+        account_status?: string;
         address: string;
         approval_status: string;
+        loi_status?: string | null;
+        [key: string]: unknown;
     } | null;
     [key: string]: unknown;
 };

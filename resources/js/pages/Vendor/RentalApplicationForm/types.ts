@@ -97,6 +97,17 @@ export interface RentalApplication {
     notes?: string;
     rejection_reason?: string | null;
     scheduled_raffle_at?: string | null;
+    applicant?: {
+        name?: string;
+        contact_number?: string | null;
+        address?: string | null;
+        birthdate?: string | null;
+        sex?: string | null;
+        residence?: string | null;
+        civilStatus?: string | null;
+        occupation?: string | null;
+        annualGrossIncome?: string | number | null;
+    } | null;
 }
 
 export type Application = RentalApplication;

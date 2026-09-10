@@ -627,9 +627,14 @@ export function useNotificationsPage() {
     }, [originFilter, fetchNotifications]);
 
     const markAsRead = useCallback(async (id: string, notify = true) => {
-        setNotifications((prev) =>
-            prev.map((n) => (n.id === id ? { ...n, read: true } : n)),
-        );
+        setNotifications((prev) => {
+            const next = prev.map((n) => (n.id === id ? { ...n, read: true } : n));
+            const newUnread = next.filter((n) => !n.read).length;
+            window.dispatchEvent(
+                new CustomEvent('notifications:count-updated', { detail: newUnread }),
+            );
+            return next;
+        });
         try {
             const res = await apiFetch(`/notifications/${id}/read`, 'PATCH');
             if (res.ok && notify) {
@@ -644,6 +649,9 @@ export function useNotificationsPage() {
     const markAllAsRead = useCallback(async () => {
         if (unreadCount === 0) return;
         setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+        window.dispatchEvent(
+            new CustomEvent('notifications:count-updated', { detail: 0 }),
+        );
         try {
             const res = await apiFetch('/notifications/mark-all-read', 'PATCH');
             if (res.ok) toast.success('All notifications marked as read');
@@ -654,7 +662,14 @@ export function useNotificationsPage() {
     }, [unreadCount]);
 
     const deleteNotification = useCallback(async (id: string) => {
-        setNotifications((prev) => prev.filter((n) => n.id !== id));
+        setNotifications((prev) => {
+            const next = prev.filter((n) => n.id !== id);
+            const newUnread = next.filter((n) => !n.read).length;
+            window.dispatchEvent(
+                new CustomEvent('notifications:count-updated', { detail: newUnread }),
+            );
+            return next;
+        });
         try {
             const res = await apiFetch(`/notifications/${id}`, 'DELETE');
             if (res.ok) toast.success('Notification removed');

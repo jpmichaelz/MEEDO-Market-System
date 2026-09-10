@@ -18,6 +18,7 @@ import { toast } from 'sonner';
 import { useNotificationSound } from '@/hooks/useNotificationSounds';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
+import { triggerInstantScanFeedback } from '@/utils/scanFeedback';
 
 import { parseVendorQr, type VendorQrPayload } from './handler/QRcodeHandler';
 
@@ -69,7 +70,14 @@ function QRCodeScanner() {
     const isProcessingRef = useRef<boolean>(false);
 
     const fetchVendorPayments = useCallback(
-        async (vendorIdentifier: string | number, showFeedbackToast = true) => {
+        async (
+            vendorIdentifier: string | number,
+            showFeedbackToast = true,
+            targetInfo?: {
+                target_stall_number?: string;
+                target_rental_id?: number;
+            },
+        ) => {
             setIsFetchingPayments(true);
             try {
                 const encodedId = encodeURIComponent(
@@ -94,6 +102,8 @@ function QRCodeScanner() {
                         setScannedVendor({
                             vendor_id: data.vendor.vendor_id,
                             vendor_name: data.vendor.vendor_name,
+                            target_stall_number: targetInfo?.target_stall_number,
+                            target_rental_id: targetInfo?.target_rental_id,
                         });
                     }
 
@@ -262,27 +272,20 @@ function QRCodeScanner() {
                 isProcessingRef.current = true;
                 lastInvalidQrRef.current = null;
 
-                // Play instant success sound immediately on scan!
+                // Play instant success sound & haptics immediately on scan!
                 playNotificationSoundRef.current();
+                triggerInstantScanFeedback();
 
                 // Stop the scanner immediately upon successful scan detection
                 if (scannerRef.current?.isScanning) {
                     scannerRef.current.stop().catch(() => {});
                 }
 
-                // Mobile Haptic Vibration Feedback (only if supported and user has interacted)
-                if (
-                    typeof window !== 'undefined' &&
-                    'vibrate' in navigator &&
-                    typeof navigator.vibrate === 'function'
-                ) {
-                    try {
-                        navigator.vibrate([40, 60, 40]);
-                    } catch {}
-                }
-
                 setError(null);
-                fetchVendorPayments(payload.vendor_id);
+                fetchVendorPayments(payload.vendor_id, true, {
+                    target_stall_number: payload.target_stall_number,
+                    target_rental_id: payload.target_rental_id,
+                });
             };
 
             const config = {
@@ -742,6 +745,8 @@ function QRCodeScanner() {
                                 onScanNext={handleRescan}
                                 autoOpenFirstOnLoad={true}
                                 hideVendorColumn={true}
+                                targetStallNumber={scannedVendor?.target_stall_number}
+                                targetRentalId={scannedVendor?.target_rental_id}
                                 openPaymentTrigger={openPaymentTrigger}
                                 onPaymentRecorded={() => {
                                     if (scannedVendor?.vendor_id) {

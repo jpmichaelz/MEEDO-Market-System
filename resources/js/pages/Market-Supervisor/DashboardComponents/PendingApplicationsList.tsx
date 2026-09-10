@@ -69,15 +69,15 @@ export default function PendingApplicationsList({
     const totalConflicts = conflictGroups.length;
 
     return (
-        <div className="md:col-span-2 lg:col-span-2 bg-slate-50/80 dark:bg-gray-800/80 p-2.5 sm:p-3 md:p-3.5 lg:p-4 rounded-xl shadow-sm border border-slate-200/50 dark:border-gray-700/50 backdrop-blur-sm transition-colors duration-300">
+        <div className="md:col-span-2 lg:col-span-2 bg-white dark:bg-[#161B26] p-3.5 sm:p-4.5 rounded-2xl shadow-sm border border-slate-200/90 dark:border-slate-800 transition-all duration-200">
             {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-2 border-b border-slate-200/60 dark:border-gray-700/60">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-100 dark:border-slate-800">
                 <div className="flex items-center gap-2">
-                    <h2 className="text-xs sm:text-sm font-extrabold text-blue-900 dark:text-blue-100">
+                    <h2 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
                         Pending Applications
                     </h2>
                     {totalConflicts > 0 && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-600 text-white shadow-2xs">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500 text-white shadow-xs">
                             <AlertTriangle className="w-3 h-3" />
                             {totalConflicts}{' '}
                             {totalConflicts === 1

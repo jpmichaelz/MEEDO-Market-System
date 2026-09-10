@@ -63,60 +63,57 @@ function SupervisorDashboard({
         <>
             <Head title="Dashboard" />
 
-            <div className="p-3 sm:p-5 md:p-6 bg-slate-100 dark:bg-zinc-950 min-h-screen transition-colors duration-300">
-                <div className="mx-auto max-w-[1600px] space-y-5 sm:space-y-6">
-                    {/* Page Header */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
-                        <div>
-                            <div className="flex items-center gap-2.5">
-                                <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight [word-spacing:2px]">
-                                    Hi {first_name}!
-                                </h1>
-                                <img
-                                    src="/Images/waving-hand.svg"
-                                    className="w-8 h-8 sm:w-9 sm:h-9 animate-bounce duration-1000"
-                                    alt="Waving hand"
-                                />
-                            </div>
-                            <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 mt-1 font-medium">
-                                Here's an overview of your market operations
-                                today and pending authorization queues.
-                            </p>
+            <div className="w-full space-y-4 sm:space-y-5">
+                {/* Page Header */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-0.5">
+                    <div>
+                        <div className="flex items-center gap-2.5">
+                            <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight [word-spacing:2px]">
+                                Hi {first_name}!
+                            </h1>
+                            <img
+                                src="/Images/waving-hand.svg"
+                                className="w-7 h-7 sm:w-8 sm:h-8 animate-bounce duration-1000"
+                                alt="Waving hand"
+                            />
                         </div>
-
-                        {/* Simple Date Badge */}
-                        <div className="flex items-center gap-2 self-start sm:self-auto bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 px-3.5 py-1.5 rounded-lg shadow-2xs text-xs text-slate-600 dark:text-zinc-300">
-                            <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                            <span className="font-medium">
-                                {todayFormatted}
-                            </span>
-                        </div>
+                        <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5 font-medium">
+                            Here's an overview of your market operations today and pending authorization queues.
+                        </p>
                     </div>
 
-                    {/* METRICS - 3 COLUMNS */}
-                    {stats && <Metrics stats={stats} />}
-
-                    {/* CHARTS & LISTS ROW */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 gap-2 md:gap-2.5">
-                        {/* Pending Applications List */}
-                        {pendingApplications && (
-                            <PendingApplicationsList
-                                pendingApplications={pendingApplications}
-                            />
-                        )}
-
-                        {/* Stall Utilization */}
-                        {stats && (
-                            <StallUtilization
-                                occupied={stats.occupied}
-                                available={stats.available}
-                            />
-                        )}
+                    {/* Simple Date Badge */}
+                    <div className="flex items-center gap-2 self-start sm:self-auto bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 px-3 py-1.5 rounded-xl shadow-xs text-xs text-slate-600 dark:text-zinc-300">
+                        <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                        <span className="font-semibold text-[11px] sm:text-xs">
+                            {todayFormatted}
+                        </span>
                     </div>
-
-                    {/* COMPACT RECENT ACTIVITIES */}
-                    <CompactRecentActivities limit={4} />
                 </div>
+
+                {/* METRICS - 3 COLUMNS */}
+                {stats && <Metrics stats={stats} />}
+
+                {/* CHARTS & LISTS ROW */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 gap-2 md:gap-2.5">
+                    {/* Pending Applications List */}
+                    {pendingApplications && (
+                        <PendingApplicationsList
+                            pendingApplications={pendingApplications}
+                        />
+                    )}
+
+                    {/* Stall Utilization */}
+                    {stats && (
+                        <StallUtilization
+                            occupied={stats.occupied}
+                            available={stats.available}
+                        />
+                    )}
+                </div>
+
+                {/* COMPACT RECENT ACTIVITIES */}
+                <CompactRecentActivities limit={4} />
             </div>
         </>
     );

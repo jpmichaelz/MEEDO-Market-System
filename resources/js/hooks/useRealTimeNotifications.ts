@@ -3,11 +3,21 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useNotificationSound } from '@/hooks/useNotificationSounds';
 
+export interface NotificationItem {
+    id: string;
+    type?: string;
+    title?: string;
+    message?: string;
+    url?: string | null;
+    priority?: string;
+}
+
 interface UseRealTimeNotificationsOptions {
     enabled?: boolean;
     pollingInterval?: number;
     showToastOnNew?: boolean;
     initialCount?: number;
+    initialPendingToasts?: NotificationItem[];
 }
 
 const SEEN_NOTIF_TOASTS_KEY = 'meedo_seen_toast_notif_ids';
@@ -34,6 +44,95 @@ function markToastIdSeen(id: string) {
     }
 }
 
+function displayNotificationToast(targetNotif: NotificationItem) {
+    const navigate = (url?: string | null) => {
+        if (!url) return;
+        router.visit(url);
+    };
+
+    const isTerminationRejected =
+        targetNotif.type === 'termination_request_rejected' ||
+        ((targetNotif.title?.toLowerCase().includes('termination') ||
+            targetNotif.message?.toLowerCase().includes('termination')) &&
+            (targetNotif.title?.toLowerCase().includes('reject') ||
+                targetNotif.message?.toLowerCase().includes('reject')));
+
+    const isTerminationRequest =
+        !isTerminationRejected &&
+        (targetNotif.type === 'termination_request' ||
+            targetNotif.title?.toLowerCase().includes('termination') ||
+            targetNotif.message?.toLowerCase().includes('termination'));
+
+    if (isTerminationRejected) {
+        toast.error(targetNotif.title || 'Contract Termination Rejected', {
+            description:
+                targetNotif.message ||
+                'Your contract termination request was not approved by the Market Supervisor.',
+            action: {
+                label: 'View Stall',
+                onClick: () => navigate(targetNotif.url || '/vendor/mystall'),
+            },
+            duration: 6000,
+        });
+    } else if (isTerminationRequest) {
+        toast.warning(targetNotif.title || 'New Termination Request', {
+            description:
+                targetNotif.message ||
+                'A vendor submitted a request to terminate their stall rental contract.',
+            action: {
+                label: 'Review',
+                onClick: () =>
+                    navigate(
+                        targetNotif.url ||
+                            '/market-supervisor/contract-terminations',
+                    ),
+            },
+            duration: 6000,
+        });
+    } else if (
+        targetNotif.type?.includes('reject') ||
+        targetNotif.title?.toLowerCase().includes('reject') ||
+        targetNotif.title?.toLowerCase().includes('overdue')
+    ) {
+        toast.error(targetNotif.title || 'Notice', {
+            description: targetNotif.message,
+            action: targetNotif.url
+                ? {
+                      label: 'View Details',
+                      onClick: () => navigate(targetNotif.url),
+                  }
+                : undefined,
+            duration: 6000,
+        });
+    } else if (
+        targetNotif.type?.includes('approv') ||
+        targetNotif.title?.toLowerCase().includes('approv') ||
+        targetNotif.title?.toLowerCase().includes('success')
+    ) {
+        toast.success(targetNotif.title || 'Success', {
+            description: targetNotif.message,
+            action: targetNotif.url
+                ? {
+                      label: 'View Details',
+                      onClick: () => navigate(targetNotif.url),
+                  }
+                : undefined,
+            duration: 5000,
+        });
+    } else {
+        toast.info(targetNotif.title || 'Notification', {
+            description: targetNotif.message,
+            action: targetNotif.url
+                ? {
+                      label: 'View',
+                      onClick: () => navigate(targetNotif.url),
+                  }
+                : undefined,
+            duration: 5000,
+        });
+    }
+}
+
 export function useRealTimeNotifications(
     options: UseRealTimeNotificationsOptions = {},
 ) {
@@ -42,6 +141,7 @@ export function useRealTimeNotifications(
         pollingInterval = 30000,
         showToastOnNew = true,
         initialCount = 0,
+        initialPendingToasts = [],
     } = options;
 
     const [unreadCount, setUnreadCount] = useState(initialCount);
@@ -50,12 +150,54 @@ export function useRealTimeNotifications(
     const abortControllerRef = useRef<AbortController | null>(null);
     const playNotificationSound = useNotificationSound();
 
+    // Instant toast on login/mount if there are pending unread notifications in shared props
+    useEffect(() => {
+        if (!enabled || !showToastOnNew || !initialPendingToasts?.length) return;
+
+        const seenIds = getSeenToastIds();
+        const unseenItems = initialPendingToasts.filter(
+            (item) => item?.id && !seenIds.includes(item.id),
+        );
+
+        if (unseenItems.length === 0) return;
+
+        // Brief delay (600ms) to let dashboard mount smoothly before displaying toasts
+        const timer = setTimeout(() => {
+            unseenItems.forEach((item) => markToastIdSeen(item.id));
+            playNotificationSound();
+            unseenItems.forEach((item) => displayNotificationToast(item));
+        }, 600);
+
+        return () => clearTimeout(timer);
+    }, [enabled, showToastOnNew, initialPendingToasts, playNotificationSound]);
+
     // Synchronize when initialCount changes from server shared props
     useEffect(() => {
         if (typeof initialCount === 'number') {
             setUnreadCount(initialCount);
         }
     }, [initialCount]);
+
+    // Listen for cross-component notification updates (e.g. mark-all-read or mark-as-read)
+    useEffect(() => {
+        const handleCountUpdated = (event: CustomEvent<number>) => {
+            if (typeof event.detail === 'number') {
+                setUnreadCount(event.detail);
+            }
+        };
+
+        window.addEventListener(
+            'notifications:count-updated',
+            handleCountUpdated as EventListener,
+        );
+
+        return () => {
+            window.removeEventListener(
+                'notifications:count-updated',
+                handleCountUpdated as EventListener,
+            );
+        };
+    }, []);
 
     const checkForNewNotifications = useCallback(
         async (signal?: AbortSignal) => {
@@ -141,144 +283,7 @@ export function useRealTimeNotifications(
                             }
 
                             for (const targetNotif of unseenUnreads) {
-                                const navigate = (url?: string) => {
-                                    if (!url) return;
-                                    router.visit(url);
-                                };
-
-                                const isTerminationRejected =
-                                    targetNotif.type ===
-                                        'termination_request_rejected' ||
-                                    ((targetNotif.title
-                                        ?.toLowerCase()
-                                        .includes('termination') ||
-                                        targetNotif.message
-                                            ?.toLowerCase()
-                                            .includes('termination')) &&
-                                        (targetNotif.title
-                                            ?.toLowerCase()
-                                            .includes('reject') ||
-                                            targetNotif.message
-                                                ?.toLowerCase()
-                                                .includes('reject')));
-
-                                const isTerminationRequest =
-                                    !isTerminationRejected &&
-                                    (targetNotif.type ===
-                                        'termination_request' ||
-                                        targetNotif.title
-                                            ?.toLowerCase()
-                                            .includes('termination') ||
-                                        targetNotif.message
-                                            ?.toLowerCase()
-                                            .includes('termination'));
-
-                                if (isTerminationRejected) {
-                                    toast.error(
-                                        targetNotif.title ||
-                                            'Contract Termination Rejected',
-                                        {
-                                            description:
-                                                targetNotif.message ||
-                                                'Your contract termination request was not approved by the Market Supervisor.',
-                                            action: {
-                                                label: 'View Stall',
-                                                onClick: () =>
-                                                    navigate(
-                                                        targetNotif.url ||
-                                                            '/vendor/mystall',
-                                                    ),
-                                            },
-                                            duration: 6000,
-                                        },
-                                    );
-                                } else if (isTerminationRequest) {
-                                    toast.warning(
-                                        targetNotif.title ||
-                                            'New Termination Request',
-                                        {
-                                            description:
-                                                targetNotif.message ||
-                                                'A vendor submitted a request to terminate their stall rental contract.',
-                                            action: {
-                                                label: 'Review',
-                                                onClick: () =>
-                                                    navigate(
-                                                        targetNotif.url ||
-                                                            '/market-supervisor/contract-terminations',
-                                                    ),
-                                            },
-                                            duration: 6000,
-                                        },
-                                    );
-                                } else if (
-                                    targetNotif.type?.includes('reject') ||
-                                    targetNotif.title
-                                        ?.toLowerCase()
-                                        .includes('reject') ||
-                                    targetNotif.title
-                                        ?.toLowerCase()
-                                        .includes('overdue')
-                                ) {
-                                    toast.error(
-                                        targetNotif.title || 'Notice',
-                                        {
-                                            description: targetNotif.message,
-                                            action: targetNotif.url
-                                                ? {
-                                                      label: 'View Details',
-                                                      onClick: () =>
-                                                          navigate(
-                                                              targetNotif.url,
-                                                          ),
-                                                  }
-                                                : undefined,
-                                            duration: 6000,
-                                        },
-                                    );
-                                } else if (
-                                    targetNotif.type?.includes('approv') ||
-                                    targetNotif.title
-                                        ?.toLowerCase()
-                                        .includes('approv') ||
-                                    targetNotif.title
-                                        ?.toLowerCase()
-                                        .includes('success')
-                                ) {
-                                    toast.success(
-                                        targetNotif.title || 'Success',
-                                        {
-                                            description: targetNotif.message,
-                                            action: targetNotif.url
-                                                ? {
-                                                      label: 'View Details',
-                                                      onClick: () =>
-                                                          navigate(
-                                                              targetNotif.url,
-                                                          ),
-                                                  }
-                                                : undefined,
-                                            duration: 5000,
-                                        },
-                                    );
-                                } else {
-                                    toast.info(
-                                        targetNotif.title || 'Notification',
-                                        {
-                                            description: targetNotif.message,
-                                            action: targetNotif.url
-                                                ? {
-                                                      label: 'View',
-                                                      onClick: () =>
-                                                          navigate(
-                                                              targetNotif.url,
-                                                          ),
-                                                  }
-                                                : undefined,
-                                            duration: 5000,
-                                        },
-                                    );
-                                }
+                                displayNotificationToast(targetNotif);
                             }
                         }
                     }
@@ -308,14 +313,12 @@ export function useRealTimeNotifications(
         [enabled, showToastOnNew, playNotificationSound],
     );
 
-    // Initial check on mount and periodic polling with tab visibility support
+    // Periodic polling with tab visibility support (skips immediate mount fetch since Inertia provides initialCount)
     useEffect(() => {
         if (!enabled) return;
 
         const controller = new AbortController();
         abortControllerRef.current = controller;
-
-        void checkForNewNotifications(controller.signal);
 
         const interval = setInterval(() => {
             // Only poll if the tab is visible and online
