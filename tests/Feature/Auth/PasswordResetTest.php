@@ -3,6 +3,12 @@
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\RateLimiter;
+
+beforeEach(function () {
+    RateLimiter::clear(md5('forgot-password'.'127.0.0.1'));
+    RateLimiter::clear(md5('reset-password'.'127.0.0.1'));
+});
 
 test('reset password link page can be rendered', function () {
     $response = $this->get(route('password.request'));

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\RentalPaymentStatus;
 use App\Models\Establishment;
 use App\Models\RentalApplication;
 use App\Models\RentalPayment;
@@ -176,7 +177,7 @@ test('market supervisor can get vendor payment details efficiently via stall map
         'status' => 'occupied',
     ]);
 
-    \App\Models\RentalApplication::create([
+    RentalApplication::create([
         'vendor_id' => $vendor->vendor_id,
         'stall_id' => $stall->stall_id,
         'application_status' => 'approved',
@@ -193,12 +194,12 @@ test('market supervisor can get vendor payment details efficiently via stall map
         'total_amount' => 18000,
     ]);
 
-    $payment = \App\Models\RentalPayment::create([
+    $payment = RentalPayment::create([
         'rental_id' => $rental->rental_id,
         'or_number' => 'REF-12345',
         'amount' => 1500.00,
         'payment_method' => 'cash',
-        'status' => \App\Enums\RentalPaymentStatus::COMPLETED,
+        'status' => RentalPaymentStatus::COMPLETED,
         'payment_date' => now(),
     ]);
 
@@ -209,4 +210,3 @@ test('market supervisor can get vendor payment details efficiently via stall map
         ->assertJsonPath('reference_number', 'REF-12345')
         ->assertJsonPath('vendor.first_name', 'Juan');
 });
-

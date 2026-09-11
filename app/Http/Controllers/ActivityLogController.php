@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\UserRole;
 use App\Models\ActivityLog;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -347,7 +348,7 @@ class ActivityLogController extends Controller
      * Get recent 50 activity logs, cached for 60 seconds.
      * Shared between index and archive pages to eliminate duplicate queries.
      *
-     * @return \Illuminate\Database\Eloquent\Collection<int, ActivityLog>
+     * @return Collection<int, ActivityLog>
      */
     protected function getRecentLogs(UserRole $userRole)
     {

@@ -128,4 +128,3 @@ it('bulk updates stalls without per-stall n+1 queries', function () {
         ->and($result['updated'][0]['rental_rate'])->toBe('1500.00')
         ->and($queryCount)->toBe(24);
 });
-

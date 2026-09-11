@@ -118,4 +118,3 @@ test('view rental applications does not load non-conflict applications into conf
     expect($data['conflictGroups'])->toBeEmpty();
     expect($data['applications']['data'])->toHaveCount(10);
 });
-

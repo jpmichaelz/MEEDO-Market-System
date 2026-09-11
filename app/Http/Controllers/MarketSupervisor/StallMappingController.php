@@ -7,8 +7,6 @@ use App\Http\Requests\Stall\BulkAssignStallsRequest;
 use App\Http\Requests\Stall\BulkUpdateStallsRequest;
 use App\Http\Requests\Stall\UpdateStallRequest;
 use App\Http\Resources\StallResource;
-use App\Models\RentalApplication;
-use App\Models\RentalPayment;
 use App\Models\Stall;
 use App\Models\StallRental;
 use App\Models\Vendor;

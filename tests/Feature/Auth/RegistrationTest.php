@@ -7,8 +7,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\RateLimiter;
 
 beforeEach(function () {
-    RateLimiter::clear('registration');
-    RateLimiter::clear('127.0.0.1');
+    RateLimiter::clear(md5('registration'.'127.0.0.1'));
 });
 
 test('registration screen can be rendered', function () {
