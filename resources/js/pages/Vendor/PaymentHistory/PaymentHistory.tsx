@@ -90,8 +90,8 @@ function PaymentHistory() {
     return (
         <>
             <Head title="Payment History" />
-            <div className="p-1.5 sm:p-2 md:p-2.5 bg-slate-100/90 dark:bg-[#0b0f19] transition-colors duration-300 min-h-screen">
-                <div className="mx-auto max-w-[1600px] space-y-3 sm:space-y-4">
+            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
                     <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-gradient-to-b from-slate-50/80 via-white to-slate-50/80 dark:from-[#111827] dark:via-[#0e1422] dark:to-[#111827] shadow-xs dark:shadow-2xl overflow-hidden p-3 sm:p-4 transition-colors duration-300">
                         <div className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 border border-blue-200 dark:border-blue-700/30 rounded-xl p-3 sm:p-4 mb-3 sm:mb-4">
                             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">

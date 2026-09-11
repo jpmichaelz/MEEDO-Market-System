@@ -143,29 +143,30 @@ class StallMappingController extends Controller
      */
     public function getVendorPayment(string $userId)
     {
-        $vendor = Vendor::where('user_id', $userId)->first();
+        $vendor = Vendor::where('user_id', $userId)
+            ->with([
+                'rentalApplications' => fn ($q) => $q->where('application_status', 'approved')->limit(1),
+                'stallRentals.latestPayment',
+            ])
+            ->first();
 
         if (! $vendor) {
             return response()->json(null);
         }
 
-        $rentalApp = RentalApplication::where('vendor_id', $vendor->vendor_id)
-            ->where('application_status', 'approved')
-            ->first();
+        $rentalApp = $vendor->rentalApplications->first();
 
         if (! $rentalApp) {
             return response()->json(null);
         }
 
-        $stallRental = StallRental::where('vendor_id', $vendor->vendor_id)->first();
+        $stallRental = $vendor->stallRentals->first();
 
         if (! $stallRental) {
             return response()->json(null);
         }
 
-        $payment = RentalPayment::where('rental_id', $stallRental->rental_id)
-            ->orderByDesc('created_at')
-            ->first();
+        $payment = $stallRental->latestPayment;
 
         if (! $payment) {
             return response()->json([
@@ -188,9 +189,17 @@ class StallMappingController extends Controller
             ]);
         }
 
+        $referenceNumber = $payment->reference_number
+            ?? $payment->or_number
+            ?? $payment->payment_tracking_number
+            ?? 'N/A';
+
+        $amount = (float) ($payment->amount ?? $payment->amount_paid ?? $payment->amount_due ?? 0);
+        $status = is_object($payment->status) ? $payment->status->value : ($payment->status ?? $payment->payment_status ?? 'pending');
+
         return response()->json([
             'id' => $payment->payment_id,
-            'reference_number' => $payment->reference_number ?? 'N/A',
+            'reference_number' => $referenceNumber,
             'vendor_id' => $vendor->vendor_id,
             'vendor' => [
                 'first_name' => $vendor->first_name,
@@ -199,10 +208,10 @@ class StallMappingController extends Controller
                 'contact_number' => $vendor->contact_number,
             ],
             'description' => $payment->notes ?? 'Stall rental payment',
-            'amount' => $payment->amount_paid > 0 ? $payment->amount_paid : $payment->amount_due,
+            'amount' => $amount,
             'payment_method' => $payment->payment_method,
             'payment_type' => 'rental',
-            'status' => $payment->payment_status,
+            'status' => $status,
             'paid_at' => $payment->payment_date,
             'created_at' => $payment->created_at,
         ]);

@@ -379,8 +379,8 @@ function QRCodeScanner() {
         <>
             <Head title="Scan Stall QR" />
 
-            <div className="p-3 sm:p-4 lg:p-6 pb-24 sm:pb-32 lg:pb-36 bg-slate-100 dark:bg-gray-900 transition-colors duration-300 min-h-[calc(100vh-4rem)] space-y-5">
-                <div className="mx-auto max-w-[1400px]">
+            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 pb-24 sm:pb-32 lg:pb-36 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
                     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[340px_1fr]">
                         {/* LEFT COLUMN: Controls & Header Panel */}
                         <div className="space-y-4">

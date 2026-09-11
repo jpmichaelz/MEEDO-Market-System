@@ -127,8 +127,8 @@ function VendorMaintenanceIndex({
         <>
             <Head title="Stall Maintenance & Incident Reports" />
 
-            <div className="p-3 sm:p-4 md:p-6 bg-slate-100/90 dark:bg-[#0b0f19] min-h-screen transition-colors duration-300">
-                <div className="mx-auto max-w-[1600px] space-y-4 sm:space-y-5">
+            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
                     {/* Header Banner & Summary Metrics */}
                     <MaintenanceHeader
                         counts={counts}

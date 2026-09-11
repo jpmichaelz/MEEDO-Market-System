@@ -48,21 +48,27 @@ class NotificationService
     }
 
     /**
-     * Get unread notifications count for a user (cached for 30 seconds)
+     * Cache TTL for notifications (3 minutes = 180 seconds).
+     * Automatically invalidated when new notifications are sent or marked as read.
+     */
+    protected const NOTIF_CACHE_TTL = 180;
+
+    /**
+     * Get unread notifications count for a user (cached for 180 seconds)
      */
     public function getUnreadCount(User $user): int
     {
-        return (int) Cache::remember("user_unread_notif_count_{$user->user_id}", 30, fn () => $user->unreadNotifications()->count());
+        return (int) Cache::remember("user_unread_notif_count_{$user->user_id}", self::NOTIF_CACHE_TTL, fn () => $user->unreadNotifications()->count());
     }
 
     /**
-     * Get recent unread notifications formatted for instant toast presentation (cached for 30 seconds)
+     * Get recent unread notifications formatted for instant toast presentation (cached for 180 seconds)
      *
      * @return array<int, array<string, mixed>>
      */
     public function getPendingToasts(User $user, int $limit = 3): array
     {
-        return Cache::remember("user_pending_toasts_{$user->user_id}", 30, function () use ($user, $limit) {
+        return Cache::remember("user_pending_toasts_{$user->user_id}", self::NOTIF_CACHE_TTL, function () use ($user, $limit) {
             $unreads = $user->unreadNotifications()->latest()->limit($limit)->get();
 
             return $unreads->map(function ($notification) {

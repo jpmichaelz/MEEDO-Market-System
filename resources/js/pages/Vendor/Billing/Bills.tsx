@@ -114,8 +114,8 @@ function RentalBills() {
     return (
         <>
             <Head title="My Rental Bills" />
-            <div className="p-2 sm:p-4 md:p-6 bg-slate-100/90 dark:bg-[#0b0f19] transition-colors duration-300 min-h-screen">
-                <div className="mx-auto max-w-[1400px] space-y-4 sm:space-y-6">
+            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
                     {/* Header Card */}
                     <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#111827] shadow-sm p-4 sm:p-6 transition-colors duration-300">
                         <div className="flex flex-col gap-4">

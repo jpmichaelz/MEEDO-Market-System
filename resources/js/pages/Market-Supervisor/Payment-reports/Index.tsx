@@ -56,8 +56,8 @@ export default function PaymentReportsIndex() {
         <>
             <Head title="Reports & Analytics — MEEDO Market System" />
 
-            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1.5 sm:p-2 md:p-2.5 pb-20 sm:pb-28 transition-colors duration-300">
-                <div className="mx-auto max-w-[1600px] space-y-2.5 sm:space-y-3 pb-16 sm:pb-24">
+            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 pb-20 sm:pb-28 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5 pb-16 sm:pb-24">
                     {/* ─── 1. TOP UNIFIED CONTAINER – HEADER & TAB SWITCHER ─── */}
                     <div className="rounded-xl border border-slate-200/80 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-2xs dark:shadow-xl overflow-hidden transition-colors duration-300">
                         {/* Header Section */}

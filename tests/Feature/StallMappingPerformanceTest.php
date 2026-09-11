@@ -91,3 +91,41 @@ it('fetches stall mapping data without per-stall n+1 queries', function () {
         ->and($mapped->firstWhere('status', 'occupied')['vendor'])->not->toBeNull()
         ->and($queryCount)->toBeLessThan(12);
 });
+
+it('bulk updates stalls without per-stall n+1 queries', function () {
+    $section = Section::factory()->create();
+    $establishment = Establishment::factory()->create(['name' => 'public_market']);
+
+    $cellIds = [];
+    foreach (range(1, 10) as $i) {
+        $cellId = "bulk-cell-{$i}";
+        $cellIds[] = $cellId;
+        Stall::factory()->create([
+            'section_id' => $section->section_id,
+            'establishment_id' => $establishment->id,
+            'status' => 'available',
+            'svg_cell_id' => $cellId,
+            'rental_rate' => 1000.00,
+        ]);
+    }
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+
+    $result = app(StallService::class)->bulkUpdateStalls($cellIds, [
+        'rental_rate' => 1500.00,
+    ]);
+
+    $queryCount = count(DB::getQueryLog());
+    DB::disableQueryLog();
+
+    // 4 pre-fetch select queries (stalls, applications, establishments, sections)
+    // + 1 update + 1 activity_log per stall updated (2 * 10 = 20) = 24 total queries
+    // Notice: 0 queries for stall finding, 0 queries for stall loading, 0 queries for active rentals
+    expect($result['updated_count'])->toBe(10)
+        ->and($result['skipped_count'])->toBe(0)
+        ->and(count($result['updated']))->toBe(10)
+        ->and($result['updated'][0]['rental_rate'])->toBe('1500.00')
+        ->and($queryCount)->toBe(24);
+});
+

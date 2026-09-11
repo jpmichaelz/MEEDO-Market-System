@@ -35,7 +35,7 @@ export default function PaymentsHistoryFilters({
     onFilterChange,
 }: PaymentsHistoryFiltersProps) {
     return (
-        <div className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3 sm:py-4 transition-colors duration-300">
+        <div className="bg-white dark:bg-slate-950 border-b border-slate-200/80 dark:border-slate-800 px-3 sm:px-3.5 md:px-4 py-2 sm:py-2.5 transition-colors duration-300">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between flex-wrap gap-3 sm:gap-4">
                 <SearchBarFilter
                     value={filters.search}

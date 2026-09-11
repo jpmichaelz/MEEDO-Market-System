@@ -22,14 +22,24 @@ class ViewRentalApplicationsController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        // Compute conflict groups: stalls with 2+ pending or under_review applications
-        $conflictGroupsQuery = RentalApplication::with(['vendor', 'stall.establishment'])
+        // Compute conflict stall IDs directly in DB: stalls with 2+ pending or under_review applications
+        $conflictStallIds = RentalApplication::query()
+            ->select('stall_id')
             ->whereIn('application_status', ['pending', 'under_review'])
-            ->get()
+            ->whereNotNull('stall_id')
             ->groupBy('stall_id')
-            ->filter(fn ($apps) => $apps->count() >= 2);
+            ->havingRaw('COUNT(*) >= 2')
+            ->pluck('stall_id')
+            ->toArray();
 
-        $conflictStallIds = $conflictGroupsQuery->keys()->toArray();
+        // Only fetch full records for stalls that actually have conflicts
+        $conflictGroupsQuery = ! empty($conflictStallIds)
+            ? RentalApplication::with(['vendor', 'stall.establishment'])
+                ->whereIn('stall_id', $conflictStallIds)
+                ->whereIn('application_status', ['pending', 'under_review'])
+                ->get()
+                ->groupBy('stall_id')
+            : collect();
 
         // Get rental applications with eager loaded relationships (excluding conflict stalls)
         $applications = RentalApplication::with(['vendor.user', 'stall.section', 'stall.establishment'])

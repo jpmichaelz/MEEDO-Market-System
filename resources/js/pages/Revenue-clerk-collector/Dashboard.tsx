@@ -1,4 +1,5 @@
-import { Head, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { Calendar, QrCode } from 'lucide-react';
 
 import CompactRecentActivities from '@/components/CompactRecentActivities';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
@@ -36,7 +37,10 @@ interface RevenueDashboardProps {
     pendingCollection: PendingCollectionItem[];
 }
 
-function RevenueDashboard({ stats, pendingCollection }: RevenueDashboardProps) {
+function RevenueDashboard({
+    stats,
+    pendingCollection = [],
+}: RevenueDashboardProps) {
     const page = usePage<{
         auth: {
             user: {
@@ -50,12 +54,27 @@ function RevenueDashboard({ stats, pendingCollection }: RevenueDashboardProps) {
         ? `${page.props.auth.user.first_name}`
         : 'there';
 
+    const todayFormatted = new Intl.DateTimeFormat('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+    }).format(new Date());
+
     const handleExportCSV = () => {
-        const headers = ['Reference', 'Vendor', 'Amount', 'Status', 'Due Date'];
+        const headers = [
+            'Reference',
+            'Vendor',
+            'Stall',
+            'Amount',
+            'Status',
+            'Due Date',
+        ];
         const rows = pendingCollection.map((item) =>
             [
                 item.reference,
                 `"${item.vendor_name}"`,
+                item.stall_number || 'N/A',
                 item.amount,
                 item.status,
                 item.date,
@@ -75,53 +94,60 @@ function RevenueDashboard({ stats, pendingCollection }: RevenueDashboardProps) {
         <>
             <Head title="Dashboard" />
 
-            <div className="p-2 sm:p-3 md:p-4 bg-slate-100 dark:bg-gray-900 transition-colors duration-300 min-h-screen">
-                <div className="mx-auto max-w-[1600px]">
-                    <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-xs dark:shadow-xl overflow-hidden transition-colors duration-300">
-                        <div className="p-3 sm:p-4 space-y-3 sm:space-y-4">
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                                <div>
-                                    <div className="flex items-center gap-2">
-                                        <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-                                            Hi {first_name}!
-                                        </h1>
-                                        <img
-                                            src="/Images/waving-hand.svg"
-                                            className="w-6 h-6 sm:w-7 sm:h-7"
-                                            alt="Waving hand"
-                                        />
-                                    </div>
-                                    <p className="text-xs text-slate-500 dark:text-gray-400 mt-0.5">
-                                        Here's an overview of your market
-                                        collections today.
-                                    </p>
-                                </div>
-
-                                <div className="flex items-center gap-2">
-                                    <a
-                                        href="/rcc/payment-transaction/scan-qr"
-                                        className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors w-full sm:w-auto"
-                                    >
-                                        <span>📷 Scan Stall QR</span>
-                                    </a>
-                                </div>
-                            </div>
-                            <Metrics
-                                stats={stats}
-                                onExportCSV={handleExportCSV}
-                            />
-
-                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-                                <PendingCollectionList
-                                    pendingCollection={pendingCollection}
+            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
+                    {/* Page Header */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-0.5">
+                        <div>
+                            <div className="flex items-center gap-2.5">
+                                <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight [word-spacing:2px]">
+                                    Hi {first_name}!
+                                </h1>
+                                <img
+                                    src="/Images/waving-hand.svg"
+                                    className="w-7 h-7 sm:w-8 sm:h-8 animate-bounce duration-1000"
+                                    alt="Waving hand"
                                 />
+                            </div>
+                            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5 font-medium">
+                                Here's an overview of your market collections
+                                today and pending collection queues.
+                            </p>
+                        </div>
 
-                                <PaymentDistribution stats={stats} />
+                        {/* Date Badge & Quick Action */}
+                        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                            <div className="flex items-center gap-2 bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 px-3 py-1.5 rounded-xl shadow-xs text-xs text-slate-600 dark:text-zinc-300">
+                                <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                                <span className="font-semibold text-[11px] sm:text-xs">
+                                    {todayFormatted}
+                                </span>
                             </div>
 
-                            <CompactRecentActivities limit={5} />
+                            <Link
+                                href="/rcc/payment-transaction/scan-qr"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors"
+                            >
+                                <QrCode className="w-3.5 h-3.5" />
+                                <span>Scan Stall QR</span>
+                            </Link>
                         </div>
                     </div>
+
+                    {/* METRICS ROW */}
+                    <Metrics stats={stats} onExportCSV={handleExportCSV} />
+
+                    {/* CHARTS & LISTS ROW */}
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-2.5 md:gap-3">
+                        <PendingCollectionList
+                            pendingCollection={pendingCollection}
+                        />
+
+                        <PaymentDistribution stats={stats} />
+                    </div>
+
+                    {/* COMPACT RECENT ACTIVITIES */}
+                    <CompactRecentActivities limit={4} />
                 </div>
             </div>
         </>

@@ -127,6 +127,12 @@ export default function Header() {
                     >
                         Contact
                     </Link>
+                    <Link
+                        href={`${home().url}#faq`}
+                        className={`font-medium text-slate-600 transition-all duration-300 hover:text-blue-600 ${scrolled ? 'text-sm' : 'text-md'}`}
+                    >
+                        FAQ
+                    </Link>
                 </nav>
 
                 {/* Auth */}

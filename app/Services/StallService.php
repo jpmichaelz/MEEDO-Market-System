@@ -178,8 +178,36 @@ class StallService
 
         DB::beginTransaction();
         try {
+            // Pre-fetch all candidate stalls in a single query keyed by svg_cell_id
+            $existingStalls = Stall::whereIn('svg_cell_id', $stallIds)
+                ->with(['rentalApplications.vendor', 'establishment', 'section'])
+                ->get()
+                ->keyBy('svg_cell_id');
+
+            // Resolve target establishment once if provided
+            $targetEstablishment = null;
+            if (! empty($updates['establishment'])) {
+                $targetEstablishment = Establishment::where('name', $updates['establishment'])->first();
+            }
+
+            // Identify vendors among candidate stalls to pre-fetch active rentals in one query
+            $vendorIds = $existingStalls->flatMap(function ($s) {
+                return $s->rentalApplications->pluck('vendor_id');
+            })->unique()->filter()->values();
+
+            $activeRentalsByVendorId = collect();
+            if ($vendorIds->isNotEmpty()) {
+                $activeRentalsByVendorId = StallRental::query()
+                    ->whereIn('vendor_id', $vendorIds)
+                    ->where('rental_status', 'active')
+                    ->orderByDesc('rental_id')
+                    ->get(['rental_id', 'vendor_id', 'start_date', 'end_date', 'monthly_rent'])
+                    ->unique('vendor_id')
+                    ->keyBy('vendor_id');
+            }
+
             foreach ($stallIds as $svgCellId) {
-                $stall = Stall::where('svg_cell_id', $svgCellId)->first();
+                $stall = $existingStalls->get($svgCellId);
 
                 if (! $stall) {
                     $skippedStalls->push(['svg_cell_id' => $svgCellId, 'reason' => 'Stall not found']);
@@ -198,10 +226,15 @@ class StallService
                     continue;
                 }
 
-                $updateData = $this->prepareBulkUpdateData($updates, $stall);
+                $updateData = $this->prepareBulkUpdateData($updates, $stall, $targetEstablishment);
                 $stall->update($updateData);
-                $stall->load(['rentalApplications.vendor', 'establishment']);
-                $updatedStalls->push($this->formatStallData($stall));
+
+                // Update loaded relations in-memory if changed
+                if (isset($updateData['establishment_id']) && $targetEstablishment) {
+                    $stall->setRelation('establishment', $targetEstablishment);
+                }
+
+                $updatedStalls->push($this->formatStallData($stall, $activeRentalsByVendorId));
             }
 
             DB::commit();
@@ -412,7 +445,7 @@ class StallService
     /**
      * Prepare bulk update data.
      */
-    private function prepareBulkUpdateData(array $updates, Stall $stall): array
+    private function prepareBulkUpdateData(array $updates, Stall $stall, ?Establishment $targetEstablishment = null): array
     {
         $updateData = [];
 
@@ -425,7 +458,7 @@ class StallService
         }
 
         if (! empty($updates['establishment'])) {
-            $establishment = Establishment::where('name', $updates['establishment'])->first();
+            $establishment = $targetEstablishment ?? Establishment::where('name', $updates['establishment'])->first();
             if ($establishment) {
                 $updateData['establishment_id'] = $establishment->id;
             }

@@ -74,7 +74,9 @@ class NotificationController extends Controller
     }
 
     /**
-     * Get unread notifications count for the user
+     * Get unread notifications count for the user.
+     * Cache-Control: private allows the browser to cache the response for 30 s,
+     * eliminating redundant round-trips when tab focus + polling fire close together.
      */
     public function unreadCount(): JsonResponse
     {
@@ -86,9 +88,11 @@ class NotificationController extends Controller
             ], 401);
         }
 
-        return response()->json([
-            'unread_count' => $this->notificationService->getUnreadCount($user),
-        ]);
+        $count = $this->notificationService->getUnreadCount($user);
+
+        return response()->json(['unread_count' => $count])
+            ->header('Cache-Control', 'private, max-age=30')
+            ->header('ETag', '"notif-count-'.$user->user_id.'-'.$count.'"');
     }
 
     /**

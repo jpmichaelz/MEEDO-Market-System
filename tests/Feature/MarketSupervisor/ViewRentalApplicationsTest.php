@@ -82,4 +82,40 @@ test('market supervisor can view rental applications and conflict stalls are exc
     // Verify conflictGroups contains stallConflict
     $conflictStallIds = collect($data['conflictGroups'])->pluck('stall_id')->toArray();
     expect($conflictStallIds)->toContain($this->stallConflict->stall_id);
+    expect($conflictStallIds)->not()->toContain($this->stallNormal->stall_id);
 });
+
+test('view rental applications does not load non-conflict applications into conflict groups', function () {
+    $supervisor = User::factory()->create(['role' => 'market_supervisor']);
+
+    // Create 10 normal stalls with 1 application each (no conflicts)
+    foreach (range(1, 10) as $i) {
+        $stall = Stall::factory()->create([
+            'section_id' => $this->section->section_id,
+            'establishment_id' => $this->establishment->id,
+            'status' => 'available',
+            'stall_number' => "TEST-NORM-{$i}",
+        ]);
+
+        $vendor = Vendor::factory()->create(['user_id' => User::factory()->create(['role' => 'vendor'])->user_id]);
+
+        RentalApplication::create([
+            'vendor_id' => $vendor->vendor_id,
+            'stall_id' => $stall->stall_id,
+            'application_status' => 'pending',
+            'submitted_at' => now(),
+        ]);
+    }
+
+    $response = $this->actingAs($supervisor)
+        ->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
+        ->get(route('market-supervisor.rental-applications.index').'?page=1');
+
+    $response->assertStatus(200);
+    $data = $response->json();
+
+    // When there are no conflicts, conflictGroups must be empty without querying vendor/stall models for them
+    expect($data['conflictGroups'])->toBeEmpty();
+    expect($data['applications']['data'])->toHaveCount(10);
+});
+

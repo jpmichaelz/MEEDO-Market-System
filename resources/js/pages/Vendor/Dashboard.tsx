@@ -235,8 +235,8 @@ function VendorDashboard({
                 hasActiveRental={!!activeRental}
             />
 
-            <div className="p-3 sm:p-5 md:p-6 bg-slate-100 dark:bg-gray-900 min-h-screen transition-colors duration-300">
-                <div className="mx-auto max-w-[1600px] space-y-5 sm:space-y-6">
+            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
                     {/* Page Header */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
                         <div>

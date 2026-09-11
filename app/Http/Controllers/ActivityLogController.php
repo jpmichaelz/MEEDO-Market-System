@@ -7,6 +7,7 @@ use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -20,14 +21,7 @@ class ActivityLogController extends Controller
         $user = $request->user();
         $userRole = is_string($user->role) ? UserRole::from($user->role) : $user->role;
 
-        // Build query with role-based filtering
-        $logs = ActivityLog::with(['user:user_id,username,role'])
-            ->forUserRole($userRole)
-            ->latest('created_at')
-            ->take(500)
-            ->get();
-
-        // Get filter options
+        $logs = $this->getRecentLogs($userRole);
         $filters = $this->getFilterOptions($userRole);
 
         return Inertia::render('ActivityLogs/Index', [
@@ -49,12 +43,7 @@ class ActivityLogController extends Controller
         $user = $request->user();
         $userRole = is_string($user->role) ? UserRole::from($user->role) : $user->role;
 
-        $logs = ActivityLog::with(['user:user_id,username,role'])
-            ->forUserRole($userRole)
-            ->latest('created_at')
-            ->take(500)
-            ->get();
-
+        $logs = $this->getRecentLogs($userRole);
         $filters = $this->getFilterOptions($userRole);
 
         // Fetch soft-deleted (archived) vendors with preserved relations
@@ -298,55 +287,89 @@ class ActivityLogController extends Controller
      */
     private function getFilterOptions(UserRole $userRole): array
     {
-        $baseQuery = ActivityLog::forUserRole($userRole);
+        $cacheKey = 'activity_log_filter_options_'.$userRole->value;
 
-        // Get available actions
-        $actions = $baseQuery->clone()
-            ->select('action')
-            ->distinct()
-            ->pluck('action')
-            ->mapWithKeys(function ($action) {
-                return [$action => ucfirst($action)];
-            })
-            ->toArray();
+        return Cache::remember($cacheKey, 300, function () use ($userRole) {
+            $baseQuery = ActivityLog::forUserRole($userRole);
 
-        // Get available subject types
-        $subjectTypes = $baseQuery->clone()
-            ->select('subject_type')
-            ->whereNotNull('subject_type')
-            ->distinct()
-            ->pluck('subject_type')
-            ->map(function ($type) {
-                return [
-                    'value' => $type,
-                    'label' => class_basename($type),
-                ];
-            })
-            ->toArray();
+            // Get available actions
+            $actions = $baseQuery->clone()
+                ->select('action')
+                ->distinct()
+                ->pluck('action')
+                ->mapWithKeys(function ($action) {
+                    return [$action => ucfirst($action)];
+                })
+                ->toArray();
 
-        // Get available users (limited based on role)
-        $usersQuery = User::query();
+            // Get available subject types
+            $subjectTypes = $baseQuery->clone()
+                ->select('subject_type')
+                ->whereNotNull('subject_type')
+                ->distinct()
+                ->pluck('subject_type')
+                ->map(function ($type) {
+                    return [
+                        'value' => $type,
+                        'label' => class_basename($type),
+                    ];
+                })
+                ->toArray();
 
-        if ($userRole === UserRole::VENDOR) {
-            $usersQuery->where('user_id', auth()->id());
-        }
+            // Get available users (limited based on role)
+            $usersQuery = User::query();
 
-        $users = $usersQuery
-            ->select('user_id', 'username', 'role')
-            ->orderBy('username')
-            ->get()
-            ->map(function ($user) {
-                return [
-                    'value' => $user->user_id,
-                    'label' => $user->username.' ('.ucfirst(is_string($user->role) ? $user->role : $user->role->value).')',
-                ];
-            })
-            ->toArray();
+            if ($userRole === UserRole::VENDOR) {
+                $usersQuery->where('user_id', auth()->id());
+            }
 
-        return [
-            'actions' => $actions,
-            'subject_types' => $subjectTypes,
-            'users' => $users,
-        ];
+            $users = $usersQuery
+                ->select('user_id', 'username', 'role')
+                ->orderBy('username')
+                ->get()
+                ->map(function ($user) {
+                    return [
+                        'value' => $user->user_id,
+                        'label' => $user->username.' ('.ucfirst(is_string($user->role) ? $user->role : $user->role->value).')',
+                    ];
+                })
+                ->toArray();
+
+            return [
+                'actions' => $actions,
+                'subject_types' => $subjectTypes,
+                'users' => $users,
+            ];
+        });
+    }
+
+    /**
+     * Get recent 50 activity logs, cached for 60 seconds.
+     * Shared between index and archive pages to eliminate duplicate queries.
+     *
+     * @return \Illuminate\Database\Eloquent\Collection<int, ActivityLog>
+     */
+    protected function getRecentLogs(UserRole $userRole)
+    {
+        $cacheKey = "activity_logs_latest_50_{$userRole->value}";
+
+        return Cache::remember($cacheKey, 60, function () use ($userRole) {
+            return ActivityLog::select([
+                'id',
+                'user_id',
+                'action',
+                'subject_type',
+                'subject_id',
+                'description',
+                'user_agent',
+                'created_at',
+                'updated_at',
+            ])
+                ->with(['user:user_id,username,role'])
+                ->forUserRole($userRole)
+                ->latest('created_at')
+                ->take(50)
+                ->get();
+        });
     }
 }

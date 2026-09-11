@@ -1,9 +1,13 @@
 <?php
 
 use App\Models\Establishment;
+use App\Models\RentalApplication;
+use App\Models\RentalPayment;
 use App\Models\Section;
 use App\Models\Stall;
+use App\Models\StallRental;
 use App\Models\User;
+use App\Models\Vendor;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
@@ -152,3 +156,57 @@ test('validates stall creation data', function () {
 
     $response->assertStatus(422);
 });
+
+test('market supervisor can get vendor payment details efficiently via stall mapping endpoint', function () {
+    $supervisor = User::factory()->create(['role' => 'market_supervisor']);
+    actingAs($supervisor);
+
+    $vendorUser = User::factory()->create(['role' => 'vendor']);
+    $vendor = Vendor::factory()->approved()->create([
+        'user_id' => $vendorUser->user_id,
+        'first_name' => 'Juan',
+        'last_name' => 'Dela Cruz',
+    ]);
+
+    $section = Section::factory()->create();
+    $establishment = Establishment::factory()->create();
+    $stall = Stall::factory()->create([
+        'section_id' => $section->section_id,
+        'establishment_id' => $establishment->id,
+        'status' => 'occupied',
+    ]);
+
+    \App\Models\RentalApplication::create([
+        'vendor_id' => $vendor->vendor_id,
+        'stall_id' => $stall->stall_id,
+        'application_status' => 'approved',
+        'submitted_at' => now(),
+    ]);
+
+    $rental = StallRental::create([
+        'vendor_id' => $vendor->vendor_id,
+        'stall_id' => $stall->stall_id,
+        'start_date' => now()->subMonth(),
+        'end_date' => now()->addMonths(11),
+        'rental_status' => 'active',
+        'monthly_rent' => 1500,
+        'total_amount' => 18000,
+    ]);
+
+    $payment = \App\Models\RentalPayment::create([
+        'rental_id' => $rental->rental_id,
+        'or_number' => 'REF-12345',
+        'amount' => 1500.00,
+        'payment_method' => 'cash',
+        'status' => \App\Enums\RentalPaymentStatus::COMPLETED,
+        'payment_date' => now(),
+    ]);
+
+    $response = get(route('market-supervisor.stall-mapping.vendor-payment', ['userId' => $vendorUser->user_id]));
+
+    $response->assertStatus(200)
+        ->assertJsonPath('vendor_id', $vendor->vendor_id)
+        ->assertJsonPath('reference_number', 'REF-12345')
+        ->assertJsonPath('vendor.first_name', 'Juan');
+});
+

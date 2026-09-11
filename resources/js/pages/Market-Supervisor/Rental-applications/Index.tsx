@@ -4,8 +4,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { route } from 'ziggy-js';
 
-import ApplicationsListSkeleton from '@/components/skeletons/market-supervisor/ApplicationsListSkeleton';
-
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import { RejectApplicationDialog } from './Dialog/RejectApplicationDialog';
 import RentalApplicationFilter from './RentalApplicationFilter';
@@ -189,7 +187,9 @@ function RentalApplicationsIndex() {
                     ? {
                           ...app,
                           application_status: newStatus,
-                          rejection_reason: !checked ? notes : app.rejection_reason,
+                          rejection_reason: !checked
+                              ? notes
+                              : app.rejection_reason,
                       }
                     : app,
             ),
@@ -209,7 +209,8 @@ function RentalApplicationsIndex() {
             }
         } else {
             requestData.rejection_reason =
-                notes || 'Application approval was revoked by the Market Supervisor.';
+                notes ||
+                'Application approval was revoked by the Market Supervisor.';
             requestData.notes = notes;
         }
 
@@ -277,12 +278,12 @@ function RentalApplicationsIndex() {
     return (
         <>
             <Head title="Rental Applications" />
-            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1.5 sm:p-2 md:p-2.5 transition-colors duration-300">
-                <div className="mx-auto max-w-[1600px] space-y-2.5 sm:space-y-3">
+            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
                     {/* Top unified container – Header and KPI Cards */}
                     <div className="rounded-xl border border-slate-200/80 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-2xs dark:shadow-xl overflow-hidden transition-colors duration-300">
                         {/* Header section - Refined neutral surface with blue accent elements */}
-                        <div className="relative border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 px-3.5 sm:px-4 py-2.5 sm:py-3 transition-colors duration-300">
+                        <div className="relative border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 px-3 sm:px-3.5 py-2 sm:py-2.5 transition-colors duration-300">
                             <div className="relative flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                                 {/* Title + Subtext */}
                                 <div className="flex flex-col">
@@ -332,16 +333,14 @@ function RentalApplicationsIndex() {
                             onResetFilters={handleResetFilters}
                         />
 
-                        <div className="p-2.5 sm:p-3 md:p-3.5">
+                        <div className="p-2 sm:p-2.5 md:p-3">
                             <RentalApplicationTableList
                                 applications={filteredApplications}
                                 conflictGroups={page.props.conflictGroups}
                                 processingApplicationIds={
                                     processingApplicationIds
                                 }
-                                handleViewApplication={
-                                    handleViewApplication
-                                }
+                                handleViewApplication={handleViewApplication}
                                 handleToggleApproval={handleToggleApproval}
                                 handleRejectApplication={
                                     handleRejectApplication

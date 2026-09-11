@@ -32,12 +32,12 @@ export const ActivityLogsSummaryCards: React.FC<
             count: totalCount,
             icon: FileText,
             theme: {
-                active: 'border-blue-500 bg-blue-50/70 dark:bg-blue-950/40 ring-1 ring-blue-500/30',
+                active: 'border-blue-500 bg-blue-50/90 dark:bg-blue-950/50 ring-2 ring-blue-500/30 shadow-xs',
                 inactive:
-                    'border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#161B26] hover:border-blue-300 dark:hover:border-blue-800',
-                iconBg: 'bg-blue-100/80 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300',
+                    'border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-[#131824] hover:border-blue-300 dark:hover:border-blue-700 hover:bg-white dark:hover:bg-[#161B26]',
+                iconBg: 'bg-blue-100/90 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800',
                 text: 'text-slate-900 dark:text-slate-100',
-                badge: 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800/60',
+                badge: 'bg-blue-100/80 dark:bg-blue-950/70 text-blue-800 dark:text-blue-200 border-blue-300/80 dark:border-blue-800/80',
             },
             badgeText: 'All trails',
         },
@@ -47,12 +47,12 @@ export const ActivityLogsSummaryCards: React.FC<
             count: authCount,
             icon: KeyRound,
             theme: {
-                active: 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40 ring-1 ring-emerald-500/30',
+                active: 'border-emerald-500 bg-emerald-50/90 dark:bg-emerald-950/50 ring-2 ring-emerald-500/30 shadow-xs',
                 inactive:
-                    'border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#161B26] hover:border-emerald-300 dark:hover:border-emerald-800',
-                iconBg: 'bg-emerald-100/80 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300',
+                    'border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-[#131824] hover:border-emerald-300 dark:hover:border-emerald-700 hover:bg-white dark:hover:bg-[#161B26]',
+                iconBg: 'bg-emerald-100/90 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800',
                 text: 'text-slate-900 dark:text-slate-100',
-                badge: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60',
+                badge: 'bg-emerald-100/80 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-200 border-emerald-300/80 dark:border-emerald-800/80',
             },
             badgeText: 'Auth events',
         },
@@ -62,12 +62,12 @@ export const ActivityLogsSummaryCards: React.FC<
             count: criticalCount,
             icon: ShieldAlert,
             theme: {
-                active: 'border-rose-500 bg-rose-50/70 dark:bg-rose-950/40 ring-1 ring-rose-500/30',
+                active: 'border-rose-500 bg-rose-50/90 dark:bg-rose-950/50 ring-2 ring-rose-500/30 shadow-xs',
                 inactive:
-                    'border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#161B26] hover:border-rose-300 dark:hover:border-rose-800',
-                iconBg: 'bg-rose-100/80 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300',
+                    'border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-[#131824] hover:border-rose-300 dark:hover:border-rose-700 hover:bg-white dark:hover:bg-[#161B26]',
+                iconBg: 'bg-rose-100/90 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800',
                 text: 'text-slate-900 dark:text-slate-100',
-                badge: 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/60',
+                badge: 'bg-rose-100/80 dark:bg-rose-950/70 text-rose-800 dark:text-rose-200 border-rose-300/80 dark:border-rose-800/80',
             },
             badgeText:
                 criticalCount > 0
@@ -81,12 +81,12 @@ export const ActivityLogsSummaryCards: React.FC<
             count: entityCount,
             icon: Layers,
             theme: {
-                active: 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40 ring-1 ring-indigo-500/30',
+                active: 'border-indigo-500 bg-indigo-50/90 dark:bg-indigo-950/50 ring-2 ring-indigo-500/30 shadow-xs',
                 inactive:
-                    'border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#161B26] hover:border-indigo-300 dark:hover:border-indigo-800',
-                iconBg: 'bg-indigo-100/80 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300',
+                    'border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-[#131824] hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-white dark:hover:bg-[#161B26]',
+                iconBg: 'bg-indigo-100/90 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800',
                 text: 'text-slate-900 dark:text-slate-100',
-                badge: 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800/60',
+                badge: 'bg-indigo-100/80 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-200 border-indigo-300/80 dark:border-indigo-800/80',
             },
             badgeText: 'Creations/Edits',
         },

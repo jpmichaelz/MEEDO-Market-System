@@ -82,8 +82,8 @@ function MyStall() {
         <>
             <Head title="My Stall Workspace" />
 
-            <div className="p-1.5 sm:p-2 md:p-2.5 bg-[#F1F5F9] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 transition-colors duration-200 min-h-screen">
-                <div className="mx-auto max-w-[1600px] space-y-3 sm:space-y-4">
+            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
                     {/* Master Card Wrapper wrapping both Header & Body */}
                         <div className="bg-white/90 dark:bg-[#111622] border border-slate-200/90 dark:border-slate-800 rounded-xl p-3 sm:p-4 shadow-xs space-y-3 sm:space-y-4">
                             {/* Page Header with Rich Blue Gradient Theme */}

@@ -6,6 +6,7 @@ use App\Models\MaintenanceTicket;
 use App\Models\Stall;
 use App\Models\StallRental;
 use App\Services\Cache\ReferenceDataCacheService;
+use App\Services\NavigationBadgeService;
 
 class StallRentalObserver
 {
@@ -14,6 +15,7 @@ class StallRentalObserver
      */
     public function created(StallRental $stallRental): void
     {
+        $this->clearBadgeCache();
         if ($stallRental->rental_status === 'active' && $stallRental->stall) {
             $stallRental->stall->update(['status' => 'occupied']);
         }
@@ -24,6 +26,7 @@ class StallRentalObserver
      */
     public function updated(StallRental $stallRental): void
     {
+        $this->clearBadgeCache();
         if ($stallRental->isDirty('rental_status') && $stallRental->stall) {
             if ($stallRental->rental_status === 'active') {
                 $stallRental->stall->update(['status' => 'occupied']);
@@ -38,6 +41,7 @@ class StallRentalObserver
      */
     public function deleted(StallRental $stallRental): void
     {
+        $this->clearBadgeCache();
         if ($stallRental->stall) {
             $this->checkAndMarkStallAvailable($stallRental->stall);
         }
@@ -48,9 +52,23 @@ class StallRentalObserver
      */
     public function restored(StallRental $stallRental): void
     {
+        $this->clearBadgeCache();
         if ($stallRental->rental_status === 'active' && $stallRental->stall) {
             $stallRental->stall->update(['status' => 'occupied']);
         }
+    }
+
+    /**
+     * Clear cached navigation badges for relevant roles.
+     */
+    protected function clearBadgeCache(): void
+    {
+        app(NavigationBadgeService::class)->clearCacheForRoles([
+            'market_supervisor',
+            'supervisor',
+            'revenue_clerk_collector',
+            'rcc',
+        ]);
     }
 
     /**

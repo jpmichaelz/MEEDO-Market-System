@@ -75,8 +75,6 @@ class HandleInertiaRequests extends Middleware
                         ?? $user->staff?->last_name,
                     'email' => $user->vendor?->email
                         ?? $user->staff?->email,
-                    'unread_notifications_count' => app(NotificationService::class)->getUnreadCount($user),
-                    'pending_toasts' => app(NotificationService::class)->getPendingToasts($user),
                     'vendor' => $user->vendor ? [
                         'vendor_id' => $user->vendor->vendor_id,
                         'first_name' => $user->vendor->first_name,
@@ -88,9 +86,12 @@ class HandleInertiaRequests extends Middleware
                         'approval_status' => $user->vendor->approval_status,
                         'loi_status' => $user->vendor->letterOfIntent?->approval_status,
                     ] : null,
-
                 ] : null,
             ],
+            // Moved to top-level lazy closures so they don't block the eager auth assembly.
+            // These are still served on every page but resolved after the core auth props.
+            'unread_notifications_count' => fn () => $user ? app(NotificationService::class)->getUnreadCount($user) : 0,
+            'pending_toasts' => fn () => $user ? app(NotificationService::class)->getPendingToasts($user) : [],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'navigationBadges' => fn () => app(NavigationBadgeService::class)->getBadgeCounts($user),
             'flash' => fn () => $this->resolveFlashMessages($request),

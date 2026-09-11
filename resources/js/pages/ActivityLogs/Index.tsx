@@ -310,24 +310,24 @@ function ActivityLogsIndex() {
         <>
             <Head title="Activity Logs" />
 
-            <div className="min-h-screen bg-slate-100/70 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1.5 sm:p-2 md:p-2.5 transition-colors duration-300">
-                <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
+            <div className="min-h-screen bg-slate-100/90 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-2 sm:p-3 md:p-4 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-3 sm:space-y-3.5">
                     {/* Top Container – Header and KPI Cards */}
-                    <div className="rounded-xl border border-slate-200/90 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-2xs dark:shadow-xl overflow-hidden transition-colors">
+                    <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#151B28] shadow-xs dark:shadow-xl overflow-hidden transition-colors">
                         {/* Header Section */}
-                        <div className="relative border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 px-3 sm:px-4 py-2.5 sm:py-3 transition-colors">
+                        <div className="relative border-b border-slate-200/90 dark:border-slate-800/90 bg-slate-50/90 dark:bg-slate-900/60 px-3.5 sm:px-4.5 py-3 sm:py-3.5 transition-colors">
                             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                                 {/* Title + Subtext */}
                                 <div className="flex flex-col">
-                                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                                        <div className="p-1.5 rounded-lg bg-blue-600 text-white shadow-2xs">
-                                            <Activity className="h-3.5 w-3.5" />
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <div className="p-1.5 rounded-lg bg-blue-600 dark:bg-blue-500 text-white shadow-xs">
+                                            <Activity className="h-4 w-4" />
                                         </div>
-                                        <h1 className="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                                        <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
                                             Activity Logs & Audit Trail
                                         </h1>
 
-                                        <span className="rounded-md border border-blue-200/90 bg-blue-50 px-1.5 sm:px-2 py-0.2 text-[10px] sm:text-[11px] font-bold text-blue-700 dark:border-blue-800/60 dark:bg-blue-950/50 dark:text-blue-300">
+                                        <span className="rounded-full border border-blue-200 bg-blue-50/90 px-2 py-0.5 text-[11px] font-bold text-blue-700 dark:border-blue-800/80 dark:bg-blue-950/60 dark:text-blue-300 shadow-2xs">
                                             {rawLogs.length.toLocaleString()}{' '}
                                             {rawLogs.length === 1
                                                 ? 'Entry'
@@ -411,7 +411,7 @@ function ActivityLogsIndex() {
                     </div>
 
                     {/* Main Table & Filter Container */}
-                    <div className="rounded-xl border border-slate-200/90 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-2xs dark:shadow-xl overflow-hidden transition-colors">
+                    <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#151B28] shadow-xs dark:shadow-xl overflow-hidden transition-colors">
                         {/* Filter Bar Component */}
                         <ActivityLogsFilter
                             searchTerm={searchTerm}
@@ -438,19 +438,19 @@ function ActivityLogsIndex() {
                         />
 
                         {/* View Mode Bar + Quick Filter Chips */}
-                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 px-3 py-2 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/20">
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 px-3 sm:px-4 py-2.5 border-b border-slate-200/90 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/40">
                             {/* Quick Filter Chips - Scrollable on mobile */}
-                            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-0.5 flex-shrink-0">
-                                    Filter:
+                            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1 flex-shrink-0">
+                                    Quick Filter:
                                 </span>
                                 <button
                                     type="button"
                                     onClick={() => setSelectedAction('')}
-                                    className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-all cursor-pointer flex-shrink-0 ${
+                                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex-shrink-0 shadow-2xs ${
                                         !selectedAction
-                                            ? 'bg-blue-600 text-white shadow-2xs'
-                                            : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                            ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 ring-2 ring-slate-900/20 dark:ring-white/20'
+                                            : 'bg-white dark:bg-slate-800 border border-slate-300/80 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-750'
                                     }`}
                                 >
                                     All
@@ -458,10 +458,10 @@ function ActivityLogsIndex() {
                                 <button
                                     type="button"
                                     onClick={() => setSelectedAction('login')}
-                                    className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-all cursor-pointer flex-shrink-0 ${
+                                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex-shrink-0 shadow-2xs ${
                                         selectedAction === 'login'
-                                            ? 'bg-emerald-600 text-white shadow-2xs'
-                                            : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                            ? 'bg-emerald-600 text-white ring-2 ring-emerald-500/30'
+                                            : 'bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/50'
                                     }`}
                                 >
                                     Auth
@@ -469,10 +469,10 @@ function ActivityLogsIndex() {
                                 <button
                                     type="button"
                                     onClick={() => setSelectedAction('create')}
-                                    className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-all cursor-pointer flex-shrink-0 ${
+                                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex-shrink-0 shadow-2xs ${
                                         selectedAction === 'create'
-                                            ? 'bg-indigo-600 text-white shadow-2xs'
-                                            : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                            ? 'bg-indigo-600 text-white ring-2 ring-indigo-500/30'
+                                            : 'bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 text-indigo-800 dark:text-indigo-300 hover:bg-indigo-100/70 dark:hover:bg-indigo-900/50'
                                     }`}
                                 >
                                     Creations
@@ -480,10 +480,10 @@ function ActivityLogsIndex() {
                                 <button
                                     type="button"
                                     onClick={() => setSelectedAction('update')}
-                                    className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-all cursor-pointer flex-shrink-0 ${
+                                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex-shrink-0 shadow-2xs ${
                                         selectedAction === 'update'
-                                            ? 'bg-blue-600 text-white shadow-2xs'
-                                            : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                            ? 'bg-blue-600 text-white ring-2 ring-blue-500/30'
+                                            : 'bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-300 hover:bg-blue-100/70 dark:hover:bg-blue-900/50'
                                     }`}
                                 >
                                     Modifications
@@ -491,10 +491,10 @@ function ActivityLogsIndex() {
                                 <button
                                     type="button"
                                     onClick={() => setSelectedAction('delete')}
-                                    className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-all cursor-pointer flex-shrink-0 ${
+                                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex-shrink-0 shadow-2xs ${
                                         selectedAction === 'delete'
-                                            ? 'bg-rose-600 text-white shadow-2xs'
-                                            : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                            ? 'bg-rose-600 text-white ring-2 ring-rose-500/30'
+                                            : 'bg-rose-50/60 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300 hover:bg-rose-100/70 dark:hover:bg-rose-900/50'
                                     }`}
                                 >
                                     Deletions
@@ -502,29 +502,29 @@ function ActivityLogsIndex() {
                             </div>
 
                             {/* View Switcher Controls (Table vs Timeline) */}
-                            <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-950 p-0.5 rounded-lg border border-slate-200/80 dark:border-slate-800 self-end sm:self-auto flex-shrink-0">
+                            <div className="flex items-center gap-1 bg-slate-200/80 dark:bg-slate-950 p-1 rounded-lg border border-slate-300/80 dark:border-slate-800 self-end sm:self-auto flex-shrink-0">
                                 <button
                                     type="button"
                                     onClick={() => setViewMode('table')}
-                                    className={`flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
+                                    className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
                                         viewMode === 'table'
-                                            ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-2xs'
-                                            : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                                            ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-xs'
+                                            : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                                     }`}
                                 >
-                                    <LayoutList className="w-3 h-3" />
+                                    <LayoutList className="w-3.5 h-3.5" />
                                     Table
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setViewMode('timeline')}
-                                    className={`flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
+                                    className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
                                         viewMode === 'timeline'
-                                            ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-2xs'
-                                            : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                                            ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-xs'
+                                            : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                                     }`}
                                 >
-                                    <History className="w-3 h-3" />
+                                    <History className="w-3.5 h-3.5" />
                                     Timeline
                                 </button>
                             </div>

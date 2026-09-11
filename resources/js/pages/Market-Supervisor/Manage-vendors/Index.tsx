@@ -1,11 +1,15 @@
 import { usePage } from '@inertiajs/react';
 import axios from 'axios';
-import { Download, FileSpreadsheet, FileUp, MoreHorizontal } from 'lucide-react';
+import {
+    Download,
+    FileSpreadsheet,
+    FileUp,
+    MoreHorizontal,
+} from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { route } from 'ziggy-js';
 
-import VendorTableSkeleton from '@/components/skeletons/market-supervisor/VendorTableSkeleton';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -16,7 +20,6 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { LoadingStateOverlay } from '@/components/ui/loading';
-import { useDeleteVendor } from '@/hooks/SupervisorHooks/useDeleteVendor';
 import { useToggleApproval } from '@/hooks/SupervisorHooks/useToggleApproval';
 import { useViewVendor } from '@/hooks/SupervisorHooks/useViewVendor';
 import { useNotifications } from '@/hooks/use-notifications';
@@ -335,7 +338,9 @@ function ManageVendors() {
             link.click();
             link.remove();
             window.URL.revokeObjectURL(url);
-            toast.success(`Sample template (${format.toUpperCase()}) downloaded!`);
+            toast.success(
+                `Sample template (${format.toUpperCase()}) downloaded!`,
+            );
         } catch (error) {
             console.error('Template download failed:', error);
             toast.error('Failed to download template');
@@ -350,11 +355,12 @@ function ManageVendors() {
                 isLoading={isExporting}
                 message="Exporting market state..."
             >
-                <div className="w-full space-y-3.5 sm:space-y-4">
-                    {/* Top unified container – Header and KPI Cards */}
-                    <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#161B26] shadow-sm dark:shadow-xl overflow-hidden transition-all duration-200">
-                        {/* Header section - Refined neutral surface with blue accent elements */}
-                        <div className="relative border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 px-3.5 sm:px-4 py-2.5 sm:py-3 transition-colors duration-300">
+                <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300">
+                    <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
+                        {/* Top unified container – Header and KPI Cards */}
+                        <div className="rounded-xl border border-slate-200/80 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-2xs dark:shadow-xl overflow-hidden transition-colors duration-300">
+                            {/* Header section - Refined neutral surface with blue accent elements */}
+                            <div className="relative border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 px-3 sm:px-3.5 py-2 sm:py-2.5 transition-colors duration-300">
                                 <div className="relative flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                                     {/* Title + Subtext */}
                                     <div className="flex flex-col">
@@ -399,13 +405,18 @@ function ManageVendors() {
                                                     <MoreHorizontal className="h-3.5 w-3.5" />
                                                 </Button>
                                             </DropdownMenuTrigger>
-                                            <DropdownMenuContent align="end" className="w-56">
+                                            <DropdownMenuContent
+                                                align="end"
+                                                className="w-56"
+                                            >
                                                 <DropdownMenuLabel className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                                                     Import Template
                                                 </DropdownMenuLabel>
                                                 <DropdownMenuItem
                                                     onClick={() =>
-                                                        handleDownloadTemplate('xlsx')
+                                                        handleDownloadTemplate(
+                                                            'xlsx',
+                                                        )
                                                     }
                                                 >
                                                     <FileSpreadsheet className="h-4 w-4 mr-2 text-blue-600 dark:text-blue-400" />
@@ -413,7 +424,9 @@ function ManageVendors() {
                                                 </DropdownMenuItem>
                                                 <DropdownMenuItem
                                                     onClick={() =>
-                                                        handleDownloadTemplate('csv')
+                                                        handleDownloadTemplate(
+                                                            'csv',
+                                                        )
                                                     }
                                                 >
                                                     <FileSpreadsheet className="h-4 w-4 mr-2 text-slate-500" />
@@ -458,7 +471,7 @@ function ManageVendors() {
                         </div>
 
                         {/* Separate Vendors Table Container with Filter */}
-                        <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#161B26] shadow-sm dark:shadow-xl overflow-hidden transition-all duration-200">
+                        <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-sm dark:shadow-xl overflow-hidden transition-colors duration-300">
                             {/* Filter Bar */}
                             <VendorFilter
                                 filters={filters}
@@ -467,7 +480,7 @@ function ManageVendors() {
                                 vendors={vendors}
                             />
 
-                            <div className="p-3 sm:p-3.5 md:p-4">
+                            <div className="p-2 sm:p-2.5 md:p-3">
                                 <VendorTableList
                                     vendors={vendors}
                                     loading={loading}
@@ -478,6 +491,7 @@ function ManageVendors() {
                                 />
                             </div>
                         </div>
+                    </div>
                 </div>
             </LoadingStateOverlay>
 

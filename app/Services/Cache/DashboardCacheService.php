@@ -13,10 +13,17 @@ class DashboardCacheService
     public function getStats()
     {
         return Cache::remember('dashboard.stats', 300, function () {
+            $stallCounts = Stall::query()
+                ->selectRaw('
+                    COUNT(CASE WHEN status = "occupied" THEN 1 END) as occupied_count,
+                    COUNT(CASE WHEN status = "available" THEN 1 END) as available_count
+                ')
+                ->first();
+
             return [
                 'vendors' => Vendor::count(),
-                'occupied' => Stall::where('status', 'occupied')->count(),
-                'available' => Stall::where('status', 'available')->count(),
+                'occupied' => (int) ($stallCounts?->occupied_count ?? 0),
+                'available' => (int) ($stallCounts?->available_count ?? 0),
                 'revenue' => (float) RentalPayment::where('status', '!=', RentalPaymentStatus::VOIDED)->sum('amount'),
             ];
         });

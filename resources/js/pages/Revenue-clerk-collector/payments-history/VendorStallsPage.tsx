@@ -128,8 +128,8 @@ function VendorStallsPage() {
     return (
         <>
             <Head title={`Active Stalls - ${vendorFullName}`} />
-            <div className="p-1.5 sm:p-2 md:p-3 bg-slate-100/90 dark:bg-[#0b0f19] transition-colors duration-300 min-h-screen">
-                <div className="mx-auto max-w-[1600px] space-y-3 sm:space-y-4">
+            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
                     {/* Top Navigation Bar */}
                     <div className="flex items-center justify-between gap-2">
                         <Link

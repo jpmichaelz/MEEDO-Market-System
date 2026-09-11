@@ -10,15 +10,6 @@ export type User = {
     two_factor_enabled?: boolean;
     created_at: string;
     updated_at: string;
-    unread_notifications_count?: number;
-    pending_toasts?: Array<{
-        id: string;
-        type: string;
-        title: string;
-        message: string;
-        url: string | null;
-        priority: string;
-    }>;
     vendor?: {
         vendor_id: number;
         first_name?: string;

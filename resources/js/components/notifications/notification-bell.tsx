@@ -20,14 +20,14 @@ interface NotificationBellProps {
 
 export default function NotificationBell({ className }: NotificationBellProps) {
     const [isOpen, setIsOpen] = useState(false);
-    const { auth } = usePage<SharedData>().props;
+    const { auth, unread_notifications_count, pending_toasts } = usePage<SharedData>().props;
 
     const { unreadCount, setUnreadCount, checkForNewNotifications } =
         useRealTimeNotifications({
             enabled: !!auth?.user,
-            initialCount: auth?.user?.unread_notifications_count ?? 0,
-            initialPendingToasts: auth?.user?.pending_toasts ?? [],
-            pollingInterval: 30000,
+            initialCount: unread_notifications_count ?? 0,
+            initialPendingToasts: pending_toasts ?? [],
+            pollingInterval: 60000,
             showToastOnNew: true,
         });
 

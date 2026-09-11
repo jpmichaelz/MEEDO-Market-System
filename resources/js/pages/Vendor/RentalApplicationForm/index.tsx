@@ -96,9 +96,9 @@ export default function RentalApplicationPage({
         <>
             <Head title="Rental Applications" />
 
-            <div className="p-3 sm:p-4 lg:p-6 bg-[#F1F5F9] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-300">
-                <div className="max-w-[1600px] mx-auto">
-                    <div className="bg-white/90 dark:bg-[#111622] rounded-xl sm:rounded-2xl shadow-xs border border-slate-200/90 dark:border-slate-800 p-3.5 sm:p-6 space-y-4 sm:space-y-6 transition-colors duration-300">
+            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
+                    <div className="bg-white/90 dark:bg-[#111622] rounded-xl sm:rounded-2xl shadow-xs border border-slate-200/90 dark:border-slate-800 p-3 sm:p-4 md:p-5 space-y-3 sm:space-y-4 transition-colors duration-300">
                         <ApplicationListView
                             applications={applications}
                             filters={filters}

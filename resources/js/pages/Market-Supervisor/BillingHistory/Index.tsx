@@ -267,8 +267,9 @@ export default function BillingHistory() {
         <>
             <Head title="Billing History" />
 
-            <div className="p-1.5 sm:p-2 md:p-2.5 bg-slate-100/90 dark:bg-[#0b0f19] transition-colors duration-300 min-h-screen">
-                <div className="mx-auto max-w-[1600px] bg-white dark:bg-[#161B26] rounded-xl shadow-xs border border-slate-200 dark:border-white/5 overflow-hidden p-2.5 sm:p-3">
+            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
+                    <div className="bg-white dark:bg-[#161B26] rounded-xl shadow-xs border border-slate-200 dark:border-white/5 overflow-hidden p-2 sm:p-2.5 md:p-3">
                     {/* Header */}
                     <div className="mb-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 border-b border-slate-200 dark:border-slate-800 pb-2">
                         <div className="flex items-center gap-2">
@@ -297,7 +298,8 @@ export default function BillingHistory() {
                     />
                 </div>
             </div>
-        </>
+        </div>
+    </>
     );
 }
 

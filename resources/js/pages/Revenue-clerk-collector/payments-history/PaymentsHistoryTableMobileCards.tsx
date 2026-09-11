@@ -23,7 +23,7 @@ export function PaymentsHistoryTableMobileCards({
     top3Ids,
 }: PaymentsHistoryTableMobileCardsProps) {
     return (
-        <div className="lg:hidden space-y-3 px-4 pb-4">
+        <div className="lg:hidden space-y-2.5 p-2.5 sm:p-3">
             {loading ? (
                 <div className="rounded-lg border p-4 shadow-sm">
                     <div className="animate-pulse space-y-3">

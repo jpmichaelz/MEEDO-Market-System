@@ -12,9 +12,11 @@ use Illuminate\Support\Facades\Cache;
 class NavigationBadgeService
 {
     /**
-     * Cache TTL in seconds (60 seconds).
+     * Cache TTL in seconds (5 minutes = 300 seconds).
+     * Since observers and actions explicitly clear cache when data changes,
+     * this safely prevents redundant DB queries during normal page navigations.
      */
-    protected const CACHE_TTL = 60;
+    protected const CACHE_TTL = 300;
 
     /**
      * Get sidebar badge counts for a specific user based on their role.
@@ -81,29 +83,21 @@ class NavigationBadgeService
             ->whereIn('application_status', ['pending', 'submitted', 'under_review'])
             ->count();
 
-        // 2. Payment transactions needing resolution (unsettled active tenancies or pending security deposits)
-        $pendingPayments = StallRental::query()
-            ->where(function ($query) {
-                $query->where('rental_status', 'pending')
-                    ->orWhere(function ($q) {
-                        $q->where('rental_status', 'active')
-                            ->where(function ($sub) {
-                                $sub->where('current_balance', '>', 0)
-                                    ->orWhere('payment_status', '!=', 'paid');
-                            });
-                    });
-            })
+        // 2 & 4. Combine StallRental checks into a single query to reduce DB roundtrips
+        $stallRentalCounts = StallRental::query()
             ->whereHas('vendor')
-            ->count();
+            ->selectRaw('
+                COUNT(CASE WHEN (rental_status = \'pending\' OR (rental_status = \'active\' AND (current_balance > 0 OR payment_status != \'paid\'))) THEN 1 END) as pending_payments,
+                COUNT(CASE WHEN termination_request_status = \'pending\' THEN 1 END) as pending_terminations
+            ')
+            ->first();
+
+        $pendingPayments = (int) ($stallRentalCounts?->pending_payments ?? 0);
+        $pendingTerminations = (int) ($stallRentalCounts?->pending_terminations ?? 0);
 
         // 3. Vendors needing approval
         $pendingVendors = Vendor::query()
             ->where('approval_status', 'pending')
-            ->count();
-
-        // 4. Stall contract termination requests awaiting supervisor action
-        $pendingTerminations = StallRental::query()
-            ->where('termination_request_status', 'pending')
             ->count();
 
         // 5. Active maintenance tickets awaiting supervisor/staff action

@@ -110,10 +110,10 @@ function PaymentTransactionIndex() {
     });
 
     return (
-        <div className="p-1.5 sm:p-2 md:p-2.5 pb-8 sm:pb-10 bg-slate-100/90 dark:bg-gray-900 transition-colors duration-300">
-            <div className="mx-auto max-w-[1600px] space-y-3">
+        <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300">
+            <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
                 {/* Main unified container – clearly elevated from background with depth */}
-                <div className="rounded-2xl bg-white dark:bg-[#11141F] p-3 sm:p-5 shadow-lg shadow-slate-200/50 dark:shadow-black/40 border border-slate-200/80 dark:border-gray-800/80 transition-all duration-300">
+                <div className="rounded-xl border border-slate-200/80 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-2xs dark:shadow-xl overflow-hidden transition-colors duration-300">
                     {/* Full-width header inside container */}
                     <div className="bg-gradient-to-r from-blue-50/90 via-blue-50 to-indigo-50/80 dark:from-blue-950/40 dark:via-blue-900/20 dark:to-indigo-950/30 border border-blue-200/80 dark:border-blue-800/40 rounded-xl p-3.5 sm:p-4 mb-3 sm:mb-4 shadow-xs">
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">

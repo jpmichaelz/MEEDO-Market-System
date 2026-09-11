@@ -243,8 +243,8 @@ function SupervisorMaintenanceIndex({
         <>
             <Head title="Stall Maintenance & Incident Management" />
 
-            <div className="p-3 sm:p-4 md:p-6 bg-slate-100/90 dark:bg-[#0b0f19] min-h-screen transition-colors duration-300">
-                <div className="mx-auto max-w-[1600px] space-y-4 sm:space-y-5">
+            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
                     {/* Top Header Card */}
                     <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-gradient-to-b from-slate-50/80 via-white to-slate-50/80 dark:from-[#111827] dark:via-[#0e1422] dark:to-[#111827] shadow-xs p-4 sm:p-5 transition-colors duration-300">
                         <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30 border border-blue-200/70 dark:border-blue-800/40 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">

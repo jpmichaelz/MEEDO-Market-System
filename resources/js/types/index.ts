@@ -10,5 +10,14 @@ export type SharedData = {
     auth: Auth;
     sidebarOpen: boolean;
     navigationBadges?: Record<string, number>;
+    unread_notifications_count?: number;
+    pending_toasts?: Array<{
+        id: string;
+        type: string;
+        title: string;
+        message: string;
+        url: string | null;
+        priority: string;
+    }>;
     [key: string]: unknown;
 };
