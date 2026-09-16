@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 
+import { getEstablishmentDisplayName } from '@/consts/establishments';
 import { useScrollbarCompensation } from '@/hooks/use-scrollbar-compensation';
 import type { BulkEditFormData } from '../types';
 
@@ -216,11 +217,7 @@ export default function BulkEditDrawer({
                                     key={establishment}
                                     value={establishment}
                                 >
-                                    {establishment
-                                        .replace(/_/g, ' ')
-                                        .replace(/\b\w/g, (l) =>
-                                            l.toUpperCase(),
-                                        )}
+                                    {getEstablishmentDisplayName(establishment)}
                                 </option>
                             ))}
                         </select>

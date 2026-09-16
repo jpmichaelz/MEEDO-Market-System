@@ -32,7 +32,7 @@ export default function Metrics({ stats, onExportCSV }: MetricsProps) {
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5">
             {/* Card 1: Total Revenue */}
-            <div className="relative bg-emerald-100/70 dark:bg-emerald-950/40 border border-emerald-300/50 dark:border-emerald-800/40 rounded-xl p-2.5 sm:p-3 shadow-2xs hover:shadow-md transition-all duration-200 overflow-hidden group">
+            <div className="relative bg-emerald-100/70 dark:bg-emerald-950/40 border border-emerald-300/50 dark:border-emerald-800/40 rounded-xl p-2.5 sm:p-3 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden group">
                 <div className="absolute top-0 left-0 w-full h-1 bg-emerald-600" />
                 <PesoSign className="absolute top-4 -right-2 w-16 h-16 text-emerald-500 opacity-10 transition-all duration-300 group-hover:scale-110 group-hover:opacity-20 pointer-events-none" />
 
@@ -63,7 +63,7 @@ export default function Metrics({ stats, onExportCSV }: MetricsProps) {
             </div>
 
             {/* Card 2: Paid Payments */}
-            <div className="relative bg-blue-100/80 dark:bg-blue-950/40 border border-blue-300/50 dark:border-blue-800/40 rounded-xl p-2.5 sm:p-3 shadow-2xs hover:shadow-md transition-all duration-200 overflow-hidden group">
+            <div className="relative bg-blue-100/80 dark:bg-blue-950/40 border border-blue-300/50 dark:border-blue-800/40 rounded-xl p-2.5 sm:p-3 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden group">
                 <div className="absolute top-0 left-0 w-full h-1 bg-blue-600" />
                 <CheckCircle2 className="absolute top-4 -right-2 w-16 h-16 text-blue-500 opacity-10 transition-all duration-300 group-hover:scale-110 group-hover:opacity-20 pointer-events-none" />
 
@@ -94,7 +94,7 @@ export default function Metrics({ stats, onExportCSV }: MetricsProps) {
             </div>
 
             {/* Card 3: Partial Payments */}
-            <div className="relative bg-amber-100/70 dark:bg-amber-950/40 border border-amber-300/50 dark:border-amber-800/40 rounded-xl p-2.5 sm:p-3 shadow-2xs hover:shadow-md transition-all duration-200 overflow-hidden group">
+            <div className="relative bg-amber-100/70 dark:bg-amber-950/40 border border-amber-300/50 dark:border-amber-800/40 rounded-xl p-2.5 sm:p-3 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden group">
                 <div className="absolute top-0 left-0 w-full h-1 bg-amber-600" />
                 <Clock className="absolute top-4 -right-2 w-16 h-16 text-amber-500 opacity-10 transition-all duration-300 group-hover:scale-110 group-hover:opacity-20 pointer-events-none" />
 
@@ -125,7 +125,7 @@ export default function Metrics({ stats, onExportCSV }: MetricsProps) {
             </div>
 
             {/* Card 4: Overdue */}
-            <div className="relative bg-rose-100/70 dark:bg-rose-950/40 border border-rose-300/50 dark:border-rose-800/40 rounded-xl p-2.5 sm:p-3 shadow-2xs hover:shadow-md transition-all duration-200 overflow-hidden group">
+            <div className="relative bg-rose-100/70 dark:bg-rose-950/40 border border-rose-300/50 dark:border-rose-800/40 rounded-xl p-2.5 sm:p-3 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden group">
                 <div className="absolute top-0 left-0 w-full h-1 bg-rose-600" />
                 <AlertTriangle className="absolute top-4 -right-2 w-16 h-16 text-rose-500 opacity-10 transition-all duration-300 group-hover:scale-110 group-hover:opacity-20 pointer-events-none" />
 

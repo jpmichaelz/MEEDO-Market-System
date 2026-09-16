@@ -33,6 +33,10 @@ export default function MapMarker({
                 animation: 'markerPop 0.2s cubic-bezier(0.34,1.56,0.64,1)',
             }}
         >
+            {/* Pulsing highlight ripple at the base of the stall */}
+            <div
+                className="absolute left-1/2 bottom-0 -translate-x-1/2 translate-y-1/2 w-6 h-6 rounded-full bg-blue-500/30 animate-ping pointer-events-none"
+            />
             <svg
                 width={width}
                 height={height}

@@ -99,7 +99,7 @@ Route::post('/register', function (Request $request, CreateNewUser $creator) {
         $request->session()->regenerate();
     }
 
-    return redirect()->to(config('fortify.home', '/dashboard'));
+    return redirect()->route('vendor.pending-approval');
 })->middleware(['guest', 'throttle:registration'])->name('register.store');
 
 // Override Fortify password reset routes to allow Username or Email
@@ -243,6 +243,7 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
     Route::get('walk-in/export', [WalkInController::class, 'export'])->name('walk-in.export');
     Route::post('walk-in/import', [WalkInController::class, 'import'])->name('walk-in.import');
     Route::post('walk-in/confirm', [WalkInController::class, 'confirmImport'])->name('walk-in.confirm');
+    Route::post('walk-in/register', [WalkInController::class, 'registerSingle'])->name('walk-in.register');
 
     // Contract Termination
     Route::get('contract-terminations', [ContractTerminationController::class, 'index'])->name('contract-terminations.index');

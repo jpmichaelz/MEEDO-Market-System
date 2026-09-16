@@ -7,6 +7,7 @@ use App\Exports\WalkInSampleSheetExport;
 use App\Exports\WalkInTemplateExport;
 use App\Http\Controllers\Controller;
 use App\Imports\WalkInVendorsImport;
+use App\Models\LetterOfIntent;
 use App\Models\RentalApplication;
 use App\Models\Stall;
 use App\Models\StallRental;
@@ -393,6 +394,90 @@ class WalkInController extends Controller
                 'error',
                 'Import failed: '.$e->getMessage()
             );
+        }
+    }
+
+    /**
+     * Register a single walk-in vendor.
+     */
+    public function registerSingle(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'first_name' => 'required|string|max:100',
+            'last_name' => 'required|string|max:100',
+            'email' => 'required|email|max:255|unique:vendors,email',
+            'contact_number' => 'required|string|regex:/^[0-9+() -]+$/|max:20',
+            'address' => 'required|string|max:255',
+            'loi_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $baseUsername = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $validated['first_name'].$validated['last_name']));
+            if (empty($baseUsername)) {
+                $baseUsername = explode('@', $validated['email'])[0] ?? 'vendor';
+            }
+
+            $username = $baseUsername;
+            $counter = 1;
+            while (User::where('username', $username)->exists()) {
+                $username = $baseUsername.$counter;
+                $counter++;
+            }
+
+            $user = User::create([
+                'username' => $username,
+                'password' => Hash::make('password12345'),
+                'role' => 'vendor',
+                'email_verified_at' => now(),
+                'must_change_password' => true,
+            ]);
+
+            $vendor = Vendor::create([
+                'user_id' => $user->user_id,
+                'email' => $validated['email'],
+                'first_name' => $validated['first_name'],
+                'last_name' => $validated['last_name'],
+                'contact_number' => $validated['contact_number'],
+                'address' => $validated['address'],
+                'supervisor_id' => Auth::id(),
+                'account_status' => 'active',
+                'approval_status' => 'pending',
+                'record_source' => 'walk_in_digital',
+                'loi_required_by' => now()->addDays(7),
+                'imported_at' => now(),
+                'imported_by' => Auth::id(),
+            ]);
+
+            app(VendorQrCodeService::class)->ensureQrCode($vendor);
+
+            if ($request->hasFile('loi_file')) {
+                $file = $request->file('loi_file');
+                $filePath = $file->store('letter-of-intent', 'public');
+
+                LetterOfIntent::create([
+                    'vendor_id' => $vendor->vendor_id,
+                    'file_path' => $filePath,
+                    'file_name' => $file->getClientOriginalName(),
+                    'file_size' => $file->getSize(),
+                    'approval_status' => 'pending',
+                ]);
+            }
+
+            DB::commit();
+
+            Inertia::flash('success', "Walk-in vendor {$validated['first_name']} {$validated['last_name']} registered successfully. Username: {$username}");
+
+            return back();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Single walk-in vendor registration failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return back()->with('error', 'Failed to register walk-in vendor: '.$e->getMessage());
         }
     }
 }

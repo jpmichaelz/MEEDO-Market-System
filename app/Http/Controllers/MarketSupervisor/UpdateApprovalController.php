@@ -77,21 +77,7 @@ class UpdateApprovalController extends Controller
             $vendor->vendor->approval_status = $request->approval_status;
             $saved = $vendor->vendor->save();
 
-            // When approved, activate any pending rentals created during import
-            if ($request->approval_status === 'approved') {
-                $vendor->vendor->stallRentals()
-                    ->where('rental_status', 'pending')
-                    ->get()
-                    ->each(function ($rental) {
-                        $rental->update(['rental_status' => 'active']);
-                    });
-
-                $vendor->vendor->rentalApplications()
-                    ->where('application_status', 'pending')
-                    ->update(['application_status' => 'approved']);
-            }
-
-            // Update letter of intent with reviewer information if it exists
+            // Update letter of intent with reviewer information and approval status if it exists
             if ($vendor->vendor->letterOfIntent) {
                 // Get the staff record for the current user
                 $staff = Staff::where('user_id', $auth->user_id)->first();
@@ -99,36 +85,40 @@ class UpdateApprovalController extends Controller
                 if ($staff) {
                     $vendor->vendor->letterOfIntent->reviewed_by = $staff->staff_id;
                     $vendor->vendor->letterOfIntent->review_date = now();
-                    $vendor->vendor->letterOfIntent->save();
                 }
+                $vendor->vendor->letterOfIntent->approval_status = $request->approval_status;
+                $vendor->vendor->letterOfIntent->save();
             }
 
             // Send notification to vendor if status changed
             if ($oldStatus !== $request->approval_status) {
-                $vendorName = $vendor->first_name.' '.$vendor->last_name;
+                $vendorProfile = $vendor->vendor;
+                $vendorName = $vendorProfile
+                    ? trim("{$vendorProfile->first_name} {$vendorProfile->last_name}")
+                    : ($vendor->full_name ?? $vendor->username);
 
                 if ($request->approval_status === 'approved') {
-                    if ($vendor->vendor->letterOfIntent) {
+                    if ($vendorProfile && $vendorProfile->letterOfIntent) {
                         MarketSupervisorLogObserver::approvedLetterOfIntent(
-                            $vendor->vendor->letterOfIntent,
-                            $vendor->vendor,
+                            $vendorProfile->letterOfIntent,
+                            $vendorProfile,
                             $auth->user_id
                         );
                     }
 
-                    $vendorUser = $vendor->vendor?->user ?? $vendor;
+                    $vendorUser = $vendorProfile?->user ?? $vendor;
                     app(NotificationService::class)->send(
                         new LoiApprovedNotification($vendorName),
                         $vendorUser
                     );
 
                     // Send SMS to vendor's registered contact number
-                    if ($vendor->vendor && $vendor->vendor->contact_number) {
-                        $firstName = $vendor->vendor->first_name ?? $vendorName;
+                    if ($vendorProfile && $vendorProfile->contact_number) {
+                        $firstName = $vendorProfile->first_name ?: $vendorName;
                         $smsMessage = "Hello {$firstName}! Your vendor account at MEEDO Market System "
                             .'has been approved by the Market Supervisor. '
                             .'You can now log in and access your dashboard. Welcome aboard!';
-                        app(HttpSmsService::class)->send($vendor->vendor->contact_number, $smsMessage);
+                        app(HttpSmsService::class)->send($vendorProfile->contact_number, $smsMessage);
                     }
                 }
             }

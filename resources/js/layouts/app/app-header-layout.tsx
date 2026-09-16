@@ -8,7 +8,10 @@ export default function AppHeaderLayout({
     breadcrumbs = [],
 }: AppLayoutProps) {
     return (
-        <AppShell variant="header" className="flex flex-col min-h-screen w-full">
+        <AppShell
+            variant="header"
+            className="flex flex-col min-h-screen w-full"
+        >
             <AppSidebarHeader breadcrumbs={breadcrumbs} />
 
             <div className="flex flex-1 overflow-hidden pt-18">

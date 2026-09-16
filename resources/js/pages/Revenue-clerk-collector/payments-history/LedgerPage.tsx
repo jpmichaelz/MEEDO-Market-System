@@ -827,7 +827,7 @@ function LedgerPage() {
                     {/* SEPARATE KPI METRICS: 4 Distinct Standalone Cards */}
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 print:grid-cols-4 print:gap-2">
                         {/* KPI 1: Contract Duration */}
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-3.5 sm:p-4 shadow-xs hover:shadow-sm hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 flex flex-col justify-between space-y-2">
+                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-3.5 sm:p-4 shadow-sm hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 flex flex-col justify-between space-y-2">
                             <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
                                 <div className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 shadow-2xs shrink-0">
                                     <Calendar className="w-3.5 h-3.5" />
@@ -843,7 +843,7 @@ function LedgerPage() {
                         </div>
 
                         {/* KPI 2: Total Paid (Collections) */}
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-emerald-200/90 dark:border-emerald-900/60 bg-gradient-to-b from-emerald-50/30 to-white dark:from-emerald-950/15 dark:to-slate-900 p-3.5 sm:p-4 shadow-xs hover:shadow-sm hover:border-emerald-300 dark:hover:border-emerald-700 transition-all duration-200 flex flex-col justify-between space-y-2">
+                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-emerald-200/90 dark:border-emerald-900/60 bg-gradient-to-b from-emerald-50/30 to-white dark:from-emerald-950/15 dark:to-slate-900 p-3.5 sm:p-4 shadow-sm hover:shadow-md hover:border-emerald-300 dark:hover:border-emerald-700 transition-all duration-200 flex flex-col justify-between space-y-2">
                             <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
                                 <div className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400 shadow-2xs shrink-0">
                                     <BadgeCheck className="w-3.5 h-3.5" />
@@ -859,7 +859,7 @@ function LedgerPage() {
 
                         {/* KPI 3: Outstanding Rent Due */}
                         <div
-                            className={`bg-white dark:bg-slate-900 rounded-2xl border p-3.5 sm:p-4 shadow-xs hover:shadow-sm transition-all duration-200 flex flex-col justify-between space-y-2 ${
+                            className={`bg-white dark:bg-slate-900 rounded-2xl border p-3.5 sm:p-4 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between space-y-2 ${
                                 displayBalance > 0
                                     ? 'border-amber-200/90 dark:border-amber-900/60 bg-gradient-to-b from-amber-50/30 to-white dark:from-amber-950/15 dark:to-slate-900 hover:border-amber-300 dark:hover:border-amber-700'
                                     : 'border-emerald-200/90 dark:border-emerald-900/60 bg-gradient-to-b from-emerald-50/30 to-white dark:from-emerald-950/15 dark:to-slate-900 hover:border-emerald-300 dark:hover:border-emerald-700'
@@ -893,7 +893,7 @@ function LedgerPage() {
                         </div>
 
                         {/* KPI 4: Security Deposit Held / Assigned Collector */}
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-blue-200/90 dark:border-blue-900/60 bg-gradient-to-b from-blue-50/30 to-white dark:from-blue-950/15 dark:to-slate-900 p-3.5 sm:p-4 shadow-xs hover:shadow-sm hover:border-blue-300 dark:hover:border-blue-700 transition-all duration-200 flex flex-col justify-between space-y-2">
+                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-blue-200/90 dark:border-blue-900/60 bg-gradient-to-b from-blue-50/30 to-white dark:from-blue-950/15 dark:to-slate-900 p-3.5 sm:p-4 shadow-sm hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700 transition-all duration-200 flex flex-col justify-between space-y-2">
                             <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
                                 <div className="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 text-blue-600 dark:text-blue-400 shadow-2xs shrink-0">
                                     <ShieldCheck className="w-3.5 h-3.5" />

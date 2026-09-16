@@ -35,7 +35,7 @@ class CreateNewUser implements CreatesNewUsers
 
         Validator::make($input, [
             'username' => ['required', 'string', 'max:255', 'unique:users'],
-            'email' => ['required', 'string', 'email', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:vendors,email'],
             ...$this->profileRules(),
             'birthdate' => ['required', 'date', 'before_or_equal:'.now()->subYears(18)->toDateString()],
             'sex' => ['required', 'string', 'in:male,female'],

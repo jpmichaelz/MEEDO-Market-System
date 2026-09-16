@@ -10,6 +10,8 @@ interface MapTooltipProps {
 
 function formatStatus(status: string): { label: string; color: string } {
     switch (status) {
+        case 'missed_payments':
+            return { label: 'Missed Payments', color: 'bg-amber-600 text-white' };
         case 'occupied':
             return { label: 'Occupied', color: 'bg-red-500 text-white' };
         case 'maintenance':
@@ -32,9 +34,12 @@ export default function MapTooltip({
     if (!hoveredCellId || !position) return null;
 
     const isRegistered = !!stall;
-    const effectiveStatus = isOccupied
-        ? 'occupied'
-        : stall?.status || 'available';
+    const effectiveStatus =
+        stall?.status === 'missed_payments'
+            ? 'missed_payments'
+            : isOccupied
+              ? 'occupied'
+              : stall?.status || 'available';
     const statusBadge = formatStatus(effectiveStatus);
 
     // Resolve section name
@@ -134,6 +139,22 @@ export default function MapTooltip({
                                         <span className="text-[10px] text-slate-400 font-normal">
                                             /mo
                                         </span>
+                                    </span>
+                                </div>
+                            )}
+
+                            {stall.overdue_balance !== undefined && Number(stall.overdue_balance) > 0 && (
+                                <div className="flex justify-between items-center gap-2 pt-1 border-t border-slate-800">
+                                    <span className="text-amber-400 font-medium">
+                                        Overdue Dues:
+                                    </span>
+                                    <span className="text-amber-400 font-bold">
+                                        ₱
+                                        {Number(
+                                            stall.overdue_balance,
+                                        ).toLocaleString('en-PH', {
+                                            minimumFractionDigits: 2,
+                                        })}
                                     </span>
                                 </div>
                             )}

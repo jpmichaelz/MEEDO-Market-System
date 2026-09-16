@@ -5,6 +5,7 @@ import {
     FileSpreadsheet,
     FileUp,
     MoreHorizontal,
+    UserPlus,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -31,6 +32,7 @@ import { ArchiveVendorDialog } from './Dialogs/ArchiveVendorDialog';
 import ImportResultDialog, {
     type ImportResultData,
 } from './Dialogs/ImportResultDialog';
+import { RegisterWalkInVendorModal } from './Dialogs/RegisterWalkInVendorModal';
 import ImportWalkIn from './ImportWalkIn';
 import type { vendor } from './type';
 import VendorFilter from './VendorFilter';
@@ -82,6 +84,7 @@ function ManageVendors() {
     const loading = false; // Client-side filtering is instant
     const [isViewModalOpen, setIsViewModalOpen] = useState(false);
     const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+    const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
     const [isResultDialogOpen, setIsResultDialogOpen] = useState(false);
     const [isExporting, setIsExporting] = useState(false);
     const [importResult, setImportResult] = useState<ImportResultData | null>(
@@ -388,6 +391,15 @@ function ManageVendors() {
                                     <div className="flex items-center gap-1.5 sm:gap-2">
                                         <Button
                                             onClick={() =>
+                                                setIsRegisterModalOpen(true)
+                                            }
+                                            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-2.5 sm:px-3 py-1 text-xs font-medium text-white shadow-2xs transition-all duration-200 hover:bg-blue-700 h-7.5 sm:h-8"
+                                        >
+                                            <UserPlus className="h-3.5 w-3.5" />
+                                            <span>Register Walk-in</span>
+                                        </Button>
+                                        <Button
+                                            onClick={() =>
                                                 setIsImportModalOpen(true)
                                             }
                                             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 sm:px-3 py-1 text-xs font-medium text-slate-700 shadow-2xs transition-all duration-200 hover:bg-slate-50 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 h-7.5 sm:h-8"
@@ -526,6 +538,12 @@ function ManageVendors() {
                 open={isArchiveDialogOpen}
                 onOpenChange={setIsArchiveDialogOpen}
                 vendor={vendorToArchive}
+                onSuccess={refreshVendors}
+            />
+
+            <RegisterWalkInVendorModal
+                open={isRegisterModalOpen}
+                onOpenChange={setIsRegisterModalOpen}
                 onSuccess={refreshVendors}
             />
         </>

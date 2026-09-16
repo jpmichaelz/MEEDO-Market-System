@@ -7,6 +7,7 @@ use App\Models\StallRental;
 use App\Models\User;
 use App\Observers\Logs\MarketSupervisorLogObserver;
 use App\Services\HttpSmsService;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -24,7 +25,7 @@ class ApproveRentalApplicationAndCreateTenancy
         string $occupancyStartDate,
         ?string $notes = null
     ): array {
-        return DB::transaction(function () use ($application, $reviewer, $occupancyStartDate, $notes) {
+        $result = DB::transaction(function () use ($application, $reviewer, $occupancyStartDate, $notes) {
             // Refresh stall data to get latest status
             $application->load('stall', 'stallRental', 'vendor');
             $stall = $application->stall;
@@ -123,6 +124,10 @@ class ApproveRentalApplicationAndCreateTenancy
                 ->whereIn('application_status', ['pending', 'under_review'])
                 ->get();
 
+            // Collect SMS payloads while still in the transaction so we have consistent data,
+            // but send the actual HTTP requests AFTER the transaction commits.
+            $pendingSmsList = new Collection;
+
             foreach ($competingApplications as $competingApp) {
                 $wasRaffleScheduled = ! empty($competingApp->scheduled_raffle_at);
                 $isRafflePassed = $wasRaffleScheduled && now()->gte($competingApp->scheduled_raffle_at);
@@ -135,22 +140,34 @@ class ApproveRentalApplicationAndCreateTenancy
                     'rejection_reason' => "Another applicant was selected {$selectionMethodText}.",
                 ]);
 
-                // Send SMS notification to losing vendor
+                // Queue SMS payload for after-transaction dispatch
                 if ($competingApp->vendor && $competingApp->vendor->contact_number) {
                     $losingName = $competingApp->vendor->first_name ?? $competingApp->vendor->full_name ?? 'Vendor';
                     $stallNum = $stall->stall_number;
-                    $cancelSms = "Hello {$losingName}, your rental application for Stall {$stallNum} at MEEDO Market System was not selected as another applicant was chosen {$selectionMethodText}. Thank you for applying.";
-                    try {
-                        app(HttpSmsService::class)->send($competingApp->vendor->contact_number, $cancelSms);
-                    } catch (\Exception $e) {
-                        Log::error('Failed sending cancellation SMS to losing vendor: '.$e->getMessage());
-                    }
+                    $pendingSmsList->push([
+                        'to' => $competingApp->vendor->contact_number,
+                        'message' => "Hello {$losingName}, your rental application for Stall {$stallNum} at MEEDO Market System was not selected as another applicant was chosen {$selectionMethodText}. Thank you for applying.",
+                    ]);
                 }
             }
 
             return [
                 'stallRental' => $stallRental,
+                'pendingSmsList' => $pendingSmsList,
             ];
         });
+
+        // Send cancellation SMS AFTER the transaction has committed successfully
+        foreach ($result['pendingSmsList'] as $smsPayload) {
+            try {
+                app(HttpSmsService::class)->send($smsPayload['to'], $smsPayload['message']);
+            } catch (\Exception $e) {
+                Log::error('Failed sending cancellation SMS to losing vendor: '.$e->getMessage());
+            }
+        }
+
+        return [
+            'stallRental' => $result['stallRental'],
+        ];
     }
 }

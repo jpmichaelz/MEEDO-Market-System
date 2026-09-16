@@ -32,18 +32,22 @@ class LetterOfIntent extends Model
         return $this->belongsTo(Vendor::class, 'vendor_id');
     }
 
-    // Helper to get vendor name through user relationship
+    // Helper to get vendor full name directly from vendor profile or user fallback
     public function getVendorNameAttribute()
     {
-        $user = $this->vendor?->user;
-        if (! $user) {
-            return 'Unknown Vendor';
+        if ($this->vendor) {
+            $name = trim(($this->vendor->first_name ?? '').' '.($this->vendor->last_name ?? ''));
+            if ($name !== '') {
+                return $name;
+            }
         }
 
-        $firstName = $user->first_name ?? '';
-        $lastName = $user->last_name ?? '';
+        $user = $this->vendor?->user;
+        if ($user) {
+            return $user->full_name;
+        }
 
-        return trim($firstName.' '.$lastName) ?: 'Unknown Vendor';
+        return 'Unknown Vendor';
     }
 
     public function reviewer()

@@ -237,6 +237,17 @@ export const STALL_DRAWER_STATUS_THEMES: Record<string, StallDrawerTheme> = {
         contentHeading: 'text-gray-900 dark:text-gray-100',
         contentBody: 'text-gray-800 dark:text-gray-200',
     },
+    missed_payments: {
+        background:
+            'bg-gradient-to-r from-amber-100 to-orange-100 dark:from-amber-950 dark:to-orange-950',
+        title: 'text-amber-800 dark:text-amber-300',
+        subtitle: 'text-amber-800/80 dark:text-amber-200/80',
+        content: 'bg-amber-50/50 dark:bg-amber-950/20',
+        contentBorder: 'border-amber-200 dark:border-amber-800',
+        contentIcon: 'text-amber-600 dark:text-amber-400',
+        contentHeading: 'text-amber-900 dark:text-amber-100',
+        contentBody: 'text-amber-800 dark:text-amber-200',
+    },
 };
 
 export const STALL_DRAWER_DEFAULT_THEME: StallDrawerTheme = {

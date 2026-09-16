@@ -139,7 +139,7 @@ const CompactRecentActivities: React.FC<CompactRecentActivitiesProps> = ({
 
     return (
         <div
-            className={`bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/90 dark:border-zinc-800 p-4 sm:p-5.5 shadow-xs transition-colors duration-300 ${className}`}
+            className={`bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/90 dark:border-zinc-800 p-4 sm:p-5.5 shadow-sm transition-colors duration-300 ${className}`}
         >
             <div className="flex items-center justify-between mb-3.5">
                 <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center tracking-tight">

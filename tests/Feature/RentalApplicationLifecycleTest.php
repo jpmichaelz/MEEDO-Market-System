@@ -225,7 +225,7 @@ test('monthly rental payment is blocked before security deposit is paid', functi
 
 test('artisan command stalls:expire-pending-deposits expires unpaid approved rentals and resets stall to available', function () {
     $user = User::factory()->create(['role' => 'vendor']);
-    $vendor = Vendor::factory()->create(['user_id' => $user->user_id]);
+    $vendor = Vendor::factory()->create(['user_id' => $user->user_id, 'approval_status' => 'approved']);
 
     $app = RentalApplication::create([
         'vendor_id' => $vendor->vendor_id,
@@ -254,11 +254,28 @@ test('artisan command stalls:expire-pending-deposits expires unpaid approved ren
     // Application marked as rejected
     expect($app->fresh()->application_status)->toBe('rejected');
 
-    // Rental marked as terminated
+    // Rental marked as terminated with deposit_expired (not non_payment)
     expect($rental->fresh()->rental_status)->toBe('terminated');
+    expect($rental->fresh()->termination_reason)->toBe('deposit_expired');
 
     // Stall restored to available
     expect($this->stall->fresh()->status)->toBe('available');
+
+    // Vendor is NOT blacklisted and can apply again
+    $reapplyResponse = $this->actingAs($user)->postJson(route('vendor.rental-application.store'), [
+        'name' => 'Vendor One',
+        'address' => 'Sample Address 1',
+        'birthdate' => '1990-01-01',
+        'sex' => 'male',
+        'residence' => 'Town 1',
+        'civilStatus' => 'Single',
+        'occupation' => 'Trader',
+        'annualGrossIncome' => 150000,
+        'contact_number' => '09171111111',
+        'selectedStall' => (string) $this->stall->stall_id,
+    ]);
+
+    $reapplyResponse->assertStatus(200)->assertJsonPath('success', true);
 });
 
 test('supervisor rejecting previously approved application cancels bills instead of deleting to preserve payment history', function () {
@@ -498,4 +515,41 @@ test('approving a new application cycle creates a new stall rental without recyc
     // Attempting a second deposit on the same active rental2 is blocked
     expect(fn () => $recordDepositAction->execute($rental2->fresh(), $rcc, '2026-09-10', '2026-09-10', 'OR#003', 'cash'))
         ->toThrow(Exception::class);
+});
+
+test('vendor with prior active contract terminated for cause (non_payment or violation) remains strictly blacklisted', function () {
+    $user = User::factory()->create(['role' => 'vendor']);
+    $vendor = Vendor::factory()->create(['user_id' => $user->user_id, 'approval_status' => 'approved']);
+
+    // Active lease terminated for non_payment
+    StallRental::create([
+        'vendor_id' => $vendor->vendor_id,
+        'stall_id' => $this->stall->stall_id,
+        'intended_start_date' => '2026-01-01',
+        'occupancy_start_date' => '2026-01-01',
+        'start_date' => '2026-01-01',
+        'end_date' => '2026-02-01',
+        'rental_status' => 'terminated',
+        'termination_reason' => 'non_payment',
+        'terminated_at' => now(),
+        'monthly_rent' => 1500.00,
+        'total_amount' => 1500.00,
+    ]);
+
+    $response = $this->actingAs($user)->postJson(route('vendor.rental-application.store'), [
+        'name' => 'Vendor Blacklisted',
+        'address' => 'Sample Address',
+        'birthdate' => '1990-01-01',
+        'sex' => 'male',
+        'residence' => 'Town 1',
+        'civilStatus' => 'Single',
+        'occupation' => 'Trader',
+        'annualGrossIncome' => 150000,
+        'contact_number' => '09171111111',
+        'selectedStall' => (string) $this->stall->stall_id,
+    ]);
+
+    $response->assertStatus(422)
+        ->assertJsonValidationErrors(['selectedStall'])
+        ->assertJsonPath('errors.selectedStall.0', 'You are ineligible to apply for new stall rentals due to a previous contract termination for non-payment or violation.');
 });

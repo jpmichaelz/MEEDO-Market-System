@@ -184,11 +184,12 @@ export default function StallMap({
     } = useStallMapping({
         initialStalls: filteredStalls,
         currentEstablishment: selectedEstablishment,
+        transformRef,
     });
 
     // Auto-focus camera on target stall (zoom to stall)
     const zoomToStall = useCallback(
-        (svgCellId: string) => {
+        (svgCellId: string, withDrawer: boolean = isDrawerOpen) => {
             if (!transformRef.current || !svgElementsRef.current) return;
             const cellEl = svgElementsRef.current.get(svgCellId);
             if (!cellEl) return;
@@ -203,33 +204,44 @@ export default function StallMap({
                 const wrapperW = mapRef.current?.clientWidth || 1000;
                 const wrapperH = mapRef.current?.clientHeight || 600;
 
+                // When drawer is open (or opening), it occupies 450px on desktop (or 400px on sm) on the right side.
+                // Center the stall in the visible open portion of the map so it is clearly visible!
+                const drawerWidth = withDrawer
+                    ? wrapperW >= 768
+                        ? 450
+                        : wrapperW >= 640
+                          ? 400
+                          : 0
+                    : 0;
+                const visibleCenterX = Math.max((wrapperW - drawerWidth) / 2, 200);
+
                 const currentZoom =
                     transformRef.current.instance?.transformState?.scale ||
                     mapZoomParams.initialScale ||
                     1;
-                const targetScale = currentZoom < 0.6 ? 0.8 : currentZoom;
+                const targetScale = currentZoom < 0.7 ? 0.9 : currentZoom;
 
-                const targetX = -(centerX * targetScale) + wrapperW / 2;
+                const targetX = -(centerX * targetScale) + visibleCenterX;
                 const targetY = -(centerY * targetScale) + wrapperH / 2;
 
                 transformRef.current.setTransform(
                     targetX,
                     targetY,
                     targetScale,
-                    400,
+                    450,
                     'easeOut',
                 );
             } catch (e) {
                 console.warn('Failed to auto-focus camera on stall:', e);
             }
         },
-        [mapRef, svgElementsRef, mapZoomParams.initialScale],
+        [mapRef, svgElementsRef, mapZoomParams.initialScale, isDrawerOpen],
     );
 
     // Auto-focus on selected stall when selectedStall changes
     useEffect(() => {
         if (selectedStall) {
-            zoomToStall(selectedStall);
+            zoomToStall(selectedStall, true);
         }
     }, [selectedStall, zoomToStall]);
 
@@ -268,17 +280,20 @@ export default function StallMap({
 
             const isOccupied =
                 isAssigned &&
-                (stallData?.status === 'occupied' || occupiedSet.has(id));
+                (stallData?.status === 'occupied' ||
+                    stallData?.status === 'missed_payments' ||
+                    occupiedSet.has(id));
 
             const effectiveStatus = !isAssigned
                 ? null
-                : isOccupied
-                  ? 'occupied'
-                  : stallData?.status || 'available';
+                : stallData?.status || (isOccupied ? 'occupied' : 'available');
 
             const isMatchStatus =
                 !activeStatusFilter ||
-                (isAssigned && effectiveStatus === activeStatusFilter);
+                (isAssigned &&
+                    (activeStatusFilter === 'occupied'
+                        ? isOccupied
+                        : effectiveStatus === activeStatusFilter));
 
             const isMatchSection =
                 !selectedSectionId ||
@@ -384,7 +399,8 @@ export default function StallMap({
                     isOccupied={
                         hoveredCellId
                             ? occupiedStalls.includes(hoveredCellId) ||
-                              stallMap.get(hoveredCellId)?.status === 'occupied'
+                              stallMap.get(hoveredCellId)?.status === 'occupied' ||
+                              stallMap.get(hoveredCellId)?.status === 'missed_payments'
                             : false
                     }
                     sections={sections}
@@ -438,6 +454,7 @@ export default function StallMap({
                             svgNaturalHeight={mapZoomParams.svgNaturalHeight}
                             establishmentName={selectedEstablishment}
                             transformComponentRef={transformRef}
+                            isDrawerOpen={isDrawerOpen}
                         />
                     )}
                 </div>

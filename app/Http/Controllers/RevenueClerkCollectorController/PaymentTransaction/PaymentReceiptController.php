@@ -33,7 +33,7 @@ class PaymentReceiptController extends Controller
             'rental.stall.establishment',
             'rentalBill',
             'allocations.rentalBill',
-            'recordedBy',
+            'recordedBy.staff',
         ]);
 
         $rental = $payment->rental;
@@ -97,9 +97,15 @@ class PaymentReceiptController extends Controller
             ? $payment->payment_date->format('m/d/Y')
             : now()->format('m/d/Y');
 
-        $collectorName = $payment->recordedBy
-            ? ($payment->recordedBy->full_name ?? $payment->recordedBy->name)
-            : (Auth::user()?->full_name ?? Auth::user()?->name ?? 'REVENUE CLERK');
+        $collectorUser = $payment->recordedBy ?? Auth::user();
+        $staffProfile = $collectorUser?->staff;
+        if ($staffProfile) {
+            $baseName = trim("{$staffProfile->first_name} {$staffProfile->last_name}");
+            $position = $staffProfile->position ? ' - '.strtoupper($staffProfile->position) : '';
+            $collectorName = $baseName.$position;
+        } else {
+            $collectorName = $collectorUser?->full_name ?? 'REVENUE CLERK';
+        }
 
         return [
             'payment' => $payment,

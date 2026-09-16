@@ -121,16 +121,12 @@ class NavigationBadgeService
      */
     protected function getHeadBadges(): array
     {
-        $pendingVendors = Vendor::query()
-            ->where('approval_status', 'pending')
-            ->count();
-
         $pendingMaintenance = MaintenanceTicket::query()
             ->whereIn('status', ['pending', 'in_progress'])
             ->count();
 
         return [
-            'manageUsers' => $pendingVendors,
+            'manageUsers' => 0,
             'maintenanceTickets' => $pendingMaintenance,
         ];
     }

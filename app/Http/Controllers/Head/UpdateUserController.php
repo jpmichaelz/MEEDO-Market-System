@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\HeadRequest\UpdateUserRequest;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 class UpdateUserController extends Controller
 {
@@ -35,36 +36,40 @@ class UpdateUserController extends Controller
         }
 
         try {
-            // 1. Update user credentials & role
-            $userUpdateData = [
-                'role' => $validated['role'],
-            ];
+            $validated = $request->validated();
 
-            if (! empty($validated['password'])) {
-                $userUpdateData['password'] = bcrypt($validated['password']);
-            }
+            DB::transaction(function () use ($user, $validated) {
+                // 1. Update user credentials & role
+                $userUpdateData = [
+                    'role' => $validated['role'],
+                ];
 
-            $user->update($userUpdateData);
+                if (! empty($validated['password'])) {
+                    $userUpdateData['password'] = bcrypt($validated['password']);
+                }
 
-            // 2. Update staff profile if exists
-            if ($user->staff) {
-                $user->staff->update([
-                    'first_name' => $validated['first_name'],
-                    'last_name' => $validated['last_name'],
-                    'email' => $validated['email'],
-                    'contact_number' => $validated['contact_number'],
-                    'position' => $validated['role'] === 'market_supervisor'
-                                        ? 'Market Supervisor'
-                                        : 'Revenue Clerk Collector',
-                ]);
-            } elseif ($user->vendor) {
-                $user->vendor->update([
-                    'first_name' => $validated['first_name'],
-                    'last_name' => $validated['last_name'],
-                    'email' => $validated['email'],
-                    'contact_number' => $validated['contact_number'],
-                ]);
-            }
+                $user->update($userUpdateData);
+
+                // 2. Update staff profile if exists
+                if ($user->staff) {
+                    $user->staff->update([
+                        'first_name' => $validated['first_name'],
+                        'last_name' => $validated['last_name'],
+                        'email' => $validated['email'],
+                        'contact_number' => $validated['contact_number'],
+                        'position' => $validated['role'] === 'market_supervisor'
+                                            ? 'Market Supervisor'
+                                            : 'Revenue Clerk Collector',
+                    ]);
+                } elseif ($user->vendor) {
+                    $user->vendor->update([
+                        'first_name' => $validated['first_name'],
+                        'last_name' => $validated['last_name'],
+                        'email' => $validated['email'],
+                        'contact_number' => $validated['contact_number'],
+                    ]);
+                }
+            });
 
             return redirect()->route('head.manage-users')->with('success', 'User updated successfully');
         } catch (\Exception $e) {

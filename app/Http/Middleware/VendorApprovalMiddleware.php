@@ -28,7 +28,7 @@ class VendorApprovalMiddleware
 
             // If vendor record does not exist
             if (! $vendor) {
-                if ($request->expectsJson() || $request->isXmlHttpRequest() || $request->ajax()) {
+                if (! $request->header('X-Inertia') && ($request->expectsJson() || $request->isXmlHttpRequest() || $request->ajax())) {
                     return response()->json([
                         'message' => 'Vendor not found',
                     ], 404);
@@ -50,7 +50,7 @@ class VendorApprovalMiddleware
                 ];
 
                 if (! in_array($request->route()?->getName(), $allowedRouteNames)) {
-                    if ($request->expectsJson() || $request->isXmlHttpRequest() || $request->ajax()) {
+                    if (! $request->header('X-Inertia') && ($request->expectsJson() || $request->isXmlHttpRequest() || $request->ajax())) {
                         return response()->json([
                             'message' => 'Your vendor account is pending approval.',
                         ], 403);

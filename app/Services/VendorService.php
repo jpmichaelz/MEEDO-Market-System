@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Models\Vendor;
+use App\Observers\Logs\MarketSupervisorLogObserver;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -76,56 +77,6 @@ class VendorService
             ]);
             throw new \RuntimeException('Failed to update vendor: '.$e->getMessage());
         }
-    }
-
-    /**
-     * Approve vendor application.
-     */
-    public function approveVendor(Vendor $vendor, int $reviewedBy): Vendor
-    {
-        DB::beginTransaction();
-        try {
-            $vendor->update([
-                'approval_status' => 'approved',
-                'account_status' => 'active',
-            ]);
-
-            DB::commit();
-
-            // Send SMS notification to the vendor after successful approval
-            $this->sendApprovalSms($vendor);
-
-            return $vendor->fresh();
-        } catch (\Exception $e) {
-            DB::rollBack();
-            Log::error('Failed to approve vendor', [
-                'vendor_id' => $vendor->vendor_id,
-                'error' => $e->getMessage(),
-            ]);
-            throw new \RuntimeException('Failed to approve vendor: '.$e->getMessage());
-        }
-    }
-
-    /**
-     * Send an SMS to the vendor notifying them of account approval.
-     * Failure is logged silently and never affects the approval flow.
-     */
-    private function sendApprovalSms(Vendor $vendor): void
-    {
-        if (empty($vendor->contact_number)) {
-            Log::info('VendorService: Skipping SMS — vendor has no contact number.', [
-                'vendor_id' => $vendor->vendor_id,
-            ]);
-
-            return;
-        }
-
-        $firstName = $vendor->first_name ?? 'Vendor';
-        $message = "Hello {$firstName}! 🎉 Your vendor account at MEEDO Market System has been approved by the Market Supervisor. "
-            .'You may now log in to your dashboard and start managing your stall. '
-            .'Welcome aboard!';
-
-        app(HttpSmsService::class)->send($vendor->contact_number, $message);
     }
 
     /**

@@ -35,7 +35,15 @@ export const useVisualHandler = () => {
 
 export const useSvgInteractionHandler = (config: SvgInteractionConfig) => {
     const { refs, data, actions, styling } = config;
-    const { map: mapRef, svgElements: svgElementsRef, stallMap: stallMapRef, occupiedSet: occupiedSetRef, isBulkEditMode: isBulkEditModeRef } = refs;
+    const {
+        map: mapRef,
+        svgElements: svgElementsRef,
+        stallMap: stallMapRef,
+        occupiedSet: occupiedSetRef,
+        isBulkEditMode: isBulkEditModeRef,
+        isDrawerOpen: isDrawerOpenRef,
+        transformRef,
+    } = refs;
     const { currentEstablishment } = data;
     const {
         clearSelection,
@@ -57,8 +65,89 @@ export const useSvgInteractionHandler = (config: SvgInteractionConfig) => {
             const svgDoc = (e.target as HTMLObjectElement).contentDocument;
             if (!svgDoc) return;
 
-            // Hover listener
-            svgDoc.addEventListener('mousemove', (event) => {
+            // Set initial cursor style on the SVG root
+            if (svgDoc.documentElement) {
+                svgDoc.documentElement.style.cursor = 'grab';
+            }
+
+            let hasDragged = false;
+
+            const onMouseDown = (event: MouseEvent) => {
+                // If drawer is currently open, completely block map panning/dragging
+                if (isDrawerOpenRef?.current) {
+                    return;
+                }
+
+                // Only handle primary (left) mouse button
+                if (event.button !== 0) return;
+
+                const wrapper = mapRef.current?.querySelector('.react-transform-component') as HTMLElement | null;
+                const overlay = mapRef.current?.querySelector('[data-pan-overlay]') as HTMLElement | null;
+
+                if (!wrapper || !overlay) return;
+
+                const target = event.target as SVGElement | null;
+                const isStallTarget =
+                    target?.tagName?.toLowerCase() === 'rect' &&
+                    Boolean(target.closest('[data-cell-id]'));
+
+                // In bulk edit mode, clicking a stall cell should immediately toggle selection without triggering map pan/drag
+                if (isBulkEditModeRef.current && isStallTarget) {
+                    hasDragged = false;
+                    return;
+                }
+
+                hasDragged = false;
+                const startX = event.screenX;
+                const startY = event.screenY;
+
+                const onGlobalMouseMove = (moveEvt: MouseEvent) => {
+                    // Only activate pan and drag overlay once the cursor has genuinely moved beyond threshold
+                    if (!hasDragged && Math.hypot(moveEvt.screenX - startX, moveEvt.screenY - startY) > 8) {
+                        hasDragged = true;
+                        if (setHoveredCellId) setHoveredCellId(null);
+
+                        // Enable overlay so subsequent mousemove/mouseup go directly to react-zoom-pan-pinch wrapper
+                        overlay.style.pointerEvents = 'auto';
+                        if (svgDoc.documentElement) {
+                            svgDoc.documentElement.style.cursor = 'grabbing';
+                        }
+
+                        // Dispatch mousedown to wrapper to start native pan
+                        const syntheticDown = new MouseEvent('mousedown', {
+                            bubbles: true,
+                            cancelable: true,
+                            clientX: moveEvt.clientX,
+                            clientY: moveEvt.clientY,
+                            screenX: moveEvt.screenX,
+                            screenY: moveEvt.screenY,
+                            button: 0,
+                            buttons: 1,
+                        });
+                        wrapper.dispatchEvent(syntheticDown);
+                    }
+                };
+
+                const onGlobalMouseUp = () => {
+                    overlay.style.pointerEvents = 'none';
+                    if (svgDoc.documentElement) {
+                        svgDoc.documentElement.style.cursor = 'grab';
+                    }
+                    window.removeEventListener('mousemove', onGlobalMouseMove);
+                    window.removeEventListener('mouseup', onGlobalMouseUp);
+                };
+
+                window.addEventListener('mousemove', onGlobalMouseMove);
+                window.addEventListener('mouseup', onGlobalMouseUp);
+            };
+
+            const onMouseMove = (event: MouseEvent) => {
+                if (isDrawerOpenRef?.current) {
+                    if (setHoveredCellId) setHoveredCellId(null);
+                    return;
+                }
+
+                // Hover listener when moving mouse over stalls
                 const target = event.target as SVGElement;
                 if (target.tagName.toLowerCase() !== 'rect') {
                     if (setHoveredCellId) setHoveredCellId(null);
@@ -113,7 +202,10 @@ export const useSvgInteractionHandler = (config: SvgInteractionConfig) => {
                         });
                     }
                 }
-            });
+            };
+
+            svgDoc.addEventListener('mousedown', onMouseDown);
+            svgDoc.addEventListener('mousemove', onMouseMove);
 
             svgDoc.addEventListener('mouseleave', () => {
                 if (setHoveredCellId) setHoveredCellId(null);
@@ -121,6 +213,14 @@ export const useSvgInteractionHandler = (config: SvgInteractionConfig) => {
 
             // Click listener — strictly restrict interaction to <rect> shapes
             svgDoc.addEventListener('click', async (event) => {
+                // If user was dragging / panning, suppress the click event
+                if (hasDragged) {
+                    event.stopPropagation();
+                    event.preventDefault();
+                    hasDragged = false;
+                    return;
+                }
+
                 event.stopPropagation();
 
                 const target = event.target as SVGElement;
@@ -156,16 +256,15 @@ export const useSvgInteractionHandler = (config: SvgInteractionConfig) => {
                     return;
                 }
 
-                const svgObject = mapRef.current?.querySelector('object');
-                const objectRect = svgObject?.getBoundingClientRect();
-                const stallRect = cellElement.getBoundingClientRect();
-                const mapRect = mapRef.current?.getBoundingClientRect();
-
-                if (objectRect && mapRect) {
+                // Compute exact SVG coordinate marker position matching contentStyle coordinate space
+                try {
+                    const bbox = rect.getBBox();
                     setMarkerPos({
-                        x: stallRect.left + stallRect.width / 2,
-                        y: stallRect.top,
+                        x: bbox.x + bbox.width / 2,
+                        y: bbox.y,
                     });
+                } catch (e) {
+                    console.warn('Could not get stall bbox for marker:', e);
                 }
 
                 setSelectedStall(svgCellId);
@@ -262,6 +361,7 @@ export const useSvgInteractionHandler = (config: SvgInteractionConfig) => {
             svgElementsRef,
             setHoveredCellId,
             setHoverPosition,
+            transformRef,
         ],
     );
 

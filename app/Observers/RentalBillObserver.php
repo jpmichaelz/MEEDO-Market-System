@@ -3,6 +3,7 @@
 namespace App\Observers;
 
 use App\Models\RentalBill;
+use App\Services\Cache\ReferenceDataCacheService;
 use App\Services\NavigationBadgeService;
 
 class RentalBillObserver
@@ -13,6 +14,7 @@ class RentalBillObserver
     public function saved(RentalBill $rentalBill): void
     {
         $this->clearBadgeCache();
+        app(ReferenceDataCacheService::class)->clearStallMapping();
     }
 
     /**
@@ -21,6 +23,7 @@ class RentalBillObserver
     public function deleted(RentalBill $rentalBill): void
     {
         $this->clearBadgeCache();
+        app(ReferenceDataCacheService::class)->clearStallMapping();
     }
 
     /**
@@ -29,6 +32,7 @@ class RentalBillObserver
     public function restored(RentalBill $rentalBill): void
     {
         $this->clearBadgeCache();
+        app(ReferenceDataCacheService::class)->clearStallMapping();
     }
 
     /**

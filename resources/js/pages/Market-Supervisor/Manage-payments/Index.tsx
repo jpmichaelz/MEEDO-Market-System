@@ -114,17 +114,17 @@ export default function ManagePayments() {
                 <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
                     {/* Main unified container – everything list-related */}
                     <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-sm dark:shadow-xl overflow-hidden transition-colors duration-300 w-full min-w-0">
-                        {/* Header Section - Responsive padding and sizing */}
-                        <div className="relative border-b border-blue-500/20 dark:border-blue-400/30 bg-blue-50/40 dark:bg-blue-900/10 px-3 sm:px-3.5 py-2 sm:py-2.5 backdrop-blur-xl transition-colors duration-300">
+                        {/* Header Section - Refined neutral surface matching Manage Vendors / Rental Applications */}
+                        <div className="relative border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 px-3 sm:px-3.5 py-2 sm:py-2.5 transition-colors duration-300">
                             <div className="relative flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                                 {/* Title + Subtext */}
                                 <div className="flex flex-col">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <h1 className="text-base sm:text-lg font-bold tracking-tight text-blue-900 dark:text-blue-100 transition-colors duration-300">
+                                        <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 transition-colors duration-300">
                                             Payment Management
                                         </h1>
 
-                                        <span className="rounded-md border border-blue-600/30 bg-blue-600/15 px-2 py-0.5 text-[11px] font-semibold text-blue-800 dark:border-blue-400/40 dark:bg-blue-400/20 dark:text-blue-300 transition-colors duration-300">
+                                        <span className="rounded-md border border-blue-200/80 bg-blue-50/90 px-2 py-0.5 text-[11px] font-semibold text-blue-700 dark:border-blue-800/60 dark:bg-blue-950/50 dark:text-blue-300 transition-colors duration-300">
                                             {sortedVendors.length}{' '}
                                             {sortedVendors.length === 1
                                                 ? 'Vendor'
@@ -133,9 +133,8 @@ export default function ManagePayments() {
                                         </span>
                                     </div>
 
-                                    <p className="mt-0.5 text-[11px] sm:text-xs font-medium text-blue-700/80 dark:text-blue-300/80 transition-colors duration-300">
-                                        Track vendor stall payment statuses,
-                                        ratings, and billing records.
+                                    <p className="mt-0.5 text-[11px] sm:text-xs font-normal text-slate-500 dark:text-slate-400 transition-colors duration-300">
+                                        Track vendor stall payment statuses, ratings, and billing records.
                                     </p>
                                 </div>
                             </div>

@@ -142,7 +142,7 @@ function VendorStallsPage() {
                     </div>
 
                     {/* Vendor Profile Header Card */}
-                    <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#161B26] p-4 sm:p-5 shadow-xs transition-colors duration-300">
+                    <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#161B26] p-4 sm:p-5 shadow-sm transition-colors duration-300">
                         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                             <div className="flex items-start sm:items-center gap-3.5 min-w-0">
                                 <Avatar className="h-12 w-12 sm:h-14 sm:w-14 border border-slate-200 dark:border-slate-700 shrink-0">
@@ -190,7 +190,7 @@ function VendorStallsPage() {
                     </div>
 
                     {/* Active Stalls Container (Same as Vendor Payment History) */}
-                    <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-gradient-to-b from-slate-50/80 via-white to-slate-50/80 dark:from-[#111827] dark:via-[#0e1422] dark:to-[#111827] shadow-xs dark:shadow-2xl overflow-hidden p-3 sm:p-4 transition-colors duration-300">
+                    <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-gradient-to-b from-slate-50/80 via-white to-slate-50/80 dark:from-[#111827] dark:via-[#0e1422] dark:to-[#111827] shadow-sm dark:shadow-2xl overflow-hidden p-3 sm:p-4 transition-colors duration-300">
                         <div className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 border border-blue-200 dark:border-blue-700/30 rounded-xl p-3 sm:p-4 mb-3 sm:mb-4">
                             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                 <div>

@@ -1,7 +1,6 @@
 import { AlertCircle, CheckCircle2, Users } from 'lucide-react';
 import React from 'react';
 
-import { SUMMARY_CARD_THEMES } from '@/consts/color';
 import type { vendor } from './type';
 
 interface VendorSummaryCardsProps {

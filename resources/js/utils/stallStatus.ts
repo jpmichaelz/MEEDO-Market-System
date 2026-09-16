@@ -24,6 +24,8 @@ export const ESTABLISHMENT_MAPS = {
     public_gymnasium: '/FloorPlanMaps/Public_Gymnasium_Floor_Plan2.svg',
     lambago_cafe_barangay_6: '/FloorPlanMaps/Lambago_Cafe_BG6.svg',
     public_market: '/FloorPlanMaps/Untitled Diagram-Page-22.svg',
+    bus_terminal: '/FloorPlanMaps/BusTerminal.svg',
+    lambago_cafe_barangay_3: '/FloorPlanMaps/Lambago_Cafe_BG3.svg',
 } as const;
 
 /**
@@ -33,8 +35,10 @@ export const ESTABLISHMENT_MAPS = {
  */
 export const ESTABLISHMENT_SVG_DIMENSIONS: Record<string, { width: number; height: number }> = {
     public_gymnasium: { width: 2062, height: 944 },
-    lambago_cafe_barangay_6: { width: 2062, height: 944 }, // update if different
+    lambago_cafe_barangay_6: { width: 1358, height: 480 },
+    lambago_cafe_barangay_3: { width: 1048, height: 295 },
     public_market: { width: 15066, height: 6056 },
+    bus_terminal: { width: 1380, height: 1380 },
 };
 
 /**
@@ -44,6 +48,10 @@ export const getStallStatusSvg = (
     status: string,
     isOccupied: boolean,
 ): string => {
+    if (status === 'missed_payments') {
+        return STALL_STATUS.missed_payments;
+    }
+
     if (isOccupied) {
         return STALL_STATUS.occupied;
     }

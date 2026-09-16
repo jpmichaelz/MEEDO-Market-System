@@ -22,7 +22,12 @@ class ViewUsersController extends Controller
         }
 
         // Start with base query
-        $query = User::with(['vendor', 'staff'])->whereIn('role', [UserRole::VENDOR, UserRole::SUPERVISOR, UserRole::REVENUE_CLERK_COLLECTOR]);
+        $query = User::with(['vendor', 'staff'])->whereIn('role', [
+            UserRole::VENDOR,
+            UserRole::SUPERVISOR,
+            UserRole::REVENUE_CLERK_COLLECTOR,
+            UserRole::HEAD,
+        ]);
 
         // Apply search filter
         if ($request->search) {

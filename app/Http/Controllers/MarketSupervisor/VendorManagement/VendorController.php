@@ -4,6 +4,7 @@ namespace App\Http\Controllers\MarketSupervisor\VendorManagement;
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Models\Staff;
 use App\Models\User;
 use App\Notifications\VendorRejectedAlert;
 use Illuminate\Contracts\Database\Query\Expression;
@@ -323,7 +324,7 @@ class VendorController extends Controller
 
         // Use database transaction to ensure data consistency
         try {
-            DB::transaction(function () use ($vendor, $request) {
+            DB::transaction(function () use ($vendor, $request, $auth) {
                 // Update vendor status and rejection reason
                 if ($vendor->vendor) {
                     $vendor->vendor->update([
@@ -332,9 +333,14 @@ class VendorController extends Controller
                     ]);
                 }
 
-                // Delete the letter of intent record to allow re-upload
+                // Update letter of intent status to rejected instead of hard-deleting
                 if ($vendor->vendor && $vendor->vendor->letterOfIntent) {
-                    $vendor->vendor->letterOfIntent()->delete();
+                    $staff = Staff::where('user_id', $auth->user_id)->first();
+                    $vendor->vendor->letterOfIntent->update([
+                        'approval_status' => 'rejected',
+                        'reviewed_by' => $staff?->staff_id,
+                        'review_date' => now(),
+                    ]);
                 }
 
                 // Send database notification to vendor about rejection

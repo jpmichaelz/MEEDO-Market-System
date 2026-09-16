@@ -5,11 +5,7 @@ import {
     getNextStallNumber,
     getStallNumberPrefix,
 } from '@/consts/establishments';
-import type {
-    BulkAssignStallsFormData,
-    Section,
-    Stall,
-} from '../types';
+import type { BulkAssignStallsFormData, Section, Stall } from '../types';
 
 interface AssignStallsModalProps {
     isOpen: boolean;
@@ -46,7 +42,9 @@ export default function AssignStallsModal({
 
     const defaultSectionId = useMemo(() => {
         if (!isPublicMarket) return null;
-        return sections.length > 0 ? sections[0].section_id : getAutoSectionId('public_market');
+        return sections.length > 0
+            ? sections[0].section_id
+            : getAutoSectionId('public_market');
     }, [isPublicMarket, sections]);
 
     const [selectedSectionId, setSelectedSectionId] = useState<number | null>(
@@ -57,7 +55,21 @@ export default function AssignStallsModal({
     );
     const [startNumber, setStartNumber] = useState<number>(1);
     const [rentalRate, setRentalRate] = useState<number>(0);
-    const [status, setStatus] = useState<'available' | 'maintenance'>('available');
+    const [status, setStatus] = useState<'available' | 'maintenance'>(
+        'available',
+    );
+
+    // Reset section selection when modal opens so we always use a valid section from the live prop
+    useEffect(() => {
+        if (!isOpen) return;
+        if (isPublicMarket) {
+            const validSection =
+                sections.length > 0 ? sections[0].section_id : null;
+            setSelectedSectionId(validSection);
+        } else {
+            setSelectedSectionId(null);
+        }
+    }, [isOpen, isPublicMarket, sections]);
 
     // Recalculate prefix and next starting number when modal opens or establishment/section changes
     useEffect(() => {
@@ -78,7 +90,13 @@ export default function AssignStallsModal({
         const match = nextSuggested.match(/(\d+)$/);
         const nextNum = match ? parseInt(match[1], 10) : 1;
         setStartNumber(nextNum);
-    }, [isOpen, effectiveEstablishment, selectedSectionId, isPublicMarket, stallMap]);
+    }, [
+        isOpen,
+        effectiveEstablishment,
+        selectedSectionId,
+        isPublicMarket,
+        stallMap,
+    ]);
 
     const handleSectionChange = (sectionId: number | null) => {
         setSelectedSectionId(sectionId);
@@ -213,13 +231,16 @@ export default function AssignStallsModal({
                     {isPublicMarket && (
                         <div className="p-3.5 bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-xl">
                             <label className="block text-xs font-bold uppercase tracking-wider text-blue-900 dark:text-blue-200 mb-1.5">
-                                Market Section <span className="text-red-500">*</span>
+                                Market Section{' '}
+                                <span className="text-red-500">*</span>
                             </label>
                             <select
                                 value={selectedSectionId ?? ''}
                                 onChange={(e) =>
                                     handleSectionChange(
-                                        e.target.value ? Number(e.target.value) : null,
+                                        e.target.value
+                                            ? Number(e.target.value)
+                                            : null,
                                     )
                                 }
                                 className="w-full px-3 py-2 text-sm bg-white dark:bg-gray-800 border border-blue-300 dark:border-blue-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none dark:text-white cursor-pointer"
@@ -238,7 +259,8 @@ export default function AssignStallsModal({
                                 ))}
                             </select>
                             <p className="text-[11px] text-blue-700 dark:text-blue-300 mt-1">
-                                Note: In Public Market, stall numbers (e.g. MARKET-1) are scoped by section.
+                                Note: In Public Market, stall numbers (e.g.
+                                MARKET-1) are scoped by section.
                             </p>
                         </div>
                     )}
@@ -252,7 +274,9 @@ export default function AssignStallsModal({
                             <input
                                 type="text"
                                 value={customPrefix}
-                                onChange={(e) => handlePrefixChange(e.target.value)}
+                                onChange={(e) =>
+                                    handlePrefixChange(e.target.value)
+                                }
                                 placeholder="e.g. GYM-, MARKET-, TERMINAL-"
                                 className="w-full px-3 py-2 text-sm bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none dark:text-white font-mono"
                                 required
@@ -267,7 +291,12 @@ export default function AssignStallsModal({
                                 min={1}
                                 value={startNumber}
                                 onChange={(e) =>
-                                    setStartNumber(Math.max(1, parseInt(e.target.value, 10) || 1))
+                                    setStartNumber(
+                                        Math.max(
+                                            1,
+                                            parseInt(e.target.value, 10) || 1,
+                                        ),
+                                    )
                                 }
                                 className="w-full px-3 py-2 text-sm bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none dark:text-white font-mono"
                                 required
@@ -292,7 +321,10 @@ export default function AssignStallsModal({
                                     value={rentalRate}
                                     onChange={(e) =>
                                         setRentalRate(
-                                            Math.max(0, parseFloat(e.target.value) || 0),
+                                            Math.max(
+                                                0,
+                                                parseFloat(e.target.value) || 0,
+                                            ),
                                         )
                                     }
                                     className="w-full pl-7 pr-3 py-2 text-sm bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none dark:text-white font-mono"
@@ -309,13 +341,19 @@ export default function AssignStallsModal({
                                 value={status}
                                 onChange={(e) =>
                                     setStatus(
-                                        e.target.value as 'available' | 'maintenance',
+                                        e.target.value as
+                                            | 'available'
+                                            | 'maintenance',
                                     )
                                 }
                                 className="w-full px-3 py-2 text-sm bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none dark:text-white cursor-pointer"
                             >
-                                <option value="available">Available (Ready to Rent)</option>
-                                <option value="maintenance">Under Maintenance</option>
+                                <option value="available">
+                                    Available (Ready to Rent)
+                                </option>
+                                <option value="maintenance">
+                                    Under Maintenance
+                                </option>
                             </select>
                         </div>
                     </div>
@@ -338,14 +376,16 @@ export default function AssignStallsModal({
                                 >
                                     <div className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
                                         <span className="w-4 text-[10px] font-mono text-gray-400">
-                                             #{idx + 1}
+                                            #{idx + 1}
                                         </span>
                                         <span className="font-mono text-[11px] truncate max-w-[90px]">
                                             {item.svg_cell_id}
                                         </span>
                                     </div>
                                     <div className="flex items-center gap-1">
-                                        <span className="text-gray-400 font-bold">➔</span>
+                                        <span className="text-gray-400 font-bold">
+                                            ➔
+                                        </span>
                                         <span className="font-bold text-blue-600 dark:text-blue-400 font-mono">
                                             {item.stall_number}
                                         </span>

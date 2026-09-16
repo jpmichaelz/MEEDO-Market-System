@@ -384,7 +384,7 @@ function QRCodeScanner() {
                     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[340px_1fr]">
                         {/* LEFT COLUMN: Controls & Header Panel */}
                         <div className="space-y-4">
-                            <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-gray-800 dark:bg-[#11141F] space-y-4">
+                            <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-[#11141F] space-y-4">
                                 <div className="flex items-center gap-3">
                                     <div className="p-3 rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/40 shrink-0">
                                         <QrCode className="h-6 w-6" />

@@ -29,14 +29,16 @@ export default function Drawer({ isOpen, onClose, children }: DrawerProps) {
 
     return (
         <>
-            {/* Overlay Backdrop */}
+            {/* Overlay Backdrop - transparent on desktop so map and stall stay visible */}
             <div
-                className={`fixed inset-0 bg-slate-950/40 z-[9998] transition-opacity duration-300 ease-out motion-reduce:transition-none ${
+                className={`fixed inset-0 bg-slate-950/30 sm:bg-transparent z-[9998] transition-opacity duration-300 ease-out motion-reduce:transition-none ${
                     isOpen
                         ? 'opacity-100 pointer-events-auto'
                         : 'opacity-0 pointer-events-none'
                 }`}
                 onClick={onClose}
+                onMouseDown={(e) => e.stopPropagation()}
+                onTouchStart={(e) => e.stopPropagation()}
                 aria-hidden="true"
             />
 
@@ -58,6 +60,9 @@ export default function Drawer({ isOpen, onClose, children }: DrawerProps) {
                     will-change-transform
                     ${isOpen ? 'translate-x-0' : 'translate-x-full pointer-events-none'}
                 `}
+                onMouseDown={(e) => e.stopPropagation()}
+                onTouchStart={(e) => e.stopPropagation()}
+                onWheel={(e) => e.stopPropagation()}
             >
                 {isOpen ? children : cachedChildren}
             </div>

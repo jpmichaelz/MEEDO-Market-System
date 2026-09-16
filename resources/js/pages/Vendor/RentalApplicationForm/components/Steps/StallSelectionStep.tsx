@@ -1,3 +1,4 @@
+import { ESTABLISHMENT_MAPS } from '@/utils/stallStatus';
 import axios from 'axios';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -5,7 +6,6 @@ import {
     TransformWrapper,
     useControls,
 } from 'react-zoom-pan-pinch';
-import { ESTABLISHMENT_MAPS } from '@/utils/stallStatus';
 import { useMapHandlers } from '../../handlers/useMapHandlers';
 import type { Stall } from '../../types';
 import EstablishmentFilter from '../map/EstablishmentFilter';
@@ -283,12 +283,16 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
                                     {currentlySelectedStallObj && (
                                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                                             <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse"></span>
-                                            Stall {currentlySelectedStallObj.stall_number || selectedStall} Selected
+                                            Stall{' '}
+                                            {currentlySelectedStallObj.stall_number ||
+                                                selectedStall}{' '}
+                                            Selected
                                         </span>
                                     )}
                                 </div>
                                 <p className="text-[11px] sm:text-xs text-gray-600 dark:text-gray-400 mt-0.5 leading-snug">
-                                    Filter by establishment and tap an available stall on the floor plan
+                                    Filter by establishment and tap an available
+                                    stall on the floor plan
                                 </p>
                             </div>
                         </div>
@@ -339,9 +343,11 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
                     className="h-[52vh] sm:h-[58vh] md:h-[62vh] min-h-[340px] sm:min-h-[460px] max-h-[720px] p-1.5 sm:p-2 relative overflow-hidden bg-slate-100 dark:bg-gray-900/90 rounded-b-xl border-t border-gray-200/70 dark:border-gray-800/70"
                 >
                     <TransformWrapper
+                        key={currentMapUrl}
                         minScale={0.3}
                         maxScale={3.5}
                         initialScale={0.8}
+                        centerOnInit={true}
                         wheel={{ step: 0.12 }}
                         doubleClick={{ disabled: true }}
                         panning={{ velocityDisabled: true }}
@@ -396,10 +402,15 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
                                 </span>
                             </div>
                             <h4 className="text-sm sm:text-base font-bold text-gray-900 dark:text-white truncate">
-                                Stall {currentlySelectedStallObj.stall_number || selectedStall}
-                                {currentlySelectedStallObj.rental_rate !== undefined && (
+                                Stall{' '}
+                                {currentlySelectedStallObj.stall_number ||
+                                    selectedStall}
+                                {currentlySelectedStallObj.rental_rate !==
+                                    undefined && (
                                     <span className="ml-2 text-xs sm:text-sm font-semibold text-emerald-600 dark:text-emerald-400">
-                                        (₱{currentlySelectedStallObj.rental_rate?.toLocaleString()}/mo)
+                                        (₱
+                                        {currentlySelectedStallObj.rental_rate?.toLocaleString()}
+                                        /mo)
                                     </span>
                                 )}
                             </h4>

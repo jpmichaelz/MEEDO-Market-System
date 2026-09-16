@@ -23,14 +23,14 @@ class MaintenanceTicketController extends Controller
      */
     public function index(Request $request): Response
     {
-        $ticketsQuery = MaintenanceTicket::with([
+        $tickets = MaintenanceTicket::with([
             'vendor.user',
             'stall.establishment',
             'stall.section',
             'assignedStaff',
         ])
-            ->filter($request->only(['status', 'priority', 'issue_type', 'search']))
-            ->latest();
+            ->latest()
+            ->get();
 
         $countsRow = MaintenanceTicket::query()
             ->selectRaw('
@@ -51,12 +51,20 @@ class MaintenanceTicketController extends Controller
         ];
 
         return Inertia::render('Market-Supervisor/Maintenance/Index', [
-            'tickets' => fn () => $ticketsQuery->paginate(15)->withQueryString(),
+            'tickets' => [
+                'data' => $tickets,
+                'total' => $tickets->count(),
+            ],
             'counts' => $counts,
             'staffList' => fn () => Staff::where('employment_status', 'active')
                 ->select('staff_id', 'first_name', 'last_name', 'position', 'contact_number')
                 ->get(),
-            'filters' => $request->only(['status', 'priority', 'issue_type', 'search']),
+            'filters' => [
+                'status' => 'all',
+                'priority' => 'all',
+                'issue_type' => 'all',
+                'search' => '',
+            ],
         ]);
     }
 

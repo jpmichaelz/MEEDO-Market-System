@@ -20,6 +20,24 @@ class BulkAssignStallsRequest extends FormRequest
     }
 
     /**
+     * Coerce section_id to integer or null before validation.
+     */
+    protected function prepareForValidation(): void
+    {
+        $sectionId = $this->input('section_id');
+
+        \Log::info('BulkAssignStalls prepareForValidation', [
+            'raw_section_id' => $sectionId,
+            'type' => gettype($sectionId),
+            'establishment' => $this->input('establishment'),
+        ]);
+
+        $this->merge([
+            'section_id' => ($sectionId !== null && $sectionId !== '') ? (int) $sectionId : null,
+        ]);
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
@@ -31,7 +49,7 @@ class BulkAssignStallsRequest extends FormRequest
             'cells' => ['required', 'array', 'min:1'],
             'cells.*.svg_cell_id' => ['required', 'string', 'max:255'],
             'cells.*.stall_number' => ['required', 'string', 'max:200'],
-            'section_id' => ['nullable', 'exists:sections,section_id', 'required_if:establishment,public_market'],
+            'section_id' => ['nullable', 'integer', 'required_if:establishment,public_market', 'exists:sections,section_id'],
             'rental_rate' => ['required', 'numeric', 'min:0'],
             'status' => ['sometimes', 'string', 'in:available,maintenance'],
         ];
@@ -46,6 +64,7 @@ class BulkAssignStallsRequest extends FormRequest
             'cells.required' => 'At least one stall shape must be selected for assignment.',
             'cells.min' => 'At least one stall shape must be selected for assignment.',
             'section_id.required_if' => 'A section is required when assigning stalls in the Public Market.',
+            'section_id.exists' => 'The selected section does not exist.',
             'rental_rate.required' => 'A rental rate must be specified.',
         ];
     }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\UserRole;
 use App\Models\LetterOfIntent;
 use App\Models\User;
 use App\Models\Vendor;
@@ -13,7 +14,7 @@ beforeEach(function () {
     Storage::fake('public');
 
     $this->vendorUser = User::factory()->create([
-        'role' => 'vendor',
+        'role' => UserRole::VENDOR,
     ]);
 
     $this->vendor = Vendor::factory()->create([
@@ -32,7 +33,7 @@ test('unapproved vendor can view pending approval page', function () {
         'approval_status' => 'pending',
     ]);
 
-    $response = $this->actingAs($this->vendorUser)->get(route('vendor.pending-approval'));
+    $response = $this->actingAs($this->vendorUser->fresh())->get(route('vendor.pending-approval'));
 
     $response->assertSuccessful()
         ->assertInertia(fn ($page) => $page
@@ -52,7 +53,7 @@ test('vendor can retrieve LOI status via JSON endpoint', function () {
         'approval_status' => 'pending',
     ]);
 
-    $response = $this->actingAs($this->vendorUser)->getJson(route('vendor.letter-of-intent.status'));
+    $response = $this->actingAs($this->vendorUser->fresh())->getJson(route('vendor.letter-of-intent.status'));
 
     $response->assertSuccessful()
         ->assertJson([
@@ -80,7 +81,7 @@ test('pending vendor can cancel their pending LOI submission', function () {
         'approval_status' => 'pending',
     ]);
 
-    $response = $this->actingAs($this->vendorUser)->deleteJson(route('vendor.letter-of-intent.cancel'));
+    $response = $this->actingAs($this->vendorUser->fresh())->deleteJson(route('vendor.letter-of-intent.cancel'));
 
     $response->assertSuccessful()
         ->assertJson([
@@ -105,7 +106,7 @@ test('vendor can clear cancelled LOI for resubmission', function () {
         'approval_status' => 'cancelled',
     ]);
 
-    $response = $this->actingAs($this->vendorUser)->postJson(route('vendor.letter-of-intent.resubmit'));
+    $response = $this->actingAs($this->vendorUser->fresh())->postJson(route('vendor.letter-of-intent.resubmit'));
 
     $response->assertSuccessful()
         ->assertJson([
@@ -121,9 +122,9 @@ test('vendor can clear cancelled LOI for resubmission', function () {
 test('vendor can upload new LOI image', function () {
     $file = UploadedFile::fake()->image('my_new_loi.jpg', 600, 800);
 
-    $response = $this->actingAs($this->vendorUser)->postJson(route('vendor.letter-of-intent.upload'), [
+    $response = $this->actingAs($this->vendorUser->fresh())->post(route('vendor.letter-of-intent.upload'), [
         'file' => $file,
-    ]);
+    ], ['Accept' => 'application/json']);
 
     $response->assertSuccessful()
         ->assertJson([

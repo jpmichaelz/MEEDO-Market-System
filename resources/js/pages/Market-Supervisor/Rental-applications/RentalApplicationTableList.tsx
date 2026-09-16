@@ -1,5 +1,11 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { AlertCircle, Eye, Loader2, MessageSquareText, XCircle } from 'lucide-react';
+import {
+    AlertCircle,
+    Eye,
+    Loader2,
+    MessageSquareText,
+    XCircle,
+} from 'lucide-react';
 import React from 'react';
 
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -123,13 +129,20 @@ export default function RentalApplicationTableList({
                     <span>{formatFilipinoTime(String(value))}</span>
                     {app.rejection_reason &&
                         (app.application_status === 'rejected' ||
-                            app.application_status === 'cancelled') && (() => {
-                            const reasonLower = (app.rejection_reason || '').toLowerCase();
+                            app.application_status === 'cancelled') &&
+                        (() => {
+                            const reasonLower = (
+                                app.rejection_reason || ''
+                            ).toLowerCase();
                             const isUnselected =
-                                reasonLower.includes('another applicant was selected') ||
-                                reasonLower.includes('not selected');
+                                reasonLower.includes(
+                                    'another applicant was selected',
+                                ) || reasonLower.includes('not selected');
                             const isRaffle = reasonLower.includes('raffle');
-                            const isRevoked = app.application_status === 'cancelled' && !isUnselected && !isRaffle;
+                            const isRevoked =
+                                app.application_status === 'cancelled' &&
+                                !isUnselected &&
+                                !isRaffle;
 
                             const buttonLabel = isRaffle
                                 ? 'Raffle Result'
@@ -148,41 +161,41 @@ export default function RentalApplicationTableList({
                                     : 'Reason for Rejection';
 
                             return (
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <button
-                                        type="button"
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <button
+                                            type="button"
+                                            onClick={(e) => e.stopPropagation()}
+                                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 hover:bg-rose-100/90 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200/90 dark:border-rose-900/60 transition-all duration-150 shadow-2xs hover:shadow-xs cursor-pointer group"
+                                        >
+                                            <MessageSquareText className="w-3 h-3 text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform shrink-0" />
+                                            <span>{buttonLabel}</span>
+                                        </button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent
+                                        align="start"
+                                        side="top"
+                                        sideOffset={6}
+                                        className="w-72 sm:w-80 p-3.5 bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 shadow-xl rounded-xl z-50 text-slate-800 dark:text-slate-100"
                                         onClick={(e) => e.stopPropagation()}
-                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 hover:bg-rose-100/90 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200/90 dark:border-rose-900/60 transition-all duration-150 shadow-2xs hover:shadow-xs cursor-pointer group"
                                     >
-                                        <MessageSquareText className="w-3 h-3 text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform shrink-0" />
-                                        <span>{buttonLabel}</span>
-                                    </button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent
-                                    align="start"
-                                    side="top"
-                                    sideOffset={6}
-                                    className="w-72 sm:w-80 p-3.5 bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 shadow-xl rounded-xl z-50 text-slate-800 dark:text-slate-100"
-                                    onClick={(e) => e.stopPropagation()}
-                                >
-                                    <div className="flex items-start gap-2.5">
-                                        <div className="w-7 h-7 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
-                                            <AlertCircle className="w-4 h-4" />
+                                        <div className="flex items-start gap-2.5">
+                                            <div className="w-7 h-7 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
+                                                <AlertCircle className="w-4 h-4" />
+                                            </div>
+                                            <div className="flex-1 min-w-0 text-left">
+                                                <h4 className="text-xs font-bold text-rose-900 dark:text-rose-200 leading-tight">
+                                                    {dialogTitle}
+                                                </h4>
+                                                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
+                                                    {app.rejection_reason}
+                                                </p>
+                                            </div>
                                         </div>
-                                        <div className="flex-1 min-w-0 text-left">
-                                            <h4 className="text-xs font-bold text-rose-900 dark:text-rose-200 leading-tight">
-                                                {dialogTitle}
-                                            </h4>
-                                            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-                                                {app.rejection_reason}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                        );
-                    })()}
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                            );
+                        })()}
                 </div>
             ),
         },
@@ -376,56 +389,28 @@ export default function RentalApplicationTableList({
 
                 return app.stall?.stall_number ? (
                     <div className="flex flex-col items-center justify-center text-center gap-0.5">
-                        <span className="inline-flex items-center justify-center px-1.5 sm:px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200/50 dark:border-indigo-800/40 shadow-2xs">
+                        <span className="inline-flex items-center justify-center px-1.5 sm:px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200/50 dark:border-indigo-800/40 shadow-2xs whitespace-nowrap">
                             Stall #{app.stall.stall_number}
                         </span>
 
-                        <span className="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 truncate max-w-[80px] sm:max-w-[100px] md:max-w-[120px]">
+                        <span className="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 truncate max-w-[90px] sm:max-w-[110px]">
                             {getEstablishmentDisplay(
                                 app.stall?.establishment || '',
                             )}
                         </span>
                     </div>
                 ) : (
-                    <div className="flex items-center justify-center text-center">
-                        <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-medium bg-red-100 text-red-400 dark:bg-slate-800 dark:text-slate-400">
+                    <div className="flex flex-col items-center justify-center text-center gap-0.5">
+                        <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-medium bg-red-100 text-red-500 dark:bg-slate-800 dark:text-slate-400 whitespace-nowrap">
                             Unassigned
                         </span>
-                    </div>
-                );
-            },
-        },
-        {
-            accessorKey: 'establishment',
-            header: 'Establishment',
-            cell: ({ row }) => {
-                const app = row.original;
-                return (
-                    <div className="flex items-center gap-1.5">
-                        <div
-                            className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                                app.stall?.establishment === 'bus_terminal'
-                                    ? 'bg-blue-500'
-                                    : app.stall?.establishment ===
-                                        'public_market'
-                                      ? 'bg-green-500'
-                                      : app.stall?.establishment ===
-                                          'public_gymnasium'
-                                        ? 'bg-purple-500'
-                                        : app.stall?.establishment?.startsWith(
-                                                'lambago_cafe',
-                                            )
-                                          ? 'bg-amber-500'
-                                          : 'bg-gray-400'
-                            }`}
-                        />
-                        <span className="text-[10px] sm:text-[11px] md:text-xs font-medium text-slate-700 dark:text-slate-300 truncate max-w-[90px] sm:max-w-[110px] md:max-w-[130px]">
-                            {app.stall?.establishment
-                                ? getEstablishmentDisplay(
-                                      app.stall?.establishment,
-                                  )
-                                : 'N/A'}
-                        </span>
+                        {app.stall?.establishment && (
+                            <span className="text-[9px] sm:text-[10px] text-slate-400 dark:text-slate-500 truncate max-w-[90px] sm:max-w-[110px]">
+                                {getEstablishmentDisplay(
+                                    app.stall.establishment,
+                                )}
+                            </span>
+                        )}
                     </div>
                 );
             },
@@ -472,10 +457,13 @@ export default function RentalApplicationTableList({
                     dotClass = 'bg-rose-500';
                     label = 'Rejected';
                 } else if (isCancelled) {
-                    const reasonLower = (app.rejection_reason || '').toLowerCase();
+                    const reasonLower = (
+                        app.rejection_reason || ''
+                    ).toLowerCase();
                     const isUnselected =
-                        reasonLower.includes('another applicant was selected') ||
-                        reasonLower.includes('not selected');
+                        reasonLower.includes(
+                            'another applicant was selected',
+                        ) || reasonLower.includes('not selected');
                     const isRevoked =
                         !isUnselected &&
                         !isRaffleLost &&
@@ -520,13 +508,20 @@ export default function RentalApplicationTableList({
 
                         {app.rejection_reason &&
                             (app.application_status === 'rejected' ||
-                                app.application_status === 'cancelled') && (() => {
-                                const reasonLower = (app.rejection_reason || '').toLowerCase();
+                                app.application_status === 'cancelled') &&
+                            (() => {
+                                const reasonLower = (
+                                    app.rejection_reason || ''
+                                ).toLowerCase();
                                 const isUnselected =
-                                    reasonLower.includes('another applicant was selected') ||
-                                    reasonLower.includes('not selected');
+                                    reasonLower.includes(
+                                        'another applicant was selected',
+                                    ) || reasonLower.includes('not selected');
                                 const isRaffle = reasonLower.includes('raffle');
-                                const isRevoked = app.application_status === 'cancelled' && !isUnselected && !isRaffle;
+                                const isRevoked =
+                                    app.application_status === 'cancelled' &&
+                                    !isUnselected &&
+                                    !isRaffle;
 
                                 const buttonLabel = isRaffle
                                     ? 'Raffle Result'
@@ -545,50 +540,52 @@ export default function RentalApplicationTableList({
                                         : 'Reason for Rejection';
 
                                 return (
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                        <button
-                                            type="button"
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <button
+                                                type="button"
+                                                onClick={(e) =>
+                                                    e.stopPropagation()
+                                                }
+                                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 hover:bg-rose-100/90 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200/90 dark:border-rose-900/60 transition-all duration-150 shadow-2xs hover:shadow-xs cursor-pointer group"
+                                            >
+                                                <MessageSquareText className="w-3 h-3 text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform shrink-0" />
+                                                <span>{buttonLabel}</span>
+                                            </button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent
+                                            align="center"
+                                            side="top"
+                                            sideOffset={6}
+                                            className="w-72 sm:w-80 p-3.5 bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 shadow-xl rounded-xl z-50 text-slate-800 dark:text-slate-100"
                                             onClick={(e) => e.stopPropagation()}
-                                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 hover:bg-rose-100/90 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200/90 dark:border-rose-900/60 transition-all duration-150 shadow-2xs hover:shadow-xs cursor-pointer group"
                                         >
-                                            <MessageSquareText className="w-3 h-3 text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform shrink-0" />
-                                            <span>{buttonLabel}</span>
-                                        </button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent
-                                        align="center"
-                                        side="top"
-                                        sideOffset={6}
-                                        className="w-72 sm:w-80 p-3.5 bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 shadow-xl rounded-xl z-50 text-slate-800 dark:text-slate-100"
-                                        onClick={(e) => e.stopPropagation()}
-                                    >
-                                        <div className="flex items-start gap-2.5">
-                                            <div className="w-7 h-7 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
-                                                <AlertCircle className="w-4 h-4" />
-                                            </div>
-                                            <div className="flex-1 min-w-0 text-left">
-                                                <h4 className="text-xs font-bold text-rose-900 dark:text-rose-200 leading-tight">
-                                                    {dialogTitle}
-                                                </h4>
-                                                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-                                                    {app.rejection_reason}
-                                                </p>
-                                                <div className="mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-400 dark:text-slate-500 font-mono">
-                                                    App #APP-
-                                                    {String(
-                                                        app.application_id,
-                                                    ).padStart(4, '0')}
-                                                    {app.stall?.stall_number
-                                                        ? ` • Stall #${app.stall.stall_number}`
-                                                        : ''}
+                                            <div className="flex items-start gap-2.5">
+                                                <div className="w-7 h-7 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
+                                                    <AlertCircle className="w-4 h-4" />
+                                                </div>
+                                                <div className="flex-1 min-w-0 text-left">
+                                                    <h4 className="text-xs font-bold text-rose-900 dark:text-rose-200 leading-tight">
+                                                        {dialogTitle}
+                                                    </h4>
+                                                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
+                                                        {app.rejection_reason}
+                                                    </p>
+                                                    <div className="mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-400 dark:text-slate-500 font-mono">
+                                                        App #APP-
+                                                        {String(
+                                                            app.application_id,
+                                                        ).padStart(4, '0')}
+                                                        {app.stall?.stall_number
+                                                            ? ` • Stall #${app.stall.stall_number}`
+                                                            : ''}
+                                                    </div>
                                                 </div>
                                             </div>
-                                        </div>
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
-                            );
-                        })()}
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                );
+                            })()}
                     </div>
                 );
             },
@@ -636,11 +633,14 @@ export default function RentalApplicationTableList({
                     textClass = 'text-rose-700 dark:text-rose-300';
                     label = 'Rejected';
                 } else if (isCancelled) {
-                    const reasonLower = (app.rejection_reason || '').toLowerCase();
+                    const reasonLower = (
+                        app.rejection_reason || ''
+                    ).toLowerCase();
                     const isRaffleLost = reasonLower.includes('raffle');
                     const isUnselected =
-                        reasonLower.includes('another applicant was selected') ||
-                        reasonLower.includes('not selected');
+                        reasonLower.includes(
+                            'another applicant was selected',
+                        ) || reasonLower.includes('not selected');
                     const isRevoked =
                         !isUnselected &&
                         !isRaffleLost &&
@@ -713,9 +713,13 @@ export default function RentalApplicationTableList({
                                     {isProcessing
                                         ? 'Synchronizing status with server...'
                                         : isCancelled
-                                          ? (app.rejection_reason ? `Revoked / Cancelled: ${app.rejection_reason} (Vendor must re-apply)` : 'Cancelled / Lost in raffle - Cannot toggle approval')
+                                          ? app.rejection_reason
+                                              ? `Revoked / Cancelled: ${app.rejection_reason} (Vendor must re-apply)`
+                                              : 'Cancelled / Lost in raffle - Cannot toggle approval'
                                           : isRejected
-                                            ? (app.rejection_reason ? `Rejected: ${app.rejection_reason}` : 'Rejected - Cannot toggle approval')
+                                            ? app.rejection_reason
+                                                ? `Rejected: ${app.rejection_reason}`
+                                                : 'Rejected - Cannot toggle approval'
                                             : hasConflict
                                               ? 'Conflicting application - Must be resolved via raffle'
                                               : isUnderReview
@@ -897,4 +901,3 @@ export default function RentalApplicationTableList({
         </div>
     );
 }
-

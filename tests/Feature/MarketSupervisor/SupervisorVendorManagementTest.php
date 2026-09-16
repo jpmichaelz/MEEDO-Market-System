@@ -110,6 +110,8 @@ test('market supervisor can reject vendor LOI with reason', function () {
     $this->vendor->refresh();
     expect($this->vendor->approval_status)->toBe('rejected');
     expect($this->vendor->rejection_reason)->toBe('Signatures missing on page 2.');
+    expect($loi->fresh()->approval_status)->toBe('rejected');
+    expect($loi->fresh()->reviewed_by)->toBe($this->staff->staff_id);
 
     Notification::assertSentTo($this->vendorUser, VendorRejectedAlert::class);
 });

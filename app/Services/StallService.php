@@ -9,6 +9,7 @@ use App\Models\Stall;
 use App\Models\StallRental;
 use App\Models\Vendor;
 use App\Services\Cache\ReferenceDataCacheService;
+use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -41,6 +42,7 @@ class StallService
             ->pluck('stall_id');
 
         $latestApplicationByStallId = collect();
+        $activeRentalsByStallId = collect();
         $activeRentalsByVendorId = collect();
 
         if ($occupiedStallIds->isNotEmpty()) {
@@ -60,18 +62,32 @@ class StallService
                 ->filter()
                 ->values();
 
+            $rentalsWithBillsQuery = fn () => StallRental::query()
+                ->whereIn('rental_status', ['active', 'pending'])
+                ->with([
+                    'rentalBills' => function ($q) {
+                        $q->whereIn('status', ['pending', 'overdue', 'partial'])
+                            ->select('bill_id', 'rental_id', 'billing_month', 'due_date', 'amount_due', 'amount_paid', 'status');
+                    },
+                ])
+                ->orderByDesc('rental_id');
+
+            $activeRentalsByStallId = (clone $rentalsWithBillsQuery())
+                ->whereIn('stall_id', $occupiedStallIds)
+                ->get(['rental_id', 'stall_id', 'vendor_id', 'start_date', 'end_date', 'monthly_rent', 'rental_status', 'payment_status'])
+                ->unique('stall_id')
+                ->keyBy('stall_id');
+
             if ($vendorIds->isNotEmpty()) {
-                $activeRentalsByVendorId = StallRental::query()
+                $activeRentalsByVendorId = (clone $rentalsWithBillsQuery())
                     ->whereIn('vendor_id', $vendorIds)
-                    ->where('rental_status', 'active')
-                    ->orderByDesc('rental_id')
-                    ->get(['rental_id', 'vendor_id', 'start_date', 'end_date', 'monthly_rent'])
+                    ->get(['rental_id', 'stall_id', 'vendor_id', 'start_date', 'end_date', 'monthly_rent', 'rental_status', 'payment_status'])
                     ->unique('vendor_id')
                     ->keyBy('vendor_id');
             }
         }
 
-        return $stalls->map(function (Stall $stall) use ($latestApplicationByStallId, $activeRentalsByVendorId) {
+        return $stalls->map(function (Stall $stall) use ($latestApplicationByStallId, $activeRentalsByStallId, $activeRentalsByVendorId) {
             if ($latestApplicationByStallId->has($stall->stall_id)) {
                 $stall->setRelation(
                     'rentalApplications',
@@ -81,7 +97,7 @@ class StallService
                 $stall->setRelation('rentalApplications', collect());
             }
 
-            return $this->formatStallData($stall, $activeRentalsByVendorId);
+            return $this->formatStallData($stall, $activeRentalsByStallId, $activeRentalsByVendorId);
         });
     }
 
@@ -234,7 +250,7 @@ class StallService
                     $stall->setRelation('establishment', $targetEstablishment);
                 }
 
-                $updatedStalls->push($this->formatStallData($stall, $activeRentalsByVendorId));
+                $updatedStalls->push($this->formatStallData($stall, null, $activeRentalsByVendorId));
             }
 
             DB::commit();
@@ -359,30 +375,84 @@ class StallService
     /**
      * Format stall data for API responses.
      *
+     * @param  Collection<int|string, StallRental>|null  $activeRentalsByStallId
      * @param  Collection<int|string, StallRental>|null  $activeRentalsByVendorId
      */
-    private function formatStallData(Stall $stall, ?Collection $activeRentalsByVendorId = null): array
-    {
+    private function formatStallData(
+        Stall $stall,
+        ?Collection $activeRentalsByStallId = null,
+        ?Collection $activeRentalsByVendorId = null
+    ): array {
         if (! $stall->relationLoaded('establishment') || ! $stall->relationLoaded('rentalApplications')) {
             $stall->load(['rentalApplications.vendor', 'establishment']);
         }
 
         $vendor = null;
         $vendorUserId = null;
+        $stallRental = null;
 
         if ($stall->status === 'occupied' || $stall->status === 'reserved') {
             $rentalApplication = $stall->rentalApplications->first();
             if ($rentalApplication && $rentalApplication->vendor) {
-                $stallRental = $activeRentalsByVendorId?->get($rentalApplication->vendor->vendor_id);
+                $stallRental = $activeRentalsByStallId?->get($stall->stall_id)
+                    ?? $activeRentalsByVendorId?->get($rentalApplication->vendor->vendor_id);
+
                 $vendor = $this->formatVendorData($rentalApplication->vendor, $stallRental);
                 $vendorUserId = $rentalApplication->vendor->user_id;
             }
         }
 
+        $rawStatus = $stall->status;
+        $displayStatus = $stall->status;
+        $paymentStatus = 'up_to_date';
+        $outstandingBalance = 0.0;
+        $overdueBalance = 0.0;
+        $daysOverdue = 0;
+        $rentalId = $stallRental?->rental_id;
+
+        if ($stallRental) {
+            $outstandingBalance = (float) $stallRental->calculateOutstandingBalance();
+
+            $today = now()->toDateString();
+            $overdueBills = $stallRental->rentalBills->filter(function ($bill) use ($today) {
+                return $bill->status === 'overdue' || ($bill->due_date && $bill->due_date->toDateString() < $today);
+            });
+
+            if ($overdueBills->isNotEmpty()) {
+                $overdueBalance = (float) $overdueBills->sum(fn ($b) => (float) ($b->amount_due - $b->amount_paid));
+
+                $oldestDueDate = $overdueBills->min(fn ($b) => $b->due_date?->toDateString());
+                if ($oldestDueDate) {
+                    $daysOverdue = (int) Carbon::parse($oldestDueDate)->diffInDays(now());
+                }
+
+                if ($overdueBalance > 0) {
+                    $paymentStatus = 'overdue';
+                    if ($stall->status === 'occupied') {
+                        $displayStatus = 'missed_payments';
+                    }
+                }
+            } elseif ($stall->status === 'reserved' && $stallRental->rental_status === 'pending') {
+                $paymentStatus = $stallRental->hasSecurityDepositPaid() ? 'paid' : 'pending_deposit';
+            } elseif ($outstandingBalance > 0) {
+                $paymentStatus = 'pending';
+            } else {
+                $paymentStatus = 'paid';
+            }
+        } elseif ($stall->status === 'reserved') {
+            $paymentStatus = 'pending_deposit';
+        }
+
         return [
             'id' => $stall->stall_id,
             'stall_number' => $stall->stall_number,
-            'status' => $stall->status,
+            'status' => $displayStatus,
+            'raw_status' => $rawStatus,
+            'payment_status' => $paymentStatus,
+            'outstanding_balance' => $outstandingBalance,
+            'overdue_balance' => $overdueBalance,
+            'days_overdue' => $daysOverdue,
+            'rental_id' => $rentalId,
             'vendor' => $vendor,
             'vendor_user_id' => $vendorUserId,
             'rental_rate' => $stall->rental_rate,

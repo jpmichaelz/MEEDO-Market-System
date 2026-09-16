@@ -27,10 +27,10 @@ class ReferenceDataObserver
 
             if ($model instanceof Establishment) {
                 $service->clear('establishments');
-                Log::info('Establishment cache cleared', ['id' => $model->id]);
+                Log::info('Establishment cache cleared', ['id' => $model->getKey()]);
             } elseif ($model instanceof Section) {
                 $service->clear('sections');
-                Log::info('Section cache cleared', ['id' => $model->id]);
+                Log::info('Section cache cleared', ['id' => $model->getKey()]);
             }
         } catch (\Exception $e) {
             Log::error('Failed to clear reference data cache', [

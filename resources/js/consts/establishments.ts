@@ -10,9 +10,29 @@ export const STALL_NUMBER_PREFIXES: Record<string, string> = {
     bus_terminal: 'TERMINAL-',
 };
 
+/** User-friendly display names for establishments */
+export const ESTABLISHMENT_DISPLAY_NAMES: Record<string, string> = {
+    public_gymnasium: 'Public Gymnasium',
+    lambago_cafe_barangay_6: 'Lambago Cafe (Brgy 6)',
+    lambago_cafe_barangay_3: 'Lambago Cafe (Brgy 3)',
+    lambago_cafe: 'Lambago Cafe',
+    public_market: 'Public Market',
+    bus_terminal: 'Bus Terminal',
+};
+
+/** Get display name for an establishment */
+export const getEstablishmentDisplayName = (establishment: string): string => {
+    return (
+        ESTABLISHMENT_DISPLAY_NAMES[establishment] ||
+        establishment
+            .replace(/_/g, ' ')
+            .replace(/\b\w/g, (l) => l.toUpperCase())
+    );
+};
+
 /** Default section IDs by establishment */
 export const AUTO_SECTION_IDS: Record<string, number | null> = {
-    public_market: 14,
+    public_market: null, // Section is chosen dynamically from available sections
     public_gymnasium: null,
     bus_terminal: null,
     lambago_cafe_barangay_6: null,

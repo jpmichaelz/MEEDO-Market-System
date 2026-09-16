@@ -50,9 +50,15 @@ class StoreRentalApplicationController extends Controller
                 Log::info('✅ Found vendor: '.$vendor->vendor_id.' for user: '.$user->username);
 
                 // Blacklist check: Check if vendor has prior contract termination for non_payment or violation
+                // (excludes initial reservation expiry like deposit_expired)
                 $hasBlacklistTermination = StallRental::where('vendor_id', $vendor->vendor_id)
                     ->where('rental_status', 'terminated')
                     ->whereIn('termination_reason', ['non_payment', 'violation'])
+                    ->where(function ($query) {
+                        // Tenancy was active or had an actual occupancy start date/contract
+                        $query->whereNotNull('occupancy_start_date')
+                            ->orWhere('record_source', '!=', 'online_application');
+                    })
                     ->exists();
 
                 if ($hasBlacklistTermination) {

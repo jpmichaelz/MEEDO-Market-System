@@ -104,7 +104,7 @@ export const sidebarMenuGroups: Record<string, MenuGroup[]> = {
             label: 'Finance & Operations',
             items: [
                 {
-                    label: 'Payments History',
+                    label: 'Manage Payments',
                     href: marketSupervisorRoutes.payment.index().url,
                     icon: PhilippinePeso,
                     badgeKey: 'paymentTransactions',
@@ -125,7 +125,11 @@ export const sidebarMenuGroups: Record<string, MenuGroup[]> = {
         {
             label: 'Overview',
             items: [
-                { label: 'Dashboard', href: headDashboard().url, icon: LayoutGrid },
+                {
+                    label: 'Dashboard',
+                    href: headDashboard().url,
+                    icon: LayoutGrid,
+                },
                 {
                     label: 'Manage Users',
                     href: manageUsers().url,
@@ -140,8 +144,9 @@ export const sidebarMenuGroups: Record<string, MenuGroup[]> = {
                         },
                         {
                             label: 'Supervisor',
-                            href: manageUsers({ query: { role: 'market_supervisor' } })
-                                .url,
+                            href: manageUsers({
+                                query: { role: 'market_supervisor' },
+                            }).url,
                             icon: Shield,
                         },
                         {
@@ -153,7 +158,8 @@ export const sidebarMenuGroups: Record<string, MenuGroup[]> = {
                         },
                         {
                             label: 'Vendor',
-                            href: manageUsers({ query: { role: 'vendor' } }).url,
+                            href: manageUsers({ query: { role: 'vendor' } })
+                                .url,
                             icon: Store,
                         },
                         {
@@ -163,7 +169,11 @@ export const sidebarMenuGroups: Record<string, MenuGroup[]> = {
                         },
                     ],
                 },
-                { label: 'Reports & Analytics', href: '/head/reports', icon: FileText },
+                {
+                    label: 'Reports & Analytics',
+                    href: '/head/reports',
+                    icon: FileText,
+                },
             ],
         },
     ],
@@ -172,8 +182,16 @@ export const sidebarMenuGroups: Record<string, MenuGroup[]> = {
         {
             label: 'Overview',
             items: [
-                { label: 'Dashboard', href: vendorDashboard().url, icon: LayoutGrid },
-                { label: 'My Stall', href: '/vendor/mystall', icon: ShoppingCart },
+                {
+                    label: 'Dashboard',
+                    href: vendorDashboard().url,
+                    icon: LayoutGrid,
+                },
+                {
+                    label: 'My Stall',
+                    href: '/vendor/mystall',
+                    icon: ShoppingCart,
+                },
             ],
         },
     ],
@@ -182,7 +200,11 @@ export const sidebarMenuGroups: Record<string, MenuGroup[]> = {
         {
             label: 'Overview',
             items: [
-                { label: 'Dashboard', href: rccDashboard().url, icon: LayoutGrid },
+                {
+                    label: 'Dashboard',
+                    href: rccDashboard().url,
+                    icon: LayoutGrid,
+                },
             ],
         },
         {

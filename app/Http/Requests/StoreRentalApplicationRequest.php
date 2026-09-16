@@ -90,6 +90,10 @@ class StoreRentalApplicationRequest extends FormRequest
             $hasBlacklistTermination = StallRental::where('vendor_id', $vendor->vendor_id)
                 ->where('rental_status', 'terminated')
                 ->whereIn('termination_reason', ['non_payment', 'violation'])
+                ->where(function ($query) {
+                    $query->whereNotNull('occupancy_start_date')
+                        ->orWhere('record_source', '!=', 'online_application');
+                })
                 ->exists();
 
             if ($hasBlacklistTermination) {

@@ -99,7 +99,10 @@ export default function StallDrawer({
         );
     }
 
-    const isOccupied = stall.status === 'occupied';
+    const isOccupied =
+        stall.status === 'occupied' ||
+        stall.status === 'missed_payments' ||
+        (stall as any).raw_status === 'occupied';
     const vendorDetails = stall.vendor ?? null;
     const qrCodeUrl = vendorDetails?.qr_code
         ? `/storage/qrcodes/${vendorDetails.qr_code}`
@@ -144,24 +147,28 @@ export default function StallDrawer({
 
                             {/* Status Badge */}
                             <span
-                                className={`text-xs bg-blue-500 font-semibold px-2 py-1 rounded-full shadow-sm
+                                className={`text-xs font-semibold px-2 py-1 rounded-full shadow-xs
                     ${
                         !stall?.id
                             ? 'bg-gray-400 text-white'
-                            : stall.status === 'occupied'
-                              ? 'bg-red-500 text-white'
-                              : stall.status === 'reserved'
-                                ? 'bg-yellow-500 text-white'
-                                : 'bg-green-500 text-white'
+                            : stall.status === 'missed_payments'
+                              ? 'bg-amber-600 text-white'
+                              : stall.status === 'occupied'
+                                ? 'bg-red-500 text-white'
+                                : stall.status === 'reserved'
+                                  ? 'bg-yellow-500 text-white'
+                                  : 'bg-green-500 text-white'
                     }`}
                             >
                                 {!stall?.id
                                     ? 'Not Assigned'
-                                    : stall.status === 'occupied'
-                                      ? 'Occupied'
-                                      : stall.status === 'reserved'
-                                        ? 'Reserved'
-                                        : 'Available'}
+                                    : stall.status === 'missed_payments'
+                                      ? 'Missed Payments'
+                                      : stall.status === 'occupied'
+                                        ? 'Occupied'
+                                        : stall.status === 'reserved'
+                                          ? 'Reserved'
+                                          : 'Available'}
                             </span>
                         </h2>
 
@@ -222,14 +229,17 @@ export default function StallDrawer({
                                     ? 'bg-green-100 text-green-700 border border-green-300'
                                     : stall.status === 'occupied'
                                       ? 'bg-red-100 text-red-700 border border-red-300'
-                                      : stall.status === 'reserved'
-                                        ? 'bg-amber-100 text-amber-700 border border-amber-300'
-                                        : 'bg-gray-200 text-gray-700 border border-gray-300'
+                                      : stall.status === 'missed_payments'
+                                        ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                                        : stall.status === 'reserved'
+                                          ? 'bg-amber-100 text-amber-700 border border-amber-300'
+                                          : 'bg-gray-200 text-gray-700 border border-gray-300'
                             }`}
                         >
                             {stall.status === 'available' && 'Available'}
-                            {stall.status === 'occupied' && 'Occupied'}
-                            {stall.status === 'reserved' && 'Reserved'}
+                            {stall.status === 'occupied' && 'Occupied (Good Standing)'}
+                            {stall.status === 'missed_payments' && 'Delinquent / Missed Payments'}
+                            {stall.status === 'reserved' && 'Reserved (Pending Deposit)'}
                             {stall.status === 'maintenance' && 'Maintenance'}
                         </span>
                     </div>
@@ -341,6 +351,117 @@ export default function StallDrawer({
                             </div>
                         </div>
 
+                        {/* Payment Health & Dues Card */}
+                        <div
+                            className={`overflow-hidden rounded-lg border ${
+                                stall.status === 'missed_payments' || stall.payment_status === 'overdue'
+                                    ? 'border-amber-300 bg-amber-50/50 dark:border-amber-700/60 dark:bg-amber-950/20'
+                                    : stall.status === 'reserved' || stall.payment_status === 'pending_deposit'
+                                      ? 'border-yellow-300 bg-yellow-50/50 dark:border-yellow-700/60 dark:bg-yellow-950/20'
+                                      : 'border-emerald-200 bg-emerald-50/40 dark:border-emerald-800/60 dark:bg-emerald-950/20'
+                            }`}
+                        >
+                            <div
+                                className={`flex items-center justify-between border-b px-3 py-2 ${
+                                    stall.status === 'missed_payments' || stall.payment_status === 'overdue'
+                                        ? 'border-amber-200 bg-amber-100/60 dark:border-amber-900/40 dark:bg-amber-900/30 text-amber-900 dark:text-amber-200'
+                                        : stall.status === 'reserved' || stall.payment_status === 'pending_deposit'
+                                          ? 'border-yellow-200 bg-yellow-100/60 dark:border-yellow-900/40 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200'
+                                          : 'border-emerald-100 bg-emerald-100/60 dark:border-emerald-900/40 dark:bg-emerald-900/30 text-emerald-900 dark:text-emerald-200'
+                                }`}
+                            >
+                                <p className="text-[11px] font-bold uppercase tracking-wider">
+                                    Rental Payment Health
+                                </p>
+                                <span
+                                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                        stall.status === 'missed_payments' || stall.payment_status === 'overdue'
+                                            ? 'bg-amber-600 text-white shadow-xs'
+                                            : stall.status === 'reserved' || stall.payment_status === 'pending_deposit'
+                                              ? 'bg-amber-500 text-white'
+                                              : 'bg-emerald-600 text-white'
+                                    }`}
+                                >
+                                    <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                                    {stall.status === 'missed_payments' || stall.payment_status === 'overdue'
+                                        ? 'Delinquent / Overdue'
+                                        : stall.status === 'reserved' || stall.payment_status === 'pending_deposit'
+                                          ? 'Pending Deposit'
+                                          : 'Good Standing / Paid'}
+                                </span>
+                            </div>
+
+                            <div className="p-3 space-y-2.5">
+                                {stall.status === 'missed_payments' || stall.payment_status === 'overdue' ? (
+                                    <>
+                                        <div className="flex items-baseline justify-between">
+                                            <span className="text-xs font-semibold text-amber-900 dark:text-amber-200">
+                                                Overdue Balance:
+                                            </span>
+                                            <span className="text-base font-extrabold text-red-600 dark:text-red-400">
+                                                ₱
+                                                {Number(
+                                                    stall.overdue_balance || 0,
+                                                ).toLocaleString('en-PH', {
+                                                    minimumFractionDigits: 2,
+                                                })}
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center justify-between text-xs text-gray-600 dark:text-gray-300">
+                                            <span>Elapsed Time:</span>
+                                            <span className="font-semibold text-amber-800 dark:text-amber-300">
+                                                {stall.days_overdue || 0} days past due
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 pt-1 border-t border-amber-200/60 dark:border-amber-800/40">
+                                            <span>Total Outstanding Dues:</span>
+                                            <span className="font-medium">
+                                                ₱
+                                                {Number(
+                                                    stall.outstanding_balance || 0,
+                                                ).toLocaleString('en-PH', {
+                                                    minimumFractionDigits: 2,
+                                                })}
+                                            </span>
+                                        </div>
+                                    </>
+                                ) : stall.status === 'reserved' || stall.payment_status === 'pending_deposit' ? (
+                                    <>
+                                        <div className="flex items-baseline justify-between">
+                                            <span className="text-xs font-semibold text-amber-900 dark:text-amber-200">
+                                                Security Deposit Due:
+                                            </span>
+                                            <span className="text-base font-extrabold text-amber-600 dark:text-amber-400">
+                                                ₱
+                                                {Number(
+                                                    stall.rental_rate || 0,
+                                                ).toLocaleString('en-PH', {
+                                                    minimumFractionDigits: 2,
+                                                })}
+                                            </span>
+                                        </div>
+                                        <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                                            Requires 1-month advance deposit payment prior to contract activation.
+                                        </p>
+                                    </>
+                                ) : (
+                                    <>
+                                        <div className="flex items-baseline justify-between">
+                                            <span className="text-xs font-semibold text-emerald-900 dark:text-emerald-200">
+                                                Current Balance:
+                                            </span>
+                                            <span className="text-base font-extrabold text-emerald-600 dark:text-emerald-400">
+                                                ₱0.00
+                                            </span>
+                                        </div>
+                                        <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                                            All billed rent installments for this stall are settled and in good standing.
+                                        </p>
+                                    </>
+                                )}
+                            </div>
+                        </div>
+
                         <div className="grid grid-cols-2 gap-2">
                             <button
                                 onClick={() =>
@@ -356,7 +477,7 @@ export default function StallDrawer({
                                         },
                                     )
                                 }
-                                className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+                                className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 cursor-pointer shadow-xs"
                             >
                                 <svg
                                     className="w-4 h-4"
@@ -374,20 +495,29 @@ export default function StallDrawer({
                                 View Vendor
                             </button>
                             <button
-                                onClick={() =>
-                                    router.visit(
-                                        route(
-                                            'market-supervisor.payment.index',
-                                        ),
-                                        {
-                                            data: {
-                                                viewVendorId:
-                                                    stall.vendor_user_id,
+                                onClick={() => {
+                                    if (stall.rental_id) {
+                                        router.visit(
+                                            route(
+                                                'market-supervisor.payment.ledger',
+                                                stall.rental_id,
+                                            ),
+                                        );
+                                    } else {
+                                        router.visit(
+                                            route(
+                                                'market-supervisor.payment.index',
+                                            ),
+                                            {
+                                                data: {
+                                                    viewVendorId:
+                                                        stall.vendor_user_id,
+                                                },
                                             },
-                                        },
-                                    )
-                                }
-                                className="flex items-center justify-center gap-2 rounded-lg bg-green-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700"
+                                        );
+                                    }
+                                }}
+                                className="flex items-center justify-center gap-2 rounded-lg bg-green-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 cursor-pointer shadow-xs"
                             >
                                 <svg
                                     className="w-4 h-4"
@@ -402,7 +532,7 @@ export default function StallDrawer({
                                         d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"
                                     />
                                 </svg>
-                                Payment
+                                {stall.rental_id ? 'View Ledger' : 'Payment'}
                             </button>
                         </div>
                     </div>
@@ -545,9 +675,11 @@ export default function StallDrawer({
                         Edit Disabled -{' '}
                         {stall.status === 'occupied'
                             ? 'Occupied'
-                            : stall.status === 'reserved'
-                              ? 'Reserved'
-                              : 'Under Maintenance'}
+                            : stall.status === 'missed_payments'
+                              ? 'Missed Payments'
+                              : stall.status === 'reserved'
+                                ? 'Reserved'
+                                : 'Under Maintenance'}
                     </div>
                 )}
 

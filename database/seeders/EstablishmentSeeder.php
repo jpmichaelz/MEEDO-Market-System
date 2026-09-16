@@ -24,12 +24,15 @@ class EstablishmentSeeder extends Seeder
         ];
 
         foreach ($establishments as $establishment) {
-            DB::table('establishments')->insert($establishment + [
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+            DB::table('establishments')->updateOrInsert(
+                ['name' => $establishment['name']],
+                [
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]
+            );
         }
 
-        $this->command->info('✅ Created '.count($establishments).' establishments');
+        $this->command->info('✅ Seeded '.count($establishments).' establishments');
     }
 }

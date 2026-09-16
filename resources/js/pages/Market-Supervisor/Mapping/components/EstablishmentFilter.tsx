@@ -1,4 +1,5 @@
 import { Building2 } from 'lucide-react';
+import { getEstablishmentDisplayName } from '@/consts/establishments';
 
 interface EstablishmentFilterProps {
     selectedEstablishment: string;
@@ -26,9 +27,7 @@ export default function EstablishmentFilter({
                 <option value="all">All Establishments</option>
                 {availableEstablishments.map((establishment: string) => (
                     <option key={establishment} value={establishment}>
-                        {establishment
-                            .replace(/_/g, ' ')
-                            .replace(/\b\w/g, (l: string) => l.toUpperCase())}
+                        {getEstablishmentDisplayName(establishment)}
                     </option>
                 ))}
             </select>

@@ -23,17 +23,19 @@ import type {
 interface UseStallMappingProps {
     initialStalls: Stall[];
     currentEstablishment: string;
+    transformRef?: React.RefObject<any>;
 }
 
 export const useStallMapping = ({
     initialStalls,
     currentEstablishment,
+    transformRef,
 }: UseStallMappingProps) => {
     // Essential state
     const [selectedStall, setSelectedStall] = useState<string | null>(null);
     const [occupiedStalls, setOccupiedStalls] = useState<string[]>(() => {
         return initialStalls
-            .filter((s) => s.status === 'occupied')
+            .filter((s) => s.status === 'occupied' || s.status === 'missed_payments' || s.raw_status === 'occupied')
             .map((s) => s.svg_cell_id);
     });
     const [markerPos, setMarkerPos] = useState<MarkerPosition | null>(null);
@@ -98,7 +100,7 @@ export const useStallMapping = ({
         const newOccupied: string[] = [];
         initialStalls.forEach((stall) => {
             newMap.set(stall.svg_cell_id, stall);
-            if (stall.status === 'occupied') {
+            if (stall.status === 'occupied' || stall.status === 'missed_payments' || stall.raw_status === 'occupied') {
                 newOccupied.push(stall.svg_cell_id);
             }
         });
@@ -119,6 +121,7 @@ export const useStallMapping = ({
     // Ref mirrors to prevent stale closure in SVG handlers
     const stallMapRef = useRef<Map<string, Stall>>(stallMap);
     const occupiedSetRef = useRef<Set<string>>(occupiedSet);
+    const isDrawerOpenRef = useRef<boolean>(isDrawerOpen);
 
     useEffect(() => {
         stallMapRef.current = stallMap;
@@ -127,6 +130,14 @@ export const useStallMapping = ({
     useEffect(() => {
         occupiedSetRef.current = occupiedSet;
     }, [occupiedSet]);
+
+    useEffect(() => {
+        isDrawerOpenRef.current = isDrawerOpen;
+        const svgDoc = mapRef.current?.querySelector('object')?.contentDocument;
+        if (svgDoc?.documentElement) {
+            svgDoc.documentElement.style.cursor = isDrawerOpen ? 'default' : 'grab';
+        }
+    }, [isDrawerOpen, mapRef]);
 
     // Initialize visual handler
     const visualHandler = useVisualHandler();
@@ -250,6 +261,8 @@ export const useStallMapping = ({
             stallMap: stallMapRef,
             occupiedSet: occupiedSetRef,
             isBulkEditMode: isBulkEditModeRef,
+            isDrawerOpen: isDrawerOpenRef,
+            transformRef,
         },
         data: {
             currentEstablishment,

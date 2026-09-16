@@ -1,9 +1,17 @@
 // Shared types for Market Supervisor Mapping components
 
+export type StallStatus = 'available' | 'occupied' | 'reserved' | 'maintenance' | 'missed_payments';
+
 export interface Stall {
     id: number;
     stall_number: string;
-    status: 'available' | 'occupied' | 'reserved' | 'maintenance';
+    status: StallStatus;
+    raw_status?: 'available' | 'occupied' | 'reserved' | 'maintenance';
+    payment_status?: string;
+    outstanding_balance?: number;
+    overdue_balance?: number;
+    days_overdue?: number;
+    rental_id?: number | null;
     vendor?: VendorDetails | null;
     vendor_user_id?: number;
     rental_rate?: number;

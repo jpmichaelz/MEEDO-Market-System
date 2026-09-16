@@ -152,4 +152,3 @@ export const RentalApplicationSummaryCards: React.FC<
         </div>
     );
 };
-

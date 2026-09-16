@@ -1,9 +1,3 @@
-import 'swiper/css';
-import 'swiper/css/navigation';
-import 'swiper/css/pagination';
-import { Autoplay, Navigation, Pagination } from 'swiper/modules';
-import { Swiper, SwiperSlide } from 'swiper/react';
-
 export default function FeatureStall() {
     const sections = [
         {
@@ -98,152 +92,78 @@ export default function FeatureStall() {
             image: '/Images/FeaturedStallsImg/cafeteriaStall.jpg',
         },
     ];
+    // Duplicate sections to ensure seamless infinite looping without gaps
+    const marqueeSections = [...sections, ...sections];
+
     return (
-        <>
-            <style>{`
-                .swiper-pagination {
-                    bottom: -50px !important;
-                    top: auto !important;
-                    left: 50% !important;
-                    transform: translateX(-50%) !important;
-                }
-                .swiper-pagination-bullet {
-                    background: #cbd5e1 !important;
-                    opacity: 1 !important;
-                    width: 8px !important;
-                    height: 8px !important;
-                    margin: 0 4px !important;
-                    transition: all 0.3s ease !important;
-                }
-                .swiper-pagination-bullet-active {
-                    background: #2563eb !important;
-                    width: 28px !important;
-                    border-radius: 6px !important;
-                }
-            `}</style>
-            <section className="relative border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-950/50 py-16 lg:py-20 backdrop-blur-sm">
-                <div
-                    className="absolute inset-0 z-0 opacity-30"
-                    style={{
-                        backgroundImage: `url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='1' cy='1' r='1' fill='%2394a3b8'/%3E%3C/svg%3E")`,
-                    }}
-                />
-                <div className="relative z-10 mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
-                    <div className="mb-16 text-center">
-                        <span className="inline-block px-4 py-1.5 mb-4 text-xs font-bold tracking-widest text-blue-600 dark:text-blue-400 uppercase bg-blue-50 dark:bg-blue-950/60 border border-blue-200/50 dark:border-blue-800/50 rounded-full shadow-sm">
-                            Market Directory
-                        </span>
-                        <h2 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white sm:text-4xl">
-                            Featured{' '}
-                            <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-                                Market Sections
-                            </span>
-                        </h2>
-                        <div className="mt-4 mx-auto w-24 h-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full mb-6 shadow-sm" />
-                        <p className="max-w-2xl mx-auto text-lg leading-relaxed text-slate-600 dark:text-slate-300">
-                            Explore a diverse range of market sectors managed
-                            with
-                            <span className="font-semibold text-slate-900 dark:text-white">
-                                {' '}
-                                precision and efficiency{' '}
-                            </span>
-                            through the MEEDO digital ecosystem.
-                        </p>
-                    </div>
+        <section className="relative border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-950/50 py-16 lg:py-24 backdrop-blur-sm overflow-hidden">
+            {/* Background Pattern */}
+            <div
+                className="absolute inset-0 z-0 opacity-30 pointer-events-none"
+                style={{
+                    backgroundImage: `url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='1' cy='1' r='1' fill='%2394a3b8'/%3E%3C/svg%3E")`,
+                }}
+            />
 
-                    <div className="relative pb-16">
-                        <Swiper
-                            modules={[Navigation, Pagination, Autoplay]}
-                            spaceBetween={30}
-                            navigation={{
-                                prevEl: '.swiper-button-prev-custom',
-                                nextEl: '.swiper-button-next-custom',
-                            }}
-                            slidesPerView={3}
-                            pagination={{
-                                clickable: true,
-                                type: 'bullets',
-                            }}
-                            autoplay={{
-                                delay: 3500,
-                                disableOnInteraction: false,
-                            }}
-                            breakpoints={{
-                                0: { slidesPerView: 1 },
-                                640: { slidesPerView: 2 },
-                                1024: { slidesPerView: 3 },
-                            }}
-                            className="w-full"
+            <div className="relative z-10 mx-auto max-w-7xl px-6 sm:px-8 lg:px-12 mb-12 text-center">
+                <span className="inline-block px-4 py-1.5 mb-4 text-xs font-bold tracking-widest text-blue-600 dark:text-blue-400 uppercase bg-blue-50 dark:bg-blue-950/60 border border-blue-200/50 dark:border-blue-800/50 rounded-full shadow-sm">
+                    Market Directory
+                </span>
+                <h2 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+                    Featured{' '}
+                    <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                        Market Sections
+                    </span>
+                </h2>
+                <div className="mt-4 mx-auto w-24 h-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full mb-6 shadow-sm" />
+                <p className="max-w-2xl mx-auto text-lg leading-relaxed text-slate-600 dark:text-slate-300">
+                    Explore a diverse range of market sectors managed with{' '}
+                    <span className="font-semibold text-slate-900 dark:text-white">
+                        precision and efficiency
+                    </span>{' '}
+                    through the MEEDO digital ecosystem.
+                </p>
+            </div>
+
+            {/* Infinite Marquee Track with gradient fade edges */}
+            <div className="relative w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+                <div className="flex w-max gap-6 py-4 animate-marquee hover:[animation-play-state:paused]">
+                    {marqueeSections.map((section, idx) => (
+                        <div
+                            key={`${section.type}-${idx}`}
+                            className="group relative w-[300px] sm:w-[340px] flex-shrink-0 flex flex-col rounded-3xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:border-blue-500/40 overflow-hidden select-none cursor-pointer"
                         >
-                            {sections.map((section, i) => (
-                                <SwiperSlide key={i}>
-                                    <div className="group mx-1 flex h-full flex-col rounded-3xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:border-blue-500/40 overflow-hidden">
-                                        <div className="relative h-64 overflow-hidden">
-                                            <img
-                                                src={section.image}
-                                                alt={section.type}
-                                                loading="lazy"
-                                                decoding="async"
-                                                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                                            />
-                                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent" />
-                                            
-                                            <div className="absolute top-4 left-4">
-                                                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-600/90 text-white backdrop-blur-md shadow-md">
-                                                    {section.badge}
-                                                </span>
-                                            </div>
-
-                                            <div className="absolute bottom-0 left-0 right-0 p-5">
-                                                <h3 className="text-xl font-bold text-white tracking-tight">
-                                                    {section.type}
-                                                </h3>
-                                            </div>
-                                        </div>
-                                        <div className="p-5 flex-1 flex flex-col justify-between">
-                                            <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                                                {section.description}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </SwiperSlide>
-                            ))}
-                        </Swiper>
-
-                        {/* Custom Navigation Arrows */}
-                        <button className="swiper-button-prev-custom absolute top-1/2 left-2 z-10 -translate-y-1/2 rounded-full bg-white p-3 shadow-lg transition-all hover:scale-110 hover:bg-slate-100 md:-translate-x-12">
-                            <svg
-                                className="h-6 w-6 text-slate-700"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M15 19l-7-7 7-7"
+                            <div className="relative h-60 overflow-hidden">
+                                <img
+                                    src={section.image}
+                                    alt={section.type}
+                                    loading="lazy"
+                                    decoding="async"
+                                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                                 />
-                            </svg>
-                        </button>
-                        <button className="swiper-button-next-custom absolute top-1/2 right-2 z-10 -translate-y-1/2 rounded-full bg-white p-3 shadow-lg transition-all hover:scale-110 hover:bg-slate-100 md:translate-x-12">
-                            <svg
-                                className="h-6 w-6 text-slate-700"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M9 5l7 7-7 7"
-                                />
-                            </svg>
-                        </button>
-                    </div>
+                                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-transparent" />
+
+                                <div className="absolute top-4 left-4">
+                                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-600/90 text-white backdrop-blur-md shadow-md">
+                                        {section.badge}
+                                    </span>
+                                </div>
+
+                                <div className="absolute bottom-0 left-0 right-0 p-5">
+                                    <h3 className="text-xl font-bold text-white tracking-tight">
+                                        {section.type}
+                                    </h3>
+                                </div>
+                            </div>
+                            <div className="p-5 flex-1 flex flex-col justify-between">
+                                <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 line-clamp-3">
+                                    {section.description}
+                                </p>
+                            </div>
+                        </div>
+                    ))}
                 </div>
-            </section>
-        </>
+            </div>
+        </section>
     );
 }

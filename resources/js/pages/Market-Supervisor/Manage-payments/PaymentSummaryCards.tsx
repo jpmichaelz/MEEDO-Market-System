@@ -16,13 +16,9 @@ export const PaymentSummaryCards: React.FC<PaymentSummaryCardsProps> = ({
 }) => {
     const totalCount = vendors.length;
 
-    const goodCount = vendors.filter(
-        (v) => v.payer_rating === 'good',
-    ).length;
+    const goodCount = vendors.filter((v) => v.payer_rating === 'good').length;
 
-    const badCount = vendors.filter(
-        (v) => v.payer_rating === 'bad',
-    ).length;
+    const badCount = vendors.filter((v) => v.payer_rating === 'bad').length;
 
     const neutralCount = vendors.filter(
         (v) => v.payer_rating === 'neutral',
@@ -38,7 +34,8 @@ export const PaymentSummaryCards: React.FC<PaymentSummaryCardsProps> = ({
             bgColor:
                 'bg-blue-50/80 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/50',
             borderColor: 'border-blue-200 dark:border-blue-800/60',
-            activeBorder: 'border-blue-600 ring-2 ring-blue-500/30 dark:border-blue-400',
+            activeBorder:
+                'border-blue-600 ring-2 ring-blue-500/30 dark:border-blue-400',
             textColor: 'text-blue-900 dark:text-blue-200',
             iconColor: 'text-blue-700 dark:text-blue-300',
             badgeText: 'All active payers',
@@ -52,7 +49,8 @@ export const PaymentSummaryCards: React.FC<PaymentSummaryCardsProps> = ({
             bgColor:
                 'bg-emerald-50/80 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50',
             borderColor: 'border-emerald-200 dark:border-emerald-800/60',
-            activeBorder: 'border-emerald-600 ring-2 ring-emerald-500/30 dark:border-emerald-400',
+            activeBorder:
+                'border-emerald-600 ring-2 ring-emerald-500/30 dark:border-emerald-400',
             textColor: 'text-emerald-900 dark:text-emerald-200',
             iconColor: 'text-emerald-700 dark:text-emerald-300',
             badgeText: 'On-time payments',
@@ -66,7 +64,8 @@ export const PaymentSummaryCards: React.FC<PaymentSummaryCardsProps> = ({
             bgColor:
                 'bg-rose-50/80 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50',
             borderColor: 'border-rose-200 dark:border-rose-800/60',
-            activeBorder: 'border-rose-600 ring-2 ring-rose-500/30 dark:border-rose-400',
+            activeBorder:
+                'border-rose-600 ring-2 ring-rose-500/30 dark:border-rose-400',
             textColor: 'text-rose-900 dark:text-rose-200',
             iconColor: 'text-rose-700 dark:text-rose-300',
             badgeText: badCount > 0 ? 'Follow-up required' : 'All up to date',
@@ -81,7 +80,8 @@ export const PaymentSummaryCards: React.FC<PaymentSummaryCardsProps> = ({
             bgColor:
                 'bg-slate-50/80 dark:bg-slate-900/40 hover:bg-slate-100 dark:hover:bg-slate-800/50',
             borderColor: 'border-slate-200 dark:border-slate-800/60',
-            activeBorder: 'border-slate-600 ring-2 ring-slate-500/30 dark:border-slate-400',
+            activeBorder:
+                'border-slate-600 ring-2 ring-slate-500/30 dark:border-slate-400',
             textColor: 'text-slate-900 dark:text-slate-200',
             iconColor: 'text-slate-700 dark:text-slate-300',
             badgeText: 'Standard record',
@@ -134,7 +134,9 @@ export const PaymentSummaryCards: React.FC<PaymentSummaryCardsProps> = ({
                                         <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-amber-500"></span>
                                     </span>
                                 )}
-                                <span className="truncate">{card.badgeText}</span>
+                                <span className="truncate">
+                                    {card.badgeText}
+                                </span>
                             </span>
                         </div>
                     </button>

@@ -434,7 +434,10 @@ export default function DrawerForm({
                     stall
                         ? {
                               stall_number: stall.stall_number,
-                              status: stall.status,
+                              status:
+                                  stall.status === 'missed_payments'
+                                      ? 'occupied'
+                                      : stall.status,
                               rental_rate: stall.rental_rate || 0,
                               establishment: stall.establishment,
                               section_id: stall.section_id,

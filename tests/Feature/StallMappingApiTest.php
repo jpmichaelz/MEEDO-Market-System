@@ -3,12 +3,14 @@
 use App\Enums\RentalPaymentStatus;
 use App\Models\Establishment;
 use App\Models\RentalApplication;
+use App\Models\RentalBill;
 use App\Models\RentalPayment;
 use App\Models\Section;
 use App\Models\Stall;
 use App\Models\StallRental;
 use App\Models\User;
 use App\Models\Vendor;
+use App\Services\StallService;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
@@ -208,5 +210,145 @@ test('market supervisor can get vendor payment details efficiently via stall map
     $response->assertStatus(200)
         ->assertJsonPath('vendor_id', $vendor->vendor_id)
         ->assertJsonPath('reference_number', 'REF-12345')
-        ->assertJsonPath('vendor.first_name', 'Juan');
+        ->assertJsonPath('vendor.first_name', 'Juan')
+        ->assertJsonPath('rental_id', $rental->rental_id);
+});
+
+test('stall mapping service sets missed_payments status and overdue balance for delinquent rentals', function () {
+    $vendorUser = User::factory()->create(['role' => 'vendor']);
+    $vendor = Vendor::factory()->approved()->create([
+        'user_id' => $vendorUser->user_id,
+        'first_name' => 'Maria',
+        'last_name' => 'Santos',
+    ]);
+
+    $section = Section::factory()->create();
+    $establishment = Establishment::factory()->create();
+    $stall = Stall::factory()->create([
+        'section_id' => $section->section_id,
+        'establishment_id' => $establishment->id,
+        'status' => 'occupied',
+        'svg_cell_id' => 'cell-delinquent-1',
+    ]);
+
+    RentalApplication::create([
+        'vendor_id' => $vendor->vendor_id,
+        'stall_id' => $stall->stall_id,
+        'application_status' => 'approved',
+        'submitted_at' => now(),
+    ]);
+
+    $rental = StallRental::create([
+        'vendor_id' => $vendor->vendor_id,
+        'stall_id' => $stall->stall_id,
+        'start_date' => now()->subMonths(3),
+        'end_date' => now()->addMonths(9),
+        'rental_status' => 'active',
+        'monthly_rent' => 2000,
+        'total_amount' => 24000,
+    ]);
+
+    // Create an overdue bill
+    RentalBill::create([
+        'rental_id' => $rental->rental_id,
+        'bill_number' => 'BILL-OVERDUE-01',
+        'billing_month' => now()->subMonth()->startOfMonth(),
+        'due_date' => now()->subDays(10)->toDateString(),
+        'amount_due' => 2000.00,
+        'amount_paid' => 0.00,
+        'status' => 'overdue',
+    ]);
+
+    $stallService = app(StallService::class);
+    $mappingStalls = $stallService->getStallsForMapping();
+
+    $mappedStall = $mappingStalls->firstWhere('id', $stall->stall_id);
+
+    expect($mappedStall)->not->toBeNull();
+    expect($mappedStall['status'])->toBe('missed_payments');
+    expect($mappedStall['raw_status'])->toBe('occupied');
+    expect($mappedStall['payment_status'])->toBe('overdue');
+    expect((float) $mappedStall['overdue_balance'])->toBe(2000.0);
+    expect((float) $mappedStall['outstanding_balance'])->toBe(2000.0);
+    expect($mappedStall['days_overdue'])->toBeGreaterThanOrEqual(10);
+    expect($mappedStall['rental_id'])->toBe($rental->rental_id);
+});
+
+test('getVendorPayment filters by stall_id for multi-stall vendors', function () {
+    $supervisor = User::factory()->create(['role' => 'market_supervisor']);
+    actingAs($supervisor);
+
+    $vendorUser = User::factory()->create(['role' => 'vendor']);
+    $vendor = Vendor::factory()->approved()->create([
+        'user_id' => $vendorUser->user_id,
+    ]);
+
+    $section = Section::factory()->create();
+    $establishment = Establishment::factory()->create();
+
+    $stallA = Stall::factory()->create([
+        'section_id' => $section->section_id,
+        'establishment_id' => $establishment->id,
+        'status' => 'occupied',
+        'svg_cell_id' => 'cell-A',
+    ]);
+    $stallB = Stall::factory()->create([
+        'section_id' => $section->section_id,
+        'establishment_id' => $establishment->id,
+        'status' => 'occupied',
+        'svg_cell_id' => 'cell-B',
+    ]);
+
+    RentalApplication::create([
+        'vendor_id' => $vendor->vendor_id,
+        'stall_id' => $stallA->stall_id,
+        'application_status' => 'approved',
+        'submitted_at' => now(),
+    ]);
+    RentalApplication::create([
+        'vendor_id' => $vendor->vendor_id,
+        'stall_id' => $stallB->stall_id,
+        'application_status' => 'approved',
+        'submitted_at' => now(),
+    ]);
+
+    $rentalA = StallRental::create([
+        'vendor_id' => $vendor->vendor_id,
+        'stall_id' => $stallA->stall_id,
+        'start_date' => now()->subMonth(),
+        'end_date' => now()->addMonths(11),
+        'rental_status' => 'active',
+        'monthly_rent' => 1000,
+        'total_amount' => 12000,
+    ]);
+
+    $rentalB = StallRental::create([
+        'vendor_id' => $vendor->vendor_id,
+        'stall_id' => $stallB->stall_id,
+        'start_date' => now()->subMonth(),
+        'end_date' => now()->addMonths(11),
+        'rental_status' => 'active',
+        'monthly_rent' => 2500,
+        'total_amount' => 30000,
+    ]);
+
+    RentalPayment::create([
+        'rental_id' => $rentalB->rental_id,
+        'or_number' => 'REF-STALL-B',
+        'amount' => 2500.00,
+        'payment_method' => 'cash',
+        'status' => RentalPaymentStatus::COMPLETED,
+        'payment_date' => now(),
+    ]);
+
+    $response = get(route('market-supervisor.stall-mapping.vendor-payment', [
+        'userId' => $vendorUser->user_id,
+        'stall_id' => $stallB->stall_id,
+    ]));
+
+    $response->assertStatus(200)
+        ->assertJsonPath('rental_id', $rentalB->rental_id)
+        ->assertJsonPath('stall_id', $stallB->stall_id)
+        ->assertJsonPath('reference_number', 'REF-STALL-B')
+        ->assertJsonPath('amount', 2500);
 });

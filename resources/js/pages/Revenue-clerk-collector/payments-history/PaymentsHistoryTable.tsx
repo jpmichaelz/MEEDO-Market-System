@@ -1,7 +1,3 @@
-import { router } from '@inertiajs/react';
-import type { ColumnDef } from '@tanstack/react-table';
-import { Eye, Phone, Store } from 'lucide-react';
-import { useMemo } from 'react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/ui/data-table';
@@ -17,6 +13,10 @@ import {
     payerRowBg,
     ratingConfig,
 } from '@/consts/color';
+import { router } from '@inertiajs/react';
+import type { ColumnDef } from '@tanstack/react-table';
+import { Eye, Phone, Store } from 'lucide-react';
+import { useMemo } from 'react';
 import { PaymentsHistoryTableMobileCards } from './PaymentsHistoryTableMobileCards';
 import type { VendorPaymentRow } from './types';
 
@@ -85,7 +85,7 @@ export default function PaymentsHistoryTable({
                                 {vendor.last_name[0]}
                             </AvatarFallback>
                         </Avatar>
-                        <div className="min-w-0">
+                        <div className="min-w-0 ">
                             <span className="font-semibold text-sm text-slate-900 dark:text-slate-100 block whitespace-normal break-words leading-tight">
                                 {vendor.first_name} {vendor.last_name}
                             </span>
@@ -242,7 +242,7 @@ export default function PaymentsHistoryTable({
                 onSelectVendor={handleViewVendorStalls}
                 top3Ids={top3Ids}
             />
-            <div className="hidden lg:block bg-blue-50/70 dark:bg-blue-900/20 p-2 sm:p-2.5 md:p-3 overflow-x-auto">
+            <div className="hidden lg:block bg-blue-50/70 dark:bg-blue-900/20 p-2 sm:p-2.5 md:p-3 overflow-x-auto bg-white">
                 <DataTable
                     columns={columns}
                     data={vendors}

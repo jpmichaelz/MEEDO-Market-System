@@ -58,6 +58,7 @@ class User extends Authenticatable
      */
     protected $appends = [
         'email',
+        'full_name',
     ];
 
     /**
@@ -109,6 +110,44 @@ class User extends Authenticatable
         }
 
         return null;
+    }
+
+    public function getFullNameAttribute(): string
+    {
+        if ($this->relationLoaded('staff') && $this->staff) {
+            $name = trim("{$this->staff->first_name} {$this->staff->last_name}");
+            if ($name !== '') {
+                return $name;
+            }
+        }
+
+        if ($this->relationLoaded('vendor') && $this->vendor) {
+            $name = trim("{$this->vendor->first_name} {$this->vendor->last_name}");
+            if ($name !== '') {
+                return $name;
+            }
+        }
+
+        if ($this->staff) {
+            $name = trim("{$this->staff->first_name} {$this->staff->last_name}");
+            if ($name !== '') {
+                return $name;
+            }
+        }
+
+        if ($this->vendor) {
+            $name = trim("{$this->vendor->first_name} {$this->vendor->last_name}");
+            if ($name !== '') {
+                return $name;
+            }
+        }
+
+        return $this->username ?? 'User';
+    }
+
+    public function getNameAttribute(): string
+    {
+        return $this->full_name;
     }
 
     public function sendPasswordResetNotification($token)

@@ -142,12 +142,13 @@ export function EditUserModal({
                                     placeholder="Juan"
                                     className={cn(
                                         'h-9 pl-9 text-xs bg-white border-slate-200 focus:ring-1 focus:ring-blue-500/20 transition-all',
-                                        submitted &&
-                                            errors.first_name &&
-                                            'border-red-500 bg-red-50/50',
+                                        errors.first_name && 'border-red-500 bg-red-50/50',
                                     )}
                                 />
                             </div>
+                            {errors.first_name && (
+                                <p className="text-[11px] text-red-500 font-medium ml-1 mt-0.5">{errors.first_name}</p>
+                            )}
                         </div>
 
                         {/* Last Name */}
@@ -167,12 +168,18 @@ export function EditUserModal({
                                     id="last_name"
                                     value={data.last_name}
                                     onChange={(e) =>
-                                        setData('last_name', e.target.value)
-                                    }
+                                         setData('last_name', e.target.value)
+                                     }
                                     placeholder="Dela Cruz"
-                                    className="h-9 pl-9 text-xs bg-white border-slate-200"
+                                    className={cn(
+                                        'h-9 pl-9 text-xs bg-white border-slate-200',
+                                        errors.last_name && 'border-red-500 bg-red-50/30'
+                                    )}
                                 />
                             </div>
+                            {errors.last_name && (
+                                <p className="text-[11px] text-red-500 font-medium ml-1 mt-0.5">{errors.last_name}</p>
+                            )}
                         </div>
 
                         {/* Email */}
@@ -196,9 +203,15 @@ export function EditUserModal({
                                         setData('email', e.target.value)
                                     }
                                     placeholder="juan@example.com"
-                                    className="h-9 pl-9 text-xs bg-white border-slate-200"
+                                    className={cn(
+                                        'h-9 pl-9 text-xs bg-white border-slate-200',
+                                        errors.email && 'border-red-500 bg-red-50/30'
+                                    )}
                                 />
                             </div>
+                            {errors.email && (
+                                <p className="text-[11px] text-red-500 font-medium ml-1 mt-0.5">{errors.email}</p>
+                            )}
                         </div>
 
                         {/* Contact */}
@@ -224,9 +237,15 @@ export function EditUserModal({
                                         )
                                     }
                                     placeholder="09123456789"
-                                    className="h-9 pl-9 text-xs bg-white border-slate-200"
+                                    className={cn(
+                                        'h-9 pl-9 text-xs bg-white border-slate-200',
+                                        errors.contact_number && 'border-red-500 bg-red-50/30'
+                                    )}
                                 />
                             </div>
+                            {errors.contact_number && (
+                                <p className="text-[11px] text-red-500 font-medium ml-1 mt-0.5">{errors.contact_number}</p>
+                            )}
                         </div>
 
                         {/* Role Selection */}
@@ -243,14 +262,20 @@ export function EditUserModal({
                                 onChange={(e) =>
                                     setData('role', e.target.value)
                                 }
-                                className="flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 py-1 text-xs focus:ring-1 focus:ring-blue-500/20 outline-none transition-all"
+                                className={cn(
+                                    'flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 py-1 text-xs focus:ring-1 focus:ring-blue-500/20 outline-none transition-all',
+                                    errors.role && 'border-red-500 bg-red-50/30'
+                                )}
                             >
                                 {ROLE_OPTIONS.map((opt) => (
-                                    <option key={opt.value} value={opt.value}>
-                                        {opt.label}
-                                    </option>
+                                     <option key={opt.value} value={opt.value}>
+                                         {opt.label}
+                                     </option>
                                 ))}
                             </select>
+                            {errors.role && (
+                                <p className="text-[11px] text-red-500 font-medium ml-1 mt-0.5">{errors.role}</p>
+                            )}
                         </div>
 
                         {/* Password Fields */}
@@ -274,9 +299,15 @@ export function EditUserModal({
                                         setData('password', e.target.value)
                                     }
                                     placeholder="Leave empty to keep current"
-                                    className="h-9 pl-9 text-xs bg-white border-slate-200"
+                                    className={cn(
+                                        'h-9 pl-9 text-xs bg-white border-slate-200',
+                                        errors.password && 'border-red-500 bg-red-50/30'
+                                    )}
                                 />
                             </div>
+                            {errors.password && (
+                                <p className="text-[11px] text-red-500 font-medium ml-1 mt-0.5">{errors.password}</p>
+                            )}
                         </div>
 
                         <div className="space-y-1">

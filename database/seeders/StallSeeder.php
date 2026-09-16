@@ -53,11 +53,6 @@ class StallSeeder extends Seeder
             $establishmentMap[$establishment->name] = $establishment->id;
         }
 
-        // Clean existing stalls
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        DB::table('stalls')->truncate();
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
-
         $stallData = [];
 
         // Public Market stalls (distributed across sections: 20 per section = 120 stalls)
@@ -130,15 +125,24 @@ class StallSeeder extends Seeder
             }
         }
 
-        // Insert all stalls
+        // Seed stalls idempotently without truncating
         foreach ($stallData as $stall) {
-            DB::table('stalls')->insert($stall + [
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+            DB::table('stalls')->updateOrInsert(
+                [
+                    'establishment_id' => $stall['establishment_id'],
+                    'section_id' => $stall['section_id'],
+                    'stall_number' => $stall['stall_number'],
+                ],
+                [
+                    'rental_rate' => $stall['rental_rate'],
+                    'svg_cell_id' => $stall['svg_cell_id'],
+                    'updated_at' => now(),
+                    'created_at' => now(),
+                ]
+            );
         }
 
-        $this->command->info('✅ Created '.count($stallData).' available stalls across all establishments');
+        $this->command->info('✅ Created/Updated '.count($stallData).' available stalls across all establishments');
         $this->command->info('   - Public Market: 120 stalls');
         $this->command->info('   - Public Gymnasium: 40 stalls');
         $this->command->info('   - Bus Terminal: 30 stalls');

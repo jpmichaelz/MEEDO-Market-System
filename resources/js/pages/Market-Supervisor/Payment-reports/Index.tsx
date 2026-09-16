@@ -170,6 +170,18 @@ export default function PaymentReportsIndex() {
     );
 }
 
-PaymentReportsIndex.layout = (page: React.ReactNode) => (
-    <AppSidebarLayout breadcrumbs={breadcrumbs}>{page}</AppSidebarLayout>
-);
+PaymentReportsIndex.layout = (page: React.ReactElement) => {
+    const isHead =
+        typeof window !== 'undefined'
+            ? window.location.pathname.startsWith('/head')
+            : false;
+
+    const dynamicBreadcrumbs = [
+        {
+            title: 'Reports & Analytics',
+            href: isHead ? '/head/reports' : '/market-supervisor/payment-reports',
+        },
+    ];
+
+    return <AppSidebarLayout breadcrumbs={dynamicBreadcrumbs}>{page}</AppSidebarLayout>;
+};

@@ -48,10 +48,15 @@ function OccupancySummaryBar({
         const occupiedSet = new Set(occupiedStalls);
         return assignedStalls.reduce(
             (acc, stall) => {
+                const isOverdue = stall.status === 'missed_payments';
                 const isOccupied =
                     stall.status === 'occupied' ||
                     occupiedSet.has(stall.svg_cell_id);
-                if (isOccupied) {
+
+                if (isOverdue) {
+                    acc.missed_payments++;
+                    acc.occupied++;
+                } else if (isOccupied) {
                     acc.occupied++;
                 } else if (stall.status === 'maintenance') {
                     acc.maintenance++;
@@ -62,7 +67,7 @@ function OccupancySummaryBar({
                 }
                 return acc;
             },
-            { available: 0, occupied: 0, reserved: 0, maintenance: 0 },
+            { available: 0, occupied: 0, reserved: 0, maintenance: 0, missed_payments: 0 },
         );
     }, [assignedStalls, occupiedStalls]);
 
@@ -108,6 +113,22 @@ function OccupancySummaryBar({
                 <span>Occ:</span>
                 <span className="font-bold">{counts.occupied}</span>
             </button>
+
+            {counts.missed_payments > 0 && (
+                <button
+                    onClick={() => handleFilterToggle('missed_payments')}
+                    className={`flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-semibold transition-all duration-200 border cursor-pointer shrink-0 ${
+                        activeStatusFilter === 'missed_payments'
+                            ? 'bg-amber-700 text-white border-amber-800 shadow-xs scale-102'
+                            : 'bg-amber-50 text-amber-900 border-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900/60'
+                    }`}
+                    title="Filter stalls with missed/overdue payments"
+                >
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-600 animate-pulse" />
+                    <span>Delinquent:</span>
+                    <span className="font-bold">{counts.missed_payments}</span>
+                </button>
+            )}
 
             <button
                 onClick={() => handleFilterToggle('reserved')}

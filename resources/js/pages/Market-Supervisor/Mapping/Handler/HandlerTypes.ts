@@ -114,6 +114,8 @@ export interface SvgInteractionConfig {
         stallMap: React.RefObject<Map<string, Stall>>;
         occupiedSet: React.RefObject<Set<string>>;
         isBulkEditMode: React.RefObject<boolean>;
+        isDrawerOpen?: React.RefObject<boolean>;
+        transformRef?: React.RefObject<any>;
     };
     data: {
         currentEstablishment: string;

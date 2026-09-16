@@ -119,6 +119,12 @@ class StallMappingController extends Controller
      */
     public function bulkAssignStalls(BulkAssignStallsRequest $request)
     {
+        \Log::info('BulkAssignStalls incoming', [
+            'section_id' => $request->input('section_id'),
+            'section_id_type' => gettype($request->input('section_id')),
+            'establishment' => $request->input('establishment'),
+        ]);
+
         try {
             $result = $this->stallService->bulkAssignStalls($request->validated());
 
@@ -137,14 +143,20 @@ class StallMappingController extends Controller
     }
 
     /**
-     * Get the latest payment for a vendor by user_id.
+     * Get the latest payment for a vendor by user_id, optionally filtered by stall_id.
      */
-    public function getVendorPayment(string $userId)
+    public function getVendorPayment(Request $request, string $userId)
     {
+        $stallId = $request->query('stall_id');
+
         $vendor = Vendor::where('user_id', $userId)
             ->with([
                 'rentalApplications' => fn ($q) => $q->where('application_status', 'approved')->limit(1),
-                'stallRentals.latestPayment',
+                'stallRentals' => function ($q) {
+                    $q->with(['latestPayment', 'rentalBills' => function ($bq) {
+                        $bq->whereIn('status', ['pending', 'overdue', 'partial']);
+                    }]);
+                },
             ])
             ->first();
 
@@ -154,21 +166,30 @@ class StallMappingController extends Controller
 
         $rentalApp = $vendor->rentalApplications->first();
 
-        if (! $rentalApp) {
+        if (! $rentalApp && $vendor->stallRentals->isEmpty()) {
             return response()->json(null);
         }
 
-        $stallRental = $vendor->stallRentals->first();
+        $stallRental = null;
+        if ($stallId) {
+            $stallRental = $vendor->stallRentals->firstWhere('stall_id', (int) $stallId);
+        }
+        if (! $stallRental) {
+            $stallRental = $vendor->stallRentals->first();
+        }
 
         if (! $stallRental) {
             return response()->json(null);
         }
 
         $payment = $stallRental->latestPayment;
+        $outstandingBalance = (float) $stallRental->calculateOutstandingBalance();
 
         if (! $payment) {
             return response()->json([
                 'id' => 0,
+                'rental_id' => $stallRental->rental_id,
+                'stall_id' => $stallRental->stall_id,
                 'reference_number' => 'N/A',
                 'vendor_id' => $vendor->vendor_id,
                 'vendor' => [
@@ -179,6 +200,7 @@ class StallMappingController extends Controller
                 ],
                 'description' => 'Stall rental payment',
                 'amount' => $stallRental->monthly_rent ?? 0,
+                'outstanding_balance' => $outstandingBalance,
                 'payment_method' => null,
                 'payment_type' => 'rental',
                 'status' => 'pending',
@@ -197,6 +219,8 @@ class StallMappingController extends Controller
 
         return response()->json([
             'id' => $payment->payment_id,
+            'rental_id' => $stallRental->rental_id,
+            'stall_id' => $stallRental->stall_id,
             'reference_number' => $referenceNumber,
             'vendor_id' => $vendor->vendor_id,
             'vendor' => [
@@ -207,6 +231,7 @@ class StallMappingController extends Controller
             ],
             'description' => $payment->notes ?? 'Stall rental payment',
             'amount' => $amount,
+            'outstanding_balance' => $outstandingBalance,
             'payment_method' => $payment->payment_method,
             'payment_type' => 'rental',
             'status' => $status,
@@ -218,16 +243,16 @@ class StallMappingController extends Controller
     /**
      * Get default section ID for establishment.
      */
-    private function getDefaultSectionId(string $establishment): int
+    private function getDefaultSectionId(string $establishment): ?int
     {
         $sectionMap = [
             'public_market' => 1,    // Meat Section
             'public_gymnasium' => 4, // Gymnasium
-            'bus_terminal' => 1,     // Meat Section
-            'lambago_cafe' => 1,     // Meat Section
+            'bus_terminal' => null,  // No section for Bus Terminal
+            'lambago_cafe' => null,  // No section for Lambago Cafe
         ];
 
-        return $sectionMap[$establishment] ?? 1;
+        return $sectionMap[$establishment] ?? null;
     }
 
     /**

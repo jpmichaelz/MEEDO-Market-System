@@ -28,6 +28,8 @@ interface MapContainerProps {
     establishmentName?: string;
     /** External transform ref to control map panning and zooming programmatically */
     transformComponentRef?: React.RefObject<ReactZoomPanPinchContentRef | null>;
+    /** Whether stall inspection drawer or edit form is open — disables map dragging */
+    isDrawerOpen?: boolean;
 }
 
 export default function MapContainer({
@@ -43,6 +45,7 @@ export default function MapContainer({
     svgNaturalHeight,
     establishmentName,
     transformComponentRef,
+    isDrawerOpen = false,
 }: MapContainerProps) {
     // Key forces TransformWrapper to remount (and reset zoom) when the map changes
     const mapKey = `${currentMap}-${initialScale}`;
@@ -63,9 +66,10 @@ export default function MapContainer({
                     maxScale={maxScale}
                     initialScale={initialScale}
                     centerOnInit={true}
-                    wheel={{ step: 0.1 }}
+                    wheel={{ step: 0.1, disabled: isDrawerOpen }}
                     doubleClick={{ disabled: true }}
-                    panning={{ velocityDisabled: true }}
+                    panning={{ velocityDisabled: true, disabled: isDrawerOpen }}
+                    pinch={{ disabled: isDrawerOpen }}
                     alignmentAnimation={{ animationTime: 200 }}
                 >
                     <>
@@ -112,6 +116,13 @@ export default function MapContainer({
                                         ? `${svgNaturalHeight}px`
                                         : '100%',
                                 }}
+                            />
+
+                            {/* Transparent overlay activated during drag so react-zoom-pan-pinch pans natively */}
+                            <div
+                                data-pan-overlay
+                                className="absolute inset-0 z-10"
+                                style={{ pointerEvents: 'none' }}
                             />
 
                             {/* Map marker */}

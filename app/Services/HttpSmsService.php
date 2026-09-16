@@ -42,27 +42,39 @@ class HttpSmsService
 
         $normalizedTo = $this->normalizePhilippineNumber($to);
 
+        Log::debug('HttpSmsService: Attempting to send SMS.', [
+            'to' => $normalizedTo,
+            'from' => $this->fromNumber,
+            'message_length' => strlen($message),
+        ]);
+
         try {
             $response = Http::withHeaders([
                 'x-api-key' => $this->apiKey,
                 'Content-Type' => 'application/json',
-            ])->post(self::API_URL, [
-                'content' => $message,
-                'from' => $this->fromNumber,
-                'to' => $normalizedTo,
-            ]);
+                'Accept' => 'application/json',
+            ])
+                ->timeout(10)
+                ->connectTimeout(5)
+                ->post(self::API_URL, [
+                    'content' => $message,
+                    'from' => $this->fromNumber,
+                    'to' => $normalizedTo,
+                ]);
 
             if ($response->successful()) {
                 Log::info('HttpSmsService: SMS sent successfully.', [
-                    'to' => $to,
+                    'to' => $normalizedTo,
                     'status' => $response->status(),
+                    'response_id' => $response->json('data.id'),
+                    'sms_status' => $response->json('data.status'),
                 ]);
 
                 return true;
             }
 
             Log::error('HttpSmsService: Failed to send SMS.', [
-                'to' => $to,
+                'to' => $normalizedTo,
                 'status' => $response->status(),
                 'body' => $response->body(),
             ]);
@@ -70,8 +82,9 @@ class HttpSmsService
             return false;
         } catch (\Throwable $e) {
             Log::error('HttpSmsService: Exception while sending SMS.', [
-                'to' => $to,
+                'to' => $normalizedTo,
                 'error' => $e->getMessage(),
+                'exception_class' => get_class($e),
             ]);
 
             return false;

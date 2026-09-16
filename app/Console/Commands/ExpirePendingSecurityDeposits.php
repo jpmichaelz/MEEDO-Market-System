@@ -47,7 +47,9 @@ class ExpirePendingSecurityDeposits extends Command
 
         foreach ($expiredRentals as $rental) {
             try {
-                DB::transaction(function () use ($rental) {
+                $smsPayload = null;
+
+                DB::transaction(function () use ($rental, &$smsPayload) {
                     $stall = $rental->stall;
                     $application = $rental->rentalApplication;
 
@@ -60,10 +62,10 @@ class ExpirePendingSecurityDeposits extends Command
                         ]);
                     }
 
-                    // 2. Update StallRental to terminated
+                    // 2. Update StallRental to terminated with deposit_expired reason (not a contract breach)
                     $rental->update([
                         'rental_status' => 'terminated',
-                        'termination_reason' => 'non_payment',
+                        'termination_reason' => 'deposit_expired',
                         'terminated_at' => now(),
                         'termination_notes' => 'Auto-expired after 5 days without security deposit payment.',
                     ]);
@@ -80,20 +82,26 @@ class ExpirePendingSecurityDeposits extends Command
                         }
                     }
 
-                    // 4. Send SMS notification to vendor
+                    // 4. Collect SMS payload to send AFTER the transaction commits
                     $vendor = $rental->vendor;
                     if ($vendor && $vendor->contact_number) {
                         $vendorName = $vendor->first_name ?? $vendor->full_name ?? 'Vendor';
                         $stallNum = $stall?->stall_number ?? 'assigned stall';
-                        $sms = "Hello {$vendorName}, your approval for Stall {$stallNum} at MEEDO Market System has expired because the security deposit was not paid within 5 days. The stall is now available for re-application.";
-
-                        try {
-                            app(HttpSmsService::class)->send($vendor->contact_number, $sms);
-                        } catch (\Exception $e) {
-                            Log::error('Failed to send deposit expiry SMS to vendor: '.$e->getMessage());
-                        }
+                        $smsPayload = [
+                            'to' => $vendor->contact_number,
+                            'message' => "Hello {$vendorName}, your approval for Stall {$stallNum} at MEEDO Market System has expired because the security deposit was not paid within 5 days. The stall is now available for re-application.",
+                        ];
                     }
                 });
+
+                // Send SMS AFTER transaction has committed
+                if ($smsPayload) {
+                    try {
+                        app(HttpSmsService::class)->send($smsPayload['to'], $smsPayload['message']);
+                    } catch (\Exception $e) {
+                        Log::error('Failed to send deposit expiry SMS to vendor: '.$e->getMessage());
+                    }
+                }
 
                 $count++;
                 $this->info("Expired rental ID {$rental->rental_id} for stall {$rental->stall?->stall_number}");
