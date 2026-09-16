@@ -1,10 +1,11 @@
-name: Laravel CI
+name: CI
 
 on:
   push:
     branches:
       - main
   pull_request:
+  workflow_call: # Allows deploy.yml to call this as a reusable workflow
 
 jobs:
   laravel-tests:
@@ -79,11 +80,11 @@ jobs:
           echo "SESSION_DRIVER=array" >> .env.testing
           echo "QUEUE_CONNECTION=sync" >> .env.testing
 
-      # Clear ALL cached config (CRITICAL FIX)
+      # Clear ALL cached config
       - name: Clear Laravel Cache
         run: php artisan optimize:clear --env=testing
 
-      # Wait for MySQL (FIXED)
+      # Wait for MySQL
       - name: Wait for MySQL
         run: |
           for i in {1..30}; do
