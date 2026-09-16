@@ -109,6 +109,18 @@ class User extends Authenticatable
             return $this->staff->email;
         }
 
+        if ($this->user_id) {
+            $vendorEmail = Vendor::where('user_id', $this->user_id)->value('email');
+            if ($vendorEmail) {
+                return $vendorEmail;
+            }
+
+            $staffEmail = Staff::where('user_id', $this->user_id)->value('email');
+            if ($staffEmail) {
+                return $staffEmail;
+            }
+        }
+
         return null;
     }
 
@@ -148,6 +160,11 @@ class User extends Authenticatable
     public function getNameAttribute(): string
     {
         return $this->full_name;
+    }
+
+    public function getEmailForPasswordReset()
+    {
+        return $this->email;
     }
 
     public function sendPasswordResetNotification($token)

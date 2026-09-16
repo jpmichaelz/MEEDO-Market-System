@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Vendor;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -25,6 +26,13 @@ class VendorApprovalMiddleware
         // Check if current user is a vendor
         if ($user->role && $user->role->value === 'vendor') {
             $vendor = $user->vendor;
+
+            if (! $vendor && $user->user_id) {
+                $vendor = Vendor::where('user_id', $user->user_id)->first();
+                if ($vendor) {
+                    $user->setRelation('vendor', $vendor);
+                }
+            }
 
             // If vendor record does not exist
             if (! $vendor) {
