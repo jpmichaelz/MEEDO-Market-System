@@ -3,7 +3,12 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { downloadVendorQrCard } from '@/utils/downloadVendorQrCard';
 
 interface PaymentQrPassModalProps {
@@ -84,8 +89,8 @@ export default function PaymentQrPassModal({
             <DialogContent
                 className={`p-0 sm:p-0 max-w-sm sm:max-w-md w-[92vw] sm:w-full max-h-[92vh] flex flex-col rounded-2xl sm:rounded-3xl mx-auto border overflow-hidden shadow-2xl transition-all duration-300 ${
                     isHighBrightness
-                        ? 'bg-white text-black border-slate-300 ring-8 ring-white/50'
-                        : 'bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 text-white border-slate-800'
+                        ? 'bg-slate-950 text-white border-slate-800 ring-8 ring-slate-900/50'
+                        : 'bg-white dark:bg-[#111622] text-slate-900 dark:text-slate-100 border-slate-200 dark:border-slate-800'
                 }`}
             >
                 {/* Header Band */}
@@ -96,12 +101,16 @@ export default function PaymentQrPassModal({
                                 <QrCode className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                             </div>
                             <div>
-                                <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-widest text-blue-100/90">
+                                <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-widest text-blue-100/90 block">
                                     MEEDO Official Pass
                                 </span>
-                                <h3 className="text-sm sm:text-base font-bold text-white tracking-tight">
+                                <DialogTitle className="text-sm sm:text-base font-bold text-white tracking-tight">
                                     Digital Vendor ID Pass
-                                </h3>
+                                </DialogTitle>
+                                <DialogDescription className="sr-only">
+                                    Vendor digital identity and QR code pass for
+                                    verification and payment transactions.
+                                </DialogDescription>
                             </div>
                         </div>
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-400/20 text-emerald-100 border border-emerald-300/30 backdrop-blur-xs">
@@ -113,7 +122,7 @@ export default function PaymentQrPassModal({
                 {/* Main Pass Body - Scrollable if screen height is constrained */}
                 <div className="p-4 sm:p-5 space-y-3.5 sm:space-y-4 overflow-y-auto max-h-[calc(92vh-70px)]">
                     {/* QR Display Card (Always High-Contrast White Background for fast camera scanning) */}
-                    <div className="bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-4 shadow-md border border-slate-200 flex flex-col items-center justify-center text-center">
+                    <div className="bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200 flex flex-col items-center justify-center text-center">
                         {qrCodeUrl ? (
                             <div className="relative group">
                                 <img
@@ -140,14 +149,14 @@ export default function PaymentQrPassModal({
                         <div
                             className={`p-3 rounded-xl border ${
                                 isHighBrightness
-                                    ? 'bg-slate-50 border-slate-200 text-slate-900'
-                                    : 'bg-slate-800/60 border-slate-700/60 text-slate-100'
+                                    ? 'bg-slate-900 border-slate-800 text-slate-100'
+                                    : 'bg-slate-50 dark:bg-[#161C2A] border-slate-200/90 dark:border-slate-800 text-slate-900 dark:text-slate-100'
                             }`}
                         >
-                            <span className="text-[10px] font-medium text-slate-400 block uppercase tracking-wider">
+                            <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block uppercase tracking-wider">
                                 Vendor Name
                             </span>
-                            <p className="text-xs sm:text-sm font-bold truncate mt-0.5">
+                            <p className="text-xs sm:text-sm font-bold truncate mt-0.5 text-slate-900 dark:text-slate-100">
                                 {fullName}
                             </p>
                         </div>
@@ -155,15 +164,15 @@ export default function PaymentQrPassModal({
                         <div
                             className={`p-3 rounded-xl border ${
                                 isHighBrightness
-                                    ? 'bg-slate-50 border-slate-200 text-slate-900'
-                                    : 'bg-slate-800/60 border-slate-700/60 text-slate-100'
+                                    ? 'bg-slate-900 border-slate-800 text-slate-100'
+                                    : 'bg-slate-50 dark:bg-[#161C2A] border-slate-200/90 dark:border-slate-800 text-slate-900 dark:text-slate-100'
                             }`}
                         >
-                            <span className="text-[10px] font-medium text-slate-400 block uppercase tracking-wider">
+                            <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block uppercase tracking-wider">
                                 Stall Assignment
                             </span>
-                            <p className="text-xs sm:text-sm font-bold text-blue-500 truncate mt-0.5 flex items-center gap-1">
-                                <Store className="w-3.5 h-3.5" />
+                            <p className="text-xs sm:text-sm font-bold text-blue-600 dark:text-blue-400 truncate mt-0.5 flex items-center gap-1">
+                                <Store className="w-3.5 h-3.5 shrink-0" />
                                 {statusDetails?.stall_number
                                     ? `Stall #${statusDetails.stall_number}`
                                     : 'Unassigned'}
@@ -176,8 +185,8 @@ export default function PaymentQrPassModal({
                         <div
                             className={`px-3 py-2 rounded-xl text-center text-xs ${
                                 isHighBrightness
-                                    ? 'bg-blue-50 text-blue-900'
-                                    : 'bg-blue-950/40 text-blue-300 border border-blue-900/50'
+                                    ? 'bg-blue-950/40 text-blue-300 border border-blue-900/50'
+                                    : 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-100 dark:border-blue-900/50'
                             }`}
                         >
                             <span className="font-semibold">
@@ -199,21 +208,21 @@ export default function PaymentQrPassModal({
                             }
                             className={`flex-1 h-10 min-h-[40px] text-xs font-semibold rounded-xl transition-all cursor-pointer ${
                                 isHighBrightness
-                                    ? 'bg-slate-900 text-white border-slate-900 hover:bg-slate-800'
-                                    : 'bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700'
+                                    ? 'bg-white text-slate-900 border-slate-300 hover:bg-slate-100'
+                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700'
                             }`}
                         >
                             <Sparkles className="w-4 h-4 mr-1.5" />
                             {isHighBrightness
-                                ? 'Normal Mode'
-                                : 'High Contrast Mode'}
+                                ? 'Normal Light Mode'
+                                : 'Night / Dark Contrast'}
                         </Button>
 
                         <Button
                             type="button"
                             onClick={handleDownloadQr}
                             disabled={isDownloading || !qrCodeUrl}
-                            className="flex-1 h-10 min-h-[40px] text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white rounded-xl shadow-md cursor-pointer transition-all"
+                            className="flex-1 h-10 min-h-[40px] text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-xs cursor-pointer transition-all"
                         >
                             <Download className="w-4 h-4 mr-1.5" />
                             {isDownloading

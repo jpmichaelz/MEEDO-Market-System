@@ -101,14 +101,20 @@ class FortifyServiceProvider extends ServiceProvider
 
         RateLimiter::for('registration', function (Request $request) {
             return Limit::perMinutes(5, 3)->by('registration:'.$request->ip())->response(function (Request $request, array $headers) {
-                $retryAfter = $headers['Retry-After'] ?? 300;
+                $retryAfter = (int) ($headers['Retry-After'] ?? 300);
+
+                if ($request->header('X-Inertia')) {
+                    return back()->withErrors([
+                        'username' => 'Too many registration attempts. Please wait '.$retryAfter.' seconds before trying again.',
+                    ])->with('seconds_remaining', $retryAfter);
+                }
 
                 return response()->json([
                     'message' => 'Too many registration attempts. Please try again in '.ceil($retryAfter / 60).' minutes.',
                     'errors' => [
                         'username' => ['Too many registration attempts from this IP. Please wait before trying again.'],
                     ],
-                    'seconds_remaining' => (int) $retryAfter,
+                    'seconds_remaining' => $retryAfter,
                     'is_locked' => true,
                 ], 429, $headers);
             });

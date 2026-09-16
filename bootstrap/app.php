@@ -100,10 +100,17 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (ThrottleRequestsException $e, Request $request) {
-            if ($request->is('login', 'register') || $request->expectsJson() || $request->isXmlHttpRequest() || $request->ajax()) {
-                $headers = $e->getHeaders();
-                $retryAfter = (int) ($headers['Retry-After'] ?? 60);
+            $headers = $e->getHeaders();
+            $retryAfter = (int) ($headers['Retry-After'] ?? 60);
 
+            // If it's an Inertia request to register, redirect back with standard validation error
+            if ($request->is('register') && $request->header('X-Inertia')) {
+                return back()->withErrors([
+                    'username' => 'Too many registration attempts. Please wait '.$retryAfter.' seconds before trying again.',
+                ])->with('seconds_remaining', $retryAfter);
+            }
+
+            if ($request->is('login', 'register') || $request->expectsJson() || $request->isXmlHttpRequest() || $request->ajax()) {
                 return response()->json([
                     'message' => 'Too many attempts. Please wait before trying again.',
                     'errors' => [
