@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\MarketSupervisor\VendorManagement\Walkin;
+namespace App\Http\Controllers\MarketSupervisor\VendorManagement\WalkIn;
 
 use App\Http\Controllers\Controller;
 use App\Imports\WalkInVendorsImport;
