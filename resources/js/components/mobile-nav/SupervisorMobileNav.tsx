@@ -10,7 +10,7 @@ import {
     Users,
     Wrench,
 } from 'lucide-react';
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 import {
     ActionSheetSection,
@@ -65,7 +65,9 @@ export default function SupervisorMobileNav() {
             icon: FileCheck,
             badge: pendingApps,
             badgeVariant: 'urgent' as const,
-            active: currentUrl.startsWith('/market-supervisor/rental-applications'),
+            active: currentUrl.startsWith(
+                '/market-supervisor/rental-applications',
+            ),
         },
         {
             label: 'Tickets',
@@ -73,7 +75,9 @@ export default function SupervisorMobileNav() {
             icon: Wrench,
             badge: pendingTickets,
             badgeVariant: 'warning' as const,
-            active: currentUrl.startsWith('/market-supervisor/maintenance-tickets'),
+            active: currentUrl.startsWith(
+                '/market-supervisor/maintenance-tickets',
+            ),
         },
     ];
 
@@ -128,9 +132,9 @@ export default function SupervisorMobileNav() {
         <>
             <nav
                 aria-label="Market Supervisor Mobile Navigation"
-                className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-t border-slate-200/90 dark:border-slate-800/90 pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-4px_20px_rgba(0,0,0,0.06)] dark:shadow-[0_-4px_20px_rgba(0,0,0,0.3)] pointer-events-auto"
+                className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-slate-950 border-t border-slate-200/90 dark:border-slate-800/90 pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-8px_25px_rgba(0,0,0,0.06)] dark:shadow-[0_-8px_30px_rgba(0,0,0,0.45)] pointer-events-auto transition-colors duration-200"
             >
-                <div className="grid grid-cols-5 h-14 max-w-md mx-auto px-1 items-center">
+                <div className="grid grid-cols-5 h-14 max-w-md mx-auto px-1 items-stretch">
                     {navTabs.map((tab) => {
                         const Icon = tab.icon;
                         return (
@@ -145,21 +149,28 @@ export default function SupervisorMobileNav() {
                                         : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 active:scale-95'
                                 }`}
                             >
+                                {/* Top Active Accent Pill */}
+                                {tab.active && (
+                                    <span className="absolute top-0 w-6 h-0.75 rounded-full bg-blue-600 dark:bg-blue-400 shadow-xs shadow-blue-500/50 transition-all duration-300" />
+                                )}
+
                                 <div
                                     className={`relative p-1 rounded-xl transition-all duration-200 ${
                                         tab.active
-                                            ? 'bg-blue-50 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400'
+                                            ? 'bg-blue-50/90 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 ring-1 ring-blue-500/25 shadow-xs'
                                             : 'group-hover:bg-slate-100 dark:group-hover:bg-slate-800/50'
                                     }`}
                                 >
                                     <Icon
                                         className={`size-5 transition-transform duration-200 ${
-                                            tab.active ? 'scale-105 stroke-[2.25]' : 'stroke-[1.75]'
+                                            tab.active
+                                                ? 'scale-105 stroke-[2.25]'
+                                                : 'stroke-[1.75]'
                                         }`}
                                     />
                                     {tab.badge && tab.badge > 0 ? (
                                         <span
-                                            className={`absolute -top-1 -right-1 min-w-[14px] h-3.5 px-1 rounded-full text-[9px] font-extrabold flex items-center justify-center text-white shadow-xs ${
+                                            className={`absolute -top-1 -right-1 min-w-[14px] h-3.5 px-1 rounded-full text-[9px] font-extrabold flex items-center justify-center text-white ring-2 ring-white dark:ring-slate-950 shadow-xs ${
                                                 tab.badgeVariant === 'urgent'
                                                     ? 'bg-red-500'
                                                     : 'bg-amber-500'
@@ -187,20 +198,29 @@ export default function SupervisorMobileNav() {
                                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 active:scale-95'
                         }`}
                     >
+                        {sheetOpen && (
+                            <span className="absolute top-0 w-6 h-0.75 rounded-full bg-blue-600 dark:bg-blue-400 shadow-xs shadow-blue-500/50 transition-all duration-300" />
+                        )}
+
                         <div
                             className={`relative p-1 rounded-xl transition-all duration-200 ${
                                 sheetOpen
-                                    ? 'bg-blue-50 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400'
+                                    ? 'bg-blue-50/90 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 ring-1 ring-blue-500/25 shadow-xs'
                                     : 'group-hover:bg-slate-100 dark:group-hover:bg-slate-800/50'
                             }`}
                         >
                             <Menu
                                 className={`size-5 transition-transform duration-200 ${
-                                    sheetOpen ? 'scale-105 stroke-[2.25]' : 'stroke-[1.75]'
+                                    sheetOpen
+                                        ? 'scale-105 stroke-[2.25]'
+                                        : 'stroke-[1.75]'
                                 }`}
                             />
                             {hasAnyMenuBadge ? (
-                                <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-slate-900" />
+                                <span className="absolute -top-0.5 -right-0.5 flex size-2.5">
+                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
+                                    <span className="relative inline-flex rounded-full size-2.5 bg-red-500 ring-2 ring-white dark:ring-slate-950" />
+                                </span>
                             ) : null}
                         </div>
                         <span className="text-[10px] tracking-tight truncate max-w-full leading-none mt-0.5">

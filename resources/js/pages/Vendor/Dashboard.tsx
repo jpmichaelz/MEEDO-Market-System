@@ -431,7 +431,7 @@ function VendorDashboard({
                             </div>
                         )}
 
-                    {/* Metrics & Quick Actions Grid */}
+                    {/* Metrics & Desktop Quick Actions */}
                     <BillingMetricsGrid
                         rentalApplications={rentalApplications}
                         activeStalls={activeStalls}

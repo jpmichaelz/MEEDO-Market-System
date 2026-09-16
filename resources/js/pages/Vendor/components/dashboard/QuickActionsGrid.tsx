@@ -10,7 +10,7 @@ interface QuickActionsGridProps {
 
 export default function QuickActionsGrid({ currentStatus, isApproved }: QuickActionsGridProps) {
     return (
-        <div className="bg-white dark:bg-zinc-900 p-4 sm:p-5.5 rounded-2xl shadow-xs border border-slate-200/90 dark:border-zinc-800 transition-colors duration-300">
+        <div className="hidden md:block bg-white dark:bg-zinc-900 p-4 sm:p-5.5 rounded-2xl shadow-xs border border-slate-200/90 dark:border-zinc-800 transition-colors duration-300">
             <div className="flex flex-col items-center justify-center text-center mb-4">
                 <h2 className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm tracking-tight">
                     Quick Actions
