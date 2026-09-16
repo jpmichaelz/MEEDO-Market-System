@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class LetterOfIntentController extends Controller
 {
@@ -116,7 +117,7 @@ class LetterOfIntentController extends Controller
                 $safeExtension = $file->extension() ?: 'jpg';
                 $filePath = $file->storeAs(
                     'letter-of-intent',
-                    \Illuminate\Support\Str::uuid().'.'.$safeExtension,
+                    Str::uuid().'.'.$safeExtension,
                     'public'
                 );
 

@@ -96,7 +96,7 @@ export default function FeatureStall() {
     const marqueeSections = [...sections, ...sections];
 
     return (
-        <section className="relative border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-950/50 py-16 lg:py-24 backdrop-blur-sm overflow-hidden">
+        <section className="relative border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-950/50 py-12 sm:py-16 lg:py-24 backdrop-blur-sm overflow-hidden">
             {/* Background Pattern */}
             <div
                 className="absolute inset-0 z-0 opacity-30 pointer-events-none"
@@ -105,18 +105,18 @@ export default function FeatureStall() {
                 }}
             />
 
-            <div className="relative z-10 mx-auto max-w-7xl px-6 sm:px-8 lg:px-12 mb-12 text-center">
-                <span className="inline-block px-4 py-1.5 mb-4 text-xs font-bold tracking-widest text-blue-600 dark:text-blue-400 uppercase bg-blue-50 dark:bg-blue-950/60 border border-blue-200/50 dark:border-blue-800/50 rounded-full shadow-sm">
+            <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-8 lg:px-12 mb-8 sm:mb-12 text-center">
+                <span className="inline-block px-3.5 py-1 mb-3 text-xs font-bold tracking-widest text-blue-600 dark:text-blue-400 uppercase bg-blue-50 dark:bg-blue-950/60 border border-blue-200/50 dark:border-blue-800/50 rounded-full shadow-2xs">
                     Market Directory
                 </span>
-                <h2 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+                <h2 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white sm:text-4xl">
                     Featured{' '}
                     <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
                         Market Sections
                     </span>
                 </h2>
-                <div className="mt-4 mx-auto w-24 h-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full mb-6 shadow-sm" />
-                <p className="max-w-2xl mx-auto text-lg leading-relaxed text-slate-600 dark:text-slate-300">
+                <div className="mt-3 mx-auto w-16 sm:w-24 h-1 sm:h-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full mb-4 sm:mb-6 shadow-2xs" />
+                <p className="max-w-2xl mx-auto text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300 px-2">
                     Explore a diverse range of market sectors managed with{' '}
                     <span className="font-semibold text-slate-900 dark:text-white">
                         precision and efficiency
@@ -126,14 +126,14 @@ export default function FeatureStall() {
             </div>
 
             {/* Infinite Marquee Track with gradient fade edges */}
-            <div className="relative w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-                <div className="flex w-max gap-6 py-4 animate-marquee hover:[animation-play-state:paused]">
+            <div className="relative w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)] sm:[mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+                <div className="flex w-max gap-4 sm:gap-6 py-2 sm:py-4 animate-marquee hover:[animation-play-state:paused]">
                     {marqueeSections.map((section, idx) => (
                         <div
                             key={`${section.type}-${idx}`}
-                            className="group relative w-[300px] sm:w-[340px] flex-shrink-0 flex flex-col rounded-3xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:border-blue-500/40 overflow-hidden select-none cursor-pointer"
+                            className="group relative w-[260px] sm:w-[320px] md:w-[340px] flex-shrink-0 flex flex-col rounded-2xl sm:rounded-3xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/80 shadow-2xs transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:border-blue-500/40 overflow-hidden select-none cursor-pointer"
                         >
-                            <div className="relative h-60 overflow-hidden">
+                            <div className="relative h-44 sm:h-60 overflow-hidden">
                                 <img
                                     src={section.image}
                                     alt={section.type}
@@ -143,20 +143,20 @@ export default function FeatureStall() {
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-transparent" />
 
-                                <div className="absolute top-4 left-4">
-                                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-600/90 text-white backdrop-blur-md shadow-md">
+                                <div className="absolute top-3 sm:top-4 left-3 sm:left-4">
+                                    <span className="inline-flex items-center px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-blue-600/90 text-white backdrop-blur-md shadow-sm">
                                         {section.badge}
                                     </span>
                                 </div>
 
-                                <div className="absolute bottom-0 left-0 right-0 p-5">
-                                    <h3 className="text-xl font-bold text-white tracking-tight">
+                                <div className="absolute bottom-0 left-0 right-0 p-3.5 sm:p-5">
+                                    <h3 className="text-base sm:text-xl font-bold text-white tracking-tight">
                                         {section.type}
                                     </h3>
                                 </div>
                             </div>
-                            <div className="p-5 flex-1 flex flex-col justify-between">
-                                <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 line-clamp-3">
+                            <div className="p-3.5 sm:p-5 flex-1 flex flex-col justify-between">
+                                <p className="text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300 line-clamp-2 sm:line-clamp-3">
                                     {section.description}
                                 </p>
                             </div>
