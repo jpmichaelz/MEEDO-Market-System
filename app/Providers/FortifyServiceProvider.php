@@ -100,7 +100,7 @@ class FortifyServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('registration', function (Request $request) {
-            return Limit::perMinutes(5, 3)->by($request->ip())->response(function (Request $request, array $headers) {
+            return Limit::perMinutes(5, 3)->by('registration:'.$request->ip())->response(function (Request $request, array $headers) {
                 $retryAfter = $headers['Retry-After'] ?? 300;
 
                 return response()->json([
@@ -121,7 +121,7 @@ class FortifyServiceProvider extends ServiceProvider
         // Prevent email-bombing via forgot-password endpoint
         // 3 requests per 15 minutes per IP address
         RateLimiter::for('forgot-password', function (Request $request) {
-            return Limit::perMinutes(15, 3)->by($request->ip())->response(function () {
+            return Limit::perMinutes(15, 3)->by('forgot-password:'.$request->ip())->response(function () {
                 return response('Too many password reset requests. Please wait 15 minutes before trying again.', 429);
             });
         });
@@ -129,7 +129,7 @@ class FortifyServiceProvider extends ServiceProvider
         // Prevent reset token generation spam via reset-password endpoint
         // 5 requests per 15 minutes per IP address
         RateLimiter::for('reset-password', function (Request $request) {
-            return Limit::perMinutes(15, 5)->by($request->ip())->response(function () {
+            return Limit::perMinutes(15, 5)->by('reset-password:'.$request->ip())->response(function () {
                 return response('Too many password reset attempts. Please wait 15 minutes before trying again.', 429);
             });
         });

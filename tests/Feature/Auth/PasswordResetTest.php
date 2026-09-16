@@ -2,12 +2,17 @@
 
 use App\Models\User;
 use App\Models\Vendor;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
 
 beforeEach(function () {
+    RateLimiter::clear(md5('forgot-password:127.0.0.1'));
     RateLimiter::clear(md5('forgot-password'.'127.0.0.1'));
+    RateLimiter::clear(md5('reset-password:127.0.0.1'));
     RateLimiter::clear(md5('reset-password'.'127.0.0.1'));
+    RateLimiter::clear(md5('127.0.0.1'));
 });
 
 test('reset password link page can be rendered', function () {
@@ -17,17 +22,21 @@ test('reset password link page can be rendered', function () {
 });
 
 test('user can request password reset link using email', function () {
+    Notification::fake();
+
+    $email = 'testvendor_'.uniqid().'@example.com';
     $user = User::factory()->create();
     Vendor::factory()->create([
         'user_id' => $user->user_id,
-        'email' => 'testvendor1@example.com',
+        'email' => $email,
     ]);
 
     $response = $this->post(route('password.email'), [
-        'email' => 'testvendor1@example.com',
+        'email' => $email,
     ]);
 
     $response->assertSessionHas('status');
+    Notification::assertSentTo($user, ResetPassword::class);
 });
 
 test('requesting password reset link requires a valid email', function () {
@@ -39,17 +48,20 @@ test('requesting password reset link requires a valid email', function () {
 });
 
 test('user can reset password and then log in using username or email', function () {
-    $user = User::factory()->create(['username' => 'testuserreset']);
+    $username = 'testuser_'.uniqid();
+    $email = 'reset_'.uniqid().'@example.com';
+
+    $user = User::factory()->create(['username' => $username]);
     Vendor::factory()->create([
         'user_id' => $user->user_id,
-        'email' => 'resetme@example.com',
+        'email' => $email,
     ]);
 
     $token = Password::broker()->createToken($user);
 
     $response = $this->post(route('password.update'), [
         'token' => $token,
-        'email' => 'resetme@example.com',
+        'email' => $email,
         'password' => 'new-password-123',
         'password_confirmation' => 'new-password-123',
     ]);
@@ -58,7 +70,7 @@ test('user can reset password and then log in using username or email', function
 
     // Verify authentication with new password using username
     $loginResponse = $this->post(route('login.store'), [
-        'username' => 'testuserreset',
+        'username' => $username,
         'password' => 'new-password-123',
     ]);
 
