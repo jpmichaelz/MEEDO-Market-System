@@ -454,12 +454,18 @@ class WalkInController extends Controller
 
             if ($request->hasFile('loi_file')) {
                 $file = $request->file('loi_file');
-                $filePath = $file->store('letter-of-intent', 'public');
+                // Use a UUID filename to prevent path-traversal and client-name disclosure.
+                $safeExtension = $file->extension() ?: 'jpg';
+                $filePath = $file->storeAs(
+                    'letter-of-intent',
+                    \Illuminate\Support\Str::uuid().'.'.$safeExtension,
+                    'public'
+                );
 
                 LetterOfIntent::create([
                     'vendor_id' => $vendor->vendor_id,
                     'file_path' => $filePath,
-                    'file_name' => $file->getClientOriginalName(),
+                    'file_name' => basename($file->getClientOriginalName()), // strip any path component
                     'file_size' => $file->getSize(),
                     'approval_status' => 'pending',
                 ]);

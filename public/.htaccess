@@ -23,3 +23,12 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# ---- Block direct access to sensitive files (defence-in-depth) ----
+<FilesMatch "^(\.env|\.env\..+|composer\.json|composer\.lock|artisan|phpunit\.xml|webpack\.mix\.js|vite\.config\.(ts|js))$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# ---- Block directory browsing ----
+Options -Indexes

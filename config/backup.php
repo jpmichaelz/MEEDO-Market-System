@@ -13,6 +13,18 @@ use Spatie\Backup\Tasks\Monitor\HealthChecks\MaximumStorageInMegabytes;
 
 return [
 
+    /*
+     * Controls whether the automatic background backup job is dispatched on web requests.
+     * Read via config('backup.auto_backup_enabled') — must use config() not env() so that
+     * php artisan config:cache doesn't break it.
+     */
+    'auto_backup_enabled' => (bool) env('AUTO_BACKUP_ENABLED', true),
+
+    /*
+     * Minimum number of hours between automatic backup dispatches.
+     */
+    'auto_backup_interval_hours' => (int) env('AUTO_BACKUP_INTERVAL_HOURS', 24),
+
     'backup' => [
         /*
          * The name of this application. You can use this name to monitor

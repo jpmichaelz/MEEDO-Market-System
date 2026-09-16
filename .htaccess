@@ -1,0 +1,31 @@
+# Root-level .htaccess for shared hosting where the document root is the PROJECT ROOT
+# (not the /public subfolder). Redirects all requests into /public and blocks
+# direct access to sensitive files.
+#
+# If your hosting lets you set the document root to /public directly, you DON'T
+# need this file — just use public/.htaccess as-is.
+
+# ---- Block direct access to sensitive files and directories ----
+<FilesMatch "^(\.env|\.env\..+|composer\.json|composer\.lock|artisan|phpunit\.xml|phpunit\.xml\.dist)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# ---- Block directory browsing ----
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # ---- Block access to .git ----
+    RewriteRule ^\.git(/.*)?$ - [F,L]
+
+    # ---- Block access to internal storage folders and bootstrap/cache/ ----
+    RewriteRule ^storage/(app|framework|logs)(/.*)?$ - [F,L]
+    RewriteRule ^bootstrap/cache(/.*)?$ - [F,L]
+
+    # ---- Redirect all requests to /public ----
+    # Do NOT redirect if the request is already inside /public
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ /public/$1 [L]
+</IfModule>

@@ -13,11 +13,11 @@ class TriggersAutoBackup
     {
         $response = $next($request);
 
-        if (! env('AUTO_BACKUP_ENABLED', true)) {
+        if (! config('backup.auto_backup_enabled', true)) {
             return $response;
         }
 
-        $intervalHours = (int) env('AUTO_BACKUP_INTERVAL_HOURS', 24);
+        $intervalHours = (int) config('backup.auto_backup_interval_hours', 24);
         $cacheKey = 'auto_backup_last_run';
         $lockKey = 'auto_backup_lock';
 

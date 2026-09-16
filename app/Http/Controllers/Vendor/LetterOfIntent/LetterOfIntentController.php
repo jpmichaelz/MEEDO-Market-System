@@ -99,6 +99,9 @@ class LetterOfIntentController extends Controller
                     if (Storage::disk('public')->exists($existingLoi->file_path)) {
                         Storage::disk('public')->delete($existingLoi->file_path);
                     }
+                    if (Storage::disk('local')->exists($existingLoi->file_path)) {
+                        Storage::disk('local')->delete($existingLoi->file_path);
+                    }
                     // Delete the old record
                     $existingLoi->delete();
 
@@ -109,14 +112,19 @@ class LetterOfIntentController extends Controller
                     ]);
                 }
 
-                // Store file in storage/app/public/letter-of-intent
-                $filePath = $file->store('letter-of-intent', 'public');
+                // Store with a UUID filename to prevent path-traversal and client-name disclosure
+                $safeExtension = $file->extension() ?: 'jpg';
+                $filePath = $file->storeAs(
+                    'letter-of-intent',
+                    \Illuminate\Support\Str::uuid().'.'.$safeExtension,
+                    'public'
+                );
 
                 // Create database record
                 $letterOfIntent = LetterOfIntent::create([
                     'vendor_id' => $vendorId,
                     'file_path' => $filePath,
-                    'file_name' => $file->getClientOriginalName(),
+                    'file_name' => basename($file->getClientOriginalName()), // strip any path component
                     'file_size' => $file->getSize(),
                     'approval_status' => 'pending',
                 ]);
@@ -202,6 +210,9 @@ class LetterOfIntentController extends Controller
                 if (Storage::disk('public')->exists($loi->file_path)) {
                     Storage::disk('public')->delete($loi->file_path);
                 }
+                if (Storage::disk('local')->exists($loi->file_path)) {
+                    Storage::disk('local')->delete($loi->file_path);
+                }
 
                 // Mark as cancelled instead of deleting to maintain audit trail
                 $loi->update([
@@ -261,6 +272,9 @@ class LetterOfIntentController extends Controller
                 // Delete the old file from storage
                 if (Storage::disk('public')->exists($existingLoi->file_path)) {
                     Storage::disk('public')->delete($existingLoi->file_path);
+                }
+                if (Storage::disk('local')->exists($existingLoi->file_path)) {
+                    Storage::disk('local')->delete($existingLoi->file_path);
                 }
 
                 // Delete the old record
