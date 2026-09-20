@@ -217,9 +217,35 @@ export default function DrawerForm({
                                                 : formData.establishment ===
                                                     'bus_terminal'
                                                   ? 'e.g., BT-001'
-                                                  : 'e.g., GYM-001'
+                                                  : formData.establishment ===
+                                                      'memory_square'
+                                                    ? 'e.g., MS-001'
+                                                    : 'e.g., GYM-001'
                                     }
                                     title="Enter stall number with prefix (e.g., Lambago-001)"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="mb-2 block text-sm font-bold text-gray-700 dark:text-gray-300">
+                                    Title / Label{' '}
+                                    <span className="text-xs font-normal text-gray-500 dark:text-gray-400">
+                                        (Optional)
+                                    </span>
+                                </label>
+                                <input
+                                    type="text"
+                                    value={formData.title ?? ''}
+                                    onChange={(e) =>
+                                        onFormChange(
+                                            'title',
+                                            e.target.value,
+                                        )
+                                    }
+                                    className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                    placeholder="e.g., Sub Office, Storage"
+                                    title="Custom display title for this stall or room"
+                                    maxLength={150}
                                 />
                             </div>
 

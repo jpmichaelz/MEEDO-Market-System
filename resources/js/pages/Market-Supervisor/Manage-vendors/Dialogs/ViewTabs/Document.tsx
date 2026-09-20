@@ -1,6 +1,7 @@
 import {
     Calendar,
     Download,
+    ExternalLink,
     FileText,
     Image as ImageIcon,
     Maximize2,
@@ -79,7 +80,8 @@ export const DocumentTab = React.memo(function DocumentTab({
     fullName,
 }: DocumentTabProps) {
     const [isDownloadingQr, setIsDownloadingQr] = useState(false);
-    const loi = vendor?.vendor?.letter_of_intent;
+    const loi = vendor?.letter_of_intent ?? vendor?.vendor?.letter_of_intent ?? (vendor as any)?.letterOfIntent;
+    const vendorId = vendor?.user_id ?? vendor?.vendor_id ?? (vendor?.vendor as any)?.vendor_id;
     const stallNumber =
         vendor?.stall_number ?? vendor?.vendor?.stall_number ?? null;
 
@@ -197,27 +199,76 @@ export const DocumentTab = React.memo(function DocumentTab({
                     </div>
 
                     {/* Document Preview Box */}
-                    <div className="relative group flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 min-h-[180px] p-3 overflow-hidden">
+                    <div className="relative group flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 min-h-[200px] p-3 overflow-hidden">
                         {loiUrl ? (
-                            <>
-                                <img
-                                    src={loiUrl}
-                                    loading="lazy"
-                                    className="max-h-[220px] max-w-full object-contain rounded-lg shadow-sm cursor-pointer transition-transform duration-200 group-hover:scale-102"
-                                    alt="Letter of Intent"
-                                    onClick={openImageZoom}
-                                />
-                                <Button
-                                    type="button"
-                                    size="sm"
-                                    variant="secondary"
-                                    onClick={openImageZoom}
-                                    className="absolute top-3 right-3 opacity-90 group-hover:opacity-100 shadow-md bg-slate-900/80 hover:bg-slate-900 text-white text-xs h-7 px-2.5 gap-1.5 rounded-lg"
-                                >
-                                    <Maximize2 size={12} />
-                                    Zoom Preview
-                                </Button>
-                            </>
+                            (loiUrl.toLowerCase().includes('.pdf') ||
+                            loi?.file_path?.toLowerCase().endsWith('.pdf') ||
+                            loi?.file_name?.toLowerCase().endsWith('.pdf')) ? (
+                                <div className="flex flex-col items-center justify-center p-6 text-center space-y-3">
+                                    <div className="p-3 rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400">
+                                        <FileText size={36} />
+                                    </div>
+                                    <div>
+                                        <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                                            PDF Document Attached
+                                        </p>
+                                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                            Letter of intent is submitted as a PDF document.
+                                        </p>
+                                    </div>
+                                    <div className="flex items-center gap-2 pt-1">
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="secondary"
+                                            onClick={openImageZoom}
+                                            className="text-xs h-8 px-3 gap-1.5 rounded-lg shadow-sm"
+                                        >
+                                            <Maximize2 size={12} />
+                                            Preview PDF
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={downloadDocument}
+                                            className="text-xs h-8 px-3 gap-1.5 rounded-lg shadow-sm"
+                                        >
+                                            <ExternalLink size={12} />
+                                            Open in New Tab
+                                        </Button>
+                                    </div>
+                                </div>
+                            ) : (
+                                <>
+                                    <img
+                                        src={loiUrl}
+                                        loading="lazy"
+                                        className="max-h-[220px] max-w-full object-contain rounded-lg shadow-sm cursor-pointer transition-transform duration-200 group-hover:scale-102"
+                                        alt="Letter of Intent"
+                                        onClick={openImageZoom}
+                                        onError={(e) => {
+                                            if (vendorId) {
+                                                const target = e.currentTarget;
+                                                const fallback = `/staff/vendors/${vendorId}/loi-file`;
+                                                if (!target.src.includes('/staff/vendors/')) {
+                                                    target.src = fallback;
+                                                }
+                                            }
+                                        }}
+                                    />
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="secondary"
+                                        onClick={openImageZoom}
+                                        className="absolute top-3 right-3 opacity-90 group-hover:opacity-100 shadow-md bg-slate-900/80 hover:bg-slate-900 text-white text-xs h-7 px-2.5 gap-1.5 rounded-lg"
+                                    >
+                                        <Maximize2 size={12} />
+                                        Zoom Preview
+                                    </Button>
+                                </>
+                            )
                         ) : (
                             <div className="text-center py-6">
                                 <ImageIcon
@@ -321,6 +372,14 @@ export const DocumentTab = React.memo(function DocumentTab({
                                 loading="lazy"
                                 alt="Vendor QR Code"
                                 className="w-16 h-16 sm:w-20 sm:h-20 object-contain"
+                                onError={(e) => {
+                                    const target = e.currentTarget;
+                                    const fallbackId = vendor?.vendor_id ?? (vendor?.vendor as any)?.vendor_id ?? vendor?.user_id;
+                                    if (!target.dataset.fallbackTried && fallbackId) {
+                                        target.dataset.fallbackTried = 'true';
+                                        target.src = `/staff/vendors/${fallbackId}/qr-image?t=${Date.now()}`;
+                                    }
+                                }}
                             />
                         ) : (
                             <div className="w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center bg-slate-50 rounded-lg">

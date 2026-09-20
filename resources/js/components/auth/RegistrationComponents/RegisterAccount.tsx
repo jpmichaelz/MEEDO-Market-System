@@ -7,9 +7,6 @@ import {
     UserPlus,
 } from 'lucide-react';
 
-import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
-
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -47,67 +44,8 @@ export default function RegisterAccount({
     processing,
     lockoutSeconds = 0,
 }: RegisterAccountProps) {
-    const [visualErrors, setVisualErrors] = useState<Record<string, boolean>>(
-        {},
-    );
-    const [hasSubmitted, setHasSubmitted] = useState(false);
-
-    // Show toast notifications only on submission and set visual errors
-    useEffect(() => {
-        if (!hasSubmitted) return;
-
-        const step3Fields = ['username', 'password', 'password_confirmation'];
-        const allErrors = { ...formErrors, ...errors };
-        const errorEntries = Object.entries(allErrors).filter(
-            ([field, message]) => step3Fields.includes(field) && message,
-        );
-
-        if (errorEntries.length > 0) {
-            const errorMessages = errorEntries.map(([field, message]) => {
-                const fieldName = field
-                    .replace(/_/g, ' ')
-                    .replace(/\b\w/g, (l) => l.toUpperCase());
-                return `${fieldName}: ${message}`;
-            });
-
-            toast.error(errorMessages.join('\n'), {
-                duration: 5000,
-            });
-
-            const newVisualErrors: Record<string, boolean> = {};
-            errorEntries.forEach(([field]) => {
-                newVisualErrors[field] = true;
-            });
-
-            const visualTimer = setTimeout(() => {
-                setVisualErrors(newVisualErrors);
-            }, 0);
-
-            const timer = setTimeout(() => {
-                setVisualErrors({});
-            }, 3000);
-
-            return () => {
-                clearTimeout(visualTimer);
-                clearTimeout(timer);
-            };
-        }
-    }, [formErrors, errors, hasSubmitted]);
-
     const hasError = (field: string) => {
-        return !!(formErrors[field] || errors[field] || visualErrors[field]);
-    };
-
-    const handleInputChangeWithClear = (field: string, value: string) => {
-        handleInputChange(field, value);
-
-        if (visualErrors[field]) {
-            setVisualErrors((prev) => {
-                const newErrors = { ...prev };
-                delete newErrors[field];
-                return newErrors;
-            });
-        }
+        return !!(formErrors[field] || errors[field]);
     };
 
     return (
@@ -123,13 +61,21 @@ export default function RegisterAccount({
                                 Registration Throttled
                             </h4>
                             <span className="rounded-full bg-red-200/80 px-2 py-0.5 text-[11px] font-bold text-red-800 tabular-nums dark:bg-red-900/80 dark:text-red-200">
-                                ⏳ {Math.floor(lockoutSeconds / 60)}:{(lockoutSeconds % 60).toString().padStart(2, '0')}
+                                ⏳ {Math.floor(lockoutSeconds / 60)}:
+                                {(lockoutSeconds % 60)
+                                    .toString()
+                                    .padStart(2, '0')}
                             </span>
                         </div>
                         <p className="mt-1 text-xs text-red-700/90 leading-relaxed dark:text-red-300/90">
-                            Too many registration attempts from this network. Please wait{' '}
+                            Too many registration attempts from this network.
+                            Please wait{' '}
                             <span className="font-bold text-red-900 dark:text-red-100 tabular-nums">
-                                {Math.floor(lockoutSeconds / 60)}m {(lockoutSeconds % 60).toString().padStart(2, '0')}s
+                                {Math.floor(lockoutSeconds / 60)}m{' '}
+                                {(lockoutSeconds % 60)
+                                    .toString()
+                                    .padStart(2, '0')}
+                                s
                             </span>{' '}
                             before submitting again.
                         </p>
@@ -160,7 +106,7 @@ export default function RegisterAccount({
                                 name="username"
                                 value={formData.username}
                                 onChange={(e) =>
-                                    handleInputChangeWithClear(
+                                    handleInputChange(
                                         'username',
                                         e.target.value,
                                     )
@@ -176,7 +122,10 @@ export default function RegisterAccount({
                                 }`}
                             />
                         </div>
-                        <InputError message={errors.username || formErrors.username} className="mt-1" />
+                        <InputError
+                            message={errors.username || formErrors.username}
+                            className="mt-1"
+                        />
                     </div>
 
                     <div className="space-y-3.5 sm:space-y-4">
@@ -197,7 +146,7 @@ export default function RegisterAccount({
                                     name="password"
                                     value={formData.password}
                                     onChange={(e) =>
-                                        handleInputChangeWithClear(
+                                        handleInputChange(
                                             'password',
                                             e.target.value,
                                         )
@@ -234,7 +183,10 @@ export default function RegisterAccount({
                                     )}
                                 </button>
                             </div>
-                            <InputError message={errors.password || formErrors.password} className="mt-1" />
+                            <InputError
+                                message={errors.password || formErrors.password}
+                                className="mt-1"
+                            />
                         </div>
 
                         <div className="relative">
@@ -258,7 +210,7 @@ export default function RegisterAccount({
                                     name="password_confirmation"
                                     value={formData.password_confirmation}
                                     onChange={(e) =>
-                                        handleInputChangeWithClear(
+                                        handleInputChange(
                                             'password_confirmation',
                                             e.target.value,
                                         )
@@ -295,7 +247,13 @@ export default function RegisterAccount({
                                     )}
                                 </button>
                             </div>
-                            <InputError message={errors.password_confirmation || formErrors.password_confirmation} className="mt-1" />
+                            <InputError
+                                message={
+                                    errors.password_confirmation ||
+                                    formErrors.password_confirmation
+                                }
+                                className="mt-1"
+                            />
                         </div>
                     </div>
                 </section>
@@ -314,7 +272,6 @@ export default function RegisterAccount({
                 </Button>
                 <Button
                     type="submit"
-                    onClick={() => setHasSubmitted(true)}
                     className={`w-full rounded-lg h-11 sm:h-10.5 min-h-[46px] text-xs sm:text-sm font-semibold shadow-xs transition-colors ${
                         lockoutSeconds > 0
                             ? 'bg-red-600 text-white cursor-not-allowed hover:bg-red-600'
@@ -332,9 +289,10 @@ export default function RegisterAccount({
                         <>
                             <Lock className="mr-1.5 h-4 w-4 animate-pulse" />
                             <span>
-                                Locked (
-                                {Math.floor(lockoutSeconds / 60)}:
-                                {(lockoutSeconds % 60).toString().padStart(2, '0')}
+                                Locked ({Math.floor(lockoutSeconds / 60)}:
+                                {(lockoutSeconds % 60)
+                                    .toString()
+                                    .padStart(2, '0')}
                                 )
                             </span>
                         </>

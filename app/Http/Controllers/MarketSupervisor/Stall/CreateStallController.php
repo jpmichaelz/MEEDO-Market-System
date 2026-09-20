@@ -40,12 +40,15 @@ class CreateStallController extends Controller
         try {
             $stall = Stall::create([
                 'stall_number' => $validated['stall_number'],
+                'title' => $validated['title'] ?? null,
                 'status' => $validated['status'],
                 'rental_rate' => $validated['rental_rate'],
                 'establishment_id' => $establishment->id,
                 'section_id' => $validated['section_id'] ?? $this->getDefaultSectionId($validated['establishment']),
                 'svg_cell_id' => $validated['svg_cell_id'],
             ]);
+
+            app(\App\Services\Cache\ReferenceDataCacheService::class)->clearStallMapping();
 
             return response()->json($this->formatStallData($stall), 201);
         } catch (\Exception $e) {
@@ -119,6 +122,7 @@ class CreateStallController extends Controller
         return [
             'id' => $stall->stall_id,
             'stall_number' => $stall->stall_number,
+            'title' => $stall->title,
             'status' => $status,
             'vendor' => $vendor,
             'vendor_user_id' => $vendorUserId,

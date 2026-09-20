@@ -33,9 +33,11 @@ function OccupancySummaryBar({
             // Must match the current establishment
             const matchesEstablishment =
                 stall.establishment === effectiveEstablishment;
-            // Must match selected section if filtered
+            // Must match selected section if filtered (sections are strictly for public_market)
             const matchesSection =
-                !selectedSectionId || stall.section_id === selectedSectionId;
+                effectiveEstablishment !== 'public_market' ||
+                !selectedSectionId ||
+                stall.section_id === selectedSectionId;
 
             return isAssigned && matchesEstablishment && matchesSection;
         });
@@ -79,7 +81,7 @@ function OccupancySummaryBar({
     };
 
     return (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md px-2.5 py-1.5 rounded-xl shadow-lg border border-gray-200/80 dark:border-gray-700/80 transition-all duration-300 flex items-center gap-1.5 sm:gap-2 max-w-[90vw] overflow-x-auto select-none">
+        <div className="absolute bottom-16 sm:bottom-4 left-1/2 -translate-x-1/2 z-30 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl shadow-lg border border-gray-200/80 dark:border-gray-700/80 transition-all duration-300 flex items-center gap-1.5 sm:gap-2 max-w-[94vw] sm:max-w-[90vw] overflow-x-auto select-none">
             {/* Total Assigned Stalls Badge */}
             <div className="flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200 border border-gray-300 dark:border-gray-600 shrink-0">
                 <span>{totalCount} Stalls</span>

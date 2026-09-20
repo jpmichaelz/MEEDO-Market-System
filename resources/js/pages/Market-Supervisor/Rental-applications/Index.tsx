@@ -281,7 +281,7 @@ function RentalApplicationsIndex() {
             <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300">
                 <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
                     {/* Top unified container – Header and KPI Cards */}
-                    <div className="rounded-xl border border-slate-200/80 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-2xs dark:shadow-xl overflow-hidden transition-colors duration-300">
+                    <div className="rounded-xl border border-slate-200/80 dark:border-white/5 bg-slate-50 dark:bg-[#161B26] shadow-2xs dark:shadow-xl overflow-hidden transition-colors duration-300">
                         {/* Header section - Refined neutral surface with blue accent elements */}
                         <div className="relative border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 px-3 sm:px-3.5 py-2 sm:py-2.5 transition-colors duration-300">
                             <div className="relative flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -310,7 +310,7 @@ function RentalApplicationsIndex() {
                         </div>
 
                         {/* Dynamic KPI Summary Action Cards */}
-                        <div className="bg-white dark:bg-[#161B26]">
+                        <div className="bg-slate-50 dark:bg-[#161B26]">
                             <RentalApplicationSummaryCards
                                 applications={applications}
                                 activeStatusFilter={filters.applicationStatus}
@@ -325,7 +325,7 @@ function RentalApplicationsIndex() {
                     </div>
 
                     {/* Separate Applications Table Container with Filter */}
-                    <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-sm dark:shadow-xl overflow-hidden transition-colors duration-300">
+                    <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-slate-50 dark:bg-[#161B26] shadow-sm dark:shadow-xl overflow-hidden transition-colors duration-300">
                         {/* Filter Bar */}
                         <RentalApplicationFilter
                             filters={filters}

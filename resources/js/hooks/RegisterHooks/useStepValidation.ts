@@ -13,14 +13,20 @@ interface FormValidationData {
     password_confirmation: string;
 }
 
+export interface StepValidationResult {
+    isValid: boolean;
+    errors: Record<string, string>;
+    firstError: string | null;
+}
+
 interface UseStepValidationReturn {
     formData: FormValidationData;
     formErrors: Record<string, string>;
     handleInputChange: (field: string, value: string) => void;
-    validateStep1: () => boolean;
-    validateStep2: () => boolean;
-    validateStep3: () => boolean;
-    validateStep4: () => boolean;
+    validateStep1: () => StepValidationResult;
+    validateStep2: () => StepValidationResult;
+    validateStep3: () => StepValidationResult;
+    validateStep4: () => StepValidationResult;
     resetForm: () => void;
 }
 
@@ -92,7 +98,7 @@ export function useStepValidation(): UseStepValidationReturn {
     };
 
     // Use our custom debounce validation hook
-    const { errors, validateField, clearAllErrors } = useDebounceValidation(validationRules);
+    const { errors, validateField, clearAllErrors, setImmediateErrors } = useDebounceValidation(validationRules);
 
     const handleInputChange = (field: string, value: string) => {
         setFormData(prev => ({
@@ -104,7 +110,7 @@ export function useStepValidation(): UseStepValidationReturn {
         validateField(field, value);
     };
 
-    const validateFields = (fields: string[]) => {
+    const validateFields = (fields: string[]): StepValidationResult => {
         const immediateErrors: Record<string, string> = {};
         
         fields.forEach(field => {
@@ -144,11 +150,17 @@ export function useStepValidation(): UseStepValidationReturn {
             if (error) {
                 immediateErrors[field] = error;
             }
-            // Also trigger debounced validation for UI feedback
-            validateField(field, value);
         });
 
-        return Object.keys(immediateErrors).length === 0;
+        // Immediately update errors in state so UI displays feedback synchronously
+        setImmediateErrors(immediateErrors, fields);
+
+        const errorList = Object.values(immediateErrors);
+        return {
+            isValid: errorList.length === 0,
+            errors: immediateErrors,
+            firstError: errorList[0] || null,
+        };
     };
 
     const validateStep1 = () => {
@@ -159,8 +171,8 @@ export function useStepValidation(): UseStepValidationReturn {
         return validateFields(['email']);
     };
 
-    const validateStep3 = () => {
-        return true; // LOI file validation is handled directly by useRegisterForm state
+    const validateStep3 = (): StepValidationResult => {
+        return { isValid: true, errors: {}, firstError: null };
     };
 
     const validateStep4 = () => {

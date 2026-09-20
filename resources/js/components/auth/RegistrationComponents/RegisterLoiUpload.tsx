@@ -70,7 +70,7 @@ export default function RegisterLoiUpload({
                             If you haven't generated your LOI yet, you can
                             create and download one using our{' '}
                             <a
-                                href="/loi-generator"
+                                href="/loi-wizard"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="font-semibold text-blue-600 dark:text-blue-400 underline hover:text-blue-800 dark:hover:text-blue-200 transition-colors"

@@ -17,6 +17,7 @@ import type {
     Filters,
     PageProps,
     RentalApplicationData,
+    Section,
     Stall,
 } from './types';
 
@@ -28,6 +29,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 interface RentalApplicationPageProps {
     vendorData?: RentalApplicationData;
     stalls: Stall[];
+    sections?: Section[];
     applications?: Application[];
 }
 
@@ -35,6 +37,7 @@ interface RentalApplicationPageProps {
 export default function RentalApplicationPage({
     vendorData,
     stalls,
+    sections = [],
     applications = [],
 }: RentalApplicationPageProps) {
     usePage<PageProps>();
@@ -85,6 +88,7 @@ export default function RentalApplicationPage({
             <FormView
                 vendorData={vendorData}
                 stalls={stalls}
+                sections={sections}
                 onBackToList={() => setShowForm(false)}
                 formState={formState}
             />
@@ -98,7 +102,7 @@ export default function RentalApplicationPage({
 
             <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300">
                 <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
-                    <div className="bg-white/90 dark:bg-[#111622] rounded-xl sm:rounded-2xl shadow-xs border border-slate-200/90 dark:border-slate-800 p-3 sm:p-4 md:p-5 space-y-3 sm:space-y-4 transition-colors duration-300">
+                    <div className="bg-slate-50/90 dark:bg-[#111622] rounded-xl sm:rounded-2xl shadow-xs border border-slate-200/90 dark:border-slate-800 p-3 sm:p-4 md:p-5 space-y-3 sm:space-y-4 transition-colors duration-300">
                         <ApplicationListView
                             applications={applications}
                             filters={filters}

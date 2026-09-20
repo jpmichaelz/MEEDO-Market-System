@@ -18,6 +18,9 @@ class PaymentLedgerService
     {
         $stall = $rental->stall;
 
+        // Only count non-voided payments for status/advance calculations
+        $activePayments = $rental->rentalPayments->filter(fn ($p) => ! $p->isVoided());
+
         // Find all paid bills ordered by billing_month desc
         $paidBills = $rental->rentalBills->where('status', 'paid')->sortByDesc('billing_month');
         $latestPaidBill = $paidBills->first();
@@ -38,6 +41,22 @@ class PaymentLedgerService
         $advanceMonthsCount = $futurePaidBills->count();
         $advanceCoveredUntil = $latestPaidBill?->billing_month ? $latestPaidBill->billing_month->format('M Y') : null;
 
+        // Find earliest unpaid bill
+        $earliestUnpaidBill = $rental->rentalBills
+            ->filter(fn ($b) => in_array($b->status, ['pending', 'overdue', 'partial']))
+            ->sortBy('due_date')
+            ->first();
+
+        $daysUntilDue = null;
+        $isDueSoon = false;
+        $nextDueDate = null;
+
+        if ($earliestUnpaidBill && $earliestUnpaidBill->due_date) {
+            $nextDueDate = $earliestUnpaidBill->due_date->format('Y-m-d');
+            $daysUntilDue = (int) now()->startOfDay()->diffInDays($earliestUnpaidBill->due_date->startOfDay(), false);
+            $isDueSoon = ($daysUntilDue >= 0 && $daysUntilDue <= 10);
+        }
+
         // Calculate outstanding balance
         $balance = (float) $rental->calculateOutstandingBalance();
 
@@ -48,10 +67,14 @@ class PaymentLedgerService
             $paymentStatus = 'completed';
         } elseif ($rental->payment_status === 'paid' || $balance <= 0) {
             $paymentStatus = 'completed';
-        } elseif ($hasOverdue) {
+        } elseif ($hasOverdue || ($daysUntilDue !== null && $daysUntilDue < 0)) {
             $paymentStatus = 'overdue';
         } elseif ($partialBill) {
             $paymentStatus = 'partial';
+        } elseif ($isDueSoon) {
+            $paymentStatus = 'due_soon';
+        } elseif ($earliestUnpaidBill && $daysUntilDue !== null && $daysUntilDue > 10) {
+            $paymentStatus = 'upcoming';
         } elseif ($currentMonthBill) {
             $paymentStatus = match ($currentMonthBill->status) {
                 'paid' => 'completed',
@@ -68,7 +91,9 @@ class PaymentLedgerService
             };
         }
 
-        $latestPayment = $rental->rentalPayments->sortByDesc('payment_date')->first();
+        // Prefer a non-voided payment for last-payment-date display
+        $latestPayment = $activePayments->sortByDesc('payment_date')->first()
+            ?? $rental->rentalPayments->sortByDesc('payment_date')->first();
         $lastPaymentDate = $latestPayment?->payment_date ? ($latestPayment->payment_date instanceof \DateTimeInterface ? $latestPayment->payment_date->format('Y-m-d') : (string) $latestPayment->payment_date) : null;
 
         return [
@@ -81,6 +106,9 @@ class PaymentLedgerService
             'balance' => (float) $balance,
             'payment_status' => $paymentStatus,
             'status' => $paymentStatus,
+            'days_until_due' => $daysUntilDue,
+            'next_due_date' => $nextDueDate,
+            'is_due_soon' => $isDueSoon,
             'is_advance' => $isAdvance,
             'isAdvance' => $isAdvance,
             'advance_covered_until' => $advanceCoveredUntil,
@@ -161,6 +189,8 @@ class PaymentLedgerService
      */
     public function formatPaymentDto(RentalPayment $payment): array
     {
+        $isVoided = $payment->isVoided();
+
         return [
             'id' => $payment->payment_id,
             'bill_id' => $payment->bill_id,
@@ -170,7 +200,10 @@ class PaymentLedgerService
             'amount' => (float) $payment->amount,
             'payment_date' => $payment->payment_date ? ($payment->payment_date instanceof \DateTimeInterface ? $payment->payment_date->format('Y-m-d') : (string) $payment->payment_date) : null,
             'payment_method' => $payment->payment_method ?? 'cash',
-            'payment_status' => $payment->status instanceof \BackedEnum ? $payment->status->value : ($payment->status ?? 'completed'),
+            'payment_status' => $isVoided ? 'voided' : ($payment->status instanceof \BackedEnum ? $payment->status->value : ($payment->status ?? 'completed')),
+            'is_voided' => $isVoided,
+            'voided_at' => $payment->voided_at?->toISOString() ?? null,
+            'void_reason' => $payment->void_reason ?? null,
             'created_at' => $payment->created_at?->toISOString() ?? (string) $payment->created_at,
             'notes' => $payment->notes,
             'allocations' => $payment->allocations->map(fn (PaymentAllocation $alloc) => [

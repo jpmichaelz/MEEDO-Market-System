@@ -52,18 +52,22 @@ export default function Drawer({ isOpen, onClose, children }: DrawerProps) {
                     transition-transform duration-300 ease-out
                     transform-gpu motion-reduce:transition-none
                     w-full sm:w-[400px] md:w-[450px]
-                    max-h-full
+                    h-[85dvh] sm:h-full max-h-[85dvh] sm:max-h-full
                     flex flex-col
                     bottom-0 right-0
                     sm:top-0 sm:bottom-0
                     rounded-t-2xl sm:rounded-t-none sm:rounded-l-2xl
-                    will-change-transform
-                    ${isOpen ? 'translate-x-0' : 'translate-x-full pointer-events-none'}
+                    will-change-transform overscroll-contain
+                    ${isOpen ? 'translate-y-0 sm:translate-x-0' : 'translate-y-full sm:translate-y-0 sm:translate-x-full pointer-events-none'}
                 `}
                 onMouseDown={(e) => e.stopPropagation()}
                 onTouchStart={(e) => e.stopPropagation()}
                 onWheel={(e) => e.stopPropagation()}
             >
+                {/* Mobile Drag Handle Indicator */}
+                <div className="sm:hidden w-full flex items-center justify-center pt-2 pb-1 shrink-0 bg-white dark:bg-gray-800 rounded-t-2xl">
+                    <div className="w-10 h-1 rounded-full bg-gray-300 dark:bg-gray-600" />
+                </div>
                 {isOpen ? children : cachedChildren}
             </div>
         </>

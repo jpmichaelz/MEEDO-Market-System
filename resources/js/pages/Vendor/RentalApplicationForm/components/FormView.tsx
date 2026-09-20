@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 
 import { saveFormProgress } from '../handlers/utils';
-import type { RentalApplicationData, Stall } from '../types';
+import type { RentalApplicationData, Section, Stall } from '../types';
 import ApplicationSuccessMessage from './ApplicationSuccessMessage';
 import HorizontalStepper from './HorizontalStepper';
 import RentalApplicationDetails from './RentalApplicationDetails';
@@ -13,6 +13,7 @@ import RentalApplicationDetails from './RentalApplicationDetails';
 interface FormViewProps {
     vendorData?: RentalApplicationData;
     stalls: Stall[];
+    sections?: Section[];
     onBackToList: () => void;
     formState: {
         currentStep: number;
@@ -33,6 +34,7 @@ interface FormViewProps {
 
 export default function FormView({
     stalls,
+    sections = [],
     onBackToList,
     formState,
 }: FormViewProps) {
@@ -76,7 +78,7 @@ export default function FormView({
                         className={`transition-all duration-300 space-y-3 sm:space-y-4 ${
                             currentStep === 2
                                 ? 'bg-transparent border-0 p-0 shadow-none'
-                                : 'bg-white/90 dark:bg-[#111622] rounded-xl sm:rounded-2xl shadow-xs border border-slate-200/90 dark:border-slate-800 p-3 sm:p-6'
+                                : 'bg-slate-50/90 dark:bg-[#111622] rounded-xl sm:rounded-2xl shadow-xs border border-slate-200/90 dark:border-slate-800 p-3 sm:p-6'
                         }`}
                     >
                         {/* Header Banner */}
@@ -96,7 +98,7 @@ export default function FormView({
                         <div
                             className={
                                 currentStep === 2
-                                    ? 'bg-white/90 dark:bg-[#111622] rounded-xl p-2 sm:p-4 border border-slate-200/90 dark:border-slate-800 shadow-xs'
+                                    ? 'bg-slate-50/90 dark:bg-[#111622] rounded-xl p-2 sm:p-4 border border-slate-200/90 dark:border-slate-800 shadow-xs'
                                     : ''
                             }
                         >
@@ -116,6 +118,7 @@ export default function FormView({
                                     vendorData={formData}
                                     onInputChange={handleInputChange}
                                     stalls={stalls}
+                                    sections={sections}
                                     onMapInteraction={handleMapInteraction}
                                 />
                             </div>

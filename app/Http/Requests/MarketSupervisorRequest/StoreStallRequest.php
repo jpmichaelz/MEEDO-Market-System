@@ -25,6 +25,7 @@ class StoreStallRequest extends FormRequest
     {
         return [
             'stall_number' => 'required|string|max:200|unique:stalls,stall_number',
+            'title' => 'nullable|string|max:150',
             'status' => 'required|in:available,occupied,reserved,maintenance',
             'rental_rate' => 'required|numeric|min:0',
             'establishment' => 'required|exists:establishments,name',

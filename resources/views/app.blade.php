@@ -48,7 +48,7 @@
 
         <!-- For Progressive Web App (PWA) -->
         <link rel="manifest" href="/manifest.json">
-        <meta name="theme-color" content="#ff4d6d">
+        <meta name="theme-color" content="#2563eb">
         <link rel="apple-touch-icon" href="/icons/MeedoLogo.png">
 
         <!-- Preload Logo for instant header rendering -->

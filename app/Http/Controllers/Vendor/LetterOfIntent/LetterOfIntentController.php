@@ -130,7 +130,7 @@ class LetterOfIntentController extends Controller
                     'approval_status' => 'pending',
                 ]);
 
-                $letterOfIntent->image_url = asset('storage/'.$letterOfIntent->file_path);
+                $letterOfIntent->image_url = url('/vendor/letter-of-intent/file');
 
                 // Notify all Market Supervisors (+ Head)
                 $vendorName = Auth::user()->first_name.' '.Auth::user()->last_name;
@@ -173,11 +173,11 @@ class LetterOfIntentController extends Controller
             return response($html)
                 ->header('Content-Type', 'application/msword')
                 ->header('Content-Disposition', 'attachment; filename="Letter_of_Intent.doc"');
-        }
+        }   
 
         $pdf = Pdf::loadView('pdf.loi_template', $data);
 
-        return $pdf->stream('Letter_of_Intent.pdf');
+        return $pdf->download('Letter_of_Intent.pdf');
     }
 
     public function cancelLoi(Request $request)

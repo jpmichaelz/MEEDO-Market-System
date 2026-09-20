@@ -19,6 +19,12 @@ export interface PageProps {
     [key: string]: unknown;
 }
 
+export interface Section {
+    section_id: number;
+    section_name: string;
+    description?: string;
+}
+
 export interface Stall {
     id: number;
     name: string;
@@ -29,7 +35,8 @@ export interface Stall {
         | 'public_gymnasium'
         | 'bus_terminal'
         | 'lambago_cafe_barangay_6'
-        | 'lambago_cafe_barangay_3';
+        | 'lambago_cafe_barangay_3'
+        | 'memory_square';
     rental_rate: number;
     x?: number;
     y?: number;

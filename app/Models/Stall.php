@@ -21,6 +21,7 @@ class Stall extends Model
     protected $fillable = [
         'section_id',
         'stall_number',
+        'title',
         'rental_rate',
         'status',
         'establishment_id',

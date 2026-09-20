@@ -183,6 +183,14 @@ export default function LoiGenerator() {
         setHasDownloaded(true);
     };
 
+    const handleGenerateAndDownload = async () => {
+        if (!isStep2Valid) return;
+        setCurrentStep(3);
+        setDownloadedFormat('pdf');
+        setHasDownloaded(true);
+        await handlePrintAction(data, loiGeneratedBody, setIsPrinting, 'pdf');
+    };
+
     const handlePrint = async () => {
         await handleDownload('pdf');
     };
@@ -443,19 +451,38 @@ export default function LoiGenerator() {
                                 <span>Previous</span>
                             </button>
 
-                            {currentStep < STEPS.length ? (
+                            {currentStep === 1 ? (
                                 <button
                                     type="button"
                                     onClick={handleNext}
-                                    disabled={
-                                        (currentStep === 1 && !isStep1Valid) ||
-                                        (currentStep === 2 && !isStep2Valid)
-                                    }
+                                    disabled={!isStep1Valid}
                                     className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 text-xs sm:text-sm font-semibold transition-all shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-40 disabled:cursor-not-allowed min-h-[44px]"
                                 >
-                                    <span>Next Step</span>
+                                    <span>Next: Choose Stall</span>
                                     <ArrowRight className="h-4 w-4" />
                                 </button>
+                            ) : currentStep === 2 ? (
+                                <button
+                                    type="button"
+                                    onClick={handleGenerateAndDownload}
+                                    disabled={!isStep2Valid || isPrinting}
+                                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 text-xs sm:text-sm font-bold transition-all shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed min-h-[44px]"
+                                >
+                                    <Download className="h-4 w-4" />
+                                    <span>
+                                        {isPrinting
+                                            ? 'Downloading PDF...'
+                                            : 'Generate & Download PDF'}
+                                    </span>
+                                </button>
+                            ) : hasDownloaded ? (
+                                <Link
+                                    href="/register"
+                                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 text-xs sm:text-sm font-bold transition-all shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 min-h-[44px]"
+                                >
+                                    <span>Proceed to Registration</span>
+                                    <ArrowRight className="h-4 w-4" />
+                                </Link>
                             ) : (
                                 <button
                                     type="button"

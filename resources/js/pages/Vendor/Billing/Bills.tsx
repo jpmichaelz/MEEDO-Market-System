@@ -117,7 +117,7 @@ function RentalBills() {
             <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300">
                 <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
                     {/* Header Card */}
-                    <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#111827] shadow-sm p-4 sm:p-6 transition-colors duration-300">
+                    <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-[#111827] shadow-sm p-4 sm:p-6 transition-colors duration-300">
                         <div className="flex flex-col gap-4">
                             <div className="flex items-center gap-3">
                                 <Link href="/vendor/billing">
@@ -196,7 +196,7 @@ function RentalBills() {
                                                     isOverdue
                                                         ? 'bg-rose-50/40 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/50'
                                                         : isPaid
-                                                          ? 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+                                                          ? 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800'
                                                           : 'bg-amber-50/40 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900/50'
                                                 }`}
                                             >
@@ -247,7 +247,7 @@ function RentalBills() {
                                 })}
                             </div>
                         ) : (
-                            <div className="p-8 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+                            <div className="p-8 text-center bg-slate-50 dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
                                 <AlertCircle className="w-10 h-10 text-slate-400 mx-auto mb-2 opacity-60" />
                                 <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
                                     No rental bills found
@@ -260,7 +260,7 @@ function RentalBills() {
                     </div>
 
                     {/* Desktop Bills Table (>= md screens) */}
-                    <div className="hidden md:block bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs">
+                    <div className="hidden md:block bg-slate-50 dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs">
                         {bills.data.length > 0 ? (
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left border-collapse">
@@ -322,7 +322,7 @@ function RentalBills() {
 
                     {/* Pagination for both mobile & desktop */}
                     {bills.total > bills.per_page && (
-                        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs text-slate-500">
+                        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-slate-50 dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs text-slate-500">
                             <div>
                                 Showing {bills.data.length} of {bills.total} entries
                             </div>

@@ -85,7 +85,7 @@ function MyStall() {
             <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300">
                 <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
                     {/* Master Card Wrapper wrapping both Header & Body */}
-                        <div className="bg-white/90 dark:bg-[#111622] border border-slate-200/90 dark:border-slate-800 rounded-xl p-3 sm:p-4 shadow-xs space-y-3 sm:space-y-4">
+                        <div className="bg-slate-50/90 dark:bg-[#111622] border border-slate-200/90 dark:border-slate-800 rounded-xl p-3 sm:p-4 shadow-xs space-y-3 sm:space-y-4">
                             {/* Page Header with Rich Blue Gradient Theme */}
                             <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white rounded-xl p-3 sm:p-4 shadow-xs border border-blue-500/30 relative overflow-hidden">
                                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative z-10">
@@ -177,7 +177,7 @@ function MyStall() {
                                                 className="bg-emerald-50/30 dark:bg-[#121c1a] border border-emerald-200/80 dark:border-emerald-900/60 rounded-xl p-3 sm:p-4 space-y-3 shadow-2xs hover:border-emerald-400/80 dark:hover:border-emerald-700/80 transition-all"
                                             >
                                                 {/* Card Header Band */}
-                                                <div className="bg-white dark:bg-[#111622] p-2.5 sm:p-3 rounded-lg border border-emerald-200/60 dark:border-emerald-900/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                                                <div className="bg-slate-50 dark:bg-[#111622] p-2.5 sm:p-3 rounded-lg border border-emerald-200/60 dark:border-emerald-900/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
                                                     <div className="flex items-center gap-2.5">
                                                         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-800/60 shrink-0">
                                                             <Store size={18} />
@@ -338,7 +338,7 @@ function MyStall() {
 
                                                 {/* Action Toolbar */}
                                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2.5 border-t border-slate-200/80 dark:border-slate-800">
-                                                    <div className="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 px-2.5 py-1 rounded-md border border-slate-200/70 dark:border-slate-700/60 w-fit">
+                                                    <div className="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-900 px-2.5 py-1 rounded-md border border-slate-200/70 dark:border-slate-700/60 w-fit">
                                                         <Hash
                                                             size={12}
                                                             className="text-slate-500 shrink-0"
@@ -505,7 +505,7 @@ function MyStall() {
                                             className="bg-rose-50/40 dark:bg-[#1a1317] border border-rose-200/70 dark:border-rose-900/50 rounded-xl p-3 sm:p-4 space-y-3 shadow-2xs"
                                         >
                                             {/* Card Header Band */}
-                                            <div className="bg-white dark:bg-[#111622] p-2.5 sm:p-3 rounded-lg border border-rose-200/60 dark:border-rose-900/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                                            <div className="bg-slate-50 dark:bg-[#111622] p-2.5 sm:p-3 rounded-lg border border-rose-200/60 dark:border-rose-900/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
                                                 <div className="flex items-center gap-2.5">
                                                     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 border border-rose-200/70 dark:border-rose-900/50 shrink-0">
                                                         <Archive size={18} />
@@ -581,7 +581,7 @@ function MyStall() {
 
                                             {/* Historical Details Metric Grid */}
                                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-                                                <div className="p-2.5 rounded-lg bg-white/80 dark:bg-slate-900/60 border border-rose-200/60 dark:border-rose-900/40">
+                                                <div className="p-2.5 rounded-lg bg-slate-50/80 dark:bg-slate-900/60 border border-rose-200/60 dark:border-rose-900/40">
                                                     <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-medium">
                                                         Past Monthly Rate
                                                     </span>
@@ -592,7 +592,7 @@ function MyStall() {
                                                     </span>
                                                 </div>
 
-                                                <div className="p-2.5 rounded-lg bg-white/80 dark:bg-slate-900/60 border border-rose-200/60 dark:border-rose-900/40">
+                                                <div className="p-2.5 rounded-lg bg-slate-50/80 dark:bg-slate-900/60 border border-rose-200/60 dark:border-rose-900/40">
                                                     <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-medium">
                                                         Lease Period
                                                     </span>
@@ -601,7 +601,7 @@ function MyStall() {
                                                     </span>
                                                 </div>
 
-                                                <div className="p-2.5 rounded-lg bg-white/80 dark:bg-slate-900/60 border border-rose-200/60 dark:border-rose-900/40 col-span-2 sm:col-span-1">
+                                                <div className="p-2.5 rounded-lg bg-slate-50/80 dark:bg-slate-900/60 border border-rose-200/60 dark:border-rose-900/40 col-span-2 sm:col-span-1">
                                                     <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-medium">
                                                         Contract Status
                                                     </span>

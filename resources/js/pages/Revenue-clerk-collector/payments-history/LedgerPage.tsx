@@ -18,12 +18,14 @@ import {
     Search,
     ShieldCheck,
     Sparkles,
+    Trash2,
     User,
     Wallet,
     X,
     XCircle,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { toast } from 'sonner';
 
 import StatusFilter, { StatusOption } from '@/components/Filters/StatusFilter';
 import { Button } from '@/components/ui/button';
@@ -42,6 +44,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { getPaymentStatusColor, normalizePaymentStatus } from '@/consts/color';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
+import VoidPaymentModal from '@/pages/Revenue-clerk-collector/payment-transaction/Dialogs/VoidPaymentModal';
 import OfficialReceipt, {
     type CollectionItem,
 } from '@/pages/Revenue-clerk-collector/payment-transaction/receipt/OfficialReceipt';
@@ -147,6 +150,8 @@ function LedgerPage() {
     const { rental } = usePage<PageProps>().props;
     const [selectedReceiptPayment, setSelectedReceiptPayment] =
         useState<StallPaymentDetailed | null>(null);
+    const [paymentToVoid, setPaymentToVoid] =
+        useState<StallPaymentDetailed | null>(null);
 
     // In-memory filter states
     const [searchQuery, setSearchQuery] = useState('');
@@ -205,7 +210,8 @@ function LedgerPage() {
         const paymentItems: CentralizedLedgerItem[] = (
             rental.payments || []
         ).map((p) => {
-            const hasAdvanceNotes = Boolean(
+            const isVoided = p.payment_status === 'voided';
+            const hasAdvanceNotes = !isVoided && Boolean(
                 p.notes?.toLowerCase().includes('covers:') ||
                 p.notes?.toLowerCase().includes('advance'),
             );
@@ -244,10 +250,12 @@ function LedgerPage() {
                     ? p.payment_method.toUpperCase()
                     : 'CASH',
                 amount: p.amount,
-                status: hasAdvanceNotes
-                    ? 'advance'
-                    : p.payment_status || 'completed',
-                isAdvance: hasAdvanceNotes,
+                status: isVoided
+                    ? 'voided'
+                    : hasAdvanceNotes
+                      ? 'advance'
+                      : p.payment_status || 'completed',
+                isAdvance: !isVoided && hasAdvanceNotes,
                 notes:
                     p.notes ||
                     (isDeposit
@@ -549,6 +557,7 @@ function LedgerPage() {
         );
         if (!receiptEl || !selectedReceiptPayment) return;
         setIsDownloadingImage(true);
+        const toastId = toast.loading('Preparing Official Receipt image...');
         try {
             const orNum =
                 selectedReceiptPayment.or_number ||
@@ -559,18 +568,22 @@ function LedgerPage() {
                 filename: `Official_Receipt_${String(orNum).replace(/\s+/g, '_')}.${ext}`,
                 format,
             });
+            toast.success('Official Receipt image ready!', { id: toastId });
         } catch (err) {
             console.error('Failed to download receipt image:', err);
+            toast.error('Failed to generate receipt image. Please try again.', { id: toastId });
         } finally {
             setIsDownloadingImage(false);
         }
     };
 
     const totalPaidCalculated = useMemo(() => {
-        return rental.payments.reduce(
-            (sum, p) => sum + (Number(p.amount) || 0),
-            0,
-        );
+        return rental.payments
+            .filter((p) => p.payment_status !== 'voided')
+            .reduce(
+                (sum, p) => sum + (Number(p.amount) || 0),
+                0,
+            );
     }, [rental.payments]);
 
     const lastCollector = useMemo(() => {
@@ -1231,18 +1244,35 @@ function LedgerPage() {
                                                     )}
 
                                                     {item.rawPayment && (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() =>
-                                                                setSelectedReceiptPayment(
-                                                                    item.rawPayment!,
-                                                                )
-                                                            }
-                                                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50/70 dark:bg-blue-950/50 border border-blue-200/80 dark:border-blue-900/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 active:scale-95 transition-all cursor-pointer shadow-2xs"
-                                                        >
-                                                            <Eye className="w-3.5 h-3.5" />
-                                                            <span>View OR</span>
-                                                        </button>
+                                                        <div className="flex items-center gap-1.5">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    setSelectedReceiptPayment(
+                                                                        item.rawPayment!,
+                                                                    )
+                                                                }
+                                                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50/70 dark:bg-blue-950/50 border border-blue-200/80 dark:border-blue-900/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 active:scale-95 transition-all cursor-pointer shadow-2xs"
+                                                            >
+                                                                <Eye className="w-3.5 h-3.5" />
+                                                                <span>View OR</span>
+                                                            </button>
+                                                            {item.status !== 'voided' && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() =>
+                                                                        setPaymentToVoid(
+                                                                            item.rawPayment!,
+                                                                        )
+                                                                    }
+                                                                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50/70 dark:bg-rose-950/50 border border-rose-200/80 dark:border-rose-900/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 active:scale-95 transition-all cursor-pointer shadow-2xs"
+                                                                    title="Void / Cancel Payment"
+                                                                >
+                                                                    <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+                                                                    <span>Void</span>
+                                                                </button>
+                                                            )}
+                                                        </div>
                                                     )}
                                                 </div>
 
@@ -1314,7 +1344,7 @@ function LedgerPage() {
                                                                                             </span>
                                                                                         </p>
                                                                                     </div>
-                                                                                    <div className="flex items-center gap-2">
+                                                                                    <div className="flex items-center gap-1.5">
                                                                                         <span className="font-bold font-mono text-emerald-600 dark:text-emerald-400">
                                                                                             ₱
                                                                                             {inst.amount.toFixed(
@@ -1333,6 +1363,20 @@ function LedgerPage() {
                                                                                         >
                                                                                             <Eye className="w-3.5 h-3.5" />
                                                                                         </button>
+                                                                                        {inst.status !== 'voided' && (
+                                                                                            <button
+                                                                                                type="button"
+                                                                                                onClick={() =>
+                                                                                                    setPaymentToVoid(
+                                                                                                        inst.rawPayment,
+                                                                                                    )
+                                                                                                }
+                                                                                                className="p-1 rounded text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/40 cursor-pointer"
+                                                                                                title="Void / Cancel Payment"
+                                                                                            >
+                                                                                                <Trash2 className="w-3.5 h-3.5" />
+                                                                                            </button>
+                                                                                        )}
                                                                                     </div>
                                                                                 </div>
                                                                             ),
@@ -1645,6 +1689,25 @@ function LedgerPage() {
                                                                         </Button>
                                                                     )}
 
+                                                                    {item.rawPayment && item.status !== 'voided' && (
+                                                                        <Button
+                                                                            variant="outline"
+                                                                            size="sm"
+                                                                            onClick={() =>
+                                                                                setPaymentToVoid(
+                                                                                    item.rawPayment!,
+                                                                                )
+                                                                            }
+                                                                            className="h-6 sm:h-7 px-2 text-[11px] sm:text-xs text-rose-700 dark:text-rose-400 border-rose-300 dark:border-rose-800 hover:bg-rose-100/60 dark:hover:bg-rose-950/60 bg-rose-50/50 dark:bg-rose-950/30 inline-flex items-center gap-1 cursor-pointer font-semibold rounded-lg shadow-2xs transition-colors"
+                                                                            title="Void / Cancel Payment"
+                                                                        >
+                                                                            <Trash2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-rose-600" />
+                                                                            <span>
+                                                                                Void
+                                                                            </span>
+                                                                        </Button>
+                                                                    )}
+
                                                                     {canExpand && (
                                                                         <Button
                                                                             variant="ghost"
@@ -1830,20 +1893,38 @@ function LedgerPage() {
                                                                                                                     </span>
                                                                                                                 </td>
                                                                                                                 <td className="py-2 px-3 text-right">
-                                                                                                                    <Button
-                                                                                                                        variant="outline"
-                                                                                                                        size="sm"
-                                                                                                                        onClick={() =>
-                                                                                                                            setSelectedReceiptPayment(
-                                                                                                                                inst.rawPayment,
-                                                                                                                            )
-                                                                                                                        }
-                                                                                                                        className="h-6 px-2 text-[11px] text-blue-600 hover:text-blue-700 border-blue-200 dark:border-blue-900 bg-blue-50/50 dark:bg-blue-950/40 cursor-pointer"
-                                                                                                                    >
-                                                                                                                        <Eye className="w-3 h-3 mr-1" />
-                                                                                                                        View
-                                                                                                                        OR
-                                                                                                                    </Button>
+                                                                                                                    <div className="flex items-center justify-end gap-1.5">
+                                                                                                                        <Button
+                                                                                                                            variant="outline"
+                                                                                                                            size="sm"
+                                                                                                                            onClick={() =>
+                                                                                                                                setSelectedReceiptPayment(
+                                                                                                                                    inst.rawPayment,
+                                                                                                                                )
+                                                                                                                            }
+                                                                                                                            className="h-6 px-2 text-[11px] text-blue-600 hover:text-blue-700 border-blue-200 dark:border-blue-900 bg-blue-50/50 dark:bg-blue-950/40 cursor-pointer"
+                                                                                                                        >
+                                                                                                                            <Eye className="w-3 h-3 mr-1" />
+                                                                                                                            View
+                                                                                                                            OR
+                                                                                                                        </Button>
+                                                                                                                        {inst.status !== 'voided' && (
+                                                                                                                            <Button
+                                                                                                                                variant="outline"
+                                                                                                                                size="sm"
+                                                                                                                                onClick={() =>
+                                                                                                                                    setPaymentToVoid(
+                                                                                                                                        inst.rawPayment,
+                                                                                                                                    )
+                                                                                                                                }
+                                                                                                                                className="h-6 px-2 text-[11px] text-rose-600 hover:text-rose-700 border-rose-200 dark:border-rose-900 bg-rose-50/50 dark:bg-rose-950/40 cursor-pointer"
+                                                                                                                                title="Void / Cancel Payment"
+                                                                                                                            >
+                                                                                                                                <Trash2 className="w-3 h-3 mr-1 text-rose-600" />
+                                                                                                                                Void
+                                                                                                                            </Button>
+                                                                                                                        )}
+                                                                                                                    </div>
                                                                                                                 </td>
                                                                                                             </tr>
                                                                                                         ),
@@ -2182,6 +2263,21 @@ function LedgerPage() {
                     </div>
                 </DialogContent>
             </Dialog>
+
+            {/* Void Payment Modal */}
+            {paymentToVoid && (
+                <VoidPaymentModal
+                    isOpen={!!paymentToVoid}
+                    onClose={() => setPaymentToVoid(null)}
+                    paymentId={paymentToVoid.id}
+                    orNumber={paymentToVoid.or_number}
+                    amount={paymentToVoid.amount}
+                    vendorName={vendorDisplayName}
+                    onSuccess={() => {
+                        setPaymentToVoid(null);
+                    }}
+                />
+            )}
         </>
     );
 }

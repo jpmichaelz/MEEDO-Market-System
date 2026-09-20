@@ -6,7 +6,9 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Staff;
 use App\Models\User;
+use App\Models\Vendor;
 use App\Notifications\VendorRejectedAlert;
+use App\Services\VendorQrCodeService;
 use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -75,6 +77,7 @@ class VendorController extends Controller
             ->where('role', UserRole::VENDOR)
             ->select(
                 'users.*',
+                'vendors.vendor_id',
                 'vendors.contact_number',
                 'vendors.first_name as vendor_first_name',
                 'vendors.last_name as vendor_last_name',
@@ -158,6 +161,11 @@ class VendorController extends Controller
                 })->values()->toArray();
 
             $u->active_stalls = $activeStalls;
+            $loi = $u->vendor?->letterOfIntent;
+            if ($loi) {
+                $loi->file_url = route('staff.vendor.loi-file', $u->user_id);
+            }
+            $u->letter_of_intent = $loi;
 
             return $u;
         });
@@ -280,6 +288,12 @@ class VendorController extends Controller
 
         $user->active_stalls = $activeStalls;
         $user->pending_termination_request = $pendingTerminationRequest;
+        $loi = $user->vendor?->letterOfIntent;
+        if ($loi) {
+            $loi->file_url = route('staff.vendor.loi-file', $user->user_id);
+        }
+        $user->letter_of_intent = $loi;
+
         if ($request->wantsJson() || $request->ajax() || $request->header('X-Requested-With') === 'XMLHttpRequest') {
             return response()->json($user);
         }
@@ -386,5 +400,81 @@ class VendorController extends Controller
             : 'TIMESTAMPDIFF(YEAR, vendors.birthdate, CURDATE()) as age';
 
         return DB::raw($sql);
+    }
+
+    /**
+     * Return direct SVG response for a vendor's QR code pass.
+     * Accessible by Market Supervisor, Market Head, RCC, and Admin.
+     */
+    public function qrImage(string $id)
+    {
+        $vendor = Vendor::where('vendor_id', $id)
+            ->orWhere('user_id', $id)
+            ->first();
+
+        if (! $vendor) {
+            abort(404, 'Vendor not found');
+        }
+
+        $qrCodeService = app(VendorQrCodeService::class);
+        $fileName = $qrCodeService->ensureQrCode($vendor);
+
+        if (! $fileName) {
+            abort(404, 'QR code not found');
+        }
+
+        $filePath = storage_path('app/public/qrcodes/'.$fileName);
+
+        if (! file_exists($filePath)) {
+            abort(404, 'QR code file missing');
+        }
+
+        return response()->file($filePath, [
+            'Content-Type' => 'image/svg+xml',
+            'Cache-Control' => 'no-cache, private',
+        ]);
+    }
+
+    /**
+     * Return direct file response (stream) for a vendor's Letter of Intent.
+     * Accessible by Market Supervisor, Market Head, RCC, and Admin.
+     */
+    public function loiFile(string $id)
+    {
+        $vendor = Vendor::with('letterOfIntent')
+            ->where('vendor_id', $id)
+            ->orWhere('user_id', $id)
+            ->first();
+
+        if (! $vendor || ! $vendor->letterOfIntent) {
+            abort(404, 'Letter of intent not found.');
+        }
+
+        $loi = $vendor->letterOfIntent;
+        $filePath = $loi->file_path;
+
+        // Check storage/app/public
+        $fullPath = storage_path('app/public/'.$filePath);
+        if (! file_exists($fullPath)) {
+            // Also check storage/app/
+            $fullPath = storage_path('app/'.$filePath);
+        }
+
+        // Also check if in public/storage
+        if (! file_exists($fullPath)) {
+            $fullPath = public_path('storage/'.$filePath);
+        }
+
+        if (! file_exists($fullPath)) {
+            abort(404, 'File not found on server.');
+        }
+
+        $mimeType = mime_content_type($fullPath) ?: 'application/octet-stream';
+
+        return response()->file($fullPath, [
+            'Content-Type' => $mimeType,
+            'Content-Disposition' => 'inline; filename="'.basename($loi->file_name ?: $filePath).'"',
+            'Cache-Control' => 'no-cache, private',
+        ]);
     }
 }

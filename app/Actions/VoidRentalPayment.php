@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Enums\RentalPaymentStatus;
 use App\Models\RentalPayment;
 use App\Models\User;
+use App\Observers\Logs\RevenueClerkCollectorLogObserver;
 use App\Services\NavigationBadgeService;
 use Illuminate\Support\Facades\DB;
 
@@ -19,14 +20,20 @@ class VoidRentalPayment
         string $reason
     ): RentalPayment {
         return DB::transaction(function () use ($payment, $voidedBy, $reason) {
-            $payment->load(['allocations.rentalBill', 'rentalBill', 'rental']);
+            $payment->load(['allocations.rentalBill', 'rentalBill', 'rental.stall', 'rental.vendor']);
 
             if ($payment->isVoided()) {
                 throw new \Exception('This payment has already been voided.');
             }
 
-            // Mark payment as voided
+            $originalOrNumber = $payment->or_number;
+            $voidedOrNumber = ! empty($originalOrNumber) && ! str_ends_with($originalOrNumber, '-VOID')
+                ? "{$originalOrNumber}-VOID"
+                : $originalOrNumber;
+
+            // Mark payment as voided and free the active OR number
             $payment->update([
+                'or_number' => $voidedOrNumber,
                 'status' => RentalPaymentStatus::VOIDED,
                 'voided_at' => now(),
                 'void_reason' => $reason,
@@ -88,6 +95,16 @@ class VoidRentalPayment
                 'market_supervisor',
                 'supervisor',
             ]);
+
+            // Log payment voiding with vendor and OR details
+            if ($stallRental) {
+                RevenueClerkCollectorLogObserver::cancelledRentalPayment(
+                    $stallRental,
+                    $payment,
+                    $reason,
+                    $voidedBy
+                );
+            }
 
             return $payment;
         });

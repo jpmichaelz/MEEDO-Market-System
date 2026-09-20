@@ -12,6 +12,7 @@ export interface StallStylingActions {
         rect: SVGRectElement,
         statusPath: string,
         stallNumber: string,
+        title?: string | null,
     ) => void;
     getStallStatusPath: (status: string, isOccupied: boolean) => string;
 }

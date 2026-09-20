@@ -6,8 +6,6 @@ export const createInitialFormData = (
     const savedData = localStorage.getItem('rental_form_data');
     if (savedData) {
         const parsedData = JSON.parse(savedData);
-        // Clear any pre-selected stall to prevent auto-selection
-        parsedData.selectedStall = '';
         return parsedData;
     }
 

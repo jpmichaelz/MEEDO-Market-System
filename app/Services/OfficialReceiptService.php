@@ -28,6 +28,7 @@ class OfficialReceiptService
         $latestPayment = RentalPayment::query()
             ->whereNotNull('or_number')
             ->where('or_number', '!=', '')
+            ->where('status', '!=', 'voided')
             ->orderByDesc('payment_id')
             ->first();
 

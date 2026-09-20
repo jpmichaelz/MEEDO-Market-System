@@ -1,4 +1,8 @@
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
+import React, { Suspense } from 'react';
+
+const StallUtilizationChart = React.lazy(
+    () => import('./StallUtilizationChart'),
+);
 
 interface StallUtilizationData {
     name: string;
@@ -29,7 +33,7 @@ export default function StallUtilization({
             : 0;
 
     return (
-        <div className="bg-white dark:bg-[#161B26] p-3.5 sm:p-4.5 rounded-2xl shadow-sm border border-slate-200/90 dark:border-slate-800 transition-all duration-200 flex flex-col justify-between">
+        <div className="bg-slate-50 dark:bg-[#161B26] p-3.5 sm:p-4.5 rounded-2xl shadow-sm border border-slate-200/90 dark:border-slate-800 transition-all duration-200 flex flex-col justify-between">
             <div className="flex items-center justify-between mb-2 pb-2 border-b border-slate-100 dark:border-slate-800">
                 <h2 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
                     Stall Utilization
@@ -40,67 +44,15 @@ export default function StallUtilization({
             </div>
 
             <div className="relative h-36 md:h-40">
-                <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                        <defs>
-                            {/* Blue Gradients */}
-                            <linearGradient
-                                id="occupiedBlue"
-                                x1="0"
-                                y1="0"
-                                x2="0"
-                                y2="1"
-                            >
-                                <stop offset="0%" stopColor="#3b82f6" />
-                                <stop offset="100%" stopColor="#1d4ed8" />
-                            </linearGradient>
-
-                            <linearGradient
-                                id="vacantBlue"
-                                x1="0"
-                                y1="0"
-                                x2="0"
-                                y2="1"
-                            >
-                                <stop offset="0%" stopColor="#93c5fd" />
-                                <stop offset="100%" stopColor="#60a5fa" />
-                            </linearGradient>
-                        </defs>
-
-                        <Pie
-                            data={stallUtilizationData}
-                            dataKey="value"
-                            cx="50%"
-                            cy="50%"
-                            innerRadius={36}
-                            outerRadius={54}
-                            paddingAngle={3}
-                            stroke="none"
-                        >
-                            {stallUtilizationData.map((entry, index) => (
-                                <Cell
-                                    key={index}
-                                    fill={
-                                        index === 0
-                                            ? 'url(#occupiedBlue)'
-                                            : 'url(#vacantBlue)'
-                                    }
-                                    className="hover:opacity-80 transition"
-                                />
-                            ))}
-                        </Pie>
-
-                        <Tooltip
-                            contentStyle={{
-                                borderRadius: '8px',
-                                border: 'none',
-                                boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
-                                fontSize: '11px',
-                                padding: '4px 8px',
-                            }}
-                        />
-                    </PieChart>
-                </ResponsiveContainer>
+                <Suspense
+                    fallback={
+                        <div className="w-full h-full flex items-center justify-center">
+                            <div className="size-24 rounded-full border-4 border-slate-200 dark:border-slate-800 border-t-blue-500 animate-spin" />
+                        </div>
+                    }
+                >
+                    <StallUtilizationChart data={stallUtilizationData} />
+                </Suspense>
 
                 {/* CENTER LABEL */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">

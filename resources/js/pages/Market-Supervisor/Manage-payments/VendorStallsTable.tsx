@@ -105,7 +105,8 @@ export default function VendorStallsTable({
                         No Active Rentals Found
                     </h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
-                        This vendor currently does not have any active stall or space rentals with recorded payment history.
+                        This vendor currently does not have any active stall or
+                        space rentals with recorded payment history.
                     </p>
                 </div>
             ) : filteredStalls.length === 0 ? (
@@ -121,9 +122,7 @@ export default function VendorStallsTable({
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                     {filteredStalls.map((stall) => {
-                        const isMarket = (
-                            stall.stall.establishment?.name || ''
-                        )
+                        const isMarket = (stall.stall.establishment?.name || '')
                             .toLowerCase()
                             .includes('market');
                         const unitLabel = isMarket ? 'Stall' : 'Unit / Space';
@@ -152,7 +151,10 @@ export default function VendorStallsTable({
                                                 </h3>
                                                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5">
                                                     <Building2 className="w-3 h-3 text-slate-400" />
-                                                    {establishmentFormatted}
+                                                    {stall.stall.section
+                                                        ?.section_name
+                                                        ? `${establishmentFormatted} – ${stall.stall.section.section_name}`
+                                                        : establishmentFormatted}
                                                 </p>
                                             </div>
                                         </div>

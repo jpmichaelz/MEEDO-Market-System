@@ -23,6 +23,7 @@ import {
     XCircle,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { toast } from 'sonner';
 
 import StatusFilter, { StatusOption } from '@/components/Filters/StatusFilter';
 import { Button } from '@/components/ui/button';
@@ -491,6 +492,7 @@ function LedgerPage() {
         );
         if (!receiptEl || !selectedReceiptPayment) return;
         setIsDownloadingImage(true);
+        const toastId = toast.loading('Preparing Official Receipt image...');
         try {
             const orNum =
                 selectedReceiptPayment.or_number ||
@@ -501,18 +503,22 @@ function LedgerPage() {
                 filename: `Official_Receipt_${String(orNum).replace(/\s+/g, '_')}.${ext}`,
                 format,
             });
+            toast.success('Official Receipt image ready!', { id: toastId });
         } catch (err) {
             console.error('Failed to download receipt image:', err);
+            toast.error('Failed to generate receipt image. Please try again.', { id: toastId });
         } finally {
             setIsDownloadingImage(false);
         }
     };
 
     const totalPaidCalculated = useMemo(() => {
-        return rental.payments.reduce(
-            (sum, p) => sum + (Number(p.amount) || 0),
-            0,
-        );
+        return rental.payments
+            .filter((p) => p.payment_status !== 'voided')
+            .reduce(
+                (sum, p) => sum + (Number(p.amount) || 0),
+                0,
+            );
     }, [rental.payments]);
 
     const lastCollector = useMemo(() => {
@@ -616,7 +622,7 @@ function LedgerPage() {
 
                     {/* HERO CARD: Property Info + Integrated Real-time Status Callout + KPI Strip */}
                     <div
-                        className={`bg-white dark:bg-slate-900 rounded-2xl border ${heroTheme.cardBorder} ${heroTheme.glowRing} ${heroTheme.shadow} overflow-hidden print:border-none print:shadow-none print:ring-0 transition-all duration-300`}
+                        className={`bg-slate-50 dark:bg-slate-900 rounded-2xl border ${heroTheme.cardBorder} ${heroTheme.glowRing} ${heroTheme.shadow} overflow-hidden print:border-none print:shadow-none print:ring-0 transition-all duration-300`}
                     >
                         {/* Elegant Top Status Gradient Beam */}
                         <div
@@ -771,7 +777,7 @@ function LedgerPage() {
                     {/* SEPARATE KPI METRICS: 4 Distinct Standalone Cards */}
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 print:grid-cols-4 print:gap-2">
                         {/* KPI 1: Contract Duration */}
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-3.5 sm:p-4 shadow-xs hover:shadow-sm hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 flex flex-col justify-between space-y-2">
+                        <div className="bg-slate-50 dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-3.5 sm:p-4 shadow-xs hover:shadow-sm hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 flex flex-col justify-between space-y-2">
                             <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
                                 <div className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 shadow-2xs shrink-0">
                                     <Calendar className="w-3.5 h-3.5" />
@@ -787,7 +793,7 @@ function LedgerPage() {
                         </div>
 
                         {/* KPI 2: Total Paid (Collections) */}
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-emerald-200/90 dark:border-emerald-900/60 bg-gradient-to-b from-emerald-50/30 to-white dark:from-emerald-950/15 dark:to-slate-900 p-3.5 sm:p-4 shadow-xs hover:shadow-sm hover:border-emerald-300 dark:hover:border-emerald-700 transition-all duration-200 flex flex-col justify-between space-y-2">
+                        <div className="bg-slate-50 dark:bg-slate-900 rounded-2xl border border-emerald-200/90 dark:border-emerald-900/60 bg-gradient-to-b from-emerald-50/30 to-slate-50 dark:from-emerald-950/15 dark:to-slate-900 p-3.5 sm:p-4 shadow-xs hover:shadow-sm hover:border-emerald-300 dark:hover:border-emerald-700 transition-all duration-200 flex flex-col justify-between space-y-2">
                             <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
                                 <div className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400 shadow-2xs shrink-0">
                                     <BadgeCheck className="w-3.5 h-3.5" />
@@ -803,10 +809,10 @@ function LedgerPage() {
 
                         {/* KPI 3: Outstanding Rent Due */}
                         <div
-                            className={`bg-white dark:bg-slate-900 rounded-2xl border p-3.5 sm:p-4 shadow-xs hover:shadow-sm transition-all duration-200 flex flex-col justify-between space-y-2 ${
+                            className={`bg-slate-50 dark:bg-slate-900 rounded-2xl border p-3.5 sm:p-4 shadow-xs hover:shadow-sm transition-all duration-200 flex flex-col justify-between space-y-2 ${
                                 displayBalance > 0
-                                    ? 'border-amber-200/90 dark:border-amber-900/60 bg-gradient-to-b from-amber-50/30 to-white dark:from-amber-950/15 dark:to-slate-900 hover:border-amber-300 dark:hover:border-amber-700'
-                                    : 'border-emerald-200/90 dark:border-emerald-900/60 bg-gradient-to-b from-emerald-50/30 to-white dark:from-emerald-950/15 dark:to-slate-900 hover:border-emerald-300 dark:hover:border-emerald-700'
+                                    ? 'border-amber-200/90 dark:border-amber-900/60 bg-gradient-to-b from-amber-50/30 to-slate-50 dark:from-amber-950/15 dark:to-slate-900 hover:border-amber-300 dark:hover:border-amber-700'
+                                    : 'border-emerald-200/90 dark:border-emerald-900/60 bg-gradient-to-b from-emerald-50/30 to-slate-50 dark:from-emerald-950/15 dark:to-slate-900 hover:border-emerald-300 dark:hover:border-emerald-700'
                             }`}
                         >
                             <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
@@ -837,7 +843,7 @@ function LedgerPage() {
                         </div>
 
                         {/* KPI 4: Security Deposit Held / Assigned Collector */}
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-blue-200/90 dark:border-blue-900/60 bg-gradient-to-b from-blue-50/30 to-white dark:from-blue-950/15 dark:to-slate-900 p-3.5 sm:p-4 shadow-xs hover:shadow-sm hover:border-blue-300 dark:hover:border-blue-700 transition-all duration-200 flex flex-col justify-between space-y-2">
+                        <div className="bg-slate-50 dark:bg-slate-900 rounded-2xl border border-blue-200/90 dark:border-blue-900/60 bg-gradient-to-b from-blue-50/30 to-slate-50 dark:from-blue-950/15 dark:to-slate-900 p-3.5 sm:p-4 shadow-xs hover:shadow-sm hover:border-blue-300 dark:hover:border-blue-700 transition-all duration-200 flex flex-col justify-between space-y-2">
                             <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
                                 <div className="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 text-blue-600 dark:text-blue-400 shadow-2xs shrink-0">
                                     <ShieldCheck className="w-3.5 h-3.5" />
@@ -869,11 +875,11 @@ function LedgerPage() {
                     </div>
 
                     {/* CONTAINER 2: Centralized Rental & Payment Ledger with Filters */}
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-blue-200/90 dark:border-blue-900/60 ring-1 ring-blue-500/15 dark:ring-blue-400/20 shadow-md shadow-blue-500/5 dark:shadow-blue-950/40 overflow-hidden print:border-none print:shadow-none print:ring-0 transition-all duration-300">
+                    <div className="bg-slate-50 dark:bg-slate-900 rounded-2xl border border-blue-200/90 dark:border-blue-900/60 ring-1 ring-blue-500/15 dark:ring-blue-400/20 shadow-md shadow-blue-500/5 dark:shadow-blue-950/40 overflow-hidden print:border-none print:shadow-none print:ring-0 transition-all duration-300">
                         {/* Elegant Top Ledger Gradient Beam */}
                         <div className="h-1.5 w-full bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-500 print:hidden" />
 
-                        <div className="p-4 sm:p-6 space-y-4 bg-gradient-to-b from-blue-50/20 via-white to-white dark:from-blue-950/10 dark:via-slate-900 dark:to-slate-900">
+                        <div className="p-4 sm:p-6 space-y-4 bg-gradient-to-b from-blue-50/20 via-slate-50 to-slate-50 dark:from-blue-950/10 dark:via-slate-900 dark:to-slate-900">
                             {/* Header Section */}
                             <div className="flex flex-col gap-1 pb-3 border-b border-slate-200/70 dark:border-slate-800">
                                 <div className="flex items-center gap-2">

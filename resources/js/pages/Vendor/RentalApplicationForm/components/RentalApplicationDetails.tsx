@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import type { RentalApplicationData, Stall } from '../types';
+import type { RentalApplicationData, Section, Stall } from '../types';
 import PersonalInfoStep from './Steps/PersonalInfoStep';
 import ProcessingStep from './Steps/ProcessingStep';
 import ReviewStep from './Steps/ReviewStep';
@@ -11,6 +11,7 @@ interface RentalApplicationDetailsProps {
     vendorData?: RentalApplicationData;
     onInputChange?: (field: keyof RentalApplicationData, value: string) => void;
     stalls: Stall[];
+    sections?: Section[];
     onMapInteraction?: () => void;
 }
 
@@ -20,6 +21,7 @@ export default function RentalApplicationDetails({
     vendorData,
     onInputChange,
     stalls,
+    sections = [],
     onMapInteraction,
 }: RentalApplicationDetailsProps) {
     const handleChange = (
@@ -48,6 +50,7 @@ export default function RentalApplicationDetails({
                 {currentStep === 2 && (
                     <StallSelectionStep
                         stalls={stalls}
+                        sections={sections}
                         selectedStall={vendorData?.selectedStall}
                         onStallSelect={(stallId) =>
                             handleChange('selectedStall', stallId)

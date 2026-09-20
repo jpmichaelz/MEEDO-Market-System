@@ -58,6 +58,20 @@ export function EditVendorModal({
     const [currentPage, setCurrentPage] = useState(1);
     const [imageZoomOpen, setImageZoomOpen] = useState(false);
 
+    const loiRecord =
+        vendor?.vendor?.letter_of_intent ?? (vendor as any)?.letter_of_intent;
+    const vendorUserId =
+        (vendor as any)?.user_id ??
+        (vendor?.vendor as any)?.user_id ??
+        (vendor?.vendor as any)?.vendor_id;
+    const loiUrl =
+        (loiRecord as any)?.file_url ||
+        (vendorUserId
+            ? `/staff/vendors/${vendorUserId}/loi-file`
+            : loiRecord?.file_path
+              ? `/storage/${loiRecord.file_path}`
+              : null);
+
     const resetPageOnClose = (newOpen: boolean) => {
         onOpenChange(newOpen);
         if (!newOpen) setCurrentPage(1);
@@ -90,8 +104,7 @@ export function EditVendorModal({
                                     </span>
                                 </div>
                                 <span className="flex items-center gap-1 text-[11px] text-blue-100 mt-0.5">
-                                    <Calendar size={11} />{' '}
-                                    Registered{' '}
+                                    <Calendar size={11} /> Registered{' '}
                                     {vendor?.created_at
                                         ? new Date(
                                               vendor.created_at,
@@ -427,27 +440,21 @@ export function EditVendorModal({
                                 </div>
 
                                 <div className="flex-1 bg-slate-100 dark:bg-slate-900/70 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center p-4 overflow-hidden">
-                                    {vendor?.vendor?.letter_of_intent
-                                        ?.file_path ? (
+                                    {loiUrl ? (
                                         <img
-                                            src={`/storage/${vendor?.vendor?.letter_of_intent?.file_path}`}
+                                            src={loiUrl}
                                             className="max-h-full max-w-full object-contain rounded shadow-sm bg-white cursor-pointer transition-transform hover:scale-105"
                                             alt="Letter of Intent"
                                             onError={(e) => {
-                                                console.error(
-                                                    'Image failed to load:',
-                                                    e,
-                                                );
-                                                console.error(
-                                                    'Image URL:',
-                                                    `/storage/${vendor?.vendor?.letter_of_intent?.file_path}`,
-                                                );
-                                            }}
-                                            onLoad={() => {
-                                                console.log(
-                                                    'Image loaded successfully:',
-                                                    `/storage/${vendor?.vendor?.letter_of_intent?.file_path}`,
-                                                );
+                                                const target = e.currentTarget;
+                                                if (
+                                                    vendorUserId &&
+                                                    !target.src.includes(
+                                                        '/staff/vendors/',
+                                                    )
+                                                ) {
+                                                    target.src = `/staff/vendors/${vendorUserId}/loi-file`;
+                                                }
                                             }}
                                             onClick={() =>
                                                 setImageZoomOpen(true)
@@ -501,9 +508,9 @@ export function EditVendorModal({
             {/* Image Zoom Modal */}
             <Dialog open={imageZoomOpen} onOpenChange={setImageZoomOpen}>
                 <DialogContent className="!w-[95vw] !max-w-[1400px] !h-[90vh] p-0 overflow-hidden border-none shadow-2xl bg-black flex items-center justify-center">
-                    {vendor?.vendor?.letter_of_intent?.file_path && (
+                    {loiUrl && (
                         <img
-                            src={`/storage/${vendor?.vendor?.letter_of_intent?.file_path}`}
+                            src={loiUrl}
                             className="max-w-full max-h-full object-contain"
                             alt="Letter of Intent - Zoomed"
                         />

@@ -1,13 +1,16 @@
 import { router } from '@inertiajs/react';
 import {
     AlertTriangle,
+    Ban,
     CheckCircle,
     Clock,
     Eye,
     PhilippinePeso,
     Plus,
     Receipt,
+    Shield,
     Sparkles,
+    TrendingUp,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -45,6 +48,44 @@ interface PaymentTransactionListProps {
     hideVendorColumn?: boolean;
     targetStallNumber?: string;
     targetRentalId?: number;
+}
+
+/** Small pill badge showing what kind of payment this row represents */
+function PaymentTypeBadge({ payment }: { payment: Payment }) {
+    const type = payment.paymentTransactionType;
+    const isVoided = payment.isVoided || payment.status === 'voided';
+
+    if (isVoided) {
+        return (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-700">
+                <Ban className="w-2.5 h-2.5" />
+                Voided
+            </span>
+        );
+    }
+    if (type === 'security_deposit' || payment.isPendingSecurityDeposit) {
+        return (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700">
+                <Shield className="w-2.5 h-2.5" />
+                Security Deposit
+            </span>
+        );
+    }
+    if (type === 'advance_payment' || payment.isAdvance || payment.status === 'advance') {
+        return (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-700">
+                <TrendingUp className="w-2.5 h-2.5" />
+                Advance Payment
+            </span>
+        );
+    }
+    // Default: monthly rental
+    return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700">
+            <Sparkles className="w-2.5 h-2.5" />
+            Monthly Rental
+        </span>
+    );
 }
 
 export default function PaymentTransactionList({
@@ -277,7 +318,7 @@ export default function PaymentTransactionList({
                 ) : (
                     payments.map((payment) => (
                         <div
-                            key={payment.id}
+                            key={payment.paymentRowId ?? payment.id}
                             className={`rounded-2xl border p-4 shadow-xs hover:shadow-md transition-all duration-200 space-y-3.5 ${getPaymentStatusRowClasses(payment.status, payment.isPendingSecurityDeposit)}`}
                         >
                             {/* Card Top: Stall, Establishment & Status Badge */}
@@ -294,8 +335,10 @@ export default function PaymentTransactionList({
                                             </span>
                                         )}
                                         <span className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                                            {payment.establishment ||
-                                                'Main Public Market'}
+                                            {payment.locationLabel ||
+                                                (payment.sectionName
+                                                    ? `${payment.establishment} – ${payment.sectionName}`
+                                                    : (payment.establishment || 'Main Public Market'))}
                                         </span>
                                     </div>
                                     {!hideVendorColumn && (
@@ -303,6 +346,10 @@ export default function PaymentTransactionList({
                                             {payment.vendorName}
                                         </p>
                                     )}
+                                    {/* Payment type badge */}
+                                    <div className="mt-1">
+                                        <PaymentTypeBadge payment={payment} />
+                                    </div>
                                 </div>
 
                                 <div className="flex flex-col items-end shrink-0">
@@ -545,7 +592,7 @@ export default function PaymentTransactionList({
                                 ) : (
                                     payments.map((payment) => (
                                         <TableRow
-                                            key={payment.id}
+                                            key={payment.paymentRowId ?? payment.id}
                                             className={`group transition-colors duration-200 cursor-pointer ${getPaymentStatusRowClasses(payment.status, payment.isPendingSecurityDeposit)}`}
                                             onClick={() =>
                                                 setSelectedPayment(payment)
@@ -596,8 +643,10 @@ export default function PaymentTransactionList({
                                             </TableCell>
                                             <TableCell className="py-1.5 md:py-2 px-2.5">
                                                 <span className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 truncate block max-w-25 xs:max-w-none">
-                                                    {payment.establishment ||
-                                                        '-'}
+                                                    {payment.locationLabel ||
+                                                        (payment.sectionName
+                                                            ? `${payment.establishment} – ${payment.sectionName}`
+                                                            : (payment.establishment || '-'))}
                                                 </span>
                                             </TableCell>
                                             <TableCell className="py-1.5 md:py-2 px-2.5 text-center">
@@ -611,23 +660,7 @@ export default function PaymentTransactionList({
                                                             )}
                                                         </span>
                                                     </div>
-                                                    <span className="text-[10px] font-medium text-gray-500 dark:text-gray-400">
-                                                        {payment.isPendingSecurityDeposit
-                                                            ? 'Deposit Amount'
-                                                            : payment.status ===
-                                                                    'advance' ||
-                                                                payment.isAdvance ||
-                                                                (payment.status ===
-                                                                    'completed' &&
-                                                                    (!payment.balance ||
-                                                                        payment.balance <=
-                                                                            0))
-                                                              ? '₱0.00 Balance Due'
-                                                              : payment.status ===
-                                                                  'partial'
-                                                                ? `₱${payment.balance?.toFixed(2)} Left`
-                                                                : 'Monthly Rate'}
-                                                    </span>
+                                                    <PaymentTypeBadge payment={payment} />
                                                 </div>
                                             </TableCell>
                                             <TableCell className="py-1.5 md:py-2 px-2.5 text-center">
@@ -826,6 +859,10 @@ export default function PaymentTransactionList({
                     payment={selectedPayment}
                     isOpen={!!selectedPayment}
                     onClose={() => setSelectedPayment(null)}
+                    onPaymentVoided={() => {
+                        setSelectedPayment(null);
+                        onPaymentRecorded?.();
+                    }}
                 />
             )}
 

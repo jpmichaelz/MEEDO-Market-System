@@ -1,4 +1,4 @@
-import { Building2, Coffee, Store, Trophy } from 'lucide-react';
+import { Building2, Coffee, Landmark, Store, Trophy } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
@@ -6,7 +6,7 @@ type EstablishmentOption = {
     value: string;
     label: string;
     icon: React.ReactNode;
-    color: 'blue' | 'green' | 'purple' | 'brown';
+    color: 'blue' | 'green' | 'purple' | 'brown' | 'indigo';
 };
 
 interface EstablishmentFilterProps {
@@ -41,6 +41,12 @@ const defaultOptions: EstablishmentOption[] = [
         label: 'Lambago Cafe',
         icon: <Coffee className="w-4 h-4" />,
         color: 'brown',
+    },
+    {
+        value: 'memory_square',
+        label: 'Memory Square',
+        icon: <Landmark className="w-4 h-4" />,
+        color: 'indigo',
     },
 ];
 
@@ -82,6 +88,7 @@ export default function EstablishmentFilter({
             green: `${baseStyles} bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 hover:bg-green-100 dark:hover:bg-green-950 border-green-300 dark:border-green-700`,
             purple: `${baseStyles} bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 hover:bg-purple-100 dark:hover:bg-purple-950 border-purple-300 dark:border-purple-700`,
             brown: `${baseStyles} bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-950 border-amber-300 dark:border-amber-700`,
+            indigo: `${baseStyles} bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-950 border-indigo-300 dark:border-indigo-700`,
         };
 
         return (

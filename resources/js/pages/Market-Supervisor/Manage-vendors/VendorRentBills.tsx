@@ -76,7 +76,7 @@ export default function VendorRentBills() {
             <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300">
                 <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
                     {/* Top Unified Container: Header + Summary Metric Cards */}
-                    <div className="rounded-xl border border-slate-200/80 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-2xs dark:shadow-xl overflow-hidden transition-colors duration-300">
+                    <div className="rounded-xl border border-slate-200/80 dark:border-white/5 bg-slate-50 dark:bg-[#161B26] shadow-2xs dark:shadow-xl overflow-hidden transition-colors duration-300">
                         {/* Header bar */}
                         <div className="relative border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 px-3 sm:px-3.5 py-2 sm:py-2.5 transition-colors duration-300">
                             <div className="relative flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -86,7 +86,7 @@ export default function VendorRentBills() {
                                             href={route(
                                                 'market-supervisor.manage-vendors.index',
                                             )}
-                                            className="h-7 w-7 rounded-lg border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-blue-600 hover:border-blue-300 transition-colors shadow-2xs"
+                                            className="h-7 w-7 rounded-lg border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-blue-600 hover:border-blue-300 transition-colors shadow-2xs"
                                             title="Back to Manage Vendors"
                                         >
                                             <ArrowLeft className="w-4 h-4" />
@@ -128,14 +128,14 @@ export default function VendorRentBills() {
                         </div>
 
                         {/* KPI Summary Cards */}
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 px-2.5 sm:px-3 py-2 sm:py-2.5 bg-white dark:bg-[#161B26]">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 px-2.5 sm:px-3 py-2 sm:py-2.5 bg-slate-50 dark:bg-[#161B26]">
                             {/* Current Balance */}
                             <div className="group relative flex flex-col justify-between p-2.5 sm:p-3 rounded-lg border-2 border-rose-400/90 dark:border-rose-600 bg-rose-100/90 dark:bg-rose-950/70 shadow-2xs">
                                 <div className="flex items-center justify-between gap-1">
                                     <span className="text-[10px] sm:text-[11px] font-bold tracking-wide uppercase text-rose-950 dark:text-rose-100 truncate">
                                         Current Balance
                                     </span>
-                                    <div className="p-1 rounded-md shadow-2xs border border-black/5 dark:border-white/10 text-rose-800 dark:text-rose-200 bg-white/90 dark:bg-rose-900/80 shrink-0">
+                                    <div className="p-1 rounded-md shadow-2xs border border-black/5 dark:border-white/10 text-rose-800 dark:text-rose-200 bg-slate-50/90 dark:bg-rose-900/80 shrink-0">
                                         <DollarSign className="h-3.5 w-3.5" />
                                     </div>
                                 </div>
@@ -150,7 +150,7 @@ export default function VendorRentBills() {
                                             },
                                         )}
                                     </span>
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold border border-rose-300 dark:border-rose-800 text-rose-950 dark:text-rose-100 bg-white/90 dark:bg-slate-900/80 shadow-2xs">
+                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold border border-rose-300 dark:border-rose-800 text-rose-950 dark:text-rose-100 bg-slate-50/90 dark:bg-slate-900/80 shadow-2xs">
                                         Outstanding
                                     </span>
                                 </div>
@@ -162,7 +162,7 @@ export default function VendorRentBills() {
                                     <span className="text-[10px] sm:text-[11px] font-bold tracking-wide uppercase text-amber-950 dark:text-amber-100 truncate">
                                         Overdue Bills
                                     </span>
-                                    <div className="p-1 rounded-md shadow-2xs border border-black/5 dark:border-white/10 text-amber-800 dark:text-amber-200 bg-white/90 dark:bg-amber-900/80 shrink-0">
+                                    <div className="p-1 rounded-md shadow-2xs border border-black/5 dark:border-white/10 text-amber-800 dark:text-amber-200 bg-slate-50/90 dark:bg-amber-900/80 shrink-0">
                                         <AlertCircle className="h-3.5 w-3.5" />
                                     </div>
                                 </div>
@@ -170,7 +170,7 @@ export default function VendorRentBills() {
                                     <span className="text-xl sm:text-2xl font-black tracking-tight text-amber-950 dark:text-amber-100">
                                         {summary.overdue_bills_count}
                                     </span>
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold border border-amber-300 dark:border-amber-800 text-amber-950 dark:text-amber-100 bg-white/90 dark:bg-slate-900/80 shadow-2xs">
+                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold border border-amber-300 dark:border-amber-800 text-amber-950 dark:text-amber-100 bg-slate-50/90 dark:bg-slate-900/80 shadow-2xs">
                                         {summary.overdue_bills_count > 0
                                             ? 'Requires attention'
                                             : 'Up to date'}
@@ -184,7 +184,7 @@ export default function VendorRentBills() {
                                     <span className="text-[10px] sm:text-[11px] font-bold tracking-wide uppercase text-emerald-950 dark:text-emerald-100 truncate">
                                         Total Paid
                                     </span>
-                                    <div className="p-1 rounded-md shadow-2xs border border-black/5 dark:border-white/10 text-emerald-800 dark:text-emerald-200 bg-white/90 dark:bg-emerald-900/80 shrink-0">
+                                    <div className="p-1 rounded-md shadow-2xs border border-black/5 dark:border-white/10 text-emerald-800 dark:text-emerald-200 bg-slate-50/90 dark:bg-emerald-900/80 shrink-0">
                                         <CheckCircle2 className="h-3.5 w-3.5" />
                                     </div>
                                 </div>
@@ -199,7 +199,7 @@ export default function VendorRentBills() {
                                             },
                                         )}
                                     </span>
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold border border-emerald-300 dark:border-emerald-800 text-emerald-950 dark:text-emerald-100 bg-white/90 dark:bg-slate-900/80 shadow-2xs">
+                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold border border-emerald-300 dark:border-emerald-800 text-emerald-950 dark:text-emerald-100 bg-slate-50/90 dark:bg-slate-900/80 shadow-2xs">
                                         Settled
                                     </span>
                                 </div>
@@ -209,7 +209,7 @@ export default function VendorRentBills() {
 
                     {/* Rental Bills Table Workspace */}
                     {active_rental && (
-                        <div className="rounded-xl border border-slate-200/80 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-2xs dark:shadow-xl overflow-hidden transition-colors duration-300">
+                        <div className="rounded-xl border border-slate-200/80 dark:border-white/5 bg-slate-50 dark:bg-[#161B26] shadow-2xs dark:shadow-xl overflow-hidden transition-colors duration-300">
                             <div className="border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 px-3 sm:px-3.5 py-2.5 flex items-center justify-between">
                                 <div className="flex items-center gap-2">
                                     <div className="h-5 w-5 rounded bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 flex items-center justify-center text-blue-600 dark:text-blue-400">
@@ -331,7 +331,7 @@ export default function VendorRentBills() {
                     )}
 
                     {/* Payment History Workspace */}
-                    <div className="rounded-xl border border-slate-200/80 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-2xs dark:shadow-xl overflow-hidden transition-colors duration-300">
+                    <div className="rounded-xl border border-slate-200/80 dark:border-white/5 bg-slate-50 dark:bg-[#161B26] shadow-2xs dark:shadow-xl overflow-hidden transition-colors duration-300">
                         <div className="border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 px-3 sm:px-3.5 py-2.5 flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <div className="h-5 w-5 rounded bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400">

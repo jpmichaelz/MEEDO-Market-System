@@ -138,8 +138,8 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
         return `${firstInitial}${lastInitial}`.toUpperCase();
     };
 
-    const handleSelectionChange = (selectedRows: vendor[]) => {
-        console.log('Selected vendors:', selectedRows);
+    const handleSelectionChange = (_selectedRows: vendor[]) => {
+        // Selection handled
     };
 
     // Mobile selection state - managed by MobileViewTable component

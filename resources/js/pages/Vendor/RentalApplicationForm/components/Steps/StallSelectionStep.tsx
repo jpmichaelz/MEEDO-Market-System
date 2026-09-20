@@ -7,7 +7,7 @@ import {
     useControls,
 } from 'react-zoom-pan-pinch';
 import { useMapHandlers } from '../../handlers/useMapHandlers';
-import type { Stall } from '../../types';
+import type { Section, Stall } from '../../types';
 import EstablishmentFilter from '../map/EstablishmentFilter';
 import FloatingMapLegend from '../map/FloatingMapLegend';
 import MapMarker from '../map/MapMarker';
@@ -21,6 +21,7 @@ import { transformStallData } from './common/utils';
 
 interface StallSelectionStepProps {
     stalls: Stall[];
+    sections?: Section[];
     selectedStall: string | undefined;
     onStallSelect: (stallId: string) => void;
     onMapInteraction?: () => void;
@@ -70,13 +71,18 @@ const MapContent: React.FC<MapContentProps> = ({
                     justifyContent: 'center',
                 }}
             >
-                {/* Floor plan container */}
-                <div className="relative w-full h-full flex items-center justify-center">
+                <div
+                    style={{
+                        position: 'relative',
+                        display: 'inline-block',
+                    }}
+                >
                     <object
                         data={currentMapUrl}
                         type="image/svg+xml"
-                        className="max-w-full max-h-full object-contain select-none"
+                        className="transition-opacity duration-300 pointer-events-auto"
                         style={{
+                            display: 'block',
                             pointerEvents: 'all',
                             width: 'auto',
                             height: 'auto',
@@ -97,27 +103,60 @@ const MapContent: React.FC<MapContentProps> = ({
 
 const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
     stalls,
+    sections: propSections = [],
     selectedStall,
     onStallSelect,
     onMapInteraction,
 }) => {
     const [selectedEstablishment, setSelectedEstablishment] =
         useState<string>('all');
+    const [selectedSectionId, setSelectedSectionId] = useState<number | null>(null);
     const [establishments, setEstablishments] = useState<string[]>([]);
     const [searchQuery, setSearchQuery] = useState<string>('');
     const [activeStatusFilter, setActiveStatusFilter] = useState<string | null>(
         null,
     );
 
-    // Filter stalls by selected establishment
+    // Reset section filter when establishment changes
+    useEffect(() => {
+        setSelectedSectionId(null);
+    }, [selectedEstablishment]);
+
+    // Compute unique sections available for public_market from stalls and passed sections
+    const availableSections = useMemo(() => {
+        const secMap = new Map<number, string>();
+        
+        // Add sections passed from backend
+        propSections.forEach((sec) => {
+            secMap.set(sec.section_id, sec.section_name);
+        });
+
+        // Add sections found in stall data
+        stalls.forEach((stall: Stall) => {
+            if (stall.establishment === 'public_market' && stall.section_id && stall.section_name) {
+                secMap.set(stall.section_id, stall.section_name);
+            }
+        });
+
+        return Array.from(secMap.entries()).map(([section_id, section_name]) => ({
+            section_id,
+            section_name,
+        }));
+    }, [stalls, propSections]);
+
+    // Filter stalls by selected establishment and section
     const filteredStalls = useMemo(() => {
-        if (selectedEstablishment === 'all') {
-            return stalls;
-        }
-        return stalls.filter(
-            (stall: Stall) => stall.establishment === selectedEstablishment,
-        );
-    }, [stalls, selectedEstablishment]);
+        return stalls.filter((stall: Stall) => {
+            const matchEst =
+                selectedEstablishment === 'all' ||
+                stall.establishment === selectedEstablishment;
+            const matchSec =
+                selectedEstablishment !== 'public_market' ||
+                !selectedSectionId ||
+                stall.section_id === selectedSectionId;
+            return matchEst && matchSec;
+        });
+    }, [stalls, selectedEstablishment, selectedSectionId]);
 
     // Get current map URL based on selected establishment
     const currentMapUrl = useMemo(() => {
@@ -187,19 +226,30 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
         );
     }, [selectedStall, stalls]);
 
-    // Handle search query and status filter highlighting on SVG elements
-    useMemo(() => {
+    // Handle search query, status filter, and section filter highlighting on SVG elements (Identical to Market Supervisor Mapping)
+    useEffect(() => {
         if (!svgElementsRef.current) return;
         const query = searchQuery.trim().toLowerCase();
         const occupiedSet = new Set(occupiedStalls);
 
+        const isFiltering = Boolean(
+            query ||
+            activeStatusFilter ||
+            (selectedEstablishment === 'public_market' && selectedSectionId)
+        );
+
         svgElementsRef.current.forEach((el, id) => {
+            // Guard against parent layer containers
+            if (id === '0' || id === '1' || el.querySelector('[data-cell-id]')) return;
+
             const rect = el.querySelector('rect') as SVGRectElement | null;
             if (!rect) return;
 
+            const svgEl = el as SVGElement;
             const stallData = stallMap.get(id);
-            const stallNum =
-                stallData?.stall_number.toLowerCase() || id.toLowerCase();
+            const isAssigned = Boolean(stallData && stallData.stall_number);
+
+            const stallNum = stallData?.stall_number.toLowerCase() || id.toLowerCase();
 
             const isMatchSearch = !query || stallNum.includes(query);
 
@@ -212,23 +262,49 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
             const isMatchStatus =
                 !activeStatusFilter || effectiveStatus === activeStatusFilter;
 
-            if (isMatchSearch && isMatchStatus) {
+            const isMatchSection =
+                selectedEstablishment !== 'public_market' ||
+                !selectedSectionId ||
+                (isAssigned && stallData?.section_id === selectedSectionId);
+
+            const isMatch = isMatchSearch && isMatchStatus && isMatchSection;
+
+            if (!isFiltering) {
+                // Normal state - all stalls visible at standard appearance
+                svgEl.style.opacity = '1';
+                svgEl.style.filter = '';
+                svgEl.style.transition = 'opacity 0.2s ease, filter 0.2s ease';
                 rect.style.opacity = '1';
-                if (query || activeStatusFilter) {
-                    rect.style.filter =
-                        'drop-shadow(0 0 6px rgba(59, 130, 246, 0.9))';
-                    rect.style.strokeWidth = '2';
-                } else {
-                    rect.style.filter = '';
-                }
+                rect.style.filter = '';
+                rect.style.stroke = '#374151';
+                rect.style.strokeWidth = '1';
+            } else if (isMatch && isAssigned) {
+                // Matched stall - clearly highlight it with bright glow and vivid pop!
+                svgEl.style.opacity = '1';
+                svgEl.style.filter =
+                    'drop-shadow(0 0 10px rgba(59, 130, 246, 0.95)) drop-shadow(0 0 4px rgba(255, 255, 255, 0.8)) brightness(1.2) contrast(1.1)';
+                svgEl.style.transition = 'opacity 0.2s ease, filter 0.2s ease';
+                rect.style.opacity = '1';
+                rect.style.stroke = '#3b82f6';
+                rect.style.strokeWidth = '2.5px';
+                rect.style.filter = '';
             } else {
-                rect.style.opacity = '0.25';
+                // Non-matching stall - clearly darkened without washing out against white floorplan
+                svgEl.style.opacity = '0.65';
+                svgEl.style.filter =
+                    'brightness(0.35) contrast(1.05) grayscale(60%)';
+                svgEl.style.transition = 'opacity 0.2s ease, filter 0.2s ease';
+                rect.style.opacity = '0.65';
+                rect.style.stroke = 'rgba(30, 41, 59, 0.7)';
+                rect.style.strokeWidth = '1px';
                 rect.style.filter = '';
             }
         });
     }, [
         searchQuery,
         activeStatusFilter,
+        selectedEstablishment,
+        selectedSectionId,
         stallMap,
         occupiedStalls,
         svgElementsRef,
@@ -323,6 +399,52 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
                                 }
                                 availableEstablishments={establishments}
                             />
+                            {selectedEstablishment === 'public_market' && (
+                                <div className="relative w-full sm:w-auto sm:min-w-[140px]">
+                                    <select
+                                        id="section-filter"
+                                        value={selectedSectionId ?? ''}
+                                        onChange={(e) =>
+                                            setSelectedSectionId(
+                                                e.target.value
+                                                    ? Number(e.target.value)
+                                                    : null,
+                                            )
+                                        }
+                                        className={`w-full pl-2.5 pr-8 py-1.5 h-10 sm:h-9 text-xs sm:text-sm font-semibold rounded-lg border focus:ring-2 focus:ring-blue-500 transition-all shadow-xs cursor-pointer truncate ${
+                                            selectedSectionId
+                                                ? 'border-blue-500 bg-blue-50 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200 dark:border-blue-400 font-bold ring-2 ring-blue-500/20'
+                                                : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200'
+                                        }`}
+                                        title="Filter by market section"
+                                    >
+                                        <option value="">All Sections</option>
+                                        {availableSections.map((sec) => (
+                                            <option
+                                                key={sec.section_id}
+                                                value={sec.section_id}
+                                            >
+                                                {sec.section_name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <div className="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none text-gray-400 dark:text-gray-400">
+                                        <svg
+                                            className="w-3.5 h-3.5"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            viewBox="0 0 24 24"
+                                        >
+                                            <path
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                strokeWidth={2}
+                                                d="M19 9l-7 7-7-7"
+                                            />
+                                        </svg>
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>

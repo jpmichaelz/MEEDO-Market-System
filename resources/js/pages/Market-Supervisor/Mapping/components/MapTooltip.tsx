@@ -71,11 +71,18 @@ export default function MapTooltip({
                     <>
                         {/* Header: Stall Number & Status */}
                         <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-800">
-                            <span className="font-bold text-sm text-blue-400 tracking-wide">
-                                {stall.stall_number}
-                            </span>
+                            <div className="min-w-0 flex-1">
+                                <span className="font-bold text-sm text-blue-400 tracking-wide block truncate">
+                                    {stall.title ? stall.title : stall.stall_number}
+                                </span>
+                                {stall.title && (
+                                    <span className="text-[10px] text-slate-400 font-medium block truncate">
+                                        {stall.stall_number}
+                                    </span>
+                                )}
+                            </div>
                             <span
-                                className={`text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full ${statusBadge.color}`}
+                                className={`text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full shrink-0 ${statusBadge.color}`}
                             >
                                 {statusBadge.label}
                             </span>

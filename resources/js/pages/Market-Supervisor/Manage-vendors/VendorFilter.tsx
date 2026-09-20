@@ -56,7 +56,7 @@ export default function VendorFilter({
     };
 
     return (
-        <div className="bg-white dark:bg-slate-950 border-b border-slate-200/80 dark:border-slate-800 px-3 sm:px-3.5 md:px-4 py-2 sm:py-2.5 transition-colors duration-300">
+        <div className="bg-slate-50 dark:bg-slate-950 border-b border-slate-200/80 dark:border-slate-800 px-3 sm:px-3.5 md:px-4 py-2 sm:py-2.5 transition-colors duration-300">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2 flex-1 w-full">
                     {/* Full-width Search Input */}
@@ -76,7 +76,7 @@ export default function VendorFilter({
                         <select
                             value={currentSortValue}
                             onChange={(e) => handleSortChange(e.target.value)}
-                            className="h-8 pl-8 pr-7 text-xs font-medium bg-white dark:bg-slate-900 border border-slate-300/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-lg shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-500/80 focus:border-blue-500 transition-all duration-200 appearance-none cursor-pointer"
+                            className="h-8 pl-8 pr-7 text-xs font-medium bg-slate-50 dark:bg-slate-900 border border-slate-300/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-lg shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-500/80 focus:border-blue-500 transition-all duration-200 appearance-none cursor-pointer"
                         >
                             <option value="">Sort by: Default</option>
                             <option value="name_asc">Name (A to Z)</option>

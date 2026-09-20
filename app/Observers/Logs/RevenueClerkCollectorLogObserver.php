@@ -38,6 +38,33 @@ class RevenueClerkCollectorLogObserver
         );
     }
 
+    public static function cancelledRentalPayment(
+        StallRental $stallRental,
+        RentalPayment $payment,
+        string $reason,
+        ?User $voidedBy = null
+    ): ActivityLog {
+        $stallNumber = $stallRental->stall?->stall_number ?? 'Unknown';
+        $vendorName = self::vendorName($stallRental->vendor);
+        $cleanOrNumber = ! empty($payment->or_number) ? preg_replace('/-VOID$/', '', $payment->or_number) : 'N/A';
+        $formattedAmount = number_format((float) $payment->amount, 2);
+        $voider = $voidedBy ?? auth()->user();
+        $voiderName = $voider?->username ?? 'Unknown';
+
+        $description = "Voided OR #{$cleanOrNumber} — ₱{$formattedAmount} payment of vendor {$vendorName} (Stall {$stallNumber}) — Reason: {$reason} — by {$voiderName}";
+
+        if ($payment->payment_tracking_number) {
+            $description .= " — ref: {$payment->payment_tracking_number}";
+        }
+
+        return ActivityLogger::created(
+            modelClass: RentalPayment::class,
+            modelId: $payment->payment_id,
+            description: $description,
+            user: $voidedBy
+        );
+    }
+
     public static function updatedStallRentalBalance(StallRental $stallRental): ?string
     {
         return self::describeStallRentalUpdate($stallRental);

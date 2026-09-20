@@ -60,8 +60,8 @@ class RecordSecurityDeposit
             $effectivePaymentDate = $paymentDate ?? now()->toDateString();
             $effectiveOrNumber = ! empty($orNumber) ? trim($orNumber) : OfficialReceiptService::getNextOrNumber();
 
-            // Validate OR Number uniqueness
-            if (RentalPayment::where('or_number', $effectiveOrNumber)->exists()) {
+            // Validate OR Number uniqueness (ignoring voided/cancelled payments)
+            if (RentalPayment::where('or_number', $effectiveOrNumber)->where('status', '!=', 'voided')->exists()) {
                 throw new \Exception("Official Receipt Number '{$effectiveOrNumber}' has already been issued.");
             }
 

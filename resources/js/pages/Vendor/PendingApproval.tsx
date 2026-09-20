@@ -3,6 +3,7 @@ import {
     Check,
     CheckCircle2,
     Clock,
+    ExternalLink,
     Eye,
     FileImage,
     FileText,
@@ -61,6 +62,12 @@ export default function PendingApproval({
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [showFullPreview, setShowFullPreview] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const isPdf = Boolean(
+        currentLoi?.file_name?.toLowerCase().endsWith('.pdf') ||
+        currentLoi?.file_path?.toLowerCase().endsWith('.pdf'),
+    );
+    const loiUrl = currentLoi?.image_url || '/vendor/letter-of-intent/file';
 
     // Logout handler
     const handleLogout = () => {
@@ -197,7 +204,7 @@ export default function PendingApproval({
                 <div
                     className="absolute inset-0 opacity-[0.4]"
                     style={{
-                        backgroundImage: `url('/images/cubes.png')`,
+                        backgroundImage: `url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEMAAABkCAMAAADqvX3PAAAAKlBMVEUAAADX19fX19fBwcHT09PX19fW1tbT09PW1tbV1dXOzs7Ozs7BwcHV1dX5uIg2AAAADnRSTlMAPQAKH0czAAApFAAAAHys1goAAAHwSURBVHja7ZfdcuMwCEb1GUIDcd//dZuk2n5rZzCKOzuzFzo3+XNOBAIHtQosxwi0XUw/jjh2qN1pVzV43FJwJIDLuq5tvaNmzxeEZI5wWP/p9v0gypgGYhGH8fL28yyM7ycOJkFlJW3tZDHhRdBjIO22JR6a1BGMgTAWopvr6BC1jSB1MDWyXYfvkpDlg4iiV83lITiuoXZL+U4/ltcNq2MhogaYBWMYjYU8HHfSRdTrCIOLYImemrfz8dMO6DlVGYyFMWz3tmuGY6GgO1ikXVM51JDXurBO0nyEcyPTnvOXvmyb0hzqfV64jUUYw47Re9CZe6EbeC+M39+TcfK/gTFZuxZgOSag7aMASwGkrQW1Y2lLwXRMx3RMx3T8Pw67FpSOcA5RCccOcTMNL05aRw7Fn2kizA7+1VNH6ENAOBgOxiIK888dHPVqh+Q/yeknzQfHkhx+nqyjT0QFzDUd2Skp53lp7PdFnEkYIhzQv/KRzJUV0QdDSON5+S14CEW0vqSTiAPWWDknCLsY0BZxnNP0L/Z9YQEO8yznXZ2yNwfgTu7rNFgj9aamvS9eZljMTNOeoybSGNwQkvZ+3XrCU07t4HmWSBjDLBzEwdSzhMYcRPRZNYmgdjA1FyahcKQIqpKZs8N0TMd0TMd0/BvHF8n9f8tHo7HcAAAAAElFTkSuQmCC')`,
                         backgroundRepeat: 'repeat',
                     }}
                 />
@@ -534,7 +541,9 @@ export default function PendingApproval({
                                                     className="border-slate-300 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5 text-xs font-semibold rounded-xl"
                                                 >
                                                     <Eye className="h-3.5 w-3.5" />
-                                                    View Image
+                                                    {isPdf
+                                                        ? 'Preview PDF'
+                                                        : 'View Image'}
                                                 </Button>
                                             )}
                                             {currentLoi.approval_status ===
@@ -558,21 +567,57 @@ export default function PendingApproval({
                                     </div>
 
                                     {/* Thumbnail Preview */}
-                                    {currentLoi.image_url && (
+                                    {isPdf ? (
                                         <div
-                                            className="relative rounded-xl overflow-hidden border border-slate-200 bg-white max-h-64 sm:max-h-72 flex justify-center items-center group cursor-pointer shadow-xs"
+                                            className="flex flex-col items-center justify-center p-6 text-center space-y-2.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition-colors shadow-2xs"
+                                            onClick={() =>
+                                                setShowFullPreview(true)
+                                            }
+                                        >
+                                            <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl">
+                                                <FileText className="h-10 w-10" />
+                                            </div>
+                                            <div>
+                                                <p className="text-xs font-bold text-slate-800">
+                                                    PDF Document Attached
+                                                </p>
+                                                <p className="text-[11px] text-slate-500 mt-0.5">
+                                                    Click to preview or open
+                                                    full PDF
+                                                </p>
+                                            </div>
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="secondary"
+                                                className="text-xs h-8 px-3 gap-1.5 rounded-lg shadow-xs"
+                                            >
+                                                <Eye size={13} />
+                                                Preview PDF
+                                            </Button>
+                                        </div>
+                                    ) : (
+                                        <div
+                                            className="relative rounded-xl overflow-hidden border border-slate-200 bg-white min-h-[160px] max-h-64 sm:max-h-72 flex justify-center items-center group cursor-pointer shadow-xs"
                                             onClick={() =>
                                                 setShowFullPreview(true)
                                             }
                                         >
                                             <img
-                                                src={currentLoi.image_url}
+                                                src={loiUrl}
                                                 alt="Letter of Intent Preview"
-                                                className="max-h-64 sm:max-h-72 object-contain p-2"
+                                                className="max-h-64 sm:max-h-72 object-contain p-2 transition-transform duration-200 group-hover:scale-[1.02]"
                                                 onError={(e) => {
-                                                    (
-                                                        e.target as HTMLImageElement
-                                                    ).style.display = 'none';
+                                                    const target =
+                                                        e.currentTarget;
+                                                    if (
+                                                        !target.src.includes(
+                                                            '/vendor/letter-of-intent/file',
+                                                        )
+                                                    ) {
+                                                        target.src =
+                                                            '/vendor/letter-of-intent/file';
+                                                    }
                                                 }}
                                             />
                                             <div className="absolute inset-0 bg-slate-900/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold gap-1.5 backdrop-blur-xs">
@@ -702,29 +747,63 @@ export default function PendingApproval({
             </main>
 
             {/* Full-screen Lightbox Preview Modal */}
-            {showFullPreview && currentLoi?.image_url && (
+            {showFullPreview && currentLoi && (
                 <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
                     <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
                         <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
                             <h4 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-                                <FileImage className="h-4 w-4 text-blue-600" />
+                                {isPdf ? (
+                                    <FileText className="h-4 w-4 text-blue-600" />
+                                ) : (
+                                    <FileImage className="h-4 w-4 text-blue-600" />
+                                )}
                                 {currentLoi.file_name}
                             </h4>
-                            <Button
-                                onClick={() => setShowFullPreview(false)}
-                                variant="ghost"
-                                size="sm"
-                                className="h-8 w-8 p-0 rounded-full text-slate-500 hover:bg-slate-200"
-                            >
-                                <X className="h-4 w-4" />
-                            </Button>
+                            <div className="flex items-center gap-2">
+                                <a
+                                    href={loiUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors"
+                                >
+                                    <ExternalLink className="h-3.5 w-3.5" />
+                                    Open in New Tab
+                                </a>
+                                <Button
+                                    onClick={() => setShowFullPreview(false)}
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-8 w-8 p-0 rounded-full text-slate-500 hover:bg-slate-200"
+                                >
+                                    <X className="h-4 w-4" />
+                                </Button>
+                            </div>
                         </div>
-                        <div className="p-4 overflow-auto flex items-center justify-center bg-slate-100 flex-1">
-                            <img
-                                src={currentLoi.image_url}
-                                alt="Letter of Intent Full View"
-                                className="max-h-[75vh] w-auto object-contain rounded-lg shadow-md"
-                            />
+                        <div className="p-4 overflow-auto flex items-center justify-center bg-slate-100 flex-1 min-h-[300px]">
+                            {isPdf ? (
+                                <iframe
+                                    src={loiUrl}
+                                    className="w-full h-[75vh] border-0 rounded-lg shadow-md bg-white"
+                                    title="Letter of Intent PDF Preview"
+                                />
+                            ) : (
+                                <img
+                                    src={loiUrl}
+                                    alt="Letter of Intent Full View"
+                                    className="max-h-[75vh] w-auto object-contain rounded-lg shadow-md"
+                                    onError={(e) => {
+                                        const target = e.currentTarget;
+                                        if (
+                                            !target.src.includes(
+                                                '/vendor/letter-of-intent/file',
+                                            )
+                                        ) {
+                                            target.src =
+                                                '/vendor/letter-of-intent/file';
+                                        }
+                                    }}
+                                />
+                            )}
                         </div>
                     </div>
                 </div>

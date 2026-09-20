@@ -54,6 +54,7 @@ export interface vendor extends Record<string, unknown> {
         letter_of_intent?: {
             loi_id?: number;
             file_path?: string;
+            file_name?: string;
             reviewed_by?: number;
             review_date?: string;
             created_at?: string;
@@ -63,6 +64,19 @@ export interface vendor extends Record<string, unknown> {
                 last_name: string;
             };
         } | null;
+    } | null;
+    letter_of_intent?: {
+        loi_id?: number;
+        file_path?: string;
+        file_name?: string;
+        reviewed_by?: number;
+        review_date?: string;
+        created_at?: string;
+        reviewer?: {
+            user_id: number;
+            first_name: string;
+            last_name: string;
+        };
     } | null;
     stallRentals?: StallRentalItem[];
     created_at: string;

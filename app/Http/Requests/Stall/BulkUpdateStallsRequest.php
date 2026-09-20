@@ -59,7 +59,7 @@ class BulkUpdateStallsRequest extends FormRequest
                 'sometimes',
                 'nullable',
                 'string',
-                Rule::in(['public_market', 'public_gymnasium', 'bus_terminal', 'lambago_cafe_barangay_6', 'lambago_cafe_barangay_3']),
+                Rule::in(['public_market', 'public_gymnasium', 'bus_terminal', 'lambago_cafe_barangay_6', 'lambago_cafe_barangay_3', 'memory_square']),
             ],
             'updates.section_id' => [
                 'sometimes',

@@ -71,6 +71,7 @@ class StallMappingController extends Controller
     {
         try {
             $updatedStall = $this->stallService->updateStall($stall, $request->validated());
+            $this->referenceCache->clearStallMapping();
 
             return response()->json(new StallResource($updatedStall));
         } catch (\Exception $e) {
@@ -250,6 +251,7 @@ class StallMappingController extends Controller
             'public_gymnasium' => 4, // Gymnasium
             'bus_terminal' => null,  // No section for Bus Terminal
             'lambago_cafe' => null,  // No section for Lambago Cafe
+            'memory_square' => null, // No section for Memory Square
         ];
 
         return $sectionMap[$establishment] ?? null;
@@ -280,6 +282,7 @@ class StallMappingController extends Controller
         return [
             'id' => $stall->stall_id,
             'stall_number' => $stall->stall_number,
+            'title' => $stall->title,
             'status' => $stall->status,
             'vendor' => $vendor,
             'vendor_user_id' => $vendorUserId,

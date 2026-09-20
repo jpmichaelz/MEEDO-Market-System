@@ -62,6 +62,7 @@ export const useUpdateStallHandler = (config: UpdateStallConfig) => {
                             rect,
                             getStallStatusPath(savedStall.status, false),
                             savedStall.stall_number,
+                            savedStall.title,
                         );
                     }
                 }

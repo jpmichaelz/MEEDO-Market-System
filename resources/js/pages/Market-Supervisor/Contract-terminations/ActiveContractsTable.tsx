@@ -48,7 +48,7 @@ export const ActiveContractsTable: React.FC<ActiveContractsTableProps> = ({
                         placeholder="Search active stall or vendor..."
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        className="pl-9 h-9 text-xs rounded-xl bg-white dark:bg-[#121824] border-slate-200 dark:border-slate-800"
+                        className="pl-9 h-9 text-xs rounded-xl bg-slate-50 dark:bg-[#121824] border-slate-200 dark:border-slate-800"
                     />
                 </div>
                 <div className="text-xs text-slate-500 dark:text-slate-400 self-end sm:self-center">
@@ -64,7 +64,7 @@ export const ActiveContractsTable: React.FC<ActiveContractsTableProps> = ({
                     </p>
                 </div>
             ) : (
-                <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#121824] overflow-hidden shadow-xs">
+                <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#121824] overflow-hidden shadow-xs">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs">
                             <thead className="bg-slate-50/80 dark:bg-slate-900/60 border-b border-slate-200/80 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">

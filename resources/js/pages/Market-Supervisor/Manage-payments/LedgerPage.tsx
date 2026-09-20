@@ -1,11 +1,13 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import {
+    AlertCircle,
     ArrowLeft,
     Building2,
     Calendar,
     CheckCircle2,
     ChevronDown,
     ChevronRight,
+    Clock,
     CreditCard,
     Download,
     Eye,
@@ -20,6 +22,7 @@ import {
     X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -55,7 +58,13 @@ interface PageProps {
     [key: string]: unknown;
 }
 
-function StatusBadge({ status }: { status?: string }) {
+function StatusBadge({
+    status,
+    daysUntilDue,
+}: {
+    status?: string;
+    daysUntilDue?: number | null;
+}) {
     const normalized = normalizePaymentStatus(status);
     const color = getPaymentStatusColor(status);
 
@@ -66,6 +75,10 @@ function StatusBadge({ status }: { status?: string }) {
         overdue: 'Overdue',
         pending: 'Pending',
         upcoming: 'Upcoming Cycle',
+        due_soon:
+            daysUntilDue !== undefined && daysUntilDue !== null && daysUntilDue >= 0
+                ? `Due in ${daysUntilDue === 1 ? '1 Day' : `${daysUntilDue} Days`}`
+                : 'Due Soon',
         voided: 'Voided',
     };
     const label = labelMap[normalized] || 'Pending';
@@ -118,6 +131,40 @@ function LedgerPage() {
         );
     }, [rental.current_balance, rental.payment_status]);
 
+    const isOverdue = useMemo(() => {
+        return (
+            normalizePaymentStatus(rental.payment_status) === 'overdue' ||
+            (rental.days_until_due !== undefined &&
+                rental.days_until_due !== null &&
+                rental.days_until_due < 0)
+        );
+    }, [rental.payment_status, rental.days_until_due]);
+
+    const isDueSoon = useMemo(() => {
+        return (
+            !isOverdue &&
+            !isFullyPaid &&
+            (normalizePaymentStatus(rental.payment_status) === 'due_soon' ||
+                rental.is_due_soon ||
+                (rental.days_until_due !== undefined &&
+                    rental.days_until_due !== null &&
+                    rental.days_until_due >= 0 &&
+                    rental.days_until_due <= 10))
+        );
+    }, [isOverdue, isFullyPaid, rental.payment_status, rental.is_due_soon, rental.days_until_due]);
+
+    const isUpcoming = useMemo(() => {
+        return (
+            !isOverdue &&
+            !isDueSoon &&
+            !isFullyPaid &&
+            (normalizePaymentStatus(rental.payment_status) === 'upcoming' ||
+                (rental.days_until_due !== undefined &&
+                    rental.days_until_due !== null &&
+                    rental.days_until_due > 10))
+        );
+    }, [isOverdue, isDueSoon, isFullyPaid, rental.payment_status, rental.days_until_due]);
+
     const headerBannerTheme = useMemo(() => {
         const effectiveStatus =
             rental.current_balance <= 0 ? 'completed' : rental.payment_status;
@@ -154,6 +201,7 @@ function LedgerPage() {
         const receiptEl = document.getElementById('official-receipt-print-area');
         if (!receiptEl || !selectedReceiptPayment) return;
         setIsDownloadingImage(true);
+        const toastId = toast.loading('Preparing Official Receipt image...');
         try {
             const orNum =
                 selectedReceiptPayment.or_number ||
@@ -164,18 +212,22 @@ function LedgerPage() {
                 filename: `Official_Receipt_${String(orNum).replace(/\s+/g, '_')}.${ext}`,
                 format,
             });
+            toast.success('Official Receipt image ready!', { id: toastId });
         } catch (err) {
             console.error('Failed to download receipt image:', err);
+            toast.error('Failed to generate receipt image. Please try again.', { id: toastId });
         } finally {
             setIsDownloadingImage(false);
         }
     };
 
     const totalPaidCalculated = useMemo(() => {
-        return rental.payments.reduce(
-            (sum, p) => sum + (Number(p.amount) || 0),
-            0,
-        );
+        return rental.payments
+            .filter((p) => p.payment_status !== 'voided')
+            .reduce(
+                (sum, p) => sum + (Number(p.amount) || 0),
+                0,
+            );
     }, [rental.payments]);
 
     const lastCollector = useMemo(() => {
@@ -297,6 +349,7 @@ function LedgerPage() {
                                                         ? 'completed'
                                                         : rental.payment_status
                                                 }
+                                                daysUntilDue={rental.days_until_due}
                                             />
                                         </div>
 
@@ -405,7 +458,7 @@ function LedgerPage() {
                         </div>
                     </div>
 
-                    {/* Prominent Payment Status Banner */}
+                    {/* Prominent Payment Status Banner with 10-day Countdown */}
                     {isFullyPaid ? (
                         <div className="flex items-center gap-3 p-3 sm:p-4 rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200/90 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-200 shadow-2xs print:hidden">
                             <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 shrink-0 border border-emerald-300/60 dark:border-emerald-700/60">
@@ -422,6 +475,66 @@ function LedgerPage() {
                                     upcoming billing cycle.
                                 </p>
                             </div>
+                        </div>
+                    ) : isOverdue ? (
+                        <div className="flex items-center gap-3 p-3 sm:p-4 rounded-2xl bg-rose-50/90 dark:bg-rose-950/40 border border-rose-200/90 dark:border-rose-800/60 text-rose-900 dark:text-rose-200 shadow-2xs print:hidden">
+                            <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300 shrink-0 border border-rose-300/60 dark:border-rose-700/60">
+                                <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <p className="text-xs sm:text-sm font-bold text-rose-900 dark:text-rose-100">
+                                    Overdue Rent: {formatCurrency(rental.current_balance, 'PHP')}
+                                </p>
+                                <p className="text-[11px] sm:text-xs text-rose-700 dark:text-rose-400 mt-0.5">
+                                    Payment was due on {formatFilipinoDate(rental.next_due_date || rental.end_date)}. Please settle payment immediately.
+                                </p>
+                            </div>
+                        </div>
+                    ) : isDueSoon ? (
+                        <div className="flex items-center justify-between gap-3 p-3 sm:p-4 rounded-2xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/90 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 shadow-2xs print:hidden">
+                            <div className="flex items-center gap-3 min-w-0">
+                                <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 shrink-0 border border-amber-300/60 dark:border-amber-700/60">
+                                    <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400 animate-pulse" />
+                                </div>
+                                <div className="min-w-0">
+                                    <p className="text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-100 flex items-center gap-2">
+                                        <span>Rent Due Soon: {formatCurrency(rental.current_balance, 'PHP')}</span>
+                                    </p>
+                                    <p className="text-[11px] sm:text-xs text-amber-700 dark:text-amber-400 mt-0.5">
+                                        Due date is on {formatFilipinoDate(rental.next_due_date || rental.end_date)}. Approaching deadline countdown is active.
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100/90 dark:bg-amber-900/50 border border-amber-300/70 dark:border-amber-700/70 text-amber-900 dark:text-amber-200">
+                                <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                                <span className="text-xs font-black tracking-tight">
+                                    {rental.days_until_due === 0 ? 'Due Today' : `${rental.days_until_due} ${rental.days_until_due === 1 ? 'Day' : 'Days'} Left`}
+                                </span>
+                            </div>
+                        </div>
+                    ) : isUpcoming ? (
+                        <div className="flex items-center justify-between gap-3 p-3 sm:p-4 rounded-2xl bg-sky-50/90 dark:bg-sky-950/40 border border-sky-200/90 dark:border-sky-800/60 text-sky-900 dark:text-sky-200 shadow-2xs print:hidden">
+                            <div className="flex items-center gap-3 min-w-0">
+                                <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-sky-100 dark:bg-sky-900/60 text-sky-700 dark:text-sky-300 shrink-0 border border-sky-300/60 dark:border-sky-700/60">
+                                    <Calendar className="w-5 h-5 text-sky-600 dark:text-sky-400" />
+                                </div>
+                                <div className="min-w-0">
+                                    <p className="text-xs sm:text-sm font-bold text-sky-900 dark:text-sky-100 flex items-center gap-2">
+                                        <span>Upcoming Rental Bill: {formatCurrency(rental.current_balance, 'PHP')}</span>
+                                    </p>
+                                    <p className="text-[11px] sm:text-xs text-sky-700 dark:text-sky-400 mt-0.5">
+                                        Next billing cycle payment is due on {formatFilipinoDate(rental.next_due_date || rental.end_date)}. Account is current and in good standing.
+                                    </p>
+                                </div>
+                            </div>
+                            {rental.days_until_due !== undefined && rental.days_until_due !== null && (
+                                <div className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-100/80 dark:bg-sky-900/50 border border-sky-300/60 dark:border-sky-700/60 text-sky-900 dark:text-sky-200">
+                                    <Calendar className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                                    <span className="text-xs font-semibold">
+                                        In {rental.days_until_due} Days
+                                    </span>
+                                </div>
+                            )}
                         </div>
                     ) : (
                         rental.current_balance > 0 && (

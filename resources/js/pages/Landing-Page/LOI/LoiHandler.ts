@@ -39,15 +39,30 @@ export const handlePrintAction = async (
             format: format,
         });
 
-        // Open PDF or Word DOCX using public download endpoint
-        window.open(
-            `/loi-wizard/download?${params.toString()}`,
-            '_blank',
-        );
+        const downloadUrl = `/loi-wizard/download?${params.toString()}`;
+        const cleanName =
+            data.recipient.replace(/[^a-zA-Z0-9]/g, '_') || 'Applicant';
+        const filename =
+            format === 'pdf'
+                ? `Letter_of_Intent_${cleanName}.pdf`
+                : `Letter_of_Intent_${cleanName}.doc`;
 
-        setTimeout(() => setIsPrinting(false), 2000);
+        // Direct download trigger: prevents popup blocking on mobile browsers
+        const link = document.createElement('a');
+        link.href = downloadUrl;
+        link.setAttribute('download', filename);
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+
+        setTimeout(() => {
+            if (document.body.contains(link)) {
+                document.body.removeChild(link);
+            }
+            setIsPrinting(false);
+        }, 1500);
     } catch (error) {
-        console.error('Failed to open document:', error);
+        console.error('Failed to download document:', error);
         setIsPrinting(false);
     }
 };

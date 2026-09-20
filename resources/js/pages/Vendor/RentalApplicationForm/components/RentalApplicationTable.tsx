@@ -69,7 +69,7 @@ export default function RentalApplicationTable({
     return (
         <>
             {/* Desktop Table View */}
-            <div className="hidden lg:block overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm">
+            <div className="hidden lg:block overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 shadow-sm">
                 <Table className="w-full table-fixed">
                     <TableHeader className="bg-slate-50 dark:bg-slate-900">
                         <TableRow className="border-b border-slate-200 dark:border-slate-800 hover:bg-transparent">
@@ -348,7 +348,7 @@ export default function RentalApplicationTable({
                             <div className="flex items-start justify-between gap-3">
                                 <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-1.5 mb-1 flex-wrap">
-                                        <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800">
+                                        <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800">
                                             #{application.applicationNumber}
                                         </span>
                                         {getPaymentStatusBadge(

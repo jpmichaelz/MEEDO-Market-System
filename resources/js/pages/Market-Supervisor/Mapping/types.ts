@@ -5,6 +5,7 @@ export type StallStatus = 'available' | 'occupied' | 'reserved' | 'maintenance' 
 export interface Stall {
     id: number;
     stall_number: string;
+    title?: string | null;
     status: StallStatus;
     raw_status?: 'available' | 'occupied' | 'reserved' | 'maintenance';
     payment_status?: string;

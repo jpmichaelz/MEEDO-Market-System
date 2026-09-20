@@ -69,7 +69,7 @@ export default function PendingApplicationsList({
     const totalConflicts = conflictGroups.length;
 
     return (
-        <div className="md:col-span-2 lg:col-span-2 bg-white dark:bg-[#161B26] p-3.5 sm:p-4.5 rounded-2xl shadow-sm border border-slate-200/90 dark:border-slate-800 transition-all duration-200">
+        <div className="md:col-span-2 lg:col-span-2 bg-slate-50 dark:bg-[#161B26] p-3.5 sm:p-4.5 rounded-2xl shadow-sm border border-slate-200/90 dark:border-slate-800 transition-all duration-200">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-100 dark:border-slate-800">
                 <div className="flex items-center gap-2">
@@ -89,7 +89,7 @@ export default function PendingApplicationsList({
 
                 <div className="flex items-center gap-2">
                     {/* Filter Tabs */}
-                    <div className="flex bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-0.5">
+                    <div className="flex bg-slate-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-0.5">
                         <button
                             onClick={() => setFilter('all')}
                             className={`px-2 py-1 text-xs font-medium rounded-md transition-colors ${
@@ -205,7 +205,7 @@ export default function PendingApplicationsList({
                                 {group.applications.map((app, idx) => (
                                     <span
                                         key={app.application_id}
-                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-amber-300 dark:border-amber-800"
+                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-amber-300 dark:border-amber-800"
                                     >
                                         <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                                         <span>{app.vendor_name}</span>

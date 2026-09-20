@@ -20,25 +20,11 @@ export const useToggleApproval = () => {
         notifyVendorApproved: (name: string, options?: Record<string, unknown>) => void,
         notifyVendorRejected: (name: string, message: string, options?: Record<string, unknown>) => void
     ) => {
-        console.log(
-            'Toggling approval for vendor:',
-            vendor.user_id,
-            'to:',
-            checked ? 'approved' : 'pending',
-        );
-        console.log('Current vendor status:', vendor.vendor?.approval_status);
-        console.log('Switch checked value:', checked);
-        console.log(
-            'Sending approval_status:',
-            checked ? 'approved' : 'pending',
-        );
-
         router.patch(
             approve({ id: vendor.user_id }).url,
             { approval_status: checked ? 'approved' : 'pending' },
             {
                 onSuccess: (page) => {
-                    console.log('Approval update successful:', page);
 
                     // Update local state
                     setAllVendors((prev) =>
@@ -99,9 +85,7 @@ export const useToggleApproval = () => {
                     console.error('Failed to update approval status:', errors);
                     // You could add error notification here
                 },
-                onFinish: () => {
-                    console.log('Approval request finished');
-                },
+
             },
         );
     };

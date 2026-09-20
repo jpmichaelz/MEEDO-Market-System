@@ -4,9 +4,9 @@ import {
     Calendar,
     User,
     Users,
+    X,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
+import { useState } from 'react';
 
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -34,74 +34,24 @@ export default function RegisterPersonal({
     handleInputChange,
     nextStep,
 }: RegisterPersonalProps) {
-    const [visualErrors, setVisualErrors] = useState<Record<string, boolean>>(
-        {},
-    );
-    const [hasSubmitted, setHasSubmitted] = useState(false);
-
-    // Show toast notifications only on submission and set visual errors
-    useEffect(() => {
-        if (!hasSubmitted) return;
-
-        const step1Fields = [
-            'first_name',
-            'last_name',
-            'birthdate',
-            'sex',
-            'occupation',
-        ];
-        const allErrors = { ...formErrors, ...errors };
-        const errorEntries = Object.entries(allErrors).filter(
-            ([field, message]) => step1Fields.includes(field) && message,
-        );
-
-        if (errorEntries.length > 0) {
-            const errorMessages = errorEntries.map(([field, message]) => {
-                const fieldName = field
-                    .replace(/_/g, ' ')
-                    .replace(/\b\w/g, (l) => l.toUpperCase());
-                return `${fieldName}: ${message}`;
-            });
-
-            toast.error(errorMessages.join('\n'), {
-                duration: 5000,
-            });
-
-            const newVisualErrors: Record<string, boolean> = {};
-            errorEntries.forEach(([field]) => {
-                newVisualErrors[field] = true;
-            });
-
-            const visualTimer = setTimeout(() => {
-                setVisualErrors(newVisualErrors);
-            }, 0);
-
-            const timer = setTimeout(() => {
-                setVisualErrors({});
-            }, 3000);
-
-            return () => {
-                clearTimeout(visualTimer);
-                clearTimeout(timer);
-            };
-        }
-    }, [formErrors, errors, hasSubmitted]);
-
     const hasError = (field: string) => {
-        return !!(formErrors[field] || errors[field] || visualErrors[field]);
+        return !!(formErrors[field] || errors[field]);
     };
 
-    const handleInputChangeWithClear = (field: string, value: string) => {
-        handleInputChange(field, value);
-
-        if (visualErrors[field]) {
-            setVisualErrors((prev) => {
-                const newErrors = { ...prev };
-                delete newErrors[field];
-                return newErrors;
-            });
+    const calculateAge = (dateString: string): number | null => {
+        if (!dateString) return null;
+        const birthDate = new Date(dateString);
+        if (isNaN(birthDate.getTime())) return null;
+        const today = new Date();
+        let age = today.getFullYear() - birthDate.getFullYear();
+        const m = today.getMonth() - birthDate.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+            age--;
         }
+        return age >= 0 ? age : null;
     };
+
+    const currentAge = calculateAge(formData.birthdate);
 
     return (
         <section
@@ -114,9 +64,7 @@ export default function RegisterPersonal({
 
             <div className="space-y-3.5 sm:space-y-4">
                 {/* Identity Information Section */}
-                <section
-                    aria-labelledby="identity-section-heading"
-                >
+                <section aria-labelledby="identity-section-heading">
                     <h3 id="identity-section-heading" className="sr-only">
                         Personal Information
                     </h3>
@@ -139,7 +87,7 @@ export default function RegisterPersonal({
                                     name="first_name"
                                     value={formData.first_name}
                                     onChange={(e) =>
-                                        handleInputChangeWithClear(
+                                        handleInputChange(
                                             'first_name',
                                             e.target.value,
                                         )
@@ -155,7 +103,12 @@ export default function RegisterPersonal({
                                     }`}
                                 />
                             </div>
-                            <InputError message={errors.first_name || formErrors.first_name} className="mt-1" />
+                            <InputError
+                                message={
+                                    errors.first_name || formErrors.first_name
+                                }
+                                className="mt-1"
+                            />
                         </div>
 
                         <div className="relative">
@@ -174,7 +127,7 @@ export default function RegisterPersonal({
                                     name="last_name"
                                     value={formData.last_name}
                                     onChange={(e) =>
-                                        handleInputChangeWithClear(
+                                        handleInputChange(
                                             'last_name',
                                             e.target.value,
                                         )
@@ -190,45 +143,113 @@ export default function RegisterPersonal({
                                     }`}
                                 />
                             </div>
-                            <InputError message={errors.last_name || formErrors.last_name} className="mt-1" />
+                            <InputError
+                                message={
+                                    errors.last_name || formErrors.last_name
+                                }
+                                className="mt-1"
+                            />
                         </div>
                     </div>
                 </section>
 
                 {/* Demographics Section */}
-                <section
-                    aria-labelledby="demographics-section-heading"
-                >
+                <section aria-labelledby="demographics-section-heading">
                     <h3 id="demographics-section-heading" className="sr-only">
                         Demographics
                     </h3>
                     <div className="grid gap-3 sm:gap-3.5 grid-cols-1 sm:grid-cols-2">
                         <div className="relative">
-                            <Label
-                                htmlFor="birthdate"
-                                className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5 block"
-                            >
-                                Birthdate
-                            </Label>
-                            <Input
-                                id="birthdate"
-                                type="date"
-                                name="birthdate"
-                                value={formData.birthdate}
-                                onChange={(e) =>
-                                    handleInputChangeWithClear(
-                                        'birthdate',
-                                        e.target.value,
-                                    )
+                            <div className="flex items-center justify-between mb-1.5">
+                                <Label
+                                    htmlFor="birthdate"
+                                    className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300"
+                                >
+                                    Birthdate
+                                </Label>
+                                {formData.birthdate && (
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            handleInputChange(
+                                                'birthdate',
+                                                '',
+                                            )
+                                        }
+                                        className="text-[11px] font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 hover:underline inline-flex items-center gap-1 transition-colors"
+                                        aria-label="Clear birthdate"
+                                    >
+                                        <X className="h-3 w-3" />
+                                        <span>Clear</span>
+                                    </button>
+                                )}
+                            </div>
+
+                            <div className="relative">
+                                <span className="absolute inset-y-0 left-0 flex items-center px-2.5 border-r border-blue-200 dark:border-blue-800/60 pointer-events-none">
+                                    <Calendar className="h-4 w-4 text-blue-500" />
+                                </span>
+
+                                <Input
+                                    id="birthdate"
+                                    type="date"
+                                    name="birthdate"
+                                    value={formData.birthdate}
+                                    max={new Date().toISOString().split('T')[0]}
+                                    onChange={(e) =>
+                                        handleInputChange(
+                                            'birthdate',
+                                            e.target.value,
+                                        )
+                                    }
+                                    required
+                                    className={`h-10 sm:h-9.5 text-base sm:text-sm border-blue-200 focus:border-blue-400 pl-10 pr-9 w-full min-h-[42px] bg-white dark:bg-[#0F111A] text-slate-900 dark:text-white [color-scheme:light] dark:[color-scheme:dark] transition-colors ${
+                                        hasError('birthdate')
+                                            ? 'border-red-500 focus:border-red-500'
+                                            : ''
+                                    }`}
+                                />
+
+                                {formData.birthdate && (
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            handleInputChange(
+                                                'birthdate',
+                                                '',
+                                            )
+                                        }
+                                        title="Clear birthdate"
+                                        aria-label="Clear birthdate"
+                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-hidden transition-colors"
+                                    >
+                                        <X className="h-4 w-4" />
+                                    </button>
+                                )}
+                            </div>
+
+                            <div className="flex items-center justify-between text-[11px] mt-1 text-slate-500 dark:text-slate-400">
+                                <span>Must be at least 18 years old</span>
+                                {currentAge !== null && (
+                                    <span
+                                        className={`font-semibold ${
+                                            currentAge >= 18
+                                                ? 'text-emerald-600 dark:text-emerald-400'
+                                                : 'text-amber-600 dark:text-amber-400'
+                                        }`}
+                                    >
+                                        Age: {currentAge}{' '}
+                                        {currentAge < 18 ? '(Underage)' : ''}
+                                    </span>
+                                )}
+                            </div>
+
+                            <InputError
+                                message={
+                                    errors.birthdate || formErrors.birthdate
                                 }
-                                required
-                                className={`h-10 sm:h-9.5 text-base sm:text-sm border-blue-200 focus:border-blue-400 px-3 w-full min-h-[42px] bg-white dark:bg-[#0F111A] ${
-                                    hasError('birthdate')
-                                        ? 'border-red-500 focus:border-red-500'
-                                        : ''
-                                }`}
+                                className="mt-1"
                             />
-                            <InputError message={errors.birthdate || formErrors.birthdate} className="mt-1" />
                         </div>
 
                         <div className="relative">
@@ -247,11 +268,11 @@ export default function RegisterPersonal({
                                     name="sex"
                                     value={formData.sex}
                                     onChange={(e) =>
-                                        handleInputChangeWithClear(
-                                            'sex',
-                                            e.target.value,
-                                        )
-                                    }
+                                            handleInputChange(
+                                                'sex',
+                                                e.target.value,
+                                            )
+                                        }
                                     required
                                     className={`h-10 sm:h-9.5 text-base sm:text-sm border border-blue-200 focus:border-blue-400 pl-10 pr-3 w-full rounded-md bg-white dark:bg-[#0F111A] dark:text-white min-h-[42px] ${
                                         hasError('sex')
@@ -264,7 +285,10 @@ export default function RegisterPersonal({
                                     <option value="female">Female</option>
                                 </select>
                             </div>
-                            <InputError message={errors.sex || formErrors.sex} className="mt-1" />
+                            <InputError
+                                message={errors.sex || formErrors.sex}
+                                className="mt-1"
+                            />
                         </div>
                     </div>
                 </section>
@@ -286,7 +310,7 @@ export default function RegisterPersonal({
                             name="occupation"
                             value={formData.occupation}
                             onChange={(e) =>
-                                handleInputChangeWithClear(
+                                handleInputChange(
                                     'occupation',
                                     e.target.value,
                                 )
@@ -300,17 +324,17 @@ export default function RegisterPersonal({
                             }`}
                         />
                     </div>
-                    <InputError message={errors.occupation || formErrors.occupation} className="mt-1" />
+                    <InputError
+                        message={errors.occupation || formErrors.occupation}
+                        className="mt-1"
+                    />
                 </div>
             </div>
 
             <footer className="pt-3.5 sm:pt-4">
                 <Button
                     type="button"
-                    onClick={() => {
-                        setHasSubmitted(true);
-                        nextStep();
-                    }}
+                    onClick={nextStep}
                     className="w-full rounded-lg bg-blue-600 text-white hover:bg-blue-700 h-11 sm:h-10.5 min-h-[46px] text-sm font-semibold cursor-pointer shadow-xs transition-colors"
                     tabIndex={6}
                 >

@@ -15,6 +15,7 @@ use App\Services\HttpSmsService;
 use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class UpdateApprovalController extends Controller
 {
@@ -76,6 +77,13 @@ class UpdateApprovalController extends Controller
 
             $vendor->vendor->approval_status = $request->approval_status;
             $saved = $vendor->vendor->save();
+
+            Log::info('Vendor approval status updated by supervisor', [
+                'vendor_id' => $vendor->user_id,
+                'supervisor_id' => $auth->user_id,
+                'old_status' => $oldStatus,
+                'new_status' => $request->approval_status,
+            ]);
 
             // Update letter of intent with reviewer information and approval status if it exists
             if ($vendor->vendor->letterOfIntent) {

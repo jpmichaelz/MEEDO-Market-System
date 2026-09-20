@@ -13,6 +13,7 @@ interface UseDebounceValidationReturn {
     validateField: (field: string, value: string) => void;
     clearError: (field: string) => void;
     clearAllErrors: () => void;
+    setImmediateErrors: (newErrors: Record<string, string>, fieldsToClear?: string[]) => void;
 }
 
 /**
@@ -20,22 +21,6 @@ interface UseDebounceValidationReturn {
  * 
  * @param validationRules - Object with field names and their validation functions
  * @param delay - Debounce delay in milliseconds (default: 300ms)
- * 
- * @example
- * const validationRules = {
- *   email: (value) => {
- *     if (!value) return 'Email is required';
- *     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return 'Invalid email';
- *     return null;
- *   },
- *   password: (value) => {
- *     if (!value) return 'Password is required';
- *     if (value.length < 8) return 'Password must be at least 8 characters';
- *     return null;
- *   }
- * };
- * 
- * const { errors, validateField, clearError } = useDebounceValidation(validationRules);
  */
 export function useDebounceValidation(
     validationRules: ValidationRules,
@@ -84,6 +69,28 @@ export function useDebounceValidation(
         }, delay);
     }, [validationRules, delay, clearFieldTimeout]);
 
+    // Set errors immediately and synchronously (e.g. on step advance or submit)
+    const setImmediateErrors = useCallback((newErrors: Record<string, string>, fieldsToClear?: string[]) => {
+        if (fieldsToClear) {
+            fieldsToClear.forEach(field => clearFieldTimeout(field));
+        } else {
+            Object.keys(timeoutRefs.current).forEach(field => clearFieldTimeout(field));
+        }
+
+        setErrors(prev => {
+            const next = { ...prev };
+            if (fieldsToClear) {
+                fieldsToClear.forEach(f => {
+                    delete next[f];
+                });
+            }
+            return {
+                ...next,
+                ...newErrors,
+            };
+        });
+    }, [clearFieldTimeout]);
+
     // Clear error for specific field
     const clearError = useCallback((field: string) => {
         clearFieldTimeout(field);
@@ -108,6 +115,7 @@ export function useDebounceValidation(
         errors,
         validateField,
         clearError,
-        clearAllErrors
+        clearAllErrors,
+        setImmediateErrors
     };
 }

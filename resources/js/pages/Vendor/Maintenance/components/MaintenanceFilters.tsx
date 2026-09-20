@@ -29,7 +29,7 @@ export const MaintenanceFilters: React.FC<MaintenanceFiltersProps> = ({
     return (
         <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 items-stretch sm:items-center justify-between">
             {/* Status Filter Tabs (Horizontal Scrollable on Mobile) */}
-            <div className="flex items-center gap-1 p-1 bg-white dark:bg-[#161B26] rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-2xs overflow-x-auto scrollbar-none">
+            <div className="flex items-center gap-1 p-1 bg-slate-50 dark:bg-[#161B26] rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-2xs overflow-x-auto scrollbar-none">
                 {[
                     { key: 'all', label: 'All' },
                     { key: 'pending', label: 'Pending' },
@@ -63,7 +63,7 @@ export const MaintenanceFilters: React.FC<MaintenanceFiltersProps> = ({
                         placeholder="Search ticket #, title, stall..."
                         value={searchQuery}
                         onChange={(e) => onSearchQueryChange(e.target.value)}
-                        className="pl-9 text-xs h-10 rounded-xl bg-white dark:bg-[#161B26] border-slate-200/90 dark:border-slate-800 focus-visible:ring-blue-500 shadow-2xs"
+                        className="pl-9 text-xs h-10 rounded-xl bg-slate-50 dark:bg-[#161B26] border-slate-200/90 dark:border-slate-800 focus-visible:ring-blue-500 shadow-2xs"
                     />
                 </form>
 
@@ -71,7 +71,7 @@ export const MaintenanceFilters: React.FC<MaintenanceFiltersProps> = ({
                     value={priorityFilter || 'all'}
                     onValueChange={(val) => onFilterChange('priority', val)}
                 >
-                    <SelectTrigger className="h-10 w-[120px] sm:w-[130px] text-xs rounded-xl bg-white dark:bg-[#161B26] border-slate-200/90 dark:border-slate-800 shadow-2xs shrink-0">
+                    <SelectTrigger className="h-10 w-[120px] sm:w-[130px] text-xs rounded-xl bg-slate-50 dark:bg-[#161B26] border-slate-200/90 dark:border-slate-800 shadow-2xs shrink-0">
                         <Filter className="h-3.5 w-3.5 mr-1 text-slate-400" />
                         <SelectValue placeholder="Priority" />
                     </SelectTrigger>

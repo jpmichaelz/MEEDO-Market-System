@@ -137,7 +137,7 @@ function BillingDashboard() {
             <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300">
                 <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
                     {/* Page Header */}
-                    <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-gradient-to-b from-slate-50/80 via-white to-slate-50/80 dark:from-[#111827] dark:via-[#0e1422] dark:to-[#111827] shadow-xs p-3 sm:p-4 transition-colors duration-300">
+                    <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/90 dark:from-[#111827] dark:via-[#0e1422] dark:to-[#111827] shadow-xs p-3 sm:p-4 transition-colors duration-300">
                         <div className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 border border-blue-200 dark:border-blue-700/30 rounded-xl p-3 sm:p-4 mb-4">
                             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                 <div>
@@ -163,7 +163,7 @@ function BillingDashboard() {
                         {/* Summary Metrics Grid */}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
                             {/* Current Unpaid Balance */}
-                            <div className="bg-white dark:bg-[#161B26] p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col justify-between">
+                            <div className="bg-slate-50 dark:bg-[#161B26] p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col justify-between">
                                 <div>
                                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                                         Outstanding Rent Balance
@@ -193,7 +193,7 @@ function BillingDashboard() {
                             </div>
 
                             {/* Overdue Bills */}
-                            <div className="bg-white dark:bg-[#161B26] p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col justify-between">
+                            <div className="bg-slate-50 dark:bg-[#161B26] p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col justify-between">
                                 <div>
                                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                                         Overdue Rent Invoices
@@ -220,7 +220,7 @@ function BillingDashboard() {
                             </div>
 
                             {/* Total Paid */}
-                            <div className="bg-white dark:bg-[#161B26] p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col justify-between">
+                            <div className="bg-slate-50 dark:bg-[#161B26] p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col justify-between">
                                 <div>
                                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                                         Total Amount Settled
@@ -239,7 +239,7 @@ function BillingDashboard() {
                         {/* Split Section: QR Pass Widget + Tables */}
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                             {/* Left Column: QR Pass Widget */}
-                            <div className="lg:col-span-1 bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col justify-between text-center space-y-4">
+                            <div className="lg:col-span-1 bg-slate-50 dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col justify-between text-center space-y-4">
                                 <div className="space-y-2">
                                     <div className="mx-auto w-12 h-12 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center">
                                         <QrCode className="w-6 h-6" />
@@ -295,7 +295,7 @@ function BillingDashboard() {
                             {/* Right Column: Tables */}
                             <div className="lg:col-span-2 space-y-4">
                                 {/* Recent Bills Table */}
-                                <div className="bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-2xs">
+                                <div className="bg-slate-50 dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-2xs">
                                     <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-3">
                                         <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
                                             Recent Rent Bills
@@ -390,7 +390,7 @@ function BillingDashboard() {
                                 </div>
 
                                 {/* Recent Payments Table */}
-                                <div className="bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-2xs">
+                                <div className="bg-slate-50 dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-2xs">
                                     <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-3">
                                         <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
                                             Recent Payments

@@ -26,6 +26,7 @@ export const ESTABLISHMENT_MAPS = {
     public_market: '/FloorPlanMaps/Untitled Diagram-Page-22.svg',
     bus_terminal: '/FloorPlanMaps/BusTerminal.svg',
     lambago_cafe_barangay_3: '/FloorPlanMaps/Lambago_Cafe_BG3.svg',
+    memory_square: '/FloorPlanMaps/Memory_Square_floorPlan.svg',
 } as const;
 
 /**
@@ -39,6 +40,7 @@ export const ESTABLISHMENT_SVG_DIMENSIONS: Record<string, { width: number; heigh
     lambago_cafe_barangay_3: { width: 1048, height: 295 },
     public_market: { width: 15066, height: 6056 },
     bus_terminal: { width: 1380, height: 1380 },
+    memory_square: { width: 904, height: 646 },
 };
 
 /**
@@ -78,6 +80,7 @@ export const applyStallStyling = (
     el: Element,
     svgPath: string,
     stallNumber?: string,
+    title?: string | null,
 ) => {
     const rect = el as SVGRectElement;
 
@@ -86,8 +89,8 @@ export const applyStallStyling = (
         'image.stall-status-image',
     );
     if (existingImage && existingImage.getAttribute('href') === svgPath) {
-        // Even if image is same, still update stall number if needed
-        updateStallNumber(rect, stallNumber);
+        // Even if image is same, still update stall number / title if needed
+        updateStallNumber(rect, stallNumber, title);
         return;
     }
 
@@ -116,7 +119,7 @@ export const applyStallStyling = (
     rect.parentNode?.insertBefore(image, rect.nextSibling);
 
     // Update stall number overlay
-    updateStallNumber(rect, stallNumber);
+    updateStallNumber(rect, stallNumber, title);
 
     // Hide the original rect fill
     rect.style.fill = 'transparent';
@@ -131,10 +134,14 @@ export const applyStallStyling = (
 };
 
 /**
- * Update stall number text overlay on SVG element
- * Displays only the clean stall number in a compact, non-intrusive badge.
+ * Update stall number / title text overlay on SVG element
+ * Displays only the clean stall number or custom title in a compact, non-intrusive badge.
  */
-const updateStallNumber = (rect: SVGRectElement, stallNumber?: string) => {
+const updateStallNumber = (
+    rect: SVGRectElement,
+    stallNumber?: string,
+    title?: string | null,
+) => {
     const parentElement = rect.parentElement;
     if (!parentElement) return;
 
@@ -144,17 +151,24 @@ const updateStallNumber = (rect: SVGRectElement, stallNumber?: string) => {
     );
     existingElements.forEach((el) => el.remove());
 
-    // If no stall number provided, we're done
-    if (!stallNumber) return;
+    // If no stall number or title provided, we're done
+    if (!stallNumber && !title) return;
 
-    // Extract ONLY the number from the stall number (e.g., "MARKET-16" -> "16", "MEAT-001" -> "1")
-    const match = stallNumber.match(/\d+/g);
-    let displayNum = stallNumber;
-    if (match && match.length > 0) {
-        const lastDigits = match[match.length - 1];
-        const parsed = parseInt(lastDigits, 10);
-        displayNum = isNaN(parsed) ? lastDigits : parsed.toString();
+    let displayNum = '';
+    if (title && title.trim().length > 0) {
+        displayNum = title.trim();
+    } else if (stallNumber) {
+        // Extract ONLY the number from the stall number (e.g., "MARKET-16" -> "16", "MEAT-001" -> "1")
+        const match = stallNumber.match(/\d+/g);
+        displayNum = stallNumber;
+        if (match && match.length > 0) {
+            const lastDigits = match[match.length - 1];
+            const parsed = parseInt(lastDigits, 10);
+            displayNum = isNaN(parsed) ? lastDigits : parsed.toString();
+        }
     }
+
+    if (!displayNum) return;
 
     const rectBBox = rect.getBBox();
 
@@ -162,9 +176,12 @@ const updateStallNumber = (rect: SVGRectElement, stallNumber?: string) => {
     const centerX = rectBBox.x + rectBBox.width / 2;
     const centerY = rectBBox.y + rectBBox.height / 2;
 
-    // Compute compact font size based on bounding box
+    // Compute compact font size based on bounding box and title length
     const minDim = Math.min(rectBBox.width, rectBBox.height);
-    const fontSize = Math.max(9, Math.min(12, Math.floor(minDim * 0.45)));
+    const textLen = displayNum.length;
+    const lengthFactor = textLen > 5 ? Math.max(0.6, 5 / textLen) : 1;
+    const baseFontSize = Math.max(8, Math.min(12, Math.floor(minDim * 0.45 * lengthFactor)));
+    const fontSize = Math.max(7, baseFontSize);
 
     // Create text element
     const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
@@ -181,9 +198,9 @@ const updateStallNumber = (rect: SVGRectElement, stallNumber?: string) => {
     text.textContent = displayNum;
 
     // Create a compact rounded background badge that fits neatly within the stall
-    const badgeHeight = Math.max(14, fontSize + 5);
+    const badgeHeight = Math.max(13, fontSize + 5);
     const charWidth = fontSize * 0.65;
-    const badgeWidth = Math.max(badgeHeight, Math.min(rectBBox.width * 0.9, displayNum.length * charWidth + 8));
+    const badgeWidth = Math.max(badgeHeight, Math.min(rectBBox.width * 0.95, displayNum.length * charWidth + 8));
 
     const bgRect = document.createElementNS(
         'http://www.w3.org/2000/svg',
@@ -191,7 +208,7 @@ const updateStallNumber = (rect: SVGRectElement, stallNumber?: string) => {
     );
     bgRect.setAttribute('class', 'stall-number-bg');
     bgRect.style.pointerEvents = 'none';
-    bgRect.style.fill = 'rgba(15, 23, 42, 0.85)'; // Slate-900 high contrast dark backdrop
+    bgRect.style.fill = 'rgba(15, 23, 42, 0.88)'; // Slate-900 high contrast dark backdrop
     bgRect.style.stroke = 'rgba(255, 255, 255, 0.4)';
     bgRect.style.strokeWidth = '0.75';
     bgRect.setAttribute('rx', (badgeHeight / 2).toString());

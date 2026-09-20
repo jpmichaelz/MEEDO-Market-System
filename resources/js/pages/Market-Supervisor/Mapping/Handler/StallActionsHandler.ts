@@ -10,6 +10,7 @@ import type { StallActionsConfig } from './HandlerTypes';
 
 export interface StallFormData {
     stall_number: string;
+    title?: string | null;
     status: 'available' | 'occupied' | 'reserved' | 'maintenance';
     rental_rate?: number;
     establishment: string;

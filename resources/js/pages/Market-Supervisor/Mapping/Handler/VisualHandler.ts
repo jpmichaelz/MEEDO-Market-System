@@ -277,6 +277,7 @@ export const useSvgInteractionHandler = (config: SvgInteractionConfig) => {
                 if (stallData) {
                     setFormData({
                         stall_number: stallData.stall_number,
+                        title: stallData.title ?? null,
                         status: stallData.status,
                         rental_rate: Number(stallData.rental_rate) || 0,
                         establishment:
@@ -302,6 +303,7 @@ export const useSvgInteractionHandler = (config: SvgInteractionConfig) => {
                     );
                     setFormData({
                         stall_number: nextStallNumber,
+                        title: null,
                         status: 'available',
                         rental_rate: 0,
                         establishment: effectiveEstablishment,
@@ -319,7 +321,10 @@ export const useSvgInteractionHandler = (config: SvgInteractionConfig) => {
 
                 svgDoc.querySelectorAll('[data-cell-id]').forEach((el) => {
                     const id = el.getAttribute('data-cell-id');
-                    if (!id) return;
+                    if (!id || id === '0' || id === '1') return;
+
+                    // Skip parent/layer containers that wrap other cells
+                    if (el.querySelector('[data-cell-id]')) return;
 
                     const rect = el.querySelector('rect');
                     if (!rect) return;
@@ -336,6 +341,7 @@ export const useSvgInteractionHandler = (config: SvgInteractionConfig) => {
                                 currentOccupiedSet ? currentOccupiedSet.has(id) : false,
                             ),
                             stallData.stall_number,
+                            stallData.title,
                         );
                     }
                 });

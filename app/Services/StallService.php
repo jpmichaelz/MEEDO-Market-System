@@ -28,6 +28,7 @@ class StallService
             ->select([
                 'stall_id',
                 'stall_number',
+                'title',
                 'status',
                 'rental_rate',
                 'establishment_id',
@@ -156,6 +157,7 @@ class StallService
 
             $updateData = [
                 'stall_number' => $data['stall_number'],
+                'title' => $data['title'] ?? null,
                 'status' => $data['status'],
                 'rental_rate' => $data['rental_rate'],
                 'establishment_id' => $establishment?->id,
@@ -446,6 +448,7 @@ class StallService
         return [
             'id' => $stall->stall_id,
             'stall_number' => $stall->stall_number,
+            'title' => $stall->title,
             'status' => $displayStatus,
             'raw_status' => $rawStatus,
             'payment_status' => $paymentStatus,

@@ -224,11 +224,14 @@ export default function StallMap({
                 const targetX = -(centerX * targetScale) + visibleCenterX;
                 const targetY = -(centerY * targetScale) + wrapperH / 2;
 
+                const isMobileScreen = typeof window !== 'undefined' && window.innerWidth < 640;
+                const animationDuration = isMobileScreen ? 0 : 350;
+
                 transformRef.current.setTransform(
                     targetX,
                     targetY,
                     targetScale,
-                    450,
+                    animationDuration,
                     'easeOut',
                 );
             } catch (e) {
@@ -258,15 +261,24 @@ export default function StallMap({
         const occupiedSet = new Set(occupiedStalls);
         const matchedCellIds: string[] = [];
 
+        const isFiltering = Boolean(
+            query ||
+            activeStatusFilter ||
+            (selectedEstablishment === 'public_market' && selectedSectionId)
+        );
+
         svgElementsRef.current.forEach((el, id) => {
+            // Guard against parent layer containers
+            if (id === '0' || id === '1' || el.querySelector('[data-cell-id]')) return;
+
             const rect = el.querySelector('rect') as SVGRectElement | null;
             if (!rect) return;
 
+            const svgEl = el as SVGElement;
             const stallData = stallMap.get(id);
             const isAssigned = Boolean(stallData && stallData.stall_number);
 
-            const stallNum =
-                stallData?.stall_number.toLowerCase() || '';
+            const stallNum = stallData?.stall_number.toLowerCase() || '';
             const vendorName = stallData?.vendor?.name?.toLowerCase() || '';
             const businessName =
                 stallData?.vendor?.business_name?.toLowerCase() || '';
@@ -296,33 +308,48 @@ export default function StallMap({
                         : effectiveStatus === activeStatusFilter));
 
             const isMatchSection =
+                selectedEstablishment !== 'public_market' ||
                 !selectedSectionId ||
                 (isAssigned && stallData?.section_id === selectedSectionId);
 
-            if (isMatchSearch && isMatchStatus && isMatchSection) {
-                if (isAssigned) {
-                    matchedCellIds.push(id);
-                }
+            const isMatch = isMatchSearch && isMatchStatus && isMatchSection;
+
+            if (!isFiltering) {
+                // Normal state - all stalls visible at standard appearance
+                svgEl.style.opacity = '1';
+                svgEl.style.filter = '';
+                svgEl.style.transition = 'opacity 0.2s ease, filter 0.2s ease';
                 rect.style.opacity = '1';
-                if (query || activeStatusFilter || selectedSectionId) {
-                    if (isAssigned) {
-                        rect.style.filter =
-                            'drop-shadow(0 0 6px rgba(59, 130, 246, 0.9))';
-                        rect.style.strokeWidth = '2';
-                    } else {
-                        rect.style.opacity = '0.2';
-                        rect.style.filter = '';
-                    }
-                } else if (!isBulkEditMode) {
+                if (!isBulkEditMode) {
                     rect.style.filter = '';
+                    rect.style.stroke = '#374151';
+                    rect.style.strokeWidth = '1';
                 }
+            } else if (isMatch && isAssigned) {
+                matchedCellIds.push(id);
+                // Matched stall - clearly highlight it with bright glow and vivid pop!
+                svgEl.style.opacity = '1';
+                svgEl.style.filter =
+                    'drop-shadow(0 0 10px rgba(59, 130, 246, 0.95)) drop-shadow(0 0 4px rgba(255, 255, 255, 0.8)) brightness(1.2) contrast(1.1)';
+                svgEl.style.transition = 'opacity 0.2s ease, filter 0.2s ease';
+                rect.style.opacity = '1';
+                rect.style.stroke = '#3b82f6';
+                rect.style.strokeWidth = '2.5px';
+                rect.style.filter = '';
             } else {
-                rect.style.opacity = '0.2';
+                // Non-matching stall - clearly darkened without washing out against white floorplan
+                svgEl.style.opacity = '0.65';
+                svgEl.style.filter =
+                    'brightness(0.35) contrast(1.05) grayscale(60%)';
+                svgEl.style.transition = 'opacity 0.2s ease, filter 0.2s ease';
+                rect.style.opacity = '0.65';
+                rect.style.stroke = 'rgba(30, 41, 59, 0.7)';
+                rect.style.strokeWidth = '1px';
                 rect.style.filter = '';
             }
         });
 
-        // Auto-focus camera if exactly 1 stall matches search
+        // Auto-focus camera ONLY if exactly 1 stall matches search query (no zoom adjustment on section filter)
         if (query && matchedCellIds.length === 1) {
             zoomToStall(matchedCellIds[0]);
         }
@@ -330,6 +357,7 @@ export default function StallMap({
         searchQuery,
         activeStatusFilter,
         selectedSectionId,
+        selectedEstablishment,
         stallMap,
         occupiedStalls,
         svgElementsRef,

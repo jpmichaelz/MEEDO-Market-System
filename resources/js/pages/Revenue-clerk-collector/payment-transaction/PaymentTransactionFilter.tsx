@@ -1,6 +1,7 @@
 import {
     AlertCircle,
     AlertTriangle,
+    Ban,
     CheckCircle,
     Download,
     FileDown,
@@ -8,6 +9,9 @@ import {
     ListFilter,
     RotateCcw,
     Search,
+    Shield,
+    Sparkles,
+    TrendingUp,
 } from 'lucide-react';
 
 import { useState } from 'react';
@@ -24,6 +28,51 @@ interface PaymentTransactionFilterProps {
     filters: PaymentFilters;
     onFilterChange: (key: string, value: string) => void;
 }
+
+// Payment category chips shown inline under the search bar
+const categoryChips = [
+    { value: '', label: 'All', icon: null },
+    {
+        value: 'security_deposit',
+        label: 'Security Deposit',
+        icon: <Shield className="w-3 h-3" />,
+        color: 'amber',
+    },
+    {
+        value: 'advance_payment',
+        label: 'Advance Payment',
+        icon: <TrendingUp className="w-3 h-3" />,
+        color: 'indigo',
+    },
+    {
+        value: 'rental',
+        label: 'Monthly Rental',
+        icon: <Sparkles className="w-3 h-3" />,
+        color: 'emerald',
+    },
+    {
+        value: 'voided',
+        label: 'Voided',
+        icon: <Ban className="w-3 h-3" />,
+        color: 'rose',
+    },
+] as const;
+
+type ChipColor = 'amber' | 'indigo' | 'emerald' | 'rose';
+
+const chipActiveClass: Record<ChipColor, string> = {
+    amber: 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border-amber-400 dark:border-amber-600',
+    indigo: 'bg-indigo-100 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200 border-indigo-400 dark:border-indigo-600',
+    emerald: 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border-emerald-400 dark:border-emerald-600',
+    rose: 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200 border-rose-400 dark:border-rose-600',
+};
+
+const chipIconClass: Record<ChipColor, string> = {
+    amber: 'text-amber-600 dark:text-amber-400',
+    indigo: 'text-indigo-600 dark:text-indigo-400',
+    emerald: 'text-emerald-600 dark:text-emerald-400',
+    rose: 'text-rose-600 dark:text-rose-400',
+};
 
 const paymentStatusOptions = [
     {
@@ -51,36 +100,23 @@ const paymentStatusOptions = [
         label: 'Overdue',
         icon: <AlertCircle className="w-4 h-4" />,
     },
+    {
+        value: 'voided',
+        label: 'Voided / Cancelled',
+        icon: <Ban className="w-4 h-4 text-rose-500" />,
+    },
 ];
 
 const dateSortOptions = [
-    {
-        value: '',
-        label: 'Default',
-    },
-    {
-        value: 'asc',
-        label: 'Oldest First',
-    },
-    {
-        value: 'desc',
-        label: 'Newest First',
-    },
+    { value: '', label: 'Default' },
+    { value: 'asc', label: 'Oldest First' },
+    { value: 'desc', label: 'Newest First' },
 ];
 
 const alphabeticalSortOptions = [
-    {
-        value: '',
-        label: 'Default',
-    },
-    {
-        value: 'asc',
-        label: 'A-Z',
-    },
-    {
-        value: 'desc',
-        label: 'Z-A',
-    },
+    { value: '', label: 'Default' },
+    { value: 'asc', label: 'A-Z' },
+    { value: 'desc', label: 'Z-A' },
 ];
 
 export default function PaymentTransactionFilter({
@@ -109,6 +145,7 @@ export default function PaymentTransactionFilter({
         onFilterChange('dateSort', '');
         onFilterChange('alphabeticalSort', '');
         onFilterChange('search', '');
+        onFilterChange('paymentCategory', '');
         setIsFilterOpen(false);
     };
 
@@ -116,17 +153,19 @@ export default function PaymentTransactionFilter({
         filters.paymentStatus ||
         filters.dateSort ||
         filters.alphabeticalSort ||
-        filters.search;
+        filters.search ||
+        filters.paymentCategory;
 
     return (
-        <div className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 px-2 sm:px-3 py-2 sm:py-3 transition-colors duration-300">
+        <div className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 px-2 sm:px-3 py-2 sm:py-3 transition-colors duration-300 space-y-2">
+            {/* Row 1: Search bar + dropdown filter button */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
                 {/* Search Bar - Always visible */}
                 <div className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
                     <input
                         type="text"
-                        placeholder="Search by reference, vendor, email, stall number (e.g., GYM-8),"
+                        placeholder="Search by vendor, stall, establishment, or OR number…"
                         value={filters.search}
                         onChange={(e) =>
                             onFilterChange('search', e.target.value)
@@ -276,6 +315,43 @@ export default function PaymentTransactionFilter({
                         </div>
                     </DropdownMenuContent>
                 </DropdownMenu>
+            </div>
+
+            {/* Row 2: Payment Category Chips */}
+            <div className="flex items-center gap-1.5 flex-wrap">
+                {categoryChips.map((chip) => {
+                    const isActive = filters.paymentCategory === chip.value;
+                    const chipColor = 'color' in chip ? chip.color : undefined;
+                    return (
+                        <button
+                            key={chip.value}
+                            type="button"
+                            onClick={() =>
+                                onFilterChange('paymentCategory', chip.value)
+                            }
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border transition-all duration-150 cursor-pointer select-none ${
+                                isActive
+                                    ? chipColor
+                                        ? chipActiveClass[chipColor]
+                                        : 'bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-200 border-blue-400 dark:border-blue-600'
+                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500'
+                            }`}
+                        >
+                            {chip.icon && (
+                                <span
+                                    className={
+                                        isActive && chipColor
+                                            ? chipIconClass[chipColor]
+                                            : 'text-slate-500 dark:text-slate-400'
+                                    }
+                                >
+                                    {chip.icon}
+                                </span>
+                            )}
+                            {chip.label}
+                        </button>
+                    );
+                })}
             </div>
         </div>
     );

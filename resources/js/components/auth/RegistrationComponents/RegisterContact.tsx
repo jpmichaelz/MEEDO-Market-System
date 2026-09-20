@@ -5,8 +5,6 @@ import {
     Mail,
     Phone,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
 
 import InputError from '@/components/input-error';
 import { LocationDropdown } from '@/components/LocationDropdown';
@@ -27,14 +25,14 @@ interface RegisterContactProps {
     selectedProvince: string;
     selectedCity: string;
     selectedBarangay: string;
-    regions: Array<{ code: string; name: string }>;
-    provinces: Array<{ code: string; name: string }>;
-    cities: Array<{ code: string; name: string }>;
-    barangays: Array<{ code: string; name: string }>;
-    handleRegionChange: (value: string) => void;
-    handleProvinceChange: (value: string) => void;
-    handleCityChange: (value: string) => void;
-    handleBarangayChange: (value: string) => void;
+    regions: any[];
+    provinces: any[];
+    cities: any[];
+    barangays: any[];
+    handleRegionChange: (code: string) => void;
+    handleProvinceChange: (code: string) => void;
+    handleCityChange: (code: string) => void;
+    handleBarangayChange: (code: string) => void;
     completeAddress: () => string;
     prevStep: () => void;
     nextStep: () => void;
@@ -66,78 +64,14 @@ export default function RegisterContact({
     nextStep,
     isLoadingLocations = false,
 }: RegisterContactProps) {
-    const [visualErrors, setVisualErrors] = useState<Record<string, boolean>>(
-        {},
-    );
-    const [hasSubmitted, setHasSubmitted] = useState(false);
-
-    // Show toast notifications only on submission and set visual errors
-    useEffect(() => {
-        if (!hasSubmitted) return;
-
-        const allErrors = {
-            email: formErrors.email || errors.email,
-            phone: phoneError || errors.contact_number,
-        };
-        const errorEntries = Object.entries(allErrors).filter(
-            ([, message]) => message,
-        );
-
-        if (errorEntries.length > 0) {
-            const errorMessages = errorEntries.map(([field, message]) => {
-                const fieldName = field
-                    .replace(/_/g, ' ')
-                    .replace(/\b\w/g, (l) => l.toUpperCase());
-                return `${fieldName}: ${message}`;
-            });
-
-            toast.error(errorMessages.join('\n'), {
-                duration: 5000,
-            });
-
-            const newVisualErrors: Record<string, boolean> = {};
-            errorEntries.forEach(([field]) => {
-                newVisualErrors[field] = true;
-            });
-
-            const visualTimer = setTimeout(() => {
-                setVisualErrors(newVisualErrors);
-            }, 0);
-
-            const timer = setTimeout(() => {
-                setVisualErrors({});
-            }, 3000);
-
-            return () => {
-                clearTimeout(visualTimer);
-                clearTimeout(timer);
-            };
-        }
-    }, [formErrors, errors, phoneError, hasSubmitted]);
-
     const hasError = (field: string) => {
         if (field === 'email') {
-            return !!(formErrors.email || errors.email || visualErrors.email);
+            return !!(formErrors.email || errors.email);
         }
         if (field === 'phone') {
-            return !!(
-                phoneError ||
-                errors.contact_number ||
-                visualErrors.phone
-            );
+            return !!(phoneError || errors.contact_number);
         }
         return false;
-    };
-
-    const handleEmailChangeWithClear = (value: string) => {
-        handleInputChange('email', value);
-        if (visualErrors.email) {
-            setVisualErrors((prev) => {
-                const newErrors = { ...prev };
-                delete newErrors.email;
-                return newErrors;
-            });
-        }
     };
 
     return (
@@ -164,7 +98,7 @@ export default function RegisterContact({
                             name="email"
                             value={formData.email}
                             onChange={(e) =>
-                                handleEmailChangeWithClear(e.target.value)
+                                handleInputChange('email', e.target.value)
                             }
                             required
                             tabIndex={1}
@@ -294,10 +228,7 @@ export default function RegisterContact({
                 </Button>
                 <Button
                     type="button"
-                    onClick={() => {
-                        setHasSubmitted(true);
-                        nextStep();
-                    }}
+                    onClick={nextStep}
                     className="w-full rounded-lg bg-blue-600 text-white hover:bg-blue-700 h-11 sm:h-10.5 min-h-[46px] text-xs sm:text-sm font-semibold cursor-pointer shadow-xs transition-colors"
                     tabIndex={8}
                 >

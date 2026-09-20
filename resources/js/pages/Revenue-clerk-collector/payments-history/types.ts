@@ -154,6 +154,9 @@ export interface RentalLedgerData {
     current_balance: number;
     payment_status: string;
     status?: string;
+    days_until_due?: number | null;
+    next_due_date?: string | null;
+    is_due_soon?: boolean;
     is_advance?: boolean;
     isAdvance?: boolean;
     advance_covered_until?: string | null;

@@ -34,7 +34,7 @@ export default function SecurityDepositCountdownCard({
 
     return (
         <div
-            className={`relative bg-white dark:bg-zinc-900 rounded-2xl border ${
+            className={`relative bg-slate-50 dark:bg-zinc-900 rounded-2xl border ${
                 isDepositOverdue
                     ? 'border-red-300 dark:border-red-900/60 shadow-red-500/5'
                     : 'border-amber-200 dark:border-amber-900/50 shadow-amber-500/5'

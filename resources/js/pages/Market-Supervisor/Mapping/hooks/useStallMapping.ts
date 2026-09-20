@@ -75,6 +75,7 @@ export const useStallMapping = ({
     );
     const [formData, setFormData] = useState<StallFormData>({
         stall_number: '',
+        title: null,
         status: 'available',
         rental_rate: 0,
         establishment: '',
@@ -319,6 +320,7 @@ export const useStallMapping = ({
                         occupiedSet.has(id),
                     ),
                     stallData.stall_number,
+                    stallData.title,
                 );
             }
         });
@@ -354,6 +356,7 @@ export const useStallMapping = ({
                             occupiedSet.has(id),
                         ),
                         stallData.stall_number,
+                        stallData.title,
                     );
                 } else {
                     svgRect.style.removeProperty('fill');

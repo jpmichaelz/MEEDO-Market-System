@@ -1,6 +1,6 @@
 import { FileText, Store, User } from 'lucide-react';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import {
     Dialog,
@@ -72,12 +72,37 @@ export function ViewVendorModal({
     const [isProcessing, setIsProcessing] = useState(false);
     const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
 
+    const vendorId =
+        vendor?.vendor_id ??
+        (vendor?.vendor as any)?.vendor_id ??
+        vendor?.user_id;
     const qrFileName = vendor?.qr_code ?? vendor?.vendor?.qr_code;
-    const qr_code = qrFileName ? `/storage/qrcodes/${qrFileName}` : null;
+    const qr_code = qrFileName
+        ? qrFileName.startsWith('http') || qrFileName.startsWith('/')
+            ? qrFileName
+            : `/storage/qrcodes/${qrFileName}`
+        : vendorId
+          ? `/staff/vendors/${vendorId}/qr-image`
+          : null;
+
     const approvalStatus =
         vendor?.approval_status ?? vendor?.vendor?.approval_status;
-    const loi = vendor?.vendor?.letter_of_intent;
-    const loiUrl = loi?.file_path ? `/storage/${loi.file_path}` : null;
+
+    const loi =
+        vendor?.letter_of_intent ??
+        vendor?.vendor?.letter_of_intent ??
+        (vendor as any)?.letterOfIntent;
+    const rawLoiPath = loi?.file_path;
+    const streamLoiUrl =
+        vendorId && loi ? `/staff/vendors/${vendorId}/loi-file` : null;
+    const loiUrl =
+        (loi as any)?.file_url ??
+        streamLoiUrl ??
+        (rawLoiPath
+            ? rawLoiPath.startsWith('http') || rawLoiPath.startsWith('/')
+                ? rawLoiPath
+                : `/storage/${rawLoiPath}`
+            : null);
 
     const fullName = useMemo(() => {
         return [
@@ -270,7 +295,7 @@ export function ViewVendorModal({
                 </DialogContent>
             </Dialog>
 
-            {/* Image Zoom — full screen on mobile */}
+            {/* Image / Document Zoom — full screen on mobile */}
             <Dialog open={imageZoomOpen} onOpenChange={setImageZoomOpen}>
                 <DialogContent
                     className="
@@ -280,13 +305,35 @@ export function ViewVendorModal({
                     sm:!w-[90vw] sm:!max-w-[900px] sm:!h-[90vh] sm:!rounded-2xl sm:!top-1/2 sm:!left-1/2 sm:!-translate-x-1/2 sm:!-translate-y-1/2
                 "
                 >
-                    {loiUrl && (
-                        <img
-                            src={loiUrl}
-                            className="max-w-full max-h-full object-contain rounded-lg"
-                            alt="Letter of Intent — Full View"
-                        />
-                    )}
+                    {loiUrl &&
+                        (loiUrl.toLowerCase().includes('.pdf') ||
+                        loi?.file_path?.toLowerCase().endsWith('.pdf') ||
+                        loi?.file_name?.toLowerCase().endsWith('.pdf') ? (
+                            <iframe
+                                src={loiUrl}
+                                title="Letter of Intent Document"
+                                className="w-full h-full rounded-lg border-0"
+                            />
+                        ) : (
+                            <img
+                                src={loiUrl}
+                                className="max-w-full max-h-full object-contain rounded-lg"
+                                alt="Letter of Intent — Full View"
+                                onError={(e) => {
+                                    if (vendorId) {
+                                        const target = e.currentTarget;
+                                        const fallback = `/staff/vendors/${vendorId}/loi-file`;
+                                        if (
+                                            !target.src.includes(
+                                                '/staff/vendors/',
+                                            )
+                                        ) {
+                                            target.src = fallback;
+                                        }
+                                    }
+                                }}
+                            />
+                        ))}
                 </DialogContent>
             </Dialog>
 

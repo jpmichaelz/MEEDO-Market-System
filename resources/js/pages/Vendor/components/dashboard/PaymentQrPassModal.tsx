@@ -129,6 +129,13 @@ export default function PaymentQrPassModal({
                                     src={qrCodeUrl}
                                     alt="Vendor QR Pass"
                                     className="w-40 h-40 sm:w-48 sm:h-48 object-contain mx-auto transition-transform duration-200"
+                                    onError={(e) => {
+                                        const target = e.currentTarget;
+                                        if (!target.dataset.fallbackTried) {
+                                            target.dataset.fallbackTried = 'true';
+                                            target.src = '/vendor/vendorqrcode/image?t=' + Date.now();
+                                        }
+                                    }}
                                 />
                             </div>
                         ) : (

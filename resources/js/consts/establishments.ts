@@ -8,6 +8,7 @@ export const STALL_NUMBER_PREFIXES: Record<string, string> = {
     lambago_cafe: 'Lambago-',
     public_market: 'MARKET-',
     bus_terminal: 'TERMINAL-',
+    memory_square: 'MS-',
 };
 
 /** User-friendly display names for establishments */
@@ -18,6 +19,7 @@ export const ESTABLISHMENT_DISPLAY_NAMES: Record<string, string> = {
     lambago_cafe: 'Lambago Cafe',
     public_market: 'Public Market',
     bus_terminal: 'Bus Terminal',
+    memory_square: 'Memory Square',
 };
 
 /** Get display name for an establishment */
@@ -38,6 +40,7 @@ export const AUTO_SECTION_IDS: Record<string, number | null> = {
     lambago_cafe_barangay_6: null,
     lambago_cafe_barangay_3: null,
     lambago_cafe: null,
+    memory_square: null,
 };
 
 /** Get stall number prefix for an establishment (handles 'all' -> public_gymnasium) */

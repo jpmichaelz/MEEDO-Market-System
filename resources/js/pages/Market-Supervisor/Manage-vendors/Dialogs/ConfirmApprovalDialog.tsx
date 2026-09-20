@@ -70,8 +70,17 @@ export const ConfirmApprovalDialog: React.FC<ConfirmApprovalDialogProps> = ({
         vendor.stall_number || vendor.vendor?.stall_number || null;
     const establishment =
         vendor.establishment || 'Public Market';
-    const loi = vendor.vendor?.letter_of_intent;
-    const loiUrl = loi?.file_path ? `/storage/${loi.file_path}` : null;
+    const vendorId = vendor.user_id ?? vendor.vendor_id ?? (vendor.vendor as any)?.vendor_id;
+    const loi = vendor.letter_of_intent ?? vendor.vendor?.letter_of_intent ?? (vendor as any)?.letterOfIntent;
+    const rawLoiPath = loi?.file_path;
+    const streamLoiUrl = vendorId && loi ? `/staff/vendors/${vendorId}/loi-file` : null;
+    const loiUrl = (loi as any)?.file_url
+        ?? streamLoiUrl
+        ?? (rawLoiPath
+            ? (rawLoiPath.startsWith('http') || rawLoiPath.startsWith('/')
+                ? rawLoiPath
+                : `/storage/${rawLoiPath}`)
+            : null);
     const loiUploadDate = loi?.created_at
         ? new Date(loi.created_at).toLocaleDateString('en-US', {
               month: 'short',
@@ -292,6 +301,15 @@ export const ConfirmApprovalDialog: React.FC<ConfirmApprovalDialogProps> = ({
                                                 src={loiUrl}
                                                 alt="Vendor Letter of Intent"
                                                 className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                                                onError={(e) => {
+                                                    if (vendorId) {
+                                                        const target = e.currentTarget;
+                                                        const fallback = `/staff/vendors/${vendorId}/loi-file`;
+                                                        if (!target.src.includes('/staff/vendors/')) {
+                                                            target.src = fallback;
+                                                        }
+                                                    }
+                                                }}
                                             />
                                         </div>
 

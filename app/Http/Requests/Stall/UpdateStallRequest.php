@@ -41,6 +41,11 @@ class UpdateStallRequest extends FormRequest
                 'regex:/^[A-Z0-9\-_]+$/', // Only uppercase letters, numbers, hyphens, and underscores
                 Rule::unique('stalls', 'stall_number')->ignore($this->stall->stall_id, 'stall_id'),
             ],
+            'title' => [
+                'nullable',
+                'string',
+                'max:150',
+            ],
             'status' => [
                 'required',
                 'string',
@@ -56,7 +61,7 @@ class UpdateStallRequest extends FormRequest
             'establishment' => [
                 'required',
                 'string',
-                Rule::in(['public_market', 'public_gymnasium', 'bus_terminal', 'lambago_cafe_barangay_6', 'lambago_cafe_barangay_3']),
+                Rule::in(['public_market', 'public_gymnasium', 'bus_terminal', 'lambago_cafe_barangay_6', 'lambago_cafe_barangay_3', 'memory_square']),
             ],
             'section_id' => [
                 'nullable',

@@ -15,7 +15,7 @@ export function AppSidebarHeader({
     return (
         <header
             data-fixed-compensate="true"
-            className="bg-white/95 dark:bg-gray-900/95 backdrop-blur-md flex h-14 md:h-18 items-center gap-3 sm:gap-4 border-b-3 border-blue-600 dark:border-blue-500 px-3 sm:px-6 w-full fixed top-0 left-0 right-0 z-50 transition-all duration-200 shadow-2xs"
+            className="bg-white dark:bg-slate-900 md:bg-white/95 md:dark:bg-slate-900/95 md:backdrop-blur-md flex h-14 md:h-18 items-center gap-3 sm:gap-4 border-b-3 border-blue-600 dark:border-blue-500 px-3 sm:px-6 w-full fixed top-0 left-0 right-0 z-50 transition-all duration-200 shadow-2xs"
         >
             {/* Logo */}
             <div className="shrink-0 py-1 flex items-center">

@@ -30,7 +30,7 @@ export default function Metrics({ stats }: DashboardMetricsProps) {
 
                     <Link
                         href={route('market-supervisor.manage-vendors.index')}
-                        className="relative z-10 float-right p-0.5 rounded-xs bg-white/80 text-blue-700 hover:bg-white transition-all duration-200 backdrop-blur-xs"
+                        className="relative z-10 float-right p-0.5 rounded-xs bg-slate-50/80 text-blue-700 hover:bg-slate-50 transition-all duration-200 backdrop-blur-xs"
                     >
                         <SquareArrowOutUpRight className="w-3 sm:w-3.5 h-3 sm:h-3.5" />
                     </Link>
@@ -57,7 +57,7 @@ export default function Metrics({ stats }: DashboardMetricsProps) {
 
                     <Link
                         href={route('market-supervisor.stall-mapping')}
-                        className="relative z-10 float-right p-0.5 rounded-xs bg-white/80 text-amber-700 hover:bg-white transition-all duration-200 backdrop-blur-xs"
+                        className="relative z-10 float-right p-0.5 rounded-xs bg-slate-50/80 text-amber-700 hover:bg-slate-50 transition-all duration-200 backdrop-blur-xs"
                     >
                         <SquareArrowOutUpRight className="w-3 sm:w-3.5 h-3 sm:h-3.5" />
                     </Link>
@@ -84,7 +84,7 @@ export default function Metrics({ stats }: DashboardMetricsProps) {
 
                     <Link
                         href={route('market-supervisor.stall-mapping')}
-                        className="relative z-10 float-right p-0.5 rounded-xs bg-white/80 text-indigo-700 hover:bg-white transition-all duration-200 backdrop-blur-xs"
+                        className="relative z-10 float-right p-0.5 rounded-xs bg-slate-50/80 text-indigo-700 hover:bg-slate-50 transition-all duration-200 backdrop-blur-xs"
                     >
                         <SquareArrowOutUpRight className="w-3 sm:w-3.5 h-3 sm:h-3.5" />
                     </Link>
@@ -111,7 +111,7 @@ export default function Metrics({ stats }: DashboardMetricsProps) {
 
                     <Link
                         href={route('market-supervisor.payment-reports.index')}
-                        className="relative z-10 float-right p-0.5 rounded-xs bg-white/80 text-green-700 hover:bg-white transition-all duration-200 backdrop-blur-xs"
+                        className="relative z-10 float-right p-0.5 rounded-xs bg-slate-50/80 text-green-700 hover:bg-slate-50 transition-all duration-200 backdrop-blur-xs"
                     >
                         <SquareArrowOutUpRight className="w-3 sm:w-3.5 h-3 sm:h-3.5" />
                     </Link>
@@ -131,11 +131,9 @@ export default function Metrics({ stats }: DashboardMetricsProps) {
                                     onChange={(e) =>
                                         setSelectedEstablishment(e.target.value)
                                     }
-                                    className="w-full text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 rounded border border-green-300/50 bg-white/80 text-green-700 focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-transparent truncate"
+                                    className="w-full text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 rounded border border-green-300/50 bg-slate-50/80 text-green-700 focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-transparent truncate"
                                 >
-                                    <option value="all">
-                                        All Areas
-                                    </option>
+                                    <option value="all">All Areas</option>
                                     <option value="building-a">
                                         Building A
                                     </option>

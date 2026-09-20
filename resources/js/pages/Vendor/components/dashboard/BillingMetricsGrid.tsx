@@ -35,7 +35,7 @@ export default function BillingMetricsGrid({
                 {/* 4 Metric Cards */}
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 lg:gap-4.5">
                     {/* Card 1: Applications */}
-                    <div className="relative bg-white dark:bg-zinc-900 border border-blue-200/90 dark:border-blue-900/60 rounded-xl sm:rounded-2xl p-2.5 sm:p-4 lg:p-5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden group flex flex-col justify-between min-h-[96px] sm:min-h-[120px]">
+                    <div className="relative bg-slate-50 dark:bg-zinc-900 border border-blue-200/90 dark:border-blue-900/60 rounded-xl sm:rounded-2xl p-2.5 sm:p-4 lg:p-5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden group flex flex-col justify-between min-h-[96px] sm:min-h-[120px]">
                         <div className="absolute top-0 left-0 right-0 h-1 sm:h-1.5 bg-blue-600 rounded-t-xl sm:rounded-t-2xl" />
                         <FileText className="absolute -bottom-2 sm:-bottom-3 -right-2 sm:-right-3 w-12 sm:w-16 h-12 sm:h-16 text-blue-600/5 dark:text-blue-400/10 pointer-events-none transition-transform group-hover:scale-110" />
 
@@ -68,7 +68,7 @@ export default function BillingMetricsGrid({
                     </div>
 
                     {/* Card 2: Active Stall */}
-                    <div className="relative bg-white dark:bg-zinc-900 border border-purple-200/90 dark:border-purple-900/60 rounded-xl sm:rounded-2xl p-2.5 sm:p-4 lg:p-5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden group flex flex-col justify-between min-h-[96px] sm:min-h-[120px]">
+                    <div className="relative bg-slate-50 dark:bg-zinc-900 border border-purple-200/90 dark:border-purple-900/60 rounded-xl sm:rounded-2xl p-2.5 sm:p-4 lg:p-5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden group flex flex-col justify-between min-h-[96px] sm:min-h-[120px]">
                         <div className="absolute top-0 left-0 right-0 h-1 sm:h-1.5 bg-purple-600 rounded-t-xl sm:rounded-t-2xl" />
                         <Store className="absolute -bottom-2 sm:-bottom-3 -right-2 sm:-right-3 w-12 sm:w-16 h-12 sm:h-16 text-purple-600/5 dark:text-purple-400/10 pointer-events-none transition-transform group-hover:scale-110" />
 
@@ -105,7 +105,7 @@ export default function BillingMetricsGrid({
                     </div>
 
                     {/* Card 3: Current Balance */}
-                    <div className="relative bg-white dark:bg-zinc-900 border border-amber-200/90 dark:border-amber-900/60 rounded-xl sm:rounded-2xl p-2.5 sm:p-4 lg:p-5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden group flex flex-col justify-between min-h-[96px] sm:min-h-[120px]">
+                    <div className="relative bg-slate-50 dark:bg-zinc-900 border border-amber-200/90 dark:border-amber-900/60 rounded-xl sm:rounded-2xl p-2.5 sm:p-4 lg:p-5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden group flex flex-col justify-between min-h-[96px] sm:min-h-[120px]">
                         <div className="absolute top-0 left-0 right-0 h-1 sm:h-1.5 bg-amber-500 rounded-t-xl sm:rounded-t-2xl" />
                         <PesoSign className="absolute -bottom-2 sm:-bottom-3 -right-2 sm:-right-3 w-12 sm:w-16 h-12 sm:h-16 text-amber-500/5 dark:text-amber-400/10 pointer-events-none transition-transform group-hover:scale-110" />
 
@@ -141,7 +141,7 @@ export default function BillingMetricsGrid({
                     </div>
 
                     {/* Card 4: Overdue Bills */}
-                    <div className="relative bg-white dark:bg-zinc-900 border border-rose-200/90 dark:border-rose-900/60 rounded-xl sm:rounded-2xl p-2.5 sm:p-4 lg:p-5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden group flex flex-col justify-between min-h-[96px] sm:min-h-[120px]">
+                    <div className="relative bg-slate-50 dark:bg-zinc-900 border border-rose-200/90 dark:border-rose-900/60 rounded-xl sm:rounded-2xl p-2.5 sm:p-4 lg:p-5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden group flex flex-col justify-between min-h-[96px] sm:min-h-[120px]">
                         <div className="absolute top-0 left-0 right-0 h-1 sm:h-1.5 bg-rose-500 rounded-t-xl sm:rounded-t-2xl" />
                         <AlertTriangle className="absolute -bottom-2 sm:-bottom-3 -right-2 sm:-right-3 w-12 sm:w-16 h-12 sm:h-16 text-rose-500/5 dark:text-rose-400/10 pointer-events-none transition-transform group-hover:scale-110" />
 

@@ -16,6 +16,7 @@ trait FormatsPaymentRecords
             'lambago_cafe', 'lambago_cafe_barangay_6' => 'Lambago Cafe (Brgy 6)',
             'lambago_cafe_barangay_3' => 'Lambago Cafe (Brgy 3)',
             'bus_terminal' => 'Bus Terminal',
+            'memory_square' => 'Memory Square',
             default => $establishment ? ucwords(str_replace('_', ' ', $establishment)) : '-',
         };
     }
@@ -188,6 +189,7 @@ trait FormatsPaymentRecords
                 'vendorAccountStatus' => $vendor->account_status ?? 'active',
                 'vendorApprovalStatus' => $vendor->approval_status ?? 'approved',
                 'paymentType' => 'rental',
+                'paymentId' => $latestPayment?->payment_id ?? $latestPayment?->id ?? null,
                 'orNumber' => $latestPayment?->or_number ?? null,
                 'trackingNumber' => $latestPayment?->payment_tracking_number ?? null,
                 'isPendingSecurityDeposit' => $isPendingDeposit,
@@ -213,8 +215,13 @@ trait FormatsPaymentRecords
                 'stallStatus' => $rental->stall?->status ?? 'available',
                 'establishment' => $rental->stall?->establishment?->name
                     ?? $this->formatEstablishment($rental->stall?->establishment_id ? null : ($rental->stall?->establishment ?? null)),
-                'sectionName' => $rental->stall?->section?->section_name ?? 'General',
+                'sectionName' => $rental->stall?->section?->section_name ?? null,
                 'sectionDescription' => $rental->stall?->section?->description ?? null,
+                'locationLabel' => implode(' – ', array_filter([
+                    $rental->stall?->establishment?->name
+                        ?? $this->formatEstablishment($rental->stall?->establishment_id ? null : ($rental->stall?->establishment ?? null)),
+                    $rental->stall?->section?->section_name,
+                ])),
                 'rentalStatus' => $rental->rental_status ?? 'active',
                 'rentalNotes' => $rental->notes ?? null,
                 'startDate' => $rental->start_date?->toDateString() ?? null,

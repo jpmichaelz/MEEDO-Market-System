@@ -222,10 +222,10 @@ export default function VendorFloatingSupport() {
 
     return (
         <>
-            {/* Backdrop blur overlay when open to prevent clicks underneath and dismiss on tap */}
+            {/* Dismiss overlay when open to prevent clicks underneath and dismiss on tap */}
             {isOpen && (
                 <div
-                    className="md:hidden fixed inset-0 z-40 bg-slate-950/25 dark:bg-slate-950/50 backdrop-blur-[2px] animate-in fade-in duration-150"
+                    className="md:hidden fixed inset-0 z-40 bg-slate-950/40 dark:bg-slate-950/60 animate-in fade-in duration-150"
                     onClick={() => setIsOpen(false)}
                 />
             )}

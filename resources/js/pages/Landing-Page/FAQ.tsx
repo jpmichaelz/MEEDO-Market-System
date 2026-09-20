@@ -53,7 +53,7 @@ export default function FAQ() {
     };
 
     return (
-        <section id="faq" className="bg-white py-12 sm:py-20 lg:py-24">
+        <section id="faq" className="bg-white dark:bg-[#0B0F17] py-10 sm:py-14 lg:py-16 border-b border-slate-100 dark:border-slate-800/80 transition-colors duration-300">
             <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
                 <motion.div
                     initial="hidden"
@@ -64,26 +64,26 @@ export default function FAQ() {
                 >
                     <motion.span
                         variants={item}
-                        className="inline-block px-3.5 py-1 text-xs font-bold tracking-widest text-blue-600 uppercase bg-blue-50 border border-blue-200/60 rounded-full"
+                        className="inline-block px-3 py-0.5 text-xs font-bold tracking-widest text-blue-600 dark:text-blue-400 uppercase bg-blue-50 dark:bg-blue-950/60 border border-blue-200/60 dark:border-blue-900/40 rounded-full"
                     >
                         FAQ
                     </motion.span>
                     <motion.h3
                         variants={item}
-                        className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl"
+                        className="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl"
                     >
                         Frequently asked{' '}
-                        <span className="text-blue-600">questions</span>
+                        <span className="text-blue-600 dark:text-blue-400">questions</span>
                     </motion.h3>
                     <motion.p
                         variants={item}
-                        className="mx-auto mt-3 max-w-2xl text-xs sm:text-base leading-relaxed text-slate-600"
+                        className="mx-auto mt-2 max-w-2xl text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300"
                     >
                         Find answers to common questions about our municipal stall rental system and vendor guidelines.
                     </motion.p>
                 </motion.div>
 
-                <div className="mt-8 sm:mt-12 divide-y divide-slate-200/80 rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
+                <div className="mt-6 sm:mt-8 divide-y divide-slate-200/80 dark:divide-slate-800 rounded-xl sm:rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xs overflow-hidden">
                     {faqs.map((faq, index) => {
                         const isOpen = openIndex === index;
 
@@ -94,8 +94,12 @@ export default function FAQ() {
                                 whileInView="show"
                                 viewport={{ once: true }}
                                 variants={item}
-                                transition={{ delay: index * 0.04 }}
-                                className={isOpen ? 'bg-blue-50/20' : 'bg-white'}
+                                transition={{ delay: index * 0.03 }}
+                                className={
+                                    isOpen
+                                        ? 'bg-blue-50/30 dark:bg-blue-950/20'
+                                        : 'bg-white dark:bg-[#111622]'
+                                }
                             >
                                 <Collapsible
                                     open={isOpen}
@@ -103,8 +107,8 @@ export default function FAQ() {
                                         setOpenIndex(open ? index : null)
                                     }
                                 >
-                                    <CollapsibleTrigger className="flex w-full items-center justify-between gap-3 px-4 py-4 text-left transition-colors hover:bg-slate-50/80 sm:px-8 sm:py-5">
-                                        <span className="text-sm font-semibold text-slate-900 sm:text-base">
+                                    <CollapsibleTrigger className="flex w-full items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4 text-left transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-850 cursor-pointer">
+                                        <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">
                                             {faq.question}
                                         </span>
                                         <motion.div
@@ -115,9 +119,9 @@ export default function FAQ() {
                                                 duration: 0.25,
                                                 ease: 'easeInOut',
                                             }}
-                                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600"
+                                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
                                         >
-                                            <Plus className="h-4 w-4" />
+                                            <Plus className="h-3.5 w-3.5" />
                                         </motion.div>
                                     </CollapsibleTrigger>
                                     <CollapsibleContent className="overflow-hidden">
@@ -138,8 +142,8 @@ export default function FAQ() {
                                                 },
                                             }}
                                         >
-                                            <div className="px-4 pb-4 sm:px-8 sm:pb-5">
-                                                <p className="text-xs sm:text-sm leading-relaxed text-slate-600">
+                                            <div className="px-4 pb-3.5 sm:px-6 sm:pb-4">
+                                                <p className="text-xs sm:text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                                                     {faq.answer}
                                                 </p>
                                             </div>

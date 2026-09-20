@@ -13,6 +13,7 @@ import {
     Receipt,
     ShieldCheck,
     Store,
+    Trash2,
     User,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -24,6 +25,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import VoidPaymentModal from './Dialogs/VoidPaymentModal';
 import type { Payment } from './payment_types';
 import { formatCurrency, formatFilipinoDate } from './utils';
 
@@ -31,6 +33,7 @@ interface ViewModalProps {
     payment: Payment | null;
     isOpen: boolean;
     onClose: () => void;
+    onPaymentVoided?: () => void;
 }
 
 function StatusPill({
@@ -193,10 +196,12 @@ export default function ViewModal({
     payment,
     isOpen,
     onClose,
+    onPaymentVoided,
 }: ViewModalProps) {
     const [activeTab, setActiveTab] = useState<'overview' | 'rental'>(
         'overview',
     );
+    const [voidModalOpen, setVoidModalOpen] = useState(false);
 
     const fullName = payment?.vendorName ?? '';
     const initials = fullName
@@ -701,25 +706,38 @@ export default function ViewModal({
 
                 {/* ── Footer ── */}
                 <div className="shrink-0 px-4 sm:px-6 py-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B0D14]">
-                    <div className="flex items-center justify-between gap-2">
-                        {payment?.id && (payment?.orNumber || payment?.status === 'completed' || payment?.status === 'partial' || payment?.status === 'advance') && !payment?.isPendingSecurityDeposit ? (
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() =>
-                                    window.open(
-                                        `/rcc/payment-transaction/${payment.id}/receipt/pdf`,
-                                        '_blank',
-                                    )
-                                }
-                                className="rounded-lg h-9 px-3.5 text-xs font-semibold border-emerald-300 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 cursor-pointer"
-                            >
-                                <Receipt className="w-3.5 h-3.5 mr-1.5" />
-                                Official Receipt (PDF)
-                            </Button>
-                        ) : (
-                            <div />
-                        )}
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <div className="flex items-center gap-2">
+                            {payment?.id && (payment?.orNumber || payment?.status === 'completed' || payment?.status === 'partial' || payment?.status === 'advance') && !payment?.isPendingSecurityDeposit ? (
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() =>
+                                        window.open(
+                                            `/rcc/payment-transaction/${payment.id}/receipt/pdf`,
+                                            '_blank',
+                                        )
+                                    }
+                                    className="rounded-lg h-9 px-3.5 text-xs font-semibold border-emerald-300 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 cursor-pointer"
+                                >
+                                    <Receipt className="w-3.5 h-3.5 mr-1.5" />
+                                    Official Receipt (PDF)
+                                </Button>
+                            ) : null}
+
+                            {payment?.paymentId && payment?.status !== 'pending' && (
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setVoidModalOpen(true)}
+                                    className="rounded-lg h-9 px-3.5 text-xs font-semibold border-rose-200 text-rose-700 bg-rose-50 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-900/50 cursor-pointer"
+                                >
+                                    <Trash2 className="w-3.5 h-3.5 mr-1.5 text-rose-600" />
+                                    Void / Cancel Payment
+                                </Button>
+                            )}
+                        </div>
+
                         <Button
                             variant="outline"
                             size="sm"
@@ -731,6 +749,23 @@ export default function ViewModal({
                     </div>
                 </div>
             </DialogContent>
+
+            {/* Void Confirmation Modal */}
+            {payment?.paymentId && (
+                <VoidPaymentModal
+                    isOpen={voidModalOpen}
+                    onClose={() => setVoidModalOpen(false)}
+                    paymentId={payment.paymentId}
+                    orNumber={payment.orNumber}
+                    amount={payment.amountPaid || payment.amount}
+                    vendorName={payment.vendorName}
+                    onSuccess={() => {
+                        setVoidModalOpen(false);
+                        onClose();
+                        onPaymentVoided?.();
+                    }}
+                />
+            )}
         </Dialog>
     );
 }

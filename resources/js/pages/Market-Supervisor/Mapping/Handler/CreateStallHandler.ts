@@ -49,6 +49,7 @@ export const useCreateStallHandler = (config: CreateStallConfig) => {
                             rect,
                             getStallStatusPath(savedStall.status, false),
                             savedStall.stall_number,
+                            savedStall.title,
                         );
                     }
                 }

@@ -104,9 +104,10 @@ export default function StallDrawer({
         stall.status === 'missed_payments' ||
         (stall as any).raw_status === 'occupied';
     const vendorDetails = stall.vendor ?? null;
+    const vendorUserId = stall.vendor_user_id || (vendorDetails as any)?.id;
     const qrCodeUrl = vendorDetails?.qr_code
         ? `/storage/qrcodes/${vendorDetails.qr_code}`
-        : null;
+        : (vendorUserId ? `/staff/vendors/${vendorUserId}/qr-image` : null);
     const canEditStall = stall.status === 'available';
 
     // Resolve section name
@@ -142,7 +143,9 @@ export default function StallDrawer({
                             className={`text-lg font-bold ${headerTheme.title} flex items-center gap-2`}
                         >
                             {stall?.id
-                                ? `Stall ${stall.stall_number}`
+                                ? stall.title
+                                    ? stall.title
+                                    : `Stall ${stall.stall_number}`
                                 : 'New Stall'}
 
                             {/* Status Badge */}
@@ -175,6 +178,14 @@ export default function StallDrawer({
                         <p
                             className={`text-sm ${headerTheme.subtitle} uppercase tracking-wider flex items-center gap-1.5 flex-wrap`}
                         >
+                            {stall?.title && (
+                                <>
+                                    <span className="font-semibold text-blue-600 dark:text-blue-400">
+                                        {stall.stall_number}
+                                    </span>
+                                    <span className="opacity-40">•</span>
+                                </>
+                            )}
                             <span>
                                 {stall?.id
                                     ? stall.establishment
@@ -299,6 +310,15 @@ export default function StallDrawer({
                                             src={qrCodeUrl}
                                             alt={`QR code for ${vendorDetails.name}`}
                                             className="h-14 w-14 object-contain"
+                                            onError={(e) => {
+                                                if (vendorUserId) {
+                                                    const target = e.currentTarget;
+                                                    const fallback = `/staff/vendors/${vendorUserId}/qr-image`;
+                                                    if (!target.src.includes('/staff/vendors/')) {
+                                                        target.src = fallback;
+                                                    }
+                                                }
+                                            }}
                                         />
                                     ) : (
                                         <div className="flex h-14 w-14 items-center justify-center rounded-md bg-gray-50 dark:bg-gray-800">

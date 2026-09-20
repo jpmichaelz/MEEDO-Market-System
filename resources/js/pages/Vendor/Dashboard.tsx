@@ -1,23 +1,34 @@
 import { Head, router } from '@inertiajs/react';
 import { AlertCircle, Calendar, Clock, Dices, Store } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import { toast } from 'sonner';
 
 import CompactRecentActivities from '@/components/CompactRecentActivities';
 import { Button } from '@/components/ui/button';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
-import ApplicationUnselectedModal from './components/ApplicationUnselectedModal';
 
 import ApplicationStatusTrackerCard from './components/dashboard/ApplicationStatusTrackerCard';
 import BillingMetricsGrid from './components/dashboard/BillingMetricsGrid';
 import GettingStartedBanner from './components/dashboard/GettingStartedBanner';
-import PaymentQrPassModal from './components/dashboard/PaymentQrPassModal';
 import SecurityDepositCountdownCard from './components/dashboard/SecurityDepositCountdownCard';
-import PaymentReceivedCelebrationModal from './components/PaymentReceivedCelebrationModal';
 
-import VendorApprovalModal from './components/VendorApprovalModal';
-import WinnerCongratulationsModal from './components/WinnerCongratulationsModal';
+// Lazy-load non-immediate & conditional modals so they don't block initial mobile render
+const ApplicationUnselectedModal = React.lazy(
+    () => import('./components/ApplicationUnselectedModal'),
+);
+const PaymentQrPassModal = React.lazy(
+    () => import('./components/dashboard/PaymentQrPassModal'),
+);
+const PaymentReceivedCelebrationModal = React.lazy(
+    () => import('./components/PaymentReceivedCelebrationModal'),
+);
+const VendorApprovalModal = React.lazy(
+    () => import('./components/VendorApprovalModal'),
+);
+const WinnerCongratulationsModal = React.lazy(
+    () => import('./components/WinnerCongratulationsModal'),
+);
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/vendor/dashboard' },
@@ -230,10 +241,12 @@ function VendorDashboard({
             <Head title="Dashboard" />
 
             {/* Welcome Celebration Modal for newly approved vendors */}
-            <VendorApprovalModal
-                vendor={vendor}
-                hasActiveRental={!!activeRental}
-            />
+            <Suspense fallback={null}>
+                <VendorApprovalModal
+                    vendor={vendor}
+                    hasActiveRental={!!activeRental}
+                />
+            </Suspense>
 
             <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300">
                 <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
@@ -255,7 +268,7 @@ function VendorDashboard({
                                 today and what you need to attend to.
                             </p>
                         </div>
-                        <div className="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 text-xs text-slate-600 dark:text-zinc-400 font-semibold shadow-xs">
+                        <div className="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 text-xs text-slate-600 dark:text-zinc-400 font-semibold shadow-xs">
                             <Calendar className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                             <span>
                                 {new Date().toLocaleDateString('en-US', {
@@ -382,7 +395,7 @@ function VendorDashboard({
                                     )}
                                 </div>
 
-                                <div className="bg-white/90 dark:bg-slate-900/70 rounded-xl p-3 sm:p-3.5 border border-blue-200/60 dark:border-blue-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div className="bg-slate-50/90 dark:bg-slate-900/70 rounded-xl p-3 sm:p-3.5 border border-blue-200/60 dark:border-blue-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                     <div className="space-y-0.5">
                                         <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                                             Scheduled Draw Date & Time
@@ -446,28 +459,36 @@ function VendorDashboard({
                 </div>
             </div>
 
-            {/* QR Pass Details Dialog */}
-            <PaymentQrPassModal
-                open={qrModalOpen}
-                onOpenChange={setQrModalOpen}
-                vendor={vendor}
-                statusDetails={status_details}
-                userFirstName={auth.user.first_name}
-            />
+            {/* QR Pass Details Dialog - Render on demand only */}
+            {qrModalOpen && (
+                <Suspense fallback={null}>
+                    <PaymentQrPassModal
+                        open={qrModalOpen}
+                        onOpenChange={setQrModalOpen}
+                        vendor={vendor}
+                        statusDetails={status_details}
+                        userFirstName={auth.user.first_name}
+                    />
+                </Suspense>
+            )}
 
             {/* Winner Congratulations Modal */}
             {current_status === 'application_approved_pending_deposit' && (
-                <WinnerCongratulationsModal
-                    vendor={auth.user.vendor}
-                    statusDetails={status_details}
-                />
+                <Suspense fallback={null}>
+                    <WinnerCongratulationsModal
+                        vendor={auth.user.vendor}
+                        statusDetails={status_details}
+                    />
+                </Suspense>
             )}
 
             {/* Payment Received Notification Modal */}
-            <PaymentReceivedCelebrationModal
-                vendorId={auth.user.vendor?.vendor_id}
-                billingSummary={billing_summary}
-            />
+            <Suspense fallback={null}>
+                <PaymentReceivedCelebrationModal
+                    vendorId={auth.user.vendor?.vendor_id}
+                    billingSummary={billing_summary}
+                />
+            </Suspense>
 
             {/* Application Unselected Modal */}
             {(current_status === 'cancelled' ||
@@ -475,19 +496,21 @@ function VendorDashboard({
                 status_details?.application_status === 'rejected' ||
                 pending_application_details?.application_status ===
                     'rejected') && (
-                <ApplicationUnselectedModal
-                    vendor={auth.user.vendor}
-                    statusDetails={
-                        status_details || pending_application_details
-                    }
-                    onDismissAndApply={() =>
-                        handleDismissCancelledApplication(
-                            (status_details || pending_application_details)
-                                ?.application_id,
-                        )
-                    }
-                    isDismissing={isDismissing}
-                />
+                <Suspense fallback={null}>
+                    <ApplicationUnselectedModal
+                        vendor={auth.user.vendor}
+                        statusDetails={
+                            status_details || pending_application_details
+                        }
+                        onDismissAndApply={() =>
+                            handleDismissCancelledApplication(
+                                (status_details || pending_application_details)
+                                    ?.application_id,
+                            )
+                        }
+                        isDismissing={isDismissing}
+                    />
+                </Suspense>
             )}
         </>
     );

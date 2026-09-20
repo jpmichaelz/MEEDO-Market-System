@@ -90,7 +90,7 @@ const CompactRecentActivities: React.FC<CompactRecentActivitiesProps> = ({
     if (loading) {
         return (
             <div
-                className={`bg-white rounded-lg border border-gray-200 p-2.5 ${className}`}
+                className={`bg-slate-50 dark:bg-zinc-900 rounded-lg border border-gray-200 dark:border-zinc-800 p-2.5 ${className}`}
             >
                 <div className="flex items-center justify-between mb-2">
                     <h3 className="text-xs font-semibold text-gray-800 flex items-center">
@@ -113,7 +113,7 @@ const CompactRecentActivities: React.FC<CompactRecentActivitiesProps> = ({
     if (error) {
         return (
             <div
-                className={`bg-white rounded-lg border border-gray-200 p-2.5 ${className}`}
+                className={`bg-slate-50 dark:bg-zinc-900 rounded-lg border border-gray-200 dark:border-zinc-800 p-2.5 ${className}`}
             >
                 <div className="flex items-center justify-between mb-2">
                     <h3 className="text-xs font-semibold text-gray-800 flex items-center">
@@ -139,7 +139,7 @@ const CompactRecentActivities: React.FC<CompactRecentActivitiesProps> = ({
 
     return (
         <div
-            className={`bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/90 dark:border-zinc-800 p-4 sm:p-5.5 shadow-sm transition-colors duration-300 ${className}`}
+            className={`bg-slate-50 dark:bg-zinc-900 rounded-2xl border border-slate-200/90 dark:border-zinc-800 p-4 sm:p-5.5 shadow-sm transition-colors duration-300 ${className}`}
         >
             <div className="flex items-center justify-between mb-3.5">
                 <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center tracking-tight">

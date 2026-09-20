@@ -153,7 +153,7 @@ function ContractTerminations({
             <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300">
                 <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
                     {/* Top Container: Header & KPI Metrics */}
-                    <div className="rounded-xl border border-slate-200/80 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-2xs dark:shadow-xl overflow-hidden">
+                    <div className="rounded-xl border border-slate-200/80 dark:border-white/5 bg-slate-50 dark:bg-[#161B26] shadow-2xs dark:shadow-xl overflow-hidden">
                         {/* Header Bar */}
                         <div className="relative border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 px-3.5 sm:px-4 py-2.5 sm:py-3">
                             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -184,7 +184,7 @@ function ContractTerminations({
                                         onClick={() => setActiveTab('pending')}
                                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                                             activeTab === 'pending'
-                                                ? 'bg-white dark:bg-[#161B26] text-amber-700 dark:text-amber-300 shadow-xs'
+                                                ? 'bg-slate-50 dark:bg-[#161B26] text-amber-700 dark:text-amber-300 shadow-xs'
                                                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                                         }`}
                                     >
@@ -202,7 +202,7 @@ function ContractTerminations({
                                         onClick={() => setActiveTab('active')}
                                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                                             activeTab === 'active'
-                                                ? 'bg-white dark:bg-[#161B26] text-blue-700 dark:text-blue-300 shadow-xs'
+                                                ? 'bg-slate-50 dark:bg-[#161B26] text-blue-700 dark:text-blue-300 shadow-xs'
                                                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                                         }`}
                                     >
@@ -216,7 +216,7 @@ function ContractTerminations({
                                         onClick={() => setActiveTab('terminated')}
                                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                                             activeTab === 'terminated'
-                                                ? 'bg-white dark:bg-[#161B26] text-slate-900 dark:text-slate-100 shadow-xs'
+                                                ? 'bg-slate-50 dark:bg-[#161B26] text-slate-900 dark:text-slate-100 shadow-xs'
                                                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                                         }`}
                                     >
@@ -237,7 +237,7 @@ function ContractTerminations({
                     </div>
 
                     {/* Main Content Workspace Container */}
-                    <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#161B26] p-3 sm:p-4 md:p-5 shadow-xs">
+                    <div className="rounded-xl border border-slate-200 dark:border-white/5 bg-slate-50 dark:bg-[#161B26] p-3 sm:p-4 md:p-5 shadow-xs">
                         {activeTab === 'pending' && (
                             <PendingRequestsTable
                                 requests={pendingRequests}

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\Vendor\RentalApplication\Services\StallManagementService;
 use App\Http\Controllers\Vendor\RentalApplication\Services\VendorProfileService;
 use App\Models\RentalApplication;
+use App\Models\Section;
 use App\Models\Vendor;
 use Inertia\Inertia;
 
@@ -70,9 +71,12 @@ class ShowRentalApplicationController extends Controller
                 ]);
         }
 
+        $sections = Section::select(['section_id', 'section_name'])->orderBy('section_name')->get();
+
         return Inertia::render('Vendor/RentalApplicationForm/index', [
             'vendorData' => $vendorData,
             'stalls' => $stalls,
+            'sections' => $sections,
             'applications' => $applications,
         ]);
     }

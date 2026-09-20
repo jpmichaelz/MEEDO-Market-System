@@ -21,6 +21,7 @@ class EstablishmentSeeder extends Seeder
             ['name' => 'bus_terminal'],
             ['name' => 'lambago_cafe_barangay_6'],
             ['name' => 'lambago_cafe_barangay_3'],
+            ['name' => 'memory_square'],
         ];
 
         foreach ($establishments as $establishment) {

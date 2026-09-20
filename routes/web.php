@@ -80,6 +80,7 @@ Route::get('/loi-wizard', function (ReferenceDataCacheService $cache) {
     ]);
 })->name('public.loi-wizard');
 Route::get('/loi-wizard/download', [LetterOfIntentController::class, 'download'])->middleware('throttle:10,1')->name('public.loi-wizard.download');
+Route::redirect('/loi-generator', '/loi-wizard');
 
 // Custom Register POST route to ensure uploaded files (loi_file) are properly passed to CreateNewUser action
 Route::post('/register', function (Request $request, CreateNewUser $creator) {
@@ -197,6 +198,8 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
 
     // Manage Vendors controller and routing
     Route::get('manage-vendors', [VendorController::class, 'index'])->name('manage-vendors.index');
+    Route::get('manage-vendors/{id}/qr-image', [VendorController::class, 'qrImage'])->name('manage-vendors.qr-image');
+    Route::get('manage-vendors/{id}/loi-file', [VendorController::class, 'loiFile'])->name('manage-vendors.loi-file');
     Route::get('manage-vendors/{id}', [VendorController::class, 'show'])->name('manage-vendors.show');
 
     // Vendor Rent Bills
@@ -260,6 +263,7 @@ Route::middleware(['auth', 'role:vendor'])->prefix('vendor')->name('vendor.')->g
     Route::get('/pending-approval', [PendingApprovalController::class, 'index'])->name('pending-approval');
 
     // LOI operations accessible while pending approval
+    Route::get('/letter-of-intent/file', [PendingApprovalController::class, 'loiFile'])->name('letter-of-intent.file');
     Route::delete('/letter-of-intent/cancel', [LetterOfIntentController::class, 'cancelLoi'])->name('letter-of-intent.cancel');
     Route::post('/letter-of-intent/resubmit', [LetterOfIntentController::class, 'resubmitLoi'])->name('letter-of-intent.resubmit');
     Route::post('/letter-of-intent/upload', [LetterOfIntentController::class, 'upload'])->name('letter-of-intent.upload');
@@ -333,6 +337,12 @@ Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name
     Route::get('/payments-history/rental/{rentalId}', [PaymentsHistoryController::class, 'ledger'])->name('payments-history.ledger');
 });
 
+// Shared Staff & Vendor Routes
+Route::middleware(['auth', 'role:revenue_clerk_collector,market_supervisor,head,admin'])->group(function () {
+    Route::get('/staff/vendors/{id}/qr-image', [VendorController::class, 'qrImage'])->name('staff.vendor.qr-image');
+    Route::get('/staff/vendors/{id}/loi-file', [VendorController::class, 'loiFile'])->name('staff.vendor.loi-file');
+});
+
 // Shared Official Receipt Routes (Accountable Form No. 51 preview and PDF download)
 Route::middleware(['auth', 'role:revenue_clerk_collector,market_supervisor,head,vendor', 'vendor.approved'])->group(function () {
     Route::get('/payments/{paymentId}/receipt', [PaymentReceiptController::class, 'preview'])->name('payments.receipt.preview');
@@ -353,6 +363,90 @@ Route::get('/policy', function () {
     return Inertia::render('Landing-Page/Policy');
 })->name('policy');
 
+// Dedicated QR Code direct image response for vendors (works even if storage:link symlink is absent)
+Route::middleware(['auth', 'role:vendor', 'vendor.approved'])->get('/vendor/vendorqrcode/image', function () {
+    $user = \Illuminate\Support\Facades\Auth::user();
+    $vendor = $user?->vendor;
+
+    if (! $vendor) {
+        abort(404, 'Vendor not found');
+    }
+
+    $qrCodeService = app(\App\Services\VendorQrCodeService::class);
+    $fileName = $qrCodeService->ensureQrCode($vendor);
+
+    if (! $fileName) {
+        abort(404, 'QR code not found');
+    }
+
+    $filePath = storage_path('app/public/qrcodes/'.$fileName);
+
+    if (! file_exists($filePath)) {
+        abort(404, 'QR code file missing');
+    }
+
+    return response()->file($filePath, [
+        'Content-Type' => 'image/svg+xml',
+        'Cache-Control' => 'no-cache, private',
+    ]);
+})->name('vendor.vendorqrcode.image');
+
+// Hostinger One-Click Storage Setup & QR Generator (visit in browser once to fix symlink & missing QRs)
+Route::get('/hostinger-storage-setup', function () {
+    $results = [];
+
+    // 1. Storage symlink creation
+    try {
+        $publicStorage = public_path('storage');
+        $targetStorage = storage_path('app/public');
+
+        if (! file_exists($publicStorage)) {
+            if (function_exists('symlink')) {
+                @symlink($targetStorage, $publicStorage);
+                $results['symlink'] = 'Created via symlink()';
+            } else {
+                \Illuminate\Support\Facades\Artisan::call('storage:link');
+                $results['symlink'] = trim(\Illuminate\Support\Facades\Artisan::output());
+            }
+        } else {
+            $results['symlink'] = 'public/storage already exists';
+        }
+    } catch (\Throwable $e) {
+        $results['symlink_error'] = $e->getMessage();
+    }
+
+    // 2. Ensure qrcodes directory exists
+    $qrDir = storage_path('app/public/qrcodes');
+    if (! is_dir($qrDir)) {
+        mkdir($qrDir, 0755, true);
+        $results['qr_dir'] = 'Created storage/app/public/qrcodes';
+    } else {
+        $results['qr_dir'] = 'storage/app/public/qrcodes exists';
+    }
+
+    // 3. Generate QR codes for all vendors
+    try {
+        \Illuminate\Support\Facades\Artisan::call('vendors:generate-qr', ['--force' => true]);
+        $results['qr_generation'] = trim(\Illuminate\Support\Facades\Artisan::output());
+    } catch (\Throwable $e) {
+        $results['qr_generation_error'] = $e->getMessage();
+    }
+
+    // 4. Optimize clear
+    try {
+        \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+        $results['optimize_clear'] = 'Caches cleared successfully';
+    } catch (\Throwable $e) {
+        $results['optimize_clear_error'] = $e->getMessage();
+    }
+
+    return response()->json([
+        'status' => 'success',
+        'message' => 'Hostinger setup tasks executed successfully!',
+        'details' => $results,
+    ]);
+});
+
 // Error UI Test Routes (only available in local environment)
 if (app()->environment('local')) {
     Route::get('/test-error/{code}', function ($code) {
@@ -367,3 +461,8 @@ if (app()->environment('local')) {
 }
 
 require __DIR__.'/settings.php';
+
+Route::get('/clear-cache-now', function () {
+    \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+    return 'Cache cleared!';
+});

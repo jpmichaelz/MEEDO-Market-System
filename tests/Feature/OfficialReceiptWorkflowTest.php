@@ -3,6 +3,7 @@
 use App\Actions\RecordRentalPayment;
 use App\Actions\RecordSecurityDeposit;
 use App\Actions\VoidRentalPayment;
+use App\Models\ActivityLog;
 use App\Models\Establishment;
 use App\Models\PaymentAllocation;
 use App\Models\RentalBill;
@@ -185,6 +186,252 @@ test('RCC next-or-number endpoint returns JSON with auto-incremented OR', functi
         'status' => 'completed',
     ]);
 
+    $response = $this->actingAs($this->rcc)
+        ->getJson('/rcc/payment-transaction/next-or-number');
+
+    $response->assertOk()
+        ->assertJson([
+            'next_or_number' => '5019982 B',
+        ]);
+});
+
+test('OfficialReceiptService::getNextOrNumber skips voided payment and returns the cancelled OR', function () {
+    // Payment 1 completed: OR #5019981 B
+    RentalPayment::create([
+        'rental_id' => $this->rental->rental_id,
+        'bill_id' => $this->currentBill->bill_id,
+        'payment_tracking_number' => 'TRK-001',
+        'or_number' => '5019981 B',
+        'payment_type' => 'monthly_rental',
+        'amount' => 1500.00,
+        'payment_date' => '2026-08-01',
+        'payment_method' => 'cash',
+        'recorded_by' => $this->rcc->user_id,
+        'status' => 'completed',
+    ]);
+
+    // Payment 2 completed: OR #5019982 B
+    $payment2 = RentalPayment::create([
+        'rental_id' => $this->rental->rental_id,
+        'bill_id' => $this->currentBill->bill_id,
+        'payment_tracking_number' => 'TRK-002',
+        'or_number' => '5019982 B',
+        'payment_type' => 'monthly_rental',
+        'amount' => 1500.00,
+        'payment_date' => '2026-08-02',
+        'payment_method' => 'cash',
+        'recorded_by' => $this->rcc->user_id,
+        'status' => 'completed',
+    ]);
+
+    // Before voiding, next OR is 5019983 B
+    expect(OfficialReceiptService::getNextOrNumber())->toBe('5019983 B');
+
+    // Void payment 2 (OR #5019982 B)
+    $payment2->update([
+        'status' => 'voided',
+        'voided_at' => now(),
+        'void_reason' => 'Wrong bill selected',
+        'voided_by' => $this->rcc->user_id,
+    ]);
+
+    // Now latest non-voided payment is #5019981 B, so next OR rolls back to 5019982 B!
+    expect(OfficialReceiptService::getNextOrNumber())->toBe('5019982 B');
+});
+
+test('RecordRentalPayment can reuse a voided OR number', function () {
+    $recordAction = app(RecordRentalPayment::class);
+    $voidAction = app(VoidRentalPayment::class);
+
+    // 1. Record payment with OR 5019981 B
+    $payment = $recordAction->execute(
+        $this->rental,
+        1500.00,
+        $this->rcc,
+        null,
+        'Initial payment',
+        'TRK-001',
+        'cash',
+        '2026-08-01',
+        null,
+        '5019981 B'
+    );
+
+    // 2. Void it
+    $voidAction->execute($payment, $this->rcc, 'Wrong vendor');
+
+    // 3. Record new payment reusing OR 5019981 B — must succeed without duplicate exception
+    $reusedPayment = $recordAction->execute(
+        $this->rental,
+        1500.00,
+        $this->rcc,
+        null,
+        'Re-recorded payment',
+        'TRK-002',
+        'cash',
+        '2026-08-02',
+        null,
+        '5019981 B'
+    );
+
+    expect($reusedPayment->or_number)->toBe('5019981 B');
+    expect($reusedPayment->status->value)->toBe('completed');
+});
+
+test('RecordRentalPayment still rejects a duplicate non-voided OR', function () {
+    $recordAction = app(RecordRentalPayment::class);
+
+    // Record valid payment with OR 5019981 B
+    $recordAction->execute(
+        $this->rental,
+        1500.00,
+        $this->rcc,
+        null,
+        'Valid payment',
+        'TRK-001',
+        'cash',
+        '2026-08-01',
+        null,
+        '5019981 B'
+    );
+
+    // Attempt to reuse without voiding — should throw exception
+    expect(fn () => $recordAction->execute(
+        $this->rental,
+        1500.00,
+        $this->rcc,
+        null,
+        'Duplicate payment',
+        'TRK-002',
+        'cash',
+        '2026-08-02',
+        null,
+        '5019981 B'
+    ))->toThrow(\Exception::class, "Official Receipt Number '5019981 B' has already been issued.");
+});
+
+test('RecordSecurityDeposit can reuse a voided OR number', function () {
+    $recordAction = app(RecordRentalPayment::class);
+    $voidAction = app(VoidRentalPayment::class);
+    $depositAction = app(RecordSecurityDeposit::class);
+
+    // 1. Record rental payment with OR 5019981 B and void it
+    $payment = $recordAction->execute(
+        $this->rental,
+        1500.00,
+        $this->rcc,
+        null,
+        'Mistaken rental payment',
+        'TRK-001',
+        'cash',
+        '2026-08-01',
+        null,
+        '5019981 B'
+    );
+    $voidAction->execute($payment, $this->rcc, 'Was supposed to be deposit');
+
+    // Create a pending rental that requires a security deposit
+    $pendingStall = Stall::factory()->create([
+        'section_id' => $this->section->section_id,
+        'establishment_id' => $this->establishment->id,
+        'status' => 'available',
+        'rental_rate' => 1500.00,
+    ]);
+    $pendingRental = StallRental::create([
+        'vendor_id' => $this->vendor->vendor_id,
+        'stall_id' => $pendingStall->stall_id,
+        'intended_start_date' => '2026-09-01',
+        'start_date' => '2026-09-01',
+        'end_date' => '2027-09-01',
+        'rental_status' => 'pending',
+        'monthly_rent' => 1500.00,
+        'total_amount' => 1500.00,
+        'current_balance' => 1500.00,
+    ]);
+
+    // 2. Security deposit records with that same OR 5019981 B — must succeed
+    $depositPayment = $depositAction->execute(
+        $pendingRental,
+        $this->rcc,
+        '2026-09-01',
+        '2026-08-30',
+        'Security deposit reusing voided OR',
+        'cash',
+        '5019981 B'
+    );
+
+    expect($depositPayment->or_number)->toBe('5019981 B');
+    expect($depositPayment->payment_type)->toBe('security_deposit');
+});
+
+test('VoidRentalPayment writes an activity log entry with vendor and OR details', function () {
+    $recordAction = app(RecordRentalPayment::class);
+    $voidAction = app(VoidRentalPayment::class);
+
+    $payment = $recordAction->execute(
+        $this->rental,
+        1500.00,
+        $this->rcc,
+        null,
+        'Payment to void',
+        'TRK-VOICE-001',
+        'cash',
+        '2026-08-01',
+        null,
+        '5019981 B'
+    );
+
+    // Void the payment
+    $voidAction->execute($payment, $this->rcc, 'Customer check bounced');
+
+    // Check activity log (ordered by id desc)
+    $log = ActivityLog::where('subject_type', RentalPayment::class)
+        ->where('subject_id', $payment->payment_id)
+        ->latest('id')
+        ->first();
+
+    expect($log)->not->toBeNull();
+    expect($log->description)->toContain('Voided OR #5019981 B');
+    expect($log->description)->toContain('Maria Santos');
+    expect($log->description)->toContain('STALL-01');
+    expect($log->description)->toContain('1,500.00');
+    expect($log->description)->toContain('Customer check bounced');
+    expect($log->description)->toContain('collector_balingasag');
+});
+
+test('next-or-number endpoint returns the voided OR when it is the next available', function () {
+    // 1. Create completed payment 1: 5019981 B
+    RentalPayment::create([
+        'rental_id' => $this->rental->rental_id,
+        'bill_id' => $this->currentBill->bill_id,
+        'payment_tracking_number' => 'TRK-001',
+        'or_number' => '5019981 B',
+        'payment_type' => 'monthly_rental',
+        'amount' => 1500.00,
+        'payment_date' => '2026-08-01',
+        'payment_method' => 'cash',
+        'recorded_by' => $this->rcc->user_id,
+        'status' => 'completed',
+    ]);
+
+    // 2. Create and void payment 2: 5019982 B
+    RentalPayment::create([
+        'rental_id' => $this->rental->rental_id,
+        'bill_id' => $this->currentBill->bill_id,
+        'payment_tracking_number' => 'TRK-002',
+        'or_number' => '5019982 B',
+        'payment_type' => 'monthly_rental',
+        'amount' => 1500.00,
+        'payment_date' => '2026-08-02',
+        'payment_method' => 'cash',
+        'recorded_by' => $this->rcc->user_id,
+        'status' => 'voided',
+        'voided_at' => now(),
+        'void_reason' => 'Testing rollback endpoint',
+        'voided_by' => $this->rcc->user_id,
+    ]);
+
+    // 3. Endpoint should return 5019982 B (not 5019983 B)
     $response = $this->actingAs($this->rcc)
         ->getJson('/rcc/payment-transaction/next-or-number');
 

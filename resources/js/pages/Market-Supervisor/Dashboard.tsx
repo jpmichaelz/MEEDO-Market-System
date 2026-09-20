@@ -63,8 +63,8 @@ function SupervisorDashboard({
         <>
             <Head title="Dashboard" />
 
-            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300">
-                <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
+            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 px-1 pt-1 pb-16 sm:px-1.5 sm:pt-1.5 sm:pb-20 md:px-2 md:pt-2 md:pb-24 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5 pb-12 sm:pb-16">
                     {/* Page Header */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-0.5">
                         <div>
@@ -79,12 +79,13 @@ function SupervisorDashboard({
                                 />
                             </div>
                             <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5 font-medium">
-                                Here's an overview of your market operations today and pending authorization queues.
+                                Here's an overview of your market operations
+                                today and pending authorization queues.
                             </p>
                         </div>
 
                         {/* Simple Date Badge */}
-                        <div className="flex items-center gap-2 self-start sm:self-auto bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 px-3 py-1.5 rounded-xl shadow-xs text-xs text-slate-600 dark:text-zinc-300">
+                        <div className="flex items-center gap-2 self-start sm:self-auto bg-slate-50 dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 px-3 py-1.5 rounded-xl shadow-xs text-xs text-slate-600 dark:text-zinc-300">
                             <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                             <span className="font-semibold text-[11px] sm:text-xs">
                                 {todayFormatted}

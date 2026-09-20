@@ -11,7 +11,7 @@ class StallManagementService
      */
     public function getAvailableStalls(): array
     {
-        $stalls = Stall::with('establishment')->get()
+        $stalls = Stall::with(['establishment', 'section'])->get()
             ->map(function ($stall) {
                 return [
                     'id' => $stall->stall_id,
@@ -22,6 +22,8 @@ class StallManagementService
                     'rental_rate' => $stall->rental_rate,
                     'svg_cell_id' => $stall->svg_cell_id,
                     'available' => $stall->status === 'available',
+                    'section_id' => $stall->section_id,
+                    'section_name' => $stall->section?->section_name,
                 ];
             })
             ->toArray();

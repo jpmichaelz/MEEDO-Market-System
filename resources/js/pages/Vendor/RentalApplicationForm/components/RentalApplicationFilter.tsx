@@ -102,21 +102,21 @@ export default function RentalApplicationFilter({
         (statusFilter && statusFilter !== 'all') || dateSortFilter !== '';
 
     return (
-        <div className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 px-2 sm:px-3 py-2 sm:py-3 transition-colors duration-300">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
-                {/* Search Bar - Always visible */}
-                <div className="relative flex-1">
+        <div className="bg-slate-50 dark:bg-slate-950 border-b border-slate-200/80 dark:border-slate-800 px-2.5 sm:px-3.5 py-2 sm:py-2.5 transition-colors duration-300">
+            <div className="flex items-center gap-2">
+                {/* Search Bar - Flexible on all viewports */}
+                <div className="relative flex-1 min-w-0">
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
                     <input
                         type="text"
-                        placeholder="Search by application number, stall, or vendor..."
+                        placeholder="Search by application #, stall, or vendor..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full pl-9 pr-3 py-2 border border-slate-200 dark:border-slate-700 rounded-md bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors duration-200"
+                        className="w-full pl-9 pr-3 h-8.5 sm:h-9 border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-900 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/80 focus:border-blue-500 transition-colors duration-200"
                     />
                 </div>
 
-                {/* Filter Dropdown - Two columns on mobile */}
+                {/* Filter Dropdown */}
                 <DropdownMenu
                     open={isFilterOpen}
                     onOpenChange={setIsFilterOpen}
@@ -124,16 +124,24 @@ export default function RentalApplicationFilter({
                     <DropdownMenuTrigger asChild>
                         <Button
                             variant="outline"
-                            className={`flex items-center gap-2 ${hasActiveFilters ? 'border-blue-500 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/20' : ''}`}
+                            size="sm"
+                            className={`h-8.5 sm:h-9 px-3 text-xs sm:text-sm shrink-0 flex items-center gap-1.5 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-xs ${
+                                hasActiveFilters
+                                    ? 'border-blue-500 text-blue-600 dark:text-blue-400 bg-blue-50/80 dark:bg-blue-950/40'
+                                    : 'text-slate-700 dark:text-slate-200'
+                            }`}
                         >
-                            <ListFilter className="w-4 h-4" />
-                            Filters
+                            <ListFilter className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                            <span>Filters</span>
                             {hasActiveFilters && (
-                                <span className="h-2 w-2 rounded-full bg-blue-500" />
+                                <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
                             )}
                         </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-80">
+                    <DropdownMenuContent
+                        align="end"
+                        className="w-[calc(100vw-2rem)] sm:w-80 max-w-sm"
+                    >
                         {/* Status Filter Column */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 p-2">
                             <div className="space-y-1">

@@ -390,6 +390,12 @@ export const PAYMENT_STATUS_COLORS: Record<string, StatusColor> = {
         border: 'border-sky-500',
         hex: '#0ea5e9',
     },
+    due_soon: {
+        bg: 'bg-amber-100 dark:bg-amber-950/40',
+        text: 'text-amber-800 dark:text-amber-300',
+        border: 'border-amber-500',
+        hex: '#f59e0b',
+    },
     voided: {
         bg: 'bg-rose-100 dark:bg-rose-900/20',
         text: 'text-rose-800 dark:text-rose-400',
@@ -604,6 +610,8 @@ export function normalizePaymentStatus(
             return 'advance';
         case 'upcoming':
             return 'upcoming';
+        case 'due_soon':
+            return 'due_soon';
         case 'completed':
         case 'paid':
         case 'active':
@@ -646,6 +654,8 @@ export function getPaymentStatusRowClasses(
             return 'bg-indigo-50/60 dark:bg-indigo-900/15 border-indigo-200/60 dark:border-indigo-800/40 hover:bg-indigo-100/70 dark:hover:bg-indigo-900/25';
         case 'upcoming':
             return 'bg-sky-50/60 dark:bg-sky-900/15 border-sky-200/60 dark:border-sky-800/40 hover:bg-sky-100/70 dark:hover:bg-sky-900/25';
+        case 'due_soon':
+            return 'bg-amber-50/60 dark:bg-amber-900/15 border-amber-200/60 dark:border-amber-800/40 hover:bg-amber-100/70 dark:hover:bg-amber-900/25';
         case 'completed':
             return 'bg-green-50/60 dark:bg-green-900/15 border-green-200/60 dark:border-green-800/40 hover:bg-green-100/70 dark:hover:bg-green-900/25';
         case 'partial':
@@ -676,6 +686,16 @@ export function getPaymentStatusBannerTheme(
             return {
                 bg: 'bg-indigo-50 dark:bg-indigo-950/40',
                 border: 'border-indigo-200/80 dark:border-indigo-800/60',
+            };
+        case 'upcoming':
+            return {
+                bg: 'bg-sky-50 dark:bg-sky-950/40',
+                border: 'border-sky-200/80 dark:border-sky-800/60',
+            };
+        case 'due_soon':
+            return {
+                bg: 'bg-amber-50 dark:bg-amber-950/40',
+                border: 'border-amber-200/80 dark:border-amber-800/60',
             };
         case 'completed':
             return {

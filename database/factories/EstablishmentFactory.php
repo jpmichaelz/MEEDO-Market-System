@@ -18,7 +18,7 @@ class EstablishmentFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => $this->faker->randomElement(['public_market', 'public_gymnasium', 'bus_terminal', 'lambago_cafe_barangay_6', 'lambago_cafe_barangay_3']),
+            'name' => $this->faker->randomElement(['public_market', 'public_gymnasium', 'bus_terminal', 'lambago_cafe_barangay_6', 'lambago_cafe_barangay_3', 'memory_square']),
             'created_at' => now(),
             'updated_at' => now(),
         ];

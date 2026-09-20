@@ -19,7 +19,7 @@ export const MaintenanceHeader: React.FC<MaintenanceHeaderProps> = ({
     onOpenCreateModal,
 }) => {
     return (
-        <div className="rounded-2xl sm:rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-gradient-to-b from-slate-50/80 via-white to-slate-50/80 dark:from-[#111827] dark:via-[#0e1422] dark:to-[#111827] shadow-xs p-3.5 sm:p-5 transition-colors duration-300">
+        <div className="rounded-2xl sm:rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/90 dark:from-[#111827] dark:via-[#0e1422] dark:to-[#111827] shadow-xs p-3.5 sm:p-5 transition-colors duration-300">
             {/* Top Banner */}
             <div className="bg-gradient-to-r from-blue-50 via-indigo-50/60 to-slate-50 dark:from-blue-950/40 dark:via-indigo-950/30 dark:to-slate-900/40 border border-blue-200/70 dark:border-blue-800/40 rounded-xl sm:rounded-2xl p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
                 <div className="flex items-start sm:items-center gap-3">
@@ -66,7 +66,7 @@ export const MaintenanceHeader: React.FC<MaintenanceHeaderProps> = ({
                     className={`p-3 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all duration-200 flex flex-col justify-between cursor-pointer ${
                         currentStatusFilter === 'all'
                             ? 'bg-blue-50/90 dark:bg-blue-950/40 border-blue-500 ring-2 ring-blue-500/20 shadow-xs'
-                            : 'bg-white dark:bg-[#161B26] border-slate-200/80 dark:border-slate-800 hover:border-slate-300'
+                            : 'bg-slate-50 dark:bg-[#161B26] border-slate-200/80 dark:border-slate-800 hover:border-slate-300'
                     }`}
                 >
                     <div className="flex items-center justify-between">
@@ -94,7 +94,7 @@ export const MaintenanceHeader: React.FC<MaintenanceHeaderProps> = ({
                     className={`p-3 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all duration-200 flex flex-col justify-between cursor-pointer ${
                         currentStatusFilter === 'pending'
                             ? 'bg-amber-50/90 dark:bg-amber-950/40 border-amber-500 ring-2 ring-amber-500/20 shadow-xs'
-                            : 'bg-white dark:bg-[#161B26] border-slate-200/80 dark:border-slate-800 hover:border-amber-300'
+                            : 'bg-slate-50 dark:bg-[#161B26] border-slate-200/80 dark:border-slate-800 hover:border-amber-300'
                     }`}
                 >
                     <div className="flex items-center justify-between">
@@ -122,7 +122,7 @@ export const MaintenanceHeader: React.FC<MaintenanceHeaderProps> = ({
                     className={`p-3 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all duration-200 flex flex-col justify-between cursor-pointer ${
                         currentStatusFilter === 'in_progress'
                             ? 'bg-blue-50/90 dark:bg-blue-950/40 border-blue-500 ring-2 ring-blue-500/20 shadow-xs'
-                            : 'bg-white dark:bg-[#161B26] border-slate-200/80 dark:border-slate-800 hover:border-blue-300'
+                            : 'bg-slate-50 dark:bg-[#161B26] border-slate-200/80 dark:border-slate-800 hover:border-blue-300'
                     }`}
                 >
                     <div className="flex items-center justify-between">
@@ -150,7 +150,7 @@ export const MaintenanceHeader: React.FC<MaintenanceHeaderProps> = ({
                     className={`p-3 sm:p-4 rounded-xl sm:rounded-2xl border text-left transition-all duration-200 flex flex-col justify-between cursor-pointer ${
                         currentStatusFilter === 'resolved'
                             ? 'bg-emerald-50/90 dark:bg-emerald-950/40 border-emerald-500 ring-2 ring-emerald-500/20 shadow-xs'
-                            : 'bg-white dark:bg-[#161B26] border-slate-200/80 dark:border-slate-800 hover:border-emerald-300'
+                            : 'bg-slate-50 dark:bg-[#161B26] border-slate-200/80 dark:border-slate-800 hover:border-emerald-300'
                     }`}
                 >
                     <div className="flex items-center justify-between">

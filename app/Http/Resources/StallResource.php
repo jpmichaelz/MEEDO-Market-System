@@ -50,6 +50,7 @@ class StallResource extends JsonResource
         return [
             'id' => $this->stall_id,
             'stall_number' => $this->stall_number,
+            'title' => $this->title,
             'status' => $this->status,
             'rental_rate' => (float) $this->rental_rate,
             'svg_cell_id' => $this->svg_cell_id,

@@ -114,7 +114,7 @@ export default function Register() {
             </div>
 
             {/* Register form with balanced margin from stepper */}
-            <form onSubmit={handleSubmit} className="relative mt-3 sm:mt-4">
+            <form onSubmit={handleSubmit} noValidate className="relative mt-3 sm:mt-4">
                 {/* Step 1: Personal Information */}
                 {currentStep === 1 && (
                     <section aria-labelledby="step1-heading">

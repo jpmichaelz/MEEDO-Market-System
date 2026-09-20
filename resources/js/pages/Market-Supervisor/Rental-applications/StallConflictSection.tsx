@@ -155,7 +155,7 @@ export function StallConflictSection({
                                     return (
                                         <div
                                             key={group.stall_id}
-                                            className="bg-white dark:bg-slate-900 rounded-lg border border-amber-200 dark:border-amber-900/60 shadow-xs overflow-hidden"
+                                            className="bg-slate-50 dark:bg-slate-900 rounded-lg border border-amber-200 dark:border-amber-900/60 shadow-xs overflow-hidden"
                                         >
                                             {/* Stall Header Bar */}
                                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-3.5 py-2.5 bg-amber-100/50 dark:bg-amber-950/50 border-b border-amber-200 dark:border-amber-900/60">
@@ -164,7 +164,7 @@ export function StallConflictSection({
                                                         Stall #
                                                         {group.stall_number}
                                                     </span>
-                                                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-700">
+                                                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-900 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-700">
                                                         <Building2 className="w-3 h-3 text-slate-400" />
                                                         {group.establishment}
                                                     </span>

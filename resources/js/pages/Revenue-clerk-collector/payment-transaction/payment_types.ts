@@ -15,6 +15,8 @@ export interface UnpaidBillItem {
 
 export interface Payment {
     id: number;
+    /** Unique row key: "pay-<payment_id>" for paid rows, "dep-<rental_id>" for pending deposits */
+    paymentRowId?: string;
     referenceNumber: string;
     vendorId: string;
     vendorName: string;
@@ -23,6 +25,9 @@ export interface Payment {
     vendorAccountStatus?: string;
     vendorApprovalStatus?: string;
     paymentType: 'rental';
+    /** The category of the individual transaction: 'security_deposit' | 'advance_payment' | 'rental' */
+    paymentTransactionType?: string;
+    paymentId?: number | null;
     orNumber?: string | null;
     trackingNumber?: string | null;
     isPendingSecurityDeposit?: boolean;
@@ -40,7 +45,7 @@ export interface Payment {
     advanceMonthsCount?: number;
     paidMonthName?: string | null;
     paymentMethod: 'cash' | 'gcash';
-    status: 'pending' | 'completed' | 'partial' | 'overdue' | 'advance';
+    status: 'pending' | 'completed' | 'partial' | 'overdue' | 'advance' | 'voided';
     paymentDate: string | null;
     description?: string;
     stallNumber?: string;
@@ -49,6 +54,7 @@ export interface Payment {
     establishment?: string;
     sectionName?: string;
     sectionDescription?: string;
+    locationLabel?: string;
     rentalStatus?: string;
     rentalNotes?: string;
     startDate?: string;
@@ -58,6 +64,15 @@ export interface Payment {
         username: string;
         role: string;
     };
+    // Void info
+    isVoided?: boolean;
+    voidedAt?: string | null;
+    voidReason?: string | null;
+    voidedBy?: {
+        id: number;
+        username: string;
+        role: string;
+    } | null;
     createdAt: string;
     updatedAt: string;
 }
@@ -67,6 +82,8 @@ export type PaymentFilters = {
     alphabeticalSort: SortDirection;
     dateSort: SortDirection;
     paymentStatus: string;
+    /** Filter by payment transaction category: '' | 'security_deposit' | 'advance_payment' | 'rental' | 'voided' */
+    paymentCategory: string;
 };
 
 export type PaginatedPayments = {

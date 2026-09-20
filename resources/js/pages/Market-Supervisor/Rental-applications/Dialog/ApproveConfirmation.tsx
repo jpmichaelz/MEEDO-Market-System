@@ -90,6 +90,7 @@ export const ApproveConfirmationDialog: React.FC<
                 public_gymnasium: 'Public Gymnasium',
                 lambago_cafe_barangay_6: 'Lambago Cafe (Brgy 6)',
                 lambago_cafe_barangay_3: 'Lambago Cafe (Brgy 3)',
+                memory_square: 'Memory Square',
             };
             return (
                 map[establishmentRaw] ||

@@ -116,7 +116,7 @@ export default function ApplicationStatusTrackerCard({
     };
 
     return (
-        <div className="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl p-4 sm:p-6 shadow-xs space-y-6">
+        <div className="bg-slate-50 dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl p-4 sm:p-6 shadow-xs space-y-6">
             {isRejectedOrCancelled ? (
                 <div className="bg-red-50/70 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50 rounded-xl p-4 sm:p-5 shadow-xs">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

@@ -227,7 +227,9 @@ export default function PaymentHistoryTable({
                                                 </h3>
                                                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5 truncate">
                                                     <Building2 className="w-3 h-3 text-slate-400 shrink-0" />
-                                                    {establishmentFormatted}
+                                                    {stall.stall.section?.section_name
+                                                        ? `${establishmentFormatted} – ${stall.stall.section.section_name}`
+                                                        : establishmentFormatted}
                                                 </p>
                                             </div>
                                         </div>

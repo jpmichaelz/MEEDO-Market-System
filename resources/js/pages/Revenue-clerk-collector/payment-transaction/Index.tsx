@@ -34,6 +34,7 @@ function PaymentTransactionIndex() {
         alphabeticalSort: '',
         dateSort: '',
         paymentStatus: '',
+        paymentCategory: '',
     });
     const updateFilter = (key: string, value: string) => {
         setFilters((prev) => ({ ...prev, [key]: value }));
@@ -53,17 +54,19 @@ function PaymentTransactionIndex() {
                       payment as Payment & { establishment?: string }
                   ).establishment?.toLowerCase() || ''
                 : '';
+        const orNumber = (payment.orNumber || '').toLowerCase();
 
         return (
             vendorName.includes(searchLower) ||
             vendorEmail.includes(searchLower) ||
             stallNumber.includes(searchLower) ||
-            establishment.includes(searchLower)
+            establishment.includes(searchLower) ||
+            orNumber.includes(searchLower)
         );
     });
 
-    // Apply other filters
-    const finalPayments = filteredPayments.filter((payment) => {
+    // Apply payment status filter
+    const statusFiltered = filteredPayments.filter((payment) => {
         if (filters.paymentStatus) {
             if (filters.paymentStatus === 'action_required') {
                 return !!payment.isPendingSecurityDeposit;
@@ -83,13 +86,27 @@ function PaymentTransactionIndex() {
             if (filters.paymentStatus === 'overdue') {
                 return payment.status === 'overdue';
             }
+            if (filters.paymentStatus === 'voided') {
+                return payment.isVoided === true || payment.status === 'voided';
+            }
             return payment.status === filters.paymentStatus;
         }
         return true;
     });
 
+    // Apply payment category filter (Security Deposit / Advance Payment / Monthly Rental / Voided)
+    const categoryFiltered = statusFiltered.filter((payment) => {
+        if (!filters.paymentCategory) return true;
+
+        if (filters.paymentCategory === 'voided') {
+            return payment.isVoided === true || payment.status === 'voided';
+        }
+
+        return payment.paymentTransactionType === filters.paymentCategory;
+    });
+
     // Apply sorting
-    const sortedPayments = [...finalPayments].sort((a, b) => {
+    const sortedPayments = [...categoryFiltered].sort((a, b) => {
         // Alphabetical sorting
         if (filters.alphabeticalSort) {
             const nameA = a.vendorName.toLowerCase();

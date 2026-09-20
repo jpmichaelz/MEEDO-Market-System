@@ -1,8 +1,11 @@
 import {
+    ArrowRight,
     Calendar,
+    FileText,
     Mail,
     MapPin,
     Phone,
+    QrCode,
     ShieldCheck,
     Store,
     User,
@@ -106,7 +109,10 @@ export const ProfileTab = React.memo(function ProfileTab({
     setActiveTab,
     fullName,
 }: ProfileTabProps) {
-    const loi = vendor?.vendor?.letter_of_intent;
+    const loi =
+        vendor?.letter_of_intent ??
+        vendor?.vendor?.letter_of_intent ??
+        (vendor as any)?.letterOfIntent;
 
     const goToDocumentsTab = useCallback(() => {
         setActiveTab('documents');
@@ -267,6 +273,37 @@ export const ProfileTab = React.memo(function ProfileTab({
                         to approve or reject.
                     </p>
                 )}
+            </div>
+
+            {/* Quick Access Card: Documents & QR Pass */}
+            <div className="col-span-2 sm:col-span-3 rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/40 dark:bg-blue-950/20 p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 shrink-0">
+                        <FileText size={18} />
+                    </div>
+                    <div>
+                        <div className="flex items-center gap-2">
+                            <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                                Letter of Intent & Inspection QR Pass
+                            </h4>
+                            <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-white dark:bg-slate-800 border text-slate-600 dark:text-slate-300">
+                                {loi ? 'Uploaded' : 'No Document'}
+                            </span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                            Review application documents, verify applicant details, and generate vendor QR pass cards.
+                        </p>
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    onClick={goToDocumentsTab}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 text-xs font-medium transition-colors shadow-sm shrink-0"
+                >
+                    <span>View Docs & QR</span>
+                    <ArrowRight size={13} />
+                </button>
             </div>
         </div>
     );

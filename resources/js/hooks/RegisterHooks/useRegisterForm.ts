@@ -244,20 +244,67 @@ export function useRegisterForm() {
     // Submit handler
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (lockoutSeconds > 0) return;
-
-        if (!validateStep4()) {
+        if (lockoutSeconds > 0) {
+            toast.error(
+                `Too many registration attempts. Please wait ${Math.floor(lockoutSeconds / 60)}m ${lockoutSeconds % 60}s before trying again.`,
+                { duration: 5000 }
+            );
             return;
         }
 
+        // 1. Verify Step 1: Personal Information
+        const s1 = validateStep1();
+        if (!s1.isValid) {
+            toast.error(s1.firstError || 'Please complete all required personal information in Step 1.');
+            setCurrentStep(1);
+            return;
+        }
+
+        // 2. Verify Step 2: Contact & Location
+        const cleanPhone = phone.replace(/-/g, '');
+        let phoneValidationMsg: string | null = null;
+        if (cleanPhone.length < 11) {
+            phoneValidationMsg = 'Mobile number must be 11 digits starting with 09';
+        } else if (!cleanPhone.startsWith('09')) {
+            phoneValidationMsg = 'Mobile number must start with 09';
+        }
+
+        if (phoneValidationMsg) {
+            setPhoneError(phoneValidationMsg);
+            toast.error(phoneValidationMsg);
+            setCurrentStep(2);
+            return;
+        } else {
+            setPhoneError('');
+        }
+
+        const s2 = validateStep2();
+        if (!s2.isValid) {
+            toast.error(s2.firstError || 'Please provide a valid email address in Step 2.');
+            setCurrentStep(2);
+            return;
+        }
+
+        if (!selectedRegion || !selectedProvince || !selectedCity || !selectedBarangay) {
+            toast.error('Please select your complete address (Region, Province, City, and Barangay) in Step 2.');
+            setCurrentStep(2);
+            return;
+        }
+
+        // 3. Verify Step 3: Letter of Intent (LOI)
         if (!loiFile) {
             setLoiError('Please upload an approved Letter of Intent image.');
-            toast.error('Please upload an approved Letter of Intent image.');
+            toast.error('Please upload an approved Letter of Intent image in Step 3.');
             setCurrentStep(3);
             return;
         }
 
-        const cleanPhone = phone.replace(/-/g, '');
+        // 4. Verify Step 4: Account Setup
+        const s4 = validateStep4();
+        if (!s4.isValid) {
+            toast.error(s4.firstError || 'Please fill in a valid username and matching passwords.');
+            return;
+        }
 
         setProcessing(true);
 
@@ -278,6 +325,7 @@ export function useRegisterForm() {
         }
 
         router.post('/register', payload, {
+            forceFormData: true,
             onFinish: () => setProcessing(false),
             onSuccess: () => {
                 setServerErrors({});
@@ -305,14 +353,20 @@ export function useRegisterForm() {
                     return;
                 }
 
-                toast.error('Registration failed. Please check your information and try again.');
+                const firstVal = Object.values(errors)[0];
+                const displayMsg = typeof firstVal === 'string'
+                    ? firstVal
+                    : Array.isArray(firstVal)
+                      ? firstVal[0]
+                      : 'Registration failed. Please check your information and try again.';
+                toast.error(displayMsg);
 
                 // Find the first error and navigate to the step where it belongs
                 const firstErrorField = Object.keys(errors)[0];
                 if (firstErrorField) {
                     if (['first_name', 'last_name', 'birthdate', 'sex', 'occupation'].includes(firstErrorField)) {
                         setCurrentStep(1);
-                    } else if (['email', 'contact_number'].includes(firstErrorField)) {
+                    } else if (['email', 'contact_number', 'address'].includes(firstErrorField)) {
                         setCurrentStep(2);
                     } else if (['loi_file'].includes(firstErrorField)) {
                         setCurrentStep(3);
@@ -324,28 +378,40 @@ export function useRegisterForm() {
         });
     };
 
-
-
     // Step handlers
     const nextStep = () => {
-        if (currentStep === 1 && !validateStep1()) {
-            return; // Don't proceed if validation fails
+        if (currentStep === 1) {
+            const s1 = validateStep1();
+            if (!s1.isValid) {
+                toast.error(s1.firstError || 'Please fill in all required personal information.');
+                return;
+            }
         }
         if (currentStep === 2) {
-            // Validate email & contact details
             const cleanPhone = phone.replace(/-/g, '');
-            let hasPhoneError = false;
+            let phoneValidationMsg: string | null = null;
             if (cleanPhone.length < 11) {
-                setPhoneError('Must be 11 digits starting with 09');
-                hasPhoneError = true;
+                phoneValidationMsg = 'Mobile number must be 11 digits starting with 09';
             } else if (!cleanPhone.startsWith('09')) {
-                setPhoneError('Must start with 09');
-                hasPhoneError = true;
+                phoneValidationMsg = 'Mobile number must start with 09';
+            }
+
+            if (phoneValidationMsg) {
+                setPhoneError(phoneValidationMsg);
+                toast.error(phoneValidationMsg);
+                return;
             } else {
                 setPhoneError('');
             }
 
-            if (!validateStep2() || hasPhoneError) {
+            const s2 = validateStep2();
+            if (!s2.isValid) {
+                toast.error(s2.firstError || 'Please enter a valid email address.');
+                return;
+            }
+
+            if (!selectedRegion || !selectedProvince || !selectedCity || !selectedBarangay) {
+                toast.error('Please complete your location (Region, Province, City, and Barangay).');
                 return;
             }
         }

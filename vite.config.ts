@@ -33,16 +33,40 @@ export default defineConfig({
             registerType: 'autoUpdate',
             workbox: {
                 maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-                // Disable the default SPA NavigationRoute that intercepts
-                // all navigations and serves a cached "index.html".
-                // This app is server-rendered (Laravel + Inertia), so
-                // navigation requests must always reach the server.
                 navigateFallback: null,
+                // Precache only core styling, icons, and fonts — NOT all dynamic page chunks
+                globPatterns: ['**/*.{css,ico,png,svg,woff,woff2}'],
+                runtimeCaching: [
+                    {
+                        urlPattern: ({ request }) =>
+                            request.destination === 'script',
+                        handler: 'StaleWhileRevalidate',
+                        options: {
+                            cacheName: 'js-chunks-cache',
+                            expiration: {
+                                maxEntries: 60,
+                                maxAgeSeconds: 7 * 24 * 60 * 60, // 7 days
+                            },
+                        },
+                    },
+                    {
+                        urlPattern: ({ request }) =>
+                            request.destination === 'image',
+                        handler: 'CacheFirst',
+                        options: {
+                            cacheName: 'images-cache',
+                            expiration: {
+                                maxEntries: 60,
+                                maxAgeSeconds: 30 * 24 * 60 * 60, // 30 days
+                            },
+                        },
+                    },
+                ],
             },
             manifest: {
                 name: 'MEEDO Market System',
                 short_name: 'MEEDO',
-                theme_color: '#ff4d6d',
+                theme_color: '#2563eb',
                 background_color: '#ffffff',
                 display: 'standalone',
                 start_url: '/',
@@ -79,6 +103,7 @@ export default defineConfig({
     ],
     esbuild: {
         jsx: 'automatic',
+        drop: process.env.NODE_ENV === 'production' ? ['console', 'debugger'] : [],
     },
     build: {
         rollupOptions: {

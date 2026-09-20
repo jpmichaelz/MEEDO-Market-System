@@ -50,7 +50,7 @@ export const PendingRequestsTable: React.FC<PendingRequestsTableProps> = ({
                     return (
                         <div
                             key={request.rental_id}
-                            className="rounded-2xl border border-amber-200/80 dark:border-amber-900/40 bg-white dark:bg-[#121824] p-4 sm:p-5 shadow-xs transition-all hover:shadow-md flex flex-col justify-between gap-4 relative overflow-hidden"
+                            className="rounded-2xl border border-amber-200/80 dark:border-amber-900/40 bg-slate-50 dark:bg-[#121824] p-4 sm:p-5 shadow-xs transition-all hover:shadow-md flex flex-col justify-between gap-4 relative overflow-hidden"
                         >
                             {/* Accent top stripe */}
                             <div className="absolute top-0 left-0 right-0 h-1 bg-amber-500/80" />
