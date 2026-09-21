@@ -57,7 +57,9 @@ use App\Http\Controllers\Vendor\StallRental\RequestTerminationController;
 use App\Http\Controllers\Vendor\VendorPaymentController\PaymentHistoryController;
 use App\Models\User;
 use App\Services\Cache\ReferenceDataCacheService;
+use App\Services\VendorQrCodeService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
@@ -365,14 +367,14 @@ Route::get('/policy', function () {
 
 // Dedicated QR Code direct image response for vendors (works even if storage:link symlink is absent)
 Route::middleware(['auth', 'role:vendor', 'vendor.approved'])->get('/vendor/vendorqrcode/image', function () {
-    $user = \Illuminate\Support\Facades\Auth::user();
+    $user = Auth::user();
     $vendor = $user?->vendor;
 
     if (! $vendor) {
         abort(404, 'Vendor not found');
     }
 
-    $qrCodeService = app(\App\Services\VendorQrCodeService::class);
+    $qrCodeService = app(VendorQrCodeService::class);
     $fileName = $qrCodeService->ensureQrCode($vendor);
 
     if (! $fileName) {
@@ -405,13 +407,13 @@ Route::get('/hostinger-storage-setup', function () {
                 @symlink($targetStorage, $publicStorage);
                 $results['symlink'] = 'Created via symlink()';
             } else {
-                \Illuminate\Support\Facades\Artisan::call('storage:link');
-                $results['symlink'] = trim(\Illuminate\Support\Facades\Artisan::output());
+                Artisan::call('storage:link');
+                $results['symlink'] = trim(Artisan::output());
             }
         } else {
             $results['symlink'] = 'public/storage already exists';
         }
-    } catch (\Throwable $e) {
+    } catch (Throwable $e) {
         $results['symlink_error'] = $e->getMessage();
     }
 
@@ -426,17 +428,17 @@ Route::get('/hostinger-storage-setup', function () {
 
     // 3. Generate QR codes for all vendors
     try {
-        \Illuminate\Support\Facades\Artisan::call('vendors:generate-qr', ['--force' => true]);
-        $results['qr_generation'] = trim(\Illuminate\Support\Facades\Artisan::output());
-    } catch (\Throwable $e) {
+        Artisan::call('vendors:generate-qr', ['--force' => true]);
+        $results['qr_generation'] = trim(Artisan::output());
+    } catch (Throwable $e) {
         $results['qr_generation_error'] = $e->getMessage();
     }
 
     // 4. Optimize clear
     try {
-        \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+        Artisan::call('optimize:clear');
         $results['optimize_clear'] = 'Caches cleared successfully';
-    } catch (\Throwable $e) {
+    } catch (Throwable $e) {
         $results['optimize_clear_error'] = $e->getMessage();
     }
 
@@ -463,6 +465,7 @@ if (app()->environment('local')) {
 require __DIR__.'/settings.php';
 
 Route::get('/clear-cache-now', function () {
-    \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+    Artisan::call('optimize:clear');
+
     return 'Cache cleared!';
 });

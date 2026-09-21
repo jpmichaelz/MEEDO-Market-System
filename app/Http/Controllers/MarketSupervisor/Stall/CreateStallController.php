@@ -7,6 +7,7 @@ use App\Http\Requests\MarketSupervisorRequest\StoreStallRequest;
 use App\Models\Establishment;
 use App\Models\Section;
 use App\Models\Stall;
+use App\Services\Cache\ReferenceDataCacheService;
 
 class CreateStallController extends Controller
 {
@@ -48,7 +49,7 @@ class CreateStallController extends Controller
                 'svg_cell_id' => $validated['svg_cell_id'],
             ]);
 
-            app(\App\Services\Cache\ReferenceDataCacheService::class)->clearStallMapping();
+            app(ReferenceDataCacheService::class)->clearStallMapping();
 
             return response()->json($this->formatStallData($stall), 201);
         } catch (\Exception $e) {

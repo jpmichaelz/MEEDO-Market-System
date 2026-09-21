@@ -173,7 +173,7 @@ class LetterOfIntentController extends Controller
             return response($html)
                 ->header('Content-Type', 'application/msword')
                 ->header('Content-Disposition', 'attachment; filename="Letter_of_Intent.doc"');
-        }   
+        }
 
         $pdf = Pdf::loadView('pdf.loi_template', $data);
 

@@ -29,7 +29,7 @@ jobs:
           script: |
             set -e  # Stop immediately if any command fails
 
-            cd ~/public_html/meedo
+            cd /home/u951336596/domains/srcbitsys.io/public_html/meedo
 
             # Put app in maintenance mode (users see a nice 503 page)
             php artisan down --retry=60

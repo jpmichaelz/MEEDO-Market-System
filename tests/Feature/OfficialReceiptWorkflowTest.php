@@ -307,7 +307,7 @@ test('RecordRentalPayment still rejects a duplicate non-voided OR', function () 
         '2026-08-02',
         null,
         '5019981 B'
-    ))->toThrow(\Exception::class, "Official Receipt Number '5019981 B' has already been issued.");
+    ))->toThrow(Exception::class, "Official Receipt Number '5019981 B' has already been issued.");
 });
 
 test('RecordSecurityDeposit can reuse a voided OR number', function () {
