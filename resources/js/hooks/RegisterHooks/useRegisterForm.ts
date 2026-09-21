@@ -310,6 +310,9 @@ export function useRegisterForm() {
 
         const payload = new FormData();
         payload.append('first_name', formData.first_name);
+        if (formData.middle_name) {
+            payload.append('middle_name', formData.middle_name);
+        }
         payload.append('last_name', formData.last_name);
         payload.append('email', formData.email);
         payload.append('birthdate', formData.birthdate);

@@ -1,7 +1,8 @@
 import { ESTABLISHMENT_MAPS } from '@/utils/stallStatus';
 import axios from 'axios';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+    ReactZoomPanPinchContentRef,
     TransformComponent,
     TransformWrapper,
     useControls,
@@ -88,6 +89,13 @@ const MapContent: React.FC<MapContentProps> = ({
                             height: 'auto',
                         }}
                         onLoad={handleSvgLoad}
+                    />
+
+                    {/* Transparent overlay activated during hold-to-drag so react-zoom-pan-pinch pans natively */}
+                    <div
+                        data-pan-overlay
+                        className="absolute inset-0 z-10"
+                        style={{ pointerEvents: 'none' }}
                     />
                 </div>
 
@@ -183,6 +191,8 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
             });
     }, []);
 
+    const transformRef = useRef<ReactZoomPanPinchContentRef | null>(null);
+
     const {
         markerPos,
         handleSvgLoad,
@@ -205,6 +215,7 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
     } = useMapHandlers({
         stalls: transformedStalls,
         selectedStall: selectedStall,
+        transformRef,
         onStallSelect: (stallId) => {
             onStallSelect(stallId);
             onMapInteraction?.();
@@ -465,6 +476,7 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
                     className="h-[52vh] sm:h-[58vh] md:h-[62vh] min-h-[340px] sm:min-h-[460px] max-h-[720px] p-1.5 sm:p-2 relative overflow-hidden bg-slate-100 dark:bg-gray-900/90 rounded-b-xl border-t border-gray-200/70 dark:border-gray-800/70"
                 >
                     <TransformWrapper
+                        ref={transformRef}
                         key={currentMapUrl}
                         minScale={0.3}
                         maxScale={3.5}

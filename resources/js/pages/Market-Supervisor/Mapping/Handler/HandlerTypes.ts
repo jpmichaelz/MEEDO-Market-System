@@ -110,13 +110,11 @@ export interface CreateStallConfig {
 /** SVG Interaction Handler config */
 export interface SvgInteractionConfig {
     refs: {
-        map: React.RefObject<HTMLDivElement | null>;
         svgElements: React.RefObject<Map<string, Element>>;
         stallMap: React.RefObject<Map<string, Stall>>;
         occupiedSet: React.RefObject<Set<string>>;
         isBulkEditMode: React.RefObject<boolean>;
         isDrawerOpen?: React.RefObject<boolean>;
-        transformRef?: React.RefObject<any>;
     };
     data: {
         currentEstablishment: string;

@@ -13,8 +13,8 @@ export default function MiniMapRadar({
     currentMap,
     currentScale,
     establishmentName,
-    svgNaturalWidth = 15066,
-    svgNaturalHeight = 6056,
+    svgNaturalWidth = 1368,
+    svgNaturalHeight = 691,
 }: MiniMapRadarProps) {
     const [isCollapsed, setIsCollapsed] = useState(false);
     const radarContainerRef = useRef<HTMLDivElement>(null);

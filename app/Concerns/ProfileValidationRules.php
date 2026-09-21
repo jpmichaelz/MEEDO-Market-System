@@ -17,6 +17,7 @@ trait ProfileValidationRules
     {
         return [
             'first_name' => $this->nameRules(),
+            'middle_name' => ['nullable', 'string', 'max:100'],
             'last_name' => $this->nameRules(),
             'address' => ['required', 'string', 'max:255'],
         ];

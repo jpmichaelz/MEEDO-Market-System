@@ -3,6 +3,7 @@ import { useDebounceValidation } from './useDebounceValidation';
 
 interface FormValidationData {
     first_name: string;
+    middle_name?: string;
     last_name: string;
     email: string;
     birthdate: string;
@@ -34,6 +35,7 @@ interface UseStepValidationReturn {
 export function useStepValidation(): UseStepValidationReturn {
     const [formData, setFormData] = useState<FormValidationData>({
         first_name: '',
+        middle_name: '',
         last_name: '',
         email: '',
         birthdate: '',
@@ -49,6 +51,9 @@ export function useStepValidation(): UseStepValidationReturn {
         first_name: (value: string) => {
             if (!value.trim()) return 'First name is required';
             return null;
+        },
+        middle_name: (_value?: string) => {
+            return null; // Optional
         },
         last_name: (value: string) => {
             if (!value.trim()) return 'Last name is required';
@@ -114,12 +119,15 @@ export function useStepValidation(): UseStepValidationReturn {
         const immediateErrors: Record<string, string> = {};
         
         fields.forEach(field => {
-            const value = formData[field as keyof FormValidationData];
+            const value = formData[field as keyof FormValidationData] ?? '';
             let error: string | null = null;
             
             switch (field) {
                 case 'first_name':
                     error = validationRules.first_name(value);
+                    break;
+                case 'middle_name':
+                    error = validationRules.middle_name(value);
                     break;
                 case 'last_name':
                     error = validationRules.last_name(value);
@@ -182,6 +190,7 @@ export function useStepValidation(): UseStepValidationReturn {
     const resetForm = () => {
         setFormData({
             first_name: '',
+            middle_name: '',
             last_name: '',
             email: '',
             birthdate: '',

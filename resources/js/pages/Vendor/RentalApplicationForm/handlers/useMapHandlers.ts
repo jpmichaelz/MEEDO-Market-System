@@ -12,6 +12,7 @@ interface UseMapHandlersProps {
     stalls: Stall[];
     onStallSelect: (stallId: string) => void;
     selectedStall?: string; // Add selected stall from form data
+    transformRef?: React.RefObject<any>;
 }
 
 interface MarkerPosition {
@@ -23,6 +24,7 @@ export function useMapHandlers({
     stalls,
     onStallSelect,
     selectedStall,
+    transformRef,
 }: UseMapHandlersProps) {
     // Essential state
     const [markerPos, setMarkerPos] = useState<MarkerPosition | null>(null);
@@ -246,6 +248,7 @@ export function useMapHandlers({
         completeSvgProcessing,
         onClickHandler: handleStallClick,
         mapRef,
+        transformRef,
         setHoveredCellId,
         setHoverPosition,
     });

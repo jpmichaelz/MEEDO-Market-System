@@ -174,6 +174,7 @@ export interface SvgLoadHandlerProps {
         cellElement: Element,
     ) => void;
     mapRef?: React.RefObject<HTMLDivElement | null>;
+    transformRef?: React.RefObject<any>;
     setHoveredCellId?: (id: string | null) => void;
     setHoverPosition?: (pos: { x: number; y: number } | null) => void;
 }
@@ -188,6 +189,7 @@ export function useSvgLoadHandler({
     completeSvgProcessing,
     onClickHandler,
     mapRef,
+    transformRef,
     setHoveredCellId,
     setHoverPosition,
 }: SvgLoadHandlerProps) {
@@ -200,6 +202,105 @@ export function useSvgLoadHandler({
 
             // Mark SVG as loaded
             completeSvgLoading();
+
+            // Set initial cursor style on the SVG root
+            if (svgDoc.documentElement) {
+                svgDoc.documentElement.style.cursor = 'grab';
+            }
+
+            let hasDragged = false;
+
+            const onMouseDown = (event: MouseEvent) => {
+                if (event.button !== 0) return;
+
+                hasDragged = false;
+                const startX = event.screenX;
+                const startY = event.screenY;
+                let lastScreenX = event.screenX;
+                let lastScreenY = event.screenY;
+                let animFrameId: number | null = null;
+                let pendingDx = 0;
+                let pendingDy = 0;
+
+                const panOverlay = mapRef?.current?.querySelector<HTMLElement>('[data-pan-overlay]');
+
+                const applyPendingTransform = () => {
+                    animFrameId = null;
+                    if (!transformRef?.current || (pendingDx === 0 && pendingDy === 0)) {
+                        return;
+                    }
+                    const { positionX, positionY, scale } =
+                        transformRef.current.instance.transformState;
+                    transformRef.current.setTransform(
+                        positionX + pendingDx,
+                        positionY + pendingDy,
+                        scale,
+                        0,
+                    );
+                    pendingDx = 0;
+                    pendingDy = 0;
+                };
+
+                const onGlobalMouseMove = (moveEvt: MouseEvent) => {
+                    // Primary button must still be held down
+                    if (moveEvt.buttons !== 1) {
+                        onGlobalMouseUp();
+                        return;
+                    }
+
+                    const dx = moveEvt.screenX - lastScreenX;
+                    const dy = moveEvt.screenY - lastScreenY;
+                    lastScreenX = moveEvt.screenX;
+                    lastScreenY = moveEvt.screenY;
+
+                    const dist = Math.hypot(
+                        moveEvt.screenX - startX,
+                        moveEvt.screenY - startY,
+                    );
+
+                    if (!hasDragged && dist > 4) {
+                        hasDragged = true;
+                        if (setHoveredCellId) setHoveredCellId(null);
+                        if (svgDoc.documentElement) {
+                            svgDoc.documentElement.style.cursor = 'grabbing';
+                        }
+                        if (panOverlay) {
+                            panOverlay.style.pointerEvents = 'all';
+                            panOverlay.style.cursor = 'grabbing';
+                        }
+                    }
+
+                    if (hasDragged) {
+                        pendingDx += dx;
+                        pendingDy += dy;
+                        if (animFrameId === null) {
+                            animFrameId = requestAnimationFrame(applyPendingTransform);
+                        }
+                    }
+                };
+
+                const onGlobalMouseUp = () => {
+                    if (animFrameId !== null) {
+                        cancelAnimationFrame(animFrameId);
+                        applyPendingTransform();
+                    }
+                    if (svgDoc.documentElement) {
+                        svgDoc.documentElement.style.cursor = 'grab';
+                    }
+                    if (panOverlay) {
+                        panOverlay.style.pointerEvents = 'none';
+                        panOverlay.style.cursor = '';
+                    }
+                    window.removeEventListener('mousemove', onGlobalMouseMove, true);
+                    window.removeEventListener('mouseup', onGlobalMouseUp, true);
+                };
+
+                // Listen only on window in capture phase to reliably track cursor across iframe & window boundaries without duplicate firing
+                window.addEventListener('mousemove', onGlobalMouseMove, true);
+                window.addEventListener('mouseup', onGlobalMouseUp, true);
+            };
+
+            svgDoc.addEventListener('mousedown', onMouseDown);
 
             // Hover listener
             svgDoc.addEventListener('mousemove', (event: MouseEvent) => {
@@ -262,6 +363,14 @@ export function useSvgLoadHandler({
             setTimeout(() => {
                 // Add click listener to SVG document
                 svgDoc.addEventListener('click', async (event: MouseEvent) => {
+                    // Suppress click if user was dragging/panning
+                    if (hasDragged) {
+                        event.stopPropagation();
+                        event.preventDefault();
+                        hasDragged = false;
+                        return;
+                    }
+
                     event.stopPropagation();
 
                     // Find the closest element with a data-cell-id

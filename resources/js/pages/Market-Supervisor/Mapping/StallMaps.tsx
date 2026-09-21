@@ -14,11 +14,7 @@ import MapTooltip from './components/MapTooltip';
 import OccupancySummaryBar from './components/OccupancySummaryBar';
 import StallDrawer from './components/StallDrawer';
 import { useStallMapping } from './hooks/useStallMapping';
-import type {
-    BulkAssignStallsFormData,
-    Section,
-    Stall,
-} from './types';
+import type { BulkAssignStallsFormData, Section, Stall } from './types';
 import { ESTABLISHMENT_MAPS, ESTABLISHMENT_SVG_DIMENSIONS } from './types';
 
 const breadcrumbs = [
@@ -170,7 +166,7 @@ export default function StallMap({
         stallMap,
         svgElementsRef,
         clearSelection,
-        handleSvgLoad,
+        initSvgInteraction,
         handleFormChange,
         handleFormSubmit,
         setIsEditMode,
@@ -213,7 +209,10 @@ export default function StallMap({
                           ? 400
                           : 0
                     : 0;
-                const visibleCenterX = Math.max((wrapperW - drawerWidth) / 2, 200);
+                const visibleCenterX = Math.max(
+                    (wrapperW - drawerWidth) / 2,
+                    200,
+                );
 
                 const currentZoom =
                     transformRef.current.instance?.transformState?.scale ||
@@ -224,7 +223,8 @@ export default function StallMap({
                 const targetX = -(centerX * targetScale) + visibleCenterX;
                 const targetY = -(centerY * targetScale) + wrapperH / 2;
 
-                const isMobileScreen = typeof window !== 'undefined' && window.innerWidth < 640;
+                const isMobileScreen =
+                    typeof window !== 'undefined' && window.innerWidth < 640;
                 const animationDuration = isMobileScreen ? 0 : 350;
 
                 transformRef.current.setTransform(
@@ -264,12 +264,13 @@ export default function StallMap({
         const isFiltering = Boolean(
             query ||
             activeStatusFilter ||
-            (selectedEstablishment === 'public_market' && selectedSectionId)
+            (selectedEstablishment === 'public_market' && selectedSectionId),
         );
 
         svgElementsRef.current.forEach((el, id) => {
             // Guard against parent layer containers
-            if (id === '0' || id === '1' || el.querySelector('[data-cell-id]')) return;
+            if (id === '0' || id === '1' || el.querySelector('[data-cell-id]'))
+                return;
 
             const rect = el.querySelector('rect') as SVGRectElement | null;
             if (!rect) return;
@@ -427,8 +428,10 @@ export default function StallMap({
                     isOccupied={
                         hoveredCellId
                             ? occupiedStalls.includes(hoveredCellId) ||
-                              stallMap.get(hoveredCellId)?.status === 'occupied' ||
-                              stallMap.get(hoveredCellId)?.status === 'missed_payments'
+                              stallMap.get(hoveredCellId)?.status ===
+                                  'occupied' ||
+                              stallMap.get(hoveredCellId)?.status ===
+                                  'missed_payments'
                             : false
                     }
                     sections={sections}
@@ -472,7 +475,7 @@ export default function StallMap({
                         <MapContainer
                             mapRef={mapRef}
                             currentMap={currentMap}
-                            handleSvgLoad={handleSvgLoad}
+                            onSvgReady={initSvgInteraction}
                             markerPos={markerPos}
                             selectedStall={selectedStall}
                             initialScale={mapZoomParams.initialScale}

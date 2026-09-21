@@ -17,6 +17,7 @@ class Vendor extends Model
         'user_id',
         'email',
         'first_name',
+        'middle_name',
         'last_name',
         'supervisor_id',
         'address',

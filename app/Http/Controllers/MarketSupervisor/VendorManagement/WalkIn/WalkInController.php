@@ -127,6 +127,7 @@ class WalkInController extends Controller
 
                 $email = trim($row['new_vendor_email'] ?? $row['email'] ?? '');
                 $firstName = trim($row['new_vendor_first_name'] ?? $row['first_name'] ?? '');
+                $middleName = trim($row['new_vendor_middle_name'] ?? $row['middle_name'] ?? '');
                 $lastName = trim($row['new_vendor_last_name'] ?? $row['last_name'] ?? '');
                 $contactNumber = trim($row['new_vendor_contact_number'] ?? $row['contact_number'] ?? '00000000000');
                 $address = trim($row['new_vendor_address'] ?? $row['address'] ?? '');
@@ -144,7 +145,7 @@ class WalkInController extends Controller
                     continue;
                 }
 
-                $vendorName = trim("$firstName $lastName") ?: 'Unknown Vendor';
+                $vendorName = trim(preg_replace('/\s+/', ' ', "$firstName $middleName $lastName")) ?: 'Unknown Vendor';
 
                 // 1. Validate Email (Required for Vendor table)
                 if (empty($email) || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -242,6 +243,7 @@ class WalkInController extends Controller
                 $validatedRows[] = [
                     'email' => $email,
                     'first_name' => $firstName,
+                    'middle_name' => $middleName ?: null,
                     'last_name' => $lastName,
                     'contact_number' => $contactNumber,
                     'address' => $address,
@@ -326,6 +328,7 @@ class WalkInController extends Controller
                     'user_id' => $user->user_id,
                     'email' => $row['email'],
                     'first_name' => $row['first_name'],
+                    'middle_name' => $row['middle_name'] ?? null,
                     'last_name' => $row['last_name'],
                     'contact_number' => $row['contact_number'],
                     'address' => $row['address'],
@@ -405,6 +408,7 @@ class WalkInController extends Controller
     {
         $validated = $request->validate([
             'first_name' => 'required|string|max:100',
+            'middle_name' => 'nullable|string|max:100',
             'last_name' => 'required|string|max:100',
             'email' => 'required|email|max:255|unique:vendors,email',
             'contact_number' => 'required|string|regex:/^[0-9+() -]+$/|max:20',
@@ -439,6 +443,7 @@ class WalkInController extends Controller
                 'user_id' => $user->user_id,
                 'email' => $validated['email'],
                 'first_name' => $validated['first_name'],
+                'middle_name' => $validated['middle_name'] ?? null,
                 'last_name' => $validated['last_name'],
                 'contact_number' => $validated['contact_number'],
                 'address' => $validated['address'],

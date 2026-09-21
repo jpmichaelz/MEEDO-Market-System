@@ -37,6 +37,7 @@ class WalkInSampleSheetExport implements FromCollection, ShouldAutoSize, WithHea
         return collect([
             [
                 'first_name' => 'Juan',
+                'middle_name' => 'Protacio',
                 'last_name' => 'Dela Cruz',
                 'email' => 'juan.delacruz@example.com',
                 'contact_number' => '09171234567',
@@ -47,6 +48,7 @@ class WalkInSampleSheetExport implements FromCollection, ShouldAutoSize, WithHea
             ],
             [
                 'first_name' => 'Maria',
+                'middle_name' => 'Clara',
                 'last_name' => 'Santos',
                 'email' => 'maria.santos@example.com',
                 'contact_number' => '09189876543',
@@ -62,6 +64,7 @@ class WalkInSampleSheetExport implements FromCollection, ShouldAutoSize, WithHea
     {
         return [
             'first_name',
+            'middle_name',
             'last_name',
             'email',
             'contact_number',

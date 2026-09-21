@@ -257,13 +257,11 @@ export const useStallMapping = ({
     // Initialize SVG interaction handler using config object & ref mirrors
     const svgInteractionHandler = useSvgInteractionHandler({
         refs: {
-            map: mapRef,
             svgElements: svgElementsRef,
             stallMap: stallMapRef,
             occupiedSet: occupiedSetRef,
             isBulkEditMode: isBulkEditModeRef,
             isDrawerOpen: isDrawerOpenRef,
-            transformRef,
         },
         data: {
             currentEstablishment,
@@ -286,7 +284,7 @@ export const useStallMapping = ({
             getStallStatusPath,
         },
     });
-    const { handleSvgLoad } = svgInteractionHandler;
+    const { initSvgInteraction } = svgInteractionHandler;
 
     // Resize observer
     useEffect(() => {
@@ -437,7 +435,7 @@ export const useStallMapping = ({
 
         // Actions
         clearSelection,
-        handleSvgLoad,
+        initSvgInteraction,
         getStallStatusPath,
         fetchStallData,
         updateStall,

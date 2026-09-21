@@ -77,6 +77,7 @@ test('walk-in template export contains sample collection and available stalls', 
     expect($collection)->not->toBeEmpty();
     expect($collection[0])->toHaveKeys([
         'first_name',
+        'middle_name',
         'last_name',
         'email',
         'contact_number',
@@ -87,6 +88,7 @@ test('walk-in template export contains sample collection and available stalls', 
     ]);
     expect($sampleSheet->headings())->toEqual([
         'first_name',
+        'middle_name',
         'last_name',
         'email',
         'contact_number',

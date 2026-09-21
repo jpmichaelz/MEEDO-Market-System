@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import type { ReactZoomPanPinchContentRef } from 'react-zoom-pan-pinch';
 import { TransformComponent, TransformWrapper } from 'react-zoom-pan-pinch';
+import { useInlineSvg } from '../hooks/useInlineSvg';
 import type { MarkerPosition } from '../types';
 import FloatingMapLegend from './FloatingMapLegend';
 import MapMarker from './MapMarker';
@@ -9,9 +10,8 @@ import ZoomControls from './ZoomControls';
 interface MapContainerProps {
     mapRef: React.RefObject<HTMLDivElement | null>;
     currentMap: string;
-    currentScale?: number;
-    setCurrentScale?: (scale: number) => void;
-    handleSvgLoad: (e: React.SyntheticEvent<HTMLObjectElement>) => void;
+    /** Called with the live <svg> element once the inline SVG is mounted */
+    onSvgReady: (svgEl: SVGSVGElement) => void;
     markerPos?: MarkerPosition | null;
     selectedStall?: string | null;
     /** Initial zoom level — calculated from SVG natural size vs container size */
@@ -20,9 +20,9 @@ interface MapContainerProps {
     minScale?: number;
     /** Maximum zoom level — caps zoom in to prevent vector distortion */
     maxScale?: number;
-    /** Natural SVG width in pixels — used to set the object element width */
+    /** Natural SVG width in pixels */
     svgNaturalWidth?: number;
-    /** Natural SVG height in pixels — used to set the object element height */
+    /** Natural SVG height in pixels */
     svgNaturalHeight?: number;
     /** Name of current establishment */
     establishmentName?: string;
@@ -35,7 +35,7 @@ interface MapContainerProps {
 export default function MapContainer({
     mapRef,
     currentMap,
-    handleSvgLoad,
+    onSvgReady,
     markerPos,
     selectedStall,
     initialScale = 1,
@@ -51,6 +51,26 @@ export default function MapContainer({
     const mapKey = `${currentMap}-${initialScale}`;
     const internalTransformRef = useRef<ReactZoomPanPinchContentRef | null>(null);
     const activeTransformRef = transformComponentRef || internalTransformRef;
+
+    // Fetch SVG markup for inline rendering — eliminates the <object> cross-document event problem
+    const { svgMarkup, isLoading: svgLoading } = useInlineSvg(currentMap);
+
+    // Container div for the injected SVG
+    const svgContainerRef = useRef<HTMLDivElement | null>(null);
+
+    // After SVG markup is injected into the DOM, notify parent with the live <svg> element
+    useEffect(() => {
+        if (!svgMarkup || !svgContainerRef.current) return;
+
+        const svgEl = svgContainerRef.current.querySelector('svg');
+        if (svgEl) {
+            // Make SVG fill its container naturally
+            svgEl.style.display = 'block';
+            svgEl.style.width = '100%';
+            svgEl.style.height = '100%';
+            onSvgReady(svgEl as SVGSVGElement);
+        }
+    }, [svgMarkup, onSvgReady]);
 
     return (
         <div
@@ -89,47 +109,46 @@ export default function MapContainer({
                                 overflow: 'hidden',
                             }}
                             contentStyle={{
-                                // Render SVG at natural pixel size — zoom/pan is handled
-                                // by TransformWrapper, not CSS object-contain.
-                                width: svgNaturalWidth
-                                    ? `${svgNaturalWidth}px`
-                                    : '100%',
-                                height: svgNaturalHeight
-                                    ? `${svgNaturalHeight}px`
-                                    : '100%',
+                                width: svgNaturalWidth ? `${svgNaturalWidth}px` : '100%',
+                                height: svgNaturalHeight ? `${svgNaturalHeight}px` : '100%',
                                 position: 'relative',
                             }}
                         >
-                            {/* Floor plan — rendered at natural SVG size */}
-                            <object
-                                data={currentMap}
-                                type="image/svg+xml"
-                                className="select-none"
-                                onLoad={handleSvgLoad}
-                                style={{
-                                    pointerEvents: 'all',
-                                    display: 'block',
-                                    width: svgNaturalWidth
-                                        ? `${svgNaturalWidth}px`
-                                        : '100%',
-                                    height: svgNaturalHeight
-                                        ? `${svgNaturalHeight}px`
-                                        : '100%',
-                                }}
-                            />
-
-                            {/* Transparent overlay activated during drag so react-zoom-pan-pinch pans natively */}
+                            {/* Inline SVG floor plan — events live in the parent DOM, RZPP pans natively */}
                             <div
-                                data-pan-overlay
-                                className="absolute inset-0 z-10"
-                                style={{ pointerEvents: 'none' }}
+                                ref={svgContainerRef}
+                                className="select-none"
+                                style={{
+                                    display: 'block',
+                                    width: svgNaturalWidth ? `${svgNaturalWidth}px` : '100%',
+                                    height: svgNaturalHeight ? `${svgNaturalHeight}px` : '100%',
+                                    cursor: isDrawerOpen ? 'default' : 'grab',
+                                }}
+                                // Inject fetched SVG markup directly
+                                dangerouslySetInnerHTML={svgMarkup ? { __html: svgMarkup } : undefined}
                             />
 
-                            {/* Map marker */}
+                            {/* Loading placeholder while SVG fetches */}
+                            {svgLoading && (
+                                <div
+                                    style={{
+                                        position: 'absolute',
+                                        inset: 0,
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                    }}
+                                >
+                                    <div className="animate-spin rounded-full h-8 w-8 border-3 border-blue-500 border-t-transparent" />
+                                </div>
+                            )}
+
+                            {/* Map marker with dynamic zoom counter-scaling */}
                             <MapMarker
                                 position={markerPos || undefined}
                                 isVisible={!!selectedStall}
                                 establishment={establishmentName}
+                                initialScale={initialScale}
                             />
                         </TransformComponent>
                     </>

@@ -13,10 +13,11 @@ import {
     UserPlus,
     X,
 } from 'lucide-react';
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { route } from 'ziggy-js';
 
+import { LocationDropdown } from '@/components/LocationDropdown';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -29,6 +30,16 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    BALINGASAG_BARANGAYS,
+    DEFAULT_REGIONS,
+    fetchBarangays,
+    fetchCitiesMunicipalities,
+    fetchProvinces,
+    type LocationItem,
+    MISAMIS_ORIENTAL_CITIES,
+    REGION_10_PROVINCES,
+} from '@/data/locations';
 
 interface RegisterWalkInVendorModalProps {
     open: boolean;
@@ -45,9 +56,29 @@ export function RegisterWalkInVendorModal({
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [isDragging, setIsDragging] = useState(false);
 
+    // Phone state & error
+    const [phone, setPhone] = useState('');
+    const [phoneError, setPhoneError] = useState('');
+
+    // Pre-seed location state with Balingasag, Misamis Oriental (Region X) defaults for 0ms initial load
+    const [selectedRegion, setSelectedRegion] = useState('100000000');
+    const [selectedProvince, setSelectedProvince] = useState('104300000');
+    const [selectedCity, setSelectedCity] = useState('104302000');
+    const [selectedBarangay, setSelectedBarangay] = useState('');
+    const [regions, setRegions] = useState<LocationItem[]>(DEFAULT_REGIONS);
+    const [provinces, setProvinces] =
+        useState<LocationItem[]>(REGION_10_PROVINCES);
+    const [cities, setCities] = useState<LocationItem[]>(
+        MISAMIS_ORIENTAL_CITIES,
+    );
+    const [barangays, setBarangays] =
+        useState<LocationItem[]>(BALINGASAG_BARANGAYS);
+    const [isLoadingLocations, setIsLoadingLocations] = useState(false);
+
     const { data, setData, post, processing, errors, reset, clearErrors } =
         useForm<{
             first_name: string;
+            middle_name: string;
             last_name: string;
             email: string;
             contact_number: string;
@@ -55,12 +86,172 @@ export function RegisterWalkInVendorModal({
             loi_file: File | null;
         }>({
             first_name: '',
+            middle_name: '',
             last_name: '',
             email: '',
             contact_number: '',
             address: '',
             loi_file: null,
         });
+
+    // Cascading address calculation
+    const computeCompleteAddress = useCallback(() => {
+        const parts: string[] = [];
+        const findName = (list: LocationItem[], code: string) =>
+            list.find((i) => i.code === code)?.name;
+
+        if (selectedBarangay)
+            parts.push(findName(barangays, selectedBarangay) || '');
+        if (selectedCity)
+            parts.push(
+                findName(cities, selectedCity) ||
+                    (selectedCity === '104302000' ||
+                    selectedCity.toLowerCase().includes('balingasag')
+                        ? 'Balingasag'
+                        : ''),
+            );
+        if (selectedProvince)
+            parts.push(
+                findName(provinces, selectedProvince) ||
+                    (selectedProvince === '104300000' ||
+                    selectedProvince.toLowerCase().includes('misamis oriental')
+                        ? 'Misamis Oriental'
+                        : ''),
+            );
+        if (selectedRegion)
+            parts.push(
+                findName(regions, selectedRegion) ||
+                    (selectedRegion === '100000000'
+                        ? 'Northern Mindanao (Region X)'
+                        : ''),
+            );
+
+        return parts.filter(Boolean).join(', ');
+    }, [
+        selectedBarangay,
+        selectedCity,
+        selectedProvince,
+        selectedRegion,
+        barangays,
+        cities,
+        provinces,
+        regions,
+    ]);
+
+    // Keep data.address updated as location components change
+    useEffect(() => {
+        const fullAddr = computeCompleteAddress();
+        setData('address', fullAddr);
+    }, [computeCompleteAddress, setData]);
+
+    // Location change handlers
+    const handleRegionChange = async (code: string) => {
+        setSelectedRegion(code);
+        setSelectedProvince('');
+        setSelectedCity('');
+        setSelectedBarangay('');
+        setProvinces([]);
+        setCities([]);
+        setBarangays([]);
+
+        if (!code) return;
+        setIsLoadingLocations(true);
+        try {
+            const res = await fetchProvinces(code);
+            setProvinces(res);
+            if (res.length > 0) {
+                const misOr = res.find((p) =>
+                    p.name.toLowerCase().includes('misamis oriental'),
+                );
+                if (misOr) {
+                    setSelectedProvince(misOr.code);
+                    const cityList = await fetchCitiesMunicipalities(misOr.code);
+                    setCities(cityList);
+                    const balingasag = cityList.find((c) =>
+                        c.name.toLowerCase().includes('balingasag'),
+                    );
+                    if (balingasag) {
+                        setSelectedCity(balingasag.code);
+                        const brgyList = await fetchBarangays(balingasag.code);
+                        setBarangays(brgyList);
+                    }
+                }
+            }
+        } catch (err) {
+            console.error('Failed to load provinces:', err);
+        } finally {
+            setIsLoadingLocations(false);
+        }
+    };
+
+    const handleProvinceChange = async (code: string) => {
+        setSelectedProvince(code);
+        setSelectedCity('');
+        setSelectedBarangay('');
+        setCities([]);
+        setBarangays([]);
+
+        if (!code) return;
+        setIsLoadingLocations(true);
+        try {
+            const res = await fetchCitiesMunicipalities(code);
+            setCities(res);
+            const balingasag = res.find((c) =>
+                c.name.toLowerCase().includes('balingasag'),
+            );
+            if (balingasag) {
+                setSelectedCity(balingasag.code);
+                const brgyList = await fetchBarangays(balingasag.code);
+                setBarangays(brgyList);
+            } else if (res.length > 0) {
+                setSelectedCity(res[0].code);
+                const brgyList = await fetchBarangays(res[0].code);
+                setBarangays(brgyList);
+            }
+        } catch (err) {
+            console.error('Failed to load cities:', err);
+        } finally {
+            setIsLoadingLocations(false);
+        }
+    };
+
+    const handleCityChange = async (code: string) => {
+        setSelectedCity(code);
+        setSelectedBarangay('');
+        setBarangays([]);
+
+        if (!code) return;
+        setIsLoadingLocations(true);
+        try {
+            const res = await fetchBarangays(code);
+            setBarangays(res);
+        } catch (err) {
+            console.error('Failed to load barangays:', err);
+        } finally {
+            setIsLoadingLocations(false);
+        }
+    };
+
+    const handleBarangayChange = (code: string) => setSelectedBarangay(code);
+
+    // Phone input handler + auto-formatting (09XX-XXX-XXXX)
+    const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        let value = e.target.value.replace(/\D/g, '').slice(0, 11);
+        if (value.length > 4 && value.length <= 7) {
+            value = `${value.slice(0, 4)}-${value.slice(4)}`;
+        } else if (value.length > 7) {
+            value = `${value.slice(0, 4)}-${value.slice(4, 7)}-${value.slice(7, 11)}`;
+        }
+
+        setPhone(value);
+        setData('contact_number', value);
+        if (phoneError) {
+            setPhoneError('');
+        }
+        if (errors.contact_number) {
+            clearErrors('contact_number');
+        }
+    };
 
     const formatFileSize = (bytes: number): string => {
         if (bytes < 1024) return `${bytes} B`;
@@ -127,10 +318,24 @@ export function RegisterWalkInVendorModal({
         }
     };
 
+    const resetLocationDefaults = () => {
+        setSelectedRegion('100000000');
+        setSelectedProvince('104300000');
+        setSelectedCity('104302000');
+        setSelectedBarangay('');
+        setRegions(DEFAULT_REGIONS);
+        setProvinces(REGION_10_PROVINCES);
+        setCities(MISAMIS_ORIENTAL_CITIES);
+        setBarangays(BALINGASAG_BARANGAYS);
+        setPhone('');
+        setPhoneError('');
+    };
+
     const handleClose = (isOpen: boolean) => {
         if (!isOpen && !processing) {
             reset();
             clearErrors();
+            resetLocationDefaults();
             setSelectedFile(null);
             setIsDragging(false);
             if (fileInputRef.current) {
@@ -142,6 +347,30 @@ export function RegisterWalkInVendorModal({
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+
+        // Phone validation (matches public registration)
+        const cleanPhone = phone.replace(/-/g, '');
+        let phoneValidationMsg: string | null = null;
+        if (cleanPhone.length < 11) {
+            phoneValidationMsg =
+                'Mobile number must be 11 digits starting with 09';
+        } else if (!cleanPhone.startsWith('09')) {
+            phoneValidationMsg = 'Mobile number must start with 09';
+        }
+
+        if (phoneValidationMsg) {
+            setPhoneError(phoneValidationMsg);
+            toast.error(phoneValidationMsg);
+            return;
+        } else {
+            setPhoneError('');
+        }
+
+        // Location check
+        if (!selectedBarangay) {
+            toast.error('Please select a Barangay for the complete address.');
+            return;
+        }
 
         post(route('market-supervisor.walk-in.register'), {
             forceFormData: true,
@@ -169,7 +398,7 @@ export function RegisterWalkInVendorModal({
 
     return (
         <Dialog open={open} onOpenChange={handleClose}>
-            <DialogContent className="overflow-hidden border-none bg-white p-0 shadow-2xl ring-1 ring-black/5 sm:max-w-[500px] dark:bg-[#111827] dark:ring-white/10">
+            <DialogContent className="overflow-hidden border-none bg-white p-0 shadow-2xl ring-1 ring-black/5 sm:max-w-[560px] dark:bg-[#111827] dark:ring-white/10">
                 <div className="relative">
                     {/* Glowing Accent Orbs */}
                     <div className="pointer-events-none absolute -top-20 -right-20 h-40 w-40 rounded-full bg-blue-500/10 blur-3xl dark:bg-blue-500/15" />
@@ -211,8 +440,8 @@ export function RegisterWalkInVendorModal({
                             </div>
                         </div>
 
-                        {/* Form Body - Reduced Height & Spacing */}
-                        <div className="max-h-[52vh] space-y-3 overflow-y-auto px-4 py-3 sm:px-5 sm:py-3.5">
+                        {/* Form Body */}
+                        <div className="max-h-[62vh] space-y-3.5 overflow-y-auto px-4 py-3 sm:px-5 sm:py-3.5">
                             {/* Personal Details Section */}
                             <div className="space-y-2">
                                 <div className="flex items-center justify-between border-b border-slate-100 pb-1 dark:border-slate-800">
@@ -222,7 +451,7 @@ export function RegisterWalkInVendorModal({
                                     <span className="text-[9.5px] text-slate-400 font-medium">Required *</span>
                                 </div>
 
-                                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                                     <div className="space-y-1">
                                         <Label
                                             htmlFor="first_name"
@@ -247,6 +476,36 @@ export function RegisterWalkInVendorModal({
                                         {errors.first_name && (
                                             <p className="text-[10px] font-medium text-red-500">
                                                 {errors.first_name}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    <div className="space-y-1">
+                                        <div className="flex items-center justify-between">
+                                            <Label
+                                                htmlFor="middle_name"
+                                                className="text-[11px] font-semibold text-slate-700 dark:text-slate-300"
+                                            >
+                                                Middle Name
+                                            </Label>
+                                            <span className="text-[9.5px] text-slate-400">Optional</span>
+                                        </div>
+                                        <div className="relative">
+                                            <User className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                                            <Input
+                                                id="middle_name"
+                                                placeholder="Reyes"
+                                                value={data.middle_name}
+                                                onChange={(e) =>
+                                                    setData('middle_name', e.target.value)
+                                                }
+                                                className="h-8 rounded-lg border-slate-200 pl-8 text-xs transition-colors focus-visible:border-blue-500 focus-visible:ring-1 focus-visible:ring-blue-500/30 dark:border-slate-800 dark:bg-slate-900/60 dark:focus-visible:border-blue-500"
+                                                disabled={processing}
+                                            />
+                                        </div>
+                                        {errors.middle_name && (
+                                            <p className="text-[10px] font-medium text-red-500">
+                                                {errors.middle_name}
                                             </p>
                                         )}
                                     </div>
@@ -281,11 +540,11 @@ export function RegisterWalkInVendorModal({
                                 </div>
                             </div>
 
-                            {/* Contact & Address Section */}
+                            {/* Contact Details Section */}
                             <div className="space-y-2">
                                 <div className="border-b border-slate-100 pb-1 dark:border-slate-800">
                                     <h4 className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                        Contact & Address
+                                        Contact Information
                                     </h4>
                                 </div>
 
@@ -324,57 +583,93 @@ export function RegisterWalkInVendorModal({
                                             htmlFor="contact_number"
                                             className="text-[11px] font-semibold text-slate-700 dark:text-slate-300"
                                         >
-                                            Contact Number <span className="text-red-500">*</span>
+                                            Phone Number (PH) <span className="text-red-500">*</span>
                                         </Label>
                                         <div className="relative">
                                             <Phone className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
                                             <Input
                                                 id="contact_number"
-                                                placeholder="0917 123 4567"
-                                                value={data.contact_number}
-                                                onChange={(e) =>
-                                                    setData('contact_number', e.target.value)
-                                                }
-                                                className="h-8 rounded-lg border-slate-200 pl-8 text-xs transition-colors focus-visible:border-blue-500 focus-visible:ring-1 focus-visible:ring-blue-500/30 dark:border-slate-800 dark:bg-slate-900/60 dark:focus-visible:border-blue-500"
+                                                type="tel"
+                                                placeholder="0912-345-6789"
+                                                value={phone}
+                                                onChange={handlePhoneChange}
+                                                maxLength={13}
+                                                className={`h-8 rounded-lg border-slate-200 pl-8 text-xs transition-colors focus-visible:border-blue-500 focus-visible:ring-1 focus-visible:ring-blue-500/30 dark:border-slate-800 dark:bg-slate-900/60 dark:focus-visible:border-blue-500 ${
+                                                    phoneError || errors.contact_number
+                                                        ? 'border-red-500 focus-visible:border-red-500'
+                                                        : ''
+                                                }`}
                                                 disabled={processing}
                                                 required
                                             />
                                         </div>
-                                        {errors.contact_number && (
+                                        {(phoneError || errors.contact_number) && (
                                             <p className="text-[10px] font-medium text-red-500">
-                                                {errors.contact_number}
+                                                {phoneError || errors.contact_number}
                                             </p>
                                         )}
                                     </div>
                                 </div>
+                            </div>
 
-                                <div className="space-y-1">
-                                    <Label
-                                        htmlFor="address"
-                                        className="text-[11px] font-semibold text-slate-700 dark:text-slate-300"
-                                    >
-                                        Barangay / Complete Address <span className="text-red-500">*</span>
-                                    </Label>
-                                    <div className="relative">
-                                        <MapPin className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
-                                        <Input
-                                            id="address"
-                                            placeholder="Barangay 1, Balingasag, Misamis Oriental"
-                                            value={data.address}
-                                            onChange={(e) =>
-                                                setData('address', e.target.value)
-                                            }
-                                            className="h-8 rounded-lg border-slate-200 pl-8 text-xs transition-colors focus-visible:border-blue-500 focus-visible:ring-1 focus-visible:ring-blue-500/30 dark:border-slate-800 dark:bg-slate-900/60 dark:focus-visible:border-blue-500"
-                                            disabled={processing}
-                                            required
-                                        />
-                                    </div>
-                                    {errors.address && (
-                                        <p className="text-[10px] font-medium text-red-500">
-                                            {errors.address}
-                                        </p>
-                                    )}
+                            {/* Location Section - Cascading Dropdowns */}
+                            <div className="space-y-2">
+                                <div className="flex items-center justify-between border-b border-slate-100 pb-1 dark:border-slate-800">
+                                    <h4 className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                        Address / Location
+                                    </h4>
+                                    <span className="text-[9.5px] text-slate-400 font-medium">Dropdown Selection *</span>
                                 </div>
+
+                                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                                    <LocationDropdown
+                                        label="Region"
+                                        value={selectedRegion}
+                                        onChange={handleRegionChange}
+                                        options={regions}
+                                        placeholder="Select Region"
+                                        isLoading={isLoadingLocations}
+                                        className="text-xs"
+                                    />
+
+                                    <LocationDropdown
+                                        label="Province"
+                                        value={selectedProvince}
+                                        onChange={handleProvinceChange}
+                                        options={provinces}
+                                        placeholder="Select Province"
+                                        disabled={!selectedRegion}
+                                        className="text-xs"
+                                    />
+                                </div>
+
+                                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                                    <LocationDropdown
+                                        label="City/Municipality"
+                                        value={selectedCity}
+                                        onChange={handleCityChange}
+                                        options={cities}
+                                        placeholder="Select City/Municipality"
+                                        disabled={!selectedProvince}
+                                        className="text-xs"
+                                    />
+
+                                    <LocationDropdown
+                                        label="Barangay"
+                                        value={selectedBarangay}
+                                        onChange={handleBarangayChange}
+                                        options={barangays}
+                                        placeholder="Select Barangay"
+                                        disabled={!selectedCity}
+                                        className="text-xs"
+                                    />
+                                </div>
+
+                                {errors.address && (
+                                    <p className="text-[10px] font-medium text-red-500">
+                                        {errors.address}
+                                    </p>
+                                )}
                             </div>
 
                             {/* Streamlined Compact LOI Dropzone */}

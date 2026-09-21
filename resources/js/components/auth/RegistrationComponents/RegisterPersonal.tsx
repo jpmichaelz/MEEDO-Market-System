@@ -17,6 +17,7 @@ interface RegisterPersonalProps {
     errors: Record<string, string>;
     formData: {
         first_name: string;
+        middle_name?: string;
         last_name: string;
         birthdate: string;
         sex: string;
@@ -68,7 +69,7 @@ export default function RegisterPersonal({
                     <h3 id="identity-section-heading" className="sr-only">
                         Personal Information
                     </h3>
-                    <div className="grid gap-3 sm:gap-3.5 grid-cols-1 sm:grid-cols-2">
+                    <div className="grid gap-3 sm:gap-3.5 grid-cols-1 sm:grid-cols-3">
                         <div className="relative">
                             <Label
                                 htmlFor="first_name"
@@ -95,7 +96,7 @@ export default function RegisterPersonal({
                                     required
                                     tabIndex={1}
                                     autoComplete="first_name"
-                                    placeholder="Enter your first name"
+                                    placeholder="Enter first name"
                                     className={`h-10 sm:h-9.5 text-base sm:text-sm border-blue-200 focus:border-blue-400 pl-10 pr-3 w-full min-h-[42px] ${
                                         hasError('first_name')
                                             ? 'border-red-500 focus:border-red-500'
@@ -106,6 +107,50 @@ export default function RegisterPersonal({
                             <InputError
                                 message={
                                     errors.first_name || formErrors.first_name
+                                }
+                                className="mt-1"
+                            />
+                        </div>
+
+                        <div className="relative">
+                            <div className="flex items-center justify-between mb-1.5">
+                                <Label
+                                    htmlFor="middle_name"
+                                    className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 block"
+                                >
+                                    Middle Name
+                                </Label>
+                                <span className="text-[11px] text-slate-400">Optional</span>
+                            </div>
+
+                            <div className="relative">
+                                <span className="absolute inset-y-0 left-0 flex items-center px-2.5 border-r border-blue-200 dark:border-blue-800/60 pointer-events-none">
+                                    <User className="h-4 w-4 text-blue-500" />
+                                </span>
+
+                                <Input
+                                    id="middle_name"
+                                    name="middle_name"
+                                    value={formData.middle_name || ''}
+                                    onChange={(e) =>
+                                        handleInputChange(
+                                            'middle_name',
+                                            e.target.value,
+                                        )
+                                    }
+                                    tabIndex={2}
+                                    autoComplete="additional-name"
+                                    placeholder="Middle name"
+                                    className={`h-10 sm:h-9.5 text-base sm:text-sm border-blue-200 focus:border-blue-400 pl-10 pr-3 w-full min-h-[42px] ${
+                                        hasError('middle_name')
+                                            ? 'border-red-500 focus:border-red-500'
+                                            : ''
+                                    }`}
+                                />
+                            </div>
+                            <InputError
+                                message={
+                                    errors.middle_name || formErrors.middle_name
                                 }
                                 className="mt-1"
                             />
@@ -133,9 +178,9 @@ export default function RegisterPersonal({
                                         )
                                     }
                                     required
-                                    tabIndex={2}
+                                    tabIndex={3}
                                     autoComplete="last_name"
-                                    placeholder="Enter your last name"
+                                    placeholder="Enter last name"
                                     className={`h-10 sm:h-9.5 text-base sm:text-sm border-blue-200 focus:border-blue-400 pl-10 pr-3 w-full min-h-[42px] ${
                                         hasError('last_name')
                                             ? 'border-red-500 focus:border-red-500'
