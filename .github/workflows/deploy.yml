@@ -1,4 +1,4 @@
-name: CD � Deploy to Production
+name: CD — Deploy to Production
 
 on:
   push:
@@ -19,6 +19,11 @@ jobs:
     environment: production # Enables optional manual approval in GitHub Settings
 
     steps:
+      - name: Test connectivity
+        run: |
+          echo "Testing connection to host on port 65002..."
+          nc -zv -w5 ${{ secrets.PROD_HOST }} 65002 || echo "⚠️ PORT UNREACHABLE FROM RUNNER — likely a Hostinger IP allow-list blocking GitHub Actions IPs"
+
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1
         with:
@@ -83,4 +88,3 @@ jobs:
 
             # Bring app back online
             $PHP_BIN artisan up
-
