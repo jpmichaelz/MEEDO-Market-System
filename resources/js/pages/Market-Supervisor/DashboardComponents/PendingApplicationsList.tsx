@@ -39,6 +39,8 @@ export default function PendingApplicationsList({
         'all' | 'loi' | 'rental' | 'contract_termination' | 'conflicts'
     >('all');
 
+    const MAX_VISIBLE_APPLICATIONS = 2;
+
     // Separate merged conflicts vs regular applications
     const { conflictGroups, regularApplications } = useMemo(() => {
         const conflictsMap: Record<string, MergedConflictGroup> = {};
@@ -66,7 +68,63 @@ export default function PendingApplicationsList({
         };
     }, [pendingApplications]);
 
+    // Filter regular applications based on current active tab
+    const filteredRegularApplications = useMemo(() => {
+        if (filter === 'conflicts') return [];
+        if (filter === 'all') return regularApplications;
+        return regularApplications.filter(
+            (app) => app.application_type === filter,
+        );
+    }, [regularApplications, filter]);
+
+    const visibleApplications = filteredRegularApplications.slice(
+        0,
+        MAX_VISIBLE_APPLICATIONS,
+    );
+    const hiddenCount =
+        filteredRegularApplications.length - MAX_VISIBLE_APPLICATIONS;
     const totalConflicts = conflictGroups.length;
+
+    const viewAllRoute =
+        filter === 'contract_termination'
+            ? route('market-supervisor.contract-terminations.index')
+            : filter === 'loi'
+              ? route('market-supervisor.manage-vendors.index')
+              : route('market-supervisor.rental-applications.index');
+
+    const getMoreLabel = () => {
+        if (filter === 'rental')
+            return `+${hiddenCount} more pending rental applications`;
+        if (filter === 'loi') return `+${hiddenCount} more pending LOI vendors`;
+        if (filter === 'contract_termination')
+            return `+${hiddenCount} more pending termination requests`;
+        return `+${hiddenCount} more pending applications`;
+    };
+
+    const getApplicationAction = (application: PendingApplication) => {
+        if (application.application_type === 'loi') {
+            return {
+                url: route('market-supervisor.manage-vendors.index'),
+                title: 'Review Letter of Intent in Manage Vendors',
+                badgeBg:
+                    'bg-purple-50 text-purple-600 hover:bg-purple-100 dark:bg-purple-950/60 dark:text-purple-300 dark:hover:bg-purple-900',
+            };
+        }
+        if (application.application_type === 'contract_termination') {
+            return {
+                url: route('market-supervisor.contract-terminations.index'),
+                title: 'Review Contract Termination Request',
+                badgeBg:
+                    'bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-950/60 dark:text-rose-300 dark:hover:bg-rose-900',
+            };
+        }
+        return {
+            url: route('market-supervisor.rental-applications.index'),
+            title: 'Review Rental Application',
+            badgeBg:
+                'bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-900/60 dark:text-blue-300 dark:hover:bg-blue-800',
+        };
+    };
 
     return (
         <div className="md:col-span-2 lg:col-span-2 bg-slate-50 dark:bg-[#161B26] p-3.5 sm:p-4.5 rounded-2xl shadow-sm border border-slate-200/90 dark:border-slate-800 transition-all duration-200">
@@ -91,6 +149,7 @@ export default function PendingApplicationsList({
                     {/* Filter Tabs */}
                     <div className="flex bg-slate-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-0.5">
                         <button
+                            type="button"
                             onClick={() => setFilter('all')}
                             className={`px-2 py-1 text-xs font-medium rounded-md transition-colors ${
                                 filter === 'all'
@@ -101,6 +160,7 @@ export default function PendingApplicationsList({
                             All
                         </button>
                         <button
+                            type="button"
                             onClick={() => setFilter('loi')}
                             className={`px-2 py-1 text-xs font-medium rounded-md transition-colors ${
                                 filter === 'loi'
@@ -111,6 +171,7 @@ export default function PendingApplicationsList({
                             LOI
                         </button>
                         <button
+                            type="button"
                             onClick={() => setFilter('rental')}
                             className={`px-2 py-1 text-xs font-medium rounded-md transition-colors ${
                                 filter === 'rental'
@@ -121,6 +182,7 @@ export default function PendingApplicationsList({
                             Rental
                         </button>
                         <button
+                            type="button"
                             onClick={() => setFilter('contract_termination')}
                             className={`px-2 py-1 text-xs font-medium rounded-md transition-colors ${
                                 filter === 'contract_termination'
@@ -132,6 +194,7 @@ export default function PendingApplicationsList({
                         </button>
                         {totalConflicts > 0 && (
                             <button
+                                type="button"
                                 onClick={() => setFilter('conflicts')}
                                 className={`px-2 py-1 text-xs font-bold rounded-md transition-colors flex items-center gap-1 ${
                                     filter === 'conflicts'
@@ -145,15 +208,7 @@ export default function PendingApplicationsList({
                         )}
                     </div>
                     <Link
-                        href={
-                            filter === 'contract_termination'
-                                ? route(
-                                      'market-supervisor.contract-terminations.index',
-                                  )
-                                : route(
-                                      'market-supervisor.rental-applications.index',
-                                  )
-                        }
+                        href={viewAllRoute}
                         className="text-xs font-bold text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 transition-colors"
                     >
                         View all →
@@ -221,15 +276,10 @@ export default function PendingApplicationsList({
                         </div>
                     ))}
 
-                {/* 2. REGULAR APPLICATIONS LIST */}
-                {filter !== 'conflicts' &&
-                    regularApplications
-                        .filter(
-                            (app) =>
-                                filter === 'all' ||
-                                app.application_type === filter,
-                        )
-                        .map((application) => (
+                {/* 2. REGULAR APPLICATIONS LIST (Max 2 items) */}
+                {filter !== 'conflicts' && (
+                    <>
+                        {visibleApplications.map((application) => (
                             <div
                                 key={`${application.application_type}-${application.application_id}`}
                                 className={`rounded-lg p-2 md:p-2.5 border transition-all duration-200 ${
@@ -336,26 +386,15 @@ export default function PendingApplicationsList({
                                     <div className="flex items-center gap-1.5 ml-2 shrink-0">
                                         <Link
                                             href={
-                                                application.application_type ===
-                                                'contract_termination'
-                                                    ? route(
-                                                          'market-supervisor.contract-terminations.index',
-                                                      )
-                                                    : route(
-                                                          'market-supervisor.rental-applications.index',
-                                                      )
+                                                getApplicationAction(
+                                                    application,
+                                                ).url
                                             }
-                                            className={`p-1.5 rounded-md transition-colors cursor-pointer ${
-                                                application.application_type ===
-                                                'contract_termination'
-                                                    ? 'bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-950/60 dark:text-rose-300 dark:hover:bg-rose-900'
-                                                    : 'bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-900/60 dark:text-blue-300 dark:hover:bg-blue-800'
-                                            }`}
+                                            className={`p-1.5 rounded-md transition-colors cursor-pointer ${getApplicationAction(application).badgeBg}`}
                                             title={
-                                                application.application_type ===
-                                                'contract_termination'
-                                                    ? 'Review Contract Termination'
-                                                    : 'View Application'
+                                                getApplicationAction(
+                                                    application,
+                                                ).title
                                             }
                                         >
                                             <SquareArrowOutUpRight className="w-3.5 h-3.5" />
@@ -365,8 +404,24 @@ export default function PendingApplicationsList({
                             </div>
                         ))}
 
+                        {/* More pending applications indicator */}
+                        {hiddenCount > 0 && (
+                            <div className="flex items-center justify-center pt-1.5">
+                                <Link
+                                    href={viewAllRoute}
+                                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors"
+                                >
+                                    <span>{getMoreLabel()}</span>
+                                    <span>→</span>
+                                </Link>
+                            </div>
+                        )}
+                    </>
+                )}
+
+                {/* Empty State */}
                 {conflictGroups.length === 0 &&
-                    regularApplications.length === 0 && (
+                    filteredRegularApplications.length === 0 && (
                         <div className="text-center py-4 md:py-5 text-gray-500 dark:text-gray-400">
                             <div className="w-8 h-8 md:w-9 md:h-9 mx-auto mb-1.5 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
                                 <Users className="w-4 h-4 text-gray-400" />

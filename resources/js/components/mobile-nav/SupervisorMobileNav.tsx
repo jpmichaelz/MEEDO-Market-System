@@ -42,8 +42,8 @@ export default function SupervisorMobileNav() {
     // 1. Overview -> /market-supervisor/dashboard
     // 2. Stall Map -> /market-supervisor/stall-mapping (Immediate 1-tap floor plan access)
     // 3. Applications -> /market-supervisor/rental-applications (Urgent approval queue)
-    // 4. Maintenance -> /market-supervisor/maintenance-tickets
-    // 5. Menu -> Slide-up Action Sheet containing Tenancy, Finance, Reports, and System tools
+    // 4. Vendors -> /market-supervisor/manage-vendors (Vendor roster & walk-ins)
+    // 5. Menu -> Slide-up Action Sheet containing Maintenance Tickets, Tenancy, Finance, Reports, and System tools
     const navTabs = [
         {
             label: 'Overview',
@@ -70,30 +70,33 @@ export default function SupervisorMobileNav() {
             ),
         },
         {
-            label: 'Tickets',
-            href: '/market-supervisor/maintenance-tickets',
-            icon: Wrench,
-            badge: pendingTickets,
+            label: 'Vendors',
+            href: marketSupervisorRoutes.manageVendors.index().url,
+            icon: Users,
+            badge: pendingVendors,
             badgeVariant: 'warning' as const,
-            active: currentUrl.startsWith(
-                '/market-supervisor/maintenance-tickets',
-            ),
+            active: currentUrl.startsWith('/market-supervisor/manage-vendors'),
         },
     ];
 
     // Secondary categories organized for Market Supervisor
     const supervisorSections: ActionSheetSection[] = [
         {
-            title: 'Tenancy & Vendor Management',
+            title: 'Maintenance & Facility',
             items: [
                 {
-                    label: 'Manage Vendors',
-                    href: marketSupervisorRoutes.manageVendors.index().url,
-                    icon: Users,
-                    badgeCount: pendingVendors,
+                    label: 'Maintenance Tickets',
+                    href: '/market-supervisor/maintenance-tickets',
+                    icon: Wrench,
+                    badgeCount: pendingTickets,
                     badgeVariant: 'warning',
-                    description: 'Vendor roster, contracts & compliance',
+                    description: 'Stall repair requests, issues & assignment',
                 },
+            ],
+        },
+        {
+            title: 'Tenancy & Enforcement',
+            items: [
                 {
                     label: 'Contract Terminations',
                     href: '/market-supervisor/contract-terminations',
@@ -126,7 +129,7 @@ export default function SupervisorMobileNav() {
     ];
 
     const hasAnyMenuBadge =
-        pendingVendors > 0 || pendingTerminations > 0 || pendingPayments > 0;
+        pendingTickets > 0 || pendingTerminations > 0 || pendingPayments > 0;
 
     return (
         <>

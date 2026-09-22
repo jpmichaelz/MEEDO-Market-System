@@ -157,7 +157,7 @@ export function DataTable<TData, TValue>({
       </AnimatePresence>
 
       <PhantomLoader isLoading={loading} animation="shimmer" duration={1.5}>
-        <div className="border border-slate-200/90 dark:border-zinc-800 rounded-2xl bg-white dark:bg-zinc-900 shadow-xs overflow-hidden">
+        <div className="border border-blue-200/80 sm:border-slate-200/90 dark:border-blue-900/50 dark:sm:border-zinc-800 rounded-2xl bg-white dark:bg-zinc-900 shadow-xs overflow-hidden">
           {/* Responsive table container with single clean horizontal scroll if needed */}
           <div className="overflow-x-auto">
             <Table>
@@ -217,10 +217,10 @@ export function DataTable<TData, TValue>({
                       onRowClick?.(row.original);
                     }}
                     className={row.getIsSelected() 
-                      ? "bg-blue-100 dark:bg-blue-950/60 border-l-4 border-l-blue-600 shadow-2xs hover:bg-blue-150 dark:hover:bg-blue-900/60 cursor-pointer transition-colors duration-150"
+                      ? "bg-blue-100 dark:bg-blue-950/60 border-l-4 border-l-blue-600 shadow-2xs hover:bg-blue-150 dark:hover:bg-blue-900/60 cursor-pointer transition-colors duration-150 border-b border-blue-300 dark:border-blue-800"
                       : statusRowClass
-                        ? `group transition-colors duration-150 border-b cursor-pointer ${statusRowClass}`
-                        : "hover:bg-blue-100/80 dark:hover:bg-blue-950/60 cursor-pointer transition-colors duration-150 border-b border-slate-100 dark:border-zinc-800/80"
+                        ? `group transition-colors duration-150 border-b border-blue-200/60 sm:border-slate-100 dark:border-blue-900/40 dark:sm:border-zinc-800/80 cursor-pointer ${statusRowClass}`
+                        : "hover:bg-blue-100/80 dark:hover:bg-blue-950/60 cursor-pointer transition-colors duration-150 border-b border-blue-200/70 sm:border-slate-100 dark:border-blue-900/40 dark:sm:border-zinc-800/80"
                     }
                   >
                     {row.getVisibleCells().map((cell) => {

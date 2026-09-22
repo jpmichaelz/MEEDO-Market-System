@@ -125,10 +125,10 @@ export function MobileViewTable<T extends object = any>({
                         <div
                             key={id}
                             onClick={() => onRowClick?.(item)}
-                            className={`group rounded-xl p-3 sm:p-3.5 space-y-2.5 shadow-2xs transition-all duration-200 ${onRowClick ? 'cursor-pointer' : ''}
+                            className={`group rounded-xl p-3.5 space-y-2.5 shadow-xs transition-all duration-200 border-2 border-blue-300 dark:border-blue-700/80 border-l-[4px] ${onRowClick ? 'cursor-pointer' : ''}
                             ${isSelected
-                                    ? 'ring-2 ring-blue-500/40 bg-blue-50/50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800'
-                                    : 'bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 hover:shadow-md hover:-translate-y-0.5 hover:border-blue-200 dark:hover:border-blue-900/60'
+                                    ? 'ring-2 ring-blue-500/50 bg-blue-50/80 dark:bg-blue-950/50 border-l-blue-600 border-blue-400 dark:border-blue-600'
+                                    : 'bg-white dark:bg-zinc-900 border-l-blue-600 dark:border-l-blue-400 hover:shadow-md hover:-translate-y-0.5 hover:border-blue-400 dark:hover:border-blue-600'
                                 }`}
                         >
                             {/* Header with Checkbox, ID, Name, and Actions */}

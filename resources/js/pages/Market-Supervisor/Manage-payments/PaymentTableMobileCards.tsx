@@ -74,7 +74,7 @@ export function PaymentTableMobileCards({
                     return (
                         <div
                             key={vendor.id}
-                            className={`rounded-lg border p-2.5 shadow-xs transition-all duration-200 space-y-2 ${cardBgClass}`}
+                            className={`rounded-xl border-2 border-blue-300 dark:border-blue-700/80 border-l-[4px] border-l-blue-600 dark:border-l-blue-400 p-3.5 shadow-xs hover:shadow-md transition-all duration-200 space-y-2.5 bg-white dark:bg-slate-900 ${cardBgClass}`}
                         >
                             {/* Top row: Avatar + Name + Medal + Payer Rating */}
                             <div className="flex items-center justify-between">

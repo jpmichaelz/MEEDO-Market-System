@@ -64,7 +64,7 @@ export function PaymentsHistoryTableMobileCards({
                     return (
                         <div
                             key={vendor.id}
-                            className={`rounded-lg border p-4 shadow-sm hover:shadow-md transition-all duration-200 ${bgClass}`}
+                            className={`rounded-xl border-2 border-blue-300 dark:border-blue-700/80 border-l-[4px] border-l-blue-600 dark:border-l-blue-400 p-4 shadow-xs hover:shadow-md transition-all duration-200 bg-white dark:bg-slate-900 ${bgClass}`}
                         >
                             <div className="flex items-start justify-between gap-3 mb-3">
                                 <div className="flex items-center gap-2 min-w-0 flex-1">
