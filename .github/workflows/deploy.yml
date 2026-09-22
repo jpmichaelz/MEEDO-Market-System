@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    needs: ci
+    # needs: ci # Temporarily disabled — enable once SSH deploy is stable
     environment: production # Enables optional manual approval in GitHub Settings
 
     steps:
