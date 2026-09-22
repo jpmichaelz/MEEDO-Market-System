@@ -150,7 +150,7 @@ export default function Step3ReviewDownload({
                                 type="button"
                                 onClick={() => handleDownload('pdf')}
                                 disabled={isPrinting}
-                                className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2.5 text-xs sm:text-sm transition-all shadow-2xs disabled:opacity-50 min-h-[44px]"
+                                className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold px-4 py-2.5 text-xs sm:text-sm transition-all duration-150 shadow-2xs hover:shadow-md disabled:opacity-50 min-h-[44px] cursor-pointer"
                             >
                                 <FileText className="h-4 w-4" />
                                 <span>
@@ -164,7 +164,7 @@ export default function Step3ReviewDownload({
                                 type="button"
                                 onClick={() => handleDownload('docx')}
                                 disabled={isPrinting}
-                                className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold px-4 py-2.5 text-xs sm:text-sm transition-all shadow-2xs disabled:opacity-50 min-h-[44px]"
+                                className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-slate-800 hover:bg-slate-900 active:scale-[0.99] text-white font-semibold px-4 py-2.5 text-xs sm:text-sm transition-all duration-150 shadow-2xs hover:shadow-md disabled:opacity-50 min-h-[44px] cursor-pointer"
                             >
                                 <FileCode className="h-4 w-4" />
                                 <span>

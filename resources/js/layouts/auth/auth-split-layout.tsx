@@ -6,11 +6,11 @@ import type { AuthLayoutProps } from '@/types';
 export default function AuthSplitLayout({ children, title }: AuthLayoutProps) {
     return (
         <main className="flex min-h-[100dvh] flex-col lg:flex-row overflow-x-hidden relative">
-            {/* Top-Left Back Button with Bluish Background */}
+            {/* Top-Left Back Button with Smooth Hover Transition */}
             <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-20 animate-in fade-in duration-200">
                 <Link
                     href={home()}
-                    className="group inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-3 py-1.5 text-xs font-medium shadow-md shadow-blue-600/25 hover:shadow-lg hover:shadow-blue-600/35 active:scale-95 transition-all duration-200 cursor-pointer"
+                    className="group inline-flex items-center gap-1.5 rounded-full bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-white px-3.5 py-1.5 text-xs font-semibold shadow-xs hover:shadow-md active:scale-95 transition-all duration-200 cursor-pointer"
                 >
                     <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-1" />
                     <span>Back to Home</span>

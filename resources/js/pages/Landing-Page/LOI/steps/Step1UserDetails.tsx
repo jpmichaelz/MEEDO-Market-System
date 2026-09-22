@@ -66,7 +66,7 @@ export default function Step1UserDetails({
                         placeholder="e.g., Juan Dela Cruz"
                         value={data.recipient}
                         onChange={(e) => setData('recipient', e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-blue-600 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-all font-medium min-h-[44px]"
+                        className="w-full rounded-lg border border-slate-300 hover:border-slate-400 bg-slate-50/50 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-blue-600 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-all font-medium min-h-[44px]"
                     />
                 </div>
 
@@ -82,7 +82,7 @@ export default function Step1UserDetails({
                         <button
                             type="button"
                             onClick={() => setUsePsgc(!usePsgc)}
-                            className="inline-flex items-center text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline transition-colors py-1"
+                            className="inline-flex items-center text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline transition-colors py-1 cursor-pointer"
                         >
                             {usePsgc
                                 ? '✍️ Type address manually'
@@ -106,7 +106,7 @@ export default function Step1UserDetails({
                                             setSelectedBarangay('');
                                         }}
                                         disabled={isLoadingLocations || !cities.length}
-                                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base sm:text-sm text-slate-900 font-medium shadow-2xs focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 disabled:opacity-50 min-h-[44px]"
+                                        className="w-full rounded-lg border border-slate-300 hover:border-slate-400 bg-white px-3 py-2.5 text-base sm:text-sm text-slate-900 font-medium shadow-2xs focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 disabled:opacity-50 min-h-[44px] transition-colors"
                                     >
                                         {cities.map((c) => (
                                             <option key={c.code} value={c.code}>
@@ -125,7 +125,7 @@ export default function Step1UserDetails({
                                         value={selectedBarangay}
                                         onChange={(e) => setSelectedBarangay(e.target.value)}
                                         disabled={isLoadingLocations || !barangays.length}
-                                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base sm:text-sm text-slate-900 font-medium shadow-2xs focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 disabled:opacity-50 min-h-[44px]"
+                                        className="w-full rounded-lg border border-slate-300 hover:border-slate-400 bg-white px-3 py-2.5 text-base sm:text-sm text-slate-900 font-medium shadow-2xs focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 disabled:opacity-50 min-h-[44px] transition-colors"
                                     >
                                         <option value="">Select Barangay</option>
                                         {barangays.map((b) => (
@@ -152,7 +152,7 @@ export default function Step1UserDetails({
                                     placeholder="e.g., Zone 4, Purok 2"
                                     value={streetDetail}
                                     onChange={(e) => setStreetDetail(e.target.value)}
-                                    className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 font-medium min-h-[44px]"
+                                    className="w-full rounded-lg border border-slate-300 hover:border-slate-400 bg-white px-3.5 py-2.5 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 font-medium min-h-[44px] transition-colors"
                                 />
                             </div>
 
@@ -185,7 +185,7 @@ export default function Step1UserDetails({
                                 placeholder="e.g., Zone 4, Brgy. Poblacion, Balingasag, Misamis Oriental"
                                 value={data.address}
                                 onChange={(e) => setData('address', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 transition-all font-medium"
+                                className="w-full rounded-lg border border-slate-300 hover:border-slate-400 bg-white px-3.5 py-2.5 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 transition-all font-medium"
                             />
                         </div>
                     )}

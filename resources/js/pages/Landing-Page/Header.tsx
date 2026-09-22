@@ -128,14 +128,10 @@ export default function Header() {
                 {/* Logo */}
                 <Link
                     href={home().url}
-                    className="flex items-center transition-all duration-300"
+                    className="flex items-center transition-all duration-300 py-1"
                     onClick={() => setIsOpen(false)}
                 >
-                    <div
-                        className={`transition-all duration-300 origin-left flex flex-col items-start ${
-                            scrolled ? 'scale-85 sm:scale-90' : 'scale-90 sm:scale-95'
-                        }`}
-                    >
+                    <div className="transition-all duration-300 origin-left flex items-center">
                         <SystemLogo scrolled={scrolled} />
                     </div>
                 </Link>

@@ -684,44 +684,44 @@ export function getPaymentStatusBannerTheme(
     switch (normalizePaymentStatus(status)) {
         case 'advance':
             return {
-                bg: 'bg-indigo-50 dark:bg-indigo-950/40',
-                border: 'border-indigo-200/80 dark:border-indigo-800/60',
+                bg: 'bg-indigo-100/90 dark:bg-indigo-950/60',
+                border: 'border-indigo-300 dark:border-indigo-700/80',
             };
         case 'upcoming':
             return {
-                bg: 'bg-sky-50 dark:bg-sky-950/40',
-                border: 'border-sky-200/80 dark:border-sky-800/60',
+                bg: 'bg-sky-100/90 dark:bg-sky-950/60',
+                border: 'border-sky-300 dark:border-sky-700/80',
             };
         case 'due_soon':
             return {
-                bg: 'bg-amber-50 dark:bg-amber-950/40',
-                border: 'border-amber-200/80 dark:border-amber-800/60',
+                bg: 'bg-amber-100/90 dark:bg-amber-950/60',
+                border: 'border-amber-300 dark:border-amber-700/80',
             };
         case 'completed':
             return {
-                bg: 'bg-emerald-50 dark:bg-emerald-950/40',
-                border: 'border-emerald-200/80 dark:border-emerald-800/60',
+                bg: 'bg-emerald-100/90 dark:bg-emerald-950/60',
+                border: 'border-emerald-300 dark:border-emerald-700/80',
             };
         case 'partial':
             return {
-                bg: 'bg-amber-50 dark:bg-amber-950/40',
-                border: 'border-amber-200/80 dark:border-amber-800/60',
+                bg: 'bg-amber-100/90 dark:bg-amber-950/60',
+                border: 'border-amber-300 dark:border-amber-700/80',
             };
         case 'overdue':
             return {
-                bg: 'bg-rose-50 dark:bg-rose-950/40',
-                border: 'border-rose-200/80 dark:border-rose-800/60',
+                bg: 'bg-rose-100/90 dark:bg-rose-950/60',
+                border: 'border-rose-300 dark:border-rose-700/80',
             };
         case 'voided':
             return {
-                bg: 'bg-rose-50 dark:bg-rose-950/40',
-                border: 'border-rose-200/80 dark:border-rose-800/60',
+                bg: 'bg-rose-100/90 dark:bg-rose-950/60',
+                border: 'border-rose-300 dark:border-rose-700/80',
             };
         case 'pending':
         default:
             return {
-                bg: 'bg-yellow-50 dark:bg-yellow-950/40',
-                border: 'border-yellow-200/80 dark:border-yellow-800/60',
+                bg: 'bg-yellow-100/90 dark:bg-yellow-950/60',
+                border: 'border-yellow-300 dark:border-yellow-700/80',
             };
     }
 }

@@ -43,24 +43,21 @@ export default function StallUtilization({
                 </span>
             </div>
 
-            <div className="relative h-36 md:h-40">
+            <div className="relative h-44 md:h-48">
                 <Suspense
                     fallback={
                         <div className="w-full h-full flex items-center justify-center">
-                            <div className="size-24 rounded-full border-4 border-slate-200 dark:border-slate-800 border-t-blue-500 animate-spin" />
+                            <div className="size-28 rounded-full border-4 border-slate-200 dark:border-slate-800 border-t-blue-500 animate-spin" />
                         </div>
                     }
                 >
                     <StallUtilizationChart data={stallUtilizationData} />
                 </Suspense>
 
-                {/* CENTER LABEL */}
-                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                    <p className="text-base md:text-lg font-bold text-gray-900 dark:text-white leading-none">
+                {/* CENTER PERCENTAGE NUMBER (WITHOUT 'Occupied' TEXT) */}
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <p className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white leading-none tracking-tight">
                         {occupancyPercentage}%
-                    </p>
-                    <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">
-                        Occupied
                     </p>
                 </div>
             </div>

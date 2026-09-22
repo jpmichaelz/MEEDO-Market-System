@@ -139,9 +139,9 @@ export default function RegisterAccount({
                                 tabIndex={1}
                                 autoComplete="username"
                                 placeholder="Choose a username"
-                                className={`h-9 sm:h-9 text-base sm:text-sm pl-10 border-blue-200 focus:border-blue-400 w-full min-h-[38px] ${
+                                className={`h-9 sm:h-9 text-base sm:text-sm pl-10 border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500 w-full min-h-[38px] transition-colors ${
                                     hasError('username')
-                                        ? 'border-red-500 focus:border-red-500'
+                                        ? 'border-red-500 focus:border-red-500 hover:border-red-500'
                                         : ''
                                 }`}
                             />
@@ -179,9 +179,9 @@ export default function RegisterAccount({
                                     tabIndex={2}
                                     autoComplete="new-password"
                                     placeholder="Create strong password"
-                                    className={`h-9 sm:h-9 text-base sm:text-sm pr-9 pl-10 border-blue-200 focus:border-blue-400 w-full min-h-[38px] ${
+                                    className={`h-9 sm:h-9 text-base sm:text-sm pr-9 pl-10 border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500 w-full min-h-[38px] transition-colors ${
                                         hasError('password')
-                                            ? 'border-red-500 focus:border-red-500'
+                                            ? 'border-red-500 focus:border-red-500 hover:border-red-500'
                                             : ''
                                     }`}
                                 />
@@ -192,7 +192,7 @@ export default function RegisterAccount({
                                         setShowPassword(newValue);
                                         setShowConfirmPassword(newValue);
                                     }}
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer z-10 p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer z-10 p-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                                     tabIndex={-1}
                                     aria-label={
                                         showPassword
@@ -243,9 +243,9 @@ export default function RegisterAccount({
                                     tabIndex={3}
                                     autoComplete="new-password"
                                     placeholder="Confirm password"
-                                    className={`h-9 sm:h-9 text-base sm:text-sm pr-9 pl-10 border-blue-200 focus:border-blue-400 w-full min-h-[38px] ${
+                                    className={`h-9 sm:h-9 text-base sm:text-sm pr-9 pl-10 border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500 w-full min-h-[38px] transition-colors ${
                                         hasError('password_confirmation')
-                                            ? 'border-red-500 focus:border-red-500'
+                                            ? 'border-red-500 focus:border-red-500 hover:border-red-500'
                                             : ''
                                     }`}
                                 />
@@ -256,7 +256,7 @@ export default function RegisterAccount({
                                         setShowPassword(newValue);
                                         setShowConfirmPassword(newValue);
                                     }}
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer z-10 p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer z-10 p-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                                     tabIndex={-1}
                                     aria-label={
                                         showConfirmPassword
@@ -318,7 +318,7 @@ export default function RegisterAccount({
                     type="button"
                     onClick={prevStep}
                     variant="outline"
-                    className="w-full rounded-lg border border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800 h-9.5 sm:h-9.5 min-h-[38px] text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                    className="w-full rounded-lg border border-slate-300 hover:border-slate-400 hover:bg-slate-100 dark:border-slate-700 dark:hover:border-slate-600 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 h-9.5 sm:h-9.5 min-h-[38px] text-xs sm:text-sm font-semibold cursor-pointer active:scale-[0.99] transition-all duration-150"
                     tabIndex={4}
                 >
                     <ArrowLeftFromLine className="mr-1.5 h-4 w-4" />
@@ -326,7 +326,7 @@ export default function RegisterAccount({
                 </Button>
                 <Button
                     type="submit"
-                    className={`w-full rounded-lg h-9.5 sm:h-9.5 min-h-[38px] text-xs sm:text-sm font-semibold shadow-xs transition-colors ${
+                    className={`w-full rounded-lg h-9.5 sm:h-9.5 min-h-[38px] text-xs sm:text-sm font-semibold shadow-xs hover:shadow-md active:scale-[0.99] transition-all duration-150 ${
                         lockoutSeconds > 0
                             ? 'bg-red-600 text-white cursor-not-allowed hover:bg-red-600'
                             : 'bg-blue-600 text-white hover:bg-blue-700 cursor-pointer'

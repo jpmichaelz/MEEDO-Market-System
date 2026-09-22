@@ -104,10 +104,10 @@ export default function RegisterContact({
                             tabIndex={1}
                             autoComplete="email"
                             placeholder="email@example.com"
-                            className={`h-9 sm:h-9 text-base sm:text-sm border pl-10 pr-3 w-full rounded-md focus:outline-none focus:ring-1 focus:ring-blue-400 dark:bg-[#0F111A] dark:text-white min-h-[38px] ${
+                            className={`h-9 sm:h-9 text-base sm:text-sm border pl-10 pr-3 w-full rounded-md focus:outline-none focus:ring-1 focus:ring-blue-400 dark:bg-[#0F111A] dark:text-white min-h-[38px] transition-colors ${
                                 hasError('email')
                                     ? 'border-red-500 focus:border-red-500 focus:ring-red-500'
-                                    : 'border-blue-200 dark:border-gray-700 focus:border-blue-400'
+                                    : 'border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500'
                             }`}
                         />
                     </div>
@@ -139,10 +139,10 @@ export default function RegisterContact({
                             value={phone}
                             onChange={handlePhoneChange}
                             placeholder="0912-345-6789"
-                            className={`h-9 sm:h-9 text-base sm:text-sm border pl-10 w-full rounded-md focus:outline-none focus:ring-1 min-h-[38px] ${
+                            className={`h-9 sm:h-9 text-base sm:text-sm border pl-10 w-full rounded-md focus:outline-none focus:ring-1 min-h-[38px] transition-colors ${
                                 hasError('phone')
                                     ? 'border-red-500 focus:ring-red-500'
-                                    : 'border-blue-200 dark:border-gray-700 focus:border-blue-400'
+                                    : 'border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500'
                             }`}
                             required
                             tabIndex={2}
@@ -220,7 +220,7 @@ export default function RegisterContact({
                     type="button"
                     onClick={prevStep}
                     variant="outline"
-                    className="w-full rounded-lg border border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800 h-9.5 sm:h-9.5 min-h-[38px] text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                    className="w-full rounded-lg border border-slate-300 hover:border-slate-400 hover:bg-slate-100 dark:border-slate-700 dark:hover:border-slate-600 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 h-9.5 sm:h-9.5 min-h-[38px] text-xs sm:text-sm font-semibold cursor-pointer active:scale-[0.99] transition-all duration-150"
                     tabIndex={7}
                 >
                     <ArrowLeftFromLine className="mr-1.5 h-4 w-4" />
@@ -229,7 +229,7 @@ export default function RegisterContact({
                 <Button
                     type="button"
                     onClick={nextStep}
-                    className="w-full rounded-lg bg-blue-600 text-white hover:bg-blue-700 h-9.5 sm:h-9.5 min-h-[38px] text-xs sm:text-sm font-semibold cursor-pointer shadow-xs transition-colors"
+                    className="w-full rounded-lg bg-blue-600 text-white hover:bg-blue-700 active:scale-[0.99] h-9.5 sm:h-9.5 min-h-[38px] text-xs sm:text-sm font-semibold cursor-pointer shadow-xs hover:shadow-md transition-all duration-150"
                     tabIndex={8}
                 >
                     <span>Next Step</span>

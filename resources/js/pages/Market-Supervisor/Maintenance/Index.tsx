@@ -399,26 +399,33 @@ function SupervisorMaintenanceIndex({ tickets, counts, staffList }: Props) {
                                     }));
                                     setCurrentPage(1);
                                 }}
-                                className={`group relative flex flex-col justify-between p-2.5 sm:p-3 rounded-xl border transition-all duration-200 text-left cursor-pointer ${
+                                className={`group relative flex flex-col justify-between p-2.5 sm:p-3 rounded-xl border-2 transition-all duration-200 text-left cursor-pointer ${
                                     filters.status === 'all' &&
                                     filters.priority !== 'urgent'
-                                        ? 'bg-blue-100/70 dark:bg-blue-950/50 border-blue-600 ring-2 ring-blue-500/30 dark:border-blue-400'
-                                        : 'bg-blue-50/60 hover:bg-blue-100/60 dark:bg-blue-950/30 dark:hover:bg-blue-900/40 border-blue-200/80 dark:border-blue-800/60'
+                                        ? 'bg-blue-300/40 dark:bg-blue-900/50 border-blue-600 ring-2 ring-blue-500/30 dark:border-blue-400'
+                                        : 'bg-blue-300/20 hover:bg-blue-300/35 dark:bg-blue-950/40 dark:hover:bg-blue-900/40 border-blue-300/70 dark:border-blue-700/60'
                                 }`}
                             >
                                 <div className="flex items-center justify-between gap-1">
-                                    <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-800 dark:text-blue-300 truncate">
+                                    <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-900 dark:text-blue-300 truncate">
                                         Total Tickets
                                     </span>
-                                    <div className="p-1.5 rounded-lg bg-white/80 dark:bg-slate-900/80 text-blue-700 dark:text-blue-300 shadow-xs shrink-0">
+                                    <div className="p-1 rounded-md bg-white/80 dark:bg-slate-900/80 text-blue-700 dark:text-blue-300 shadow-xs shrink-0">
                                         <Layers className="w-3.5 h-3.5" />
                                     </div>
                                 </div>
-                                <div className="mt-2 flex items-baseline justify-between gap-1">
-                                    <span className="text-xl sm:text-2xl font-extrabold tracking-tight text-blue-900 dark:text-blue-200">
+                                <div className="mt-1 flex items-baseline justify-between gap-1">
+                                    <span className="text-base sm:text-lg font-bold tracking-tight text-blue-950 dark:text-blue-200">
                                         {counts.total}
                                     </span>
-                                    <span className="text-[10px] font-semibold text-blue-700 dark:text-blue-300 bg-white/70 dark:bg-slate-900/60 px-2 py-0.5 rounded-full border border-blue-200 dark:border-blue-800">
+                                    <span
+                                        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-semibold border truncate ${
+                                            filters.status === 'all' &&
+                                            filters.priority !== 'urgent'
+                                                ? 'bg-blue-600 text-white border-blue-600 dark:bg-blue-500 shadow-xs'
+                                                : 'text-blue-800 dark:text-blue-300 bg-white/75 dark:bg-slate-900/60 border-blue-200 dark:border-blue-800'
+                                        }`}
+                                    >
                                         All logs
                                     </span>
                                 </div>
@@ -435,29 +442,29 @@ function SupervisorMaintenanceIndex({ tickets, counts, staffList }: Props) {
                                             : 'pending',
                                     );
                                 }}
-                                className={`group relative flex flex-col justify-between p-2.5 sm:p-3 rounded-xl border transition-all duration-200 text-left cursor-pointer ${
+                                className={`group relative flex flex-col justify-between p-2.5 sm:p-3 rounded-xl border-2 transition-all duration-200 text-left cursor-pointer ${
                                     filters.status === 'pending'
-                                        ? 'bg-amber-100/70 dark:bg-amber-950/50 border-amber-600 ring-2 ring-amber-500/30 dark:border-amber-400'
-                                        : 'bg-amber-50/60 hover:bg-amber-100/60 dark:bg-amber-950/30 dark:hover:bg-amber-900/40 border-amber-200/80 dark:border-amber-800/60'
+                                        ? 'bg-amber-300/40 dark:bg-amber-900/50 border-amber-600 ring-2 ring-amber-500/30 dark:border-amber-400'
+                                        : 'bg-amber-300/20 hover:bg-amber-300/35 dark:bg-amber-950/40 dark:hover:bg-amber-900/40 border-amber-300/70 dark:border-amber-700/60'
                                 }`}
                             >
                                 <div className="flex items-center justify-between gap-1">
-                                    <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 truncate">
+                                    <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300 truncate">
                                         Pending Review
                                     </span>
-                                    <div className="p-1.5 rounded-lg bg-white/80 dark:bg-slate-900/80 text-amber-700 dark:text-amber-300 shadow-xs shrink-0">
+                                    <div className="p-1 rounded-md bg-white/80 dark:bg-slate-900/80 text-amber-700 dark:text-amber-300 shadow-xs shrink-0">
                                         <Clock className="w-3.5 h-3.5" />
                                     </div>
                                 </div>
-                                <div className="mt-2 flex items-baseline justify-between gap-1">
-                                    <span className="text-xl sm:text-2xl font-extrabold tracking-tight text-amber-900 dark:text-amber-200">
+                                <div className="mt-1 flex items-baseline justify-between gap-1">
+                                    <span className="text-base sm:text-lg font-bold tracking-tight text-amber-950 dark:text-amber-200">
                                         {counts.pending}
                                     </span>
                                     <span
-                                        className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
-                                            counts.pending > 0
-                                                ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
-                                                : 'bg-white/70 dark:bg-slate-900/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+                                        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-semibold border truncate ${
+                                            filters.status === 'pending'
+                                                ? 'bg-amber-600 text-white border-amber-600 dark:bg-amber-500 shadow-xs'
+                                                : 'text-amber-800 dark:text-amber-300 bg-white/75 dark:bg-slate-900/60 border-amber-200 dark:border-amber-800'
                                         }`}
                                     >
                                         {counts.pending > 0 && (
@@ -484,25 +491,31 @@ function SupervisorMaintenanceIndex({ tickets, counts, staffList }: Props) {
                                             : 'in_progress',
                                     );
                                 }}
-                                className={`group relative flex flex-col justify-between p-2.5 sm:p-3 rounded-xl border transition-all duration-200 text-left cursor-pointer ${
+                                className={`group relative flex flex-col justify-between p-2.5 sm:p-3 rounded-xl border-2 transition-all duration-200 text-left cursor-pointer ${
                                     filters.status === 'in_progress'
-                                        ? 'bg-blue-100/70 dark:bg-blue-950/50 border-blue-600 ring-2 ring-blue-500/30 dark:border-blue-400'
-                                        : 'bg-blue-50/60 hover:bg-blue-100/60 dark:bg-blue-950/30 dark:hover:bg-blue-900/40 border-blue-200/80 dark:border-blue-800/60'
+                                        ? 'bg-blue-300/40 dark:bg-blue-900/50 border-blue-600 ring-2 ring-blue-500/30 dark:border-blue-400'
+                                        : 'bg-blue-300/20 hover:bg-blue-300/35 dark:bg-blue-950/40 dark:hover:bg-blue-900/40 border-blue-300/70 dark:border-blue-700/60'
                                 }`}
                             >
                                 <div className="flex items-center justify-between gap-1">
-                                    <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-800 dark:text-blue-300 truncate">
+                                    <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-900 dark:text-blue-300 truncate">
                                         In Progress
                                     </span>
-                                    <div className="p-1.5 rounded-lg bg-white/80 dark:bg-slate-900/80 text-blue-700 dark:text-blue-300 shadow-xs shrink-0">
+                                    <div className="p-1 rounded-md bg-white/80 dark:bg-slate-900/80 text-blue-700 dark:text-blue-300 shadow-xs shrink-0">
                                         <Wrench className="w-3.5 h-3.5" />
                                     </div>
                                 </div>
-                                <div className="mt-2 flex items-baseline justify-between gap-1">
-                                    <span className="text-xl sm:text-2xl font-extrabold tracking-tight text-blue-900 dark:text-blue-200">
+                                <div className="mt-1 flex items-baseline justify-between gap-1">
+                                    <span className="text-base sm:text-lg font-bold tracking-tight text-blue-950 dark:text-blue-200">
                                         {counts.in_progress}
                                     </span>
-                                    <span className="text-[10px] font-semibold text-blue-700 dark:text-blue-300 bg-white/70 dark:bg-slate-900/60 px-2 py-0.5 rounded-full border border-blue-200 dark:border-blue-800">
+                                    <span
+                                        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-semibold border truncate ${
+                                            filters.status === 'in_progress'
+                                                ? 'bg-blue-600 text-white border-blue-600 dark:bg-blue-500 shadow-xs'
+                                                : 'text-blue-800 dark:text-blue-300 bg-white/75 dark:bg-slate-900/60 border-blue-200 dark:border-blue-800'
+                                        }`}
+                                    >
                                         Active repair
                                     </span>
                                 </div>
@@ -519,25 +532,31 @@ function SupervisorMaintenanceIndex({ tickets, counts, staffList }: Props) {
                                             : 'resolved',
                                     );
                                 }}
-                                className={`group relative flex flex-col justify-between p-2.5 sm:p-3 rounded-xl border transition-all duration-200 text-left cursor-pointer ${
+                                className={`group relative flex flex-col justify-between p-2.5 sm:p-3 rounded-xl border-2 transition-all duration-200 text-left cursor-pointer ${
                                     filters.status === 'resolved'
-                                        ? 'bg-emerald-100/70 dark:bg-emerald-950/50 border-emerald-600 ring-2 ring-emerald-500/30 dark:border-emerald-400'
-                                        : 'bg-emerald-50/60 hover:bg-emerald-100/60 dark:bg-emerald-950/30 dark:hover:bg-emerald-900/40 border-emerald-200/80 dark:border-emerald-800/60'
+                                        ? 'bg-emerald-300/40 dark:bg-emerald-900/50 border-emerald-600 ring-2 ring-emerald-500/30 dark:border-emerald-400'
+                                        : 'bg-emerald-300/20 hover:bg-emerald-300/35 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/40 border-emerald-300/70 dark:border-emerald-700/60'
                                 }`}
                             >
                                 <div className="flex items-center justify-between gap-1">
-                                    <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 truncate">
+                                    <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-900 dark:text-emerald-300 truncate">
                                         Resolved
                                     </span>
-                                    <div className="p-1.5 rounded-lg bg-white/80 dark:bg-slate-900/80 text-emerald-700 dark:text-emerald-300 shadow-xs shrink-0">
+                                    <div className="p-1 rounded-md bg-white/80 dark:bg-slate-900/80 text-emerald-700 dark:text-emerald-300 shadow-xs shrink-0">
                                         <CheckCircle2 className="w-3.5 h-3.5" />
                                     </div>
                                 </div>
-                                <div className="mt-2 flex items-baseline justify-between gap-1">
-                                    <span className="text-xl sm:text-2xl font-extrabold tracking-tight text-emerald-900 dark:text-emerald-200">
+                                <div className="mt-1 flex items-baseline justify-between gap-1">
+                                    <span className="text-base sm:text-lg font-bold tracking-tight text-emerald-950 dark:text-emerald-200">
                                         {counts.resolved}
                                     </span>
-                                    <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 bg-white/70 dark:bg-slate-900/60 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+                                    <span
+                                        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-semibold border truncate ${
+                                            filters.status === 'resolved'
+                                                ? 'bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 shadow-xs'
+                                                : 'text-emerald-800 dark:text-emerald-300 bg-white/75 dark:bg-slate-900/60 border-emerald-200 dark:border-emerald-800'
+                                        }`}
+                                    >
                                         Completed
                                     </span>
                                 </div>
@@ -554,29 +573,31 @@ function SupervisorMaintenanceIndex({ tickets, counts, staffList }: Props) {
                                             : 'urgent',
                                     )
                                 }
-                                className={`group relative flex flex-col justify-between p-2.5 sm:p-3 rounded-xl border transition-all duration-200 text-left cursor-pointer col-span-2 sm:col-span-1 ${
+                                className={`group relative flex flex-col justify-between p-2.5 sm:p-3 rounded-xl border-2 transition-all duration-200 text-left cursor-pointer col-span-2 sm:col-span-1 ${
                                     filters.priority === 'urgent'
-                                        ? 'bg-rose-100/70 dark:bg-rose-950/50 border-rose-600 ring-2 ring-rose-500/30 dark:border-rose-400'
-                                        : 'bg-rose-50/60 hover:bg-rose-100/60 dark:bg-rose-950/30 dark:hover:bg-rose-900/40 border-rose-200/80 dark:border-rose-800/60'
+                                        ? 'bg-rose-300/40 dark:bg-rose-900/50 border-rose-600 ring-2 ring-rose-500/30 dark:border-rose-400'
+                                        : 'bg-rose-300/20 hover:bg-rose-300/35 dark:bg-rose-950/40 dark:hover:bg-rose-900/40 border-rose-300/70 dark:border-rose-700/60'
                                 }`}
                             >
                                 <div className="flex items-center justify-between gap-1">
-                                    <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-800 dark:text-rose-300 truncate">
+                                    <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-900 dark:text-rose-300 truncate">
                                         Urgent
                                     </span>
-                                    <div className="p-1.5 rounded-lg bg-white/80 dark:bg-slate-900/80 text-rose-700 dark:text-rose-300 shadow-xs shrink-0">
+                                    <div className="p-1 rounded-md bg-white/80 dark:bg-slate-900/80 text-rose-700 dark:text-rose-300 shadow-xs shrink-0">
                                         <ShieldAlert className="w-3.5 h-3.5" />
                                     </div>
                                 </div>
-                                <div className="mt-2 flex items-baseline justify-between gap-1">
-                                    <span className="text-xl sm:text-2xl font-extrabold tracking-tight text-rose-900 dark:text-rose-200">
+                                <div className="mt-1 flex items-baseline justify-between gap-1">
+                                    <span className="text-base sm:text-lg font-bold tracking-tight text-rose-950 dark:text-rose-200">
                                         {counts.urgent ?? 0}
                                     </span>
                                     <span
-                                        className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
-                                            (counts.urgent ?? 0) > 0
-                                                ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
-                                                : 'bg-white/70 dark:bg-slate-900/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'
+                                        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-semibold border truncate ${
+                                            filters.priority === 'urgent'
+                                                ? 'bg-rose-600 text-white border-rose-600 dark:bg-rose-500 shadow-xs'
+                                                : (counts.urgent ?? 0) > 0
+                                                  ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                                                  : 'text-rose-800 dark:text-rose-300 bg-white/75 dark:bg-slate-900/60 border-rose-200 dark:border-rose-800'
                                         }`}
                                     >
                                         {(counts.urgent ?? 0) > 0

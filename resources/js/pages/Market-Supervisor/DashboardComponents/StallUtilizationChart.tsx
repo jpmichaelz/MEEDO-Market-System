@@ -39,8 +39,8 @@ export default function StallUtilizationChart({
                     dataKey="value"
                     cx="50%"
                     cy="50%"
-                    innerRadius={36}
-                    outerRadius={54}
+                    innerRadius={52}
+                    outerRadius={76}
                     paddingAngle={3}
                     stroke="none"
                 >

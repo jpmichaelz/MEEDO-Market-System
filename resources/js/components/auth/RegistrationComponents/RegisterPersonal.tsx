@@ -96,9 +96,9 @@ export default function RegisterPersonal({
                                     tabIndex={1}
                                     autoComplete="first_name"
                                     placeholder="Enter first name"
-                                    className={`h-9 sm:h-9 text-base sm:text-sm border-blue-200 focus:border-blue-400 pl-10 pr-3 w-full min-h-[38px] ${
+                                    className={`h-9 sm:h-9 text-base sm:text-sm border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500 pl-10 pr-3 w-full min-h-[38px] transition-colors ${
                                         hasError('first_name')
-                                            ? 'border-red-500 focus:border-red-500'
+                                            ? 'border-red-500 focus:border-red-500 hover:border-red-500'
                                             : ''
                                     }`}
                                 />
@@ -153,9 +153,9 @@ export default function RegisterPersonal({
                                     tabIndex={2}
                                     autoComplete="additional-name"
                                     placeholder="A."
-                                    className={`h-9 sm:h-9 text-center font-normal uppercase tracking-wider text-base sm:text-sm border-blue-200 focus:border-blue-400 px-2 w-full min-h-[38px] ${
+                                    className={`h-9 sm:h-9 text-center font-normal uppercase tracking-wider text-base sm:text-sm border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500 px-2 w-full min-h-[38px] transition-colors ${
                                         hasError('middle_name')
-                                            ? 'border-red-500 focus:border-red-500'
+                                            ? 'border-red-500 focus:border-red-500 hover:border-red-500'
                                             : ''
                                     }`}
                                 />
@@ -193,9 +193,9 @@ export default function RegisterPersonal({
                                     tabIndex={3}
                                     autoComplete="last_name"
                                     placeholder="Enter last name"
-                                    className={`h-9 sm:h-9 text-base sm:text-sm border-blue-200 focus:border-blue-400 pl-10 pr-3 w-full min-h-[38px] ${
+                                    className={`h-9 sm:h-9 text-base sm:text-sm border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500 pl-10 pr-3 w-full min-h-[38px] transition-colors ${
                                         hasError('last_name')
-                                            ? 'border-red-500 focus:border-red-500'
+                                            ? 'border-red-500 focus:border-red-500 hover:border-red-500'
                                             : ''
                                     }`}
                                 />
@@ -257,9 +257,9 @@ export default function RegisterPersonal({
                                         )
                                     }
                                     required
-                                    className={`h-9 sm:h-9 text-base sm:text-sm border-blue-200 focus:border-blue-400 pl-10 pr-9 w-full min-h-[38px] bg-white dark:bg-[#0F111A] text-slate-900 dark:text-white [color-scheme:light] dark:[color-scheme:dark] transition-colors ${
+                                    className={`h-9 sm:h-9 text-base sm:text-sm border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500 pl-10 pr-9 w-full min-h-[38px] bg-white dark:bg-[#0F111A] text-slate-900 dark:text-white [color-scheme:light] dark:[color-scheme:dark] transition-colors ${
                                         hasError('birthdate')
-                                            ? 'border-red-500 focus:border-red-500'
+                                            ? 'border-red-500 focus:border-red-500 hover:border-red-500'
                                             : ''
                                     }`}
                                 />
@@ -325,9 +325,9 @@ export default function RegisterPersonal({
                                         handleInputChange('sex', e.target.value)
                                     }
                                     required
-                                    className={`h-9 sm:h-9 text-base sm:text-sm border border-blue-200 focus:border-blue-400 pl-10 pr-3 w-full rounded-md bg-white dark:bg-[#0F111A] dark:text-white min-h-[38px] ${
+                                    className={`h-9 sm:h-9 text-base sm:text-sm border border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500 pl-10 pr-3 w-full rounded-md bg-white dark:bg-[#0F111A] dark:text-white min-h-[38px] transition-colors ${
                                         hasError('sex')
-                                            ? 'border-red-500 focus:border-red-500'
+                                            ? 'border-red-500 focus:border-red-500 hover:border-red-500'
                                             : ''
                                     }`}
                                 >
@@ -365,9 +365,9 @@ export default function RegisterPersonal({
                             }
                             required
                             placeholder="e.g. Fish Vendor, Meat Vendor, Retailer"
-                            className={`h-9 sm:h-9 text-base sm:text-sm border-blue-200 focus:border-blue-400 pl-10 min-h-[38px] ${
+                            className={`h-9 sm:h-9 text-base sm:text-sm border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500 pl-10 min-h-[38px] transition-colors ${
                                 hasError('occupation')
-                                    ? 'border-red-500 focus:border-red-500'
+                                    ? 'border-red-500 focus:border-red-500 hover:border-red-500'
                                     : ''
                             }`}
                         />
@@ -383,7 +383,7 @@ export default function RegisterPersonal({
                 <Button
                     type="button"
                     onClick={nextStep}
-                    className="w-full rounded-lg bg-blue-600 text-white hover:bg-blue-700 h-9.5 sm:h-9.5 min-h-[38px] text-sm font-semibold cursor-pointer shadow-xs transition-colors"
+                    className="w-full rounded-lg bg-blue-600 text-white hover:bg-blue-700 active:scale-[0.99] h-9.5 sm:h-9.5 min-h-[38px] text-sm font-semibold cursor-pointer shadow-xs hover:shadow-md transition-all duration-150"
                     tabIndex={6}
                 >
                     <span>Next Step</span>

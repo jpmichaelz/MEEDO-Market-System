@@ -104,18 +104,18 @@ export default function RegisterLoiUpload({
                         onDragOver={handleDragOver}
                         onDrop={handleDrop}
                         onClick={() => fileInputRef.current?.click()}
-                        className={`border-2 border-dashed rounded-xl p-4 sm:p-5 text-center cursor-pointer transition-all duration-200 ${
+                        className={`group border-2 border-dashed rounded-xl p-4 sm:p-5 text-center cursor-pointer transition-all duration-200 ${
                             loiError
                                 ? 'border-red-400 bg-red-50/50 dark:bg-red-950/20'
-                                : 'border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/50 hover:border-blue-500 hover:bg-blue-50/30 dark:hover:bg-blue-950/20'
+                                : 'border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-900/50 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:border-blue-500 dark:hover:bg-blue-950/30'
                         }`}
                     >
                         <div className="flex flex-col items-center gap-1.5">
-                            <div className="p-2 bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-full">
+                            <div className="p-2 bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-full group-hover:scale-105 transition-transform duration-200">
                                 <UploadCloud className="h-5 w-5" />
                             </div>
                             <div>
-                                <p className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">
+                                <p className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                                     Tap to upload or drag & drop
                                 </p>
                                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
@@ -148,7 +148,7 @@ export default function RegisterLoiUpload({
                             variant="ghost"
                             size="sm"
                             onClick={handleRemoveFile}
-                            className="text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 shrink-0 h-7 w-7 p-0 rounded-full"
+                            className="text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 shrink-0 h-7 w-7 p-0 rounded-full cursor-pointer transition-colors"
                         >
                             <X className="h-3.5 w-3.5" />
                         </Button>
@@ -168,14 +168,14 @@ export default function RegisterLoiUpload({
                     type="button"
                     variant="outline"
                     onClick={prevStep}
-                    className="w-full rounded-lg border border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800 h-9.5 sm:h-9.5 min-h-[38px] text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                    className="w-full rounded-lg border border-slate-300 hover:border-slate-400 hover:bg-slate-100 dark:border-slate-700 dark:hover:border-slate-600 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 h-9.5 sm:h-9.5 min-h-[38px] text-xs sm:text-sm font-semibold cursor-pointer active:scale-[0.99] transition-all duration-150"
                 >
                     <ArrowLeftFromLine className="mr-1.5 h-4 w-4" /> Previous
                 </Button>
                 <Button
                     type="button"
                     onClick={nextStep}
-                    className="w-full rounded-lg bg-blue-600 text-white hover:bg-blue-700 h-9.5 sm:h-9.5 min-h-[38px] text-xs sm:text-sm font-semibold cursor-pointer shadow-xs transition-colors"
+                    className="w-full rounded-lg bg-blue-600 text-white hover:bg-blue-700 active:scale-[0.99] h-9.5 sm:h-9.5 min-h-[38px] text-xs sm:text-sm font-semibold cursor-pointer shadow-xs hover:shadow-md transition-all duration-150"
                 >
                     <span>Next Step</span>
                     <ArrowRightFromLine className="ml-1.5 h-4 w-4" />

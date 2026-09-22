@@ -58,7 +58,7 @@ export default function Step2StallSelection({
                                 setData('section', sections[0].section_name);
                             }
                         }}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base sm:text-sm font-medium text-slate-900 focus:border-blue-600 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-all min-h-[44px] shadow-2xs"
+                        className="w-full rounded-lg border border-slate-300 hover:border-slate-400 bg-white px-3.5 py-2.5 text-base sm:text-sm font-medium text-slate-900 focus:border-blue-600 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-all min-h-[44px] shadow-2xs"
                     >
                         <option value="">-- Select market location --</option>
                         {establishments.map((est) => (
@@ -87,7 +87,7 @@ export default function Step2StallSelection({
                             aria-required="true"
                             value={data.section}
                             onChange={(e) => setData('section', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base sm:text-sm font-medium text-slate-900 focus:border-blue-600 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-all min-h-[44px] shadow-2xs"
+                            className="w-full rounded-lg border border-slate-300 hover:border-slate-400 bg-white px-3.5 py-2.5 text-base sm:text-sm font-medium text-slate-900 focus:border-blue-600 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-all min-h-[44px] shadow-2xs"
                         >
                             <option value="">-- Select market section --</option>
                             {sections.map((sec) => (

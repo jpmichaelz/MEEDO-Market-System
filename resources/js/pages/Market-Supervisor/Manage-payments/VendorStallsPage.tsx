@@ -191,7 +191,9 @@ function VendorStallsPage() {
                                         Select Stall to View Payment Ledger
                                     </h2>
                                     <p className="text-xs text-blue-700 dark:text-blue-300 mt-0.5">
-                                        Choose an active rented unit below to inspect its billing schedule and payment history records
+                                        Choose an active rented unit below to
+                                        inspect its billing schedule and payment
+                                        history records
                                     </p>
                                 </div>
                             </div>

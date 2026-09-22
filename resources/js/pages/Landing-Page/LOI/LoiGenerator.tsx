@@ -216,9 +216,9 @@ export default function LoiGenerator() {
                     <Link
                         href="/"
                         prefetch
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300/80 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 shadow-2xs transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600 min-h-[38px]"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-white hover:bg-white border border-slate-300 hover:border-blue-500 text-slate-700 hover:text-blue-600 px-3.5 py-2 text-xs sm:text-sm font-semibold shadow-2xs hover:shadow-xs active:scale-95 transition-all duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600 min-h-[38px] cursor-pointer"
                     >
-                        <ArrowLeft className="h-4 w-4 text-slate-500" />
+                        <ArrowLeft className="h-4 w-4 text-slate-500 group-hover:text-blue-600" />
                         <span>Back to Home</span>
                     </Link>
 
@@ -266,11 +266,11 @@ export default function LoiGenerator() {
                                             setCurrentStep(step.id);
                                     }}
                                     disabled={!isCompleted && !isActive}
-                                    className={`flex items-center justify-center gap-1.5 py-2 px-1.5 rounded-lg border text-center transition-all ${
+                                    className={`flex items-center justify-center gap-1.5 py-2 px-1.5 rounded-lg border text-center transition-all duration-150 ${
                                         isActive
-                                            ? 'bg-blue-50 border-blue-500 text-blue-700 font-bold ring-1 ring-blue-400/30'
+                                            ? 'bg-blue-50 border-blue-500 text-blue-700 font-bold ring-1 ring-blue-400/30 shadow-2xs'
                                             : isCompleted
-                                              ? 'bg-emerald-50 border-emerald-300 text-emerald-700 font-semibold cursor-pointer'
+                                              ? 'bg-emerald-50 border-emerald-300 hover:border-emerald-400 text-emerald-700 font-semibold cursor-pointer hover:bg-emerald-100/60 active:scale-[0.99]'
                                               : 'bg-slate-50 border-slate-200 text-slate-400 opacity-60 cursor-not-allowed'
                                     }`}
                                 >
@@ -323,11 +323,11 @@ export default function LoiGenerator() {
                                                 setCurrentStep(step.id);
                                         }}
                                         disabled={!isCompleted && !isActive}
-                                        className={`relative flex items-center text-left gap-3 p-3 rounded-lg border transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                                        className={`relative flex items-center text-left gap-3 p-3 rounded-lg border transition-all duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600 ${
                                             isActive
                                                 ? 'bg-blue-50 border-blue-500 shadow-2xs ring-1 ring-blue-400/30'
                                                 : isCompleted
-                                                  ? 'bg-emerald-50 border-emerald-400 cursor-pointer hover:bg-emerald-100/50'
+                                                  ? 'bg-emerald-50/70 border-emerald-300 hover:border-emerald-500 cursor-pointer hover:bg-emerald-100/60 hover:shadow-xs active:scale-[0.99]'
                                                   : 'bg-slate-50 border-slate-200/70 opacity-60 cursor-not-allowed'
                                         }`}
                                     >
@@ -446,10 +446,10 @@ export default function LoiGenerator() {
                                 type="button"
                                 onClick={handlePrev}
                                 disabled={currentStep === 1}
-                                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600 min-h-[44px] ${
+                                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600 min-h-[44px] ${
                                     currentStep === 1
                                         ? 'opacity-30 cursor-not-allowed text-slate-400'
-                                        : 'text-slate-700 bg-white border border-slate-300 hover:bg-slate-100/80 shadow-2xs'
+                                        : 'text-slate-700 bg-white border border-slate-300 hover:border-slate-400 hover:bg-slate-100/80 shadow-2xs hover:shadow-xs active:scale-[0.99] cursor-pointer'
                                 }`}
                             >
                                 <ArrowLeft className="h-4 w-4" />
@@ -461,7 +461,7 @@ export default function LoiGenerator() {
                                     type="button"
                                     onClick={handleNext}
                                     disabled={!isStep1Valid}
-                                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 text-xs sm:text-sm font-semibold transition-all shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-40 disabled:cursor-not-allowed min-h-[44px]"
+                                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white px-5 py-2.5 text-xs sm:text-sm font-semibold transition-all duration-150 shadow-xs hover:shadow-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer min-h-[44px]"
                                 >
                                     <span>Next: Choose Stall</span>
                                     <ArrowRight className="h-4 w-4" />
@@ -471,7 +471,7 @@ export default function LoiGenerator() {
                                     type="button"
                                     onClick={handleGenerateAndDownload}
                                     disabled={!isStep2Valid || isPrinting}
-                                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 text-xs sm:text-sm font-bold transition-all shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed min-h-[44px]"
+                                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white px-5 py-2.5 text-xs sm:text-sm font-bold transition-all duration-150 shadow-xs hover:shadow-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer min-h-[44px]"
                                 >
                                     <Download className="h-4 w-4" />
                                     <span>
@@ -483,7 +483,7 @@ export default function LoiGenerator() {
                             ) : hasDownloaded ? (
                                 <Link
                                     href="/register"
-                                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 text-xs sm:text-sm font-bold transition-all shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 min-h-[44px]"
+                                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white px-5 py-2.5 text-xs sm:text-sm font-bold transition-all duration-150 shadow-xs hover:shadow-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 min-h-[44px] cursor-pointer"
                                 >
                                     <span>Proceed to Registration</span>
                                     <ArrowRight className="h-4 w-4" />
@@ -493,7 +493,7 @@ export default function LoiGenerator() {
                                     type="button"
                                     onClick={handlePrint}
                                     disabled={isPrinting}
-                                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 text-xs sm:text-sm font-bold transition-all shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:opacity-50 min-h-[44px]"
+                                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white px-5 py-2.5 text-xs sm:text-sm font-bold transition-all duration-150 shadow-xs hover:shadow-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:opacity-50 cursor-pointer min-h-[44px]"
                                 >
                                     <Download className="h-4 w-4" />
                                     <span>

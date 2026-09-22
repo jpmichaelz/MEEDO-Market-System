@@ -107,7 +107,7 @@ export default function FAQ() {
                                         setOpenIndex(open ? index : null)
                                     }
                                 >
-                                    <CollapsibleTrigger className="flex w-full items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4 text-left transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-850 cursor-pointer">
+                                    <CollapsibleTrigger className="flex w-full items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4 text-left transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/70 cursor-pointer">
                                         <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">
                                             {faq.question}
                                         </span>
