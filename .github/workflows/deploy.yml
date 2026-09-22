@@ -79,6 +79,9 @@ jobs:
             # Install PHP dependencies (production only, optimized autoloader)
             $PHP_BIN $(which composer) install --no-dev --optimize-autoloader --no-interaction --ignore-platform-reqs
 
+            # Clear ALL stale cached files before building & caching
+            $PHP_BIN artisan optimize:clear || true
+
             # Install Node deps and build frontend assets
             export NVM_DIR="/home/u951336596/.nvm"
             # Load nvm if available
@@ -98,7 +101,8 @@ jobs:
             # Run any new migrations
             $PHP_BIN artisan migrate --force
 
-            # Cache everything for production performance
+            # Cache everything fresh for production performance
+            $PHP_BIN artisan optimize:clear || true
             $PHP_BIN artisan config:cache
             $PHP_BIN artisan route:cache
             $PHP_BIN artisan view:cache
