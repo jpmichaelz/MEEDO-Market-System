@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    # needs: ci # Temporarily disabled while fixing tests
+    needs: ci
     environment: production # Enables optional manual approval in GitHub Settings
 
     steps:
@@ -58,20 +58,23 @@ jobs:
             # Put app in maintenance mode (users see a nice 503 page)
             $PHP_BIN artisan down --retry=60 || true
 
-            # Pull latest code or initialize git if missing
+            # Pull latest code or sync working tree
             GIT_REMOTE_URL="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
 
-            if [ -d ".git" ]; then
-                git remote set-url origin "$GIT_REMOTE_URL"
-                git pull origin main
-            else
+            if [ ! -d ".git" ]; then
                 echo "Git repository not found in target folder. Initializing..."
                 git init
-                git branch -m main 2>/dev/null || true
-                git remote add origin "$GIT_REMOTE_URL" || git remote set-url origin "$GIT_REMOTE_URL"
-                git fetch origin main
-                git reset --hard origin/main
+                git remote add origin "$GIT_REMOTE_URL"
+            else
+                git remote set-url origin "$GIT_REMOTE_URL"
             fi
+
+            echo "Fetching latest changes from origin..."
+            git fetch origin main
+
+            echo "Syncing local files with origin/main..."
+            git checkout -B main origin/main --force
+            git reset --hard origin/main
 
             # Install PHP dependencies (production only, optimized autoloader)
             $PHP_BIN $(which composer) install --no-dev --optimize-autoloader --no-interaction --ignore-platform-reqs
