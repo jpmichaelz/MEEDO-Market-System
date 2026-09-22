@@ -51,8 +51,16 @@ jobs:
             # Put app in maintenance mode (users see a nice 503 page)
             $PHP_BIN artisan down --retry=60 || true
 
-            # Pull latest code from main
-            git pull origin main
+            # Pull latest code or initialize git if missing
+            if [ -d ".git" ]; then
+                git pull origin main
+            else
+                echo "Git repository not found in target folder. Initializing..."
+                git init
+                git remote add origin https://github.com/Sikmasuka/MEEDO-Market-System.git || git remote set-url origin https://github.com/Sikmasuka/MEEDO-Market-System.git
+                git fetch origin main
+                git reset --hard origin/main
+            fi
 
             # Install PHP dependencies (production only, optimized autoloader)
             $PHP_BIN $(which composer) install --no-dev --optimize-autoloader --no-interaction --ignore-platform-reqs
