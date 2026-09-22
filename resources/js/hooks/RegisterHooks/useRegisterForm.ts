@@ -329,6 +329,8 @@ export function useRegisterForm() {
 
         router.post('/register', payload, {
             forceFormData: true,
+            preserveState: true,
+            preserveScroll: true,
             onFinish: () => setProcessing(false),
             onSuccess: () => {
                 setServerErrors({});
@@ -364,10 +366,10 @@ export function useRegisterForm() {
                       : 'Registration failed. Please check your information and try again.';
                 toast.error(displayMsg);
 
-                // Find the first error and navigate to the step where it belongs
+                // Find the first error and navigate directly to the step where it belongs
                 const firstErrorField = Object.keys(errors)[0];
                 if (firstErrorField) {
-                    if (['first_name', 'last_name', 'birthdate', 'sex', 'occupation'].includes(firstErrorField)) {
+                    if (['first_name', 'middle_name', 'last_name', 'birthdate', 'sex', 'occupation'].includes(firstErrorField)) {
                         setCurrentStep(1);
                     } else if (['email', 'contact_number', 'address'].includes(firstErrorField)) {
                         setCurrentStep(2);

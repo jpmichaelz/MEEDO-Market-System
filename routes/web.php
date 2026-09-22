@@ -56,6 +56,7 @@ use App\Http\Controllers\Vendor\RentalApplication\StoreRentalApplicationControll
 use App\Http\Controllers\Vendor\StallRental\RequestTerminationController;
 use App\Http\Controllers\Vendor\VendorPaymentController\PaymentHistoryController;
 use App\Models\User;
+use App\Models\Vendor;
 use App\Services\Cache\ReferenceDataCacheService;
 use App\Services\VendorQrCodeService;
 use Illuminate\Http\Request;
@@ -83,6 +84,33 @@ Route::get('/loi-wizard', function (ReferenceDataCacheService $cache) {
 })->name('public.loi-wizard');
 Route::get('/loi-wizard/download', [LetterOfIntentController::class, 'download'])->middleware('throttle:10,1')->name('public.loi-wizard.download');
 Route::redirect('/loi-generator', '/loi-wizard');
+
+// Real-time check endpoints for registration uniqueness validation
+Route::get('/check-email', function (Request $request) {
+    $email = trim((string) $request->query('email', ''));
+    if (! $email || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return response()->json(['available' => true]);
+    }
+    $exists = Vendor::where('email', $email)->exists();
+
+    return response()->json([
+        'available' => ! $exists,
+        'message' => $exists ? 'The email has already been taken.' : null,
+    ]);
+})->middleware('throttle:60,1')->name('check-email');
+
+Route::get('/check-username', function (Request $request) {
+    $username = trim((string) $request->query('username', ''));
+    if (! $username || strlen($username) < 3) {
+        return response()->json(['available' => true]);
+    }
+    $exists = User::where('username', $username)->exists();
+
+    return response()->json([
+        'available' => ! $exists,
+        'message' => $exists ? 'The username has already been taken.' : null,
+    ]);
+})->middleware('throttle:60,1')->name('check-username');
 
 // Custom Register POST route to ensure uploaded files (loi_file) are properly passed to CreateNewUser action
 Route::post('/register', function (Request $request, CreateNewUser $creator) {

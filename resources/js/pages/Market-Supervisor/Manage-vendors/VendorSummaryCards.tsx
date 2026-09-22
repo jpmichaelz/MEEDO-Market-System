@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCircle2, Users } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Users, XCircle } from 'lucide-react';
 import React from 'react';
 
 import type { vendor } from './type';
@@ -14,14 +14,17 @@ export const VendorSummaryCards: React.FC<VendorSummaryCardsProps> = ({
     activeStatusFilter,
     onSelectStatusFilter,
 }) => {
-    const totalCount = vendors.length;
-
-    const pendingCount = vendors.filter(
-        (v) => v.vendor?.approval_status === 'pending',
+    // Count vendors strictly by approval status
+    const approvedCount = vendors.filter(
+        (v) => (v.vendor?.approval_status || v.approval_status) === 'approved',
     ).length;
 
-    const approvedCount = vendors.filter(
-        (v) => v.vendor?.approval_status === 'approved',
+    const pendingCount = vendors.filter(
+        (v) => (v.vendor?.approval_status || v.approval_status) === 'pending',
+    ).length;
+
+    const rejectedCount = vendors.filter(
+        (v) => (v.vendor?.approval_status || v.approval_status) === 'rejected',
     ).length;
 
     interface CardItem {
@@ -41,23 +44,6 @@ export const VendorSummaryCards: React.FC<VendorSummaryCardsProps> = ({
     }
 
     const cards: CardItem[] = [
-        {
-            id: 'all',
-            label: 'Total Vendors',
-            count: totalCount,
-            icon: Users,
-            filterValue: '',
-            bgColor:
-                'bg-blue-100/70 hover:bg-blue-100 dark:bg-blue-950/50 dark:hover:bg-blue-900/50',
-            borderColor: 'border-blue-300/80 dark:border-blue-700/80',
-            activeBorder:
-                'border-blue-600 ring-2 ring-blue-500/30 dark:border-blue-400',
-            textColor: 'text-blue-800 dark:text-blue-300',
-            iconColor: 'text-blue-700 dark:text-blue-300',
-            activeBadge:
-                'bg-blue-600 text-white border-blue-600 dark:bg-blue-500 dark:text-white shadow-xs',
-            badgeText: 'All registered',
-        },
         {
             id: 'pending',
             label: 'Pending Approval',
@@ -91,7 +77,24 @@ export const VendorSummaryCards: React.FC<VendorSummaryCardsProps> = ({
             iconColor: 'text-emerald-700 dark:text-emerald-300',
             activeBadge:
                 'bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-white shadow-xs',
-            badgeText: 'Active market stalls',
+            badgeText: 'Active stalls',
+        },
+        {
+            id: 'rejected',
+            label: 'Rejected',
+            count: rejectedCount,
+            icon: XCircle,
+            filterValue: 'rejected',
+            bgColor:
+                'bg-rose-100/70 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/50',
+            borderColor: 'border-rose-300/80 dark:border-rose-700/80',
+            activeBorder:
+                'border-rose-600 ring-2 ring-rose-500/30 dark:border-rose-400',
+            textColor: 'text-rose-800 dark:text-rose-300',
+            iconColor: 'text-rose-700 dark:text-rose-300',
+            activeBadge:
+                'bg-rose-600 text-white border-rose-600 dark:bg-rose-500 dark:text-white shadow-xs',
+            badgeText: 'Denied LOI',
         },
     ];
 

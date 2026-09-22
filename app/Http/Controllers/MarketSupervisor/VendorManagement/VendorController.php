@@ -55,54 +55,82 @@ class VendorController extends Controller
             ->leftJoin('sections', 'sections.section_id', '=', 'stalls.section_id')
             ->leftJoin('establishments', 'establishments.id', '=', 'stalls.establishment_id')
             ->leftJoinSub($pendingTerminationSub, 'term_counts', 'term_counts.vendor_id', '=', 'vendors.vendor_id')
-            ->with([
-                'vendor.letterOfIntent.reviewer',
-                'vendor.stallRentals' => fn ($query) => $query
-                    ->where('rental_status', 'active')
-                    ->select([
-                        'rental_id',
-                        'vendor_id',
-                        'stall_id',
-                        'rental_status',
-                        'monthly_rent',
-                        'current_balance',
-                        'start_date',
-                        'end_date',
-                    ])
-                    ->with([
-                        'stall' => fn ($q) => $q->select(['stall_id', 'stall_number', 'establishment_id'])
-                            ->with(['establishment' => fn ($e) => $e->select(['id', 'name'])]),
-                    ]),
-            ])
-            ->where('role', UserRole::VENDOR)
-            ->select(
-                'users.*',
-                'vendors.vendor_id',
-                'vendors.contact_number',
-                'vendors.first_name as vendor_first_name',
-                'vendors.last_name as vendor_last_name',
-                'vendors.address',
-                'vendors.birthdate',
-                'vendors.sex',
-                'vendors.residence',
-                'vendors.civil_status',
-                'vendors.occupation',
-                'vendors.annual_gross_income',
-                'vendors.account_status',
-                'vendors.approval_status',
-                'vendors.rejection_reason',
-                'vendors.qr_code',
-                'vendors.qr_value',
-                'stalls.stall_number',
-                'stalls.status as stall_status',
-                'stalls.rental_rate as stall_rental_rate',
-                'sections.section_name as section_name',
-                'establishments.name as establishment',
-                'rental_applications.application_id',
-                'rental_applications.created_at as application_created_at',
-                $this->getAgeSqlExpression(),
-                DB::raw('COALESCE(term_counts.pending_termination_requests, 0) as pending_termination_requests')
-            );
+            ->where('role', UserRole::VENDOR);
+
+        // Select only necessary lightweight columns to optimize payload and memory
+        $query->select([
+            'users.user_id',
+            'users.username',
+            'users.role',
+            'users.created_at',
+            'vendors.vendor_id',
+            'vendors.first_name as vendor_first_name',
+            'vendors.last_name as vendor_last_name',
+            'vendors.email as vendor_email',
+            'vendors.contact_number',
+            'vendors.address',
+            'vendors.birthdate',
+            'vendors.sex',
+            'vendors.residence',
+            'vendors.civil_status',
+            'vendors.occupation',
+            'vendors.annual_gross_income',
+            'vendors.account_status',
+            'vendors.approval_status',
+            'vendors.rejection_reason',
+            'vendors.qr_code',
+            'vendors.qr_value',
+            'stalls.stall_number',
+            'stalls.status as stall_status',
+            'stalls.rental_rate as stall_rental_rate',
+            'sections.section_name as section_name',
+            'establishments.name as establishment',
+            'rental_applications.application_id',
+            'rental_applications.created_at as application_created_at',
+            $this->getAgeSqlExpression(),
+            DB::raw('COALESCE(term_counts.pending_termination_requests, 0) as pending_termination_requests'),
+        ]);
+
+        // Eager load nested relationships with restricted columns to prevent N+1 and minimize memory
+        $query->with([
+            'vendor' => fn ($v) => $v->select([
+                'vendor_id',
+                'user_id',
+                'first_name',
+                'last_name',
+                'email',
+                'contact_number',
+                'address',
+                'birthdate',
+                'sex',
+                'residence',
+                'civil_status',
+                'occupation',
+                'annual_gross_income',
+                'account_status',
+                'approval_status',
+                'rejection_reason',
+                'qr_code',
+                'qr_value',
+            ]),
+            'vendor.letterOfIntent.reviewer',
+            'vendor.stallRentals' => fn ($srQuery) => $srQuery
+                ->where('rental_status', 'active')
+                ->select([
+                    'rental_id',
+                    'vendor_id',
+                    'stall_id',
+                    'rental_status',
+                    'monthly_rent',
+                    'current_balance',
+                    'start_date',
+                    'end_date',
+                ])
+                ->with([
+                    'stall' => fn ($sq) => $sq->select(['stall_id', 'stall_number', 'establishment_id'])
+                        ->with(['establishment' => fn ($eq) => $eq->select(['id', 'name'])]),
+                ]),
+        ]);
 
         // Apply search filter (search in users table, vendors table, and stall numbers)
         if ($request->search) {
@@ -135,13 +163,16 @@ class VendorController extends Controller
             $query->orderByRaw('CASE 
                 WHEN vendors.first_name IS NOT NULL THEN vendors.first_name 
                 ELSE users.username 
-            END '.$sortDirection);
+                END '.$sortDirection);
+        } else {
+            $query->orderBy('users.user_id', 'asc');
         }
 
-        $paginated = $query->paginate(10);
+        // Fetch all vendors so in-memory client-side filtering works instantaneously on all vendors
+        $allVendors = $query->get();
 
-        // Transform paginated items to attach active_stalls and pending_termination_request
-        $paginated->getCollection()->transform(function ($u) {
+        // Transform items to attach active_stalls and letter_of_intent
+        $allVendors->transform(function ($u) {
             $rentals = $u->vendor?->stallRentals ?? collect();
 
             $activeStalls = $rentals
@@ -176,19 +207,15 @@ class VendorController extends Controller
 
         if ($isApiRequest) {
             return response()->json([
-                'vendors' => $paginated->items(),
-                'pagination' => [
-                    'current_page' => $paginated->currentPage(),
-                    'last_page' => $paginated->lastPage(),
-                    'per_page' => $paginated->perPage(),
-                    'total' => $paginated->total(),
-                ],
+                'vendors' => $allVendors,
             ]);
         }
 
-        // For regular page requests, return the Inertia page with deferred initial data
+        // For regular page requests, return the Inertia page with all initial vendors
         return Inertia::render('Market-Supervisor/Manage-vendors/Index', [
-            'initialVendors' => $paginated,
+            'initialVendors' => [
+                'data' => $allVendors,
+            ],
         ]);
     }
 

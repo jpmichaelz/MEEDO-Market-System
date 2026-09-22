@@ -3,10 +3,9 @@ import {
     Briefcase,
     Calendar,
     User,
-    Users,
+    VenusAndMars,
     X,
 } from 'lucide-react';
-import { useState } from 'react';
 
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -56,24 +55,24 @@ export default function RegisterPersonal({
 
     return (
         <section
-            className="space-y-3.5 sm:space-y-4"
+            className="space-y-2.5 sm:space-y-3"
             aria-labelledby="personal-info-heading"
         >
             <h2 id="personal-info-heading" className="sr-only">
                 Personal Information Form
             </h2>
 
-            <div className="space-y-3.5 sm:space-y-4">
+            <div className="space-y-2.5 sm:space-y-3">
                 {/* Identity Information Section */}
                 <section aria-labelledby="identity-section-heading">
                     <h3 id="identity-section-heading" className="sr-only">
                         Personal Information
                     </h3>
-                    <div className="grid gap-3 sm:gap-3.5 grid-cols-1 sm:grid-cols-3">
+                    <div className="grid gap-2 sm:gap-2.5 grid-cols-1 sm:grid-cols-[1fr_80px_1fr]">
                         <div className="relative">
                             <Label
                                 htmlFor="first_name"
-                                className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5 block"
+                                className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1 block"
                             >
                                 First Name
                             </Label>
@@ -97,7 +96,7 @@ export default function RegisterPersonal({
                                     tabIndex={1}
                                     autoComplete="first_name"
                                     placeholder="Enter first name"
-                                    className={`h-10 sm:h-9.5 text-base sm:text-sm border-blue-200 focus:border-blue-400 pl-10 pr-3 w-full min-h-[42px] ${
+                                    className={`h-9 sm:h-9 text-base sm:text-sm border-blue-200 focus:border-blue-400 pl-10 pr-3 w-full min-h-[38px] ${
                                         hasError('first_name')
                                             ? 'border-red-500 focus:border-red-500'
                                             : ''
@@ -113,35 +112,48 @@ export default function RegisterPersonal({
                         </div>
 
                         <div className="relative">
-                            <div className="flex items-center justify-between mb-1.5">
+                            <div className="flex items-center justify-between mb-1">
                                 <Label
                                     htmlFor="middle_name"
-                                    className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 block"
+                                    className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 block truncate"
+                                    title="Middle Initial"
                                 >
-                                    Middle Name
+                                    M.I.
                                 </Label>
-                                <span className="text-[11px] text-slate-400">Optional</span>
+                                <span className="text-[10px] text-slate-400">
+                                    Opt
+                                </span>
                             </div>
 
                             <div className="relative">
-                                <span className="absolute inset-y-0 left-0 flex items-center px-2.5 border-r border-blue-200 dark:border-blue-800/60 pointer-events-none">
-                                    <User className="h-4 w-4 text-blue-500" />
-                                </span>
-
                                 <Input
                                     id="middle_name"
                                     name="middle_name"
                                     value={formData.middle_name || ''}
-                                    onChange={(e) =>
-                                        handleInputChange(
-                                            'middle_name',
-                                            e.target.value,
-                                        )
-                                    }
+                                    onChange={(e) => {
+                                        let val = e.target.value.toUpperCase();
+                                        // Strip everything except English letters
+                                        const cleanLetter = val.replace(
+                                            /[^A-Z]/g,
+                                            '',
+                                        );
+                                        if (cleanLetter.length > 0) {
+                                            handleInputChange(
+                                                'middle_name',
+                                                cleanLetter.charAt(0) + '.',
+                                            );
+                                        } else {
+                                            handleInputChange(
+                                                'middle_name',
+                                                '',
+                                            );
+                                        }
+                                    }}
+                                    maxLength={2}
                                     tabIndex={2}
                                     autoComplete="additional-name"
-                                    placeholder="Middle name"
-                                    className={`h-10 sm:h-9.5 text-base sm:text-sm border-blue-200 focus:border-blue-400 pl-10 pr-3 w-full min-h-[42px] ${
+                                    placeholder="A."
+                                    className={`h-9 sm:h-9 text-center font-normal uppercase tracking-wider text-base sm:text-sm border-blue-200 focus:border-blue-400 px-2 w-full min-h-[38px] ${
                                         hasError('middle_name')
                                             ? 'border-red-500 focus:border-red-500'
                                             : ''
@@ -159,7 +171,7 @@ export default function RegisterPersonal({
                         <div className="relative">
                             <Label
                                 htmlFor="last_name"
-                                className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5 block"
+                                className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1 block"
                             >
                                 Last Name
                             </Label>
@@ -181,7 +193,7 @@ export default function RegisterPersonal({
                                     tabIndex={3}
                                     autoComplete="last_name"
                                     placeholder="Enter last name"
-                                    className={`h-10 sm:h-9.5 text-base sm:text-sm border-blue-200 focus:border-blue-400 pl-10 pr-3 w-full min-h-[42px] ${
+                                    className={`h-9 sm:h-9 text-base sm:text-sm border-blue-200 focus:border-blue-400 pl-10 pr-3 w-full min-h-[38px] ${
                                         hasError('last_name')
                                             ? 'border-red-500 focus:border-red-500'
                                             : ''
@@ -203,9 +215,9 @@ export default function RegisterPersonal({
                     <h3 id="demographics-section-heading" className="sr-only">
                         Demographics
                     </h3>
-                    <div className="grid gap-3 sm:gap-3.5 grid-cols-1 sm:grid-cols-2">
+                    <div className="grid gap-2 sm:gap-2.5 grid-cols-1 sm:grid-cols-2">
                         <div className="relative">
-                            <div className="flex items-center justify-between mb-1.5">
+                            <div className="flex items-center justify-between mb-1">
                                 <Label
                                     htmlFor="birthdate"
                                     className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300"
@@ -216,10 +228,7 @@ export default function RegisterPersonal({
                                     <button
                                         type="button"
                                         onClick={() =>
-                                            handleInputChange(
-                                                'birthdate',
-                                                '',
-                                            )
+                                            handleInputChange('birthdate', '')
                                         }
                                         className="text-[11px] font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 hover:underline inline-flex items-center gap-1 transition-colors"
                                         aria-label="Clear birthdate"
@@ -248,7 +257,7 @@ export default function RegisterPersonal({
                                         )
                                     }
                                     required
-                                    className={`h-10 sm:h-9.5 text-base sm:text-sm border-blue-200 focus:border-blue-400 pl-10 pr-9 w-full min-h-[42px] bg-white dark:bg-[#0F111A] text-slate-900 dark:text-white [color-scheme:light] dark:[color-scheme:dark] transition-colors ${
+                                    className={`h-9 sm:h-9 text-base sm:text-sm border-blue-200 focus:border-blue-400 pl-10 pr-9 w-full min-h-[38px] bg-white dark:bg-[#0F111A] text-slate-900 dark:text-white [color-scheme:light] dark:[color-scheme:dark] transition-colors ${
                                         hasError('birthdate')
                                             ? 'border-red-500 focus:border-red-500'
                                             : ''
@@ -259,10 +268,7 @@ export default function RegisterPersonal({
                                     <button
                                         type="button"
                                         onClick={() =>
-                                            handleInputChange(
-                                                'birthdate',
-                                                '',
-                                            )
+                                            handleInputChange('birthdate', '')
                                         }
                                         title="Clear birthdate"
                                         aria-label="Clear birthdate"
@@ -273,7 +279,7 @@ export default function RegisterPersonal({
                                 )}
                             </div>
 
-                            <div className="flex items-center justify-between text-[11px] mt-1 text-slate-500 dark:text-slate-400">
+                            <div className="flex items-center justify-between text-[11px] mt-0.5 text-slate-500 dark:text-slate-400">
                                 <span>Must be at least 18 years old</span>
                                 {currentAge !== null && (
                                     <span
@@ -300,26 +306,26 @@ export default function RegisterPersonal({
                         <div className="relative">
                             <Label
                                 htmlFor="sex"
-                                className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5 block"
+                                className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1 block"
                             >
                                 Sex
                             </Label>
                             <div className="relative">
                                 <span className="absolute inset-y-0 left-0 flex items-center px-2.5 border-r border-blue-200 dark:border-blue-800/60 pointer-events-none">
-                                    <Users className="h-4 w-4 text-blue-500" />
+                                    <VenusAndMars
+                                        className="h-4 w-4 text-blue-500"
+                                        strokeWidth={2}
+                                    />
                                 </span>
                                 <select
                                     id="sex"
                                     name="sex"
                                     value={formData.sex}
                                     onChange={(e) =>
-                                            handleInputChange(
-                                                'sex',
-                                                e.target.value,
-                                            )
-                                        }
+                                        handleInputChange('sex', e.target.value)
+                                    }
                                     required
-                                    className={`h-10 sm:h-9.5 text-base sm:text-sm border border-blue-200 focus:border-blue-400 pl-10 pr-3 w-full rounded-md bg-white dark:bg-[#0F111A] dark:text-white min-h-[42px] ${
+                                    className={`h-9 sm:h-9 text-base sm:text-sm border border-blue-200 focus:border-blue-400 pl-10 pr-3 w-full rounded-md bg-white dark:bg-[#0F111A] dark:text-white min-h-[38px] ${
                                         hasError('sex')
                                             ? 'border-red-500 focus:border-red-500'
                                             : ''
@@ -342,7 +348,7 @@ export default function RegisterPersonal({
                 <div className="relative">
                     <Label
                         htmlFor="occupation"
-                        className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5 block"
+                        className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1 block"
                     >
                         Occupation
                     </Label>
@@ -355,14 +361,11 @@ export default function RegisterPersonal({
                             name="occupation"
                             value={formData.occupation}
                             onChange={(e) =>
-                                handleInputChange(
-                                    'occupation',
-                                    e.target.value,
-                                )
+                                handleInputChange('occupation', e.target.value)
                             }
                             required
                             placeholder="e.g. Fish Vendor, Meat Vendor, Retailer"
-                            className={`h-10 sm:h-9.5 text-base sm:text-sm border-blue-200 focus:border-blue-400 pl-10 min-h-[42px] ${
+                            className={`h-9 sm:h-9 text-base sm:text-sm border-blue-200 focus:border-blue-400 pl-10 min-h-[38px] ${
                                 hasError('occupation')
                                     ? 'border-red-500 focus:border-red-500'
                                     : ''
@@ -376,11 +379,11 @@ export default function RegisterPersonal({
                 </div>
             </div>
 
-            <footer className="pt-3.5 sm:pt-4">
+            <footer className="pt-2.5 sm:pt-3">
                 <Button
                     type="button"
                     onClick={nextStep}
-                    className="w-full rounded-lg bg-blue-600 text-white hover:bg-blue-700 h-11 sm:h-10.5 min-h-[46px] text-sm font-semibold cursor-pointer shadow-xs transition-colors"
+                    className="w-full rounded-lg bg-blue-600 text-white hover:bg-blue-700 h-9.5 sm:h-9.5 min-h-[38px] text-sm font-semibold cursor-pointer shadow-xs transition-colors"
                     tabIndex={6}
                 >
                     <span>Next Step</span>

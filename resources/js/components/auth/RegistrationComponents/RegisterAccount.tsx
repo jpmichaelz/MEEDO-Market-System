@@ -1,5 +1,6 @@
 import {
     ArrowLeftFromLine,
+    Check,
     EyeIcon,
     EyeOffIcon,
     Lock,
@@ -48,12 +49,34 @@ export default function RegisterAccount({
         return !!(formErrors[field] || errors[field]);
     };
 
+    const password = formData.password || '';
+    const confirmation = formData.password_confirmation || '';
+
+    const requirements = [
+        {
+            label: 'At least 8 characters',
+            met: password.length >= 8,
+        },
+        {
+            label: 'Uppercase & lowercase letters',
+            met: /[a-z]/.test(password) && /[A-Z]/.test(password),
+        },
+        {
+            label: 'At least 1 number',
+            met: /\d/.test(password),
+        },
+        {
+            label: 'Passwords match',
+            met: password.length > 0 && password === confirmation,
+        },
+    ];
+
     return (
-        <section className="space-y-3.5 sm:space-y-4">
-            <div className="space-y-3.5 sm:space-y-4">
+        <section className="space-y-2.5 sm:space-y-3">
+            <div className="space-y-2.5 sm:space-y-3">
                 {lockoutSeconds > 0 && (
                     <div
-                        className="relative overflow-hidden rounded-xl border border-red-300 bg-red-50/95 p-3 text-red-900 shadow-sm animate-in fade-in zoom-in-95 duration-200 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200"
+                        className="relative overflow-hidden rounded-xl border border-red-300 bg-red-50/95 p-2.5 text-red-900 shadow-sm animate-in fade-in zoom-in-95 duration-200 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200"
                         role="alert"
                     >
                         <div className="flex items-center justify-between gap-2">
@@ -84,7 +107,7 @@ export default function RegisterAccount({
 
                 {/* Security Section */}
                 <section
-                    className="space-y-3.5 sm:space-y-4"
+                    className="space-y-2.5 sm:space-y-3"
                     aria-labelledby="security-section-heading"
                 >
                     <h3 id="security-section-heading" className="sr-only">
@@ -93,7 +116,7 @@ export default function RegisterAccount({
                     <div className="relative">
                         <Label
                             htmlFor="username"
-                            className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5 block"
+                            className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1 block"
                         >
                             Username
                         </Label>
@@ -103,6 +126,7 @@ export default function RegisterAccount({
                             </span>
                             <Input
                                 id="username"
+                                type="text"
                                 name="username"
                                 value={formData.username}
                                 onChange={(e) =>
@@ -114,8 +138,8 @@ export default function RegisterAccount({
                                 required
                                 tabIndex={1}
                                 autoComplete="username"
-                                placeholder="Choose a unique username"
-                                className={`h-10 sm:h-9.5 text-base sm:text-sm border-blue-200 focus:border-blue-400 pl-10 min-h-[42px] ${
+                                placeholder="Choose a username"
+                                className={`h-9 sm:h-9 text-base sm:text-sm pl-10 border-blue-200 focus:border-blue-400 w-full min-h-[38px] ${
                                     hasError('username')
                                         ? 'border-red-500 focus:border-red-500'
                                         : ''
@@ -128,11 +152,11 @@ export default function RegisterAccount({
                         />
                     </div>
 
-                    <div className="space-y-3.5 sm:space-y-4">
+                    <div className="grid gap-2 sm:gap-2.5 grid-cols-1 sm:grid-cols-2">
                         <div className="relative">
                             <Label
                                 htmlFor="password"
-                                className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5 block"
+                                className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1 block"
                             >
                                 Password
                             </Label>
@@ -155,7 +179,7 @@ export default function RegisterAccount({
                                     tabIndex={2}
                                     autoComplete="new-password"
                                     placeholder="Create strong password"
-                                    className={`h-10 sm:h-9.5 text-base sm:text-sm pr-9 pl-10 border-blue-200 focus:border-blue-400 w-full min-h-[42px] ${
+                                    className={`h-9 sm:h-9 text-base sm:text-sm pr-9 pl-10 border-blue-200 focus:border-blue-400 w-full min-h-[38px] ${
                                         hasError('password')
                                             ? 'border-red-500 focus:border-red-500'
                                             : ''
@@ -168,7 +192,7 @@ export default function RegisterAccount({
                                         setShowPassword(newValue);
                                         setShowConfirmPassword(newValue);
                                     }}
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer z-10 p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer z-10 p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                                     tabIndex={-1}
                                     aria-label={
                                         showPassword
@@ -192,7 +216,7 @@ export default function RegisterAccount({
                         <div className="relative">
                             <Label
                                 htmlFor="password_confirmation"
-                                className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5 block"
+                                className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1 block"
                             >
                                 Confirm Password
                             </Label>
@@ -219,7 +243,7 @@ export default function RegisterAccount({
                                     tabIndex={3}
                                     autoComplete="new-password"
                                     placeholder="Confirm password"
-                                    className={`h-10 sm:h-9.5 text-base sm:text-sm pr-9 pl-10 border-blue-200 focus:border-blue-400 w-full min-h-[42px] ${
+                                    className={`h-9 sm:h-9 text-base sm:text-sm pr-9 pl-10 border-blue-200 focus:border-blue-400 w-full min-h-[38px] ${
                                         hasError('password_confirmation')
                                             ? 'border-red-500 focus:border-red-500'
                                             : ''
@@ -232,7 +256,7 @@ export default function RegisterAccount({
                                         setShowPassword(newValue);
                                         setShowConfirmPassword(newValue);
                                     }}
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer z-10 p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer z-10 p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                                     tabIndex={-1}
                                     aria-label={
                                         showConfirmPassword
@@ -256,15 +280,45 @@ export default function RegisterAccount({
                             />
                         </div>
                     </div>
+
+                    {/* Dynamic Password Requirements List */}
+                    <div className="rounded-lg border border-slate-200/80 bg-slate-50/60 p-2.5 sm:p-3 dark:border-slate-800 dark:bg-slate-900/40">
+                        <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
+                            Password Requirements:
+                        </p>
+                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1 sm:gap-1.5 text-[11px] sm:text-xs">
+                            {requirements.map((req, idx) => (
+                                <li
+                                    key={idx}
+                                    className={`flex items-center gap-1.5 transition-colors duration-150 ${
+                                        req.met
+                                            ? 'text-emerald-600 font-medium dark:text-emerald-400'
+                                            : 'text-slate-500 dark:text-slate-400'
+                                    }`}
+                                >
+                                    <span
+                                        className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full transition-colors ${
+                                            req.met
+                                                ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400'
+                                                : 'bg-slate-200/80 text-slate-400 dark:bg-slate-800 dark:text-slate-500'
+                                        }`}
+                                    >
+                                        <Check className="h-2.5 w-2.5 stroke-[3]" />
+                                    </span>
+                                    <span>{req.label}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
                 </section>
             </div>
 
-            <footer className="grid grid-cols-2 gap-2.5 sm:gap-3 pt-2.5 sm:pt-3">
+            <footer className="grid grid-cols-2 gap-2 sm:gap-2.5 pt-2.5 sm:pt-3">
                 <Button
                     type="button"
                     onClick={prevStep}
                     variant="outline"
-                    className="w-full rounded-lg border border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800 h-11 sm:h-10.5 min-h-[46px] text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                    className="w-full rounded-lg border border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800 h-9.5 sm:h-9.5 min-h-[38px] text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                     tabIndex={4}
                 >
                     <ArrowLeftFromLine className="mr-1.5 h-4 w-4" />
@@ -272,7 +326,7 @@ export default function RegisterAccount({
                 </Button>
                 <Button
                     type="submit"
-                    className={`w-full rounded-lg h-11 sm:h-10.5 min-h-[46px] text-xs sm:text-sm font-semibold shadow-xs transition-colors ${
+                    className={`w-full rounded-lg h-9.5 sm:h-9.5 min-h-[38px] text-xs sm:text-sm font-semibold shadow-xs transition-colors ${
                         lockoutSeconds > 0
                             ? 'bg-red-600 text-white cursor-not-allowed hover:bg-red-600'
                             : 'bg-blue-600 text-white hover:bg-blue-700 cursor-pointer'

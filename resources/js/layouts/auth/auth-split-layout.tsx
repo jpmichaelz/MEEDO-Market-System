@@ -18,16 +18,16 @@ export default function AuthSplitLayout({ children, title }: AuthLayoutProps) {
             </div>
 
             {/* Left Panel - Compact Header & Form Container */}
-            <section className="w-full lg:w-1/2 bg-background flex flex-col justify-start pt-10 pb-6 px-4 sm:pt-7 sm:pb-8 sm:px-6 relative min-h-[100dvh]">
-                <div className="w-full max-w-md mx-auto flex flex-col">
+            <section className="w-full lg:w-1/2 bg-background flex flex-col justify-center py-4 px-4 sm:py-5 sm:px-8 lg:py-4 lg:px-10 xl:px-12 relative min-h-[100dvh]">
+                <div className="w-full max-w-xl lg:max-w-[520px] mx-auto flex flex-col justify-center">
                     {/* Compact Header */}
-                    <div className="text-center mb-3 sm:mb-4 flex flex-col items-center shrink-0">
+                    <div className="text-center mb-2.5 sm:mb-3 lg:mb-2.5 flex flex-col items-center shrink-0">
                         <img
                             src="/Images/Logo.png"
                             alt="Meedo Logo"
-                            className="relative max-w-[76px] sm:max-w-[88px] mb-1.5 object-contain"
+                            className="relative max-w-[68px] sm:max-w-[76px] lg:max-w-[72px] mb-1 object-contain"
                         />
-                        <h1 className="text-gray-900 dark:text-white text-base sm:text-lg font-bold tracking-tight">
+                        <h1 className="text-gray-900 dark:text-white text-base sm:text-lg lg:text-base font-bold tracking-tight">
                             {title || 'Create your account to get started'}
                         </h1>
                     </div>

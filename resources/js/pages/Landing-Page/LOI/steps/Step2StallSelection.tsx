@@ -1,6 +1,6 @@
 import { Building2, Info } from 'lucide-react';
 import type { LoiFormData } from '@/types/loi-types';
-import { formatName } from '../LoiHandler';
+import { formatName, isMarketEstablishment } from '../LoiHandler';
 
 interface Step2StallSelectionProps {
     data: LoiFormData;
@@ -47,7 +47,17 @@ export default function Step2StallSelection({
                         required
                         aria-required="true"
                         value={data.stallLocation}
-                        onChange={(e) => setData('stallLocation', e.target.value)}
+                        onChange={(e) => {
+                            const newLocation = e.target.value;
+                            const isNewPublicMarket = isMarketEstablishment(newLocation);
+                            setData('stallLocation', newLocation);
+                            // Clear section if not public market
+                            if (!isNewPublicMarket) {
+                                setData('section', '');
+                            } else if (!data.section && sections.length > 0) {
+                                setData('section', sections[0].section_name);
+                            }
+                        }}
                         className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base sm:text-sm font-medium text-slate-900 focus:border-blue-600 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-all min-h-[44px] shadow-2xs"
                     >
                         <option value="">-- Select market location --</option>

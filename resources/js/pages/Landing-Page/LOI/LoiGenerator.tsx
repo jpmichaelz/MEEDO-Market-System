@@ -20,7 +20,7 @@ import {
     User,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { generateLoiBody, handlePrintAction } from './LoiHandler';
+import { generateLoiBody, handlePrintAction, isMarketEstablishment } from './LoiHandler';
 import Step1UserDetails from './steps/Step1UserDetails';
 import Step2StallSelection from './steps/Step2StallSelection';
 import Step3ReviewDownload from './steps/Step3ReviewDownload';
@@ -55,6 +55,10 @@ export default function LoiGenerator() {
     const establishments = page.props.establishments || [];
     const sections = page.props.sections || [];
 
+    const defaultEstablishment =
+        establishments.length > 0 ? establishments[0].name : '';
+    const isDefaultPublicMarket = isMarketEstablishment(defaultEstablishment);
+
     const [currentStep, setCurrentStep] = useState(1);
     const [isPrinting, setIsPrinting] = useState(false);
     const [hasDownloaded, setHasDownloaded] = useState(false);
@@ -82,8 +86,11 @@ export default function LoiGenerator() {
         recipient:
             `${authUser?.first_name || ''} ${authUser?.last_name || ''}`.trim(),
         address: authUser?.vendor?.address || '',
-        stallLocation: establishments.length > 0 ? establishments[0].name : '',
-        section: sections.length > 0 ? sections[0].section_name : '',
+        stallLocation: defaultEstablishment,
+        section:
+            isDefaultPublicMarket && sections.length > 0
+                ? sections[0].section_name
+                : '',
     });
 
     // Fetch cities for selected province when changed
@@ -160,9 +167,7 @@ export default function LoiGenerator() {
     const loiGeneratedBody = useMemo(() => generateLoiBody(data), [data]);
 
     const isStep1Valid = Boolean(data.recipient.trim() && data.address.trim());
-    const isPublicMarket =
-        data.stallLocation === 'Balingasag Public Market' ||
-        data.stallLocation === 'public_market';
+    const isPublicMarket = isMarketEstablishment(data.stallLocation);
     const isStep2Valid = Boolean(
         data.stallLocation && (!isPublicMarket || data.section),
     );

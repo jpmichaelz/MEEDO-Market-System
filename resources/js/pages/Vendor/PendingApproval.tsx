@@ -16,7 +16,7 @@ import {
     User,
     X,
 } from 'lucide-react';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -62,6 +62,94 @@ export default function PendingApproval({
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [showFullPreview, setShowFullPreview] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    // Optimized background polling to detect approval in near real-time
+    useEffect(() => {
+        // If already approved, redirect immediately
+        if (vendorStatus === 'approved') {
+            router.visit('/vendor/dashboard');
+            return;
+        }
+
+        let isMounted = true;
+        let isChecking = false;
+
+        const checkStatus = async () => {
+            // Prevent duplicate overlapping requests or polling when tab is hidden
+            if (isChecking || document.visibilityState === 'hidden') return;
+            isChecking = true;
+
+            try {
+                const response = await fetch(
+                    '/vendor/letter-of-intent/status',
+                    {
+                        headers: {
+                            Accept: 'application/json',
+                        },
+                    },
+                );
+
+                if (!response.ok) return;
+
+                const result = await response.json();
+                if (!isMounted || !result.success || !result.data) return;
+
+                const newVendorStatus = result.data.vendor_approval_status;
+                const newLoi = result.data.loi;
+
+                // 1. If vendor got approved by supervisor, celebrate and redirect to dashboard
+                if (newVendorStatus === 'approved') {
+                    setVendorStatus('approved');
+                    toast.success('Your vendor account has been approved!', {
+                        description: 'Redirecting to your dashboard...',
+                    });
+                    router.visit('/vendor/dashboard');
+                    return;
+                }
+
+                // 2. If status or LOI state changed while on pending page, update state reactively
+                if (newVendorStatus !== vendorStatus) {
+                    setVendorStatus(newVendorStatus);
+                }
+
+                if (newLoi) {
+                    setCurrentLoi((prev) => {
+                        if (
+                            !prev ||
+                            prev.approval_status !== newLoi.approval_status ||
+                            prev.loi_id !== newLoi.loi_id
+                        ) {
+                            return newLoi;
+                        }
+                        return prev;
+                    });
+                }
+            } catch (error) {
+                // Silently ignore background polling network errors
+            } finally {
+                isChecking = false;
+            }
+        };
+
+        // Poll every 5 seconds; also check immediately when user switches back to this tab
+        const interval = setInterval(checkStatus, 5000);
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'visible') {
+                checkStatus();
+            }
+        };
+
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+
+        return () => {
+            isMounted = false;
+            clearInterval(interval);
+            document.removeEventListener(
+                'visibilitychange',
+                handleVisibilityChange,
+            );
+        };
+    }, [vendorStatus]);
 
     const isPdf = Boolean(
         currentLoi?.file_name?.toLowerCase().endsWith('.pdf') ||

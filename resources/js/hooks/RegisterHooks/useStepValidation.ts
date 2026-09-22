@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useDebounceValidation } from './useDebounceValidation';
 
 interface FormValidationData {
@@ -60,8 +60,8 @@ export function useStepValidation(): UseStepValidationReturn {
             return null;
         },
         email: (value: string) => {
-            if (!value.trim()) return 'Email is required';
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return 'Invalid email format';
+            if (!value || !value.trim()) return null; // Don't show 'Email is required' while typing, only when validating on submit/step advance
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())) return 'Invalid email format (e.g. name@example.com)';
             return null;
         },
         birthdate: (value: string) => {
@@ -102,8 +102,38 @@ export function useStepValidation(): UseStepValidationReturn {
         }
     };
 
-    // Use our custom debounce validation hook
-    const { errors, validateField, clearAllErrors, setImmediateErrors } = useDebounceValidation(validationRules);
+    // Use our custom debounce validation hook (400ms debounce for comfortable typing)
+    const { errors, validateField, clearAllErrors, setImmediateErrors } = useDebounceValidation(validationRules, 400);
+
+    const checkAvailability = useCallback(async (field: string, value: string) => {
+        if (!value || !value.trim()) return;
+        const cleanVal = value.trim();
+
+        if (field === 'email' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanVal)) {
+            try {
+                const res = await fetch(`/check-email?email=${encodeURIComponent(cleanVal)}`);
+                const data = await res.json();
+                if (!data.available && data.message) {
+                    setImmediateErrors({ email: data.message });
+                }
+            } catch (err) {
+                // silently ignore network check failure
+            }
+        } else if (field === 'username' && cleanVal.length >= 3) {
+            try {
+                const res = await fetch(`/check-username?username=${encodeURIComponent(cleanVal)}`);
+                const data = await res.json();
+                if (!data.available && data.message) {
+                    setImmediateErrors({ username: data.message });
+                }
+            } catch (err) {
+                // silently ignore network check failure
+            }
+        }
+    }, [setImmediateErrors]);
+
+    // Ref to debounce backend checks
+    const availabilityTimeouts = useRef<Record<string, any>>({});
 
     const handleInputChange = (field: string, value: string) => {
         setFormData(prev => ({
@@ -111,8 +141,18 @@ export function useStepValidation(): UseStepValidationReturn {
             [field]: value
         }));
 
-        // Trigger debounced validation
+        // Trigger debounced local validation
         validateField(field, value);
+
+        // Trigger debounced server uniqueness check
+        if (field === 'email' || field === 'username') {
+            if (availabilityTimeouts.current[field]) {
+                clearTimeout(availabilityTimeouts.current[field]);
+            }
+            availabilityTimeouts.current[field] = setTimeout(() => {
+                checkAvailability(field, value);
+            }, 600);
+        }
     };
 
     const validateFields = (fields: string[]): StepValidationResult => {
@@ -133,7 +173,11 @@ export function useStepValidation(): UseStepValidationReturn {
                     error = validationRules.last_name(value);
                     break;
                 case 'email':
-                    error = validationRules.email(value);
+                    if (!value.trim()) {
+                        error = 'Email is required';
+                    } else {
+                        error = validationRules.email(value);
+                    }
                     break;
                 case 'birthdate':
                     error = validationRules.birthdate(value);
