@@ -15,6 +15,8 @@ jobs:
   deploy:
     name: SSH Deploy
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     # needs: ci # Temporarily disabled while fixing tests
     environment: production # Enables optional manual approval in GitHub Settings
 
@@ -57,12 +59,16 @@ jobs:
             $PHP_BIN artisan down --retry=60 || true
 
             # Pull latest code or initialize git if missing
+            GIT_REMOTE_URL="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+
             if [ -d ".git" ]; then
+                git remote set-url origin "$GIT_REMOTE_URL"
                 git pull origin main
             else
                 echo "Git repository not found in target folder. Initializing..."
                 git init
-                git remote add origin https://github.com/Sikmasuka/MEEDO-Market-System.git || git remote set-url origin https://github.com/Sikmasuka/MEEDO-Market-System.git
+                git branch -m main 2>/dev/null || true
+                git remote add origin "$GIT_REMOTE_URL" || git remote set-url origin "$GIT_REMOTE_URL"
                 git fetch origin main
                 git reset --hard origin/main
             fi
