@@ -1,10 +1,7 @@
 <?php
 
 use App\Enums\UserRole;
-use App\Models\OfflineSyncLog;
-use App\Models\StallRental;
 use App\Models\User;
-use App\Services\OfflineSyncService;
 use Illuminate\Support\Str;
 
 test('offline sync endpoint validates and processes batches', function () {
@@ -30,4 +27,3 @@ test('offline sync endpoint validates and processes batches', function () {
     expect($data['total'])->toBe(1)
         ->and($data['results'][0]['client_uuid'])->toBe($clientUuid);
 });
-

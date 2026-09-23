@@ -30,8 +30,6 @@ class OfflineSyncService
      *     payload: array,
      *     client_timestamp?: string
      * } $item
-     * @param User $user
-     * @return array
      */
     public function processItem(array $item, User $user): array
     {
@@ -90,7 +88,7 @@ class OfflineSyncService
                 'data' => $responseData,
             ];
         } catch (\Throwable $e) {
-            Log::warning("Offline sync item failed [{$clientUuid}]: " . $e->getMessage(), [
+            Log::warning("Offline sync item failed [{$clientUuid}]: ".$e->getMessage(), [
                 'action_type' => $actionType,
                 'user_id' => $user->user_id,
                 'payload' => $payload,

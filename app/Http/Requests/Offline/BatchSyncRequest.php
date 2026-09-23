@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Offline;
 
+use App\Enums\UserRole;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
 
@@ -17,7 +19,7 @@ class BatchSyncRequest extends FormRequest
         }
 
         $role = Auth::user()->role;
-        $roleValue = $role instanceof \App\Enums\UserRole ? $role->value : (string) $role;
+        $roleValue = $role instanceof UserRole ? $role->value : (string) $role;
 
         return in_array($roleValue, [
             'revenue_clerk_collector',
@@ -32,7 +34,7 @@ class BatchSyncRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {

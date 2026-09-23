@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Offline\BatchSyncRequest;
 use App\Models\LetterOfIntent;
@@ -39,7 +40,7 @@ class OfflineSyncController extends Controller
     {
         $user = $request->user();
         $role = $user->role;
-        $roleValue = $role instanceof \App\Enums\UserRole ? $role->value : (string) $role;
+        $roleValue = $role instanceof UserRole ? $role->value : (string) $role;
 
         $data = [
             'timestamp' => now()->toISOString(),
