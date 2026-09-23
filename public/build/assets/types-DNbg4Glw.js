@@ -1,0 +1,1 @@
+const a={draft:"Draft",under_review:"Under Review",approved:"Approved",pending:"Pending",rejected:"Rejected",cancelled:"Cancelled"},e={bus_terminal:"Bus Terminal",public_market:"Public Market",public_gymnasium:"Public Gymnasium",lambago_cafe_barangay_6:"Lambago Cafe (Brgy 6)",lambago_cafe_barangay_3:"Lambago Cafe (Brgy 3)",memory_square:"Memory Square"};export{e as E,a as S};
