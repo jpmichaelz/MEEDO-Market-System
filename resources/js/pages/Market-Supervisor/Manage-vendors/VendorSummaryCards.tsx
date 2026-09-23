@@ -51,12 +51,12 @@ export const VendorSummaryCards: React.FC<VendorSummaryCardsProps> = ({
             icon: AlertCircle,
             filterValue: 'pending',
             bgColor:
-                'bg-amber-100/70 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-900/50',
-            borderColor: 'border-amber-300/80 dark:border-amber-700/80',
+                'bg-amber-300/35 hover:bg-amber-300/50 dark:bg-amber-950/50 dark:hover:bg-amber-900/50',
+            borderColor: 'border-amber-400 dark:border-amber-700/80',
             activeBorder:
-                'border-amber-600 ring-2 ring-amber-500/30 dark:border-amber-400',
-            textColor: 'text-amber-800 dark:text-amber-300',
-            iconColor: 'text-amber-700 dark:text-amber-300',
+                'border-amber-600 ring-2 ring-amber-500/30 bg-amber-300/55 dark:border-amber-400 dark:bg-amber-900/60',
+            textColor: 'text-amber-900 dark:text-amber-300',
+            iconColor: 'text-amber-800 dark:text-amber-300',
             activeBadge:
                 'bg-amber-600 text-white border-amber-600 dark:bg-amber-500 dark:text-white shadow-xs',
             badgeText: pendingCount > 0 ? 'Action required' : 'All reviewed',
@@ -69,12 +69,12 @@ export const VendorSummaryCards: React.FC<VendorSummaryCardsProps> = ({
             icon: CheckCircle2,
             filterValue: 'approved',
             bgColor:
-                'bg-emerald-100/70 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50',
-            borderColor: 'border-emerald-300/80 dark:border-emerald-700/80',
+                'bg-emerald-300/35 hover:bg-emerald-300/50 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50',
+            borderColor: 'border-emerald-400 dark:border-emerald-700/80',
             activeBorder:
-                'border-emerald-600 ring-2 ring-emerald-500/30 dark:border-emerald-400',
-            textColor: 'text-emerald-800 dark:text-emerald-300',
-            iconColor: 'text-emerald-700 dark:text-emerald-300',
+                'border-emerald-600 ring-2 ring-emerald-500/30 bg-emerald-300/55 dark:border-emerald-400 dark:bg-emerald-900/60',
+            textColor: 'text-emerald-900 dark:text-emerald-300',
+            iconColor: 'text-emerald-800 dark:text-emerald-300',
             activeBadge:
                 'bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-white shadow-xs',
             badgeText: 'Active stalls',
@@ -86,12 +86,12 @@ export const VendorSummaryCards: React.FC<VendorSummaryCardsProps> = ({
             icon: XCircle,
             filterValue: 'rejected',
             bgColor:
-                'bg-rose-100/70 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/50',
-            borderColor: 'border-rose-300/80 dark:border-rose-700/80',
+                'bg-rose-300/35 hover:bg-rose-300/50 dark:bg-rose-950/50 dark:hover:bg-rose-900/50',
+            borderColor: 'border-rose-400 dark:border-rose-700/80',
             activeBorder:
-                'border-rose-600 ring-2 ring-rose-500/30 dark:border-rose-400',
-            textColor: 'text-rose-800 dark:text-rose-300',
-            iconColor: 'text-rose-700 dark:text-rose-300',
+                'border-rose-600 ring-2 ring-rose-500/30 bg-rose-300/55 dark:border-rose-400 dark:bg-rose-900/60',
+            textColor: 'text-rose-900 dark:text-rose-300',
+            iconColor: 'text-rose-800 dark:text-rose-300',
             activeBadge:
                 'bg-rose-600 text-white border-rose-600 dark:bg-rose-500 dark:text-white shadow-xs',
             badgeText: 'Denied LOI',

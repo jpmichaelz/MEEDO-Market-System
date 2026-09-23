@@ -313,7 +313,7 @@ function ActivityLogsIndex() {
             <div className="min-h-screen bg-slate-100/90 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-2 sm:p-3 md:p-4 transition-colors duration-300">
                 <div className="mx-auto max-w-[1600px] space-y-3 sm:space-y-3.5">
                     {/* Top Container – Header and KPI Cards */}
-                    <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#151B28] shadow-xs dark:shadow-xl overflow-hidden transition-colors">
+                    <div className="rounded-xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#151B28] shadow-md sm:shadow-lg dark:shadow-2xl overflow-hidden transition-all duration-300">
                         {/* Header Section */}
                         <div className="relative border-b border-slate-200/90 dark:border-slate-800/90 bg-slate-50/90 dark:bg-slate-900/60 px-3.5 sm:px-4.5 py-3 sm:py-3.5 transition-colors">
                             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
@@ -411,7 +411,7 @@ function ActivityLogsIndex() {
                     </div>
 
                     {/* Main Table & Filter Container */}
-                    <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#151B28] shadow-xs dark:shadow-xl overflow-hidden transition-colors">
+                    <div className="rounded-xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#151B28] shadow-md sm:shadow-lg dark:shadow-2xl overflow-hidden transition-all duration-300">
                         {/* Filter Bar Component */}
                         <ActivityLogsFilter
                             searchTerm={searchTerm}

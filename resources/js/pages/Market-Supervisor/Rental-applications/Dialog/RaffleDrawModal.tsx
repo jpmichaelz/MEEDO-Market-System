@@ -218,27 +218,27 @@ export function RaffleDrawModal({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-800 shadow-2xl rounded-2xl overflow-hidden p-0">
+            <DialogContent className="w-[95vw] max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-800 shadow-2xl rounded-2xl p-0">
                 {/* Header Banner */}
                 <DialogHeader
-                    className={`p-6 text-white ${defaultManualMode ? 'bg-blue-600 dark:bg-blue-700' : 'bg-blue-600 dark:bg-blue-700'}`}
+                    className="p-4 sm:p-6 text-white bg-blue-600 dark:bg-blue-700"
                 >
                     <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                            <div className="p-2.5 bg-white/20 rounded-xl border border-white/30 text-white shrink-0">
+                        <div className="flex items-center gap-2.5 sm:gap-3">
+                            <div className="p-2 sm:p-2.5 bg-white/20 rounded-xl border border-white/30 text-white shrink-0">
                                 {defaultManualMode ? (
-                                    <Hand className="w-7 h-7" />
+                                    <Hand className="w-5 h-5 sm:w-7 sm:h-7" />
                                 ) : (
-                                    <Dices className="w-7 h-7" />
+                                    <Dices className="w-5 h-5 sm:w-7 sm:h-7" />
                                 )}
                             </div>
                             <div>
-                                <DialogTitle className="text-xl font-extrabold text-white flex items-center gap-2">
+                                <DialogTitle className="text-base sm:text-xl font-extrabold text-white flex items-center gap-2">
                                     {defaultManualMode
                                         ? 'Manual Raffle — Select Winner'
                                         : 'Digital Raffle & Winner Selection'}
                                 </DialogTitle>
-                                <p className="text-xs text-blue-100 font-semibold mt-1">
+                                <p className="text-[11px] sm:text-xs text-blue-100 font-semibold mt-0.5 sm:mt-1">
                                     Stall #{stallNumber} ({establishment}) •{' '}
                                     <span className="font-bold text-white">
                                         {applications.length} Competing
@@ -251,14 +251,14 @@ export function RaffleDrawModal({
                 </DialogHeader>
 
                 {/* Body */}
-                <div className="p-6 space-y-6">
+                <div className="p-3.5 sm:p-6 space-y-4 sm:space-y-6">
                     {/* Contestants list */}
-                    <div className="space-y-3">
-                        <div className="flex items-center justify-between">
+                    <div className="space-y-2.5 sm:space-y-3">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                             <h4 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200">
                                 Competing Vendors ({applications.length})
                             </h4>
-                            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                                 {defaultManualMode
                                     ? 'Click "Select" beside the winner from your physical draw'
                                     : 'Spin digitally or pick the winner from your manual raffle below'}

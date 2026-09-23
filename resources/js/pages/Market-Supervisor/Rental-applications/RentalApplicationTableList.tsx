@@ -843,6 +843,7 @@ export default function RentalApplicationTableList({
                     onSelectWinnerToApprove={(winner) =>
                         showConfirmationDialog(winner, true)
                     }
+                    onViewApplication={handleViewApplication}
                 />
             )}
 

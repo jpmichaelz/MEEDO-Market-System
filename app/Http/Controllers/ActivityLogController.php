@@ -26,7 +26,7 @@ class ActivityLogController extends Controller
         $filters = $this->getFilterOptions($userRole);
 
         return Inertia::render('ActivityLogs/Index', [
-            'logs' => fn () => $logs,
+            'logs' => $logs,
             'filters' => $filters,
             'permissions' => [
                 'can_view_all' => $userRole === UserRole::HEAD,
@@ -207,6 +207,7 @@ class ActivityLogController extends Controller
             $log = ActivityLog::find($logId);
             if ($log) {
                 $log->delete();
+                $this->clearActivityLogCaches();
 
                 return response()->json([
                     'message' => 'Activity log entry permanently deleted.',
@@ -221,6 +222,7 @@ class ActivityLogController extends Controller
 
         if ($all || $scope === 'all') {
             $deletedCount = ActivityLog::query()->delete();
+            $this->clearActivityLogCaches();
 
             return response()->json([
                 'message' => "Permanently deleted all {$deletedCount} activity & archive log entries.",
@@ -231,6 +233,7 @@ class ActivityLogController extends Controller
         if ($days !== null && (int) $days > 0) {
             $cutoffDate = now()->subDays((int) $days);
             $deletedCount = ActivityLog::where('created_at', '<', $cutoffDate)->delete();
+            $this->clearActivityLogCaches();
 
             return response()->json([
                 'message' => "Permanently deleted {$deletedCount} log entries older than {$days} days.",
@@ -241,10 +244,22 @@ class ActivityLogController extends Controller
         $cutoffDate = now()->subMonths((int) $months);
 
         $deletedCount = ActivityLog::where('created_at', '<', $cutoffDate)->delete();
+        $this->clearActivityLogCaches();
 
         return response()->json([
             'message' => "Permanently deleted {$deletedCount} activity logs older than {$months} months.",
         ]);
+    }
+
+    /**
+     * Invalidate cached logs and filter options across all roles.
+     */
+    private function clearActivityLogCaches(): void
+    {
+        foreach (UserRole::cases() as $role) {
+            Cache::forget("activity_logs_latest_50_{$role->value}");
+            Cache::forget("activity_log_filter_options_{$role->value}");
+        }
     }
 
     /**

@@ -32,9 +32,9 @@ export const ActivityLogsSummaryCards: React.FC<
             count: totalCount,
             icon: FileText,
             theme: {
-                active: 'border-blue-500 bg-blue-50/90 dark:bg-blue-950/50 ring-2 ring-blue-500/30 shadow-xs',
+                active: 'border-blue-600 bg-blue-300/45 dark:bg-blue-950/60 ring-2 ring-blue-500/30 shadow-xs',
                 inactive:
-                    'border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-[#131824] hover:border-blue-300 dark:hover:border-blue-700 hover:bg-white dark:hover:bg-[#161B26]',
+                    'border-blue-400/80 dark:border-blue-900/60 bg-blue-300/25 dark:bg-[#131824] hover:border-blue-500 hover:bg-blue-300/35 dark:hover:bg-[#161B26]',
                 iconBg: 'bg-blue-100/90 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800',
                 text: 'text-slate-900 dark:text-slate-100',
                 badge: 'bg-blue-100/80 dark:bg-blue-950/70 text-blue-800 dark:text-blue-200 border-blue-300/80 dark:border-blue-800/80',
@@ -47,9 +47,9 @@ export const ActivityLogsSummaryCards: React.FC<
             count: authCount,
             icon: KeyRound,
             theme: {
-                active: 'border-emerald-500 bg-emerald-50/90 dark:bg-emerald-950/50 ring-2 ring-emerald-500/30 shadow-xs',
+                active: 'border-emerald-600 bg-emerald-300/45 dark:bg-emerald-950/60 ring-2 ring-emerald-500/30 shadow-xs',
                 inactive:
-                    'border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-[#131824] hover:border-emerald-300 dark:hover:border-emerald-700 hover:bg-white dark:hover:bg-[#161B26]',
+                    'border-emerald-400/80 dark:border-emerald-900/60 bg-emerald-300/25 dark:bg-[#131824] hover:border-emerald-500 hover:bg-emerald-300/35 dark:hover:bg-[#161B26]',
                 iconBg: 'bg-emerald-100/90 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800',
                 text: 'text-slate-900 dark:text-slate-100',
                 badge: 'bg-emerald-100/80 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-200 border-emerald-300/80 dark:border-emerald-800/80',
@@ -62,9 +62,9 @@ export const ActivityLogsSummaryCards: React.FC<
             count: criticalCount,
             icon: ShieldAlert,
             theme: {
-                active: 'border-rose-500 bg-rose-50/90 dark:bg-rose-950/50 ring-2 ring-rose-500/30 shadow-xs',
+                active: 'border-rose-600 bg-rose-300/45 dark:bg-rose-950/60 ring-2 ring-rose-500/30 shadow-xs',
                 inactive:
-                    'border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-[#131824] hover:border-rose-300 dark:hover:border-rose-700 hover:bg-white dark:hover:bg-[#161B26]',
+                    'border-rose-400/80 dark:border-rose-900/60 bg-rose-300/25 dark:bg-[#131824] hover:border-rose-500 hover:bg-rose-300/35 dark:hover:bg-[#161B26]',
                 iconBg: 'bg-rose-100/90 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800',
                 text: 'text-slate-900 dark:text-slate-100',
                 badge: 'bg-rose-100/80 dark:bg-rose-950/70 text-rose-800 dark:text-rose-200 border-rose-300/80 dark:border-rose-800/80',
@@ -81,9 +81,9 @@ export const ActivityLogsSummaryCards: React.FC<
             count: entityCount,
             icon: Layers,
             theme: {
-                active: 'border-indigo-500 bg-indigo-50/90 dark:bg-indigo-950/50 ring-2 ring-indigo-500/30 shadow-xs',
+                active: 'border-indigo-600 bg-indigo-300/45 dark:bg-indigo-950/60 ring-2 ring-indigo-500/30 shadow-xs',
                 inactive:
-                    'border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-[#131824] hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-white dark:hover:bg-[#161B26]',
+                    'border-indigo-400/80 dark:border-indigo-900/60 bg-indigo-300/25 dark:bg-[#131824] hover:border-indigo-500 hover:bg-indigo-300/35 dark:hover:bg-[#161B26]',
                 iconBg: 'bg-indigo-100/90 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800',
                 text: 'text-slate-900 dark:text-slate-100',
                 badge: 'bg-indigo-100/80 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-200 border-indigo-300/80 dark:border-indigo-800/80',

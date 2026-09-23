@@ -46,12 +46,12 @@ export const RentalApplicationSummaryCards: React.FC<
             icon: FileText,
             filterValue: '',
             bgColor:
-                'bg-blue-100/70 hover:bg-blue-100 dark:bg-blue-950/50 dark:hover:bg-blue-900/50',
-            borderColor: 'border-blue-300/80 dark:border-blue-700/80',
+                'bg-blue-300/35 hover:bg-blue-300/50 dark:bg-blue-950/50 dark:hover:bg-blue-900/50',
+            borderColor: 'border-blue-400 dark:border-blue-700/80',
             activeBorder:
-                'border-blue-600 ring-2 ring-blue-500/30 dark:border-blue-400',
-            textColor: 'text-blue-800 dark:text-blue-300',
-            iconColor: 'text-blue-700 dark:text-blue-300',
+                'border-blue-600 ring-2 ring-blue-500/30 bg-blue-300/55 dark:border-blue-400 dark:bg-blue-900/60',
+            textColor: 'text-blue-900 dark:text-blue-300',
+            iconColor: 'text-blue-800 dark:text-blue-300',
             activeBadge:
                 'bg-blue-600 text-white border-blue-600 dark:bg-blue-500 dark:text-white shadow-xs',
             badgeText: 'All submissions',
@@ -63,12 +63,12 @@ export const RentalApplicationSummaryCards: React.FC<
             icon: AlertCircle,
             filterValue: 'pending',
             bgColor:
-                'bg-amber-100/70 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-900/50',
-            borderColor: 'border-amber-300/80 dark:border-amber-700/80',
+                'bg-amber-300/35 hover:bg-amber-300/50 dark:bg-amber-950/50 dark:hover:bg-amber-900/50',
+            borderColor: 'border-amber-400 dark:border-amber-700/80',
             activeBorder:
-                'border-amber-600 ring-2 ring-amber-500/30 dark:border-amber-400',
-            textColor: 'text-amber-800 dark:text-amber-300',
-            iconColor: 'text-amber-700 dark:text-amber-300',
+                'border-amber-600 ring-2 ring-amber-500/30 bg-amber-300/55 dark:border-amber-400 dark:bg-amber-900/60',
+            textColor: 'text-amber-900 dark:text-amber-300',
+            iconColor: 'text-amber-800 dark:text-amber-300',
             activeBadge:
                 'bg-amber-600 text-white border-amber-600 dark:bg-amber-500 dark:text-white shadow-xs',
             badgeText: pendingCount > 0 ? 'Action required' : 'All reviewed',
@@ -81,12 +81,12 @@ export const RentalApplicationSummaryCards: React.FC<
             icon: CheckCircle2,
             filterValue: 'approved',
             bgColor:
-                'bg-emerald-100/70 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50',
-            borderColor: 'border-emerald-300/80 dark:border-emerald-700/80',
+                'bg-emerald-300/35 hover:bg-emerald-300/50 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50',
+            borderColor: 'border-emerald-400 dark:border-emerald-700/80',
             activeBorder:
-                'border-emerald-600 ring-2 ring-emerald-500/30 dark:border-emerald-400',
-            textColor: 'text-emerald-800 dark:text-emerald-300',
-            iconColor: 'text-emerald-700 dark:text-emerald-300',
+                'border-emerald-600 ring-2 ring-emerald-500/30 bg-emerald-300/55 dark:border-emerald-400 dark:bg-emerald-900/60',
+            textColor: 'text-emerald-900 dark:text-emerald-300',
+            iconColor: 'text-emerald-800 dark:text-emerald-300',
             activeBadge:
                 'bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-500 dark:text-white shadow-xs',
             badgeText: 'Stalls assigned',
