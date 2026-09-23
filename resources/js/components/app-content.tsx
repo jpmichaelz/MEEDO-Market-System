@@ -1,3 +1,5 @@
+import { OfflineState } from '@/components/OfflineState';
+import { Button } from '@/components/ui/button';
 import {
     DashboardSkeleton,
     DualPanelSkeleton,
@@ -5,7 +7,10 @@ import {
     StallMappingSkeleton,
     TableSkeletonPage,
 } from '@/components/ui/loading/skeleton-patterns';
+import { useConnectionState } from '@/hooks/useOnlineStatus';
 import { useOptimisticNavigation } from '@/lib/optimistic-navigation';
+import { router } from '@inertiajs/react';
+import { ArrowLeft } from 'lucide-react';
 import * as React from 'react';
 
 type Props = React.ComponentProps<'main'> & {
@@ -35,8 +40,6 @@ const skeletonMap: Record<string, React.FC> = {
     // Map
     '/stall-mapping': StallMappingSkeleton,
 
-    // Form / upload
-
     // Dual panel (My Stall)
     '/mystall': DualPanelSkeleton,
 };
@@ -55,8 +58,51 @@ function getNavigateSkeleton(pendingUrl: string | null) {
 }
 
 export function AppContent({ variant = 'header', children, ...props }: Props) {
-    const { isNavigating, pendingUrl } = useOptimisticNavigation();
-    const content = isNavigating ? getNavigateSkeleton(pendingUrl) : children;
+    const {
+        isNavigating,
+        pendingUrl,
+        failedOfflineUrl,
+        clearFailedOfflineUrl,
+    } = useOptimisticNavigation();
+    const { isOnline, retry } = useConnectionState();
+
+    const showOfflineState =
+        (!isOnline && failedOfflineUrl !== null) || (!isOnline && isNavigating);
+
+    let content: React.ReactNode = children;
+
+    if (showOfflineState) {
+        const targetUrl = failedOfflineUrl || pendingUrl;
+        content = (
+            <div className="flex flex-1 items-center justify-center min-h-[400px]">
+                <OfflineState
+                    fullPage
+                    title="You're Offline"
+                    description="Cannot load this page without an active internet connection. Check your connection and try again."
+                    onRetry={async () => {
+                        await retry();
+                        if (targetUrl) {
+                            router.visit(targetUrl);
+                        }
+                    }}
+                    secondaryAction={
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => clearFailedOfflineUrl()}
+                            className="h-9 px-3.5 text-xs sm:text-sm font-medium gap-1.5 cursor-pointer"
+                        >
+                            <ArrowLeft className="h-3.5 w-3.5" />
+                            <span>Stay on current page</span>
+                        </Button>
+                    }
+                />
+            </div>
+        );
+    } else if (isNavigating) {
+        content = getNavigateSkeleton(pendingUrl);
+    }
 
     if (variant === 'sidebar') {
         return (

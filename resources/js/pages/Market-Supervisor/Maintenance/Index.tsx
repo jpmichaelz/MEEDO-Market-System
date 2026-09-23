@@ -24,6 +24,7 @@ import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { enqueueOutboxItem, generateClientUuid } from '@/services/offlineDb';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -136,9 +137,33 @@ function SupervisorMaintenanceIndex({ tickets, counts, staffList }: Props) {
         setIsDrawerOpen(true);
     };
 
-    const handleUpdateTicket = (e: React.FormEvent) => {
+    const handleUpdateTicket = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!selectedTicket) return;
+
+        // If currently offline, queue into IndexedDB Outbox
+        if (typeof navigator !== 'undefined' && !navigator.onLine) {
+            const clientUuid = generateClientUuid();
+            await enqueueOutboxItem({
+                client_uuid: clientUuid,
+                action_type: 'supervisor_ticket_status',
+                title: `Ticket #${selectedTicket.ticket_number} Updated`,
+                subtitle: `Status: ${data.status} • Urgency: ${data.priority}`,
+                payload: {
+                    ticket_id: selectedTicket.ticket_id,
+                    status: data.status,
+                    assigned_staff_id: data.assigned_staff_id || null,
+                    supervisor_notes: data.resolution_notes,
+                },
+            });
+
+            toast.success(
+                `Ticket #${selectedTicket.ticket_number} update saved offline. Queued for sync.`,
+            );
+            setIsDrawerOpen(false);
+            setSelectedTicket(null);
+            return;
+        }
 
         patch(
             `/market-supervisor/maintenance-tickets/${selectedTicket.ticket_id}`,

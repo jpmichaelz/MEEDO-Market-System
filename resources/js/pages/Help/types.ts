@@ -3,7 +3,7 @@ export type HelpStatus = { label: string; meaning: string; group: string };
 export type HelpFaq = { question: string; answer: string };
 export type HelpLink = { label: string; href: string; description: string };
 
-export type HelpContent = {
+export type HelpContent = { 
     role: string;
     role_label: string;
     title: string;
@@ -15,3 +15,4 @@ export type HelpContent = {
     faqs: HelpFaq[];
     quick_links: HelpLink[];
 };
+    

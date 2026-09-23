@@ -1,5 +1,4 @@
-import { usePage } from '@inertiajs/react';
-import { ChevronDown } from 'lucide-react';
+import { OfflineSyncBadge } from '@/components/OfflineSyncBadge';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -8,6 +7,8 @@ import {
 import { UserInfo } from '@/components/user-info';
 import { UserMenuContent } from '@/components/user-menu-content';
 import type { SharedData } from '@/types';
+import { usePage } from '@inertiajs/react';
+import { ChevronDown } from 'lucide-react';
 import { NotificationBell } from './notifications';
 
 export function NavUser() {
@@ -16,6 +17,9 @@ export function NavUser() {
 
     return (
         <div className="flex items-center gap-2">
+            {/* Offline Outbox & Sync Badge */}
+            <OfflineSyncBadge />
+
             {/* Notification Bell - Available for all users with dynamic count */}
             <NotificationBell />
 

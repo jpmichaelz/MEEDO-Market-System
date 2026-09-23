@@ -25,6 +25,7 @@ export interface OfficialReceiptProps {
     leftLogo?: string;
     rightLogo?: string;
     className?: string;
+    isOfflineAcknowledgment?: boolean;
 }
 
 export default function OfficialReceipt({
@@ -46,6 +47,7 @@ export default function OfficialReceipt({
     leftLogo,
     rightLogo,
     className = '',
+    isOfflineAcknowledgment = false,
 }: OfficialReceiptProps) {
     const formattedDate = paymentDate || new Date().toLocaleDateString('en-US');
     const numericTotal =
@@ -101,6 +103,16 @@ export default function OfficialReceipt({
                 color: '#000000',
             }}
         >
+            {/* Offline Temporary Notice Tag */}
+            {isOfflineAcknowledgment && (
+                <div className="border-2 border-amber-600 bg-amber-50 text-amber-950 font-sans font-bold text-[7pt] text-center py-1 mb-1 rounded tracking-tight leading-tight">
+                    ⚠️ OFFLINE RECORD • PENDING CLOUD SYNC
+                    <div className="text-[6pt] font-normal text-amber-800">
+                        Official tax credit acknowledged upon server sync
+                    </div>
+                </div>
+            )}
+
             {/* 1. Header Section */}
             <div className="border border-black rounded-[5px] mb-[3px] overflow-hidden bg-white">
                 <table className="w-full border-collapse">

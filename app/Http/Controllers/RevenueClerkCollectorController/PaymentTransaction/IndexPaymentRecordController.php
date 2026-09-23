@@ -23,6 +23,9 @@ class IndexPaymentRecordController extends Controller
             'rental.stall.section',
             'rental.stall.establishment',
             'rental.vendor',
+            'rental.rentalBills',
+            'allocations.bill',
+            'bill',
             'recordedBy',
             'voidedBy',
         ])
@@ -41,7 +44,47 @@ class IndexPaymentRecordController extends Controller
             }
 
             $isVoided = $rp->isVoided();
-            $paymentStatus = $isVoided ? 'voided' : 'completed';
+
+            // Check if this payment covered future / advance billing periods
+            $futureAllocation = $rp->allocations->first(function ($alloc) {
+                return $alloc->bill && $alloc->bill->billing_month && $alloc->bill->billing_month->isAfter(now()->endOfMonth());
+            });
+            $isBillInFuture = $rp->bill && $rp->bill->billing_month && $rp->bill->billing_month->isAfter(now()->endOfMonth());
+
+            $isAdvance = ! $isVoided && (
+                $rp->payment_type === 'advance_payment' ||
+                $futureAllocation !== null ||
+                $isBillInFuture
+            );
+
+            // Determine covered month label
+            $advanceCoveredUntil = null;
+            if ($isAdvance) {
+                if ($futureAllocation?->billing_period_label) {
+                    $advanceCoveredUntil = $futureAllocation->billing_period_label;
+                } elseif ($futureAllocation?->bill?->billing_month) {
+                    $advanceCoveredUntil = $futureAllocation->bill->billing_month->format('M Y');
+                } elseif ($rp->bill?->billing_month) {
+                    $advanceCoveredUntil = $rp->bill->billing_month->format('M Y');
+                }
+            }
+
+            if ($isVoided) {
+                $paymentStatus = 'voided';
+            } elseif ($isAdvance) {
+                $paymentStatus = 'advance';
+            } else {
+                $paymentStatus = 'completed';
+            }
+
+            $effectiveTransactionType = $rp->payment_type;
+            if ($isAdvance && $effectiveTransactionType === 'monthly_rental') {
+                $effectiveTransactionType = 'advance_payment';
+            }
+
+            $description = $isAdvance && $advanceCoveredUntil
+                ? "Monthly rental (Paid in advance until {$advanceCoveredUntil})"
+                : $this->describePaymentType($effectiveTransactionType);
 
             $paymentRows[] = [
                 // Use payment_id as the unique row key (prefixed to avoid collision with rental-based rows)
@@ -55,7 +98,7 @@ class IndexPaymentRecordController extends Controller
                 'vendorAccountStatus' => $vendor->account_status ?? 'active',
                 'vendorApprovalStatus' => $vendor->approval_status ?? 'approved',
                 'paymentType' => 'rental',
-                'paymentTransactionType' => $rp->payment_type, // 'security_deposit' | 'advance_payment' | 'rental' | etc.
+                'paymentTransactionType' => $effectiveTransactionType,
                 'paymentId' => $rp->payment_id,
                 'orNumber' => $rp->or_number,
                 'trackingNumber' => $rp->payment_tracking_number,
@@ -69,14 +112,14 @@ class IndexPaymentRecordController extends Controller
                 'overdueBalance' => 0,
                 'currentMonthBalance' => 0,
                 'unpaidBills' => [],
-                'isAdvance' => $rp->payment_type === 'advance_payment',
-                'advanceCoveredUntil' => null,
-                'advanceMonthsCount' => 0,
-                'paidMonthName' => null,
+                'isAdvance' => $isAdvance,
+                'advanceCoveredUntil' => $advanceCoveredUntil,
+                'advanceMonthsCount' => $isAdvance ? 1 : 0,
+                'paidMonthName' => $advanceCoveredUntil,
                 'paymentMethod' => $rp->payment_method ?? 'cash',
                 'status' => $paymentStatus,
                 'paymentDate' => $rp->payment_date?->toDateString() ?? null,
-                'description' => $this->describePaymentType($rp->payment_type),
+                'description' => $description,
                 'stallNumber' => $rental->stall?->stall_number ?? '-',
                 'stallRentalRate' => (float) ($rental->stall?->rental_rate ?? 0),
                 'stallStatus' => $rental->stall?->status ?? 'available',

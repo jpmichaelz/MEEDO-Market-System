@@ -1,6 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import { AlertTriangle } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
@@ -21,13 +21,62 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 function PaymentTransactionIndex() {
     const page = usePage<{ payments: Payment[]; totalCompleted: number }>();
-    const initialPayments = useMemo(
-        () => page.props.payments || [],
-        [page.props.payments],
+    const [payments, setPayments] = useState<Payment[]>(
+        page.props.payments || [],
     );
+
+    useEffect(() => {
+        if (page.props.payments) {
+            setPayments(page.props.payments);
+        }
+    }, [page.props.payments]);
+
+    const handleOptimisticPayment = (newOrUpdatedRecord: Payment) => {
+        setPayments((prev) => {
+            // If replacing a pending security deposit placeholder row:
+            if (
+                newOrUpdatedRecord.paymentTransactionType === 'security_deposit'
+            ) {
+                const depIndex = prev.findIndex(
+                    (p) =>
+                        p.isPendingSecurityDeposit &&
+                        (p.id === newOrUpdatedRecord.id ||
+                            p.paymentRowId === `dep-${newOrUpdatedRecord.id}`),
+                );
+                if (depIndex !== -1) {
+                    const next = [...prev];
+                    next[depIndex] = {
+                        ...newOrUpdatedRecord,
+                        isPendingSecurityDeposit: false,
+                    };
+                    return next;
+                }
+            }
+
+            // If the exact paymentRowId already exists, update it:
+            const existingIndex = prev.findIndex(
+                (p) =>
+                    p.paymentRowId &&
+                    p.paymentRowId === newOrUpdatedRecord.paymentRowId,
+            );
+
+            if (existingIndex !== -1) {
+                const next = [...prev];
+                next[existingIndex] = {
+                    ...next[existingIndex],
+                    ...newOrUpdatedRecord,
+                };
+                return next;
+            }
+
+            // Otherwise, prepend as a new separate payment transaction record at the top
+            return [newOrUpdatedRecord, ...prev];
+        });
+    };
+
     const pendingDepositsCount = useMemo(
-        () => initialPayments.filter((p) => p.isPendingSecurityDeposit).length,
-        [initialPayments],
+        () => payments.filter((p) => p.isPendingSecurityDeposit).length,
+        [payments],
     );
     const [filters, setFilters] = useState<PaymentFilters>({
         search: '',
@@ -41,7 +90,7 @@ function PaymentTransactionIndex() {
     };
 
     // Client-side filtering for search
-    const filteredPayments = initialPayments.filter((payment) => {
+    const filteredPayments = payments.filter((payment) => {
         if (!filters.search) return true;
 
         const searchLower = filters.search.toLowerCase();
@@ -214,7 +263,10 @@ function PaymentTransactionIndex() {
                     />
 
                     {/* Payment Transactions Table */}
-                    <PaymentTransactionList payments={sortedPayments} />
+                    <PaymentTransactionList
+                        payments={sortedPayments}
+                        onOptimisticPaymentRecorded={handleOptimisticPayment}
+                    />
                 </div>
             </div>
         </div>

@@ -18,6 +18,8 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useConnectionState } from '@/hooks/useOnlineStatus';
+import { enqueueOutboxItem, generateClientUuid } from '@/services/offlineDb';
 import type { Payment } from '../payment_types';
 import { formatCurrency } from '../utils';
 
@@ -41,6 +43,7 @@ export default function ProcessSecurityDepositModal({
     payment,
     onSuccess,
 }: ProcessSecurityDepositModalProps) {
+    const { isOnline } = useConnectionState();
     const today = new Date().toISOString().split('T')[0];
 
     const [paymentDate, setPaymentDate] = useState(today);
@@ -54,7 +57,7 @@ export default function ProcessSecurityDepositModal({
 
     // Fetch next sequential OR number
     useEffect(() => {
-        if (isOpen) {
+        if (isOpen && typeof navigator !== 'undefined' && navigator.onLine) {
             fetch('/rcc/payment-transaction/next-or-number')
                 .then((res) => (res.ok ? res.json() : null))
                 .then((data) => {
@@ -69,12 +72,58 @@ export default function ProcessSecurityDepositModal({
 
     if (!isOpen || !payment) return null;
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsSubmitting(true);
 
         const currentPayment = payment;
         const effectiveOrNumber = orNumber || suggestedOr;
+
+        if (!isOnline) {
+            const clientUuid = generateClientUuid();
+            const todayStr = new Date()
+                .toISOString()
+                .slice(0, 10)
+                .replace(/-/g, '');
+            const fallbackRef =
+                effectiveOrNumber ||
+                `DEP-OFF-${todayStr}-${clientUuid.slice(0, 4).toUpperCase()}`;
+
+            await enqueueOutboxItem({
+                client_uuid: clientUuid,
+                action_type: 'rcc_payment',
+                title: `Deposit: ₱${currentPayment.amount.toLocaleString()} - ${currentPayment.vendorName}`,
+                subtitle: `Stall ${currentPayment.stallNumber || 'N/A'} • Ref: ${fallbackRef}`,
+                payload: {
+                    rental_id: currentPayment.id,
+                    amount: currentPayment.amount,
+                    payment_method: paymentMethod,
+                    payment_date: paymentDate,
+                    or_number: effectiveOrNumber || null,
+                    notes:
+                        notes ||
+                        'Security deposit payment for stall occupancy.',
+                    payment_tracking_number: fallbackRef,
+                },
+            });
+
+            setIsSubmitting(false);
+            toast.success(
+                'Security deposit queued offline! Temporary acknowledgment receipt ready.',
+            );
+            onClose();
+            if (onSuccess) {
+                onSuccess(
+                    currentPayment,
+                    currentPayment.amount,
+                    paymentMethod,
+                    paymentDate,
+                    notes,
+                    fallbackRef,
+                );
+            }
+            return;
+        }
 
         router.post(
             `/rcc/vendors/${payment.vendorId}/record-security-deposit`,

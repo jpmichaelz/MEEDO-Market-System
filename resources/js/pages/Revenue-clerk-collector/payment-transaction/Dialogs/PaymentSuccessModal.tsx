@@ -25,6 +25,8 @@ import type { Payment } from '../payment_types';
 import OfficialReceipt, { type CollectionItem } from '../receipt/OfficialReceipt';
 import { formatCurrency, formatFilipinoDate } from '../utils';
 
+import { CloudOff } from 'lucide-react';
+
 interface PaymentSuccessModalProps {
     isOpen: boolean;
     onClose: () => void;
@@ -35,6 +37,7 @@ interface PaymentSuccessModalProps {
     notes?: string;
     orNumber?: string;
     isSecurityDeposit?: boolean;
+    isOfflineQueued?: boolean;
     onScanNext?: () => void;
 }
 
@@ -48,6 +51,7 @@ export default function PaymentSuccessModal({
     notes,
     orNumber,
     isSecurityDeposit = false,
+    isOfflineQueued = false,
     onScanNext,
 }: PaymentSuccessModalProps) {
     const [copied, setCopied] = useState(false);
@@ -65,6 +69,9 @@ export default function PaymentSuccessModal({
     };
 
     const handleDownloadPdf = () => {
+        if (isOfflineQueued) {
+            return;
+        }
         if (payment.id) {
             window.open(`/rcc/payment-transaction/${payment.id}/receipt/pdf`, '_blank');
         }
@@ -119,25 +126,40 @@ export default function PaymentSuccessModal({
                     }
                 `}</style>
 
-                {/* ── Vibrant Emerald Header Banner ── */}
-                <div className="relative px-4 sm:px-6 py-3.5 bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 text-white shadow-xs shrink-0">
+                {/* ── Header Banner (Emerald for online, Amber for offline queued) ── */}
+                <div
+                    className={`relative px-4 sm:px-6 py-3.5 text-white shadow-xs shrink-0 ${
+                        isOfflineQueued
+                            ? 'bg-gradient-to-r from-amber-600 via-amber-700 to-orange-700'
+                            : 'bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700'
+                    }`}
+                >
                     <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
                             <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white shrink-0 shadow-sm">
-                                <CheckCircle2 className="w-5 h-5 text-emerald-100 animate-pulse" />
+                                {isOfflineQueued ? (
+                                    <CloudOff className="w-5 h-5 text-amber-100" />
+                                ) : (
+                                    <CheckCircle2 className="w-5 h-5 text-emerald-100 animate-pulse" />
+                                )}
                             </div>
                             <div className="min-w-0">
                                 <div className="flex items-center gap-2">
                                     <DialogTitle className="text-sm sm:text-base font-bold text-white tracking-tight leading-tight truncate">
-                                        Payment Recorded Successfully
+                                        {isOfflineQueued
+                                            ? 'Payment Saved Offline'
+                                            : 'Payment Recorded Successfully'}
                                     </DialogTitle>
                                     <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white border border-white/25 shrink-0">
-                                        OR Ready
+                                        {isOfflineQueued
+                                            ? 'Queued for Sync'
+                                            : 'OR Ready'}
                                     </span>
                                 </div>
-                                <p className="text-xs text-emerald-100 mt-0.5 truncate font-medium">
+                                <p className="text-xs text-white/90 mt-0.5 truncate font-medium">
                                     {payment.vendorName}
                                     {stallInfo ? ` · ${stallInfo}` : ''}
+                                    {isOfflineQueued && ' · Will auto-sync when online'}
                                 </p>
                             </div>
                         </div>
@@ -148,18 +170,28 @@ export default function PaymentSuccessModal({
                                 type="button"
                                 size="sm"
                                 onClick={handlePrint}
-                                className="h-8 px-3 text-xs font-bold bg-white text-emerald-800 hover:bg-emerald-50 shadow-xs transition-all cursor-pointer"
+                                className={`h-8 px-3 text-xs font-bold bg-white shadow-xs transition-all cursor-pointer ${
+                                    isOfflineQueued
+                                        ? 'text-amber-900 hover:bg-amber-50'
+                                        : 'text-emerald-800 hover:bg-emerald-50'
+                                }`}
                             >
-                                <Printer className="w-3.5 h-3.5 mr-1 text-emerald-700" />
-                                <span>Print OR</span>
+                                <Printer className="w-3.5 h-3.5 mr-1" />
+                                <span>Print Slip</span>
                             </Button>
 
                             <Button
                                 type="button"
                                 size="sm"
                                 variant="outline"
+                                disabled={isOfflineQueued}
                                 onClick={handleDownloadPdf}
-                                className="h-8 px-2.5 text-xs font-semibold border-white/30 bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+                                className="h-8 px-2.5 text-xs font-semibold border-white/30 bg-white/10 hover:bg-white/20 text-white disabled:opacity-40 transition-colors cursor-pointer"
+                                title={
+                                    isOfflineQueued
+                                        ? 'PDF will be available after syncing'
+                                        : 'Download Official Receipt PDF'
+                                }
                             >
                                 <Download className="w-3.5 h-3.5 mr-1" />
                                 <span>PDF</span>
@@ -216,7 +248,8 @@ export default function PaymentSuccessModal({
                                 paymentMethod={paymentMethod}
                                 collectionOfficer="COLLECTING OFFICER"
                                 officeName="OFFICE OF THE TREASURER"
-                                locationName="Province of Davao De Oro"
+                                locationName="Municipality of Balingasag, Misamis Oriental"
+                                isOfflineAcknowledgment={isOfflineQueued}
                             />
                         </div>
                     </div>

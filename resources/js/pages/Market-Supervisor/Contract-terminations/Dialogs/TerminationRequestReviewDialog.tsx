@@ -18,6 +18,7 @@ import { toast } from 'sonner';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { enqueueOutboxItem, generateClientUuid } from '@/services/offlineDb';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
@@ -77,7 +78,30 @@ export function TerminationRequestReviewDialog({
         (data.balance_override &&
             data.balance_override_notes.trim().length > 0);
 
-    const handleSubmit = (action: 'approve' | 'reject') => {
+    const handleSubmit = async (action: 'approve' | 'reject') => {
+        // If currently offline, queue into IndexedDB Outbox
+        if (typeof navigator !== 'undefined' && !navigator.onLine) {
+            const clientUuid = generateClientUuid();
+            await enqueueOutboxItem({
+                client_uuid: clientUuid,
+                action_type: 'supervisor_termination_approval',
+                title: `Termination ${action === 'approve' ? 'Approved' : 'Rejected'}: Stall #${requestItem.stall_number}`,
+                subtitle: `Vendor: ${requestItem.vendor_name}`,
+                payload: {
+                    rental_id: requestItem.rental_id,
+                    action: action,
+                    rejection_reason: data.rejection_reason,
+                    termination_reason: requestItem.reason,
+                },
+            });
+
+            toast.success(
+                `Termination ${action === 'approve' ? 'approval' : 'rejection'} saved offline. Queued for sync.`,
+            );
+            handleClose();
+            return;
+        }
+
         router.patch(
             `/market-supervisor/stall-rentals/${requestItem.rental_id}/termination-request`,
             {

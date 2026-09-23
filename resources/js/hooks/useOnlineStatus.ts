@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-export interface ConnectionState {
+export interface ConnectionStateData {
     /** Confirmed via heartbeat fetch — reliable even on captive portals */
     isOnline: boolean;
     /** Raw navigator.onLine — fast but unreliable on captive portals */
@@ -13,6 +13,11 @@ export interface ConnectionState {
     lastOnlineAt: Date | null;
     /** Timestamp of last heartbeat attempt (success or failure) */
     lastCheckedAt: Date | null;
+}
+
+export interface ConnectionState extends ConnectionStateData {
+    /** Manually trigger connection re-check (heartbeat ping) */
+    retry: () => Promise<void>;
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -36,7 +41,7 @@ const HEARTBEAT_TIMEOUT_MS = 5_000; // 5s — fail fast
 let hasConfirmedInitialOnline = false;
 
 export function useConnectionState(): ConnectionState {
-    const [state, setState] = useState<ConnectionState>(() => ({
+    const [state, setState] = useState<ConnectionStateData>(() => ({
         isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
         isNavigatorOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
         isReconnecting: false,
@@ -122,7 +127,10 @@ export function useConnectionState(): ConnectionState {
         };
     }, [runHeartbeat]);
 
-    return state;
+    return {
+        ...state,
+        retry: runHeartbeat,
+    };
 }
 
 // ─── Backward-compatible alias ────────────────────────────────────────────────

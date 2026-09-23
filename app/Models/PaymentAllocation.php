@@ -34,4 +34,9 @@ class PaymentAllocation extends Model
     {
         return $this->belongsTo(RentalBill::class, 'bill_id', 'bill_id');
     }
+
+    public function bill()
+    {
+        return $this->belongsTo(RentalBill::class, 'bill_id', 'bill_id');
+    }
 }

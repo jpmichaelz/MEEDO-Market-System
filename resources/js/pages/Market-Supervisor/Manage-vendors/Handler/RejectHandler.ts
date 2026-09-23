@@ -2,6 +2,7 @@ import { router } from '@inertiajs/react';
 import axios from 'axios';
 import { toast } from 'sonner';
 
+import { enqueueOutboxItem, generateClientUuid } from '@/services/offlineDb';
 import type { vendor } from '../type';
 
 export class RejectHandler {
@@ -17,6 +18,35 @@ export class RejectHandler {
         onSuccess?: () => void
     ): Promise<void> {
         if (!vendorData?.vendor?.letter_of_intent?.loi_id) return;
+
+        // If currently offline, queue into IndexedDB Outbox
+        if (typeof navigator !== 'undefined' && !navigator.onLine) {
+            const clientUuid = generateClientUuid();
+            const vendorName = [
+                vendorData.vendor?.first_name ?? vendorData.first_name ?? '',
+                vendorData.vendor?.last_name ?? vendorData.last_name ?? '',
+            ]
+                .filter(Boolean)
+                .join(' ')
+                .trim() || 'Vendor';
+
+            await enqueueOutboxItem({
+                client_uuid: clientUuid,
+                action_type: 'supervisor_loi_approval',
+                title: `LOI Rejection: ${vendorName}`,
+                subtitle: `Reason: ${reason}`,
+                payload: {
+                    loi_id: vendorData.vendor.letter_of_intent.loi_id,
+                    approval_status: 'rejected',
+                    rejection_reason: reason,
+                },
+            });
+
+            toast.success('Letter of Intent rejection saved offline. Queued for sync.');
+            onDialogClose();
+            onSuccess?.();
+            return;
+        }
 
         onProcessingChange(true);
         try {

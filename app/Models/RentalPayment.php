@@ -77,4 +77,9 @@ class RentalPayment extends Model
     {
         return $this->hasMany(PaymentAllocation::class, 'payment_id', 'payment_id');
     }
+
+    public function bill()
+    {
+        return $this->belongsTo(RentalBill::class, 'bill_id', 'bill_id');
+    }
 }

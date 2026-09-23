@@ -60,7 +60,7 @@ return [
             'engine' => null,
             'dump' => [
                 'useSingleTransaction' => true,
-                'dump_binary_path' => 'C:/laragon/bin/mysql/mysql-8.4.3-winx64/bin',
+                'dump_binary_path' => env('DB_DUMP_BINARY_PATH', PHP_OS_FAMILY === 'Windows' ? 'C:/laragon/bin/mysql/mysql-8.4.3-winx64/bin' : ''),
             ],
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),

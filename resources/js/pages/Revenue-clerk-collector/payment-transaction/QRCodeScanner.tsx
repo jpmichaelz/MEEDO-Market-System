@@ -19,6 +19,7 @@ import { useNotificationSound } from '@/hooks/useNotificationSounds';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
 import { triggerInstantScanFeedback } from '@/utils/scanFeedback';
+import { getMasterlistCache } from '@/services/offlineDb';
 
 import { parseVendorQr, type VendorQrPayload } from './handler/QRcodeHandler';
 
@@ -192,13 +193,56 @@ function QRCodeScanner() {
                     toast.error(errorMsg, { id: 'vendor-scan-status' });
                 }
             } catch {
+                // If offline or network error, attempt fallback to local masterlist cache
+                try {
+                    const cachedRoster = await getMasterlistCache<Payment[]>('rcc_payments_roster');
+                    const rosterData = cachedRoster?.data || [];
+                    if (rosterData.length > 0) {
+                        const cleanId = String(vendorIdentifier).trim().toLowerCase();
+                        const matchedPayments = rosterData.filter(
+                            (p: Payment) =>
+                                String(p.vendorId).toLowerCase() === cleanId ||
+                                p.vendorName.toLowerCase().includes(cleanId) ||
+                                (p.stallNumber && p.stallNumber.toLowerCase() === cleanId),
+                        );
+                        if (matchedPayments.length > 0) {
+                            const first = matchedPayments[0];
+                            setVendorPayments(matchedPayments);
+                            setHasPendingSecurityDeposit(matchedPayments.some((p: Payment) => p.isPendingSecurityDeposit));
+                            setResolvedVendorName(first.vendorName);
+                            setScannedVendor({
+                                vendor_id: first.vendorId,
+                                vendor_name: first.vendorName,
+                                target_stall_number: targetInfo?.target_stall_number,
+                                target_rental_id: targetInfo?.target_rental_id,
+                            });
+                            setStatus('success');
+                            setError(null);
+                            setScanTime(
+                                new Date().toLocaleTimeString([], {
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                    second: '2-digit',
+                                }),
+                            );
+                            if (scannerRef.current?.isScanning) {
+                                scannerRef.current.stop().catch(() => {});
+                            }
+                            toast.info(`Offline Mode: Loaded cached records for ${first.vendorName}`, { id: 'vendor-scan-status' });
+                            return;
+                        }
+                    }
+                } catch {
+                    // Ignore cache read errors and proceed to error state
+                }
+
                 isProcessingRef.current = false;
                 setScannedVendor(null);
                 setResolvedVendorName('');
                 setVendorPayments([]);
                 setStatus('idle');
                 const errorMsg =
-                    'Network error while fetching vendor records. Please check your connection.';
+                    'Network error while fetching vendor records. Please check your connection or scan when cached.';
                 setError(errorMsg);
                 toast.error(errorMsg, { id: 'vendor-scan-status' });
             } finally {

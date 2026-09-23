@@ -25,6 +25,12 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { useConnectionState } from '@/hooks/useOnlineStatus';
+import {
+    enqueueOutboxItem,
+    generateClientUuid,
+    setMasterlistCache,
+} from '@/services/offlineDb';
 import PaymentSuccessModal from './Dialogs/PaymentSuccessModal';
 import ProcessPaymentModal from './Dialogs/ProcessPaymentModal';
 import ProcessSecurityDepositModal from './Dialogs/ProcessSecurityDepositModal';
@@ -44,10 +50,48 @@ interface PaymentTransactionListProps {
     onScanNext?: () => void;
     autoOpenFirstOnLoad?: boolean;
     onPaymentRecorded?: () => void;
+    onOptimisticPaymentRecorded?: (payment: Payment) => void;
     openPaymentTrigger?: number;
     hideVendorColumn?: boolean;
     targetStallNumber?: string;
     targetRentalId?: number;
+}
+
+/** Calculate the next covered month label (e.g., 'Oct 2026') */
+function calculateNextMonthLabel(currentCoveredUntil?: string | null): string {
+    const months = [
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec',
+    ];
+    if (currentCoveredUntil) {
+        const parts = currentCoveredUntil.trim().split(/[\s-]+/);
+        if (parts.length >= 2) {
+            const mIndex = months.findIndex(
+                (m) =>
+                    m.toLowerCase() === parts[0].toLowerCase() ||
+                    parts[0].toLowerCase().startsWith(m.toLowerCase()),
+            );
+            let year = parseInt(parts[1], 10);
+            if (mIndex !== -1 && !isNaN(year)) {
+                const nextMIndex = (mIndex + 1) % 12;
+                if (nextMIndex === 0) year += 1;
+                return `${months[nextMIndex]} ${year}`;
+            }
+        }
+    }
+    const d = new Date();
+    d.setMonth(d.getMonth() + 1);
+    return `${months[d.getMonth()]} ${d.getFullYear()}`;
 }
 
 /** Small pill badge showing what kind of payment this row represents */
@@ -71,7 +115,11 @@ function PaymentTypeBadge({ payment }: { payment: Payment }) {
             </span>
         );
     }
-    if (type === 'advance_payment' || payment.isAdvance || payment.status === 'advance') {
+    if (
+        type === 'advance_payment' ||
+        payment.isAdvance ||
+        payment.status === 'advance'
+    ) {
         return (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-700">
                 <TrendingUp className="w-2.5 h-2.5" />
@@ -95,11 +143,13 @@ export default function PaymentTransactionList({
     onScanNext,
     autoOpenFirstOnLoad = false,
     onPaymentRecorded,
+    onOptimisticPaymentRecorded,
     openPaymentTrigger = 0,
     hideVendorColumn = false,
     targetStallNumber,
     targetRentalId,
 }: PaymentTransactionListProps) {
+    const { isOnline } = useConnectionState();
     const [selectedPayment, setSelectedPayment] = useState<Payment | null>(
         null,
     );
@@ -117,6 +167,13 @@ export default function PaymentTransactionList({
     // Track whether auto open has fired for current payments batch
     const [hasAutoOpened, setHasAutoOpened] = useState(false);
 
+    // Auto-cache active payments roster for offline lookup
+    useEffect(() => {
+        if (payments && payments.length > 0) {
+            setMasterlistCache('rcc_payments_roster', payments);
+        }
+    }, [payments]);
+
     // Success Receipt state
     const [successModalOpen, setSuccessModalOpen] = useState(false);
     const [successPaymentData, setSuccessPaymentData] = useState<{
@@ -127,6 +184,7 @@ export default function PaymentTransactionList({
         notes?: string;
         orNumber?: string;
         isSecurityDeposit: boolean;
+        isOfflineQueued?: boolean;
     } | null>(null);
 
     // Server-side error from the controller (e.g. duplicate payment guard)
@@ -165,21 +223,31 @@ export default function PaymentTransactionList({
 
         // 1. Check if exact rental ID was targeted
         if (targetRentalId) {
-            target = payments.find((p) => Number(p.id) === Number(targetRentalId));
+            target = payments.find(
+                (p) => Number(p.id) === Number(targetRentalId),
+            );
         }
 
         // 2. Check if exact stall number was targeted
         if (!target && targetStallNumber) {
-            const cleanTargetStall = targetStallNumber.toLowerCase().replace(/^stall[\s-_]*/i, '').trim();
+            const cleanTargetStall = targetStallNumber
+                .toLowerCase()
+                .replace(/^stall[\s-_]*/i, '')
+                .trim();
             target = payments.find((p) => {
-                const currentStall = (p.stallNumber || '').toLowerCase().replace(/^stall[\s-_]*/i, '').trim();
+                const currentStall = (p.stallNumber || '')
+                    .toLowerCase()
+                    .replace(/^stall[\s-_]*/i, '')
+                    .trim();
                 return currentStall === cleanTargetStall;
             });
         }
 
         // 3. Fallback: If only 1 stall exists for this vendor, auto-open it
         if (!target && payments.length === 1) {
-            const depositRecord = payments.find((p) => p.isPendingSecurityDeposit);
+            const depositRecord = payments.find(
+                (p) => p.isPendingSecurityDeposit,
+            );
             const unpaidRecord = payments.find((p) => p.status !== 'completed');
             target = depositRecord || unpaidRecord || payments[0];
         }
@@ -195,7 +263,14 @@ export default function PaymentTransactionList({
                 setProcessPaymentModalOpen(true);
             }
         }
-    }, [autoOpenFirstOnLoad, loading, payments, hasAutoOpened, targetRentalId, targetStallNumber]);
+    }, [
+        autoOpenFirstOnLoad,
+        loading,
+        payments,
+        hasAutoOpened,
+        targetRentalId,
+        targetStallNumber,
+    ]);
 
     // Handle manual external trigger (e.g. from Account Status Hero Banner "Accept Advance Payment" button)
     useEffect(() => {
@@ -234,59 +309,179 @@ export default function PaymentTransactionList({
         }
     };
 
-    const handleRecordPaymentSubmit = (data: RecordPaymentData) => {
+    const handleRecordPaymentSubmit = async (data: RecordPaymentData) => {
         if (!paymentToProcess) {
+            return;
+        }
+
+        const currentPayment = paymentToProcess;
+        const isEffectivelyOffline =
+            !isOnline ||
+            (typeof navigator !== 'undefined' && !navigator.onLine);
+
+        const saveToOfflineQueue = async () => {
+            const clientUuid = data.idempotency_key || generateClientUuid();
+            const todayStr = new Date()
+                .toISOString()
+                .slice(0, 10)
+                .replace(/-/g, '');
+            const fallbackRef =
+                data.or_number ||
+                `OFF-${todayStr}-${clientUuid.slice(0, 4).toUpperCase()}`;
+
+            await enqueueOutboxItem({
+                client_uuid: clientUuid,
+                action_type: 'rcc_payment',
+                title: `Payment: ₱${parseFloat(data.amount).toLocaleString()} - ${currentPayment.vendorName}`,
+                subtitle: `Stall ${currentPayment.stallNumber || 'N/A'} • Ref: ${fallbackRef}`,
+                payload: {
+                    rental_id: currentPayment.id,
+                    amount: parseFloat(data.amount),
+                    payment_method: data.paymentMethod,
+                    payment_date: data.paymentDate,
+                    or_number: data.or_number || null,
+                    notes: data.notes ?? '',
+                    payment_tracking_number: fallbackRef,
+                },
+            });
+
+            // Optimistic in-memory update
+            const paidAmount = parseFloat(data.amount);
+            const isAdvance =
+                currentPayment.status === 'completed' ||
+                currentPayment.status === 'advance' ||
+                currentPayment.isAdvance ||
+                (currentPayment.balance !== undefined &&
+                    currentPayment.balance <= 0);
+
+            const nextCoveredMonth = isAdvance
+                ? calculateNextMonthLabel(
+                      currentPayment.advanceCoveredUntil ||
+                          currentPayment.paidMonthName,
+                  )
+                : currentPayment.advanceCoveredUntil;
+
+            const remainingBalance = isAdvance
+                ? 0
+                : Math.max(
+                      0,
+                      (currentPayment.balance ?? currentPayment.amount) -
+                          paidAmount,
+                  );
+
+            const optimisticPayment: Payment = {
+                ...currentPayment,
+                paymentRowId: `pay-off-${clientUuid.slice(0, 8)}`,
+                paymentId: undefined,
+                amount: paidAmount,
+                amountPaid: paidAmount,
+                balance: remainingBalance,
+                status: isAdvance
+                    ? 'advance'
+                    : remainingBalance <= 0
+                      ? 'completed'
+                      : 'partial',
+                isAdvance: isAdvance,
+                paymentTransactionType: isAdvance
+                    ? 'advance_payment'
+                    : currentPayment.paymentTransactionType || 'monthly_rental',
+                advanceCoveredUntil: nextCoveredMonth,
+                paidMonthName: nextCoveredMonth,
+                paymentDate: data.paymentDate,
+                orNumber: fallbackRef,
+                trackingNumber: fallbackRef,
+                description: isAdvance
+                    ? `Monthly rental (Paid in advance until ${nextCoveredMonth})`
+                    : currentPayment.description,
+            };
+
+            onOptimisticPaymentRecorded?.(optimisticPayment);
+
+            setIsSubmitting(false);
+            setPaymentServerError(null);
+            setProcessPaymentModalOpen(false);
+            setPaymentToProcess(null);
+            setSuccessPaymentData({
+                payment: optimisticPayment,
+                amountPaid: paidAmount,
+                paymentMethod: data.paymentMethod,
+                paymentDate: data.paymentDate,
+                notes: data.notes,
+                orNumber: fallbackRef,
+                isSecurityDeposit: false,
+                isOfflineQueued: true,
+            });
+            setSuccessModalOpen(true);
+            onPaymentRecorded?.();
+        };
+
+        if (isEffectivelyOffline) {
+            await saveToOfflineQueue();
             return;
         }
 
         setIsSubmitting(true);
 
-        const currentPayment = paymentToProcess;
-
-        router.post(
-            RecordPaymentController.url(paymentToProcess.vendorId),
-            {
-                rental_id: paymentToProcess.id,
-                amount: parseFloat(data.amount),
-                payment_method: data.paymentMethod,
-                payment_date: data.paymentDate,
-                or_number: data.or_number,
-                notes: data.notes ?? '',
-                idempotency_key: data.idempotency_key,
-            },
-            {
-                preserveScroll: true,
-                preserveState: true,
-                onSuccess: () => {
-                    setPaymentServerError(null);
-                    setProcessPaymentModalOpen(false);
-                    setPaymentToProcess(null);
-                    setSuccessPaymentData({
-                        payment: currentPayment,
-                        amountPaid: parseFloat(data.amount),
-                        paymentMethod: data.paymentMethod,
-                        paymentDate: data.paymentDate,
-                        notes: data.notes,
-                        orNumber: data.or_number,
-                        isSecurityDeposit: false,
-                    });
-                    setSuccessModalOpen(true);
-                    onPaymentRecorded?.();
+        try {
+            router.post(
+                RecordPaymentController.url(paymentToProcess.vendorId),
+                {
+                    rental_id: paymentToProcess.id,
+                    amount: parseFloat(data.amount),
+                    payment_method: data.paymentMethod,
+                    payment_date: data.paymentDate,
+                    or_number: data.or_number,
+                    notes: data.notes ?? '',
+                    idempotency_key: data.idempotency_key,
                 },
-                onError: (errors) => {
-                    // Server returned a validation/business-logic error — keep modal open
-                    const serverMsg =
-                        errors.error ||
-                        errors.payment_date ||
-                        errors.amount ||
-                        errors.message ||
-                        Object.values(errors)[0] ||
-                        'An error occurred while processing the payment. Please try again.';
-                    setPaymentServerError(serverMsg);
+                {
+                    preserveScroll: true,
+                    preserveState: true,
+                    onSuccess: () => {
+                        setIsSubmitting(false);
+                        setPaymentServerError(null);
+                        setProcessPaymentModalOpen(false);
+                        setPaymentToProcess(null);
+                        setSuccessPaymentData({
+                            payment: currentPayment,
+                            amountPaid: parseFloat(data.amount),
+                            paymentMethod: data.paymentMethod,
+                            paymentDate: data.paymentDate,
+                            notes: data.notes,
+                            orNumber: data.or_number,
+                            isSecurityDeposit: false,
+                            isOfflineQueued: false,
+                        });
+                        setSuccessModalOpen(true);
+                        onPaymentRecorded?.();
+                    },
+                    onError: (errors) => {
+                        setIsSubmitting(false);
+                        // If offline during request or network disconnected, fallback to offline queue!
+                        if (
+                            (typeof navigator !== 'undefined' &&
+                                !navigator.onLine) ||
+                            errors.error === 'Network Error' ||
+                            errors.message === 'Network Error'
+                        ) {
+                            saveToOfflineQueue();
+                            return;
+                        }
+                        const serverMsg =
+                            errors.error ||
+                            errors.payment_date ||
+                            errors.amount ||
+                            errors.message ||
+                            Object.values(errors)[0] ||
+                            'An error occurred while processing the payment. Please try again.';
+                        setPaymentServerError(serverMsg);
+                    },
+                    onFinish: () => setIsSubmitting(false),
                 },
-                onFinish: () => setIsSubmitting(false),
-            },
-        );
+            );
+        } catch {
+            await saveToOfflineQueue();
+        }
     };
 
     return (
@@ -338,7 +533,8 @@ export default function PaymentTransactionList({
                                             {payment.locationLabel ||
                                                 (payment.sectionName
                                                     ? `${payment.establishment} – ${payment.sectionName}`
-                                                    : (payment.establishment || 'Main Public Market'))}
+                                                    : payment.establishment ||
+                                                      'Main Public Market')}
                                         </span>
                                     </div>
                                     {!hideVendorColumn && (
@@ -592,7 +788,10 @@ export default function PaymentTransactionList({
                                 ) : (
                                     payments.map((payment) => (
                                         <TableRow
-                                            key={payment.paymentRowId ?? payment.id}
+                                            key={
+                                                payment.paymentRowId ??
+                                                payment.id
+                                            }
                                             className={`group transition-colors duration-200 cursor-pointer ${getPaymentStatusRowClasses(payment.status, payment.isPendingSecurityDeposit)}`}
                                             onClick={() =>
                                                 setSelectedPayment(payment)
@@ -646,7 +845,8 @@ export default function PaymentTransactionList({
                                                     {payment.locationLabel ||
                                                         (payment.sectionName
                                                             ? `${payment.establishment} – ${payment.sectionName}`
-                                                            : (payment.establishment || '-'))}
+                                                            : payment.establishment ||
+                                                              '-')}
                                                 </span>
                                             </TableCell>
                                             <TableCell className="py-1.5 md:py-2 px-2.5 text-center">
@@ -660,7 +860,9 @@ export default function PaymentTransactionList({
                                                             )}
                                                         </span>
                                                     </div>
-                                                    <PaymentTypeBadge payment={payment} />
+                                                    <PaymentTypeBadge
+                                                        payment={payment}
+                                                    />
                                                 </div>
                                             </TableCell>
                                             <TableCell className="py-1.5 md:py-2 px-2.5 text-center">
@@ -887,15 +1089,28 @@ export default function PaymentTransactionList({
                 }}
                 payment={depositPaymentToProcess}
                 onSuccess={(payment, amount, method, date, notes, orNumber) => {
+                    const optimisticPayment: Payment = {
+                        ...payment,
+                        isPendingSecurityDeposit: false,
+                        status: 'completed',
+                        paymentTransactionType: 'security_deposit',
+                        amountPaid: amount,
+                        balance: 0,
+                        paymentDate: date,
+                        orNumber: orNumber,
+                        trackingNumber: orNumber,
+                    };
+                    onOptimisticPaymentRecorded?.(optimisticPayment);
                     setDepositPaymentToProcess(null);
                     setSuccessPaymentData({
-                        payment,
+                        payment: optimisticPayment,
                         amountPaid: amount,
                         paymentMethod: method,
                         paymentDate: date,
                         notes,
                         orNumber,
                         isSecurityDeposit: true,
+                        isOfflineQueued: !isOnline,
                     });
                     setSuccessModalOpen(true);
                     onPaymentRecorded?.();
@@ -916,6 +1131,7 @@ export default function PaymentTransactionList({
                     notes={successPaymentData.notes}
                     orNumber={successPaymentData.orNumber}
                     isSecurityDeposit={successPaymentData.isSecurityDeposit}
+                    isOfflineQueued={successPaymentData.isOfflineQueued}
                     onScanNext={onScanNext}
                 />
             )}

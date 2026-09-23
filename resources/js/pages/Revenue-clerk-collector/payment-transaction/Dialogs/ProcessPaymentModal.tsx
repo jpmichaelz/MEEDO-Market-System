@@ -93,12 +93,12 @@ export default function ProcessPaymentModal({
         'summary' | 'receipt'
     >('summary');
 
-    // Reset local submission state if a server error returns
+    // Reset local submission state if a server error returns or when modal closes / finishes loading
     useEffect(() => {
-        if (serverError) {
+        if (serverError || !isOpen || !loading) {
             setIsSubmitting(false);
         }
-    }, [serverError, setIsSubmitting]);
+    }, [serverError, isOpen, loading, setIsSubmitting]);
 
     if (!isOpen || !payment) return null;
 

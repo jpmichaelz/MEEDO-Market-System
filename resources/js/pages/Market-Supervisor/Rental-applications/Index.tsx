@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { route } from 'ziggy-js';
 
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
+import { enqueueOutboxItem, generateClientUuid } from '@/services/offlineDb';
 import { RejectApplicationDialog } from './Dialog/RejectApplicationDialog';
 import RentalApplicationFilter from './RentalApplicationFilter';
 import { RentalApplicationSummaryCards } from './RentalApplicationSummaryCards';
@@ -212,6 +213,41 @@ function RentalApplicationsIndex() {
                 notes ||
                 'Application approval was revoked by the Market Supervisor.';
             requestData.notes = notes;
+        }
+
+        // If offline, queue action into IndexedDB Outbox
+        if (typeof navigator !== 'undefined' && !navigator.onLine) {
+            const clientUuid = generateClientUuid();
+            const applicantName =
+                [
+                    application.vendor?.first_name,
+                    application.vendor?.last_name,
+                ]
+                    .filter(Boolean)
+                    .join(' ') || 'Applicant';
+            const stallNum = application.stall?.stall_number || 'N/A';
+
+            enqueueOutboxItem({
+                client_uuid: clientUuid,
+                action_type: 'supervisor_application_approval',
+                title: `Rental App ${checked ? 'Approved' : 'Rejected'}: Stall #${stallNum}`,
+                subtitle: `Applicant: ${applicantName}`,
+                payload: {
+                    application_id: targetId,
+                    status: checked ? 'approved' : 'rejected',
+                    occupancy_start_date: occupancyStartDate,
+                    notes: notes,
+                    rejection_reason: requestData.rejection_reason,
+                },
+            }).then(() => {
+                setProcessingApplicationIds((prev) =>
+                    prev.filter((id) => id !== targetId),
+                );
+                toast.success(
+                    `Application ${checked ? 'approval' : 'rejection'} saved offline. Queued for sync.`,
+                );
+            });
+            return;
         }
 
         // Send notification to vendor when application is approved (only if actually approved)

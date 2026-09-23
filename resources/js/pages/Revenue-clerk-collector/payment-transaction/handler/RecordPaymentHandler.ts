@@ -264,8 +264,12 @@ export function useRecordPaymentHandler({
     const [errors, setErrors] = useState<RecordPaymentErrors>({});
     const [suggestedOr, setSuggestedOr] = useState<string>('');
 
-    // Fetch next sequential OR number
+    // Fetch next sequential OR number (only if online)
     const fetchNextOr = async () => {
+        if (typeof navigator !== 'undefined' && !navigator.onLine) {
+            return;
+        }
+
         try {
             const res = await fetch('/rcc/payment-transaction/next-or-number');
             if (res.ok) {
