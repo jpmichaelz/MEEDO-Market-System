@@ -34,7 +34,7 @@ export const MaintenanceTicketList: React.FC<MaintenanceTicketListProps> = ({
 }) => {
     if (tickets.data.length === 0) {
         return (
-            <div className="bg-slate-50 dark:bg-[#161B26] rounded-2xl sm:rounded-3xl border border-slate-200/90 dark:border-slate-800 p-6 sm:p-12 text-center shadow-2xs">
+            <div className="bg-white dark:bg-[#111622] rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-10 text-center shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)]">
                 <div className="mx-auto w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 flex items-center justify-center text-blue-600 dark:text-blue-400 mb-3 shadow-xs">
                     <Wrench className="h-6 w-6 sm:h-7 sm:w-7" />
                 </div>

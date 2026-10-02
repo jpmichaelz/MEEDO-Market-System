@@ -1,3 +1,4 @@
+import { toast } from 'sonner';
 import type { Stall } from '../types';
 
 interface StallSelectionState {
@@ -7,58 +8,102 @@ interface StallSelectionState {
 
 export function isStallSelected(
     stall: Stall,
-    selectedStallNumber?: string // Direct reference to form's selected stall
+    selectedStallNumber?: string,
+    selectedStalls?: string[],
 ): StallSelectionState {
-    // Check if this stall is currently selected by comparing stall numbers
-    const isThisStallSelected = selectedStallNumber === stall.stall_number;
-
-    // Show as selected if this stall is actually selected via button click
-    const showAsSelected = isThisStallSelected;
+    const isThisStallSelected = Boolean(
+        (selectedStallNumber &&
+            (selectedStallNumber === stall.stall_number ||
+                selectedStallNumber === stall.svg_cell_id ||
+                selectedStallNumber === stall.id.toString() ||
+                selectedStallNumber === `GYM-${stall.stall_number}` ||
+                `GYM-${selectedStallNumber}` === stall.stall_number)) ||
+            (selectedStalls &&
+                selectedStalls.some(
+                    (id) =>
+                        id === stall.stall_number ||
+                        id === stall.svg_cell_id ||
+                        id === stall.id.toString() ||
+                        id === `GYM-${stall.stall_number}` ||
+                        `GYM-${id}` === stall.stall_number,
+                )),
+    );
 
     return {
         isThisStallSelected,
-        showAsSelected,
+        showAsSelected: isThisStallSelected,
     };
 }
 
 export function getStallSelectionButtonProps(
     stall: Stall,
-    selectedStallNumber?: string, // Direct reference to form's selected stall
+    selectedStallNumber?: string,
+    selectedStalls?: string[],
     onStallSelect?: (stallNumber: string) => void,
-    onUpdateStallVisuals?: (svgCellId: string | null) => void,
-    onClose?: () => void
+    onStallsChange?: (stallIds: string[]) => void,
+    onUpdateStallVisuals?: (target: string | string[] | null) => void,
+    onClose?: () => void,
 ) {
-    const { showAsSelected } = isStallSelected(stall, selectedStallNumber);
+    const { showAsSelected } = isStallSelected(
+        stall,
+        selectedStallNumber,
+        selectedStalls,
+    );
 
     const handleClick = () => {
-        // If this stall is already confirmed selected, unselect it
-        if (showAsSelected) {
-            onUpdateStallVisuals?.(null);
-            if (onStallSelect) {
-                onStallSelect(''); // Empty string to indicate no selection
-            }
-        } else {
-            // Handle stall selection
-            if (onStallSelect) {
-                console.log('Selecting stall:', stall.stall_number);
-                onStallSelect(stall.stall_number);
-            }
-            // Update SVG visual to show selected stall
-            if (onUpdateStallVisuals && stall.svg_cell_id) {
-                onUpdateStallVisuals(stall.svg_cell_id);
-            }
+        const identifier =
+            stall.stall_number || stall.svg_cell_id || stall.id.toString();
+        const currentList =
+            selectedStalls && selectedStalls.length > 0
+                ? [...selectedStalls]
+                : selectedStallNumber
+                  ? [selectedStallNumber]
+                  : [];
 
-            // Close drawer after successful selection
+        if (showAsSelected) {
+            // Deselect
+            const updated = currentList.filter(
+                (id) =>
+                    id !== identifier &&
+                    id !== stall.stall_number &&
+                    id !== stall.svg_cell_id &&
+                    id !== stall.id.toString() &&
+                    id !== `GYM-${stall.stall_number}`,
+            );
+            onStallsChange?.(updated);
+            onStallSelect?.(updated[0] || '');
+            onUpdateStallVisuals?.(updated);
+            toast.info(`Stall ${stall.stall_number} removed from selection`, {
+                duration: 2500,
+            });
+        } else {
+            if (currentList.length >= 3) {
+                toast.warning('Maximum Limit Reached', {
+                    description:
+                        'You can select up to 3 stalls per application.',
+                    duration: 4000,
+                });
+                return;
+            }
+            const updated = [...currentList, identifier];
+            onStallsChange?.(updated);
+            onStallSelect?.(updated[0] || identifier);
+            onUpdateStallVisuals?.(updated);
+            toast.success(
+                `Stall ${stall.stall_number} selected (${updated.length}/3)`,
+                { duration: 2500 },
+            );
             if (onClose) {
                 onClose();
             }
         }
     };
 
-    const buttonClassName = `flex-1 px-4 h-12 rounded-lg transition-all duration-200 font-semibold shadow-sm hover:shadow-md transform hover:scale-[1.02] flex items-center justify-center ${showAsSelected
-            ? 'bg-blue-600 hover:bg-blue-700 text-white ring-2 ring-blue-300 ring-offset-2'
-            : 'bg-green-600 hover:bg-green-700 text-white'
-        }`;
+    const buttonClassName = `flex-1 px-4 h-12 rounded-lg transition-all duration-200 font-semibold shadow-sm hover:shadow-md transform hover:scale-[1.02] flex items-center justify-center cursor-pointer ${
+        showAsSelected
+            ? 'bg-rose-600 hover:bg-rose-700 text-white ring-2 ring-rose-300 ring-offset-2'
+            : 'bg-blue-600 hover:bg-blue-700 text-white ring-2 ring-blue-500/20'
+    }`;
 
     return {
         handleClick,

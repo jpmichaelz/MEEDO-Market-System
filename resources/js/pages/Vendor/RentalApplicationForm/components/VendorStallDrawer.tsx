@@ -13,21 +13,41 @@ interface VendorStallDrawerProps {
     stall: Stall;
     onClose: () => void;
     onStallSelect?: (stallNumber: string) => void;
+    onStallsChange?: (stallIds: string[]) => void;
     currentEstablishment?: string;
-    onUpdateStallVisuals?: (svgCellId: string | null) => void;
+    onUpdateStallVisuals?: (target: string | string[] | null) => void;
     selectedStall?: string; // Add selectedStall prop from form
+    selectedStalls?: string[];
 }
 
 export default function VendorStallDrawer({
     stall,
     onClose,
     onStallSelect,
+    onStallsChange,
     currentEstablishment,
     onUpdateStallVisuals,
     selectedStall,
+    selectedStalls,
 }: VendorStallDrawerProps) {
     // Check if this stall is actually selected in form data
-    const isThisStallSelected = selectedStall === stall.stall_number;
+    const isThisStallSelected = Boolean(
+        (selectedStall &&
+            (selectedStall === stall.stall_number ||
+                selectedStall === stall.svg_cell_id ||
+                selectedStall === stall.id.toString() ||
+                selectedStall === `GYM-${stall.stall_number}` ||
+                `GYM-${selectedStall}` === stall.stall_number)) ||
+        (selectedStalls &&
+            selectedStalls.some(
+                (id) =>
+                    id === stall.stall_number ||
+                    id === stall.svg_cell_id ||
+                    id === stall.id.toString() ||
+                    id === `GYM-${stall.stall_number}` ||
+                    `GYM-${id}` === stall.stall_number,
+            )),
+    );
 
     // Use selected theme ONLY if stall is actually selected in form data
     // This prevents auto-selection on drawer open but shows selected theme when appropriate
@@ -60,7 +80,9 @@ export default function VendorStallDrawer({
                                     getStallSvgColors('available').stroke,
                             }}
                         >
-                            <span className="text-base sm:text-lg">{headerTheme.icon}</span>
+                            <span className="text-base sm:text-lg">
+                                {headerTheme.icon}
+                            </span>
                         </div>
 
                         <div>
@@ -175,10 +197,8 @@ export default function VendorStallDrawer({
                                     Establishment
                                 </span>
                                 <span className="text-sm font-semibold text-gray-900 dark:text-gray-100 capitalize">
-                                    {stall.establishment?.replace(
-                                        '_',
-                                        ' ',
-                                    ) || 'Not specified'}
+                                    {stall.establishment?.replace('_', ' ') ||
+                                        'Not specified'}
                                 </span>
                             </div>
 
@@ -318,8 +338,10 @@ export default function VendorStallDrawer({
                                     showAsSelected,
                                 } = getStallSelectionButtonProps(
                                     stall,
-                                    selectedStall, // Use direct selectedStall from form
+                                    selectedStall,
+                                    selectedStalls,
                                     onStallSelect,
+                                    onStallsChange,
                                     onUpdateStallVisuals,
                                     onClose,
                                 );
@@ -339,11 +361,11 @@ export default function VendorStallDrawer({
                                                     >
                                                         <path
                                                             fillRule="evenodd"
-                                                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                                                            d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
                                                             clipRule="evenodd"
                                                         />
                                                     </svg>
-                                                    Selected
+                                                    Remove from Selection
                                                 </>
                                             ) : (
                                                 <>
@@ -360,7 +382,7 @@ export default function VendorStallDrawer({
                                                             d="M12 4v16m8-8H4"
                                                         />
                                                     </svg>
-                                                    Select Stall
+                                                    Select This Stall
                                                 </>
                                             )}
                                         </div>

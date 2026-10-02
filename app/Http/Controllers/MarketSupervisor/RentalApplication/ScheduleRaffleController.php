@@ -40,7 +40,7 @@ class ScheduleRaffleController extends Controller
         // Find all competing applications for this stall
         $competingApps = RentalApplication::with(['vendor.user', 'stall'])
             ->where('stall_id', $validated['stall_id'])
-            ->whereIn('application_status', ['pending', 'submitted', 'under_review'])
+            ->whereIn('application_status', ['pending', 'under_review'])
             ->get();
 
         $count = $competingApps->count();
@@ -50,7 +50,7 @@ class ScheduleRaffleController extends Controller
         }
 
         RentalApplication::where('stall_id', $validated['stall_id'])
-            ->whereIn('application_status', ['pending', 'submitted', 'under_review'])
+            ->whereIn('application_status', ['pending', 'under_review'])
             ->update([
                 'scheduled_raffle_at' => $validated['scheduled_raffle_at'],
             ]);

@@ -19,7 +19,7 @@ beforeEach(function () {
     $this->stall = Stall::factory()->create([
         'section_id' => $this->section->section_id,
         'establishment_id' => $this->establishment->id,
-        'status' => 'occupied',
+        'status' => 'available',
         'rental_rate' => 1500.00,
         'stall_number' => 'TEST-SOFT-01',
     ]);
@@ -37,13 +37,13 @@ beforeEach(function () {
     $this->stallRental = StallRental::create([
         'vendor_id' => $this->vendor->vendor_id,
         'stall_id' => $this->stall->stall_id,
-        'start_date' => now()->toDateString(),
-        'end_date' => now()->addYear()->toDateString(),
-        'rental_status' => 'active',
+        'start_date' => now()->subYear()->toDateString(),
+        'end_date' => now()->toDateString(),
+        'rental_status' => 'terminated',
         'monthly_rent' => 1500.00,
         'total_amount' => 18000.00,
-        'payment_status' => 'unpaid',
-        'current_balance' => 1500.00,
+        'payment_status' => 'paid',
+        'current_balance' => 0.00,
     ]);
 
     $this->bill = RentalBill::create([

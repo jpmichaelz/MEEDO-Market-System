@@ -52,6 +52,8 @@ export default function ProcessSecurityDepositModal({
     );
     const [orNumber, setOrNumber] = useState('');
     const [suggestedOr, setSuggestedOr] = useState('5019981 B');
+    const [isDuplicateOr, setIsDuplicateOr] = useState(false);
+    const [isCheckingOr, setIsCheckingOr] = useState(false);
     const [notes, setNotes] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -69,6 +71,38 @@ export default function ProcessSecurityDepositModal({
                 .catch(() => {});
         }
     }, [isOpen]);
+
+    // Debounced check for duplicate OR
+    useEffect(() => {
+        const trimmed = orNumber?.trim();
+        if (
+            !trimmed ||
+            (typeof navigator !== 'undefined' && !navigator.onLine)
+        ) {
+            setIsDuplicateOr(false);
+            setIsCheckingOr(false);
+            return;
+        }
+
+        setIsCheckingOr(true);
+        const timer = setTimeout(async () => {
+            try {
+                const res = await fetch(
+                    `/rcc/payment-transaction/check-or-number?or_number=${encodeURIComponent(trimmed)}`,
+                );
+                if (res.ok) {
+                    const data = await res.json();
+                    setIsDuplicateOr(Boolean(data.is_taken));
+                }
+            } catch {
+                // Ignore network issues
+            } finally {
+                setIsCheckingOr(false);
+            }
+        }, 350);
+
+        return () => clearTimeout(timer);
+    }, [orNumber]);
 
     if (!isOpen || !payment) return null;
 
@@ -261,9 +295,21 @@ export default function ProcessSecurityDepositModal({
                                 <Label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
                                     Official Receipt (OR) #
                                 </Label>
-                                <span className="text-[9px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950 px-1 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">
-                                    Auto-Inc
-                                </span>
+                                <div className="flex items-center gap-1">
+                                    {isCheckingOr ? (
+                                        <span className="text-[9px] font-semibold text-amber-600 animate-pulse">
+                                            Checking...
+                                        </span>
+                                    ) : isDuplicateOr ? (
+                                        <span className="text-[9px] font-bold text-rose-600 bg-rose-50 dark:bg-rose-950 px-1 py-0.5 rounded border border-rose-200 dark:border-rose-800">
+                                            Duplicate
+                                        </span>
+                                    ) : (
+                                        <span className="text-[9px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950 px-1 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">
+                                            {orNumber ? 'Ready' : 'Auto-Inc'}
+                                        </span>
+                                    )}
+                                </div>
                             </div>
                             <div className="relative">
                                 <Input
@@ -273,12 +319,23 @@ export default function ProcessSecurityDepositModal({
                                         setOrNumber(e.target.value)
                                     }
                                     placeholder={suggestedOr || '5019981 B'}
-                                    className="bg-white dark:bg-[#0B0D14] border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white text-sm"
+                                    className={`bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white text-sm font-mono ${
+                                        isDuplicateOr
+                                            ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/20'
+                                            : 'border-gray-200 dark:border-gray-700'
+                                    }`}
                                 />
                             </div>
-                            <p className="text-[11px] text-gray-500 dark:text-gray-400">
-                                Official Receipt reference number
-                            </p>
+                            {isDuplicateOr ? (
+                                <p className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold">
+                                    ⚠️ This OR # is already recorded. Please
+                                    check your physical AF 51 booklet.
+                                </p>
+                            ) : (
+                                <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                                    Official Receipt reference number
+                                </p>
+                            )}
                         </div>
 
                         <div className="space-y-1.5">
@@ -403,8 +460,10 @@ export default function ProcessSecurityDepositModal({
 
                         <Button
                             type="submit"
-                            disabled={isSubmitting}
-                            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 text-xs shadow-xs cursor-pointer"
+                            disabled={
+                                isSubmitting || isDuplicateOr || isCheckingOr
+                            }
+                            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 text-xs shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {isSubmitting ? (
                                 <span className="flex items-center gap-1.5">

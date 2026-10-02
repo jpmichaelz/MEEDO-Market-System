@@ -1,13 +1,15 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowLeft, Printer } from 'lucide-react';
+import { ArrowLeft, FileSpreadsheet, LayoutList, Printer } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 
+import MarketRentalLedgerSheet from '@/components/Print/MarketRentalLedgerSheet';
 import { Button } from '@/components/ui/button';
 import {
     getPaymentStatusBannerTheme,
     normalizePaymentStatus,
 } from '@/consts/color';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
+import { printMarketRentalLedgerElement } from '@/utils/printMarketRentalLedger';
 import {
     LedgerHeaderCard,
     LedgerStatusBanner,
@@ -36,6 +38,9 @@ function LedgerPage() {
     const { rental } = usePage<PageProps>().props;
     const [selectedReceiptPayment, setSelectedReceiptPayment] =
         useState<StallPaymentDetailed | null>(null);
+
+    // View mode: interactive modern view vs official physical government ledger
+    const [viewMode, setViewMode] = useState<'timeline' | 'ledger'>('timeline');
 
     const establishmentName = useMemo(() => {
         return formatEstablishmentName(rental.stall.establishment?.name);
@@ -117,7 +122,12 @@ function LedgerPage() {
     }, [rental.vendor]);
 
     const handlePrint = () => {
-        window.print();
+        const ledgerEl = document.getElementById('market-rental-ledger-sheet');
+        if (ledgerEl) {
+            printMarketRentalLedgerElement(ledgerEl);
+        } else {
+            window.print();
+        }
     };
 
     const totalPaidCalculated = useMemo(() => {
@@ -141,10 +151,10 @@ function LedgerPage() {
                 title={`${unitLabel} ${rental.stall.stall_number} - Payment Ledger`}
             />
 
-            <div className="p-3 sm:p-5 md:p-6 bg-slate-100/90 dark:bg-[#0b0f19] transition-colors duration-300 min-h-screen">
-                <div className="mx-auto max-w-5xl space-y-4 sm:space-y-5">
+            <div className="w-full text-slate-900 dark:text-slate-100 transition-colors duration-300 bg-slate-100/90 dark:bg-[#0b0f19] min-h-screen p-2 sm:p-3 md:p-4">
+                <div className="mx-auto max-w-[1600px] w-full space-y-2.5 sm:space-y-3">
                     {/* Navigation and Top Actions */}
-                    <div className="flex items-center justify-between gap-2 print:hidden">
+                    <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
                         <Link
                             href={`/market-supervisor/manage-payments/vendor/${rental.vendor.id}`}
                             className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700/80 border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition-all shadow-sm hover:shadow-md cursor-pointer"
@@ -155,73 +165,145 @@ function LedgerPage() {
                             </span>
                         </Link>
 
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={handlePrint}
-                            className="h-8 sm:h-9 px-3 rounded-xl border border-slate-200/90 dark:border-slate-700 bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 shadow-sm hover:shadow-md cursor-pointer transition-all"
-                        >
-                            <Printer className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-                            <span className="hidden xs:inline">
-                                Print Summary
-                            </span>
-                            <span className="xs:hidden">Print</span>
-                        </Button>
+                        <div className="flex items-center gap-2">
+                            {/* Layout Switcher (Interactive vs Official Ledger) */}
+                            <div className="flex items-center p-0.5 bg-slate-100 dark:bg-slate-800/90 rounded-xl border border-slate-200/80 dark:border-slate-700/80">
+                                <button
+                                    type="button"
+                                    onClick={() => setViewMode('timeline')}
+                                    className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                                        viewMode === 'timeline'
+                                            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                                            : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                                    }`}
+                                    title="Switch to interactive modern view"
+                                >
+                                    <LayoutList className="w-3.5 h-3.5" />
+                                    <span className="hidden sm:inline">Interactive View</span>
+                                    <span className="sm:hidden">Interactive</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setViewMode('ledger')}
+                                    className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                                        viewMode === 'ledger'
+                                            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                                            : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                                    }`}
+                                    title="Switch to official physical government ledger view"
+                                >
+                                    <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                    <span className="hidden sm:inline">Official Ledger</span>
+                                    <span className="sm:hidden">Ledger</span>
+                                </button>
+                            </div>
+
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={handlePrint}
+                                className="h-8 sm:h-9 px-3 rounded-xl border border-slate-200/90 dark:border-slate-700 bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 shadow-sm hover:shadow-md cursor-pointer transition-all"
+                            >
+                                <Printer className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                                <span className="hidden xs:inline">
+                                    Print Ledger
+                                </span>
+                                <span className="xs:hidden">Print</span>
+                            </Button>
+                        </div>
                     </div>
 
-                    {/* CONTAINER 1: Unit Profile & Summary Header */}
-                    <LedgerHeaderCard
-                        rental={rental}
-                        unitLabel={unitLabel}
-                        establishmentName={establishmentName}
-                        vendorDisplayName={vendorDisplayName}
-                        isFullyPaid={isFullyPaid}
-                        headerBannerTheme={headerBannerTheme}
-                        totalPaidCalculated={totalPaidCalculated}
-                        lastCollector={lastCollector}
-                    />
+                    {viewMode === 'timeline' ? (
+                        <>
+                            {/* CONTAINER 1: Unit Profile & Summary Header */}
+                            <LedgerHeaderCard
+                                rental={rental}
+                                unitLabel={unitLabel}
+                                establishmentName={establishmentName}
+                                vendorDisplayName={vendorDisplayName}
+                                isFullyPaid={isFullyPaid}
+                                headerBannerTheme={headerBannerTheme}
+                                totalPaidCalculated={totalPaidCalculated}
+                                lastCollector={lastCollector}
+                            />
 
-                    {/* Prominent Payment Status Banner with Countdown */}
-                    <LedgerStatusBanner
-                        isFullyPaid={isFullyPaid}
-                        isOverdue={isOverdue}
-                        isDueSoon={isDueSoon}
-                        isUpcoming={isUpcoming}
-                        currentBalance={rental.current_balance}
-                        dueDate={rental.next_due_date || rental.end_date}
-                        daysUntilDue={rental.days_until_due}
-                    />
+                            {/* Prominent Payment Status Banner with Countdown */}
+                            <LedgerStatusBanner
+                                isFullyPaid={isFullyPaid}
+                                isOverdue={isOverdue}
+                                isDueSoon={isDueSoon}
+                                isUpcoming={isUpcoming}
+                                currentBalance={rental.current_balance}
+                                dueDate={rental.next_due_date || rental.end_date}
+                                daysUntilDue={rental.days_until_due}
+                            />
 
-                    {/* CONTAINER 2: Dedicated Payment Records & Ledger Table */}
-                    <LedgerTransactionTable
-                        payments={rental.payments}
-                        onSelectReceipt={(payment) =>
-                            setSelectedReceiptPayment(payment)
-                        }
-                    />
+                            {/* CONTAINER 2: Dedicated Payment Records & Ledger Table */}
+                            <LedgerTransactionTable
+                                payments={rental.payments}
+                                onSelectReceipt={(payment) =>
+                                    setSelectedReceiptPayment(payment)
+                                }
+                            />
+
+                            {/* Hidden printable sheet for interactive mode */}
+                            <MarketRentalLedgerSheet
+                                rental={rental}
+                                isPrintOnly={true}
+                                suppressPrint={!!selectedReceiptPayment}
+                                id="market-rental-ledger-sheet"
+                            />
+                        </>
+                    ) : (
+                        /* OFFICIAL GOVERNMENT PHYSICAL LEDGER VIEW */
+                        <div className="space-y-3.5 print:space-y-0">
+                            {/* Document Control Header */}
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm print:hidden">
+                                <div className="flex items-center gap-3">
+                                    <div className="h-10 w-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/90 dark:border-emerald-800/80 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0 shadow-2xs">
+                                        <FileSpreadsheet className="w-5 h-5" />
+                                    </div>
+                                    <div>
+                                        <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                                            Market Rental Ledger
+                                            <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                                                Official Form
+                                            </span>
+                                        </h3>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                                            Official landscape municipal accounting document for physical archiving and printing.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center gap-2">
+                                    <Button
+                                        size="sm"
+                                        onClick={handlePrint}
+                                        className="h-8.5 px-3.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-xs flex items-center gap-1.5"
+                                    >
+                                        <Printer className="w-3.5 h-3.5" />
+                                        <span>Print Official Ledger</span>
+                                    </Button>
+                                </div>
+                            </div>
+
+                            {/* Physical Paper Desk Stage */}
+                            <div className="p-3 sm:p-6 md:p-8 bg-slate-200/70 dark:bg-slate-950 rounded-2xl border border-slate-300/60 dark:border-slate-800 overflow-x-auto print:p-0 print:border-none print:bg-transparent shadow-inner">
+                                <div className="shadow-2xl rounded-xs bg-white print:shadow-none mx-auto min-w-[850px] max-w-[1250px] 2xl:max-w-[1450px] w-full print:min-w-0 print:max-w-none print:w-full min-h-[880px] flex flex-col">
+                                    <MarketRentalLedgerSheet
+                                        rental={rental}
+                                        isPrintOnly={false}
+                                        suppressPrint={!!selectedReceiptPayment}
+                                        id="market-rental-ledger-sheet"
+                                        className="flex-1 min-h-[880px]"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
-
-            {/* Global & Print Isolation Styles */}
-            <style>{`
-                @media print {
-                    /* Clean up ledger summary printout */
-                    body {
-                        background: #ffffff !important;
-                        color: #000000 !important;
-                        -webkit-print-color-adjust: exact !important;
-                        print-color-adjust: exact !important;
-                    }
-                    @page {
-                        margin: 10mm 12mm;
-                        size: auto;
-                    }
-                    /* Suppress navigation, buttons, and sidebars on ledger print */
-                    .print\\:hidden, nav, header, aside, button {
-                        display: none !important;
-                    }
-                }
-            `}</style>
 
             {/* Official Receipt Modal */}
             <OfficialReceiptModal
@@ -236,7 +318,7 @@ function LedgerPage() {
 }
 
 const breadcrumbs = [
-    { title: 'Manage Payments', href: '/market-supervisor/manage-payments' },
+    { title: 'Payment Ledgers', href: '/market-supervisor/manage-payments' },
     { title: 'Payment Ledger', href: '#' },
 ];
 

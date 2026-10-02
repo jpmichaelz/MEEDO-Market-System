@@ -20,12 +20,13 @@ interface FormViewProps {
         isSubmitting: boolean;
         isSubmitted: boolean;
         formData: RentalApplicationData;
-        nextStep: () => void;
+        errors?: Record<string, string>;
+        nextStep: () => boolean | void;
         prevStep: () => void;
         isStepValid: () => boolean;
         handleInputChange: (
             field: keyof RentalApplicationData,
-            value: string,
+            value: string | string[],
         ) => void;
         handleMapInteraction: () => void;
         handleSubmit: (e: React.FormEvent) => void;
@@ -43,6 +44,7 @@ export default function FormView({
         isSubmitting,
         isSubmitted,
         formData,
+        errors = {},
         nextStep,
         prevStep,
         isStepValid,
@@ -70,49 +72,34 @@ export default function FormView({
         <>
             <Head title="Rental Application" />
 
-            <div className="p-2 sm:p-4 md:p-6 bg-[#F1F5F9] dark:bg-[#0B0F17] min-h-screen text-slate-900 dark:text-slate-100 transition-colors duration-300">
+            <div className="p-2 sm:p-4 md:p-6 pb-24 sm:pb-28 md:pb-36 bg-[#F1F5F9] dark:bg-[#0B0F17] min-h-screen text-slate-900 dark:text-slate-100 transition-colors duration-300">
                 <div
-                    className={`mx-auto space-y-3 sm:space-y-4 transition-all duration-300 ${currentStep === 2 ? 'max-w-[1600px]' : 'max-w-6xl'}`}
+                    className={`mx-auto space-y-3 sm:space-y-4 transition-all duration-300 ${currentStep === 1 ? 'max-w-[1600px]' : 'max-w-4xl'}`}
                 >
-                    <div
-                        className={`transition-all duration-300 space-y-3 sm:space-y-4 ${
-                            currentStep === 2
-                                ? 'bg-transparent border-0 p-0 shadow-none'
-                                : 'bg-slate-50/90 dark:bg-[#111622] rounded-xl sm:rounded-2xl shadow-xs border border-slate-200/90 dark:border-slate-800 p-3 sm:p-6'
-                        }`}
-                    >
+                    <div className="space-y-3 sm:space-y-4">
                         {/* Header Banner */}
-                        <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white rounded-xl p-3.5 sm:p-5 shadow-sm border border-blue-500/30 relative overflow-hidden">
+                        <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white rounded-xl p-3.5 sm:p-5 border border-blue-500/30 relative overflow-hidden shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)]">
                             <div className="relative z-10 text-center">
                                 <h1 className="text-base sm:text-xl font-bold tracking-tight text-white">
                                     Stall Rental Application
                                 </h1>
                                 <p className="text-[11px] sm:text-xs text-blue-100/90 mt-1">
-                                    Please provide your information and select a
-                                    stall to apply for a space.
+                                    Select an available stall from the interactive map, then confirm and submit your application.
                                 </p>
                             </div>
                         </div>
 
                         {/* Stepper */}
-                        <div
-                            className={
-                                currentStep === 2
-                                    ? 'bg-slate-50/90 dark:bg-[#111622] rounded-xl p-2 sm:p-4 border border-slate-200/90 dark:border-slate-800 shadow-xs'
-                                    : ''
-                            }
-                        >
+                        <div className="bg-white dark:bg-[#111622] rounded-xl p-2 sm:p-4 border border-slate-200/90 dark:border-slate-800 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)]">
                             <HorizontalStepper
-                                currentStep={isSubmitted ? 5 : currentStep}
+                                currentStep={isSubmitted ? 2 : currentStep}
                                 isSubmitted={isSubmitted}
                             />
                         </div>
 
-                        {/* Form Body */}
+                        {/* Form Body - Unwrapped & Direct */}
                         <div className="mt-1 sm:mt-2 flex flex-col">
-                            <div
-                                className={`flex-1 rounded-xl transition-all duration-300 ${currentStep === 2 ? 'p-0 bg-transparent border-0' : 'bg-slate-50/80 dark:bg-[#161C2A] border border-slate-200/70 dark:border-slate-800/80 p-2 sm:p-4'}`}
-                            >
+                            <div className="flex-1 p-0 bg-transparent border-0">
                                 <RentalApplicationDetails
                                     currentStep={currentStep}
                                     vendorData={formData}
@@ -120,17 +107,12 @@ export default function FormView({
                                     stalls={stalls}
                                     sections={sections}
                                     onMapInteraction={handleMapInteraction}
+                                    errors={errors}
                                 />
                             </div>
 
-                            {/* Navigation toolbar - Mobile optimized */}
-                            <div
-                                className={`flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-2.5 sm:gap-3 mt-3 sm:mt-4 pt-3 sm:pt-4 flex-shrink-0 ${
-                                    currentStep === 2
-                                        ? 'bg-white/90 dark:bg-[#111622] p-3 sm:p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-xs'
-                                        : 'border-t border-slate-200/80 dark:border-slate-800'
-                                }`}
-                            >
+                            {/* Navigation toolbar - Mobile optimized standalone bar */}
+                            <div className="flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-2.5 sm:gap-3 mt-3 sm:mt-3.5 mb-4 sm:mb-6 p-3 sm:p-4 bg-white/90 dark:bg-[#111622] rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)] flex-shrink-0">
                                 <div className="w-full sm:w-auto">
                                     <Button
                                         type="button"
@@ -152,37 +134,35 @@ export default function FormView({
                                             disabled={isSubmitting}
                                             className="flex-1 sm:flex-none text-xs sm:text-sm font-semibold min-w-0 sm:min-w-[120px] border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer h-11 sm:h-10"
                                         >
-                                            Previous
+                                            Back to Map
                                         </Button>
                                     )}
 
-                                    {currentStep === 1 || currentStep === 2 ? (
+                                    {currentStep === 1 && (
                                         <Button
                                             type="button"
                                             onClick={nextStep}
-                                            disabled={
-                                                !isStepValid() || isSubmitting
-                                            }
-                                            className="flex-1 sm:flex-none text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white min-w-0 sm:min-w-[130px] cursor-pointer shadow-xs h-11 sm:h-10 disabled:opacity-50"
+                                            disabled={isSubmitting}
+                                            className="flex-1 sm:flex-none text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white min-w-0 sm:min-w-[150px] cursor-pointer h-11 sm:h-10 disabled:opacity-50"
                                         >
-                                            {currentStep === 2
-                                                ? 'Next Step'
-                                                : 'Next Step'}
+                                            Next: Review & Confirm
                                         </Button>
-                                    ) : currentStep === 3 ? (
+                                    )}
+
+                                    {currentStep === 2 && (
                                         <Button
                                             type="button"
                                             onClick={handleSubmit}
                                             disabled={
                                                 isSubmitting || !isStepValid()
                                             }
-                                            className="flex-1 sm:flex-none text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white min-w-0 sm:min-w-[150px] cursor-pointer shadow-xs h-11 sm:h-10"
+                                            className="flex-1 sm:flex-none text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white min-w-0 sm:min-w-[160px] cursor-pointer h-11 sm:h-10 shadow-md"
                                         >
                                             {isSubmitting
-                                                ? 'Submitting...'
+                                                ? 'Submitting Application...'
                                                 : 'Submit Application'}
                                         </Button>
-                                    ) : null}
+                                    )}
                                 </div>
                             </div>
                         </div>

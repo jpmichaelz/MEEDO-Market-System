@@ -21,131 +21,157 @@ class DashboardController extends Controller
         ])->find(Auth::id());
         $vendor = $user?->vendor;
 
-        $activeRental = null;
-        $pendingRental = null;
-        $latestApplication = null;
+        $activeStallsData = [];
+        $pendingDepositsData = [];
+        $activeApplicationsData = [];
+        $historicalApplicationsData = [];
+
+        $billingSummary = [
+            'current_balance' => 0.0,
+            'overdue_bills_count' => 0,
+            'total_paid' => 0.0,
+            'active_stalls_count' => 0,
+        ];
+
         $currentStatus = 'approved_without_application';
         $statusDetails = [];
 
-        $billingSummary = [
-            'current_balance' => 0,
-            'overdue_bills_count' => 0,
-            'total_paid' => 0,
-        ];
-
         if ($user && $vendor) {
-            // Get active rental if exists
-            $activeRental = $vendor->stallRentals()
-                ->with(['stall.establishment', 'stall.section'])
+            // 1. Fetch ALL active rentals (multi-stall support)
+            $activeRentals = $vendor->stallRentals()
+                ->with(['stall.establishment', 'stall.section', 'rentalBills'])
                 ->where('rental_status', 'active')
                 ->where('end_date', '>=', now())
-                ->first();
+                ->get();
 
-            // Get pending rental (reserved stall awaiting deposit)
-            $pendingRental = $vendor->stallRentals()
-                ->with(['stall.establishment', 'stall.section'])
-                ->where('rental_status', 'pending')
-                ->whereNotNull('security_deposit_due_at')
-                ->latest('rental_id')
-                ->first();
+            $billingSummary['active_stalls_count'] = $activeRentals->count();
 
-            // Get latest pending/under-review application, or recent cancelled/rejected application
-            $latestPendingApp = $vendor->rentalApplications()
-                ->with(['stall.establishment'])
-                ->whereIn('application_status', ['pending', 'submitted', 'under_review'])
-                ->latest('application_id')
-                ->first();
+            foreach ($activeRentals as $rental) {
+                $nextBill = $rental->rentalBills
+                    ->where('status', 'unpaid')
+                    ->sortBy('due_date')
+                    ->first();
 
-            $latestApplication = $latestPendingApp ?? $vendor->rentalApplications()
-                ->with(['stall.establishment'])
-                ->whereIn('application_status', ['cancelled', 'rejected'])
-                ->latest('application_id')
-                ->first();
-
-            $pendingApplicationsCount = $vendor->rentalApplications()
-                ->whereIn('application_status', ['pending', 'submitted', 'under_review'])
-                ->count();
-
-            $pendingApplicationDetails = null;
-            if ($latestApplication) {
-                $competingCount = RentalApplication::where('stall_id', $latestApplication->stall_id)
-                    ->whereIn('application_status', ['pending', 'submitted', 'under_review'])
-                    ->count();
-
-                $pendingApplicationDetails = [
-                    'application_id' => $latestApplication->application_id,
-                    'application_status' => $latestApplication->application_status,
-                    'submitted_at' => $latestApplication->submitted_at ? $latestApplication->submitted_at->toDateTimeString() : null,
-                    'stall_number' => $latestApplication->stall->stall_number ?? 'Unknown',
-                    'establishment_name' => $latestApplication->stall->establishment->name ?? 'Market',
-                    'has_conflict' => $competingCount > 1,
-                    'scheduled_raffle_at' => $latestApplication->scheduled_raffle_at ?? null,
-                    'rejection_reason' => $latestApplication->rejection_reason ?? null,
+                $activeStallsData[] = [
+                    'rental_id' => $rental->rental_id,
+                    'stall_id' => $rental->stall_id,
+                    'stall_number' => $rental->stall?->stall_number ?? 'Unknown',
+                    'establishment_name' => $rental->stall?->establishment?->name ?? 'Market',
+                    'section_name' => $rental->stall?->section?->section_name ?? 'N/A',
+                    'rental_status' => $rental->rental_status,
+                    'monthly_rent' => (float) $rental->monthly_rent,
+                    'current_balance' => (float) $rental->current_balance,
+                    'payment_status' => $rental->payment_status ?? 'unpaid',
+                    'start_date' => $rental->start_date?->toDateString(),
+                    'end_date' => $rental->end_date?->toDateString(),
+                    'next_bill_due_date' => $nextBill ? $nextBill->due_date?->toDateString() : null,
                 ];
+
+                $billingSummary['current_balance'] += (float) $rental->current_balance;
+                $billingSummary['overdue_bills_count'] += $rental->getOverdueBills()->count();
             }
 
-            if ($pendingRental) {
-                $currentStatus = 'application_approved_pending_deposit';
+            // 2. Fetch pending rentals (stalls reserved awaiting security deposit)
+            $pendingRentals = $vendor->stallRentals()
+                ->with(['stall.establishment', 'stall.section'])
+                ->where('rental_status', 'pending')
+                ->latest('rental_id')
+                ->get();
 
-                $dueAt = $pendingRental->security_deposit_due_at;
+            foreach ($pendingRentals as $pRental) {
+                $dueAt = $pRental->security_deposit_due_at;
                 $hoursRemaining = $dueAt ? max(0, now()->diffInHours($dueAt, false)) : 0;
                 $daysRemaining = $dueAt ? max(0, now()->diffInDays($dueAt, false)) : 0;
 
-                $statusDetails = [
-                    'rental_id' => $pendingRental->rental_id,
-                    'stall_number' => $pendingRental->stall->stall_number ?? 'Unknown',
-                    'establishment_name' => $pendingRental->stall->establishment->name ?? 'Market',
-                    'section_name' => $pendingRental->stall->section->section_name ?? 'N/A',
-                    'monthly_rent' => (float) $pendingRental->monthly_rent,
+                $pendingDepositsData[] = [
+                    'rental_id' => $pRental->rental_id,
+                    'stall_id' => $pRental->stall_id,
+                    'stall_number' => $pRental->stall?->stall_number ?? 'Unknown',
+                    'establishment_name' => $pRental->stall?->establishment?->name ?? 'Market',
+                    'section_name' => $pRental->stall?->section?->section_name ?? 'N/A',
+                    'monthly_rent' => (float) $pRental->monthly_rent,
                     'security_deposit_due_at' => $dueAt ? $dueAt->toDateTimeString() : null,
                     'hours_remaining' => $hoursRemaining,
                     'days_remaining' => $daysRemaining,
                 ];
-
-                // Also record active rental billing summary if vendor has active rental
-                if ($activeRental) {
-                    $billingSummary['current_balance'] = (float) $activeRental->current_balance;
-                    $billingSummary['overdue_bills_count'] = $activeRental->getOverdueBills()->count();
-                }
-            } elseif ($activeRental) {
-                $currentStatus = 'occupied_active_lease';
-
-                // Get next bill due date if exists
-                $nextBill = $activeRental->rentalBills()
-                    ->where('status', 'unpaid')
-                    ->orderBy('due_date', 'asc')
-                    ->first();
-
-                $statusDetails = [
-                    'rental_id' => $activeRental->rental_id,
-                    'stall_number' => $activeRental->stall->stall_number ?? 'Unknown',
-                    'establishment_name' => $activeRental->stall->establishment->name ?? 'Market',
-                    'section_name' => $activeRental->stall->section->section_name ?? 'N/A',
-                    'rental_status' => $activeRental->rental_status,
-                    'monthly_rent' => (float) $activeRental->monthly_rent,
-                    'payment_status' => $activeRental->payment_status ?? 'unpaid',
-                    'end_date' => $activeRental->end_date->toDateString(),
-                    'next_bill_due_date' => $nextBill ? $nextBill->due_date->toDateString() : null,
-                ];
-
-                // Get billing summary
-                $billingSummary['current_balance'] = (float) $activeRental->current_balance;
-                $billingSummary['overdue_bills_count'] = $activeRental->getOverdueBills()->count();
-            } elseif ($pendingApplicationDetails) {
-                $appStatus = $pendingApplicationDetails['application_status'];
-                $currentStatus = in_array($appStatus, ['cancelled', 'rejected']) ? $appStatus : 'application_pending';
-                $statusDetails = $pendingApplicationDetails;
             }
 
-            // Get total paid
-            $billingSummary['total_paid'] = (float) $vendor->stallRentals->flatMap->rentalPayments->sum('amount');
+            // 3. Fetch active pending/under-review applications
+            $pendingApps = $vendor->rentalApplications()
+                ->with(['stall.establishment', 'stall.section'])
+                ->whereIn('application_status', ['pending', 'under_review'])
+                ->latest('application_id')
+                ->get();
+
+            foreach ($pendingApps as $app) {
+                $competingCount = RentalApplication::where('stall_id', $app->stall_id)
+                    ->whereIn('application_status', ['pending', 'under_review'])
+                    ->count();
+
+                $activeApplicationsData[] = [
+                    'application_id' => $app->application_id,
+                    'stall_id' => $app->stall_id,
+                    'application_status' => $app->application_status,
+                    'submitted_at' => $app->submitted_at ? $app->submitted_at->toDateTimeString() : null,
+                    'stall_number' => $app->stall?->stall_number ?? 'Unknown',
+                    'establishment_name' => $app->stall?->establishment?->name ?? 'Market',
+                    'section_name' => $app->stall?->section?->section_name ?? 'N/A',
+                    'has_conflict' => $competingCount > 1,
+                    'competing_count' => $competingCount,
+                    'scheduled_raffle_at' => $app->scheduled_raffle_at ? $app->scheduled_raffle_at->toDateTimeString() : null,
+                ];
+            }
+
+            // 4. Fetch recent historical applications (rejected / cancelled)
+            $historicalApps = $vendor->rentalApplications()
+                ->with(['stall.establishment', 'stall.section'])
+                ->whereIn('application_status', ['cancelled', 'rejected'])
+                ->latest('application_id')
+                ->take(5)
+                ->get();
+
+            foreach ($historicalApps as $hApp) {
+                $historicalApplicationsData[] = [
+                    'application_id' => $hApp->application_id,
+                    'stall_id' => $hApp->stall_id,
+                    'application_status' => $hApp->application_status,
+                    'stall_number' => $hApp->stall?->stall_number ?? 'Unknown',
+                    'establishment_name' => $hApp->stall?->establishment?->name ?? 'Market',
+                    'rejection_reason' => $hApp->rejection_reason,
+                    'reviewed_at' => $hApp->reviewed_at ? $hApp->reviewed_at->toDateTimeString() : null,
+                ];
+            }
+
+            // 5. Total Paid Calculation
+            $billingSummary['total_paid'] = (float) $vendor->stallRentals->flatMap->rentalPayments->where('status', '!=', 'voided')->sum('amount');
+
+            // 6. Compute primary single-status for backward compatibility with legacy sub-cards
+            if (! empty($pendingDepositsData)) {
+                $currentStatus = 'application_approved_pending_deposit';
+                $statusDetails = $pendingDepositsData[0];
+            } elseif (! empty($activeStallsData)) {
+                $currentStatus = 'occupied_active_lease';
+                $statusDetails = $activeStallsData[0];
+            } elseif (! empty($activeApplicationsData)) {
+                $currentStatus = 'application_pending';
+                $statusDetails = $activeApplicationsData[0];
+            } elseif (! empty($historicalApplicationsData)) {
+                $currentStatus = $historicalApplicationsData[0]['application_status'];
+                $statusDetails = $historicalApplicationsData[0];
+            }
         }
+
+        $primaryPendingApp = $activeApplicationsData[0] ?? null;
 
         return Inertia::render('Vendor/Dashboard', [
             'current_status' => $currentStatus,
             'status_details' => $statusDetails,
-            'pending_application_details' => $pendingApplicationDetails,
-            'pending_applications_count' => $pendingApplicationsCount ?? 0,
+            'active_stalls' => $activeStallsData,
+            'pending_deposits' => $pendingDepositsData,
+            'active_applications' => $activeApplicationsData,
+            'historical_applications' => $historicalApplicationsData,
+            'pending_application_details' => $primaryPendingApp,
+            'pending_applications_count' => count($activeApplicationsData),
             'billing_summary' => $billingSummary,
         ]);
     }

@@ -80,33 +80,36 @@ app/
 resources/js/
 ├── actions/               # Wayfinder auto-generated TypeScript action helpers
 ├── components/            # Reusable UI components
-│   ├── ui/                # Base primitives (buttons, dialogs, drawers, badges, dropdowns)
+│   ├── ui/                # Base primitives (buttons, dialogs, drawers, badges, dropdowns, sheet)
 │   ├── notifications/     # Notification drawer, list, and item components
 │   ├── stall-map/         # Interactive SVG map canvas, controls, and stall cards
+│   ├── mobile-nav/        # Responsive mobile action sheet and vendor bottom navigation
+│   ├── sidebar/           # Role-based sidebar menu items, navigation links, and badges
+│   ├── Print/             # Official thermal receipt and ledger print templates
 │   └── common/            # Tables, search bars, empty states, stat widgets
 ├── consts/                # Centralized constants & color design tokens
 │   └── color.ts           # Canonical stall colors, themes, status badges, chart palettes
 ├── data/                  # Static reference data & mapping geometries
-├── hooks/                 # Custom React hooks (useRealTimeNotifications, useDebounce, etc.)
+├── hooks/                 # Custom React hooks (useRealTimeNotifications, useDebounce, useBodyScrollLock)
 ├── layouts/               # Role-based shell layouts (AppLayout, VendorLayout, AuthLayout)
 ├── lib/                   # Utilities, class merger (cn), and formatting helpers
 ├── pages/                 # Inertia page views
 │   ├── ActivityLogs/      # System audit logs with instant client-side filtering
-│   ├── Archive/           # Archive & soft-deleted record restoration
+│   ├── Archive/           # Dedicated archive repository & soft-deleted record restoration
 │   ├── Head/              # Head Admin dashboard, user management, analytics
 │   ├── Help/              # Help center, documentation, and user guides
 │   ├── Landing-Page/      # Public landing page with market directory & info
-│   ├── Market-Supervisor/ # Supervisor dashboard, stalls, map, applications, payments, maintenance
+│   ├── Market-Supervisor/ # Supervisor dashboard, stalls, map, applications, payments, ledger, maintenance
 │   ├── Notifications/     # Notification center & history
-│   ├── Revenue-clerk-collector/ # Payment transaction terminal & history
-│   ├── Vendor/            # Vendor dashboard, LOI, applications, stalls, billing, tickets
+│   ├── Revenue-clerk-collector/ # Payment terminal, live QR scanner, ledger, transaction history
+│   ├── Vendor/            # Vendor dashboard, LOI, multi-step application wizard, stalls, billing, ledger, tickets
 │   ├── auth/              # Login, registration, password reset, two-factor
 │   ├── dashboard/         # Role redirect & overview hub
 │   └── settings/          # Profile, password, two-factor, notification preferences
 ├── providers/             # React context providers (Theme, Toast, Auth)
 ├── routes/                # Wayfinder auto-generated route functions
 ├── types/                 # TypeScript interfaces and backend model types
-├── utils/                 # Formatting, currency, dates, stall status utilities
+├── utils/                 # Formatting, currency, dates, stall status utilities, printable ledger helpers
 └── wayfinder/             # Wayfinder runtime helpers
 ```
 
@@ -137,17 +140,17 @@ Key features include:
     - _Attributes_: `section_id`, `establishment_id`, `stall_number`, `rental_rate`, `status`, `svg_cell_id`
     - _Relationships_: `section()`, `establishment()`, `stallRentals()`, `rentalApplications()`
 - **RentalApplication** (`application_id`): Formal stall applications submitted by vendors.
-    - _Attributes_: `vendor_id`, `stall_id`, `application_status`, `submitted_at`, `reviewed_at`, `reviewed_by`
+    - _Attributes_: `vendor_id`, `stall_id`, `application_status` (`pending`, `under_review`, `approved`, `rejected`, `selected_for_raffle`, `raffle_winner`), `submitted_at`, `reviewed_at`, `reviewed_by`
     - _Relationships_: `vendor()`, `stall()`, `reviewer()`
 - **StallRental** (`rental_id`): Active tenancy agreements / leases.
-    - _Attributes_: `vendor_id`, `stall_id`, `start_date`, `end_date`, `monthly_rate`, `security_deposit_status`, `deposit_amount`, `rental_status`
+    - _Attributes_: `vendor_id`, `stall_id`, `start_date`, `end_date`, `monthly_rate`, `security_deposit_status`, `deposit_amount`, `deposit_paid_at`, `rental_status` (`active`, `pending`, `terminated`, `completed`)
     - _Relationships_: `vendor()`, `stall()`, `rentalBills()`, `maintenanceTickets()`
 - **RentalBill** (`bill_id`): Monthly rental invoices generated for tenancies.
-    - _Attributes_: `rental_id`, `bill_number`, `billing_month`, `due_date`, `amount_due`, `amount_paid`, `status` (`RentBillStatus`), `notes`
+    - _Attributes_: `rental_id`, `bill_number`, `billing_month`, `due_date`, `amount_due`, `amount_paid`, `status` (`RentBillStatus`: `unpaid`, `partial`, `paid`, `overdue`), `notes`
     - _Relationships_: `rental()`, `rentalPayments()`
 - **RentalPayment** (`payment_id`): Recorded payment transactions.
-    - _Attributes_: `bill_id`, `receipt_number`, `amount`, `payment_date`, `payment_method`, `status` (`RentalPaymentStatus`), `collected_by`
-    - _Relationships_: `bill()`, `collector()`
+    - _Attributes_: `rental_id`, `bill_id`, `receipt_number`, `amount`, `payment_date`, `payment_method` (`cash`, `gcash`, `bank_transfer`), `status` (`RentalPaymentStatus`: `completed`, `voided`), `collected_by`
+    - _Relationships_: `rental()`, `bill()`, `collector()`
 - **MaintenanceTicket** (`ticket_id`): Stall maintenance and repair requests.
     - _Attributes_: `rental_id`, `vendor_id`, `issue_type`, `priority`, `status`, `description`, `reported_at`, `resolved_at`, `assigned_to`
     - _Relationships_: `stallRental()`, `vendor()`, `assignedStaff()`
@@ -163,35 +166,44 @@ Key features include:
 1. **Head (System Administrator)**:
     - Full administrative oversight, user lifecycle management (create/edit/archive staff).
     - System-wide revenue, stall occupancy, and collection performance analytics.
-    - Comprehensive audit log inspection and database backup management.
+    - Comprehensive audit log inspection, activity log clearing, and database backup management.
 
 2. **Market Supervisor**:
-    - Vendor onboarding, document verification, and account approval/rejection.
+    - Vendor onboarding, document verification, account approval/rejection, and unapproved vendor cleanup.
     - Interactive SVG stall mapping configuration and real-time stall status monitoring.
-    - Rental application review, tenancy creation, contract management, and walk-in vendor batch import.
-    - Maintenance ticket triage, assignment, and resolution.
+    - Rental application review, conflict detection, raffle draw resolution for contested stalls, and early manual selection warnings.
+    - Tenancy creation, security deposit tracking, contract termination, and walk-in vendor batch import.
+    - Vendor rent bills inspection, market rental ledger access, and maintenance ticket triage/assignment.
 
 3. **Revenue Clerk Collector (RCC)**:
-    - Payment collection terminal with instant bill lookup, official receipt generation, and PDF printing.
-    - Payment transaction history, reconciliation, and payment voiding (under strict safety guards).
-    - Real-time billing status updates (partial, paid, overdue).
+    - Payment collection terminal with instant bill lookup, camera QR code scanning, and manual search.
+    - Advance payment settlement: automatic forward-bill generation for multi-month advance payments and partial billing calculations.
+    - Security deposit recording and official receipt generation with number-to-words currency format.
+    - Comprehensive market rental ledger views, payment transaction reconciliation, and safe payment voiding.
 
 4. **Vendor**:
     - Letter of Intent (LOI) submission and tracking.
-    - Browse stall map, check availability, and submit stall rental applications.
-    - View assigned stalls, lease contracts, and monthly rental invoices.
-    - Monitor payment history, download official receipts, and report stall maintenance tickets.
+    - Multi-step rental application wizard with personal information capture, interactive SVG stall selection, conflict awareness, and draft saving.
+    - Dashboard status tracker (`ApplicationStatusTrackerCard`), raffle victory celebration modal, and security deposit deadline countdown (`SecurityDepositCountdownCard`).
+    - Assigned stalls monitoring (`MyStall`), monthly invoices, payment history, and printable market rental ledger.
+    - Maintenance ticket submission with priority levels, categorization, and resolution tracking.
 
 ## Key Features & Architectural Highlights
 
-- **Interactive SVG Stall Mapping**: Dynamic, two-floor SVG map with responsive pan/zoom, section highlighting, click-to-inspect drawers, and real-time status styling driven by `@/consts/color`.
+- **Interactive SVG Stall Mapping & Spatial Selection**: Dynamic two-floor SVG map with responsive pan/zoom controls, section highlighting, click-to-inspect drawers, floating map legend, and real-time status styling driven by `@/consts/color`. Integrated into both supervisor management and the vendor application wizard.
+- **Multi-Step Rental Application Wizard**: Stepper-based application flow (`HorizontalStepper`, `PersonalInfoStep`, `StallSelectionStep`, `ReviewStep`) with client-side form validation, real-time stall availability checks, and draft persistence.
+- **Contested Stall Conflict Resolution & Raffle System**: Automated detection of overlapping applications for the same stall. Supervisors can conduct animated raffle draws (`RaffleDrawModal`) to fairly allocate stalls or execute early manual selections with safety confirmation dialogs (`EarlyManualSelectionWarningDialog`), notifying winners and updating application statuses.
+- **Camera QR Code Scanner & Rapid Collection Terminal**: Integrated webcam/device QR scanner (`QRCodeScanner.tsx`) in the RCC payment interface for rapid vendor identification, invoice matching, partial/full payments, and security deposit processing.
+- **Advance Payment Auto-Settlement Engine**: Intelligent billing processor (`RecordRentalPayment`) that calculates multi-month advance payments, automatically generates future monthly invoices, settles paid bills, and creates partial remainder bills seamlessly.
+- **Market Rental Ledger & Printing Suite**: Unified ledger system (`LedgerPage.tsx`) accessible across Supervisor, RCC, and Vendor roles providing running balance calculation, debit/credit records, and printable statements (`printMarketRentalLedger.ts`) alongside thermal receipt printing.
 - **Automated Billing Engine**: Scheduled command (`GenerateMonthlyRentBills`) automating monthly bill generation with overdue tracking and late fee handling.
 - **Official Receipt & Invoice Generation**: PDF receipt generation using Barryvdh/Dompdf with number-to-words currency conversion.
 - **Walk-in Vendor Import**: Two-step preview-and-commit CSV/Excel importer with validation and duplicate checking.
 - **Client-Side Instant In-Memory Filtering**: High-performance local React state filtering for tabular views (Rental Applications, Maintenance Tickets, Activity Logs, Archive) without full-page reloads or URL clutter.
-- **Real-Time Notification Ecosystem**: Multi-channel notification pipeline with in-app drawer polling (`useRealTimeNotifications`), unread count badges (`NavigationBadgeService`), and SMS alerts (`HttpSmsService`).
+- **Real-Time Notification Ecosystem & Action Banners**: Multi-channel notification pipeline with in-app drawer polling (`useRealTimeNotifications`), unread count badges (`NavigationBadgeService`), and SMS alerts (`HttpSmsService`).
+- **Vendor Dashboard Action Hub**: Dashboard featuring real-time status trackers (`ApplicationStatusTrackerCard`), security deposit countdown timers (`SecurityDepositCountdownCard`), overdue payment alerts, and quick access to assigned stalls.
 - **Data Caching Layer**: High-speed metric aggregation via `DashboardCacheService` and reference caching via `ReferenceDataCacheService`.
-- **Audit & Archiving**: Automated activity logging via `ActivityLogger` with role-scoped viewing and soft-delete record restoration.
+- **Audit & Archiving with Tenancy Safety Guards**: Automated activity logging via `ActivityLogger` with role-scoped viewing and soft-delete record restoration. Vendor archival (`DeleteVendorController`) enforces a strict business guard preventing vendors with active or pending tenancies from being archived or purged without prior contract termination. Soft-deleting inactive vendors preserves all financial history (bills and payments) in the Archive repository (`/archive`), with support for one-click restoration or permanent purge by Head Admins and Supervisors.
 
 ## Testing Architecture
 
@@ -200,12 +212,15 @@ The project maintains comprehensive test coverage using **Pest 4**:
 - **Feature Tests** (`tests/Feature/`):
     - `Auth/`: Authentication, password resets, role redirection, and session security.
     - `Head/`: User management, staff creation/archival, and executive report endpoints.
-    - `MarketSupervisor/`: Stall management, application review, contract creation, and vendor onboarding.
+    - `MarketSupervisor/`: Stall management, application review, contract creation, vendor onboarding, raffle execution (`SupervisorRentalApplicationActionTest.php`), and active tenancy guard validation (`SupervisorVendorManagementTest.php`).
     - `RevenueClerkCollector/`: Payment processing, receipt numbers, bill reconciliation, and voiding safety.
-    - `Vendor/`: Vendor billing, LOI, my stall views, payment history, rental applications, and dashboard modals.
+    - `Vendor/`: Vendor billing, LOI, my stall views, payment history, rental application wizard & draft validation (`VendorRentalApplicationActionTest.php`), and dashboard modals.
+    - `AdvancePaymentTest.php`: Multi-month advance payments, forward-bill auto-generation, partial billing remainders, and HTTP endpoint settlement.
     - `MaintenanceTicketTest.php`: Ticket submission, status transition, and assignment workflows.
     - `PaymentSafetyGuardsTest.php`: Security guards against double-payment, overpayment, and invalid voids.
     - `RentalApplicationLifecycleTest.php`: End-to-end application lifecycle from submission to active tenancy.
+    - `SoftDeleteTest.php`: Vendor archival (soft-delete), active tenancy guard validation, restoration, permanent deletion, and payment/bill preservation.
+    - `StallAvailabilityValidationTest.php`: Real-time stall reservation validation and concurrent application guards.
     - `StallMappingApiTest.php` & `StallMappingPerformanceTest.php`: Map coordinate queries and payload benchmarks.
     - `ActivityLogTest.php`: Role-based log visibility and cleanup schedules.
     - `NavigationBadgeServiceTest.php`: Badge counter accuracy for all roles.

@@ -1,5 +1,5 @@
 import { AlertTriangle, Calendar, Dices, ShieldAlert } from 'lucide-react';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -17,7 +17,7 @@ interface EarlyManualSelectionWarningDialogProps {
     stallNumber: string;
     establishment: string;
     scheduledDate: string | null;
-    onConfirmProceed: () => void;
+    onConfirmProceed: (justification: string) => void;
 }
 
 export const EarlyManualSelectionWarningDialog: React.FC<
@@ -30,6 +30,14 @@ export const EarlyManualSelectionWarningDialog: React.FC<
     scheduledDate,
     onConfirmProceed,
 }) => {
+    const [justification, setJustification] = useState('');
+
+    useEffect(() => {
+        if (open) {
+            setJustification('');
+        }
+    }, [open]);
+
     const formattedDate = scheduledDate
         ? new Date(scheduledDate).toLocaleString('en-US', {
               weekday: 'short',
@@ -41,9 +49,12 @@ export const EarlyManualSelectionWarningDialog: React.FC<
           })
         : 'N/A';
 
+    const trimmedLength = justification.trim().length;
+    const isJustificationValid = trimmedLength >= 15;
+
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[480px]">
+            <DialogContent className="sm:max-w-[500px]">
                 <DialogHeader className="space-y-3">
                     <div className="flex items-center gap-3">
                         <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-950/70 dark:border-amber-800 dark:text-amber-300">
@@ -87,6 +98,38 @@ export const EarlyManualSelectionWarningDialog: React.FC<
                             Selecting a winner manually before the scheduled date will cancel the automatic draw and send non-selection SMS notifications to competing applicants.
                         </p>
                     </div>
+
+                    {/* Mandatory Justification Textarea */}
+                    <div className="space-y-1.5 pt-1 border-t border-slate-200/80 dark:border-slate-800">
+                        <div className="flex items-center justify-between">
+                            <label
+                                htmlFor="early-raffle-justification"
+                                className="text-xs font-bold text-slate-800 dark:text-slate-200"
+                            >
+                                Administrative Justification <span className="text-red-500">*</span>
+                            </label>
+                            <span
+                                className={`text-[10px] font-semibold ${
+                                    isJustificationValid
+                                        ? 'text-emerald-600 dark:text-emerald-400'
+                                        : 'text-amber-700 dark:text-amber-400'
+                                }`}
+                            >
+                                {trimmedLength}/15 characters minimum
+                            </span>
+                        </div>
+                        <textarea
+                            id="early-raffle-justification"
+                            value={justification}
+                            onChange={(e) => setJustification(e.target.value)}
+                            placeholder="State reason for manual winner selection ahead of the digital raffle (e.g. In-person emergency allotment directive)..."
+                            rows={3}
+                            className="w-full text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-2.5 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/50 resize-y"
+                        />
+                        <p className="text-[10px] text-muted-foreground">
+                            This justification will be permanently recorded in the system audit log.
+                        </p>
+                    </div>
                 </div>
 
                 <DialogFooter className="gap-2 sm:gap-0">
@@ -100,11 +143,12 @@ export const EarlyManualSelectionWarningDialog: React.FC<
                     </Button>
                     <Button
                         type="button"
+                        disabled={!isJustificationValid}
                         onClick={() => {
                             onOpenChange(false);
-                            onConfirmProceed();
+                            onConfirmProceed(justification.trim());
                         }}
-                        className="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold gap-1.5"
+                        className="bg-amber-600 hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold gap-1.5 cursor-pointer"
                     >
                         <ShieldAlert className="w-3.5 h-3.5" />
                         Proceed to Manual Selection
@@ -114,3 +158,4 @@ export const EarlyManualSelectionWarningDialog: React.FC<
         </Dialog>
     );
 };
+

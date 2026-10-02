@@ -64,6 +64,7 @@ export interface RentalApplicationData {
     annualGrossIncome: string;
     contact_number: string;
     selectedStall: string;
+    selectedStalls?: string[];
     hasInteractedWithMap: boolean;
     isConfirmed?: string;
 }
@@ -86,6 +87,7 @@ export interface SubmissionData {
     annualGrossIncome: number | null;
     contact_number: string;
     selectedStall: string;
+    selectedStalls?: string[];
 }
 
 export interface RentalApplication {

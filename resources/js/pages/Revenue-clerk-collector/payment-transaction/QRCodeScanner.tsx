@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import { Html5Qrcode } from 'html5-qrcode';
 import {
     AlertTriangle,
@@ -6,15 +6,21 @@ import {
     CheckCircle2,
     Clock,
     CreditCard,
+    Flashlight,
     FlipHorizontal,
+    Loader2,
     QrCode,
     RefreshCw,
+    Search,
     ShieldCheck,
+    Store,
     UserCheck,
 } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { useNotificationSound } from '@/hooks/useNotificationSounds';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
@@ -65,10 +71,66 @@ function QRCodeScanner() {
     const [isFullyPaidModalOpen, setIsFullyPaidModalOpen] = useState(false);
     const [openPaymentTrigger, setOpenPaymentTrigger] = useState<number>(0);
 
+    const { flash } = usePage<{
+        flash?: {
+            recordedPaymentId?: number;
+            success?: string;
+            error?: string;
+        };
+    }>().props;
+
+    // Manual lookup fallback state
+    const [manualQuery, setManualQuery] = useState('');
+
+    // Torch / Flashlight state
+    const [isTorchOn, setIsTorchOn] = useState(false);
+    const [torchSupported, setTorchSupported] = useState(false);
+
     const scannerRef = useRef<Html5Qrcode | null>(null);
     const activeInvocationRef = useRef<number>(0);
     const lastInvalidQrRef = useRef<string | null>(null);
     const isProcessingRef = useRef<boolean>(false);
+
+    // Toggle flashlight / torch on mobile camera
+    const toggleTorch = async () => {
+        try {
+            const video = document.querySelector('#qr-reader video') as HTMLVideoElement | null;
+            const stream = video?.srcObject as MediaStream | null;
+            const track = stream?.getVideoTracks()[0];
+            if (!track) {
+                toast.error('Camera stream is not active.');
+                return;
+            }
+            const nextTorch = !isTorchOn;
+            // @ts-expect-error torch is valid in advanced MediaTrackConstraints
+            await track.applyConstraints({ advanced: [{ torch: nextTorch }] });
+            setIsTorchOn(nextTorch);
+        } catch {
+            toast.error('Flashlight / torch is not supported on this camera device.');
+        }
+    };
+
+    // Check torch support on the video track
+    const checkTorchSupport = () => {
+        try {
+            const video = document.querySelector('#qr-reader video') as HTMLVideoElement | null;
+            const stream = video?.srcObject as MediaStream | null;
+            const track = stream?.getVideoTracks()[0];
+            if (track) {
+                const capabilities = (track as any).getCapabilities
+                    ? (track as any).getCapabilities()
+                    : null;
+                if (capabilities && 'torch' in capabilities) {
+                    setTorchSupported(true);
+                    return;
+                }
+            }
+            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+            setTorchSupported(isMobile);
+        } catch {
+            setTorchSupported(false);
+        }
+    };
 
     const fetchVendorPayments = useCallback(
         async (
@@ -349,6 +411,8 @@ function QRCodeScanner() {
                 () => {},
             );
 
+            setTimeout(checkTorchSupport, 500);
+
             if (isCancelled()) {
                 if (scanner.isScanning) {
                     await scanner.stop().catch(() => {});
@@ -405,8 +469,60 @@ function QRCodeScanner() {
         setScannedVendor(null);
         setVendorPayments([]);
         setHasPendingSecurityDeposit(false);
+        setIsTorchOn(false);
+        setManualQuery('');
         startCamera();
     };
+
+    // Manual lookup submission handler (for wet / torn / unreadable QR passes)
+    const handleManualSearch = (e: React.FormEvent) => {
+        e.preventDefault();
+        const trimmed = manualQuery.trim();
+        if (!trimmed) return;
+
+        if (scannerRef.current?.isScanning) {
+            scannerRef.current.stop().catch(() => {});
+        }
+        isProcessingRef.current = true;
+        setError(null);
+        fetchVendorPayments(trimmed, true);
+    };
+
+    // Calculate distinct stalls when vendor holds multiple rentals
+    const distinctStalls = useMemo(() => {
+        if (!vendorPayments || vendorPayments.length === 0) return [];
+        const map = new Map<
+            string,
+            {
+                stallNumber: string;
+                rentalId: number;
+                amount: number;
+                status: string;
+                isDeposit: boolean;
+                location: string;
+            }
+        >();
+
+        vendorPayments.forEach((p) => {
+            const key = p.stallNumber || String(p.id);
+            if (!map.has(key)) {
+                map.set(key, {
+                    stallNumber: p.stallNumber || 'N/A',
+                    rentalId: Number(p.id),
+                    amount: p.amountPaid || p.amount,
+                    status: p.status,
+                    isDeposit: !!p.isPendingSecurityDeposit,
+                    location:
+                        p.locationLabel ||
+                        (p.sectionName
+                            ? `${p.establishment} – ${p.sectionName}`
+                            : p.establishment || ''),
+                });
+            }
+        });
+
+        return Array.from(map.values());
+    }, [vendorPayments]);
 
     const toggleCamera = () => {
         setSelectedCameraId('');
@@ -491,17 +607,72 @@ function QRCodeScanner() {
                                         </select>
                                     </div>
 
-                                    {/* Switch Camera Button */}
-                                    <button
-                                        type="button"
-                                        onClick={toggleCamera}
-                                        disabled={status === 'idle'}
-                                        className="w-full flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-xs font-semibold text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition-colors"
-                                    >
-                                        <FlipHorizontal className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                                        <span>Switch Camera / Webcam</span>
-                                    </button>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        {/* Switch Camera Button */}
+                                        <button
+                                            type="button"
+                                            onClick={toggleCamera}
+                                            disabled={status === 'idle'}
+                                            className="w-full flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition-colors cursor-pointer"
+                                        >
+                                            <FlipHorizontal className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                                            <span>Switch Cam</span>
+                                        </button>
+
+                                        {/* Flashlight / Torch Toggle */}
+                                        <button
+                                            type="button"
+                                            onClick={toggleTorch}
+                                            disabled={status === 'idle' || !torchSupported}
+                                            title={torchSupported ? 'Toggle Camera Flashlight' : 'Flashlight not supported on this device/camera'}
+                                            className={`w-full flex items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                                                isTorchOn
+                                                    ? 'bg-amber-500 text-white border-amber-600 shadow-2xs ring-2 ring-amber-400/40'
+                                                    : 'border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed'
+                                            }`}
+                                        >
+                                            <Flashlight className={`h-3.5 w-3.5 ${isTorchOn ? 'text-white' : 'text-amber-500'}`} />
+                                            <span>{isTorchOn ? 'Torch On' : 'Torch'}</span>
+                                        </button>
+                                    </div>
                                 </div>
+                            </div>
+
+                            {/* Manual Stall / Vendor Lookup Fallback Card */}
+                            <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-[#11141F] space-y-3">
+                                <div className="flex items-center justify-between">
+                                    <label className="text-xs font-bold text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
+                                        <Search className="w-3.5 h-3.5 text-emerald-600" />
+                                        <span>Manual Stall Lookup</span>
+                                    </label>
+                                    <span className="text-[10px] text-gray-500 font-medium">Wet/Smudged Pass Fallback</span>
+                                </div>
+                                <form onSubmit={handleManualSearch} className="flex gap-2">
+                                    <div className="relative flex-1">
+                                        <Input
+                                            type="text"
+                                            value={manualQuery}
+                                            onChange={(e) => setManualQuery(e.target.value)}
+                                            placeholder="Stall # (e.g. 14) or Vendor..."
+                                            className="h-9 text-xs pl-8 pr-3 rounded-xl bg-gray-50 dark:bg-gray-800/80 border-gray-200 dark:border-gray-700"
+                                        />
+                                        <Search className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                                    </div>
+                                    <Button
+                                        type="submit"
+                                        disabled={!manualQuery.trim() || isFetchingPayments}
+                                        className="h-9 px-3.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl cursor-pointer shrink-0"
+                                    >
+                                        {isFetchingPayments ? (
+                                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                        ) : (
+                                            'Find'
+                                        )}
+                                    </Button>
+                                </form>
+                                <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-tight">
+                                    Enter stall number or vendor name if the printed QR code is unreadable or phone battery is drained.
+                                </p>
                             </div>
 
                             {/* Validation Error Alert */}
@@ -780,8 +951,97 @@ function QRCodeScanner() {
                                     </>
                                 )}
 
+                            {/* Multi-Stall Disambiguation Card */}
+                            {!isFetchingPayments && distinctStalls.length > 1 && (
+                                <div className="rounded-2xl border border-indigo-200 dark:border-indigo-900/60 bg-gradient-to-r from-indigo-50/90 via-blue-50/60 to-indigo-50/90 dark:from-indigo-950/40 dark:via-blue-950/20 dark:to-indigo-950/30 p-4 space-y-3 shadow-xs">
+                                    <div className="flex items-center gap-2.5">
+                                        <div className="p-2 rounded-xl bg-indigo-600 text-white shadow-2xs shrink-0">
+                                            <Store className="w-4 h-4" />
+                                        </div>
+                                        <div>
+                                            <h4 className="text-xs sm:text-sm font-bold text-indigo-950 dark:text-indigo-100">
+                                                Vendor operates {distinctStalls.length} stalls in Balingasag Market
+                                            </h4>
+                                            <p className="text-[11px] text-indigo-700 dark:text-indigo-300">
+                                                Click a stall below to target that stall and collect payment immediately:
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 pt-1">
+                                        {distinctStalls.map((st) => {
+                                            const isSelected =
+                                                scannedVendor?.target_stall_number === st.stallNumber ||
+                                                scannedVendor?.target_rental_id === st.rentalId;
+                                            return (
+                                                <button
+                                                    key={`${st.stallNumber}-${st.rentalId}`}
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setScannedVendor((prev) =>
+                                                            prev
+                                                                ? {
+                                                                      ...prev,
+                                                                      target_stall_number: st.stallNumber,
+                                                                      target_rental_id: st.rentalId,
+                                                                  }
+                                                                : null,
+                                                        );
+                                                        setOpenPaymentTrigger(Date.now());
+                                                    }}
+                                                    className={`flex items-center justify-between p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                                                        isSelected
+                                                            ? 'bg-indigo-600 text-white border-indigo-700 shadow-xs ring-2 ring-indigo-400/40'
+                                                            : 'bg-white dark:bg-gray-800/90 hover:bg-indigo-50/60 dark:hover:bg-indigo-950/40 border-indigo-200/80 dark:border-indigo-800/60 text-slate-800 dark:text-slate-200 shadow-2xs'
+                                                    }`}
+                                                >
+                                                    <div className="min-w-0 pr-2">
+                                                        <span className="text-xs font-bold block truncate">
+                                                            Stall #{st.stallNumber}
+                                                        </span>
+                                                        <span
+                                                            className={`text-[10px] block truncate ${
+                                                                isSelected
+                                                                    ? 'text-indigo-100'
+                                                                    : 'text-slate-500 dark:text-slate-400'
+                                                            }`}
+                                                        >
+                                                            {st.location || 'Market Stall'}
+                                                        </span>
+                                                    </div>
+                                                    <div className="text-right shrink-0">
+                                                        <span
+                                                            className={`text-xs font-bold font-mono block ${
+                                                                isSelected
+                                                                    ? 'text-white'
+                                                                    : 'text-emerald-700 dark:text-emerald-400'
+                                                            }`}
+                                                        >
+                                                            ₱{st.amount.toLocaleString()}
+                                                        </span>
+                                                        <span
+                                                            className={`text-[9px] font-bold uppercase px-1.5 py-0.2 rounded-full ${
+                                                                st.isDeposit
+                                                                    ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300'
+                                                                    : st.status === 'completed'
+                                                                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300'
+                                                                      : 'bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-300'
+                                                            }`}
+                                                        >
+                                                            {st.isDeposit ? 'Deposit' : st.status}
+                                                        </span>
+                                                    </div>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            )}
+
                             <PaymentTransactionList
                                 payments={vendorPayments}
+                                activeTab={hasPendingSecurityDeposit ? 'deposits' : 'rentals'}
+                                recordedPaymentId={flash?.recordedPaymentId}
                                 loading={isFetchingPayments}
                                 hasPendingSecurityDeposit={
                                     hasPendingSecurityDeposit

@@ -4,6 +4,7 @@ use App\Models\Establishment;
 use App\Models\RentalApplication;
 use App\Models\Section;
 use App\Models\Stall;
+use App\Models\StallRental;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -128,4 +129,171 @@ test('vendor cannot delete an approved rental application', function () {
     $this->assertDatabaseHas('rental_applications', [
         'application_id' => $approvedApplication->application_id,
     ]);
+});
+
+test('vendor can submit multiple applications up to the cap of 3', function () {
+    $stall2 = Stall::create([
+        'stall_number' => 'STALL-APP-02',
+        'section_id' => $this->section->section_id,
+        'establishment_id' => $this->establishment->id,
+        'status' => 'available',
+        'rental_rate' => 1500.00,
+    ]);
+
+    $stall3 = Stall::create([
+        'stall_number' => 'STALL-APP-03',
+        'section_id' => $this->section->section_id,
+        'establishment_id' => $this->establishment->id,
+        'status' => 'available',
+        'rental_rate' => 1500.00,
+    ]);
+
+    $payload = [
+        'name' => 'Juan Dela Cruz',
+        'address' => 'Balingasag, Misamis Oriental',
+        'birthdate' => '1990-01-01',
+        'sex' => 'Male',
+        'residence' => 'Balingasag',
+        'civilStatus' => 'Single',
+        'occupation' => 'Vendor',
+        'annualGrossIncome' => 150000,
+        'contact_number' => '09123456789',
+    ];
+
+    // Submit 1st application
+    $res1 = $this->actingAs($this->vendorUser)->postJson(
+        route('vendor.rental-application.store'),
+        array_merge($payload, ['selectedStall' => (string) $this->stall->stall_id])
+    );
+    $res1->assertSuccessful();
+
+    // Submit 2nd application
+    $res2 = $this->actingAs($this->vendorUser)->postJson(
+        route('vendor.rental-application.store'),
+        array_merge($payload, ['selectedStall' => (string) $stall2->stall_id])
+    );
+    $res2->assertSuccessful();
+
+    // Submit 3rd application
+    $res3 = $this->actingAs($this->vendorUser)->postJson(
+        route('vendor.rental-application.store'),
+        array_merge($payload, ['selectedStall' => (string) $stall3->stall_id])
+    );
+    $res3->assertSuccessful();
+
+    expect(RentalApplication::where('vendor_id', $this->vendor->vendor_id)->count())->toBe(3);
+});
+
+test('vendor is blocked from submitting a 4th pending application when 3 are already pending', function () {
+    $stall2 = Stall::create([
+        'stall_number' => 'STALL-APP-02',
+        'section_id' => $this->section->section_id,
+        'establishment_id' => $this->establishment->id,
+        'status' => 'available',
+        'rental_rate' => 1500.00,
+    ]);
+
+    $stall3 = Stall::create([
+        'stall_number' => 'STALL-APP-03',
+        'section_id' => $this->section->section_id,
+        'establishment_id' => $this->establishment->id,
+        'status' => 'available',
+        'rental_rate' => 1500.00,
+    ]);
+
+    $stall4 = Stall::create([
+        'stall_number' => 'STALL-APP-04',
+        'section_id' => $this->section->section_id,
+        'establishment_id' => $this->establishment->id,
+        'status' => 'available',
+        'rental_rate' => 1500.00,
+    ]);
+
+    // Create 3 existing pending applications
+    RentalApplication::create([
+        'vendor_id' => $this->vendor->vendor_id,
+        'stall_id' => $this->stall->stall_id,
+        'application_status' => 'pending',
+        'submitted_at' => now(),
+    ]);
+    RentalApplication::create([
+        'vendor_id' => $this->vendor->vendor_id,
+        'stall_id' => $stall2->stall_id,
+        'application_status' => 'pending',
+        'submitted_at' => now(),
+    ]);
+    RentalApplication::create([
+        'vendor_id' => $this->vendor->vendor_id,
+        'stall_id' => $stall3->stall_id,
+        'application_status' => 'under_review',
+        'submitted_at' => now(),
+    ]);
+
+    $payload = [
+        'name' => 'Juan Dela Cruz',
+        'address' => 'Balingasag, Misamis Oriental',
+        'birthdate' => '1990-01-01',
+        'sex' => 'Male',
+        'residence' => 'Balingasag',
+        'civilStatus' => 'Single',
+        'occupation' => 'Vendor',
+        'annualGrossIncome' => 150000,
+        'contact_number' => '09123456789',
+        'selectedStall' => (string) $stall4->stall_id,
+    ];
+
+    $response = $this->actingAs($this->vendorUser)->postJson(
+        route('vendor.rental-application.store'),
+        $payload
+    );
+
+    // Blocked by request validator (422) or controller lock (409) with friendly error
+    expect($response->status())->toBeIn([409, 422]);
+    expect(json_encode($response->json()))->toContain('maximum limit of 3 pending applications');
+});
+
+test('vendor is blocked from submitting an application if they have an approved stall waiting for security deposit', function () {
+    // Vendor has an approved stall reservation waiting for deposit
+    StallRental::create([
+        'vendor_id' => $this->vendor->vendor_id,
+        'stall_id' => $this->stall->stall_id,
+        'intended_start_date' => '2026-09-01',
+        'start_date' => '2026-09-01',
+        'end_date' => '2026-10-01',
+        'rental_status' => 'pending',
+        'security_deposit_due_at' => null,
+        'monthly_rent' => 1500.00,
+        'total_amount' => 1500.00,
+        'current_balance' => 1500.00,
+    ]);
+
+    $stall2 = Stall::create([
+        'stall_number' => 'STALL-APP-02',
+        'section_id' => $this->section->section_id,
+        'establishment_id' => $this->establishment->id,
+        'status' => 'available',
+        'rental_rate' => 1500.00,
+    ]);
+
+    $payload = [
+        'name' => 'Juan Dela Cruz',
+        'address' => 'Balingasag, Misamis Oriental',
+        'birthdate' => '1990-01-01',
+        'sex' => 'Male',
+        'residence' => 'Balingasag',
+        'civilStatus' => 'Single',
+        'occupation' => 'Vendor',
+        'annualGrossIncome' => 150000,
+        'contact_number' => '09123456789',
+        'selectedStall' => (string) $stall2->stall_id,
+    ];
+
+    $response = $this->actingAs($this->vendorUser)->postJson(
+        route('vendor.rental-application.store'),
+        $payload
+    );
+
+    // Blocked with custom error message
+    expect($response->status())->toBeIn([409, 422]);
+    expect(json_encode($response->json()))->toContain('awaiting security deposit payment');
 });

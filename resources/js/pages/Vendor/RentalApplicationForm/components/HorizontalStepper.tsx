@@ -10,10 +10,8 @@ export default function HorizontalStepper({
     isSubmitted = false,
 }: HorizontalStepperProps) {
     const steps = [
-        { num: 1, title: 'Application Form' },
-        { num: 2, title: 'Stall Selection' },
-        { num: 3, title: 'Review & Submit' },
-        { num: 4, title: isSubmitted ? 'Completed' : 'Processing' },
+        { num: 1, title: 'Select Stall (Map)' },
+        { num: 2, title: 'Review & Submit' },
     ];
 
     return (
@@ -36,7 +34,7 @@ export default function HorizontalStepper({
                     const isActive = step.num === currentStep && !isSubmitted;
                     const isCompleted =
                         step.num < currentStep ||
-                        (isSubmitted && step.num <= 4);
+                        (isSubmitted && step.num <= 2);
 
                     return (
                         <div

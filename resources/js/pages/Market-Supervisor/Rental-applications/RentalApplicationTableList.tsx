@@ -69,6 +69,7 @@ export default function RentalApplicationTableList({
         isDialogOpen,
         pendingApplication,
         isApproving,
+        pendingNotes,
         setIsDialogOpen,
         isOccupiedDialogOpen,
         occupiedApplication,
@@ -840,8 +841,8 @@ export default function RentalApplicationTableList({
             {conflictGroups && conflictGroups.length > 0 && (
                 <StallConflictSection
                     conflictGroups={conflictGroups}
-                    onSelectWinnerToApprove={(winner) =>
-                        showConfirmationDialog(winner, true)
+                    onSelectWinnerToApprove={(winner, notes) =>
+                        showConfirmationDialog(winner, true, notes)
                     }
                     onViewApplication={handleViewApplication}
                 />
@@ -888,6 +889,7 @@ export default function RentalApplicationTableList({
                 open={isDialogOpen}
                 onOpenChange={setIsDialogOpen}
                 application={pendingApplication}
+                initialNotes={pendingNotes}
                 onConfirm={(app, checked, occupancyStartDate, notes) =>
                     handleDialogConfirm(app, checked, occupancyStartDate, notes)
                 }

@@ -1,124 +1,71 @@
+import { Button } from '@/components/ui/button';
 import { Link } from '@inertiajs/react';
 import {
-    AlertTriangle,
-    Calendar,
-    Clock,
     QrCode,
-    ShieldAlert,
+    Receipt,
+    ShieldCheck,
     SquareArrowOutUpRight,
+    Store,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import LiveDepositCountdown from './LiveDepositCountdown';
 
 interface SecurityDepositCountdownCardProps {
     statusDetails: any;
-    isDepositOverdue: boolean;
+    isDepositOverdue?: boolean;
     hasQrCode?: boolean;
     onOpenQrModal: () => void;
-    formatDate: (dateStr?: string) => string;
+    formatDate?: (dateStr?: string) => string;
 }
 
 export default function SecurityDepositCountdownCard({
     statusDetails,
-    isDepositOverdue,
     hasQrCode,
     onOpenQrModal,
-    formatDate,
 }: SecurityDepositCountdownCardProps) {
     if (!statusDetails) return null;
 
-    const progressPercentage = Math.max(
-        0,
-        Math.min(100, ((statusDetails.hours_remaining ?? 0) / 120) * 100),
-    );
+    const monthlyRent = Number(statusDetails.monthly_rent || 0);
 
     return (
-        <div
-            className={`relative bg-slate-50 dark:bg-zinc-900 rounded-2xl border ${
-                isDepositOverdue
-                    ? 'border-red-300 dark:border-red-900/60 shadow-red-500/5'
-                    : 'border-amber-200 dark:border-amber-900/50 shadow-amber-500/5'
-            } shadow-lg overflow-hidden transition-all duration-300`}
-        >
+        <div className="relative bg-slate-50 dark:bg-zinc-900 rounded-2xl border border-amber-200 dark:border-amber-900/50 shadow-amber-500/5 shadow-lg overflow-hidden transition-all duration-300">
             {/* Top Accent Gradient Line */}
-            <div
-                className={`h-1.5 w-full ${
-                    isDepositOverdue
-                        ? 'bg-gradient-to-r from-red-500 via-rose-500 to-red-600'
-                        : 'bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600'
-                }`}
-            />
+            <div className="h-1.5 w-full bg-gradient-to-r from-amber-500 via-emerald-500 to-teal-500" />
 
             <div className="p-4 sm:p-6 space-y-5">
                 {/* Header Row */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-zinc-800">
                     <div className="flex items-center gap-3">
-                        <div
-                            className={`p-2.5 rounded-xl ${
-                                isDepositOverdue
-                                    ? 'bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800'
-                                    : 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
-                            } shrink-0`}
-                        >
-                            {isDepositOverdue ? (
-                                <ShieldAlert className="w-5 h-5 animate-pulse" />
-                            ) : (
-                                <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-                            )}
+                        <div className="p-2.5 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800 shrink-0">
+                            <Store className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                         </div>
                         <div>
-                            <h2
-                                className={`text-base sm:text-lg font-black tracking-tight ${
-                                    isDepositOverdue
-                                        ? 'text-red-700 dark:text-red-400'
-                                        : 'text-slate-900 dark:text-white'
-                                }`}
-                            >
-                                {isDepositOverdue
-                                    ? 'Stall Reserved — Deposit Overdue'
-                                    : 'Stall Reserved — Action Required'}
+                            <h2 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white">
+                                Stall Reserved — Pending Security Deposit
                             </h2>
-                            <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium mt-0.5">
-                                Reserved Stall:{' '}
+                            <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium mt-0.5 flex items-center gap-1.5 flex-wrap">
+                                <span>Reserved Stall:</span>
                                 <strong className="text-slate-800 dark:text-slate-200 font-bold">
                                     #{statusDetails.stall_number}
-                                </strong>{' '}
-                                • {statusDetails.establishment_name}
+                                </strong>
+                                <span>•</span>
+                                <span>{statusDetails.establishment_name}</span>
+                                {statusDetails.section_name &&
+                                    statusDetails.section_name !== 'N/A' && (
+                                        <>
+                                            <span>•</span>
+                                            <span>
+                                                {statusDetails.section_name}
+                                            </span>
+                                        </>
+                                    )}
                             </p>
                         </div>
                     </div>
 
-                    <span
-                        className={`w-fit px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase ${
-                            isDepositOverdue
-                                ? 'bg-red-100 border border-red-300 text-red-700 dark:bg-red-950/80 dark:border-red-800 dark:text-red-300 animate-pulse'
-                                : 'bg-amber-100/80 border border-amber-300/80 text-amber-900 dark:bg-amber-950/60 dark:border-amber-800/80 dark:text-amber-300'
-                        }`}
-                    >
-                        {isDepositOverdue
-                            ? '⚠️ OVERDUE — Reservation at Risk'
-                            : '⚡ 5-Day Deadline Active'}
+                    <span className="w-fit px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase bg-amber-100/90 border border-amber-300/80 text-amber-900 dark:bg-amber-950/60 dark:border-amber-800/80 dark:text-amber-300 flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                        Reserved — Awaiting Deposit
                     </span>
                 </div>
-
-                {/* Overdue Warning Alert Box */}
-                {isDepositOverdue && (
-                    <div className="rounded-xl border border-red-300/90 dark:border-red-800/80 bg-gradient-to-r from-red-50/90 via-rose-50/70 to-red-50/90 dark:from-red-950/50 dark:to-rose-950/40 p-4 text-xs text-red-900 dark:text-red-200 shadow-2xs space-y-1.5">
-                        <div className="flex items-center gap-2 font-bold text-red-800 dark:text-red-100 text-sm">
-                            <AlertTriangle className="w-4.5 h-4.5 text-red-600 dark:text-red-400 shrink-0" />
-                            <span>
-                                Urgent: Your 5-day security deposit deadline has
-                                passed!
-                            </span>
-                        </div>
-                        <p className="text-xs font-normal leading-relaxed text-red-800/90 dark:text-red-300">
-                            Please visit the Market Revenue Collector office to
-                            settle your security deposit immediately. Unsettled
-                            stall reservations are subject to automatic
-                            revocation and re-allocation to other applicants.
-                        </p>
-                    </div>
-                )}
 
                 {/* Main Content Grid */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
@@ -129,83 +76,77 @@ export default function SecurityDepositCountdownCard({
                             <strong className="text-slate-900 dark:text-white font-bold">
                                 Stall #{statusDetails.stall_number}
                             </strong>{' '}
-                            is currently reserved. Pay the initial security
-                            deposit to activate your official lease.
+                            is currently reserved for your account. Settle the
+                            initial security deposit at the Revenue Collector
+                            office to activate your official lease and start
+                            operating your stall.
                         </p>
 
                         {/* Deposit Amount Highlight Box */}
                         <div className="bg-gradient-to-br from-amber-50/80 via-amber-50/40 to-orange-50/60 dark:from-amber-950/30 dark:via-amber-950/15 dark:to-orange-950/20 border border-amber-200/90 dark:border-amber-900/40 rounded-2xl p-4 space-y-3 shadow-2xs">
                             <div className="flex items-center justify-between">
                                 <span className="text-xs font-bold uppercase tracking-wider text-amber-900/80 dark:text-amber-300/80">
-                                    Security Deposit Amount
+                                    Security Deposit Required
                                 </span>
                                 <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-amber-200/70 text-amber-900 dark:bg-amber-900/80 dark:text-amber-200">
-                                    Required
+                                    1-Month Deposit
                                 </span>
                             </div>
 
                             <div className="flex items-baseline gap-1">
                                 <span className="text-2xl sm:text-3xl font-black font-mono text-slate-950 dark:text-white tracking-tight">
-                                    ₱
-                                    {Number(
-                                        statusDetails.monthly_rent,
-                                    ).toLocaleString()}
+                                    ₱{monthlyRent.toLocaleString()}
                                 </span>
                                 <span className="text-xs text-slate-500 dark:text-zinc-400 font-medium ml-1">
-                                    (Equivalent to 1 month rent)
+                                    (Equivalent to 1 month stall rate)
                                 </span>
                             </div>
 
-                            <div className="flex items-center justify-between text-xs text-slate-600 dark:text-zinc-300 pt-2 border-t border-amber-200/60 dark:border-amber-900/40 font-medium">
-                                <span className="flex items-center gap-1.5">
-                                    <Calendar className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                                    Payment Deadline:
+                            <div className="flex items-center gap-2 text-xs text-amber-800 dark:text-amber-300/90 pt-2 border-t border-amber-200/60 dark:border-amber-900/40 font-medium">
+                                <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                                <span>
+                                    Stall occupancy and billing will officially
+                                    begin once payment is recorded.
                                 </span>
-                                <strong className="text-slate-900 dark:text-white font-bold font-mono">
-                                    {formatDate(
-                                        statusDetails.security_deposit_due_at,
-                                    )}
-                                </strong>
                             </div>
                         </div>
                     </div>
 
-                    {/* Right Column: 4-Tile Live Countdown & Actions (5 cols) */}
+                    {/* Right Column: Steps & Action Buttons (5 cols) */}
                     <div className="lg:col-span-5 bg-slate-50/90 dark:bg-zinc-900/60 border border-slate-200/80 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
                         <div className="space-y-3">
-                            <div className="flex items-center justify-between">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
-                                    <Clock className="w-3.5 h-3.5 text-amber-500" />
-                                    Time Remaining
-                                </span>
-                                <span className="text-[10px] font-bold font-mono text-slate-400 dark:text-zinc-500">
-                                    {Math.round(progressPercentage)}% time left
-                                </span>
-                            </div>
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
+                                <Receipt className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                                How to Activate Your Lease
+                            </span>
 
-                            {/* Live Countdown Component */}
-                            {statusDetails.security_deposit_due_at && (
-                                <LiveDepositCountdown
-                                    dueAt={
-                                        statusDetails.security_deposit_due_at
-                                    }
-                                    isOverdue={isDepositOverdue}
-                                />
-                            )}
-
-                            {/* Animated Progress Bar */}
-                            <div className="space-y-1">
-                                <div className="w-full bg-slate-200 dark:bg-zinc-800 h-2 rounded-full overflow-hidden shadow-inner">
-                                    <div
-                                        className={`h-full rounded-full transition-all duration-500 ${
-                                            isDepositOverdue
-                                                ? 'bg-rose-500'
-                                                : 'bg-gradient-to-r from-amber-500 to-orange-500'
-                                        }`}
-                                        style={{
-                                            width: `${progressPercentage}%`,
-                                        }}
-                                    />
+                            <div className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
+                                <div className="flex items-start gap-2.5">
+                                    <div className="w-5 h-5 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">
+                                        1
+                                    </div>
+                                    <p className="leading-snug">
+                                        Visit the Market Revenue Collector
+                                        office in person.
+                                    </p>
+                                </div>
+                                <div className="flex items-start gap-2.5">
+                                    <div className="w-5 h-5 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">
+                                        2
+                                    </div>
+                                    <p className="leading-snug">
+                                        Present your Vendor QR Pass or Stall
+                                        Number #{statusDetails.stall_number}.
+                                    </p>
+                                </div>
+                                <div className="flex items-start gap-2.5">
+                                    <div className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">
+                                        3
+                                    </div>
+                                    <p className="leading-snug font-medium text-emerald-800 dark:text-emerald-300">
+                                        Pay the security deposit and receive
+                                        your Official Receipt (OR).
+                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -229,7 +170,7 @@ export default function SecurityDepositCountdownCard({
                                     variant="outline"
                                     className="w-full h-10 border-slate-300 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-xs font-semibold rounded-xl px-3.5 cursor-pointer transition-all flex items-center justify-center gap-1.5"
                                 >
-                                    View App
+                                    View Apps
                                     <SquareArrowOutUpRight className="w-3.5 h-3.5" />
                                 </Button>
                             </Link>

@@ -9,6 +9,7 @@ use App\Services\NumberToWordsService;
 use App\Services\OfficialReceiptService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class PaymentReceiptController extends Controller
@@ -20,6 +21,23 @@ class PaymentReceiptController extends Controller
     {
         return response()->json([
             'next_or_number' => OfficialReceiptService::getNextOrNumber(),
+        ]);
+    }
+
+    /**
+     * Check if an OR number already exists in active records.
+     */
+    public function checkOrNumber(Request $request): JsonResponse
+    {
+        $orNumber = trim((string) $request->query('or_number', ''));
+        $excludePaymentId = $request->query('exclude_payment_id') ? (int) $request->query('exclude_payment_id') : null;
+
+        $isTaken = OfficialReceiptService::isOrNumberTaken($orNumber, $excludePaymentId);
+
+        return response()->json([
+            'is_taken' => $isTaken,
+            'or_number' => $orNumber,
+            'suggested_or' => $isTaken ? OfficialReceiptService::getNextOrNumber() : null,
         ]);
     }
 

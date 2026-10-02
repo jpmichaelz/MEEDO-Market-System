@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Stall } from '../types';
+import { STALL_STATUS } from '../types';
+import { isStallInList } from './utils';
 
 export interface LoadingStateHandlerProps {
     onDataLoadStart?: () => void;
@@ -173,6 +175,7 @@ export interface SvgLoadHandlerProps {
         svgCellId: string,
         cellElement: Element,
     ) => void;
+    selectedStallsRef?: React.RefObject<string[]>;
     mapRef?: React.RefObject<HTMLDivElement | null>;
     transformRef?: React.RefObject<any>;
     setHoveredCellId?: (id: string | null) => void;
@@ -188,11 +191,26 @@ export function useSvgLoadHandler({
     completeSvgLoading,
     completeSvgProcessing,
     onClickHandler,
+    selectedStallsRef,
     mapRef,
     transformRef,
     setHoveredCellId,
     setHoverPosition,
 }: SvgLoadHandlerProps) {
+    const onClickHandlerRef = useRef(onClickHandler);
+    useEffect(() => {
+        onClickHandlerRef.current = onClickHandler;
+    }, [onClickHandler]);
+
+    const stallMapRef = useRef(stallMap);
+    useEffect(() => {
+        stallMapRef.current = stallMap;
+    }, [stallMap]);
+
+    const occupiedSetRef = useRef(occupiedSet);
+    useEffect(() => {
+        occupiedSetRef.current = occupiedSet;
+    }, [occupiedSet]);
     const handleSvgLoad = useCallback(
         (e: React.SyntheticEvent<HTMLObjectElement>) => {
             const svgDoc = (e.target as HTMLObjectElement).contentDocument;
@@ -463,8 +481,188 @@ export function useSvgLoadHandler({
         ],
     );
 
+    /**
+     * Initializes interactive listeners on an inline <svg> element.
+     * Allows react-zoom-pan-pinch to pan and pinch-to-zoom natively on mobile
+     * without being blocked by cross-document event boundaries.
+     */
+    const initSvgInteraction = useCallback(
+        (svgEl: SVGSVGElement): (() => void) => {
+            completeSvgLoading();
+
+            let hasDragged = false;
+            let startX = 0;
+            let startY = 0;
+
+            const onPointerDown = (e: PointerEvent) => {
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                hasDragged = false;
+                startX = e.clientX;
+                startY = e.clientY;
+            };
+
+            const onPointerMove = (e: PointerEvent) => {
+                if (e.pointerType === 'mouse' && e.buttons !== 1) return;
+                const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
+                if (dist > 5) {
+                    hasDragged = true;
+                    if (setHoveredCellId) setHoveredCellId(null);
+                }
+            };
+
+            svgEl.style.cursor = 'grab';
+
+            // Hover listener
+            const onMouseMove = (event: MouseEvent) => {
+                const target = event.target as SVGElement;
+                if (target.tagName.toLowerCase() !== 'rect') {
+                    if (setHoveredCellId) setHoveredCellId(null);
+                    return;
+                }
+
+                const cellElement = target.closest('[data-cell-id]');
+                if (!cellElement) {
+                    if (setHoveredCellId) setHoveredCellId(null);
+                    return;
+                }
+
+                const rect = cellElement.querySelector('rect');
+                if (!rect) {
+                    if (setHoveredCellId) setHoveredCellId(null);
+                    return;
+                }
+
+                const svgCellId = cellElement.getAttribute('data-cell-id');
+                if (svgCellId && setHoveredCellId && setHoverPosition) {
+                    const stallRect = rect.getBoundingClientRect();
+                    setHoveredCellId(svgCellId);
+                    setHoverPosition({
+                        x: stallRect.left + stallRect.width / 2,
+                        y: stallRect.top,
+                    });
+                }
+            };
+
+            const onMouseLeave = () => {
+                if (setHoveredCellId) setHoveredCellId(null);
+            };
+
+            // Click listener
+            const onClick = async (event: MouseEvent) => {
+                if (hasDragged) {
+                    hasDragged = false;
+                    event.stopPropagation();
+                    event.preventDefault();
+                    return;
+                }
+
+                event.stopPropagation();
+
+                const target = event.target as SVGElement;
+                if (target.tagName.toLowerCase() !== 'rect') {
+                    return;
+                }
+
+                const cellElement = target.closest('[data-cell-id]');
+                if (!cellElement) return;
+
+                const rect = cellElement.querySelector('rect');
+                if (!rect) return;
+
+                const svgCellId = cellElement.getAttribute('data-cell-id');
+                if (!svgCellId) return;
+
+                onClickHandlerRef.current(event, svgCellId, cellElement);
+            };
+
+            // Process and cache all clickable stall elements
+            svgElementsRef.current?.clear();
+            const elements = svgEl.querySelectorAll('[data-cell-id]');
+            let processedCount = 0;
+            const totalElements = elements.length;
+
+            const currentStallMap = stallMapRef.current;
+            const currentOccupiedSet = occupiedSetRef.current;
+            const currentSelected = selectedStallsRef?.current || [];
+
+            elements.forEach((el) => {
+                const id = el.getAttribute('data-cell-id');
+                if (!id) return;
+
+                const rect = el.querySelector('rect');
+                if (!rect) return;
+
+                svgElementsRef.current?.set(id, el);
+                (el as HTMLElement).style.cursor = 'pointer';
+
+                const stallData = currentStallMap.get(id);
+                if (stallData) {
+                    const isSelected = isStallInList(
+                        stallData,
+                        id,
+                        currentSelected,
+                    );
+                    if (isSelected) {
+                        applyStallStyling(
+                            rect,
+                            STALL_STATUS.stall_selected,
+                            stallData.stall_number,
+                        );
+                    } else {
+                        const isOccupied =
+                            currentOccupiedSet.has(id) ||
+                            stallData.status === 'occupied';
+                        const statusImagePath = getStallStatusSvg(
+                            stallData.status,
+                            isOccupied,
+                        );
+                        applyStallStyling(
+                            rect,
+                            statusImagePath,
+                            stallData.stall_number,
+                        );
+                    }
+                }
+
+                processedCount++;
+                if (processedCount === totalElements) {
+                    completeSvgProcessing();
+                }
+            });
+
+            if (totalElements === 0) {
+                completeSvgProcessing();
+            }
+
+            svgEl.addEventListener('pointerdown', onPointerDown, { passive: true });
+            svgEl.addEventListener('pointermove', onPointerMove, { passive: true });
+            svgEl.addEventListener('mousemove', onMouseMove, { passive: true });
+            svgEl.addEventListener('mouseleave', onMouseLeave, { passive: true });
+            svgEl.addEventListener('click', onClick);
+
+            return () => {
+                svgEl.removeEventListener('pointerdown', onPointerDown);
+                svgEl.removeEventListener('pointermove', onPointerMove);
+                svgEl.removeEventListener('mousemove', onMouseMove);
+                svgEl.removeEventListener('mouseleave', onMouseLeave);
+                svgEl.removeEventListener('click', onClick);
+            };
+        },
+        [
+            completeSvgLoading,
+            setHoveredCellId,
+            setHoverPosition,
+            svgElementsRef,
+            getStallStatusSvg,
+            applyStallStyling,
+            completeSvgProcessing,
+            selectedStallsRef,
+        ],
+    );
+
     return {
         handleSvgLoad,
+        initSvgInteraction,
     };
 }
 

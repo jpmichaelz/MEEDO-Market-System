@@ -357,6 +357,7 @@ Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name
     })->name('payment-transaction.scan-qr');
 
     Route::get('/payment-transaction/next-or-number', [PaymentReceiptController::class, 'getNextOrNumber'])->name('payment-transaction.next-or-number');
+    Route::get('/payment-transaction/check-or-number', [PaymentReceiptController::class, 'checkOrNumber'])->name('payment-transaction.check-or-number');
     Route::get('/payment-transaction/{id}', fn () => redirect()->route('rcc.payment-transaction.index'))->name('payment-transaction.show');
 
     Route::get('/payment-transaction/{paymentId}/receipt', [PaymentReceiptController::class, 'preview'])->name('payment-transaction.receipt.preview');

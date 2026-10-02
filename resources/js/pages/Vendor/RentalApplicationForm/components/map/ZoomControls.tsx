@@ -13,7 +13,7 @@ export default function ZoomControls({
 }: ZoomControlsProps) {
     return (
         <>
-            <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-30 flex flex-col bg-white/90 dark:bg-gray-800/90 rounded-xl shadow-md border border-slate-200/80 dark:border-gray-700/80 overflow-hidden backdrop-blur-md transition-all duration-300">
+            <div className="absolute bottom-3 right-2 sm:bottom-4 sm:right-4 z-30 flex flex-col bg-white/90 dark:bg-gray-800/90 rounded-xl border border-slate-200/80 dark:border-gray-700/80 overflow-hidden backdrop-blur-md transition-all duration-300">
                 <button
                     type="button"
                     onClick={(e) => {
@@ -92,7 +92,7 @@ export default function ZoomControls({
             </div>
 
             {scale && (
-                <div className="hidden sm:block absolute bottom-3 left-3 z-30 bg-white/90 dark:bg-gray-800/90 rounded-lg shadow-sm border border-slate-200/80 dark:border-gray-700/80 px-2.5 py-1 text-[11px] font-medium text-gray-700 dark:text-gray-300 backdrop-blur-md transition-colors duration-300">
+                <div className="hidden sm:block absolute bottom-3 left-3 z-30 bg-white/90 dark:bg-gray-800/90 rounded-lg border border-slate-200/80 dark:border-gray-700/80 px-2.5 py-1 text-[11px] font-medium text-gray-700 dark:text-gray-300 backdrop-blur-md transition-colors duration-300">
                     Zoom: {Math.round(scale * 100)}%
                 </div>
             )}

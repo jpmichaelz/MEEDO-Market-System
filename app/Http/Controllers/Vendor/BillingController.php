@@ -6,6 +6,8 @@ use App\Enums\RentalPaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\RentalBill;
 use App\Models\RentalPayment;
+use App\Models\StallRental;
+use App\Services\PaymentLedgerService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -15,14 +17,50 @@ class BillingController extends Controller
     /**
      * Vendor billing dashboard: summary of balance, overdue bills, recent payments.
      */
-    public function dashboard()
+    public function dashboard(PaymentLedgerService $ledgerService)
     {
         $user = Auth::user();
-        $vendor = $user->vendor?->load('activeRental.stall');
-        $activeRental = $vendor?->activeRental;
+        $vendor = $user->vendor?->load(['stallRentals.stall.section', 'stallRentals.stall.establishment']);
+
+        $activeRentalConstraint = function ($query): void {
+            $query->where('rental_status', 'active')
+                ->whereDate('end_date', '>=', now()->toDateString());
+        };
+
+        $activeRentals = $vendor
+            ? $vendor->stallRentals()
+                ->where($activeRentalConstraint)
+                ->with(['stall.establishment', 'stall.section'])
+                ->get()
+            : collect();
+
+        $stallRentals = $vendor
+            ? StallRental::query()
+                ->where('vendor_id', $vendor->vendor_id)
+                ->where($activeRentalConstraint)
+                ->with([
+                    'stall.section',
+                    'stall.establishment',
+                    'rentalBills' => function ($billQuery) {
+                        $billQuery->orderBy('billing_month', 'asc');
+                    },
+                    'rentalPayments' => function ($paymentQuery) {
+                        $paymentQuery->with(['recordedBy', 'allocations'])
+                            ->orderByDesc('payment_date')
+                            ->orderByDesc('created_at');
+                    },
+                ])
+                ->orderByDesc('start_date')
+                ->get()
+            : collect();
+
+        $activeStalls = $stallRentals->map(fn (StallRental $rental) => $ledgerService->formatActiveStall($rental));
+        $activeRental = $activeRentals->first();
 
         $totalPaid = 0;
         $recentPayments = collect();
+        $totalBalance = 0;
+        $totalOverdueBills = 0;
 
         if ($vendor) {
             $totalPaid = (float) RentalPayment::where('status', '!=', RentalPaymentStatus::VOIDED)
@@ -37,16 +75,27 @@ class BillingController extends Controller
                 ->orderByDesc('payment_date')
                 ->take(5)
                 ->get();
+
+            foreach ($activeRentals as $rental) {
+                $totalBalance += (float) $rental->current_balance;
+                $totalOverdueBills += $rental->getOverdueBills()->count();
+            }
         }
 
         $summary = [
-            'current_balance' => $activeRental ? (float) $activeRental->current_balance : 0,
-            'overdue_bills_count' => $activeRental ? $activeRental->getOverdueBills()->count() : 0,
+            'current_balance' => $totalBalance,
+            'overdue_bills_count' => $totalOverdueBills,
             'total_paid' => $totalPaid,
         ];
 
-        $recentBills = $activeRental
-            ? $activeRental->rentalBills()->latest()->take(5)->get()
+        $recentBills = $vendor
+            ? RentalBill::whereHas('rental', function ($q) use ($vendor) {
+                $q->where('vendor_id', $vendor->vendor_id);
+            })
+                ->with(['rental.stall.section'])
+                ->latest('due_date')
+                ->take(5)
+                ->get()
             : collect();
 
         return Inertia::render('Vendor/Billing/Dashboard', [
@@ -54,6 +103,8 @@ class BillingController extends Controller
             'recent_bills' => $recentBills,
             'recent_payments' => $recentPayments,
             'active_rental' => $activeRental,
+            'active_rentals' => $activeRentals,
+            'active_stalls' => $activeStalls,
         ]);
     }
 
@@ -104,10 +155,35 @@ class BillingController extends Controller
     /**
      * Complete payment history for the vendor.
      */
-    public function paymentHistory()
+    public function paymentHistory(PaymentLedgerService $ledgerService)
     {
         $user = Auth::user();
         $vendor = $user->vendor;
+
+        $activeRentalConstraint = function ($query): void {
+            $query->where('rental_status', 'active')
+                ->whereDate('end_date', '>=', now()->toDateString());
+        };
+
+        $stallRentals = $vendor
+            ? StallRental::query()
+                ->where('vendor_id', $vendor->vendor_id)
+                ->where($activeRentalConstraint)
+                ->with([
+                    'stall.section',
+                    'stall.establishment',
+                    'rentalBills' => function ($billQuery) {
+                        $billQuery->orderBy('billing_month', 'asc');
+                    },
+                    'rentalPayments' => function ($paymentQuery) {
+                        $paymentQuery->with(['recordedBy', 'allocations'])
+                            ->orderByDesc('payment_date')
+                            ->orderByDesc('created_at');
+                    },
+                ])
+                ->orderByDesc('start_date')
+                ->get()
+            : collect();
 
         $payments = $vendor
             ? RentalPayment::whereHas('rental', function ($q) use ($vendor) {
@@ -119,6 +195,7 @@ class BillingController extends Controller
             : collect();
 
         return Inertia::render('Vendor/PaymentHistory/PaymentHistory', [
+            'active_stalls' => $stallRentals->map(fn (StallRental $rental) => $ledgerService->formatActiveStall($rental)),
             'payments' => $payments,
         ]);
     }

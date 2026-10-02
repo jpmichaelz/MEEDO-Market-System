@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Models\ActivityLog;
 use App\Models\Establishment;
 use App\Models\RentalApplication;
 use App\Models\Section;
@@ -80,4 +81,38 @@ test('market supervisor can update rental application status to pending or rejec
     $this->application->refresh();
     expect($this->application->application_status)->toBe('rejected');
     expect($this->application->rejection_reason)->toBe('Incomplete vendor credentials.');
+});
+
+test('approving application ahead of scheduled raffle logs override with justification in activity logs', function () {
+    $this->application->update([
+        'scheduled_raffle_at' => now()->addDays(2),
+    ]);
+
+    $justification = 'Directive from MEEDO Head for priority relocation.';
+
+    $response = $this->actingAs($this->supervisor)
+        ->patch(route('market-supervisor.rental-applications.approve', $this->application->application_id), [
+            'application_status' => 'approved',
+            'occupancy_start_date' => now()->toDateString(),
+            'notes' => $justification,
+        ]);
+
+    $response->assertRedirect();
+
+    $this->application->refresh();
+    expect($this->application->application_status)->toBe('approved');
+
+    $this->assertDatabaseHas('activity_logs', [
+        'action' => 'rental_application_approved_manual_override',
+        'subject_type' => RentalApplication::class,
+        'subject_id' => $this->application->application_id,
+    ]);
+
+    $log = ActivityLog::where('subject_type', RentalApplication::class)
+        ->where('subject_id', $this->application->application_id)
+        ->first();
+
+    expect($log)->not->toBeNull();
+    expect($log->description)->toContain('Manually overrode scheduled raffle draw');
+    expect($log->description)->toContain($justification);
 });

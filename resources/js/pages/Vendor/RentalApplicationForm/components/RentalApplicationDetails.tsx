@@ -1,7 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import type { RentalApplicationData, Section, Stall } from '../types';
-import PersonalInfoStep from './Steps/PersonalInfoStep';
-import ProcessingStep from './Steps/ProcessingStep';
 import ReviewStep from './Steps/ReviewStep';
 import StallSelectionStep from './Steps/StallSelectionStep';
 
@@ -9,10 +7,14 @@ import StallSelectionStep from './Steps/StallSelectionStep';
 interface RentalApplicationDetailsProps {
     currentStep: number;
     vendorData?: RentalApplicationData;
-    onInputChange?: (field: keyof RentalApplicationData, value: string) => void;
+    onInputChange?: (
+        field: keyof RentalApplicationData,
+        value: string | string[],
+    ) => void;
     stalls: Stall[];
     sections?: Section[];
     onMapInteraction?: () => void;
+    errors?: Record<string, string>;
 }
 
 // Main Component
@@ -23,10 +25,11 @@ export default function RentalApplicationDetails({
     stalls,
     sections = [],
     onMapInteraction,
+    errors = {},
 }: RentalApplicationDetailsProps) {
     const handleChange = (
         field: keyof RentalApplicationData,
-        value: string,
+        value: string | string[],
     ) => {
         onInputChange?.(field, value);
     };
@@ -41,30 +44,37 @@ export default function RentalApplicationDetails({
                 transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
                 className="w-full"
             >
+                {/* Step 1: Interactive Market Map Stall Selection */}
                 {currentStep === 1 && (
-                    <PersonalInfoStep
-                        vendorData={vendorData}
-                        onChange={handleChange}
-                    />
-                )}
-                {currentStep === 2 && (
                     <StallSelectionStep
                         stalls={stalls}
                         sections={sections}
                         selectedStall={vendorData?.selectedStall}
+                        selectedStalls={
+                            vendorData?.selectedStalls ||
+                            (vendorData?.selectedStall
+                                ? [vendorData.selectedStall]
+                                : [])
+                        }
                         onStallSelect={(stallId) =>
                             handleChange('selectedStall', stallId)
                         }
+                        onStallsChange={(stallIds) => {
+                            handleChange('selectedStalls', stallIds);
+                            handleChange('selectedStall', stallIds[0] || '');
+                        }}
                         onMapInteraction={onMapInteraction}
+                        validationError={errors?.selectedStall}
                     />
                 )}
-                {currentStep === 3 && (
+
+                {/* Step 2: 1-Screen Confirmation & Submission with prefilled vendor details */}
+                {currentStep === 2 && (
                     <ReviewStep
                         vendorData={vendorData}
                         stalls={stalls}
                     />
                 )}
-                {currentStep === 4 && <ProcessingStep />}
             </motion.div>
         </AnimatePresence>
     );

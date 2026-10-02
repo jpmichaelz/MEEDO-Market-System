@@ -3,6 +3,8 @@
 use App\Enums\UserRole;
 use App\Models\LetterOfIntent;
 use App\Models\Staff;
+use App\Models\Stall;
+use App\Models\StallRental;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Notifications\LoiApprovedNotification;
@@ -135,6 +137,59 @@ test('market supervisor can delete an unapproved vendor', function () {
     $response->assertRedirect();
 
     $this->assertSoftDeleted('vendors', [
+        'vendor_id' => $this->vendor->vendor_id,
+    ]);
+});
+
+test('market supervisor cannot archive vendor who holds active stall rental', function () {
+    $stall = Stall::factory()->create(['status' => 'occupied']);
+    StallRental::create([
+        'vendor_id' => $this->vendor->vendor_id,
+        'stall_id' => $stall->stall_id,
+        'rental_status' => 'active',
+        'start_date' => now()->toDateString(),
+        'end_date' => now()->addMonth()->toDateString(),
+        'monthly_rent' => 1500,
+        'total_amount' => 1500,
+    ]);
+
+    $response = $this->actingAs($this->supervisor)
+        ->deleteJson(route('market-supervisor.vendors.destroy', $this->vendorUser->user_id));
+
+    $response->assertStatus(422)
+        ->assertJson([
+            'success' => false,
+            'message' => 'Cannot archive vendor while they hold active or reserved stalls. Please process a contract termination first.',
+        ]);
+
+    $this->assertDatabaseHas('vendors', [
+        'vendor_id' => $this->vendor->vendor_id,
+        'deleted_at' => null,
+    ]);
+});
+
+test('market supervisor cannot permanently delete vendor who holds active stall rental', function () {
+    $stall = Stall::factory()->create(['status' => 'occupied']);
+    StallRental::create([
+        'vendor_id' => $this->vendor->vendor_id,
+        'stall_id' => $stall->stall_id,
+        'rental_status' => 'active',
+        'start_date' => now()->toDateString(),
+        'end_date' => now()->addMonth()->toDateString(),
+        'monthly_rent' => 1500,
+        'total_amount' => 1500,
+    ]);
+
+    $response = $this->actingAs($this->supervisor)
+        ->deleteJson(route('market-supervisor.vendors.force-delete', $this->vendorUser->user_id));
+
+    $response->assertStatus(422)
+        ->assertJson([
+            'success' => false,
+            'message' => 'Cannot permanently delete vendor while they hold active or reserved stalls. Please process a contract termination first.',
+        ]);
+
+    $this->assertDatabaseHas('vendors', [
         'vendor_id' => $this->vendor->vendor_id,
     ]);
 });

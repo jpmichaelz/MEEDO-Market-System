@@ -28,15 +28,42 @@ export function useHandleStallClick({
             return; // Only return if stall data is not found
         }
 
-        // Get position for marker
-        const cellRect = cellElement.getBoundingClientRect();
-        const containerRect = (event.target as SVGElement).closest('object')?.getBoundingClientRect();
-
-        if (containerRect) {
-            setMarkerPos({
-                x: cellRect.left + cellRect.width / 2 - containerRect.left,
-                y: cellRect.top - containerRect.top,
-            });
+        // Get position for marker (only in single-select mode)
+        if (!isBulkEditModeRef.current) {
+            const rect = cellElement.querySelector('rect') as SVGRectElement | null;
+            if (rect) {
+                try {
+                    const bbox = rect.getBBox();
+                    setMarkerPos({
+                        x: bbox.x + bbox.width / 2,
+                        y: bbox.y,
+                    });
+                } catch {
+                    const cellRect = cellElement.getBoundingClientRect();
+                    const containerRect =
+                        (event.target as SVGElement).closest('svg')?.getBoundingClientRect() ||
+                        (event.target as SVGElement).closest('object')?.getBoundingClientRect();
+                    if (containerRect) {
+                        setMarkerPos({
+                            x: cellRect.left + cellRect.width / 2 - containerRect.left,
+                            y: cellRect.top - containerRect.top,
+                        });
+                    }
+                }
+            } else {
+                const cellRect = cellElement.getBoundingClientRect();
+                const containerRect =
+                    (event.target as SVGElement).closest('svg')?.getBoundingClientRect() ||
+                    (event.target as SVGElement).closest('object')?.getBoundingClientRect();
+                if (containerRect) {
+                    setMarkerPos({
+                        x: cellRect.left + cellRect.width / 2 - containerRect.left,
+                        y: cellRect.top - containerRect.top,
+                    });
+                }
+            }
+        } else {
+            setMarkerPos(null);
         }
 
         // Handle stall selection

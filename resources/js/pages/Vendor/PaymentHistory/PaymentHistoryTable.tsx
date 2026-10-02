@@ -163,7 +163,7 @@ export default function PaymentHistoryTable({
 
             {/* List of Active Rentals / Cards */}
             {active_stalls.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 p-12 text-center">
+                <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 p-12 text-center shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
                     <Store className="mx-auto mb-3 h-10 w-10 text-slate-400 dark:text-slate-600" />
                     <h3 className="text-base font-semibold text-slate-800 dark:text-slate-200">
                         No Active Rentals Found
@@ -174,7 +174,7 @@ export default function PaymentHistoryTable({
                     </p>
                 </div>
             ) : filteredStalls.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 p-12 text-center">
+                <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 p-12 text-center shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
                     <Store className="mx-auto mb-3 h-10 w-10 text-slate-400 dark:text-slate-600" />
                     <h3 className="text-base font-semibold text-slate-800 dark:text-slate-200">
                         No Matching Rentals
@@ -209,7 +209,7 @@ export default function PaymentHistoryTable({
                             <div
                                 key={stall.rental_id}
                                 onClick={() => onSelectStall(stall)}
-                                className={`group relative rounded-xl border p-4 sm:p-5 shadow-xs hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col justify-between ${getPaymentStatusRowClasses(
+                                className={`group relative rounded-xl border p-4 sm:p-5 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.08)] hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex flex-col justify-between ${getPaymentStatusRowClasses(
                                     effectiveStatus,
                                 )}`}
                             >

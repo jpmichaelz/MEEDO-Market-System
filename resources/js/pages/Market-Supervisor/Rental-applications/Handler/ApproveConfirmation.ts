@@ -20,6 +20,9 @@ export const useApproveConfirmation = ({
     const [pendingApplication, setPendingApplication] =
         React.useState<RentalApplication | null>(null);
     const [isApproving, setIsApproving] = React.useState(false);
+    const [pendingNotes, setPendingNotes] = React.useState<string | undefined>(
+        undefined,
+    );
 
     // Stall occupied dialog state
     const [isOccupiedDialogOpen, setIsOccupiedDialogOpen] =
@@ -31,10 +34,12 @@ export const useApproveConfirmation = ({
      * Show confirmation dialog before approving/revoking rental application
      * @param application - The rental application to approve/revoke
      * @param checked - The desired approval state (true = approve, false = revoke)
+     * @param defaultNotes - Optional default notes/justification to pre-fill
      */
     const showConfirmationDialog = (
         application: RentalApplication,
         checked: boolean,
+        defaultNotes?: string,
     ) => {
         // Prevent approving rejected or cancelled/revoked applications
         if ((application.application_status === 'rejected' || application.application_status === 'cancelled') && checked) {
@@ -69,6 +74,7 @@ export const useApproveConfirmation = ({
 
         setPendingApplication(application);
         setIsApproving(checked);
+        setPendingNotes(defaultNotes);
         setIsDialogOpen(true);
     };
 
@@ -126,6 +132,7 @@ export const useApproveConfirmation = ({
         isDialogOpen,
         pendingApplication,
         isApproving,
+        pendingNotes,
         setIsDialogOpen,
 
         // Occupied dialog state

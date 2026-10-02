@@ -74,16 +74,19 @@ class ApproveRentalApplicationAndCreateTenancy
             // Check if approval is a manual override before scheduled raffle
             $wasRaffleScheduledInFuture = ! empty($application->scheduled_raffle_at) && now()->lt($application->scheduled_raffle_at);
 
-            MarketSupervisorLogObserver::approvedRentalApplication($application, $reviewer->user_id, $wasRaffleScheduledInFuture);
-
-            $depositDueDate = now()->addDays(5);
+            MarketSupervisorLogObserver::approvedRentalApplication(
+                $application,
+                $reviewer->user_id,
+                $wasRaffleScheduledInFuture,
+                $notes
+            );
 
             $isReusable = $existingStallRental
                 && $existingStallRental->rental_status === 'pending'
                 && ! $existingStallRental->hasSecurityDepositPaid();
 
             if ($isReusable) {
-                // Update existing pending stall rental with updated start date & deposit due date
+                // Update existing pending stall rental with updated start date
                 $stallRental = $existingStallRental;
                 $stallRental->update([
                     'intended_start_date' => $occupancyStartDate,
@@ -91,13 +94,13 @@ class ApproveRentalApplicationAndCreateTenancy
                     'start_date' => $occupancyStartDate,
                     'end_date' => now()->parse($occupancyStartDate)->addMonth(),
                     'rental_status' => 'pending',
-                    'security_deposit_due_at' => $depositDueDate,
+                    'security_deposit_due_at' => null,
                     'monthly_rent' => $application->stall->rental_rate,
                     'total_amount' => $application->stall->rental_rate,
                     'current_balance' => $application->stall->rental_rate,
                 ]);
             } else {
-                // Create a new stall rental record in pending status for this approval cycle
+                // Create a new stall rental record in pending status for this approval cycle (awaiting deposit)
                 $stallRental = StallRental::create([
                     'vendor_id' => $application->vendor_id,
                     'stall_id' => $application->stall_id,
@@ -107,7 +110,7 @@ class ApproveRentalApplicationAndCreateTenancy
                     'start_date' => $occupancyStartDate,
                     'end_date' => now()->parse($occupancyStartDate)->addMonth(),
                     'rental_status' => 'pending',
-                    'security_deposit_due_at' => $depositDueDate,
+                    'security_deposit_due_at' => null,
                     'monthly_rent' => $application->stall->rental_rate,
                     'total_amount' => $application->stall->rental_rate,
                     'current_balance' => $application->stall->rental_rate,

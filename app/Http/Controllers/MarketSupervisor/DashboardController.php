@@ -26,7 +26,7 @@ class DashboardController extends Controller
     private function getPendingApplications(): Collection
     {
         // Get stall IDs that have multiple active/pending applications (Stall Conflict)
-        $conflictingStallCounts = RentalApplication::whereIn('application_status', ['pending', 'submitted', 'under_review'])
+        $conflictingStallCounts = RentalApplication::awaitingReview()
             ->selectRaw('stall_id, COUNT(application_id) as total')
             ->groupBy('stall_id')
             ->havingRaw('COUNT(application_id) > 1')
@@ -35,7 +35,7 @@ class DashboardController extends Controller
 
         // Get pending rental applications (limit 6)
         $pendingApplications = RentalApplication::with(['vendor', 'stall.establishment'])
-            ->whereIn('application_status', ['pending', 'submitted', 'under_review'])
+            ->awaitingReview()
             ->orderBy('submitted_at', 'desc')
             ->limit(6)
             ->get()

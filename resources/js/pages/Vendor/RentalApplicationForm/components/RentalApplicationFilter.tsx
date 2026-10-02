@@ -102,7 +102,7 @@ export default function RentalApplicationFilter({
         (statusFilter && statusFilter !== 'all') || dateSortFilter !== '';
 
     return (
-        <div className="bg-slate-50 dark:bg-slate-950 border-b border-slate-200/80 dark:border-slate-800 px-2.5 sm:px-3.5 py-2 sm:py-2.5 transition-colors duration-300">
+        <div className="bg-white dark:bg-[#111622] rounded-xl border border-slate-200 dark:border-slate-800 px-2.5 sm:px-3 py-1.5 sm:py-2 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)] transition-colors duration-300">
             <div className="flex items-center gap-2">
                 {/* Search Bar - Flexible on all viewports */}
                 <div className="relative flex-1 min-w-0">

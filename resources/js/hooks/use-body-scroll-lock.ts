@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 // Global state to track multiple scroll lock requests
 let scrollLockCount = 0;
@@ -6,27 +6,24 @@ const originalBodyStyle: { overflow: string; paddingRight: string } = {
     overflow: '',
     paddingRight: '',
 };
-let scrollbarWidth = 0;
+let scrollbarWidth: number | null = null;
 
 function getScrollbarWidth(): number {
-    if (scrollbarWidth > 0) return scrollbarWidth;
+    if (scrollbarWidth !== null) return scrollbarWidth;
+    if (typeof window === 'undefined' || typeof document === 'undefined') return 0;
 
-    const outer = document.createElement('div');
-    outer.style.visibility = 'hidden';
-    outer.style.overflow = 'scroll';
-    document.body.appendChild(outer);
+    // Fast measurement without DOM thrashing
+    const measured = window.innerWidth - document.documentElement.clientWidth;
+    if (measured >= 0) {
+        scrollbarWidth = measured;
+        return scrollbarWidth;
+    }
 
-    const inner = document.createElement('div');
-    outer.appendChild(inner);
-
-    scrollbarWidth = outer.offsetWidth - inner.offsetWidth;
-    outer.parentNode?.removeChild(outer);
-
+    scrollbarWidth = 0;
     return scrollbarWidth;
 }
 
-export function useBodyScrollLock(isLocked: boolean) {
-    const [isLockedState, setIsLockedState] = useState(isLocked);
+export function useBodyScrollLock(isLocked: boolean): boolean {
     const lockIdRef = useRef<number>(0);
 
     useEffect(() => {
@@ -38,16 +35,18 @@ export function useBodyScrollLock(isLocked: boolean) {
             if (scrollLockCount === 0) {
                 originalBodyStyle.overflow = document.body.style.overflow || '';
                 originalBodyStyle.paddingRight = document.body.style.paddingRight || '';
-                
+
                 const width = getScrollbarWidth();
-                
-                // Apply scroll lock with compensation
+
+                // Apply scroll lock to body
                 document.body.style.overflow = 'hidden';
-                document.documentElement.style.overflow = 'hidden';
-                
+
+                // Only lock documentElement and apply padding compensation if there is an actual scrollbar (desktop)
+                // This prevents mobile browsers from freezing the viewport or triggering full-page reflow
                 if (width > 0) {
+                    document.documentElement.style.overflow = 'hidden';
                     document.body.style.paddingRight = `${width}px`;
-                    
+
                     // Compensate fixed elements
                     const fixedElements = document.querySelectorAll('[data-fixed-compensate="true"]');
                     fixedElements.forEach((element) => {
@@ -58,28 +57,25 @@ export function useBodyScrollLock(isLocked: boolean) {
                     });
                 }
             }
-            
+
             scrollLockCount++;
-            setIsLockedState(true);
         } else {
             // Only unlock if this is the last lock
             if (scrollLockCount > 0 && lockIdRef.current === currentLockId) {
                 scrollLockCount--;
-                
+
                 if (scrollLockCount === 0) {
                     // Restore original styles
                     document.body.style.overflow = originalBodyStyle.overflow;
                     document.documentElement.style.overflow = originalBodyStyle.overflow;
                     document.body.style.paddingRight = originalBodyStyle.paddingRight;
-                    
+
                     // Restore fixed elements
                     const fixedElements = document.querySelectorAll('[data-fixed-compensate="true"]');
                     fixedElements.forEach((element) => {
                         const el = element as HTMLElement;
                         el.style.right = '';
                     });
-                    
-                    setIsLockedState(false);
                 }
             }
         }
@@ -88,13 +84,13 @@ export function useBodyScrollLock(isLocked: boolean) {
         return () => {
             if (scrollLockCount > 0) {
                 scrollLockCount--;
-                
+
                 if (scrollLockCount === 0) {
                     // Restore original styles
                     document.body.style.overflow = originalBodyStyle.overflow;
                     document.documentElement.style.overflow = originalBodyStyle.overflow;
                     document.body.style.paddingRight = originalBodyStyle.paddingRight;
-                    
+
                     // Restore fixed elements
                     const fixedElements = document.querySelectorAll('[data-fixed-compensate="true"]');
                     fixedElements.forEach((element) => {
@@ -106,5 +102,5 @@ export function useBodyScrollLock(isLocked: boolean) {
         };
     }, [isLocked]);
 
-    return isLockedState;
+    return isLocked;
 }

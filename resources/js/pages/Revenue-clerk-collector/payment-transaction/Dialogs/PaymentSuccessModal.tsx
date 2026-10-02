@@ -56,6 +56,27 @@ export default function PaymentSuccessModal({
 }: PaymentSuccessModalProps) {
     const [copied, setCopied] = useState(false);
 
+    // Keyboard shortcut: Press Enter to immediately trigger "Scan Next QR"
+    React.useEffect(() => {
+        if (!isOpen) return;
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Enter') {
+                const tag = (document.activeElement?.tagName || '').toLowerCase();
+                if (tag !== 'input' && tag !== 'textarea') {
+                    e.preventDefault();
+                    if (onScanNext) {
+                        onClose();
+                        onScanNext();
+                    } else {
+                        onClose();
+                    }
+                }
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [isOpen, onScanNext, onClose]);
+
     if (!isOpen || !payment) return null;
 
     const effectiveOrNumber =
@@ -279,10 +300,11 @@ export default function PaymentSuccessModal({
                                         onClose();
                                         onScanNext();
                                     }}
-                                    className="flex-1 sm:flex-none h-9 px-4 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm cursor-pointer"
+                                    className="flex-1 sm:flex-none h-9 px-4 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm cursor-pointer gap-1.5"
                                 >
-                                    <QrCode className="w-3.5 h-3.5 mr-1.5" />
-                                    Scan Next QR
+                                    <QrCode className="w-3.5 h-3.5" />
+                                    <span>Scan Next QR</span>
+                                    <kbd className="hidden sm:inline-block text-[10px] bg-emerald-800/40 px-1.5 py-0.2 rounded font-mono">↵ Enter</kbd>
                                 </Button>
                             </>
                         ) : (

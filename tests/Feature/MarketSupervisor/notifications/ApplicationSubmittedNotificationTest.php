@@ -122,3 +122,20 @@ test('NotificationService also includes Head users when sending to supervisor', 
     // Head users always get included by NotificationService
     Notification::assertSentTo($head, ApplicationSubmittedNotification::class);
 });
+
+test('multiple applications notification formats title and message correctly for 3 stalls', function () {
+    $vendorName = 'Juan dela Cruz';
+    $stalls = ['GYM-5', 'GYM-6', 'GYM-7'];
+
+    $notification = new ApplicationSubmittedNotification($vendorName, $stalls, 3);
+
+    expect($notification->getType())->toBe('application_submitted');
+
+    $data = $notification->toDatabase($this->supervisor);
+
+    expect($data['type'])->toBe('application_submitted');
+    expect($data['origin_role'])->toBe('vendor');
+    expect($data['title'])->toBe('New Rental Applications Submitted');
+    expect($data['message'])->toBe('Juan dela Cruz submitted 3 rental applications.');
+    expect($data['url'])->toBe('/market-supervisor/rental-applications');
+});

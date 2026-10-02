@@ -128,7 +128,10 @@ function StallCard({ rental, index, totalStalls }: StallCardProps) {
     const isApplication = rental.is_application ?? (
         rentalStatus === 'pending' || 
         rentalStatus === 'approved' || 
-        rentalStatus === 'under_review'
+        rentalStatus === 'under_review' ||
+        // If rental_status is 'approved' from application_status join but no start_date,
+        // it means the application is approved but lease hasn't started yet
+        (rentalStatus === 'approved' && !rental.start_date && !rental.occupancy_start_date)
     );
     const isOccupied = !isApplication && (stallStatus === 'occupied' || rentalStatus === 'active');
     const stallImagePath = getStallStatusSvg(stallStatus, isOccupied);
@@ -325,7 +328,10 @@ export const StallTabs = React.memo(function StallTabs({
         if (Array.isArray(list) && list.length > 0) {
             return list.map((r) => ({
                 ...r,
-                is_application: r.rental_status === 'pending',
+                // 'pending' stall rental = awaiting supervisor approval
+                // 'approved' with no start_date = approved application, lease not yet activated
+                is_application: r.rental_status === 'pending' ||
+                    (r.rental_status === 'approved' && !r.start_date && !r.occupancy_start_date),
             }));
         }
 
@@ -336,8 +342,11 @@ export const StallTabs = React.memo(function StallTabs({
         if (fallbackStallNumber) {
             const currentRentalStatus =
                 vendor?.rental_status || 'approved';
+            // 'approved' from rental_applications.application_status means approved
+            // application but the stall_rental (active lease) hasn't been created yet
             const isAppPending =
                 currentRentalStatus === 'pending' ||
+                currentRentalStatus === 'approved' ||
                 currentRentalStatus === 'under_review';
 
             return [

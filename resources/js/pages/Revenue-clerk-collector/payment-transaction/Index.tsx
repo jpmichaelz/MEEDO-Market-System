@@ -1,9 +1,12 @@
 import { Link, usePage } from '@inertiajs/react';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, QrCode, Receipt, Shield } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 
+import { Button } from '@/components/ui/button';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
+import QuickScanModal from './Dialogs/QuickScanModal';
 import type { Payment, PaymentFilters } from './payment_types';
 import PaymentTransactionFilter from './PaymentTransactionFilter';
 import PaymentTransactionList from './PaymentTransactionList';
@@ -19,11 +22,38 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
+type TerminalTab = 'rentals' | 'deposits';
+
 function PaymentTransactionIndex() {
-    const page = usePage<{ payments: Payment[]; totalCompleted: number }>();
+    const page = usePage<{
+        payments: Payment[];
+        totalCompleted: number;
+        flash?: { recordedPaymentId?: number | string };
+        recordedPaymentId?: number | string;
+    }>();
+
     const [payments, setPayments] = useState<Payment[]>(
         page.props.payments || [],
     );
+    const [activeTab, setActiveTab] = useState<TerminalTab>('rentals');
+
+    // In-Terminal Quick Scan state
+    const [isQuickScanOpen, setIsQuickScanOpen] = useState(false);
+    const [targetStallNumber, setTargetStallNumber] = useState<string | undefined>();
+    const [targetRentalId, setTargetRentalId] = useState<number | undefined>();
+    const [openPaymentTrigger, setOpenPaymentTrigger] = useState<number>(0);
+
+    // Global keyboard shortcut: Alt + Q to open Quick Scanner
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.altKey && (e.key === 'q' || e.key === 'Q')) {
+                e.preventDefault();
+                setIsQuickScanOpen((prev) => !prev);
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, []);
 
     useEffect(() => {
         if (page.props.payments) {
@@ -78,6 +108,15 @@ function PaymentTransactionIndex() {
         () => payments.filter((p) => p.isPendingSecurityDeposit).length,
         [payments],
     );
+
+    const monthlyRentalsCount = useMemo(
+        () => payments.filter((p) => !p.isPendingSecurityDeposit).length,
+        [payments],
+    );
+
+    const recordedPaymentId =
+        page.props.flash?.recordedPaymentId || page.props.recordedPaymentId;
+
     const [filters, setFilters] = useState<PaymentFilters>({
         search: '',
         alphabeticalSort: '',
@@ -89,8 +128,58 @@ function PaymentTransactionIndex() {
         setFilters((prev) => ({ ...prev, [key]: value }));
     };
 
-    // Client-side filtering for search
-    const filteredPayments = payments.filter((payment) => {
+    const handleQuickScanVendorFound = (
+        vendorIdentifier: string | number,
+        targetStall?: string,
+        targetRentalIdVal?: number,
+    ) => {
+        const cleanId = String(vendorIdentifier).trim().toLowerCase();
+        // Look up vendor in loaded payments
+        const match = payments.find(
+            (p) =>
+                String(p.vendorId).toLowerCase() === cleanId ||
+                p.vendorName.toLowerCase().includes(cleanId) ||
+                (p.stallNumber && p.stallNumber.toLowerCase() === cleanId),
+        );
+
+        if (match) {
+            // Automatically switch tab if it's a deposit
+            if (match.isPendingSecurityDeposit) {
+                setActiveTab('deposits');
+            } else {
+                setActiveTab('rentals');
+            }
+            // Filter by vendor name so they are right at top
+            setFilters((prev) => ({
+                ...prev,
+                search: match.vendorName,
+            }));
+            setTargetStallNumber(targetStall || match.stallNumber);
+            setTargetRentalId(targetRentalIdVal || Number(match.id));
+            setOpenPaymentTrigger(Date.now());
+            toast.success(`Verified: ${match.vendorName} (Stall #${match.stallNumber || 'N/A'})`);
+        } else {
+            // If not found in loaded list, set filter search to the identifier so backend/filter shows it
+            setFilters((prev) => ({
+                ...prev,
+                search: String(vendorIdentifier),
+            }));
+            toast.info(`Searching records for: ${vendorIdentifier}`);
+        }
+    };
+
+    // Client-side partitioning by active terminal tab
+    const tabFilteredPayments = useMemo(() => {
+        return payments.filter((p) => {
+            if (activeTab === 'deposits') {
+                return !!p.isPendingSecurityDeposit;
+            }
+            return !p.isPendingSecurityDeposit;
+        });
+    }, [payments, activeTab]);
+
+    // Client-side filtering for search within the active tab
+    const searchFilteredPayments = tabFilteredPayments.filter((payment) => {
         if (!filters.search) return true;
 
         const searchLower = filters.search.toLowerCase();
@@ -115,7 +204,7 @@ function PaymentTransactionIndex() {
     });
 
     // Apply payment status filter
-    const statusFiltered = filteredPayments.filter((payment) => {
+    const statusFiltered = searchFilteredPayments.filter((payment) => {
         if (filters.paymentStatus) {
             if (filters.paymentStatus === 'action_required') {
                 return !!payment.isPendingSecurityDeposit;
@@ -185,26 +274,87 @@ function PaymentTransactionIndex() {
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                             <div>
                                 <h1 className="text-lg sm:text-xl font-bold text-blue-900 dark:text-blue-100">
-                                    Payment Transactions
+                                    Payment Transactions Terminal
                                 </h1>
                                 <p className="text-xs text-blue-700 dark:text-blue-300 mt-0.5">
-                                    Track, verify, and reconcile vendor payments
-                                    securely.
+                                    Track, verify, and reconcile vendor payments with Accountable Form 51 issuance.
                                 </p>
                             </div>
-                            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Button
+                                    type="button"
+                                    onClick={() => setIsQuickScanOpen(true)}
+                                    className="h-8.5 px-3 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors cursor-pointer gap-1.5"
+                                >
+                                    <QrCode className="w-4 h-4" />
+                                    <span>Quick Scan</span>
+                                    <kbd className="hidden sm:inline-block text-[10px] bg-emerald-800/40 px-1 py-0.2 rounded font-mono">
+                                        Alt+Q
+                                    </kbd>
+                                </Button>
                                 <Link
                                     href="/rcc/payment-transaction/scan-qr"
-                                    className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors w-fit"
+                                    className="inline-flex items-center justify-center h-8.5 px-3 rounded-lg text-xs font-semibold bg-white dark:bg-gray-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-gray-700 shadow-2xs transition-colors"
+                                    title="Open Fullscreen Mobile Scanner"
                                 >
-                                    Scan Vendor QR
+                                    <span>Full Scanner</span>
                                 </Link>
                             </div>
                         </div>
                     </div>
+
+                    {/* Dedicated Client-side Terminal Tabs */}
+                    <div className="flex flex-wrap items-center gap-2 px-3 sm:px-4 pt-1 pb-3 mb-3 border-b border-slate-200 dark:border-slate-800">
+                        <button
+                            type="button"
+                            onClick={() => setActiveTab('rentals')}
+                            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                                activeTab === 'rentals'
+                                    ? 'bg-blue-600 text-white shadow-xs'
+                                    : 'bg-slate-100 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
+                            }`}
+                        >
+                            <Receipt className="w-3.5 h-3.5" />
+                            <span>Monthly Rent Collections</span>
+                            <span
+                                className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
+                                    activeTab === 'rentals'
+                                        ? 'bg-white/20 text-white'
+                                        : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
+                                }`}
+                            >
+                                {monthlyRentalsCount}
+                            </span>
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => setActiveTab('deposits')}
+                            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                                activeTab === 'deposits'
+                                    ? 'bg-amber-600 text-white shadow-xs'
+                                    : 'bg-slate-100 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
+                            }`}
+                        >
+                            <Shield className="w-3.5 h-3.5" />
+                            <span>Pending Security Deposits</span>
+                            {pendingDepositsCount > 0 && (
+                                <span
+                                    className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
+                                        activeTab === 'deposits'
+                                            ? 'bg-white text-amber-800'
+                                            : 'bg-amber-600 text-white animate-pulse'
+                                    }`}
+                                >
+                                    {pendingDepositsCount}
+                                </span>
+                            )}
+                        </button>
+                    </div>
+
                     {/* Action Required Banner for Pending Security Deposits */}
-                    {pendingDepositsCount > 0 && (
-                        <div className="mb-3 sm:mb-4 rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50/80 dark:bg-amber-950/30 p-2.5 sm:p-3 shadow-2xs transition-all duration-200">
+                    {pendingDepositsCount > 0 && activeTab === 'rentals' && (
+                        <div className="mb-3 sm:mb-4 mx-3 sm:mx-4 rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50/80 dark:bg-amber-950/30 p-2.5 sm:p-3 shadow-2xs transition-all duration-200">
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                                 <div className="flex items-center gap-2.5 min-w-0">
                                     <div className="p-1.5 sm:p-2 rounded-lg bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30 shrink-0">
@@ -233,42 +383,46 @@ function PaymentTransactionIndex() {
                                 </div>
                                 <button
                                     type="button"
-                                    onClick={() =>
-                                        updateFilter(
-                                            'paymentStatus',
-                                            filters.paymentStatus ===
-                                                'action_required'
-                                                ? ''
-                                                : 'action_required',
-                                        )
-                                    }
-                                    className={`inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 shadow-2xs ${
-                                        filters.paymentStatus ===
-                                        'action_required'
-                                            ? 'bg-amber-700 text-white hover:bg-amber-800'
-                                            : 'bg-amber-600 hover:bg-amber-700 text-white'
-                                    }`}
+                                    onClick={() => setActiveTab('deposits')}
+                                    className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white transition-all cursor-pointer shrink-0 shadow-2xs"
                                 >
-                                    {filters.paymentStatus === 'action_required'
-                                        ? 'Show All Transactions'
-                                        : 'Filter Action Required'}
+                                    Switch to Deposits Tab
                                 </button>
                             </div>
                         </div>
                     )}
 
-                    <PaymentTransactionFilter
-                        filters={filters}
-                        onFilterChange={updateFilter}
-                    />
+                    <div className="px-3 sm:px-4">
+                        <PaymentTransactionFilter
+                            filters={filters}
+                            onFilterChange={updateFilter}
+                        />
 
-                    {/* Payment Transactions Table */}
-                    <PaymentTransactionList
-                        payments={sortedPayments}
-                        onOptimisticPaymentRecorded={handleOptimisticPayment}
-                    />
+                        {/* Payment Transactions Table */}
+                        <PaymentTransactionList
+                            payments={sortedPayments}
+                            activeTab={activeTab}
+                            recordedPaymentId={
+                                recordedPaymentId
+                                    ? Number(recordedPaymentId)
+                                    : undefined
+                            }
+                            onOptimisticPaymentRecorded={handleOptimisticPayment}
+                            autoOpenFirstOnLoad={true}
+                            targetStallNumber={targetStallNumber}
+                            targetRentalId={targetRentalId}
+                            openPaymentTrigger={openPaymentTrigger}
+                        />
+                    </div>
                 </div>
             </div>
+
+            {/* In-Terminal Quick Scanner Modal (Alt + Q) */}
+            <QuickScanModal
+                isOpen={isQuickScanOpen}
+                onClose={() => setIsQuickScanOpen(false)}
+                onVendorFound={handleQuickScanVendorFound}
+            />
         </div>
     );
 }

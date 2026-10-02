@@ -79,6 +79,8 @@ export default function ProcessPaymentModal({
         errors,
         breakdown,
         suggestedOr,
+        isDuplicateOr,
+        isCheckingOr,
         isSubmitting,
         setIsSubmitting,
         handleInputChange,
@@ -732,6 +734,13 @@ export default function ProcessPaymentModal({
                                             </span>
                                         </div>
 
+                                        {/* Inline Live Allocation Explanation for Advance / Excess */}
+                                        {isAdvance && (
+                                            <div className="p-2 rounded-lg bg-indigo-100/70 dark:bg-indigo-950/50 border border-indigo-200/80 dark:border-indigo-800/60 text-[11px] text-indigo-950 dark:text-indigo-200 leading-relaxed font-medium">
+                                                <span className="font-bold">₱{currentAmount.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</span> entered for <span className="font-bold">₱{currentDue.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</span> due → <span className="font-bold text-emerald-700 dark:text-emerald-300">₱{currentDue.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</span> applied to Current Month, <span className="font-bold text-indigo-700 dark:text-indigo-300">₱{(currentAmount - currentDue).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</span> applied as Advance Coverage.
+                                            </div>
+                                        )}
+
                                         {/* Itemized Months List */}
                                         <div className="space-y-1">
                                             {breakdown.months.map((m, i) => (
@@ -856,12 +865,28 @@ export default function ProcessPaymentModal({
                                             <label className="block text-[11px] font-semibold text-gray-700 dark:text-gray-300">
                                                 Official Receipt (OR) #
                                             </label>
-                                            <span className="text-[9px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950 px-1 py-0.2 rounded border border-emerald-200 dark:border-emerald-800">
-                                                Auto
-                                            </span>
+                                            <div className="flex items-center gap-1">
+                                                {isCheckingOr ? (
+                                                    <span className="text-[9px] font-semibold text-amber-600 animate-pulse">
+                                                        Checking...
+                                                    </span>
+                                                ) : isDuplicateOr ? (
+                                                    <span className="text-[9px] font-bold text-rose-600 bg-rose-50 dark:bg-rose-950 px-1 py-0.2 rounded border border-rose-200 dark:border-rose-800">
+                                                        Duplicate
+                                                    </span>
+                                                ) : (
+                                                    <span className="text-[9px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950 px-1 py-0.2 rounded border border-emerald-200 dark:border-emerald-800">
+                                                        {formData.or_number ? 'Ready' : 'Auto'}
+                                                    </span>
+                                                )}
+                                            </div>
                                         </div>
                                         <div className="relative">
-                                            <Receipt className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
+                                            <Receipt
+                                                className={`absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none ${
+                                                    isDuplicateOr ? 'text-rose-500' : 'text-gray-400'
+                                                }`}
+                                            />
                                             <input
                                                 type="text"
                                                 value={formData.or_number || ''}
@@ -871,12 +896,22 @@ export default function ProcessPaymentModal({
                                                         e.target.value,
                                                     )
                                                 }
-                                                className="w-full pl-8 pr-2.5 py-1.5 text-xs font-semibold font-mono border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500/30 placeholder:text-gray-400"
+                                                className={`w-full pl-8 pr-2.5 py-1.5 text-xs font-semibold font-mono border rounded-lg bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white outline-none transition-all placeholder:text-gray-400 ${
+                                                    isDuplicateOr
+                                                        ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/20'
+                                                        : 'border-gray-200 dark:border-gray-700 focus:ring-2 focus:ring-emerald-500/30'
+                                                }`}
                                                 placeholder={
                                                     suggestedOr || '5019981 B'
                                                 }
                                             />
                                         </div>
+                                        {isDuplicateOr && (
+                                            <p className="text-[10px] text-rose-600 dark:text-rose-400 font-semibold mt-1 flex items-center gap-1">
+                                                <AlertCircle className="w-3 h-3 shrink-0" />
+                                                This OR # is already recorded. Please check your AF 51 booklet.
+                                            </p>
+                                        )}
                                     </div>
 
                                     <div>
@@ -961,8 +996,8 @@ export default function ProcessPaymentModal({
                             </Button>
                             <Button
                                 type="submit"
-                                disabled={loading || currentAmount <= 0}
-                                className="h-9 px-4 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-xs rounded-xl gap-1.5"
+                                disabled={loading || currentAmount <= 0 || isDuplicateOr || isCheckingOr}
+                                className="h-9 px-4 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-xs rounded-xl gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 <FileCheck2 className="w-3.5 h-3.5" />
                                 <span>Proceed to Review</span>

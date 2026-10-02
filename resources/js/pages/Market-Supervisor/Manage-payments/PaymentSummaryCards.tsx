@@ -115,7 +115,7 @@ export const PaymentSummaryCards: React.FC<PaymentSummaryCardsProps> = ({
                         key={card.id}
                         type="button"
                         onClick={() => onSelectRatingFilter(card.filterValue)}
-                        className={`group relative flex flex-col justify-between p-2 sm:p-2.5 md:p-2.5 rounded-lg border-2 transition-all duration-200 text-left cursor-pointer ${
+                        className={`group relative flex flex-col justify-between p-2 sm:p-2.5 md:p-2.5 rounded-lg border-2 shadow-xs hover:shadow-md sm:shadow-[0_2px_8px_rgba(0,0,0,0.06)] sm:hover:shadow-[0_4px_14px_rgba(0,0,0,0.12)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.25)] dark:hover:shadow-[0_4px_14px_rgba(0,0,0,0.4)] hover:-translate-y-0.5 transition-all duration-200 text-left cursor-pointer ${
                             isActive
                                 ? `${card.activeBg} ${card.activeBorder}`
                                 : `${card.bgColor} ${card.borderColor}`

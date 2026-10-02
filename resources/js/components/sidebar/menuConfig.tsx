@@ -104,7 +104,7 @@ export const sidebarMenuGroups: Record<string, MenuGroup[]> = {
             label: 'Finance & Operations',
             items: [
                 {
-                    label: 'Manage Payments',
+                    label: 'Payment Ledgers',
                     href: marketSupervisorRoutes.payment.index().url,
                     icon: PhilippinePeso,
                     badgeKey: 'paymentTransactions',

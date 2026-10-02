@@ -33,6 +33,7 @@ interface ApproveConfirmationDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     application: RentalApplication | null;
+    initialNotes?: string;
     onConfirm: (
         application: RentalApplication,
         checked: boolean,
@@ -44,7 +45,14 @@ interface ApproveConfirmationDialogProps {
 
 export const ApproveConfirmationDialog: React.FC<
     ApproveConfirmationDialogProps
-> = ({ open, onOpenChange, application, onConfirm, isApproving }) => {
+> = ({
+    open,
+    onOpenChange,
+    application,
+    initialNotes,
+    onConfirm,
+    isApproving,
+}) => {
     const [occupancyStartDate, setOccupancyStartDate] = useState<string>(
         new Date().toISOString().split('T')[0],
     );
@@ -54,10 +62,10 @@ export const ApproveConfirmationDialog: React.FC<
     useEffect(() => {
         if (open) {
             setOccupancyStartDate(new Date().toISOString().split('T')[0]);
-            setNotes('');
+            setNotes(initialNotes || '');
             setIsSubmitting(false);
         }
-    }, [open, application]);
+    }, [open, application, initialNotes]);
 
     const vendorName = useMemo(() => {
         if (!application?.vendor) return 'Vendor';

@@ -114,10 +114,10 @@ function RentalBills() {
     return (
         <>
             <Head title="My Rental Bills" />
-            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300">
+            <div className="w-full text-slate-900 dark:text-slate-100 transition-colors duration-300">
                 <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
                     {/* Header Card */}
-                    <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-[#111827] shadow-sm p-4 sm:p-6 transition-colors duration-300">
+                    <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-[#111827] shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)] p-4 sm:p-6 transition-colors duration-300">
                         <div className="flex flex-col gap-4">
                             <div className="flex items-center gap-3">
                                 <Link href="/vendor/billing">
@@ -192,7 +192,7 @@ function RentalBills() {
                                             {/* Card Content */}
                                             <Link
                                                 href={`/vendor/billing/bills/${bill.bill_id}`}
-                                                className={`block p-4 rounded-2xl border transition-all shadow-xs active:scale-[0.99] ${
+                                                className={`block p-4 rounded-2xl border transition-all shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.08)] active:scale-[0.99] ${
                                                     isOverdue
                                                         ? 'bg-rose-50/40 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/50'
                                                         : isPaid
@@ -260,7 +260,7 @@ function RentalBills() {
                     </div>
 
                     {/* Desktop Bills Table (>= md screens) */}
-                    <div className="hidden md:block bg-slate-50 dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs">
+                    <div className="hidden md:block bg-slate-50 dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)]">
                         {bills.data.length > 0 ? (
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left border-collapse">
@@ -322,7 +322,7 @@ function RentalBills() {
 
                     {/* Pagination for both mobile & desktop */}
                     {bills.total > bills.per_page && (
-                        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-slate-50 dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs text-slate-500">
+                        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-slate-50 dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs text-slate-500 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
                             <div>
                                 Showing {bills.data.length} of {bills.total} entries
                             </div>

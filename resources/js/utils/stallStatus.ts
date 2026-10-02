@@ -73,6 +73,32 @@ export const getStallStatusSvg = (
     }
 };
 
+const getSafeRectBounds = (rect: SVGRectElement) => {
+    let x = 0;
+    let y = 0;
+    let width = 0;
+    let height = 0;
+
+    try {
+        const bbox = rect.getBBox();
+        x = bbox.x;
+        y = bbox.y;
+        width = bbox.width;
+        height = bbox.height;
+    } catch {
+        // Fallback if not currently in render tree
+    }
+
+    if (!width || !height) {
+        x = parseFloat(rect.getAttribute('x') || '0');
+        y = parseFloat(rect.getAttribute('y') || '0');
+        width = parseFloat(rect.getAttribute('width') || '0');
+        height = parseFloat(rect.getAttribute('height') || '0');
+    }
+
+    return { x, y, width, height };
+};
+
 /**
  * Apply stall styling to SVG element
  */
@@ -85,22 +111,27 @@ export const applyStallStyling = (
     const rect = el as SVGRectElement;
 
     // Check if the same image is already applied to avoid unnecessary DOM manipulation
-    const existingImage = rect.parentElement?.querySelector(
+    const existingImages = rect.parentElement?.querySelectorAll(
         'image.stall-status-image',
     );
-    if (existingImage && existingImage.getAttribute('href') === svgPath) {
+    const existingImage = existingImages && existingImages.length > 0 ? existingImages[0] : null;
+    const currentHref =
+        existingImage?.getAttribute('href') ||
+        existingImage?.getAttributeNS('http://www.w3.org/1999/xlink', 'href');
+
+    if (existingImage && currentHref === svgPath) {
         // Even if image is same, still update stall number / title if needed
         updateStallNumber(rect, stallNumber, title);
         return;
     }
 
-    // Remove existing image if different
-    if (existingImage) {
-        existingImage.remove();
+    // Clean up all existing stall status images
+    if (existingImages) {
+        existingImages.forEach((img) => img.remove());
     }
 
-    // Get the rect's dimensions and position
-    const rectBBox = rect.getBBox();
+    // Get the rect's dimensions and position safely
+    const bounds = getSafeRectBounds(rect);
 
     // Create image element
     const image = document.createElementNS(
@@ -108,10 +139,11 @@ export const applyStallStyling = (
         'image',
     );
     image.setAttribute('href', svgPath);
-    image.setAttribute('x', rectBBox.x.toString());
-    image.setAttribute('y', rectBBox.y.toString());
-    image.setAttribute('width', rectBBox.width.toString());
-    image.setAttribute('height', rectBBox.height.toString());
+    image.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', svgPath);
+    image.setAttribute('x', bounds.x.toString());
+    image.setAttribute('y', bounds.y.toString());
+    image.setAttribute('width', bounds.width.toString());
+    image.setAttribute('height', bounds.height.toString());
     image.setAttribute('class', 'stall-status-image');
     image.style.pointerEvents = 'none';
 
@@ -121,15 +153,23 @@ export const applyStallStyling = (
     // Update stall number overlay
     updateStallNumber(rect, stallNumber, title);
 
-    // Hide the original rect fill
+    // Hide the original rect fill and apply distinctive stroke / drop-shadow
+    const isSelected = svgPath.includes('selected_stall.svg');
     rect.style.fill = 'transparent';
-    if (typeof window !== 'undefined' && window.innerWidth < 768) {
-        rect.style.stroke = 'transparent';
-        rect.style.strokeWidth = '12px';
-        rect.style.paintOrder = 'stroke fill';
+    if (isSelected) {
+        rect.style.stroke = '#2563eb';
+        rect.style.strokeWidth = '2.5px';
+        rect.style.filter = 'drop-shadow(0 0 6px rgba(37, 99, 235, 0.65))';
     } else {
-        rect.style.stroke = '#374151';
-        rect.style.strokeWidth = '1';
+        rect.style.filter = '';
+        if (typeof window !== 'undefined' && window.innerWidth < 768) {
+            rect.style.stroke = 'transparent';
+            rect.style.strokeWidth = '12px';
+            rect.style.paintOrder = 'stroke fill';
+        } else {
+            rect.style.stroke = '#374151';
+            rect.style.strokeWidth = '1';
+        }
     }
 };
 
@@ -170,14 +210,14 @@ const updateStallNumber = (
 
     if (!displayNum) return;
 
-    const rectBBox = rect.getBBox();
+    const bounds = getSafeRectBounds(rect);
 
     // Calculate center position
-    const centerX = rectBBox.x + rectBBox.width / 2;
-    const centerY = rectBBox.y + rectBBox.height / 2;
+    const centerX = bounds.x + bounds.width / 2;
+    const centerY = bounds.y + bounds.height / 2;
 
     // Compute compact font size based on bounding box and title length
-    const minDim = Math.min(rectBBox.width, rectBBox.height);
+    const minDim = Math.min(bounds.width, bounds.height);
     const textLen = displayNum.length;
     const lengthFactor = textLen > 5 ? Math.max(0.6, 5 / textLen) : 1;
     const baseFontSize = Math.max(8, Math.min(12, Math.floor(minDim * 0.45 * lengthFactor)));
@@ -200,7 +240,7 @@ const updateStallNumber = (
     // Create a compact rounded background badge that fits neatly within the stall
     const badgeHeight = Math.max(13, fontSize + 5);
     const charWidth = fontSize * 0.65;
-    const badgeWidth = Math.max(badgeHeight, Math.min(rectBBox.width * 0.95, displayNum.length * charWidth + 8));
+    const badgeWidth = Math.max(badgeHeight, Math.min(bounds.width * 0.95, displayNum.length * charWidth + 8));
 
     const bgRect = document.createElementNS(
         'http://www.w3.org/2000/svg',

@@ -263,6 +263,8 @@ export function useRecordPaymentHandler({
     );
     const [errors, setErrors] = useState<RecordPaymentErrors>({});
     const [suggestedOr, setSuggestedOr] = useState<string>('');
+    const [isDuplicateOr, setIsDuplicateOr] = useState<boolean>(false);
+    const [isCheckingOr, setIsCheckingOr] = useState<boolean>(false);
 
     // Fetch next sequential OR number (only if online)
     const fetchNextOr = async () => {
@@ -286,6 +288,48 @@ export function useRecordPaymentHandler({
             // fallback gracefully
         }
     };
+
+    // Debounced check for duplicate OR number
+    useEffect(() => {
+        const trimmedOr = formData.or_number?.trim();
+        if (!trimmedOr || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+            setIsDuplicateOr(false);
+            setIsCheckingOr(false);
+            return;
+        }
+
+        setIsCheckingOr(true);
+        const timer = setTimeout(async () => {
+            try {
+                const res = await fetch(
+                    `/rcc/payment-transaction/check-or-number?or_number=${encodeURIComponent(trimmedOr)}`,
+                );
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.is_taken) {
+                        setIsDuplicateOr(true);
+                        setErrors((prev) => ({
+                            ...prev,
+                            or_number:
+                                'Duplicate OR: This Official Receipt serial is already registered in the system.',
+                        }));
+                    } else {
+                        setIsDuplicateOr(false);
+                        setErrors((prev) => {
+                            const { or_number: _, ...rest } = prev;
+                            return rest;
+                        });
+                    }
+                }
+            } catch {
+                // Ignore network issues for check
+            } finally {
+                setIsCheckingOr(false);
+            }
+        }, 350);
+
+        return () => clearTimeout(timer);
+    }, [formData.or_number]);
 
     useEffect(() => {
         if (payment && payment.id !== formData.paymentId) {
@@ -348,6 +392,10 @@ export function useRecordPaymentHandler({
         if (!formData.paymentMethod) {
             newErrors.paymentMethod = 'Payment method is required';
         }
+        if (isDuplicateOr) {
+            newErrors.or_number =
+                'Duplicate OR: Please use a valid, unused Official Receipt booklet number.';
+        }
 
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
@@ -402,6 +450,8 @@ export function useRecordPaymentHandler({
         errors,
         breakdown,
         suggestedOr,
+        isDuplicateOr,
+        isCheckingOr,
         isSubmitting,
         setIsSubmitting,
         handleInputChange,

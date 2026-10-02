@@ -69,7 +69,7 @@ export default function RentalApplicationTable({
     return (
         <>
             {/* Desktop Table View */}
-            <div className="hidden lg:block overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 shadow-sm">
+            <div className="hidden lg:block overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)]">
                 <Table className="w-full table-fixed">
                     <TableHeader className="bg-slate-50 dark:bg-slate-900">
                         <TableRow className="border-b border-slate-200 dark:border-slate-800 hover:bg-transparent">
@@ -340,7 +340,7 @@ export default function RentalApplicationTable({
                     applications.map((application) => (
                         <div
                             key={application.id}
-                            className={`rounded-xl p-4 space-y-3 shadow-2xs transition-colors ${getApplicationStatusCardClasses(
+                            className={`rounded-xl p-4 space-y-3 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)] transition-colors ${getApplicationStatusCardClasses(
                                 application.status,
                             )}`}
                         >

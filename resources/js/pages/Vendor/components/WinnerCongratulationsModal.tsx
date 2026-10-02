@@ -126,10 +126,10 @@ export default function WinnerCongratulationsModal({
                             </div>
                             <div>
                                 <span className="text-slate-500 dark:text-slate-400 block text-[11px]">
-                                    Payment Deadline:
+                                    Reservation Status:
                                 </span>
                                 <strong className="text-emerald-700 dark:text-emerald-400 font-bold text-xs">
-                                    {formattedDeadline}
+                                    Reserved (Pending Deposit)
                                 </strong>
                             </div>
                         </div>
@@ -145,7 +145,7 @@ export default function WinnerCongratulationsModal({
                         <p className="flex items-start gap-2">
                             <ShieldCheck className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
                             <span>
-                                Settle your security deposit at the Market Revenue Collector office within 5 days to confirm your lease.
+                                Settle your security deposit at the Market Revenue Collector office to activate your lease and start operating your stall.
                             </span>
                         </p>
                     </div>

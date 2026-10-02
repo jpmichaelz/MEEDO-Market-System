@@ -100,9 +100,9 @@ export default function RentalApplicationPage({
         <>
             <Head title="Rental Applications" />
 
-            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300">
+            <div className="w-full text-slate-900 dark:text-slate-100 transition-colors duration-300">
                 <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
-                    <div className="bg-slate-50/90 dark:bg-[#111622] rounded-xl sm:rounded-2xl shadow-xs border border-slate-200/90 dark:border-slate-800 p-3 sm:p-4 md:p-5 space-y-3 sm:space-y-4 transition-colors duration-300">
+                    <div className="bg-white dark:bg-[#111622] rounded-xl sm:rounded-2xl shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)] border border-slate-200 dark:border-slate-800 p-3 sm:p-4 space-y-2.5 sm:space-y-3 transition-colors duration-300">
                         <ApplicationListView
                             applications={applications}
                             filters={filters}
@@ -116,25 +116,41 @@ export default function RentalApplicationPage({
                 </div>
             </div>
 
-            {applications.find((app) => app.status?.toLowerCase() === 'rejected') && (
-                <ApplicationUnselectedModal
-                    vendor={vendorData ? { vendor_id: 0, first_name: vendorData.name } : undefined}
-                    statusDetails={(() => {
-                        const rejApp = applications.find((app) => app.status?.toLowerCase() === 'rejected');
-                        return rejApp ? {
+            {(() => {
+                const hasActiveApplications = applications.some((app) => {
+                    const s = app.status?.toLowerCase();
+                    return s === 'pending' || s === 'under_review';
+                });
+
+                if (hasActiveApplications) return null;
+
+                const rejApp = applications.find(
+                    (app) => app.status?.toLowerCase() === 'rejected',
+                );
+                if (!rejApp) return null;
+
+                return (
+                    <ApplicationUnselectedModal
+                        vendor={
+                            vendorData
+                                ? { vendor_id: 0, first_name: vendorData.name }
+                                : undefined
+                        }
+                        statusDetails={{
                             application_id: Number(rejApp.id),
                             stall_number: rejApp.stallNumber,
                             establishment_name: rejApp.stallLocation || 'Market',
                             application_status: 'rejected',
-                            rejection_reason: (rejApp as any).rejection_reason || 'Application was rejected by the Market Supervisor.',
-                        } : null;
-                    })()}
-                    onDismissAndApply={() => {
-                        const rejApp = applications.find((app) => app.status?.toLowerCase() === 'rejected');
-                        if (rejApp) handleDeleteApplication(rejApp.id);
-                    }}
-                />
-            )}
+                            rejection_reason:
+                                (rejApp as any).rejection_reason ||
+                                'Application was rejected by the Market Supervisor.',
+                        }}
+                        onDismissAndApply={() => {
+                            handleDeleteApplication(rejApp.id);
+                        }}
+                    />
+                );
+            })()}
         </>
     );
 }

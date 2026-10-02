@@ -81,11 +81,19 @@ class RentalApplication extends Model
     }
 
     /**
+     * Scope a query to only include applications awaiting review (pending or under_review).
+     */
+    public function scopeAwaitingReview($query)
+    {
+        return $query->whereIn('application_status', ['pending', 'under_review']);
+    }
+
+    /**
      * Check if application is pending review.
      */
     public function isPending(): bool
     {
-        return $this->application_status === 'pending' || $this->application_status === 'submitted' || $this->application_status === 'under_review';
+        return in_array($this->application_status, ['pending', 'under_review'], true);
     }
 
     /**

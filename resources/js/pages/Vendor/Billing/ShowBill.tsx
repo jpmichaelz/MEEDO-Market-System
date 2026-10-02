@@ -116,10 +116,10 @@ function ShowBill() {
     return (
         <>
             <Head title={`Bill Invoice #${bill.bill_id}`} />
-            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300 print:bg-white print:p-0">
+            <div className="w-full text-slate-900 dark:text-slate-100 transition-colors duration-300 print:bg-white print:p-0">
                 <div className="mx-auto max-w-[1000px] space-y-2 sm:space-y-2.5">
                     {/* Header Controls (Hidden on print) */}
-                    <div className="flex justify-between items-center bg-white dark:bg-[#161B26] p-3 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs print:hidden">
+                    <div className="flex justify-between items-center bg-white dark:bg-[#161B26] p-3 rounded-xl border border-slate-200 dark:border-slate-800 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.08)] print:hidden">
                         <div className="flex items-center gap-2">
                             <Link href="/vendor/billing/bills">
                                 <Button
@@ -146,7 +146,7 @@ function ShowBill() {
                     </div>
 
                     {/* Main Invoice Sheet */}
-                    <div className="bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl space-y-6 relative overflow-hidden print:border-none print:shadow-none print:p-0">
+                    <div className="bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)] space-y-6 relative overflow-hidden print:border-none print:shadow-none print:p-0">
                         {/* Decorative Sidebar (Hidden on print) */}
                         <div className="absolute top-0 left-0 w-2 h-full bg-blue-600 print:hidden" />
 

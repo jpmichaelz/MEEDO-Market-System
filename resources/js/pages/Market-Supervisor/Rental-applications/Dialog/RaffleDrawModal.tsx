@@ -28,8 +28,9 @@ interface RaffleDrawModalProps {
     stallNumber: string;
     establishment: string;
     applications: RentalApplication[];
-    onConfirmWinner: (application: RentalApplication) => void;
+    onConfirmWinner: (application: RentalApplication, notes?: string) => void;
     defaultManualMode?: boolean;
+    overrideJustification?: string | null;
 }
 
 export function RaffleDrawModal({
@@ -40,6 +41,7 @@ export function RaffleDrawModal({
     applications,
     onConfirmWinner,
     defaultManualMode = false,
+    overrideJustification,
 }: RaffleDrawModalProps) {
     const [isSpinning, setIsSpinning] = useState(false);
     const [highlightedIndex, setHighlightedIndex] = useState<number | null>(
@@ -211,7 +213,7 @@ export function RaffleDrawModal({
 
     const handleConfirm = () => {
         if (winner) {
-            onConfirmWinner(winner);
+            onConfirmWinner(winner, overrideJustification || undefined);
             onOpenChange(false);
         }
     };

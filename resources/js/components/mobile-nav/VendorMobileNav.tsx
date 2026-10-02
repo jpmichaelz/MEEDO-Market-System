@@ -13,7 +13,7 @@ import {
     Store,
     Wrench,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import {
     ActionSheetSection,
@@ -57,32 +57,35 @@ export default function VendorMobileNav() {
         currentUrl.startsWith('/vendor/payment-history');
 
     // Categorized sections for Vendor More / Menu Action Sheet
-    const vendorSections: ActionSheetSection[] = [
-        {
-            title: 'Stall & Maintenance',
-            items: [
-                {
-                    label: 'Maintenance & Reports',
-                    href: '/vendor/maintenance-tickets',
-                    icon: Wrench,
-                    badgeCount: ticketBadgeCount,
-                    badgeVariant: 'warning',
-                    description: 'Report stall issues, repairs & track status',
-                },
-            ],
-        },
-        {
-            title: 'Support & Help Desk',
-            items: [
-                {
-                    label: 'Help & Knowledgebase',
-                    href: '/help',
-                    icon: CircleHelp,
-                    description: 'Stallholder guides, policies & FAQs',
-                },
-            ],
-        },
-    ];
+    const vendorSections: ActionSheetSection[] = useMemo(
+        () => [
+            {
+                title: 'Stall & Maintenance',
+                items: [
+                    {
+                        label: 'Maintenance & Reports',
+                        href: '/vendor/maintenance-tickets',
+                        icon: Wrench,
+                        badgeCount: ticketBadgeCount,
+                        badgeVariant: 'warning',
+                        description: 'Report stall issues, repairs & track status',
+                    },
+                ],
+            },
+            {
+                title: 'Support & Help Desk',
+                items: [
+                    {
+                        label: 'Help & Knowledgebase',
+                        href: '/help',
+                        icon: CircleHelp,
+                        description: 'Stallholder guides, policies & FAQs',
+                    },
+                ],
+            },
+        ],
+        [ticketBadgeCount],
+    );
 
     type NavTabItem =
         | {
@@ -359,7 +362,7 @@ export default function VendorMobileNav() {
                                     type="button"
                                     onClick={() => setSheetOpen(true)}
                                     title={tab.fullLabel}
-                                    className={`relative flex flex-col items-center justify-center min-h-[44px] min-w-0 py-1 transition-all select-none group cursor-pointer focus:outline-none ${
+                                    className={`relative flex flex-col items-center justify-center min-h-[44px] min-w-0 py-1 transition-colors select-none group cursor-pointer focus:outline-none ${
                                         tab.active || sheetOpen
                                             ? 'text-blue-600 dark:text-blue-400 font-bold'
                                             : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 active:scale-95'
@@ -405,7 +408,7 @@ export default function VendorMobileNav() {
                                 title={tab.fullLabel}
                                 prefetch="hover"
                                 cacheFor="30s"
-                                className={`relative flex flex-col items-center justify-center min-h-[44px] min-w-0 py-1 transition-all select-none group cursor-pointer ${
+                                className={`relative flex flex-col items-center justify-center min-h-[44px] min-w-0 py-1 transition-colors select-none group cursor-pointer ${
                                     tab.active
                                         ? 'text-blue-600 dark:text-blue-400 font-bold'
                                         : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 active:scale-95'

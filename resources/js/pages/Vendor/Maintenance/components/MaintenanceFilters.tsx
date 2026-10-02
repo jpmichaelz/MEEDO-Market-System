@@ -27,9 +27,9 @@ export const MaintenanceFilters: React.FC<MaintenanceFiltersProps> = ({
     onFilterChange,
 }) => {
     return (
-        <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 items-stretch sm:items-center justify-between">
+        <div className="bg-white dark:bg-[#111622] rounded-xl border border-slate-200 dark:border-slate-800 p-2 sm:p-2.5 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)] flex flex-col sm:flex-row gap-2.5 sm:gap-3 items-stretch sm:items-center justify-between transition-colors duration-300">
             {/* Status Filter Tabs (Horizontal Scrollable on Mobile) */}
-            <div className="flex items-center gap-1 p-1 bg-slate-50 dark:bg-[#161B26] rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-2xs overflow-x-auto scrollbar-none">
+            <div className="flex items-center gap-1 p-1 bg-slate-100/80 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 shadow-2xs overflow-x-auto scrollbar-none">
                 {[
                     { key: 'all', label: 'All' },
                     { key: 'pending', label: 'Pending' },
@@ -42,10 +42,10 @@ export const MaintenanceFilters: React.FC<MaintenanceFiltersProps> = ({
                             key={tab.key}
                             type="button"
                             onClick={() => onFilterChange('status', tab.key)}
-                            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                                 isActive
-                                    ? 'bg-blue-600 text-white shadow-xs'
-                                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                                    ? 'bg-blue-600 text-white shadow-xs font-bold'
+                                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/60'
                             }`}
                         >
                             {tab.label}
@@ -63,7 +63,7 @@ export const MaintenanceFilters: React.FC<MaintenanceFiltersProps> = ({
                         placeholder="Search ticket #, title, stall..."
                         value={searchQuery}
                         onChange={(e) => onSearchQueryChange(e.target.value)}
-                        className="pl-9 text-xs h-10 rounded-xl bg-slate-50 dark:bg-[#161B26] border-slate-200/90 dark:border-slate-800 focus-visible:ring-blue-500 shadow-2xs"
+                        className="pl-9 text-xs h-9 sm:h-9.5 rounded-lg bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 focus-visible:ring-blue-500 shadow-2xs"
                     />
                 </form>
 
@@ -71,7 +71,7 @@ export const MaintenanceFilters: React.FC<MaintenanceFiltersProps> = ({
                     value={priorityFilter || 'all'}
                     onValueChange={(val) => onFilterChange('priority', val)}
                 >
-                    <SelectTrigger className="h-10 w-[120px] sm:w-[130px] text-xs rounded-xl bg-slate-50 dark:bg-[#161B26] border-slate-200/90 dark:border-slate-800 shadow-2xs shrink-0">
+                    <SelectTrigger className="h-9 sm:h-9.5 w-[120px] sm:w-[130px] text-xs rounded-lg bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 shadow-2xs shrink-0">
                         <Filter className="h-3.5 w-3.5 mr-1 text-slate-400" />
                         <SelectValue placeholder="Priority" />
                     </SelectTrigger>

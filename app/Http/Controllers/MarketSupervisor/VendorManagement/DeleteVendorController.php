@@ -36,18 +36,26 @@ class DeleteVendorController extends Controller
 
         $user = User::with(['vendor.stallRentals.stall'])->where('role', UserRole::VENDOR)->findOrFail($id);
 
+        if ($user->vendor) {
+            $hasActiveTenancies = $user->vendor->stallRentals()
+                ->whereIn('rental_status', ['active', 'pending'])
+                ->exists();
+
+            if ($hasActiveTenancies) {
+                $msg = 'Cannot archive vendor while they hold active or reserved stalls. Please process a contract termination first.';
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
+                }
+
+                return back()->with('error', $msg);
+            }
+        }
+
         try {
             DB::transaction(function () use ($user) {
                 if ($user->vendor) {
-                    // Terminate active rentals and soft delete them
+                    // Soft delete all remaining vendor rentals
                     foreach ($user->vendor->stallRentals as $rental) {
-                        if ($rental->rental_status === 'active') {
-                            $rental->update([
-                                'rental_status' => 'terminated',
-                                'terminated_at' => now(),
-                                'termination_reason' => 'account_deactivated',
-                            ]);
-                        }
                         $rental->delete();
                     }
 
@@ -146,6 +154,21 @@ class DeleteVendorController extends Controller
             ->with(['vendor' => fn ($q) => $q->withTrashed()])
             ->where('role', UserRole::VENDOR)
             ->findOrFail($id);
+
+        if ($user->vendor) {
+            $hasActiveTenancies = StallRental::where('vendor_id', $user->vendor->vendor_id)
+                ->whereIn('rental_status', ['active', 'pending'])
+                ->exists();
+
+            if ($hasActiveTenancies) {
+                $msg = 'Cannot permanently delete vendor while they hold active or reserved stalls. Please process a contract termination first.';
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
+                }
+
+                return back()->with('error', $msg);
+            }
+        }
 
         try {
             DB::transaction(function () use ($user) {

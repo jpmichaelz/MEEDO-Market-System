@@ -76,8 +76,8 @@ test('rental application fails for occupied stall with double-check validation',
     $response->assertStatus(409)
         ->assertJson([
             'success' => false,
-            'message' => 'Stall is no longer available. Another vendor may have just rented it. Please select a different stall.',
         ]);
+    expect($response->json('message'))->toContain('is no longer available');
 });
 
 test('rental application succeeds for available stall', function () {

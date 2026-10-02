@@ -115,7 +115,7 @@ class VendorController extends Controller
             ]),
             'vendor.letterOfIntent.reviewer',
             'vendor.stallRentals' => fn ($srQuery) => $srQuery
-                ->where('rental_status', 'active')
+                ->whereIn('rental_status', ['active', 'pending'])
                 ->select([
                     'rental_id',
                     'vendor_id',
@@ -125,10 +125,14 @@ class VendorController extends Controller
                     'current_balance',
                     'start_date',
                     'end_date',
+                    'occupancy_start_date',
                 ])
                 ->with([
-                    'stall' => fn ($sq) => $sq->select(['stall_id', 'stall_number', 'establishment_id'])
-                        ->with(['establishment' => fn ($eq) => $eq->select(['id', 'name'])]),
+                    'stall' => fn ($sq) => $sq->select(['stall_id', 'stall_number', 'establishment_id', 'section_id'])
+                        ->with([
+                            'establishment' => fn ($eq) => $eq->select(['id', 'name']),
+                            'section'       => fn ($secQ) => $secQ->select(['section_id', 'section_name']),
+                        ]),
                 ]),
         ]);
 
@@ -233,8 +237,9 @@ class VendorController extends Controller
         $user = User::with([
             'vendor',
             'vendor.letterOfIntent.reviewer',
-            'vendor.stallRentals.stall.establishment',
-            'vendor.stallRentals.stall.section',
+            'vendor.stallRentals' => fn ($srQuery) => $srQuery
+                ->whereIn('rental_status', ['active', 'pending'])
+                ->with(['stall.establishment', 'stall.section']),
         ])
             ->leftJoin('vendors', 'users.user_id', '=', 'vendors.user_id')
             ->leftJoin('rental_applications', function ($join) {

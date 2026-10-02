@@ -13,8 +13,8 @@ export default function FloatingMapLegend() {
     }, []);
 
     return (
-        <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-30 transition-all duration-300 max-w-[calc(100%-5rem)] sm:max-w-xs">
-            <div className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-md rounded-xl shadow-md border border-gray-200/80 dark:border-gray-700/80 overflow-hidden transition-all duration-300">
+        <div className="absolute bottom-3 left-2 sm:bottom-4 sm:left-4 z-30 transition-all duration-300 max-w-[calc(100%-6rem)] sm:max-w-xs">
+            <div className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-md rounded-xl border border-gray-200/80 dark:border-gray-700/80 overflow-hidden transition-all duration-300">
                 {/* Header Toggle Bar */}
                 <button
                     type="button"

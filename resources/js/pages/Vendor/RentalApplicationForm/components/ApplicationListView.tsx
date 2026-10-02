@@ -181,11 +181,11 @@ export default function ApplicationListView({
     return (
         <>
             {/* Header with Rich Blue Gradient Theme */}
-            <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white rounded-xl p-4 sm:p-5 shadow-sm border border-blue-500/30 relative overflow-hidden">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative z-10">
-                    <div className="flex items-center gap-3.5">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 backdrop-blur-md text-white border border-white/20 shadow-sm shrink-0">
-                            <FileText className="h-5 w-5 sm:h-6 sm:w-6" />
+            <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white rounded-xl p-3 sm:p-4 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)] border border-blue-500/30 relative overflow-hidden">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative z-10">
+                    <div className="flex items-center gap-3">
+                        <div className="flex h-9.5 w-9.5 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-white/15 backdrop-blur-md text-white border border-white/20 shadow-sm shrink-0">
+                            <FileText className="h-5 w-5" />
                         </div>
                         <div>
                             <h1 className="text-lg sm:text-xl font-bold text-white tracking-tight">

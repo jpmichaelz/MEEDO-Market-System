@@ -6,49 +6,88 @@ import {
     getInitialStep, 
     prepareSubmissionData, 
     resetFormData, 
-    validateStep 
+    validateStep,
+    validateStepWithErrors
 } from './utils';
 
 export function useRentalApplicationForm(vendorData?: RentalApplicationData) {
     const [currentStep, setCurrentStep] = useState(() => getInitialStep());
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
+    const [errors, setErrors] = useState<Record<string, string>>({});
     const [formData, setFormData] = useState<RentalApplicationData>(() =>
         createInitialFormData(vendorData),
     );
 
     const nextStep = () => {
-        if (currentStep < 3) { // Only allow moving from step 1→2 or 2→3
+        if (currentStep < 2) {
+            // Validate the current step
+            const validation = validateStepWithErrors(currentStep, formData);
+            if (!validation.isValid) {
+                setErrors(validation.errors);
+                return false;
+            }
+            setErrors({});
             setCurrentStep(currentStep + 1);
+            return true;
         }
+        return true;
     };
+
     const prevStep = () => {
-        if (currentStep > 1) setCurrentStep(currentStep - 1);
+        if (currentStep > 1) {
+            setErrors({});
+            setCurrentStep(currentStep - 1);
+        }
     };
 
     const isStepValid = () => {
         return validateStep(currentStep, formData);
     };
 
-    const handleInputChange = (field: keyof RentalApplicationData, value: string) => {
+    const handleInputChange = (
+        field: keyof RentalApplicationData,
+        value: string | string[],
+    ) => {
         setFormData((prev) => ({ ...prev, [field]: value }));
+        if (errors[field]) {
+            setErrors((prev) => {
+                const next = { ...prev };
+                delete next[field];
+                return next;
+            });
+        }
+        if (field === 'selectedStalls' && errors.selectedStall) {
+            setErrors((prev) => {
+                const next = { ...prev };
+                delete next.selectedStall;
+                return next;
+            });
+        }
     };
 
     const handleMapInteraction = () => {
         setFormData((prev) => ({ ...prev, hasInteractedWithMap: true }));
+        if (errors.selectedStall) {
+            setErrors((prev) => {
+                const next = { ...prev };
+                delete next.selectedStall;
+                return next;
+            });
+        }
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         
-        // Only allow submission from step 3 (Review Details)
-        if (currentStep !== 3) {
+        // Only allow submission from step 2 (Review & Confirm)
+        if (currentStep !== 2) {
             console.error('Submission attempted from invalid step:', currentStep);
             return;
         }
         
         if (!isStepValid()) {
-            console.error('Form validation failed on step 3');
+            console.error('Form validation failed on step 2');
             return;
         }
 
@@ -93,6 +132,8 @@ export function useRentalApplicationForm(vendorData?: RentalApplicationData) {
         isSubmitting,
         isSubmitted,
         formData,
+        errors,
+        setErrors,
         nextStep,
         prevStep,
         isStepValid,

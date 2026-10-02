@@ -11,6 +11,7 @@ export interface FormFieldProps {
     type?: 'text' | 'date';
     readOnly?: boolean;
     className?: string;
+    error?: string;
 }
 
 export interface SelectFieldProps {
@@ -20,6 +21,7 @@ export interface SelectFieldProps {
     onChange?: (value: string) => void;
     placeholder?: string;
     options: Array<{ value: string; label: string }>;
+    error?: string;
 }
 
 export interface ReviewItemProps {
@@ -30,12 +32,18 @@ export interface ReviewItemProps {
 export interface PersonalInfoStepProps {
     vendorData?: RentalApplicationData;
     onChange: (field: keyof RentalApplicationData, value: string) => void;
+    errors?: Record<string, string>;
 }
 
 export interface StallSelectionStepProps {
     stalls: Stall[];
+    sections?: Array<{ section_id: number; section_name: string; description?: string }>;
     selectedStall?: string;
+    selectedStalls?: string[];
     onStallSelect: (stallId: string) => void;
+    onStallsChange?: (stallIds: string[]) => void;
+    onMapInteraction?: () => void;
+    validationError?: string;
 }
 
 export interface ReviewStepProps {
@@ -45,4 +53,5 @@ export interface ReviewStepProps {
 
 export interface SelectedStallDisplayProps {
     selectedStall?: string;
+    selectedStalls?: string[];
 }

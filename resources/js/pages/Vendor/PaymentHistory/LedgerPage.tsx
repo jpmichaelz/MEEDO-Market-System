@@ -5,12 +5,12 @@ import {
     BadgeCheck,
     Building2,
     Calendar,
-    ChevronDown,
     Clock,
     CreditCard,
-    Download,
     Eye,
+    FileSpreadsheet,
     FileText,
+    LayoutList,
     MapPin,
     Printer,
     Receipt,
@@ -26,26 +26,20 @@ import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 import StatusFilter, { StatusOption } from '@/components/Filters/StatusFilter';
+import MarketRentalLedgerSheet from '@/components/Print/MarketRentalLedgerSheet';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
-    DialogDescription,
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { getPaymentStatusColor, normalizePaymentStatus } from '@/consts/color';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import OfficialReceipt, {
     type CollectionItem,
 } from '@/pages/Revenue-clerk-collector/payment-transaction/receipt/OfficialReceipt';
-import { downloadReceiptAsImage } from '@/utils/downloadReceiptImage';
+import { printMarketRentalLedgerElement } from '@/utils/printMarketRentalLedger';
 import { printOfficialReceiptElement } from '@/utils/printOfficialReceipt';
 import { getStallStatusSvg } from '@/utils/stallStatus';
 import type { RentalLedgerData, StallPaymentDetailed } from './types';
@@ -126,6 +120,9 @@ function LedgerPage() {
     const { rental } = usePage<PageProps>().props;
     const [selectedReceiptPayment, setSelectedReceiptPayment] =
         useState<StallPaymentDetailed | null>(null);
+
+    // View mode state: interactive timeline vs official government physical ledger
+    const [viewMode, setViewMode] = useState<'timeline' | 'ledger'>('timeline');
 
     // In-memory filter states
     const [searchQuery, setSearchQuery] = useState('');
@@ -464,51 +461,21 @@ function LedgerPage() {
         );
     }, [rental.vendor]);
 
-    const [isPrintingOR, setIsPrintingOR] = useState(false);
-    const [isDownloadingImage, setIsDownloadingImage] = useState(false);
-
     const handlePrint = () => {
-        window.print();
+        const ledgerEl = document.getElementById('market-rental-ledger-sheet');
+        if (ledgerEl) {
+            printMarketRentalLedgerElement(ledgerEl);
+        } else {
+            window.print();
+        }
     };
 
     const handlePrintOR = () => {
-        const receiptEl = document.getElementById(
-            'official-receipt-print-area',
-        );
-        if (!receiptEl) {
+        const receiptEl = document.getElementById('official-receipt-print-area');
+        if (receiptEl) {
+            printOfficialReceiptElement(receiptEl);
+        } else {
             window.print();
-            return;
-        }
-        setIsPrintingOR(true);
-        printOfficialReceiptElement(receiptEl);
-        setTimeout(() => setIsPrintingOR(false), 700);
-    };
-
-    const handleDownloadReceiptImage = async (
-        format: 'png' | 'jpeg' = 'png',
-    ) => {
-        const receiptEl = document.getElementById(
-            'official-receipt-print-area',
-        );
-        if (!receiptEl || !selectedReceiptPayment) return;
-        setIsDownloadingImage(true);
-        const toastId = toast.loading('Preparing Official Receipt image...');
-        try {
-            const orNum =
-                selectedReceiptPayment.or_number ||
-                selectedReceiptPayment.payment_tracking_number ||
-                `OR_${selectedReceiptPayment.id}`;
-            const ext = format === 'jpeg' ? 'jpg' : 'png';
-            await downloadReceiptAsImage(receiptEl, {
-                filename: `Official_Receipt_${String(orNum).replace(/\s+/g, '_')}.${ext}`,
-                format,
-            });
-            toast.success('Official Receipt image ready!', { id: toastId });
-        } catch (err) {
-            console.error('Failed to download receipt image:', err);
-            toast.error('Failed to generate receipt image. Please try again.', { id: toastId });
-        } finally {
-            setIsDownloadingImage(false);
         }
     };
 
@@ -592,38 +559,72 @@ function LedgerPage() {
                 title={`${unitLabel} ${rental.stall.stall_number} - Payment Ledger`}
             />
 
-            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300">
-                <div className="mx-auto max-w-5xl space-y-2 sm:space-y-2.5">
+            <div className="w-full text-slate-900 dark:text-slate-100 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] w-full space-y-2.5 sm:space-y-3">
                     {/* Navigation and Top Actions Bar */}
-                    <div className="flex items-center justify-between gap-3 print:hidden">
+                    <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
                         <Link
                             href="/vendor/payment-history"
-                            className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold border border-slate-200/80 dark:border-slate-800 transition-all shadow-2xs hover:shadow-xs"
+                            className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold border border-slate-200/80 dark:border-slate-800 transition-all shadow-sm sm:shadow-[0_2px_8px_rgba(0,0,0,0.08)] hover:shadow-md"
                         >
                             <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-500 dark:text-slate-400 shrink-0" />
                             <span>Back to All Rentals</span>
                         </Link>
 
                         <div className="flex items-center gap-2">
+                            {/* Layout Switcher (Interactive vs Official Ledger) */}
+                            <div className="flex items-center p-0.5 bg-slate-100 dark:bg-slate-800/90 rounded-xl border border-slate-200/80 dark:border-slate-700/80">
+                                <button
+                                    type="button"
+                                    onClick={() => setViewMode('timeline')}
+                                    className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                                        viewMode === 'timeline'
+                                            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                                            : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                                    }`}
+                                    title="Switch to interactive modern view"
+                                >
+                                    <LayoutList className="w-3.5 h-3.5" />
+                                    <span className="hidden sm:inline">Interactive View</span>
+                                    <span className="sm:hidden">Interactive</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setViewMode('ledger')}
+                                    className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                                        viewMode === 'ledger'
+                                            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                                            : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                                    }`}
+                                    title="Switch to official physical government ledger view"
+                                >
+                                    <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                    <span className="hidden sm:inline">Official Ledger</span>
+                                    <span className="sm:hidden">Ledger</span>
+                                </button>
+                            </div>
+
                             <Button
                                 variant="outline"
                                 size="sm"
                                 onClick={handlePrint}
-                                className="h-8 sm:h-9 px-3 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 shadow-2xs hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+                                className="h-8 sm:h-9 px-3 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 shadow-sm sm:shadow-[0_2px_8px_rgba(0,0,0,0.08)] hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
                             >
                                 <Printer className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                                 <span className="hidden xs:inline">
-                                    Print Summary
+                                    Print Ledger
                                 </span>
                                 <span className="xs:hidden">Print</span>
                             </Button>
                         </div>
                     </div>
 
-                    {/* HERO CARD: Property Info + Integrated Real-time Status Callout + KPI Strip */}
-                    <div
-                        className={`bg-slate-50 dark:bg-slate-900 rounded-2xl border ${heroTheme.cardBorder} ${heroTheme.glowRing} ${heroTheme.shadow} overflow-hidden print:border-none print:shadow-none print:ring-0 transition-all duration-300`}
-                    >
+                    {viewMode === 'timeline' ? (
+                        <>
+                            {/* HERO CARD: Property Info + Integrated Real-time Status Callout + KPI Strip */}
+                            <div
+                                className={`bg-slate-50 dark:bg-slate-900 rounded-2xl border ${heroTheme.cardBorder} ${heroTheme.glowRing} ${heroTheme.shadow} shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)] overflow-hidden print:border-none print:shadow-none print:ring-0 transition-all duration-300`}
+                            >
                         {/* Elegant Top Status Gradient Beam */}
                         <div
                             className={`h-1.5 w-full bg-gradient-to-r ${heroTheme.topGradient} print:hidden`}
@@ -775,65 +776,74 @@ function LedgerPage() {
                     </div>
 
                     {/* SEPARATE KPI METRICS: 4 Distinct Standalone Cards */}
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 print:grid-cols-4 print:gap-2">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 print:grid-cols-4 print:gap-2">
                         {/* KPI 1: Contract Duration */}
-                        <div className="bg-slate-50 dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-3.5 sm:p-4 shadow-xs hover:shadow-sm hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 flex flex-col justify-between space-y-2">
-                            <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
-                                <div className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 shadow-2xs shrink-0">
-                                    <Calendar className="w-3.5 h-3.5" />
-                                </div>
-                                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
+                        <div className="relative bg-purple-100/60 dark:bg-purple-950/40 p-3 sm:p-4 rounded-xl border border-purple-300/90 dark:border-purple-800/80 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.08)] hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 overflow-hidden group flex flex-col justify-between space-y-2">
+                            <div className="absolute top-0 left-0 right-0 h-1 bg-purple-600 rounded-t-xl" />
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-purple-950 dark:text-purple-200 truncate">
                                     Contract Duration
                                 </span>
+                                <div className="p-1 sm:p-1.5 rounded-lg bg-purple-200/80 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300 border border-purple-300/70 dark:border-purple-800/50 shadow-2xs shrink-0">
+                                    <Calendar className="w-3.5 h-3.5" />
+                                </div>
                             </div>
-                            <div className="font-semibold text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-snug">
+                            <div className="font-semibold text-xs sm:text-sm text-purple-950 dark:text-purple-100 leading-snug">
                                 {formatFilipinoDate(rental.start_date)} –{' '}
                                 {formatFilipinoDate(rental.end_date)}
                             </div>
                         </div>
 
                         {/* KPI 2: Total Paid (Collections) */}
-                        <div className="bg-slate-50 dark:bg-slate-900 rounded-2xl border border-emerald-200/90 dark:border-emerald-900/60 bg-gradient-to-b from-emerald-50/30 to-slate-50 dark:from-emerald-950/15 dark:to-slate-900 p-3.5 sm:p-4 shadow-xs hover:shadow-sm hover:border-emerald-300 dark:hover:border-emerald-700 transition-all duration-200 flex flex-col justify-between space-y-2">
-                            <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
-                                <div className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400 shadow-2xs shrink-0">
-                                    <BadgeCheck className="w-3.5 h-3.5" />
-                                </div>
-                                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
+                        <div className="relative bg-emerald-100/60 dark:bg-emerald-950/40 p-3 sm:p-4 rounded-xl border border-emerald-300/90 dark:border-emerald-800/80 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.08)] hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 overflow-hidden group flex flex-col justify-between space-y-2">
+                            <div className="absolute top-0 left-0 right-0 h-1 bg-emerald-500 rounded-t-xl" />
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-950 dark:text-emerald-200 truncate">
                                     Total Paid (Collections)
                                 </span>
+                                <div className="p-1 sm:p-1.5 rounded-lg bg-emerald-200/80 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-800/60 shadow-2xs shrink-0">
+                                    <BadgeCheck className="w-3.5 h-3.5" />
+                                </div>
                             </div>
-                            <div className="font-bold text-slate-900 dark:text-white font-mono tabular-nums text-base sm:text-lg leading-tight">
+                            <div className="font-bold text-emerald-950 dark:text-white font-mono tabular-nums text-base sm:text-lg leading-tight">
                                 {formatCurrency(totalPaidCalculated, 'PHP')}
                             </div>
                         </div>
 
                         {/* KPI 3: Outstanding Rent Due */}
                         <div
-                            className={`bg-slate-50 dark:bg-slate-900 rounded-2xl border p-3.5 sm:p-4 shadow-xs hover:shadow-sm transition-all duration-200 flex flex-col justify-between space-y-2 ${
+                            className={`relative ${
                                 displayBalance > 0
-                                    ? 'border-amber-200/90 dark:border-amber-900/60 bg-gradient-to-b from-amber-50/30 to-slate-50 dark:from-amber-950/15 dark:to-slate-900 hover:border-amber-300 dark:hover:border-amber-700'
-                                    : 'border-emerald-200/90 dark:border-emerald-900/60 bg-gradient-to-b from-emerald-50/30 to-slate-50 dark:from-emerald-950/15 dark:to-slate-900 hover:border-emerald-300 dark:hover:border-emerald-700'
-                            }`}
+                                    ? 'bg-amber-100/60 dark:bg-amber-950/40 border-amber-300/90 dark:border-amber-800/80'
+                                    : 'bg-emerald-100/60 dark:bg-emerald-950/40 border-emerald-300/90 dark:border-emerald-800/80'
+                            } p-3 sm:p-4 rounded-xl border shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.08)] hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 overflow-hidden group flex flex-col justify-between space-y-2`}
                         >
-                            <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
+                            <div className={`absolute top-0 left-0 right-0 h-1 ${
+                                displayBalance > 0 ? 'bg-amber-500' : 'bg-emerald-500'
+                            } rounded-t-xl`} />
+                            <div className="flex items-center justify-between gap-2">
+                                <span className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-wider ${
+                                    displayBalance > 0
+                                        ? 'text-amber-950 dark:text-amber-200'
+                                        : 'text-emerald-950 dark:text-emerald-200'
+                                } truncate`}>
+                                    Outstanding Rent Due
+                                </span>
                                 <div
-                                    className={`p-1.5 rounded-lg shadow-2xs shrink-0 ${
+                                    className={`p-1 sm:p-1.5 rounded-lg shadow-2xs shrink-0 ${
                                         displayBalance > 0
-                                            ? 'bg-amber-50 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800/60 text-amber-600 dark:text-amber-400'
-                                            : 'bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400'
+                                            ? 'bg-amber-200/80 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 border border-amber-300/70 dark:border-amber-800/50'
+                                            : 'bg-emerald-200/80 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-800/60'
                                     }`}
                                 >
                                     <Wallet className="w-3.5 h-3.5" />
                                 </div>
-                                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
-                                    Outstanding Rent Due
-                                </span>
                             </div>
                             <div
                                 className={`font-bold font-mono tabular-nums text-base sm:text-lg leading-tight ${
                                     displayBalance > 0
-                                        ? 'text-amber-600 dark:text-amber-400'
-                                        : 'text-emerald-600 dark:text-emerald-400'
+                                        ? 'text-amber-950 dark:text-amber-300'
+                                        : 'text-emerald-950 dark:text-emerald-300'
                                 }`}
                             >
                                 {isAdv
@@ -843,25 +853,26 @@ function LedgerPage() {
                         </div>
 
                         {/* KPI 4: Security Deposit Held / Assigned Collector */}
-                        <div className="bg-slate-50 dark:bg-slate-900 rounded-2xl border border-blue-200/90 dark:border-blue-900/60 bg-gradient-to-b from-blue-50/30 to-slate-50 dark:from-blue-950/15 dark:to-slate-900 p-3.5 sm:p-4 shadow-xs hover:shadow-sm hover:border-blue-300 dark:hover:border-blue-700 transition-all duration-200 flex flex-col justify-between space-y-2">
-                            <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
-                                <div className="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 text-blue-600 dark:text-blue-400 shadow-2xs shrink-0">
-                                    <ShieldCheck className="w-3.5 h-3.5" />
-                                </div>
-                                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
+                        <div className="relative bg-blue-100/60 dark:bg-blue-950/40 p-3 sm:p-4 rounded-xl border border-blue-300/90 dark:border-blue-800/80 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.08)] hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 overflow-hidden group flex flex-col justify-between space-y-2">
+                            <div className="absolute top-0 left-0 right-0 h-1 bg-blue-600 rounded-t-xl" />
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-950 dark:text-blue-200 truncate">
                                     {securityDepositAmount > 0
                                         ? 'Security Deposit'
                                         : 'Assigned Collector'}
                                 </span>
+                                <div className="p-1 sm:p-1.5 rounded-lg bg-blue-200/80 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-300/70 dark:border-blue-800/50 shadow-2xs shrink-0">
+                                    <ShieldCheck className="w-3.5 h-3.5" />
+                                </div>
                             </div>
-                            <div className="font-semibold text-xs sm:text-sm text-slate-800 dark:text-slate-200 truncate leading-snug">
+                            <div className="font-semibold text-xs sm:text-sm text-blue-950 dark:text-blue-100 truncate leading-snug">
                                 {securityDepositAmount > 0 ? (
-                                    <span className="font-bold font-mono tabular-nums text-slate-900 dark:text-white text-base sm:text-lg">
+                                    <span className="font-bold font-mono tabular-nums text-blue-950 dark:text-white text-base sm:text-lg">
                                         {formatCurrency(
                                             securityDepositAmount,
                                             'PHP',
                                         )}{' '}
-                                        <span className="text-[10px] font-normal text-slate-500 dark:text-slate-400">
+                                        <span className="text-[10px] font-normal text-blue-800/80 dark:text-blue-300/80">
                                             (1-Mo Deposit)
                                         </span>
                                     </span>
@@ -875,7 +886,7 @@ function LedgerPage() {
                     </div>
 
                     {/* CONTAINER 2: Centralized Rental & Payment Ledger with Filters */}
-                    <div className="bg-slate-50 dark:bg-slate-900 rounded-2xl border border-blue-200/90 dark:border-blue-900/60 ring-1 ring-blue-500/15 dark:ring-blue-400/20 shadow-md shadow-blue-500/5 dark:shadow-blue-950/40 overflow-hidden print:border-none print:shadow-none print:ring-0 transition-all duration-300">
+                    <div className="bg-slate-50 dark:bg-slate-900 rounded-2xl border border-blue-200/90 dark:border-blue-900/60 ring-1 ring-blue-500/15 dark:ring-blue-400/20 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)] overflow-hidden print:border-none print:shadow-none print:ring-0 transition-all duration-300">
                         {/* Elegant Top Ledger Gradient Beam */}
                         <div className="h-1.5 w-full bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-500 print:hidden" />
 
@@ -1244,27 +1255,64 @@ function LedgerPage() {
                             </div>
                         </div>
                     </div>
+                    {/* Hidden printable sheet for interactive mode */}
+                    <MarketRentalLedgerSheet
+                        rental={rental}
+                        isPrintOnly={true}
+                        suppressPrint={!!selectedReceiptPayment}
+                        id="market-rental-ledger-sheet"
+                    />
+                </>
+            ) : (
+                        /* OFFICIAL GOVERNMENT PHYSICAL LEDGER VIEW */
+                        <div className="space-y-3.5 print:space-y-0">
+                            {/* Document Control Header */}
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm print:hidden">
+                                <div className="flex items-center gap-3">
+                                    <div className="h-10 w-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/90 dark:border-emerald-800/80 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0 shadow-2xs">
+                                        <FileSpreadsheet className="w-5 h-5" />
+                                    </div>
+                                    <div>
+                                        <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                                            Market Rental Ledger
+                                            <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                                                Official Form
+                                            </span>
+                                        </h3>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                                            Official landscape municipal accounting document for physical archiving and printing.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center gap-2">
+                                    <Button
+                                        size="sm"
+                                        onClick={handlePrint}
+                                        className="h-8.5 px-3.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-xs flex items-center gap-1.5"
+                                    >
+                                        <Printer className="w-3.5 h-3.5" />
+                                        <span>Print Official Ledger</span>
+                                    </Button>
+                                </div>
+                            </div>
+
+                            {/* Physical Paper Desk Stage */}
+                            <div className="p-3 sm:p-6 md:p-8 bg-slate-200/70 dark:bg-slate-950 rounded-2xl border border-slate-300/60 dark:border-slate-800 overflow-x-auto print:p-0 print:border-none print:bg-transparent shadow-inner">
+                                <div className="shadow-2xl rounded-xs bg-white print:shadow-none mx-auto min-w-[850px] max-w-[1250px] 2xl:max-w-[1450px] w-full print:min-w-0 print:max-w-none print:w-full min-h-[880px] flex flex-col">
+                                    <MarketRentalLedgerSheet
+                                        rental={rental}
+                                        isPrintOnly={false}
+                                        suppressPrint={!!selectedReceiptPayment}
+                                        id="market-rental-ledger-sheet"
+                                        className="flex-1 min-h-[880px]"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
-
-            {/* Global & Print Isolation Styles */}
-            <style>{`
-                @media print {
-                    body {
-                        background: #ffffff !important;
-                        color: #000000 !important;
-                        -webkit-print-color-adjust: exact !important;
-                        print-color-adjust: exact !important;
-                    }
-                    @page {
-                        margin: 10mm 12mm;
-                        size: auto;
-                    }
-                    .print\\:hidden, nav, header, aside, button {
-                        display: none !important;
-                    }
-                }
-            `}</style>
 
             {/* Official Receipt Modal */}
             <Dialog
@@ -1279,43 +1327,60 @@ function LedgerPage() {
                 >
                     <DialogHeader className="sr-only">
                         <DialogTitle>Official Receipt Preview</DialogTitle>
-                        <DialogDescription>
-                            Official receipt preview, print, and image download actions
-                        </DialogDescription>
                     </DialogHeader>
 
+                    {/* Print Isolation Style */}
+                    <style>{`
+                        @media print {
+                            body * {
+                                visibility: hidden !important;
+                            }
+                            #official-receipt-print-area, #official-receipt-print-area * {
+                                visibility: visible !important;
+                            }
+                            #official-receipt-print-area {
+                                position: fixed !important;
+                                left: 0 !important;
+                                top: 0 !important;
+                                width: 365px !important;
+                                margin: 0 !important;
+                                padding: 0 !important;
+                                background: white !important;
+                            }
+                        }
+                    `}</style>
+
                     {/* Header Banner */}
-                    <div className="relative px-3.5 sm:px-6 py-3 sm:py-3.5 bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 text-white shadow-xs shrink-0">
-                        <div className="flex items-center justify-between gap-2.5 sm:gap-3">
-                            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white shrink-0 shadow-xs">
-                                    <Receipt className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-100" />
+                    <div className="relative px-4 sm:px-6 py-3.5 bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 text-white shadow-xs shrink-0">
+                        <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-3 min-w-0">
+                                <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white shrink-0 shadow-sm">
+                                    <Receipt className="w-5 h-5 text-emerald-100" />
                                 </div>
                                 <div className="min-w-0">
-                                    <div className="flex items-center gap-1.5 sm:gap-2">
+                                    <div className="flex items-center gap-2">
                                         <h3 className="text-sm sm:text-base font-bold text-white tracking-tight leading-tight truncate">
                                             Official Receipt
                                         </h3>
-                                        <span className="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-white/20 text-white border border-white/25 shrink-0">
+                                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white border border-white/25 shrink-0">
                                             Form 51
                                         </span>
                                     </div>
-                                    <p className="text-[11px] sm:text-xs text-emerald-100 mt-0.5 truncate font-medium">
+                                    <p className="text-xs text-emerald-100 mt-0.5 truncate font-medium">
                                         {rental.vendor?.full_name || 'Tenant'}
                                         {receiptStallInfo ? ` · ${receiptStallInfo}` : ''}
                                     </p>
                                 </div>
                             </div>
 
-                            {/* Header Close Button */}
-                            <button
-                                type="button"
-                                onClick={() => setSelectedReceiptPayment(null)}
-                                className="p-1.5 sm:p-2 rounded-lg text-white/80 hover:text-white hover:bg-white/20 active:scale-95 transition-all shrink-0 cursor-pointer"
-                                title="Close receipt preview"
+                            <Button
+                                size="sm"
+                                onClick={handlePrintOR}
+                                className="h-8 px-3 text-xs font-bold bg-white text-emerald-800 hover:bg-emerald-50 shadow-xs transition-all cursor-pointer"
                             >
-                                <X className="w-5 h-5" />
-                            </button>
+                                <Printer className="w-3.5 h-3.5 mr-1 text-emerald-700" />
+                                <span>Print OR</span>
+                            </Button>
                         </div>
                     </div>
 
@@ -1354,90 +1419,19 @@ function LedgerPage() {
                     </div>
 
                     {/* Modal Footer */}
-                    <div className="px-3 sm:px-6 py-2.5 sm:py-3 bg-white border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0">
-                        <div className="text-xs text-slate-600 hidden sm:flex items-center gap-1.5 font-medium">
+                    <div className="px-4 sm:px-6 py-3 bg-white border-t border-emerald-100 flex items-center justify-between gap-3 shrink-0">
+                        <div className="text-xs text-emerald-900 hidden sm:flex items-center gap-1.5 font-medium">
                             <Receipt className="w-4 h-4 text-emerald-600" />
-                            <span>
-                                Republic of the Philippines · Accountable Form No. 51
-                            </span>
+                            <span>Accountable Form No. 51</span>
                         </div>
-                        <div className="grid grid-cols-3 gap-1.5 w-full sm:w-auto sm:flex sm:items-center sm:gap-2 sm:ml-auto">
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => setSelectedReceiptPayment(null)}
-                                className="h-9 px-2.5 sm:px-4 text-xs font-semibold border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer w-full sm:w-auto"
-                            >
-                                Close
-                            </Button>
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button
-                                        type="button"
-                                        disabled={isDownloadingImage}
-                                        className="h-9 px-2 sm:px-4 text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow-xs flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer w-full sm:w-auto"
-                                        title="Download official receipt image (PNG or JPG)"
-                                    >
-                                        <Download className="w-3.5 h-3.5 text-white shrink-0" />
-                                        <span className="truncate">
-                                            {isDownloadingImage ? (
-                                                'Saving...'
-                                            ) : (
-                                                <>
-                                                    <span>Download</span>
-                                                    <span className="hidden sm:inline"> Image</span>
-                                                </>
-                                            )}
-                                        </span>
-                                        <ChevronDown className="w-3 h-3 text-white opacity-80 shrink-0" />
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent
-                                    align="end"
-                                    className="w-48 z-50 bg-white text-slate-800 shadow-md"
-                                >
-                                    <DropdownMenuItem
-                                        onClick={() => handleDownloadReceiptImage('png')}
-                                        className="cursor-pointer text-xs flex items-center gap-2.5 px-3 py-2 hover:bg-emerald-50 hover:text-emerald-800"
-                                    >
-                                        <span className="font-bold text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">
-                                            PNG
-                                        </span>
-                                        <div className="flex flex-col">
-                                            <span className="font-medium">Download as PNG</span>
-                                            <span className="text-[10px] text-slate-500">
-                                                Crisp high-resolution
-                                            </span>
-                                        </div>
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                        onClick={() => handleDownloadReceiptImage('jpeg')}
-                                        className="cursor-pointer text-xs flex items-center gap-2.5 px-3 py-2 hover:bg-emerald-50 hover:text-emerald-800"
-                                    >
-                                        <span className="font-bold text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">
-                                            JPG
-                                        </span>
-                                        <div className="flex flex-col">
-                                            <span className="font-medium">Download as JPG</span>
-                                            <span className="text-[10px] text-slate-500">
-                                                Standard image format
-                                            </span>
-                                        </div>
-                                    </DropdownMenuItem>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                            <Button
-                                type="button"
-                                onClick={handlePrintOR}
-                                disabled={isPrintingOR}
-                                className="h-9 px-2.5 sm:px-4 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer w-full sm:w-auto"
-                            >
-                                <Printer className="w-3.5 h-3.5 text-white shrink-0" />
-                                <span className="truncate">
-                                    {isPrintingOR ? 'Printing...' : 'Print OR'}
-                                </span>
-                            </Button>
-                        </div>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setSelectedReceiptPayment(null)}
+                            className="h-9 px-5 text-xs font-semibold border-emerald-200 text-emerald-900 hover:bg-emerald-50 ml-auto cursor-pointer"
+                        >
+                            Close
+                        </Button>
                     </div>
                 </DialogContent>
             </Dialog>

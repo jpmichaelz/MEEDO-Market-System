@@ -88,7 +88,7 @@ export const MaintenanceTicketCard: React.FC<MaintenanceTicketCardProps> = ({
     const IssueIcon = issueOpt.icon;
 
     return (
-        <div className="bg-slate-50 dark:bg-[#161B26] rounded-2xl border border-slate-200/90 dark:border-slate-800/90 p-3.5 sm:p-5 shadow-2xs hover:shadow-xs hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200">
+        <div className="bg-white dark:bg-[#111622] rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 sm:p-4.5 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)] hover:shadow-lg transition-all duration-200">
             {/* Card Header Row */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800/80">
                 <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">

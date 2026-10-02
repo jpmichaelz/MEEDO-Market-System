@@ -80,7 +80,7 @@ class NavigationBadgeService
     {
         // 1. Pending rental applications needing review/approval
         $pendingRentalApplications = RentalApplication::query()
-            ->whereIn('application_status', ['pending', 'submitted', 'under_review'])
+            ->awaitingReview()
             ->count();
 
         // 2 & 4. Combine StallRental checks into a single query to reduce DB roundtrips

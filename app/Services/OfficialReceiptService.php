@@ -63,4 +63,25 @@ class OfficialReceiptService
         // Fallback: append next index
         return $trimmed.'-1';
     }
+
+    /**
+     * Check if an OR number has already been issued to an active (non-voided) transaction.
+     */
+    public static function isOrNumberTaken(string $orNumber, ?int $excludePaymentId = null): bool
+    {
+        $trimmed = trim($orNumber);
+        if (empty($trimmed)) {
+            return false;
+        }
+
+        $query = RentalPayment::query()
+            ->where('or_number', $trimmed)
+            ->where('status', '!=', 'voided');
+
+        if ($excludePaymentId !== null) {
+            $query->where('payment_id', '!=', $excludePaymentId);
+        }
+
+        return $query->exists();
+    }
 }

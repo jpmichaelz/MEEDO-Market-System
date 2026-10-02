@@ -28,7 +28,10 @@ export interface ConflictGroup {
 
 interface StallConflictSectionProps {
     conflictGroups: ConflictGroup[];
-    onSelectWinnerToApprove: (application: RentalApplication) => void;
+    onSelectWinnerToApprove: (
+        application: RentalApplication,
+        notes?: string,
+    ) => void;
     onViewApplication?: (application: RentalApplication) => void;
 }
 
@@ -46,6 +49,9 @@ export function StallConflictSection({
     );
     const [isRaffleModalOpen, setIsRaffleModalOpen] = useState(false);
     const [isManualMode, setIsManualMode] = useState(false);
+    const [overrideJustification, setOverrideJustification] = useState<
+        string | null
+    >(null);
 
     // Warning dialog state for early manual raffle override
     const [isWarningModalOpen, setIsWarningModalOpen] = useState(false);
@@ -57,9 +63,14 @@ export function StallConflictSection({
         return null;
     }
 
-    const openRaffleModalDirectly = (group: ConflictGroup, manual: boolean) => {
+    const openRaffleModalDirectly = (
+        group: ConflictGroup,
+        manual: boolean,
+        justification?: string,
+    ) => {
         setSelectedGroup(group);
         setIsManualMode(manual);
+        setOverrideJustification(justification || null);
         setIsRaffleModalOpen(true);
     };
 
@@ -438,6 +449,7 @@ export function StallConflictSection({
                     applications={selectedGroup.applications}
                     onConfirmWinner={onSelectWinnerToApprove}
                     defaultManualMode={isManualMode}
+                    overrideJustification={overrideJustification}
                 />
             )}
 
@@ -451,8 +463,8 @@ export function StallConflictSection({
                         pendingGroup.applications[0]?.scheduled_raffle_at ||
                         null
                     }
-                    onConfirmProceed={() => {
-                        openRaffleModalDirectly(pendingGroup, true);
+                    onConfirmProceed={(reason) => {
+                        openRaffleModalDirectly(pendingGroup, true, reason);
                     }}
                 />
             )}

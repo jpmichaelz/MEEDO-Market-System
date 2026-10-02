@@ -1,4 +1,4 @@
-import type { RentalApplicationData, SubmissionData } from '../types';
+import type { RentalApplicationData, Stall, SubmissionData } from '../types';
 
 export const createInitialFormData = (
     vendorData?: RentalApplicationData,
@@ -20,6 +20,7 @@ export const createInitialFormData = (
         annualGrossIncome: vendorData?.annualGrossIncome || '',
         contact_number: vendorData?.contact_number || '',
         selectedStall: '', // Always start with no selection to prevent auto-selection
+        selectedStalls: [],
         hasInteractedWithMap: false,
         isConfirmed: 'false',
     };
@@ -28,13 +29,11 @@ export const createInitialFormData = (
 export const getInitialStep = (): number => {
     const savedStep = localStorage.getItem('rental_form_step');
     const savedData = localStorage.getItem('rental_form_data');
-
+    
     // Only restore the saved step if there's actual form data to restore
-    // This prevents jumping to step 4 when starting a new application
     if (savedStep && savedData) {
         const step = parseInt(savedStep, 10);
-        // Don't restore step 4 (processing/submit) as it should only be reached via explicit submission
-        return step === 4 ? 1 : step;
+        return step > 2 ? 1 : step;
     }
     return 1;
 };
@@ -45,76 +44,68 @@ export const saveFormProgress = (
     isSubmitted: boolean,
 ): void => {
     if (!isSubmitted) {
-        // Don't save step 4 to localStorage as it should only be reached via explicit submission
-        // This prevents the step from being restored incorrectly in new sessions
-        const stepToSave = step === 4 ? 3 : step;
+        const stepToSave = step > 2 ? 2 : step;
         localStorage.setItem('rental_form_step', stepToSave.toString());
         localStorage.setItem('rental_form_data', JSON.stringify(data));
     } else {
-        // Clear localStorage when form is submitted to prevent step persistence
         localStorage.removeItem('rental_form_step');
         localStorage.removeItem('rental_form_data');
     }
+};
+
+export const validateStepWithErrors = (
+    step: number,
+    formData: RentalApplicationData,
+): { isValid: boolean; errors: Record<string, string> } => {
+    const errors: Record<string, string> = {};
+
+    // Step 1: Stall Selection on Interactive Map
+    if (step === 1) {
+        const hasSelection =
+            (formData.selectedStalls && formData.selectedStalls.length > 0) ||
+            Boolean(formData.selectedStall?.trim());
+        if (!hasSelection) {
+            errors.selectedStall =
+                'Please select at least one available stall on the map to proceed.';
+        }
+    } else if (step === 2) {
+        // Step 2: Confirmation & Applicant Information
+        if (!formData.name?.trim()) {
+            errors.name = 'Full name is required';
+        }
+        if (!formData.contact_number?.trim()) {
+            errors.contact_number = 'Contact number is required';
+        } else {
+            const cleanedContact = formData.contact_number.replace(/\D/g, '');
+            if (cleanedContact.length < 10 || cleanedContact.length > 13) {
+                errors.contact_number = 'Please enter a valid contact number (e.g. 09XXXXXXXXX)';
+            }
+        }
+    }
+
+    return {
+        isValid: Object.keys(errors).length === 0,
+        errors,
+    };
 };
 
 export const validateStep = (
     step: number,
     formData: RentalApplicationData,
 ): boolean => {
-    if (step === 1) {
-        // Validation for Step 1: Personal Information
-        const hasName = !!formData.name?.trim();
-        const hasAddress = !!formData.address?.trim();
-        const hasBirthdate = !!formData.birthdate?.trim();
-        const hasSex =
-            !!formData.sex?.trim() &&
-            ['male', 'female'].includes(formData.sex.toLowerCase());
-        const hasResidence = !!formData.residence?.trim();
-        const hasCivilStatus = !!formData.civilStatus?.trim();
-        const hasOccupation = !!formData.occupation?.trim();
-        const hasContact = !!formData.contact_number?.trim();
-
-        // Income validation: check if it's one of the options OR a numeric string
-        const incomeValue = formData.annualGrossIncome || '';
-        const isOption = ['below_200k', '200k_400k', 'above_400k'].includes(
-            incomeValue,
-        );
-        const isNumeric =
-            incomeValue.trim() !== '' &&
-            !isNaN(Number(incomeValue.replace(/[^0-9.]/g, '')));
-        const hasIncome = isOption || isNumeric;
-
-        return !!(
-            hasName &&
-            hasAddress &&
-            hasBirthdate &&
-            hasSex &&
-            hasResidence &&
-            hasCivilStatus &&
-            hasOccupation &&
-            hasIncome &&
-            hasContact &&
-            formData.isConfirmed === 'true'
-        );
-    }
-    if (step === 2) {
-        const isValid = !!(
-            formData.selectedStall?.trim() && formData.hasInteractedWithMap
-        );
-        console.log('Step 2 validation:', {
-            selectedStall: formData.selectedStall,
-            hasInteractedWithMap: formData.hasInteractedWithMap,
-            selectedStallTrimmed: formData.selectedStall?.trim(),
-            isValid,
-        });
-        return isValid;
-    }
-    return true;
+    return validateStepWithErrors(step, formData).isValid;
 };
 
 export const prepareSubmissionData = (
     formData: RentalApplicationData,
 ): SubmissionData => {
+    const selectedStallsList =
+        formData.selectedStalls && formData.selectedStalls.length > 0
+            ? formData.selectedStalls
+            : formData.selectedStall?.trim()
+              ? [formData.selectedStall.trim()]
+              : [];
+
     return {
         name: formData.name?.trim() || '',
         address: formData.address?.trim() || '',
@@ -144,7 +135,8 @@ export const prepareSubmissionData = (
             }
         })(),
         contact_number: formData.contact_number?.trim() || '',
-        selectedStall: formData.selectedStall?.trim() || '',
+        selectedStall: selectedStallsList[0] || formData.selectedStall?.trim() || '',
+        selectedStalls: selectedStallsList,
     };
 };
 
@@ -166,7 +158,52 @@ export const resetFormData = (
         annualGrossIncome: vendorData?.annualGrossIncome || '',
         contact_number: vendorData?.contact_number || '',
         selectedStall: '', // Always clear selection on reset
+        selectedStalls: [],
         hasInteractedWithMap: false,
         isConfirmed: 'false',
     };
+};
+
+export const isStallInList = (
+    stall: Stall | undefined,
+    cellId: string,
+    list: string[] | undefined,
+): boolean => {
+    if (!list || list.length === 0) return false;
+    const clean = (val?: string | number | null) =>
+        String(val ?? '').trim().toLowerCase();
+    const cellIdClean = clean(cellId);
+
+    return list.some((item) => {
+        const itemClean = clean(item);
+        if (!itemClean) return false;
+
+        if (itemClean === cellIdClean) return true;
+
+        if (stall) {
+            const stallNumClean = clean(stall.stall_number);
+            const svgCellClean = clean(stall.svg_cell_id);
+            const idClean = clean(stall.id);
+
+            if (itemClean === stallNumClean) return true;
+            if (itemClean === svgCellClean) return true;
+            if (itemClean === idClean) return true;
+
+            const unformat = (s: string) => s.replace(/[^a-z0-9]/g, '');
+            if (unformat(itemClean) && unformat(itemClean) === unformat(stallNumClean)) return true;
+            if (unformat(itemClean) && unformat(itemClean) === unformat(svgCellClean)) return true;
+
+            const extractDigits = (s: string) => {
+                const m = s.match(/\d+/g);
+                return m ? m[m.length - 1] : '';
+            };
+            const itemDigits = extractDigits(itemClean);
+            const stallDigits = extractDigits(stallNumClean);
+            if (itemDigits && stallDigits && itemDigits === stallDigits && /^\d+$/.test(itemClean)) {
+                return true;
+            }
+        }
+
+        return false;
+    });
 };

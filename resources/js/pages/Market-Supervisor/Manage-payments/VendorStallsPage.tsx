@@ -74,7 +74,6 @@ function VendorStallsPage() {
 
     const filteredStalls = useMemo(() => {
         return (active_stalls || []).filter((stall) => {
-            // Stall search filter
             const matchesSearch =
                 !stallSearch ||
                 stall.stall.stall_number
@@ -90,7 +89,6 @@ function VendorStallsPage() {
                     .includes(stallSearch.toLowerCase()) ??
                     false);
 
-            // Status filter
             const normalizedStallStatus = normalizePaymentStatus(
                 stall.payment_status,
             );
@@ -106,7 +104,7 @@ function VendorStallsPage() {
         const config = ratingConfig[rating] || ratingConfig.neutral;
         return (
             <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${config.bg} ${config.text} shadow-2xs`}
+                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${config.bg} ${config.text} shadow-2xs`}
             >
                 <span className={`h-1.5 w-1.5 rounded-full ${config.dot}`} />
                 <span>{config.label}</span>
@@ -121,50 +119,52 @@ function VendorStallsPage() {
     return (
         <>
             <Head title={`Active Stalls - ${vendorFullName}`} />
-            <div className="p-1.5 sm:p-2 md:p-3 bg-slate-100/90 dark:bg-[#0b0f19] transition-colors duration-300 min-h-screen">
-                <div className="mx-auto max-w-[1600px] space-y-3 sm:space-y-4">
-                    {/* Top Navigation Bar */}
+            <div className="p-2 sm:p-3 md:p-4 bg-slate-100/90 dark:bg-[#0b0f19] transition-colors duration-300 min-h-screen">
+                <div className="mx-auto max-w-[1600px] space-y-3">
+                    {/* Back nav */}
                     <div className="flex items-center justify-between gap-2">
                         <Link
                             href="/market-supervisor/manage-payments"
-                            className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition-all shadow-2xs hover:shadow-xs"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-all shadow-sm hover:shadow cursor-pointer"
                         >
-                            <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-500 dark:text-slate-400 shrink-0" />
+                            <ArrowLeft className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                             <span>Back to All Vendors</span>
                         </Link>
                     </div>
 
-                    {/* Vendor Profile Header Card */}
-                    <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#161B26] p-4 sm:p-5 shadow-xs transition-colors duration-300">
-                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                            <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-                                <Avatar className="h-12 w-12 sm:h-14 sm:w-14 border border-slate-200 dark:border-slate-700 shrink-0">
+                    {/* Vendor Profile Header — compact with gradient stripe */}
+                    <div className="rounded-xl overflow-hidden border border-slate-200/90 dark:border-slate-800 shadow-md dark:shadow-[0_4px_20px_rgba(0,0,0,0.4)]">
+                        {/* Gradient top bar */}
+                        <div className="h-1.5 w-full bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-500" />
+
+                        <div className="bg-white dark:bg-[#161B26] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div className="flex items-center gap-3 min-w-0">
+                                <Avatar className="h-10 w-10 border-2 border-blue-200 dark:border-blue-800 shrink-0 shadow-sm">
                                     <AvatarFallback
-                                        className={`${avatarClass} text-base sm:text-lg font-bold`}
+                                        className={`${avatarClass} text-sm font-bold`}
                                     >
                                         {(vendor.first_name || 'V')[0]}
                                         {(vendor.last_name || 'N')[0]}
                                     </AvatarFallback>
                                 </Avatar>
 
-                                <div className="space-y-1 min-w-0">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight truncate">
+                                <div className="min-w-0">
+                                    <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
+                                        <h1 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight truncate">
                                             {vendorFullName}
                                         </h1>
                                         {payerRatingBadge}
                                     </div>
-
-                                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                                    <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-slate-500 dark:text-slate-400">
                                         {vendor.email && (
                                             <span className="inline-flex items-center gap-1">
-                                                <Mail className="w-3.5 h-3.5 text-slate-400" />
+                                                <Mail className="w-3 h-3 text-slate-400" />
                                                 {vendor.email}
                                             </span>
                                         )}
                                         {vendor.contact_number && (
                                             <span className="inline-flex items-center gap-1">
-                                                <Phone className="w-3.5 h-3.5 text-slate-400" />
+                                                <Phone className="w-3 h-3 text-slate-400" />
                                                 {vendor.contact_number}
                                             </span>
                                         )}
@@ -172,9 +172,9 @@ function VendorStallsPage() {
                                 </div>
                             </div>
 
-                            <div className="flex items-center gap-2 self-start md:self-auto">
-                                <span className="px-3 py-1.5 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800/60 text-blue-700 dark:text-blue-300 rounded-xl text-xs font-bold shadow-2xs flex items-center gap-1.5">
-                                    <Store className="w-3.5 h-3.5" />
+                            <div className="shrink-0">
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800/60 text-blue-700 dark:text-blue-300 rounded-lg text-[11px] font-bold shadow-xs">
+                                    <Store className="w-3 h-3" />
                                     {active_stalls.length} Active Stall
                                     {active_stalls.length === 1 ? '' : 's'}
                                 </span>
@@ -183,32 +183,34 @@ function VendorStallsPage() {
                     </div>
 
                     {/* Active Stalls Container */}
-                    <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-gradient-to-b from-slate-50/80 via-white to-slate-50/80 dark:from-[#111827] dark:via-[#0e1422] dark:to-[#111827] shadow-xs dark:shadow-2xl overflow-hidden p-3 sm:p-4 transition-colors duration-300">
-                        <div className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 border border-blue-200 dark:border-blue-700/30 rounded-xl p-3 sm:p-4 mb-3 sm:mb-4">
-                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                                <div>
-                                    <h2 className="text-base sm:text-lg font-bold text-blue-900 dark:text-blue-100">
-                                        Select Stall to View Payment Ledger
-                                    </h2>
-                                    <p className="text-xs text-blue-700 dark:text-blue-300 mt-0.5">
-                                        Choose an active rented unit below to
-                                        inspect its billing schedule and payment
-                                        history records
-                                    </p>
-                                </div>
+                    <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#161B26] shadow-md dark:shadow-[0_4px_24px_rgba(0,0,0,0.45)] overflow-hidden">
+                        {/* Section header bar */}
+                        <div className="flex items-center gap-2.5 px-4 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 border-b border-blue-700/30">
+                            <div className="flex h-6 w-6 items-center justify-center rounded-md bg-white/15 backdrop-blur-sm border border-white/20 shrink-0">
+                                <Store className="w-3.5 h-3.5 text-white" />
+                            </div>
+                            <div>
+                                <h2 className="text-xs font-bold text-white leading-tight">
+                                    Select Stall to View Payment Ledger
+                                </h2>
+                                <p className="text-[10px] text-blue-200 leading-tight">
+                                    Click any stall card below to open its billing history
+                                </p>
                             </div>
                         </div>
 
-                        <VendorStallsTable
-                            active_stalls={active_stalls}
-                            filteredStalls={filteredStalls}
-                            stallSearch={stallSearch}
-                            setStallSearch={setStallSearch}
-                            statusFilter={statusFilter}
-                            setStatusFilter={setStatusFilter}
-                            statusOptions={statusOptions}
-                            onSelectStall={handleSelectStall}
-                        />
+                        <div className="p-3 sm:p-4">
+                            <VendorStallsTable
+                                active_stalls={active_stalls}
+                                filteredStalls={filteredStalls}
+                                stallSearch={stallSearch}
+                                setStallSearch={setStallSearch}
+                                statusFilter={statusFilter}
+                                setStatusFilter={setStatusFilter}
+                                statusOptions={statusOptions}
+                                onSelectStall={handleSelectStall}
+                            />
+                        </div>
                     </div>
                 </div>
             </div>

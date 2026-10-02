@@ -88,7 +88,7 @@ export function MobileActionSheet({
         <Sheet open={open} onOpenChange={onOpenChange}>
             <SheetContent
                 side="bottom"
-                className="p-0 max-h-[85vh] rounded-t-3xl border-t border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-[0_-10px_35px_rgba(0,0,0,0.15)] dark:shadow-[0_-10px_40px_rgba(0,0,0,0.6)] flex flex-col focus:outline-hidden pb-[env(safe-area-inset-bottom,16px)]"
+                className="p-0 max-h-[85vh] rounded-t-3xl border-t border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-2xl flex flex-col focus:outline-hidden pb-[env(safe-area-inset-bottom,16px)]"
             >
                 {/* Visual Tactile Pull Bar */}
                 <div className="pt-3 pb-1 flex justify-center shrink-0">
@@ -110,7 +110,7 @@ export function MobileActionSheet({
                 </SheetHeader>
 
                 {/* Scrollable Body */}
-                <div className="px-4 py-3 overflow-y-auto overscroll-contain flex-1 space-y-4">
+                <div className="px-4 py-3 overflow-y-auto overscroll-contain touch-pan-y flex-1 space-y-4">
                     {/* User Profile Card */}
                     <div className="p-3.5 rounded-2xl bg-gradient-to-br from-blue-50/80 via-indigo-50/40 to-slate-50/50 dark:from-blue-950/40 dark:via-indigo-950/30 dark:to-slate-900/40 border border-blue-200/70 dark:border-blue-900/50 shadow-xs flex items-center gap-3">
                         <div className="relative shrink-0">
@@ -307,7 +307,7 @@ export function MobileActionSheet({
                         method="post"
                         as="button"
                         onClick={handleLinkClick}
-                        className="w-full flex items-center justify-center gap-2 p-3 rounded-2xl bg-red-500/10 dark:bg-red-950/50 text-red-600 dark:text-red-400 border border-red-200/90 dark:border-red-900/60 text-xs font-bold hover:bg-red-500/15 dark:hover:bg-red-900/70 active:scale-98 transition-all min-h-[44px] cursor-pointer shadow-xs"
+                        className="w-full flex items-center justify-center gap-2 p-3 rounded-2xl bg-red-500/10 dark:bg-red-950/50 text-red-600 dark:text-red-400 border border-red-200/90 dark:border-red-900/60 text-xs font-bold hover:bg-red-500/15 dark:hover:bg-red-900/70 active:scale-98 transition-colors min-h-[44px] cursor-pointer shadow-xs"
                     >
                         <LogOut className="size-4 stroke-[2.25]" />
                         Log Out
