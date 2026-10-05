@@ -39,7 +39,9 @@ function PaymentTransactionIndex() {
 
     // In-Terminal Quick Scan state
     const [isQuickScanOpen, setIsQuickScanOpen] = useState(false);
-    const [targetStallNumber, setTargetStallNumber] = useState<string | undefined>();
+    const [targetStallNumber, setTargetStallNumber] = useState<
+        string | undefined
+    >();
     const [targetRentalId, setTargetRentalId] = useState<number | undefined>();
     const [openPaymentTrigger, setOpenPaymentTrigger] = useState<number>(0);
 
@@ -157,7 +159,9 @@ function PaymentTransactionIndex() {
             setTargetStallNumber(targetStall || match.stallNumber);
             setTargetRentalId(targetRentalIdVal || Number(match.id));
             setOpenPaymentTrigger(Date.now());
-            toast.success(`Verified: ${match.vendorName} (Stall #${match.stallNumber || 'N/A'})`);
+            toast.success(
+                `Verified: ${match.vendorName} (Stall #${match.stallNumber || 'N/A'})`,
+            );
         } else {
             // If not found in loaded list, set filter search to the identifier so backend/filter shows it
             setFilters((prev) => ({
@@ -227,6 +231,13 @@ function PaymentTransactionIndex() {
             if (filters.paymentStatus === 'voided') {
                 return payment.isVoided === true || payment.status === 'voided';
             }
+            if (filters.paymentStatus === 'advance') {
+                return (
+                    payment.isAdvance === true ||
+                    payment.status === 'advance' ||
+                    payment.paymentTransactionType === 'advance_payment'
+                );
+            }
             return payment.status === filters.paymentStatus;
         }
         return true;
@@ -269,15 +280,16 @@ function PaymentTransactionIndex() {
             <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
                 {/* Main unified container – clearly elevated from background with depth */}
                 <div className="rounded-xl border border-slate-200/80 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-sm dark:shadow-xl overflow-hidden transition-colors duration-300">
-                    {/* Full-width header inside container */}
-                    <div className="bg-gradient-to-r from-blue-50/90 via-blue-50 to-indigo-50/80 dark:from-blue-950/40 dark:via-blue-900/20 dark:to-indigo-950/30 border border-blue-200/80 dark:border-blue-800/40 rounded-xl p-3.5 sm:p-4 mb-3 sm:mb-4 shadow-xs">
+                    {/* Seamless header bar */}
+                    <div className="border-b border-blue-500/20 dark:border-blue-400/20 bg-gradient-to-r from-blue-50/70 via-blue-50/40 to-indigo-50/60 dark:from-blue-950/40 dark:via-blue-900/10 dark:to-indigo-950/30 px-3.5 sm:px-4 py-3 sm:py-3.5 transition-colors duration-300">
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                             <div>
                                 <h1 className="text-lg sm:text-xl font-bold text-blue-900 dark:text-blue-100">
                                     Payment Transactions Terminal
                                 </h1>
                                 <p className="text-xs text-blue-700 dark:text-blue-300 mt-0.5">
-                                    Track, verify, and reconcile vendor payments with Accountable Form 51 issuance.
+                                    Track, verify, and reconcile vendor payments
+                                    with Accountable Form 51 issuance.
                                 </p>
                             </div>
                             <div className="flex flex-wrap items-center gap-2">
@@ -303,58 +315,79 @@ function PaymentTransactionIndex() {
                         </div>
                     </div>
 
-                    {/* Dedicated Client-side Terminal Tabs */}
-                    <div className="flex flex-wrap items-center gap-2 px-3 sm:px-4 pt-1 pb-3 mb-3 border-b border-slate-200 dark:border-slate-800">
-                        <button
-                            type="button"
-                            onClick={() => setActiveTab('rentals')}
-                            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                                activeTab === 'rentals'
-                                    ? 'bg-blue-600 text-white shadow-xs'
-                                    : 'bg-slate-100 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
-                            }`}
-                        >
-                            <Receipt className="w-3.5 h-3.5" />
-                            <span>Monthly Rent Collections</span>
-                            <span
-                                className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
+                    {/* Dedicated Client-side Terminal Tabs Bar */}
+                    <div className="bg-slate-50/60 dark:bg-[#121620]/60 px-3 sm:px-4 py-2 sm:py-2.5 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 transition-colors">
+                        {/* Segmented Control Pills */}
+                        <div className="grid grid-cols-2 sm:flex items-center p-1 bg-slate-200/70 dark:bg-slate-900/90 rounded-xl border border-slate-300/60 dark:border-slate-800 gap-1 w-full sm:w-auto">
+                            <button
+                                type="button"
+                                onClick={() => setActiveTab('rentals')}
+                                className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all duration-150 cursor-pointer ${
                                     activeTab === 'rentals'
-                                        ? 'bg-white/20 text-white'
-                                        : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
+                                        ? 'bg-blue-600 text-white shadow-xs'
+                                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-800/50'
                                 }`}
                             >
-                                {monthlyRentalsCount}
-                            </span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() => setActiveTab('deposits')}
-                            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                                activeTab === 'deposits'
-                                    ? 'bg-amber-600 text-white shadow-xs'
-                                    : 'bg-slate-100 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
-                            }`}
-                        >
-                            <Shield className="w-3.5 h-3.5" />
-                            <span>Pending Security Deposits</span>
-                            {pendingDepositsCount > 0 && (
+                                <Receipt className="w-3.5 h-3.5 shrink-0" />
+                                <span className="sm:hidden truncate">Monthly Rent</span>
+                                <span className="hidden sm:inline">Monthly Rent Collections</span>
                                 <span
-                                    className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
-                                        activeTab === 'deposits'
-                                            ? 'bg-white text-amber-800'
-                                            : 'bg-amber-600 text-white animate-pulse'
+                                    className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold shrink-0 ${
+                                        activeTab === 'rentals'
+                                            ? 'bg-white/20 text-white'
+                                            : 'bg-slate-300/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                                     }`}
                                 >
-                                    {pendingDepositsCount}
+                                    {monthlyRentalsCount}
                                 </span>
-                            )}
-                        </button>
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={() => setActiveTab('deposits')}
+                                className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all duration-150 cursor-pointer ${
+                                    activeTab === 'deposits'
+                                        ? 'bg-amber-600 text-white shadow-xs'
+                                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-800/50'
+                                }`}
+                            >
+                                <Shield className="w-3.5 h-3.5 shrink-0" />
+                                <span className="sm:hidden truncate">Deposits</span>
+                                <span className="hidden sm:inline">Pending Security Deposits</span>
+                                {pendingDepositsCount > 0 && (
+                                    <span
+                                        className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold shrink-0 ${
+                                            activeTab === 'deposits'
+                                                ? 'bg-white text-amber-800'
+                                                : 'bg-amber-600 text-white animate-pulse'
+                                        }`}
+                                    >
+                                        {pendingDepositsCount}
+                                    </span>
+                                )}
+                            </button>
+                        </div>
+
+                        {/* Summary indicator on medium/large screens */}
+                        <div className="hidden md:flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium">
+                            <span
+                                className={`w-2 h-2 rounded-full ${
+                                    activeTab === 'rentals'
+                                        ? 'bg-blue-500'
+                                        : 'bg-amber-500'
+                                }`}
+                            />
+                            <span>
+                                {activeTab === 'rentals'
+                                    ? `${monthlyRentalsCount} monthly rental records`
+                                    : `${pendingDepositsCount} pending security deposit records`}
+                            </span>
+                        </div>
                     </div>
 
                     {/* Action Required Banner for Pending Security Deposits */}
                     {pendingDepositsCount > 0 && activeTab === 'rentals' && (
-                        <div className="mb-3 sm:mb-4 mx-3 sm:mx-4 rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50/80 dark:bg-amber-950/30 p-2.5 sm:p-3 shadow-2xs transition-all duration-200">
+                        <div className="my-2.5 mx-3 sm:mx-4 rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50/80 dark:bg-amber-950/30 p-2.5 sm:p-3 shadow-2xs transition-all duration-200">
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                                 <div className="flex items-center gap-2.5 min-w-0">
                                     <div className="p-1.5 sm:p-2 rounded-lg bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30 shrink-0">
@@ -392,13 +425,13 @@ function PaymentTransactionIndex() {
                         </div>
                     )}
 
-                    <div className="px-3 sm:px-4">
-                        <PaymentTransactionFilter
-                            filters={filters}
-                            onFilterChange={updateFilter}
-                        />
+                    <PaymentTransactionFilter
+                        filters={filters}
+                        onFilterChange={updateFilter}
+                    />
 
-                        {/* Payment Transactions Table */}
+                    {/* Payment Transactions List & Table */}
+                    <div className="px-3 sm:px-4 pb-4">
                         <PaymentTransactionList
                             payments={sortedPayments}
                             activeTab={activeTab}
@@ -407,8 +440,12 @@ function PaymentTransactionIndex() {
                                     ? Number(recordedPaymentId)
                                     : undefined
                             }
-                            onOptimisticPaymentRecorded={handleOptimisticPayment}
-                            autoOpenFirstOnLoad={true}
+                            onOptimisticPaymentRecorded={
+                                handleOptimisticPayment
+                            }
+                            autoOpenFirstOnLoad={Boolean(
+                                targetRentalId || targetStallNumber,
+                            )}
                             targetStallNumber={targetStallNumber}
                             targetRentalId={targetRentalId}
                             openPaymentTrigger={openPaymentTrigger}

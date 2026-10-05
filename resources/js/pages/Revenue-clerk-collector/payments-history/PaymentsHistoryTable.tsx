@@ -242,7 +242,7 @@ export default function PaymentsHistoryTable({
                 onSelectVendor={handleViewVendorStalls}
                 top3Ids={top3Ids}
             />
-            <div className="hidden lg:block bg-blue-50/70 dark:bg-blue-900/20 p-2 sm:p-2.5 md:p-3 overflow-x-auto bg-white">
+            <div className="hidden lg:block overflow-x-auto">
                 <DataTable
                     columns={columns}
                     data={vendors}

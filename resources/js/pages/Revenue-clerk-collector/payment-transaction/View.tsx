@@ -15,6 +15,7 @@ import {
     Store,
     Trash2,
     User,
+    X,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -250,69 +251,70 @@ export default function ViewModal({
     return (
         <Dialog open={isOpen} onOpenChange={resetOnClose}>
             <DialogContent
-                className="
-                    !p-0 overflow-hidden border-none shadow-2xl flex flex-col
-                    bg-slate-50 dark:bg-[#0B0D14]
-
-                    /* Mobile — full screen */
-                    !w-screen !max-w-none !h-[100dvh] !rounded-none !translate-x-0 !translate-y-0 !top-0 !left-0
-
-                    /* sm+ — slide up centered dialog */
-                    sm:!w-[92vw] sm:!max-w-[760px] sm:!h-[90vh] sm:!rounded-2xl sm:!top-1/2 sm:!left-1/2 sm:!-translate-x-1/2 sm:!-translate-y-1/2
-                "
+                showCloseButton={false}
+                className="w-[calc(100vw-1.25rem)] max-h-[92vh] sm:max-h-[90vh] sm:max-w-2xl lg:max-w-3xl overflow-hidden bg-slate-50 dark:bg-[#0B0D14] p-0 gap-0 rounded-2xl flex flex-col border border-gray-200/80 dark:border-gray-800 shadow-2xl"
             >
                 {/* ── Header ── */}
-                <DialogHeader className="relative overflow-hidden shrink-0 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-emerald-400/30 dark:border-emerald-800/50 bg-linear-to-r from-emerald-500 via-emerald-600 to-teal-600">
-                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.18),transparent_35%)]" />
-                    <div className="absolute -top-10 right-0 h-32 w-32 rounded-full bg-white/10 blur-3xl" />
-                    <div className="absolute bottom-0 left-10 h-20 w-20 rounded-full bg-teal-300/10 blur-2xl" />
-
-                    <div className="relative flex items-center justify-between gap-3">
-                        {/* Left — Avatar + Name + Status */}
+                <DialogHeader className="relative overflow-hidden shrink-0 px-4 sm:px-5 py-3 border-b border-emerald-400/30 dark:border-emerald-800/50 bg-gradient-to-r from-emerald-600 via-emerald-600 to-teal-700 text-white">
+                    <div className="relative flex items-center justify-between gap-2">
+                        {/* Avatar + Title & Stall Info */}
                         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                            <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-xs shrink-0">
-                                <span className="text-xs sm:text-sm font-bold text-white">
-                                    {initials || '?'}
-                                </span>
+                            <div className="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-xs shrink-0 font-bold text-xs text-white">
+                                {initials || '?'}
                             </div>
 
-                            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2.5 min-w-0">
-                                <DialogTitle className="text-sm sm:text-base font-semibold text-white truncate leading-tight">
-                                    {fullName || 'Payment Details'}
-                                </DialogTitle>
-                                <div className="shrink-0">
-                                    <StatusPill
-                                        status={status}
-                                        isPendingSecurityDeposit={
-                                            payment?.isPendingSecurityDeposit
-                                        }
-                                    />
+                            <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-2">
+                                    <DialogTitle className="text-xs sm:text-sm font-bold text-white leading-tight truncate">
+                                        {fullName || 'Payment Details'}
+                                    </DialogTitle>
+                                    <span className="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/20 text-white uppercase tracking-wider">
+                                        Stall {payment?.stallNumber || 'N/A'}
+                                    </span>
+                                </div>
+                                <div className="flex items-center gap-1.5 text-[11px] text-emerald-100 font-medium truncate mt-0.5">
+                                    <span className="truncate opacity-90">
+                                        {payment?.locationLabel || payment?.establishment || 'Public Market'}
+                                    </span>
                                 </div>
                             </div>
                         </div>
 
-                        {/* Navigation Tabs */}
-                        <div className="flex items-center gap-1 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 p-1 shrink-0">
+                        {/* Close button */}
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            className="p-1 rounded-lg text-white/80 hover:text-white hover:bg-white/20 transition-colors cursor-pointer shrink-0"
+                            title="Close"
+                            aria-label="Close dialog"
+                        >
+                            <X className="w-4 h-4" />
+                        </button>
+                    </div>
+
+                    {/* Navigation Tabs & Status Bar */}
+                    <div className="flex items-center justify-between gap-2 pt-2.5 mt-2 border-t border-white/15">
+                        <div className="flex items-center gap-1 rounded-lg bg-black/20 p-0.5">
                             {[
                                 {
                                     key: 'overview' as const,
                                     label: 'Overview',
-                                    icon: <CreditCard size={12} />,
+                                    icon: <CreditCard className="w-3.5 h-3.5" />,
                                 },
                                 {
                                     key: 'rental' as const,
                                     label: 'Rental Info',
-                                    icon: <Store size={12} />,
+                                    icon: <Store className="w-3.5 h-3.5" />,
                                 },
                             ].map((tab) => (
                                 <button
                                     key={tab.key}
                                     type="button"
                                     onClick={() => setActiveTab(tab.key)}
-                                    className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-lg text-xs font-medium transition-all duration-200 ${
+                                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition-all duration-150 cursor-pointer ${
                                         activeTab === tab.key
-                                            ? 'bg-white text-emerald-800 shadow-xs'
-                                            : 'text-emerald-100 hover:bg-white/10 hover:text-white'
+                                            ? 'bg-white text-emerald-900 shadow-xs'
+                                            : 'text-white/80 hover:text-white hover:bg-white/10'
                                     }`}
                                 >
                                     {tab.icon}
@@ -320,6 +322,11 @@ export default function ViewModal({
                                 </button>
                             ))}
                         </div>
+
+                        <StatusPill
+                            status={status}
+                            isPendingSecurityDeposit={payment?.isPendingSecurityDeposit}
+                        />
                     </div>
                 </DialogHeader>
 
@@ -705,9 +712,9 @@ export default function ViewModal({
                 </div>
 
                 {/* ── Footer ── */}
-                <div className="shrink-0 px-4 sm:px-6 py-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B0D14]">
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <div className="flex items-center gap-2">
+                <div className="shrink-0 px-3.5 sm:px-5 py-2.5 sm:py-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11141F]">
+                    <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 sm:gap-2 flex-1 sm:flex-none min-w-0">
                             {payment?.id && (payment?.orNumber || payment?.status === 'completed' || payment?.status === 'partial' || payment?.status === 'advance') && !payment?.isPendingSecurityDeposit ? (
                                 <Button
                                     variant="outline"
@@ -718,10 +725,11 @@ export default function ViewModal({
                                             '_blank',
                                         )
                                     }
-                                    className="rounded-lg h-9 px-3.5 text-xs font-semibold border-emerald-300 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 cursor-pointer"
+                                    className="rounded-xl h-9 px-3 text-xs font-semibold border-emerald-300 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 cursor-pointer shrink-0"
                                 >
-                                    <Receipt className="w-3.5 h-3.5 mr-1.5" />
-                                    Official Receipt (PDF)
+                                    <Receipt className="w-3.5 h-3.5 sm:mr-1.5" />
+                                    <span className="hidden sm:inline">Official Receipt (PDF)</span>
+                                    <span className="sm:hidden">OR PDF</span>
                                 </Button>
                             ) : null}
 
@@ -730,10 +738,11 @@ export default function ViewModal({
                                     variant="outline"
                                     size="sm"
                                     onClick={() => setVoidModalOpen(true)}
-                                    className="rounded-lg h-9 px-3.5 text-xs font-semibold border-rose-200 text-rose-700 bg-rose-50 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-900/50 cursor-pointer"
+                                    className="rounded-xl h-9 px-3 text-xs font-semibold border-rose-200 text-rose-700 bg-rose-50 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-900/50 cursor-pointer shrink-0"
                                 >
-                                    <Trash2 className="w-3.5 h-3.5 mr-1.5 text-rose-600" />
-                                    Void / Cancel Payment
+                                    <Trash2 className="w-3.5 h-3.5 sm:mr-1.5 text-rose-600" />
+                                    <span className="hidden sm:inline">Void Payment</span>
+                                    <span className="sm:hidden">Void</span>
                                 </Button>
                             )}
                         </div>
@@ -742,7 +751,7 @@ export default function ViewModal({
                             variant="outline"
                             size="sm"
                             onClick={onClose}
-                            className="rounded-lg h-9 px-5 text-xs font-semibold"
+                            className="rounded-xl h-9 px-4 text-xs font-semibold shrink-0 cursor-pointer"
                         >
                             Close
                         </Button>

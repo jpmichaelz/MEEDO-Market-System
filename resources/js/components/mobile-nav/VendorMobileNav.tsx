@@ -7,9 +7,7 @@ import {
     History,
     LayoutGrid,
     Menu,
-    PhilippinePeso,
     Receipt,
-    Sparkles,
     Store,
     Wrench,
 } from 'lucide-react';
@@ -102,7 +100,7 @@ export default function VendorMobileNav() {
               type: 'dropdown';
               label: string;
               fullLabel: string;
-              icon: typeof PhilippinePeso;
+              icon: typeof Receipt;
               active: boolean;
               badge?: number;
               badgeVariant?: 'warning' | 'urgent';
@@ -118,15 +116,15 @@ export default function VendorMobileNav() {
           };
 
     // 5 Vendor Tabs:
-    // 1. Dashboard -> /vendor/dashboard
-    // 2. My Stall -> /vendor/mystall
-    // 3. Rental App -> /vendor/rental-application
-    // 4. Payments -> Dropdown Menu (Bills & Invoices, Payment History)
-    // 5. Menu -> Mobile Action Sheet (Maintenance Tickets, Help, Profile, Dark Mode, Logout)
+    // 1. Home -> /vendor/dashboard
+    // 2. Stall -> /vendor/mystall
+    // 3. Rent -> /vendor/rental-application
+    // 4. Bills -> Dropdown Menu (Bills & Invoices, Payment History)
+    // 5. More -> Mobile Action Sheet (Maintenance Tickets, Help, Profile, Dark Mode, Logout)
     const navTabs: NavTabItem[] = [
         {
             type: 'link',
-            label: 'Dashboard',
+            label: 'Home',
             fullLabel: 'Dashboard',
             href: '/vendor/dashboard',
             icon: LayoutGrid,
@@ -136,7 +134,7 @@ export default function VendorMobileNav() {
         },
         {
             type: 'link',
-            label: 'My Stall',
+            label: 'Stall',
             fullLabel: 'My Stall',
             href: '/vendor/mystall',
             icon: Store,
@@ -146,7 +144,7 @@ export default function VendorMobileNav() {
         },
         {
             type: 'link',
-            label: 'Rental App',
+            label: 'Rent',
             fullLabel: 'Rental Application',
             href: rentalApplication.index().url,
             icon: FileCheck,
@@ -154,14 +152,14 @@ export default function VendorMobileNav() {
         },
         {
             type: 'dropdown',
-            label: 'Payments',
+            label: 'Bills',
             fullLabel: 'Billing & History',
-            icon: PhilippinePeso,
+            icon: Receipt,
             active: isPaymentsActive,
         },
         {
             type: 'menu',
-            label: 'Menu',
+            label: 'More',
             fullLabel: 'Vendor Operations & Account',
             icon: Menu,
             badge: ticketBadgeCount,
@@ -174,14 +172,15 @@ export default function VendorMobileNav() {
 
     return (
         <>
+            {/* Floating Island Dock (Option 1: Modern App Navigation with Safe-Area clearance) */}
             <nav
                 aria-label="Vendor Mobile Navigation"
-                className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-slate-950 border-t border-slate-200/90 dark:border-slate-800/90 pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-8px_25px_rgba(0,0,0,0.06)] dark:shadow-[0_-8px_30px_rgba(0,0,0,0.45)] pointer-events-auto transition-colors duration-200"
+                className="md:hidden fixed bottom-[calc(0.85rem+env(safe-area-inset-bottom,0px))] inset-x-3 sm:inset-x-6 max-w-md mx-auto z-40 pointer-events-none transition-all duration-300"
             >
                 <div
-                    className={`grid ${
+                    className={`pointer-events-auto grid ${
                         visibleTabs.length === 5 ? 'grid-cols-5' : 'grid-cols-2'
-                    } h-14 max-w-md mx-auto px-1 items-stretch`}
+                    } p-1.5 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800/90 shadow-[0_12px_36px_-6px_rgba(0,0,0,0.18)] dark:shadow-[0_16px_40px_-6px_rgba(0,0,0,0.65)] ring-1 ring-black/5 dark:ring-white/10 items-stretch gap-1`}
                 >
                     {visibleTabs.map((tab) => {
                         const Icon = tab.icon;
@@ -197,38 +196,35 @@ export default function VendorMobileNav() {
                                         <button
                                             type="button"
                                             title={tab.fullLabel}
-                                            className={`relative flex flex-col items-center justify-center min-h-[44px] min-w-0 py-1 transition-all select-none group cursor-pointer focus:outline-none ${
-                                                tab.active || isDropdownOpen
-                                                    ? 'text-blue-600 dark:text-blue-400 font-bold'
-                                                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 active:scale-95'
+                                            className={`relative flex flex-col items-center justify-center min-h-[46px] rounded-xl py-1 px-0.5 transition-all select-none group cursor-pointer focus:outline-none focus:ring-0 active:scale-95 ${
+                                                tab.active
+                                                    ? 'bg-blue-600 text-white font-black shadow-md shadow-blue-500/30'
+                                                    : 'text-slate-600 dark:text-slate-400'
                                             }`}
                                         >
-                                            {tab.active && (
-                                                <span className="absolute top-0 w-6 h-0.75 rounded-full bg-blue-600 dark:bg-blue-400 shadow-xs shadow-blue-500/50 transition-all duration-300" />
-                                            )}
-
-                                            <div
-                                                className={`relative p-1 rounded-xl transition-all duration-200 ${
-                                                    tab.active || isDropdownOpen
-                                                        ? 'bg-blue-50/90 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 ring-1 ring-blue-500/25 shadow-xs'
-                                                        : 'group-hover:bg-slate-100 dark:group-hover:bg-slate-800/50'
-                                                }`}
-                                            >
+                                            <div className="relative">
                                                 <Icon
-                                                    className={`size-4.5 sm:size-5 transition-transform duration-200 ${
-                                                        tab.active ||
-                                                        isDropdownOpen
-                                                            ? 'scale-105 stroke-[2.25]'
-                                                            : 'stroke-[1.75]'
+                                                    className={`size-5 sm:size-5.5 transition-transform duration-200 ${
+                                                        tab.active
+                                                            ? 'scale-105 stroke-[2.35]'
+                                                            : 'stroke-[2.1]'
                                                     }`}
                                                 />
                                             </div>
-                                            <span className="text-[9.5px] sm:text-[10px] tracking-tight truncate max-w-full leading-none mt-0.5 px-0.5 text-center flex items-center gap-0.5">
-                                                {tab.label}
+                                            <div className="relative flex items-center justify-center w-full mt-1">
+                                                <span
+                                                    className={`text-[10px] sm:text-[10.5px] tracking-tight leading-none text-center ${
+                                                        tab.active
+                                                            ? 'font-black text-white'
+                                                            : 'font-semibold'
+                                                    }`}
+                                                >
+                                                    {tab.label}
+                                                </span>
                                                 <ChevronUp
-                                                    className={`size-2.5 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`}
+                                                    className={`size-2.5 absolute -right-2.5 top-1/2 -translate-y-1/2 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`}
                                                 />
-                                            </span>
+                                            </div>
                                         </button>
                                     </DropdownMenuTrigger>
 
@@ -236,22 +232,17 @@ export default function VendorMobileNav() {
                                         side="top"
                                         align="center"
                                         sideOffset={12}
-                                        className="w-64 p-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-[0_16px_36px_-6px_rgba(0,0,0,0.18)] dark:shadow-[0_20px_40px_-6px_rgba(0,0,0,0.65)] space-y-1.5 animate-in fade-in-0 zoom-in-95 data-[side=top]:slide-in-from-bottom-2 duration-150 z-50 ring-1 ring-black/5 dark:ring-white/10"
+                                        className="w-72 p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-1.5 animate-in fade-in-0 zoom-in-95 data-[side=top]:slide-in-from-bottom-2 duration-150 z-50 ring-1 ring-black/5 dark:ring-white/10"
                                     >
-                                        {/* Top Micro-Header */}
-                                        <div className="px-2 pt-1 pb-1.5 flex items-center justify-between border-b border-slate-100 dark:border-slate-800">
-                                            <div className="flex items-center gap-1.5">
-                                                <Sparkles className="size-3 text-blue-500" />
-                                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                                    Billing & Records
-                                                </span>
-                                            </div>
-                                            <span className="text-[9.5px] font-medium text-slate-400 dark:text-slate-500">
-                                                Select view
+                                        {/* Clean Modal Header */}
+                                        <div className="px-2 pt-1 pb-2 flex items-center gap-2 border-b border-slate-100 dark:border-slate-800">
+                                            <span className="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400" />
+                                            <span className="text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                                                Billing & Payments
                                             </span>
                                         </div>
 
-                                        {/* Option 1: Bills & Payments */}
+                                        {/* Option 1: Bills & Invoices */}
                                         <DropdownMenuItem
                                             asChild
                                             className="p-0 focus:bg-transparent cursor-pointer"
@@ -262,39 +253,28 @@ export default function VendorMobileNav() {
                                                     currentUrl.startsWith(
                                                         '/vendor/billing',
                                                     )
-                                                        ? 'bg-blue-50/90 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800/80 text-blue-700 dark:text-blue-300 shadow-xs'
-                                                        : 'bg-slate-50/60 dark:bg-slate-800/40 border-slate-200/60 dark:border-slate-800/60 hover:bg-blue-50/50 dark:hover:bg-blue-950/40 hover:border-blue-200 dark:hover:border-blue-800/60 text-slate-800 dark:text-slate-100'
+                                                        ? 'bg-blue-50 dark:bg-blue-950/70 border-blue-400 dark:border-blue-700 text-blue-900 dark:text-blue-100 shadow-xs ring-1 ring-blue-500/20'
+                                                        : 'bg-slate-50/80 dark:bg-slate-800/50 border-slate-200/90 dark:border-slate-800/80 hover:bg-blue-50/50 dark:hover:bg-blue-950/40 hover:border-blue-200 dark:hover:border-blue-800 text-slate-800 dark:text-slate-100'
                                                 } active:scale-[0.98]`}
                                             >
-                                                <div className="flex items-center gap-2.5 min-w-0">
-                                                    <div
-                                                        className={`size-9 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${
-                                                            currentUrl.startsWith(
-                                                                '/vendor/billing',
-                                                            )
-                                                                ? 'bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-xs shadow-blue-500/40'
-                                                                : 'bg-blue-100 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 ring-1 ring-blue-500/20'
-                                                        }`}
-                                                    >
-                                                        <Receipt className="size-4.5" />
-                                                    </div>
+                                                <div className="flex items-center gap-3 min-w-0">
+                                                    <Receipt className="size-6 shrink-0 stroke-[2] text-blue-600 dark:text-blue-400" />
                                                     <div className="flex flex-col min-w-0 text-left">
-                                                        <span className="text-xs font-bold leading-tight truncate">
+                                                        <span className="text-xs font-bold leading-tight truncate text-slate-900 dark:text-white">
                                                             Bills & Invoices
                                                         </span>
                                                         <span className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight truncate mt-0.5">
-                                                            Active rent, dues &
-                                                            pay
+                                                            View dues & rental fees
                                                         </span>
                                                     </div>
                                                 </div>
                                                 <ChevronRight
-                                                    className={`size-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 ${
+                                                    className={`size-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 ${
                                                         currentUrl.startsWith(
                                                             '/vendor/billing',
                                                         )
                                                             ? 'text-blue-600 dark:text-blue-400'
-                                                            : 'text-slate-300 dark:text-slate-600 group-hover:text-blue-500'
+                                                            : 'text-slate-400 dark:text-slate-500 group-hover:text-blue-500'
                                                     }`}
                                                 />
                                             </Link>
@@ -313,39 +293,28 @@ export default function VendorMobileNav() {
                                                     currentUrl.startsWith(
                                                         '/vendor/payment-history',
                                                     )
-                                                        ? 'bg-emerald-50/90 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800/80 text-emerald-700 dark:text-emerald-300 shadow-xs'
-                                                        : 'bg-slate-50/60 dark:bg-slate-800/40 border-slate-200/60 dark:border-slate-800/60 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/40 hover:border-emerald-200 dark:hover:border-emerald-800/60 text-slate-800 dark:text-slate-100'
+                                                        ? 'bg-emerald-50 dark:bg-emerald-950/70 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-100 shadow-xs ring-1 ring-emerald-500/20'
+                                                        : 'bg-slate-50/80 dark:bg-slate-800/50 border-slate-200/90 dark:border-slate-800/80 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/40 hover:border-emerald-200 dark:hover:border-emerald-800 text-slate-800 dark:text-slate-100'
                                                 } active:scale-[0.98]`}
                                             >
-                                                <div className="flex items-center gap-2.5 min-w-0">
-                                                    <div
-                                                        className={`size-9 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${
-                                                            currentUrl.startsWith(
-                                                                '/vendor/payment-history',
-                                                            )
-                                                                ? 'bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-xs shadow-emerald-500/40'
-                                                                : 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/20'
-                                                        }`}
-                                                    >
-                                                        <History className="size-4.5" />
-                                                    </div>
+                                                <div className="flex items-center gap-3 min-w-0">
+                                                    <History className="size-6 shrink-0 stroke-[2] text-emerald-600 dark:text-emerald-400" />
                                                     <div className="flex flex-col min-w-0 text-left">
-                                                        <span className="text-xs font-bold leading-tight truncate">
+                                                        <span className="text-xs font-bold leading-tight truncate text-slate-900 dark:text-white">
                                                             Payment History
                                                         </span>
                                                         <span className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight truncate mt-0.5">
-                                                            Official receipts &
-                                                            ledger
+                                                            Official receipts & ledger
                                                         </span>
                                                     </div>
                                                 </div>
                                                 <ChevronRight
-                                                    className={`size-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 ${
+                                                    className={`size-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 ${
                                                         currentUrl.startsWith(
                                                             '/vendor/payment-history',
                                                         )
                                                             ? 'text-emerald-600 dark:text-emerald-400'
-                                                            : 'text-slate-300 dark:text-slate-600 group-hover:text-emerald-500'
+                                                            : 'text-slate-400 dark:text-slate-500 group-hover:text-emerald-500'
                                                     }`}
                                                 />
                                             </Link>
@@ -362,39 +331,41 @@ export default function VendorMobileNav() {
                                     type="button"
                                     onClick={() => setSheetOpen(true)}
                                     title={tab.fullLabel}
-                                    className={`relative flex flex-col items-center justify-center min-h-[44px] min-w-0 py-1 transition-colors select-none group cursor-pointer focus:outline-none ${
+                                    className={`relative flex flex-col items-center justify-center min-h-[46px] rounded-xl py-1 px-0.5 transition-colors select-none group cursor-pointer focus:outline-none ${
                                         tab.active || sheetOpen
-                                            ? 'text-blue-600 dark:text-blue-400 font-bold'
-                                            : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 active:scale-95'
+                                            ? 'bg-blue-600 text-white font-black shadow-md shadow-blue-500/30'
+                                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 active:scale-95'
                                     }`}
                                 >
-                                    {(tab.active || sheetOpen) && (
-                                        <span className="absolute top-0 w-6 h-0.75 rounded-full bg-blue-600 dark:bg-blue-400 shadow-xs shadow-blue-500/50 transition-all duration-300" />
-                                    )}
-
-                                    <div
-                                        className={`relative p-1 rounded-xl transition-all duration-200 ${
-                                            tab.active || sheetOpen
-                                                ? 'bg-blue-50/90 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 ring-1 ring-blue-500/25 shadow-xs'
-                                                : 'group-hover:bg-slate-100 dark:group-hover:bg-slate-800/50'
-                                        }`}
-                                    >
+                                    <div className="relative">
                                         <Icon
-                                            className={`size-4.5 sm:size-5 transition-transform duration-200 ${
+                                            className={`size-5 sm:size-5.5 transition-transform duration-200 ${
                                                 tab.active || sheetOpen
-                                                    ? 'scale-105 stroke-[2.25]'
-                                                    : 'stroke-[1.75]'
+                                                    ? 'scale-105 stroke-[2.35]'
+                                                    : 'stroke-[2.1]'
                                             }`}
                                         />
                                         {tab.badge && tab.badge > 0 ? (
-                                            <span className="absolute -top-1 -right-1 min-w-[14px] h-3.5 px-1 rounded-full text-[9px] font-extrabold flex items-center justify-center bg-amber-500 text-white ring-2 ring-white dark:ring-slate-950 shadow-xs">
+                                            <span
+                                                className={`absolute -top-1.5 -right-2.5 min-w-[15px] h-3.5 px-1 rounded-full text-[8.5px] font-black flex items-center justify-center ${
+                                                    tab.active || sheetOpen
+                                                        ? 'bg-white text-blue-700 ring-1 ring-blue-600 shadow-xs'
+                                                        : 'bg-amber-500 text-white ring-1 ring-white dark:ring-slate-900 shadow-xs'
+                                                }`}
+                                            >
                                                 {tab.badge > 9
                                                     ? '9+'
                                                     : tab.badge}
                                             </span>
                                         ) : null}
                                     </div>
-                                    <span className="text-[9.5px] sm:text-[10px] tracking-tight truncate max-w-full leading-none mt-0.5 px-0.5 text-center">
+                                    <span
+                                        className={`text-[10px] sm:text-[10.5px] tracking-tight truncate max-w-full leading-none mt-1 text-center ${
+                                            tab.active || sheetOpen
+                                                ? 'font-black text-white'
+                                                : 'font-semibold'
+                                        }`}
+                                    >
                                         {tab.label}
                                     </span>
                                 </button>
@@ -408,38 +379,39 @@ export default function VendorMobileNav() {
                                 title={tab.fullLabel}
                                 prefetch="hover"
                                 cacheFor="30s"
-                                className={`relative flex flex-col items-center justify-center min-h-[44px] min-w-0 py-1 transition-colors select-none group cursor-pointer ${
+                                className={`relative flex flex-col items-center justify-center min-h-[46px] rounded-xl py-1 px-0.5 transition-colors select-none group cursor-pointer ${
                                     tab.active
-                                        ? 'text-blue-600 dark:text-blue-400 font-bold'
-                                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 active:scale-95'
+                                        ? 'bg-blue-600 text-white font-black shadow-md shadow-blue-500/30'
+                                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 active:scale-95'
                                 }`}
                             >
-                                {/* Subtle Top Active Indicator Pill */}
-                                {tab.active && (
-                                    <span className="absolute top-0 w-6 h-0.75 rounded-full bg-blue-600 dark:bg-blue-400 shadow-xs shadow-blue-500/50 transition-all duration-300" />
-                                )}
-
-                                <div
-                                    className={`relative p-1 rounded-xl transition-all duration-200 ${
-                                        tab.active
-                                            ? 'bg-blue-50/90 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 ring-1 ring-blue-500/25 shadow-xs'
-                                            : 'group-hover:bg-slate-100 dark:group-hover:bg-slate-800/50'
-                                    }`}
-                                >
+                                <div className="relative">
                                     <Icon
-                                        className={`size-4.5 sm:size-5 transition-transform duration-200 ${
+                                        className={`size-5 sm:size-5.5 transition-transform duration-200 ${
                                             tab.active
-                                                ? 'scale-105 stroke-[2.25]'
-                                                : 'stroke-[1.75]'
+                                                ? 'scale-105 stroke-[2.35]'
+                                                : 'stroke-[2.1]'
                                         }`}
                                     />
                                     {tab.badge && tab.badge > 0 ? (
-                                        <span className="absolute -top-1 -right-1 min-w-[14px] h-3.5 px-1 rounded-full text-[9px] font-extrabold flex items-center justify-center bg-amber-500 text-white ring-2 ring-white dark:ring-slate-950 shadow-xs">
+                                        <span
+                                            className={`absolute -top-1.5 -right-2.5 min-w-[15px] h-3.5 px-1 rounded-full text-[8.5px] font-black flex items-center justify-center ${
+                                                tab.active
+                                                    ? 'bg-white text-blue-700 ring-1 ring-blue-600 shadow-xs'
+                                                    : 'bg-amber-500 text-white ring-1 ring-white dark:ring-slate-900 shadow-xs'
+                                            }`}
+                                        >
                                             {tab.badge > 9 ? '9+' : tab.badge}
                                         </span>
                                     ) : null}
                                 </div>
-                                <span className="text-[9.5px] sm:text-[10px] tracking-tight truncate max-w-full leading-none mt-0.5 px-0.5 text-center">
+                                <span
+                                    className={`text-[10px] sm:text-[10.5px] tracking-tight truncate max-w-full leading-none mt-1 text-center ${
+                                        tab.active
+                                            ? 'font-black text-white'
+                                            : 'font-semibold'
+                                    }`}
+                                >
                                     {tab.label}
                                 </span>
                             </Link>

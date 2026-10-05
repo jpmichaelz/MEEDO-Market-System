@@ -10,7 +10,7 @@ import {
     Users,
     Wrench,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import {
     ActionSheetSection,
@@ -38,6 +38,61 @@ export default function SupervisorMobileNav() {
     const pendingTerminations = navigationBadges['contractTerminations'] || 0;
     const pendingPayments = navigationBadges['paymentTransactions'] || 0;
 
+    // Secondary categories organized for Market Supervisor
+    const supervisorSections: ActionSheetSection[] = useMemo(
+        () => [
+            {
+                title: 'Maintenance & Facility',
+                items: [
+                    {
+                        label: 'Maintenance Tickets',
+                        href: '/market-supervisor/maintenance-tickets',
+                        icon: Wrench,
+                        badgeCount: pendingTickets,
+                        badgeVariant: 'warning',
+                        description: 'Stall repair requests, issues & assignment',
+                    },
+                ],
+            },
+            {
+                title: 'Tenancy & Enforcement',
+                items: [
+                    {
+                        label: 'Contract Terminations',
+                        href: '/market-supervisor/contract-terminations',
+                        icon: FileX2,
+                        badgeCount: pendingTerminations,
+                        badgeVariant: 'urgent',
+                        description: 'Terminated stalls & evictions',
+                    },
+                ],
+            },
+            {
+                title: 'Finance & Analytics',
+                items: [
+                    {
+                        label: 'Payments History & Ledgers',
+                        href: marketSupervisorRoutes.payment.index().url,
+                        icon: PhilippinePeso,
+                        badgeCount: pendingPayments,
+                        badgeVariant: 'urgent',
+                        description: 'Daily market collections and stall dues',
+                    },
+                    {
+                        label: 'Reports & Revenue Analytics',
+                        href: marketSupervisorRoutes.paymentReports.index().url,
+                        icon: FileChartPie,
+                        description: 'Financial summaries, graphs & metrics',
+                    },
+                ],
+            },
+        ],
+        [pendingTickets, pendingTerminations, pendingPayments],
+    );
+
+    const totalMenuBadges =
+        pendingTickets + pendingTerminations + pendingPayments;
+
     // 4 High-Frequency Field Tabs + 1 "More" Menu:
     // 1. Overview -> /market-supervisor/dashboard
     // 2. Stall Map -> /market-supervisor/stall-mapping (Immediate 1-tap floor plan access)
@@ -46,7 +101,9 @@ export default function SupervisorMobileNav() {
     // 5. Menu -> Slide-up Action Sheet containing Maintenance Tickets, Tenancy, Finance, Reports, and System tools
     const navTabs = [
         {
+            type: 'link' as const,
             label: 'Overview',
+            fullLabel: 'Overview Dashboard',
             href: marketSupervisorRoutes.dashboard().url,
             icon: LayoutGrid,
             active:
@@ -54,13 +111,17 @@ export default function SupervisorMobileNav() {
                 currentUrl.startsWith('/market-supervisor/dashboard?'),
         },
         {
-            label: 'Stall Map',
+            type: 'link' as const,
+            label: 'Map',
+            fullLabel: 'Stall Mapping',
             href: '/market-supervisor/stall-mapping',
             icon: Map,
             active: currentUrl.startsWith('/market-supervisor/stall-mapping'),
         },
         {
-            label: 'Applications',
+            type: 'link' as const,
+            label: 'Apps',
+            fullLabel: 'Rental Applications',
             href: '/market-supervisor/rental-applications',
             icon: FileCheck,
             badge: pendingApps,
@@ -70,166 +131,136 @@ export default function SupervisorMobileNav() {
             ),
         },
         {
+            type: 'link' as const,
             label: 'Vendors',
+            fullLabel: 'Manage Vendors',
             href: marketSupervisorRoutes.manageVendors.index().url,
             icon: Users,
             badge: pendingVendors,
             badgeVariant: 'warning' as const,
             active: currentUrl.startsWith('/market-supervisor/manage-vendors'),
         },
-    ];
-
-    // Secondary categories organized for Market Supervisor
-    const supervisorSections: ActionSheetSection[] = [
         {
-            title: 'Maintenance & Facility',
-            items: [
-                {
-                    label: 'Maintenance Tickets',
-                    href: '/market-supervisor/maintenance-tickets',
-                    icon: Wrench,
-                    badgeCount: pendingTickets,
-                    badgeVariant: 'warning',
-                    description: 'Stall repair requests, issues & assignment',
-                },
-            ],
-        },
-        {
-            title: 'Tenancy & Enforcement',
-            items: [
-                {
-                    label: 'Contract Terminations',
-                    href: '/market-supervisor/contract-terminations',
-                    icon: FileX2,
-                    badgeCount: pendingTerminations,
-                    badgeVariant: 'urgent',
-                    description: 'Terminated stalls & evictions',
-                },
-            ],
-        },
-        {
-            title: 'Finance & Analytics',
-            items: [
-                {
-                    label: 'Payments History & Ledgers',
-                    href: marketSupervisorRoutes.payment.index().url,
-                    icon: PhilippinePeso,
-                    badgeCount: pendingPayments,
-                    badgeVariant: 'urgent',
-                    description: 'Daily market collections and stall dues',
-                },
-                {
-                    label: 'Reports & Revenue Analytics',
-                    href: marketSupervisorRoutes.paymentReports.index().url,
-                    icon: FileChartPie,
-                    description: 'Financial summaries, graphs & metrics',
-                },
-            ],
+            type: 'menu' as const,
+            label: 'More',
+            fullLabel: 'Supervisor Operations & Account',
+            icon: Menu,
+            badge: totalMenuBadges,
+            badgeVariant: 'urgent' as const,
+            active: sheetOpen,
         },
     ];
-
-    const hasAnyMenuBadge =
-        pendingTickets > 0 || pendingTerminations > 0 || pendingPayments > 0;
 
     return (
         <>
+            {/* Floating Island Dock (Modern App Navigation with Safe-Area clearance) */}
             <nav
                 aria-label="Market Supervisor Mobile Navigation"
-                className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-slate-950 border-t border-slate-200/90 dark:border-slate-800/90 pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-8px_25px_rgba(0,0,0,0.06)] dark:shadow-[0_-8px_30px_rgba(0,0,0,0.45)] pointer-events-auto transition-colors duration-200"
+                className="md:hidden fixed bottom-[calc(0.85rem+env(safe-area-inset-bottom,0px))] inset-x-3 sm:inset-x-6 max-w-md mx-auto z-40 pointer-events-none transition-all duration-300"
             >
-                <div className="grid grid-cols-5 h-14 max-w-md mx-auto px-1 items-stretch">
+                <div className="pointer-events-auto grid grid-cols-5 p-1.5 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800/90 shadow-[0_12px_36px_-6px_rgba(0,0,0,0.18)] dark:shadow-[0_16px_40px_-6px_rgba(0,0,0,0.65)] ring-1 ring-black/5 dark:ring-white/10 items-stretch gap-1">
                     {navTabs.map((tab) => {
                         const Icon = tab.icon;
+
+                        if (tab.type === 'menu') {
+                            return (
+                                <button
+                                    key={tab.label}
+                                    type="button"
+                                    onClick={() => setSheetOpen(true)}
+                                    title={tab.fullLabel}
+                                    className={`relative flex flex-col items-center justify-center min-h-[46px] rounded-xl py-1 px-0.5 transition-colors select-none group cursor-pointer focus:outline-none ${
+                                        tab.active || sheetOpen
+                                            ? 'bg-blue-600 text-white font-black shadow-md shadow-blue-500/30'
+                                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 active:scale-95'
+                                    }`}
+                                >
+                                    <div className="relative">
+                                        <Icon
+                                            className={`size-5 sm:size-5.5 transition-transform duration-200 ${
+                                                tab.active || sheetOpen
+                                                    ? 'scale-105 stroke-[2.35]'
+                                                    : 'stroke-[2.1]'
+                                            }`}
+                                        />
+                                        {tab.badge && tab.badge > 0 ? (
+                                            <span
+                                                className={`absolute -top-1.5 -right-2.5 min-w-[15px] h-3.5 px-1 rounded-full text-[8.5px] font-black flex items-center justify-center ${
+                                                    tab.active || sheetOpen
+                                                        ? 'bg-white text-blue-700 ring-1 ring-blue-600 shadow-xs'
+                                                        : tab.badgeVariant ===
+                                                            'urgent'
+                                                          ? 'bg-rose-500 text-white ring-1 ring-white dark:ring-slate-900 shadow-xs'
+                                                          : 'bg-amber-500 text-white ring-1 ring-white dark:ring-slate-900 shadow-xs'
+                                                }`}
+                                            >
+                                                {tab.badge > 9
+                                                    ? '9+'
+                                                    : tab.badge}
+                                            </span>
+                                        ) : null}
+                                    </div>
+                                    <span
+                                        className={`text-[10px] sm:text-[10.5px] tracking-tight truncate max-w-full leading-none mt-1 text-center ${
+                                            tab.active || sheetOpen
+                                                ? 'font-black text-white'
+                                                : 'font-semibold'
+                                        }`}
+                                    >
+                                        {tab.label}
+                                    </span>
+                                </button>
+                            );
+                        }
+
                         return (
                             <Link
                                 key={tab.label}
                                 href={tab.href}
+                                title={tab.fullLabel}
                                 prefetch="hover"
                                 cacheFor="30s"
-                                className={`relative flex flex-col items-center justify-center min-h-[44px] min-w-[44px] py-1 transition-all select-none group cursor-pointer ${
+                                className={`relative flex flex-col items-center justify-center min-h-[46px] rounded-xl py-1 px-0.5 transition-colors select-none group cursor-pointer ${
                                     tab.active
-                                        ? 'text-blue-600 dark:text-blue-400 font-bold'
-                                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 active:scale-95'
+                                        ? 'bg-blue-600 text-white font-black shadow-md shadow-blue-500/30'
+                                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 active:scale-95'
                                 }`}
                             >
-                                {/* Top Active Accent Pill */}
-                                {tab.active && (
-                                    <span className="absolute top-0 w-6 h-0.75 rounded-full bg-blue-600 dark:bg-blue-400 shadow-xs shadow-blue-500/50 transition-all duration-300" />
-                                )}
-
-                                <div
-                                    className={`relative p-1 rounded-xl transition-all duration-200 ${
-                                        tab.active
-                                            ? 'bg-blue-50/90 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 ring-1 ring-blue-500/25 shadow-xs'
-                                            : 'group-hover:bg-slate-100 dark:group-hover:bg-slate-800/50'
-                                    }`}
-                                >
+                                <div className="relative">
                                     <Icon
-                                        className={`size-5 transition-transform duration-200 ${
+                                        className={`size-5 sm:size-5.5 transition-transform duration-200 ${
                                             tab.active
-                                                ? 'scale-105 stroke-[2.25]'
-                                                : 'stroke-[1.75]'
+                                                ? 'scale-105 stroke-[2.35]'
+                                                : 'stroke-[2.1]'
                                         }`}
                                     />
                                     {tab.badge && tab.badge > 0 ? (
                                         <span
-                                            className={`absolute -top-1 -right-1 min-w-[14px] h-3.5 px-1 rounded-full text-[9px] font-extrabold flex items-center justify-center text-white ring-2 ring-white dark:ring-slate-950 shadow-xs ${
-                                                tab.badgeVariant === 'urgent'
-                                                    ? 'bg-red-500'
-                                                    : 'bg-amber-500'
+                                            className={`absolute -top-1.5 -right-2.5 min-w-[15px] h-3.5 px-1 rounded-full text-[8.5px] font-black flex items-center justify-center ${
+                                                tab.active
+                                                    ? 'bg-white text-blue-700 ring-1 ring-blue-600 shadow-xs'
+                                                    : tab.badgeVariant ===
+                                                        'urgent'
+                                                      ? 'bg-rose-500 text-white ring-1 ring-white dark:ring-slate-900 shadow-xs'
+                                                      : 'bg-amber-500 text-white ring-1 ring-white dark:ring-slate-900 shadow-xs'
                                             }`}
                                         >
                                             {tab.badge > 9 ? '9+' : tab.badge}
                                         </span>
                                     ) : null}
                                 </div>
-                                <span className="text-[10px] tracking-tight truncate max-w-full leading-none mt-0.5">
+                                <span
+                                    className={`text-[10px] sm:text-[10.5px] tracking-tight truncate max-w-full leading-none mt-1 text-center ${
+                                        tab.active
+                                            ? 'font-black text-white'
+                                            : 'font-semibold'
+                                    }`}
+                                >
                                     {tab.label}
                                 </span>
                             </Link>
                         );
                     })}
-
-                    {/* Tab 5: Categorized Supervisor Operations Menu */}
-                    <button
-                        type="button"
-                        onClick={() => setSheetOpen(true)}
-                        aria-label="Open Supervisor Operations Menu"
-                        className={`relative flex flex-col items-center justify-center min-h-[44px] min-w-[44px] py-1 transition-all select-none group cursor-pointer ${
-                            sheetOpen
-                                ? 'text-blue-600 dark:text-blue-400 font-bold'
-                                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 active:scale-95'
-                        }`}
-                    >
-                        {sheetOpen && (
-                            <span className="absolute top-0 w-6 h-0.75 rounded-full bg-blue-600 dark:bg-blue-400 shadow-xs shadow-blue-500/50 transition-all duration-300" />
-                        )}
-
-                        <div
-                            className={`relative p-1 rounded-xl transition-all duration-200 ${
-                                sheetOpen
-                                    ? 'bg-blue-50/90 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 ring-1 ring-blue-500/25 shadow-xs'
-                                    : 'group-hover:bg-slate-100 dark:group-hover:bg-slate-800/50'
-                            }`}
-                        >
-                            <Menu
-                                className={`size-5 transition-transform duration-200 ${
-                                    sheetOpen
-                                        ? 'scale-105 stroke-[2.25]'
-                                        : 'stroke-[1.75]'
-                                }`}
-                            />
-                            {hasAnyMenuBadge ? (
-                                <span className="absolute -top-0.5 -right-0.5 flex size-2.5">
-                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-                                    <span className="relative inline-flex rounded-full size-2.5 bg-red-500 ring-2 ring-white dark:ring-slate-950" />
-                                </span>
-                            ) : null}
-                        </div>
-                        <span className="text-[10px] tracking-tight truncate max-w-full leading-none mt-0.5">
-                            More
-                        </span>
-                    </button>
                 </div>
             </nav>
 
@@ -237,9 +268,10 @@ export default function SupervisorMobileNav() {
             <MobileActionSheet
                 open={sheetOpen}
                 onOpenChange={setSheetOpen}
-                title="Supervisor Operations Menu"
+                title="Supervisor Operations & Account"
                 sections={supervisorSections}
             />
         </>
     );
 }
+

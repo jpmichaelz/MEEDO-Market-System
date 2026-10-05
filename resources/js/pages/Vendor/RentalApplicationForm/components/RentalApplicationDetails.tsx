@@ -15,6 +15,9 @@ interface RentalApplicationDetailsProps {
     sections?: Section[];
     onMapInteraction?: () => void;
     errors?: Record<string, string>;
+    onBackToList?: () => void;
+    selectedStallLabel?: string;
+    hasSelectedStall?: boolean;
 }
 
 // Main Component
@@ -26,6 +29,9 @@ export default function RentalApplicationDetails({
     sections = [],
     onMapInteraction,
     errors = {},
+    onBackToList,
+    selectedStallLabel,
+    hasSelectedStall,
 }: RentalApplicationDetailsProps) {
     const handleChange = (
         field: keyof RentalApplicationData,
@@ -42,7 +48,7 @@ export default function RentalApplicationDetails({
                 animate={{ opacity: 1, x: 0, scale: 1 }}
                 exit={{ opacity: 0, x: -15, scale: 0.99 }}
                 transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                className="w-full"
+                className="w-full flex-1 flex flex-col min-h-0 h-full"
             >
                 {/* Step 1: Interactive Market Map Stall Selection */}
                 {currentStep === 1 && (
@@ -65,6 +71,10 @@ export default function RentalApplicationDetails({
                         }}
                         onMapInteraction={onMapInteraction}
                         validationError={errors?.selectedStall}
+                        onBackToList={onBackToList}
+                        currentStep={currentStep}
+                        selectedStallLabel={selectedStallLabel}
+                        hasSelectedStall={hasSelectedStall}
                     />
                 )}
 

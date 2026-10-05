@@ -43,7 +43,7 @@ export default function VendorFloatingSupport() {
             if (typeof window !== 'undefined') {
                 const buttonSize = 40;
                 const margin = 14;
-                const navBarOffset = 74; // Height of bottom mobile bar + safe area
+                const navBarOffset = 80; // Height of floating island dock + gap
                 setCoords({
                     x: Math.max(margin, window.innerWidth - buttonSize - margin),
                     y: Math.max(64, window.innerHeight - buttonSize - navBarOffset),

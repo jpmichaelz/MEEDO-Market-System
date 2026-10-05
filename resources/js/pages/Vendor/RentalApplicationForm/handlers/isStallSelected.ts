@@ -43,6 +43,7 @@ export function getStallSelectionButtonProps(
     onStallsChange?: (stallIds: string[]) => void,
     onUpdateStallVisuals?: (target: string | string[] | null) => void,
     onClose?: () => void,
+    isMultiSelectMode: boolean = false,
 ) {
     const { showAsSelected } = isStallSelected(
         stall,
@@ -62,14 +63,16 @@ export function getStallSelectionButtonProps(
 
         if (showAsSelected) {
             // Deselect
-            const updated = currentList.filter(
-                (id) =>
-                    id !== identifier &&
-                    id !== stall.stall_number &&
-                    id !== stall.svg_cell_id &&
-                    id !== stall.id.toString() &&
-                    id !== `GYM-${stall.stall_number}`,
-            );
+            const updated = isMultiSelectMode
+                ? currentList.filter(
+                      (id) =>
+                          id !== identifier &&
+                          id !== stall.stall_number &&
+                          id !== stall.svg_cell_id &&
+                          id !== stall.id.toString() &&
+                          id !== `GYM-${stall.stall_number}`,
+                  )
+                : [];
             onStallsChange?.(updated);
             onStallSelect?.(updated[0] || '');
             onUpdateStallVisuals?.(updated);
@@ -77,6 +80,21 @@ export function getStallSelectionButtonProps(
                 duration: 2500,
             });
         } else {
+            if (!isMultiSelectMode) {
+                // Strict single select: replace all with this single stall
+                const updated = [identifier];
+                onStallsChange?.(updated);
+                onStallSelect?.(identifier);
+                onUpdateStallVisuals?.(updated);
+                toast.success(`Stall ${stall.stall_number} selected`, {
+                    duration: 2500,
+                });
+                if (onClose) {
+                    onClose();
+                }
+                return;
+            }
+
             if (currentList.length >= 3) {
                 toast.warning('Maximum Limit Reached', {
                     description:
@@ -99,10 +117,10 @@ export function getStallSelectionButtonProps(
         }
     };
 
-    const buttonClassName = `flex-1 px-4 h-12 rounded-lg transition-all duration-200 font-semibold shadow-sm hover:shadow-md transform hover:scale-[1.02] flex items-center justify-center cursor-pointer ${
+    const buttonClassName = `flex-1 px-4 h-11 sm:h-12 rounded-xl transition-all duration-200 font-bold shadow-md hover:shadow-lg active:scale-[0.98] flex items-center justify-center cursor-pointer text-xs sm:text-sm ${
         showAsSelected
-            ? 'bg-rose-600 hover:bg-rose-700 text-white ring-2 ring-rose-300 ring-offset-2'
-            : 'bg-blue-600 hover:bg-blue-700 text-white ring-2 ring-blue-500/20'
+            ? 'bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white shadow-rose-500/25'
+            : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-blue-500/25'
     }`;
 
     return {

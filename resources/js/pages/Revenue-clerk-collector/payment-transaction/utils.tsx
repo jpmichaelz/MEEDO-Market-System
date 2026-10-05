@@ -34,31 +34,23 @@ export const getPaymentStatusBadgeVariant = (
 };
 
 /**
- * Subtle row/card background classes based on payment status
+ * Clean POS row/card background classes with subtle border accents
  */
 export const getPaymentStatusRowClasses = (
     status: string | undefined | null,
     isPendingSecurityDeposit?: boolean,
 ): string => {
     if (isPendingSecurityDeposit) {
-        return 'bg-amber-50/70 dark:bg-amber-950/20 border-amber-300/70 dark:border-amber-800/60 hover:bg-amber-100/70 dark:hover:bg-amber-950/30';
+        return 'bg-amber-50/40 dark:bg-amber-950/15 border-amber-300/80 dark:border-amber-800/60 hover:border-amber-400';
     }
 
     switch (status?.toLowerCase()) {
-        case 'completed':
-        case 'paid':
-        case 'active':
-            return 'bg-green-50/60 dark:bg-green-900/15 border-green-200/60 dark:border-green-800/40 hover:bg-green-100/70 dark:hover:bg-green-900/25';
-        case 'advance':
-            return 'bg-indigo-50/60 dark:bg-indigo-900/15 border-indigo-200/60 dark:border-indigo-800/40 hover:bg-indigo-100/70 dark:hover:bg-indigo-900/25';
-        case 'partial':
-            return 'bg-orange-50/60 dark:bg-orange-900/15 border-orange-200/60 dark:border-orange-800/40 hover:bg-orange-100/70 dark:hover:bg-orange-900/25';
         case 'overdue':
+            return 'bg-rose-50/40 dark:bg-rose-950/15 border-rose-300/80 dark:border-rose-800/60 hover:border-rose-400';
         case 'voided':
-            return 'bg-red-50/60 dark:bg-red-900/20 border-red-200/70 dark:border-red-800/40 hover:bg-red-100/70 dark:hover:bg-red-900/30';
-        case 'pending':
+            return 'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 opacity-60';
         default:
-            return 'bg-yellow-50/60 dark:bg-yellow-900/15 border-yellow-200/50 dark:border-yellow-800/40 hover:bg-yellow-100/60 dark:hover:bg-yellow-900/25';
+            return 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800/90 hover:border-slate-300 dark:hover:border-slate-700';
     }
 };
 

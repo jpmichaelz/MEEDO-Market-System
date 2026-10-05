@@ -12,9 +12,9 @@ const SelectedStallDisplay: React.FC<ExtendedSelectedStallDisplayProps> = ({
 }) => {
     if (!selectedStall) {
         return (
-            <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-xl p-3 flex items-center gap-2.5">
-                <span className="text-xs font-semibold text-amber-800 dark:text-amber-300">
-                    ⚠️ No stall selected yet
+            <div className="bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 rounded-xl p-3.5 flex items-center gap-2.5">
+                <span className="text-xs font-bold text-amber-800 dark:text-amber-300">
+                    ⚠️ No stall selected yet. Please return to Step 1 and choose a stall.
                 </span>
             </div>
         );
@@ -28,11 +28,11 @@ const SelectedStallDisplay: React.FC<ExtendedSelectedStallDisplayProps> = ({
         : undefined;
 
     return (
-        <div className="bg-emerald-50/90 dark:bg-emerald-950/30 border border-emerald-200/90 dark:border-emerald-800/60 rounded-xl p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-xs transition-all">
-            <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+        <div className="bg-gradient-to-r from-emerald-50/80 via-emerald-50/40 to-white dark:from-emerald-950/30 dark:via-emerald-950/20 dark:to-[#111622] border border-emerald-200/80 dark:border-emerald-800/60 rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs transition-all">
+            <div className="flex items-center gap-3.5">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-emerald-500/20">
                     <svg
-                        className="w-4 h-4"
+                        className="w-5 h-5"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -47,28 +47,32 @@ const SelectedStallDisplay: React.FC<ExtendedSelectedStallDisplayProps> = ({
                 </div>
                 <div className="flex flex-col min-w-0">
                     <div className="flex items-center gap-2">
-                        <span className="text-xs sm:text-sm font-bold text-emerald-950 dark:text-emerald-100 truncate">
+                        <span className="text-sm sm:text-base font-black text-emerald-950 dark:text-emerald-100 truncate">
                             Stall {stallNum}
                         </span>
-                        <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-emerald-600 text-white">
-                            Selected
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-600 text-white shadow-2xs">
+                            Chosen Stall
                         </span>
                     </div>
                     {estName && (
-                        <span className="text-[11px] text-emerald-700 dark:text-emerald-400 truncate">
+                        <span className="text-xs text-emerald-700 dark:text-emerald-400 truncate font-medium">
                             {estName}
+                            {stallDetails?.section_name && ` • ${stallDetails.section_name}`}
                         </span>
                     )}
                 </div>
             </div>
 
             {stallDetails?.rental_rate !== undefined && (
-                <div className="flex items-center gap-1.5 self-end sm:self-auto bg-white/80 dark:bg-gray-900/80 px-2.5 py-1 rounded-lg border border-emerald-200/80 dark:border-emerald-800/60">
-                    <span className="text-[10px] uppercase font-bold text-gray-500 dark:text-gray-400">
-                        Monthly:
+                <div className="flex items-center gap-2 self-end sm:self-auto bg-white/95 dark:bg-gray-900/90 px-3.5 py-1.5 rounded-xl border border-emerald-200/80 dark:border-emerald-800/60 shadow-2xs">
+                    <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">
+                        Monthly Rent:
                     </span>
-                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                        ₱{stallDetails.rental_rate?.toLocaleString()}
+                    <span className="text-sm sm:text-base font-black text-emerald-600 dark:text-emerald-400">
+                        ₱{Number(stallDetails.rental_rate).toLocaleString('en-PH', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                        })}
                     </span>
                 </div>
             )}

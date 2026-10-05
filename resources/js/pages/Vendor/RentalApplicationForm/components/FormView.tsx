@@ -1,13 +1,12 @@
 import { Head } from '@inertiajs/react';
-import { ArrowLeft } from 'lucide-react';
-import { useEffect } from 'react';
+import { ArrowLeft, ChevronRight, Store } from 'lucide-react';
+import { useEffect, useMemo } from 'react';
 
 import { Button } from '@/components/ui/button';
 
 import { saveFormProgress } from '../handlers/utils';
 import type { RentalApplicationData, Section, Stall } from '../types';
 import ApplicationSuccessMessage from './ApplicationSuccessMessage';
-import HorizontalStepper from './HorizontalStepper';
 import RentalApplicationDetails from './RentalApplicationDetails';
 
 interface FormViewProps {
@@ -58,6 +57,33 @@ export default function FormView({
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }, [currentStep, formData, isSubmitted]);
 
+    // Compute selected stall count & label
+    const selectedStallCount = useMemo(() => {
+        if (formData?.selectedStalls && formData.selectedStalls.length > 0) {
+            return formData.selectedStalls.length;
+        }
+        return formData?.selectedStall ? 1 : 0;
+    }, [formData?.selectedStalls, formData?.selectedStall]);
+
+    const hasSelectedStall = selectedStallCount > 0;
+
+    const selectedStallLabel = useMemo(() => {
+        if (!hasSelectedStall) return '';
+        if (selectedStallCount === 1) {
+            const id = formData?.selectedStall || formData?.selectedStalls?.[0];
+            const stallObj = stalls.find(
+                (s) =>
+                    s.stall_number === id ||
+                    s.svg_cell_id === id ||
+                    s.id.toString() === id,
+            );
+            return stallObj?.stall_number
+                ? `Stall ${stallObj.stall_number} chosen`
+                : '1 Stall chosen';
+        }
+        return `${selectedStallCount} Stalls chosen`;
+    }, [hasSelectedStall, selectedStallCount, formData, stalls]);
+
     // If submitted, show success state while redirect happens
     if (isSubmitted) {
         return (
@@ -72,102 +98,157 @@ export default function FormView({
         <>
             <Head title="Rental Application" />
 
-            <div className="p-2 sm:p-4 md:p-6 pb-24 sm:pb-28 md:pb-36 bg-[#F1F5F9] dark:bg-[#0B0F17] min-h-screen text-slate-900 dark:text-slate-100 transition-colors duration-300">
-                <div
-                    className={`mx-auto space-y-3 sm:space-y-4 transition-all duration-300 ${currentStep === 1 ? 'max-w-[1600px]' : 'max-w-4xl'}`}
-                >
-                    <div className="space-y-3 sm:space-y-4">
-                        {/* Header Banner */}
-                        <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white rounded-xl p-3.5 sm:p-5 border border-blue-500/30 relative overflow-hidden shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)]">
-                            <div className="relative z-10 text-center">
-                                <h1 className="text-base sm:text-xl font-bold tracking-tight text-white">
-                                    Stall Rental Application
-                                </h1>
-                                <p className="text-[11px] sm:text-xs text-blue-100/90 mt-1">
-                                    Select an available stall from the interactive map, then confirm and submit your application.
-                                </p>
+            {/* Immersive Fullscreen Focus Mode on All Screen Sizes */}
+            <div className="fixed inset-0 z-50 flex flex-col bg-slate-100 dark:bg-[#080C14] text-slate-900 dark:text-slate-100 transition-colors duration-300 overflow-hidden">
+                {/* Top Brand Hairline Gradient */}
+                <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 z-50" />
+
+                {/* 1. Fully Floating Transparent Navigation & Progress Header for Step 2 */}
+                {currentStep === 2 && (
+                    <header className="absolute top-2.5 sm:top-3 inset-x-2 sm:inset-x-4 z-40 pointer-events-none flex justify-center">
+                        <div className="pointer-events-auto w-full max-w-7xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-1.5 sm:p-2 shadow-lg shadow-black/5 flex items-center justify-between gap-2">
+                            {/* Left: Back Button */}
+                            <div className="flex items-center gap-2 shrink-0">
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={onBackToList}
+                                    className="h-8.5 px-2.5 sm:px-3 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl cursor-pointer flex items-center gap-1.5 transition-all"
+                                >
+                                    <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
+                                    <span className="hidden sm:inline">Back to List</span>
+                                </Button>
+                            </div>
+
+                            {/* Center: Modern Segmented Step Indicator Pill */}
+                            <div className="flex items-center gap-1 sm:gap-1.5 bg-slate-100/90 dark:bg-slate-800/90 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/80">
+                                <div className="px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+                                    <span className="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-black bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                                        1
+                                    </span>
+                                    <span className="hidden sm:inline">Choose Stall</span>
+                                    <span className="sm:hidden">Stall</span>
+                                </div>
+                                <div className="px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm shadow-blue-500/30">
+                                    <span className="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-black bg-white/25 text-white">
+                                        2
+                                    </span>
+                                    <span className="hidden sm:inline">Review & Submit</span>
+                                    <span className="sm:hidden">Review</span>
+                                </div>
+                            </div>
+
+                            {/* Right: Ready Indicator */}
+                            <div className="flex items-center gap-2 shrink-0">
+                                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/90 dark:border-emerald-800/70 text-xs font-black text-emerald-700 dark:text-emerald-300">
+                                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                                    <span className="hidden sm:inline">Ready for Submission</span>
+                                    <span className="sm:hidden">Ready</span>
+                                </div>
                             </div>
                         </div>
+                    </header>
+                )}
 
-                        {/* Stepper */}
-                        <div className="bg-white dark:bg-[#111622] rounded-xl p-2 sm:p-4 border border-slate-200/90 dark:border-slate-800 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)]">
-                            <HorizontalStepper
-                                currentStep={isSubmitted ? 2 : currentStep}
-                                isSubmitted={isSubmitted}
+                {/* 2. Fullscreen Edge-to-Edge Central Content Area */}
+                {currentStep === 1 ? (
+                    /* Step 1: True Fullscreen Edge-to-Edge Market Map with Unified Header HUD */
+                    <div className="absolute inset-0 w-full h-full overflow-hidden">
+                        <RentalApplicationDetails
+                            currentStep={currentStep}
+                            vendorData={formData}
+                            onInputChange={handleInputChange}
+                            stalls={stalls}
+                            sections={sections}
+                            onMapInteraction={handleMapInteraction}
+                            errors={errors}
+                            onBackToList={onBackToList}
+                            selectedStallLabel={selectedStallLabel}
+                            hasSelectedStall={hasSelectedStall}
+                        />
+                    </div>
+                ) : (
+                    /* Step 2: Scrollable Confirmation Content under floating header */
+                    <div className="absolute inset-0 w-full h-full overflow-y-auto pt-16 sm:pt-20 pb-20 sm:pb-24 px-3 sm:px-6">
+                        <div className="max-w-4xl mx-auto space-y-4">
+                            <RentalApplicationDetails
+                                currentStep={currentStep}
+                                vendorData={formData}
+                                onInputChange={handleInputChange}
+                                stalls={stalls}
+                                sections={sections}
+                                onMapInteraction={handleMapInteraction}
+                                errors={errors}
+                                onBackToList={onBackToList}
+                                selectedStallLabel={selectedStallLabel}
+                                hasSelectedStall={hasSelectedStall}
                             />
                         </div>
-
-                        {/* Form Body - Unwrapped & Direct */}
-                        <div className="mt-1 sm:mt-2 flex flex-col">
-                            <div className="flex-1 p-0 bg-transparent border-0">
-                                <RentalApplicationDetails
-                                    currentStep={currentStep}
-                                    vendorData={formData}
-                                    onInputChange={handleInputChange}
-                                    stalls={stalls}
-                                    sections={sections}
-                                    onMapInteraction={handleMapInteraction}
-                                    errors={errors}
-                                />
-                            </div>
-
-                            {/* Navigation toolbar - Mobile optimized standalone bar */}
-                            <div className="flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-2.5 sm:gap-3 mt-3 sm:mt-3.5 mb-4 sm:mb-6 p-3 sm:p-4 bg-white/90 dark:bg-[#111622] rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)] flex-shrink-0">
-                                <div className="w-full sm:w-auto">
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        onClick={onBackToList}
-                                        className="flex items-center justify-center gap-2 w-full sm:w-auto text-xs sm:text-sm font-semibold border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer h-11 sm:h-10"
-                                    >
-                                        <ArrowLeft className="w-4 h-4" />
-                                        <span>Back to List</span>
-                                    </Button>
-                                </div>
-
-                                <div className="flex items-center gap-2 w-full sm:w-auto">
-                                    {currentStep > 1 && (
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            onClick={prevStep}
-                                            disabled={isSubmitting}
-                                            className="flex-1 sm:flex-none text-xs sm:text-sm font-semibold min-w-0 sm:min-w-[120px] border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer h-11 sm:h-10"
-                                        >
-                                            Back to Map
-                                        </Button>
-                                    )}
-
-                                    {currentStep === 1 && (
-                                        <Button
-                                            type="button"
-                                            onClick={nextStep}
-                                            disabled={isSubmitting}
-                                            className="flex-1 sm:flex-none text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white min-w-0 sm:min-w-[150px] cursor-pointer h-11 sm:h-10 disabled:opacity-50"
-                                        >
-                                            Next: Review & Confirm
-                                        </Button>
-                                    )}
-
-                                    {currentStep === 2 && (
-                                        <Button
-                                            type="button"
-                                            onClick={handleSubmit}
-                                            disabled={
-                                                isSubmitting || !isStepValid()
-                                            }
-                                            className="flex-1 sm:flex-none text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white min-w-0 sm:min-w-[160px] cursor-pointer h-11 sm:h-10 shadow-md"
-                                        >
-                                            {isSubmitting
-                                                ? 'Submitting Application...'
-                                                : 'Submit Application'}
-                                        </Button>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
                     </div>
-                </div>
+                )}
+
+                {/* 3. Fully Floating Bottom Action Toolbar with Safe-Area Clearance */}
+                <footer className="absolute bottom-0 inset-x-0 z-40 pointer-events-none p-3 sm:p-4 pb-[calc(0.85rem+env(safe-area-inset-bottom,0px))] sm:pb-4 flex items-center justify-between gap-3">
+                    {/* Left: Status or Back to Map */}
+                    <div className="pointer-events-auto flex items-center gap-2 min-w-0">
+                        {currentStep === 1 ? (
+                            hasSelectedStall ? (
+                                <div className="flex items-center gap-2 px-3.5 py-2 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-700/80 rounded-xl shadow-md truncate">
+                                    <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse shrink-0" />
+                                    <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                                        {selectedStallLabel}
+                                    </span>
+                                </div>
+                            ) : (
+                                <div className="flex items-center gap-1.5 px-3.5 py-2 bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/70 dark:border-slate-800/70 rounded-xl shadow-md">
+                                    <span className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 truncate">
+                                        Tap an available stall to choose
+                                    </span>
+                                </div>
+                            )
+                        ) : (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={prevStep}
+                                disabled={isSubmitting}
+                                className="h-11 sm:h-10 px-3.5 sm:px-4 text-xs sm:text-sm font-bold rounded-xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shadow-md"
+                            >
+                                <ArrowLeft className="w-4 h-4 mr-1.5" />
+                                <span>Back to Map</span>
+                            </Button>
+                        )}
+                    </div>
+
+                    {/* Right: Primary Step Action */}
+                    <div className="pointer-events-auto flex items-center gap-2 shrink-0">
+                        {currentStep === 1 && (
+                            <Button
+                                type="button"
+                                onClick={nextStep}
+                                disabled={isSubmitting || !hasSelectedStall}
+                                className="h-11 sm:h-10 px-5 sm:px-6 text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl shadow-lg shadow-blue-500/30 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98] transition-all flex items-center gap-1.5"
+                            >
+                                <span>Next: Review</span>
+                                <ChevronRight className="w-4 h-4 ml-0.5" />
+                            </Button>
+                        )}
+
+                        {currentStep === 2 && (
+                            <Button
+                                type="button"
+                                onClick={handleSubmit}
+                                disabled={isSubmitting || !isStepValid()}
+                                className="h-11 sm:h-10 px-6 sm:px-7 text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl shadow-lg shadow-blue-500/30 cursor-pointer disabled:opacity-50 active:scale-[0.98] transition-all"
+                            >
+                                {isSubmitting
+                                    ? 'Submitting Application...'
+                                    : 'Submit Application ✓'}
+                            </Button>
+                        )}
+                    </div>
+                </footer>
             </div>
         </>
     );

@@ -1,4 +1,4 @@
-import { Briefcase, FileCheck, ShieldCheck, Store, User } from 'lucide-react';
+import { Briefcase, CheckCircle2, FileCheck, ShieldCheck, Store, User } from 'lucide-react';
 import React, { useMemo } from 'react';
 import { ANNUAL_GROSS_INCOME_OPTIONS } from './common/constants';
 import { ReviewItem } from './common/SharedComponents';
@@ -52,34 +52,38 @@ const ReviewStep: React.FC<ReviewStepProps> = ({ vendorData, stalls = [] }) => {
     }, [vendorData?.annualGrossIncome]);
 
     return (
-        <div className="space-y-4">
-            {/* Header Title */}
-            <div className="flex items-start gap-3 bg-white dark:bg-gray-800 p-4 sm:p-5 rounded-xl border border-gray-200/90 dark:border-gray-700/90 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)]">
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-600/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 border border-blue-200/50 dark:border-blue-800/50 shadow-xs">
-                    <FileCheck className="w-5 h-5" />
-                </div>
-                <div className="min-w-0 flex-1">
-                    <h2 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white tracking-tight">
-                        Review & Submit Application
-                    </h2>
-                    <p className="text-[11px] sm:text-xs text-gray-600 dark:text-gray-400 mt-0.5">
-                        Please verify your personal information and selected
-                        stall before final submission
-                    </p>
+        <div className="space-y-4 max-w-4xl mx-auto pb-4">
+            {/* Header Banner */}
+            <div className="relative overflow-hidden bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white p-4 sm:p-5 rounded-2xl shadow-md shadow-blue-500/15">
+                <div className="absolute -right-8 -bottom-8 w-36 h-36 bg-white/10 rounded-full blur-2xl pointer-events-none" />
+                <div className="relative flex items-center gap-3.5">
+                    <div className="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-md border border-white/20 text-white flex items-center justify-center shrink-0 shadow-inner">
+                        <FileCheck className="w-6 h-6" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                        <h2 className="text-base sm:text-lg font-black tracking-tight">
+                            Review & Verify Application
+                        </h2>
+                        <p className="text-xs text-blue-100/90 mt-0.5 font-medium">
+                            Double-check your information and chosen stall before final submission.
+                        </p>
+                    </div>
                 </div>
             </div>
 
-            {/* Summary Cards Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+            {/* Information Cards Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
                 {/* Identity Card */}
-                <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200/90 dark:border-gray-700/90 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)] overflow-hidden">
-                    <div className="px-3.5 sm:px-4 py-2.5 bg-slate-50/80 dark:bg-gray-900/60 border-b border-gray-200/80 dark:border-gray-700/80 flex items-center gap-2">
-                        <User className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                        <h3 className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                <div className="bg-white dark:bg-[#111622] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-shadow overflow-hidden">
+                    <div className="px-4 py-3 bg-slate-50/80 dark:bg-slate-900/60 border-b border-slate-200/70 dark:border-slate-800/70 flex items-center gap-2.5">
+                        <div className="w-7 h-7 rounded-lg bg-blue-100 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                            <User className="w-4 h-4" />
+                        </div>
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
                             Applicant Identity
                         </h3>
                     </div>
-                    <div className="p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                    <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                         <ReviewItem
                             label="Full Name"
                             value={vendorData?.name}
@@ -102,14 +106,16 @@ const ReviewStep: React.FC<ReviewStepProps> = ({ vendorData, stalls = [] }) => {
                 </div>
 
                 {/* Occupation & Financial Details Card */}
-                <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200/90 dark:border-gray-700/90 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)] overflow-hidden">
-                    <div className="px-3.5 sm:px-4 py-2.5 bg-slate-50/80 dark:bg-gray-900/60 border-b border-gray-200/80 dark:border-gray-700/80 flex items-center gap-2">
-                        <Briefcase className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                        <h3 className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                <div className="bg-white dark:bg-[#111622] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-shadow overflow-hidden">
+                    <div className="px-4 py-3 bg-slate-50/80 dark:bg-slate-900/60 border-b border-slate-200/70 dark:border-slate-800/70 flex items-center gap-2.5">
+                        <div className="w-7 h-7 rounded-lg bg-indigo-100 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                            <Briefcase className="w-4 h-4" />
+                        </div>
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
                             Employment & Finances
                         </h3>
                     </div>
-                    <div className="p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                    <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                         <ReviewItem
                             label="Occupation"
                             value={vendorData?.occupation}
@@ -128,54 +134,56 @@ const ReviewStep: React.FC<ReviewStepProps> = ({ vendorData, stalls = [] }) => {
                 </div>
             </div>
 
-            {/* Stall Selection Card */}
-            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200/90 dark:border-gray-700/90 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)] overflow-hidden">
-                <div className="px-3.5 sm:px-4 py-2.5 bg-slate-50/80 dark:bg-gray-900/60 border-b border-gray-200/80 dark:border-gray-700/80 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                        <Store className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                        <h3 className="text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+            {/* Stall Selection Details Card */}
+            <div className="bg-white dark:bg-[#111622] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-shadow overflow-hidden">
+                <div className="px-4 py-3 bg-slate-50/80 dark:bg-slate-900/60 border-b border-slate-200/70 dark:border-slate-800/70 flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                        <div className="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                            <Store className="w-4 h-4" />
+                        </div>
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
                             Selected Stall Details
                         </h3>
                     </div>
                     {selectedStallObjects.length > 1 && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-blue-100 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-900/50">
                             {selectedStallObjects.length} Stalls Selected
                         </span>
                     )}
                 </div>
-                <div className="p-3.5 sm:p-4 space-y-2.5">
+                <div className="p-3.5 sm:p-4 space-y-3">
                     {selectedStallObjects.length > 1 ? (
                         <>
                             <div className="space-y-2">
                                 {selectedStallObjects.map((stall, idx) => (
                                     <div
                                         key={stall.id || idx}
-                                        className="bg-emerald-50/90 dark:bg-emerald-950/30 border border-emerald-200/90 dark:border-emerald-800/60 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-xs"
+                                        className="bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-2xs"
                                     >
                                         <div className="flex items-center gap-3">
-                                            <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs text-xs font-bold">
+                                            <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs text-xs font-black">
                                                 #{idx + 1}
                                             </div>
                                             <div className="min-w-0">
                                                 <div className="flex items-center gap-2">
-                                                    <span className="text-xs sm:text-sm font-bold text-emerald-950 dark:text-emerald-100 truncate">
+                                                    <span className="text-xs sm:text-sm font-black text-emerald-950 dark:text-emerald-100 truncate">
                                                         Stall {stall.stall_number}
                                                     </span>
                                                     <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-emerald-600 text-white">
                                                         Selected
                                                     </span>
                                                 </div>
-                                                <span className="text-[11px] text-emerald-700 dark:text-emerald-400 capitalize">
+                                                <span className="text-[11px] text-emerald-700 dark:text-emerald-400 capitalize font-medium">
                                                     {stall.establishment?.replace(/_/g, ' ')}
                                                 </span>
                                             </div>
                                         </div>
                                         {stall.rental_rate !== undefined && (
-                                            <div className="flex items-center gap-1.5 self-end sm:self-auto bg-white/80 dark:bg-gray-900/80 px-2.5 py-1 rounded-lg border border-emerald-200/80 dark:border-emerald-800/60">
-                                                <span className="text-[10px] uppercase font-bold text-gray-500 dark:text-gray-400">
+                                            <div className="flex items-center gap-1.5 self-end sm:self-auto bg-white/90 dark:bg-gray-900/90 px-3 py-1.5 rounded-lg border border-emerald-200/80 dark:border-emerald-800/60 shadow-2xs">
+                                                <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">
                                                     Monthly:
                                                 </span>
-                                                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                                                <span className="text-xs sm:text-sm font-black text-emerald-600 dark:text-emerald-400">
                                                     ₱{Number(stall.rental_rate).toLocaleString('en-PH', {
                                                         minimumFractionDigits: 2,
                                                         maximumFractionDigits: 2,
@@ -188,11 +196,11 @@ const ReviewStep: React.FC<ReviewStepProps> = ({ vendorData, stalls = [] }) => {
                             </div>
 
                             {/* Combined Total Bar */}
-                            <div className="mt-3 p-3 bg-blue-50/90 dark:bg-blue-950/40 rounded-xl border border-blue-200/80 dark:border-blue-800/60 flex items-center justify-between">
+                            <div className="p-3.5 bg-gradient-to-r from-blue-50/90 via-indigo-50/60 to-blue-50/90 dark:from-blue-950/40 dark:via-indigo-950/30 dark:to-blue-950/40 rounded-xl border border-blue-200/80 dark:border-blue-800/60 flex items-center justify-between shadow-2xs">
                                 <span className="text-xs font-bold text-blue-900 dark:text-blue-200">
                                     Total Combined Monthly Rent:
                                 </span>
-                                <span className="text-sm font-extrabold text-blue-700 dark:text-blue-300">
+                                <span className="text-sm sm:text-base font-black text-blue-700 dark:text-blue-300">
                                     ₱{totalMonthlyRent.toLocaleString('en-PH', {
                                         minimumFractionDigits: 2,
                                         maximumFractionDigits: 2,
@@ -210,22 +218,20 @@ const ReviewStep: React.FC<ReviewStepProps> = ({ vendorData, stalls = [] }) => {
             </div>
 
             {/* Administrative Verification Notice */}
-            <div className="bg-blue-50/90 dark:bg-blue-950/40 border border-blue-200/90 dark:border-blue-800/60 rounded-xl p-3.5 sm:p-4 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.08)]">
-                <div className="flex gap-3 items-start">
-                    <div className="text-blue-600 dark:text-blue-400 mt-0.5 shrink-0">
+            <div className="bg-gradient-to-r from-blue-50/80 via-slate-50 to-indigo-50/80 dark:from-blue-950/30 dark:via-slate-900/40 dark:to-indigo-950/30 border border-blue-200/70 dark:border-blue-800/50 rounded-2xl p-4 shadow-xs">
+                <div className="flex gap-3.5 items-start">
+                    <div className="w-8 h-8 rounded-xl bg-blue-100 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
                         <ShieldCheck className="w-5 h-5" />
                     </div>
-                    <div className="text-xs leading-relaxed text-blue-900 dark:text-blue-200 font-medium">
-                        <span className="font-bold block mb-0.5 text-blue-950 dark:text-blue-100">
+                    <div className="text-xs leading-relaxed text-slate-700 dark:text-slate-300 font-medium flex-1">
+                        <span className="font-bold block text-slate-900 dark:text-white mb-0.5">
                             Declaration & Administrative Review
                         </span>
                         By clicking{' '}
-                        <strong className="font-semibold text-blue-950 dark:text-white">
+                        <strong className="font-bold text-blue-600 dark:text-blue-400">
                             "Submit Application"
                         </strong>
-                        , you certify that all information provided is true and
-                        accurate. Your application will undergo review and
-                        verification by the Market Supervisor.
+                        , you certify that all information provided is true and accurate. Your application will be forwarded to the Market Supervisor for review and approval.
                     </div>
                 </div>
             </div>

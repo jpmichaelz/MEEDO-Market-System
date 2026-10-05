@@ -18,6 +18,7 @@ interface VendorStallDrawerProps {
     onUpdateStallVisuals?: (target: string | string[] | null) => void;
     selectedStall?: string; // Add selectedStall prop from form
     selectedStalls?: string[];
+    isMultiSelectMode?: boolean;
 }
 
 export default function VendorStallDrawer({
@@ -29,6 +30,7 @@ export default function VendorStallDrawer({
     onUpdateStallVisuals,
     selectedStall,
     selectedStalls,
+    isMultiSelectMode = false,
 }: VendorStallDrawerProps) {
     // Check if this stall is actually selected in form data
     const isThisStallSelected = Boolean(
@@ -150,53 +152,53 @@ export default function VendorStallDrawer({
                             </div>
                         )}
 
-                        <div className="grid grid-cols-1 gap-2.5 sm:gap-4">
+                        <div className="grid grid-cols-1 gap-2.5 sm:gap-3">
                             {/* Stall Number */}
-                            <div className="flex items-center justify-between p-2.5 sm:p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
-                                <span className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400">
+                            <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-900/80 rounded-xl border border-slate-200/70 dark:border-slate-800/70">
+                                <span className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
                                     Stall Number
                                 </span>
-                                <span className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100">
-                                    {stall.stall_number}
+                                <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
+                                    Stall {stall.stall_number}
                                 </span>
                             </div>
 
                             {/* Status */}
-                            <div className="flex items-center justify-between p-2.5 sm:p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
-                                <span className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400">
+                            <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-900/80 rounded-xl border border-slate-200/70 dark:border-slate-800/70">
+                                <span className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
                                     Status
                                 </span>
                                 <div className="flex items-center gap-2">
                                     <div
-                                        className="w-3 h-3 rounded-full"
+                                        className="w-2.5 h-2.5 rounded-full"
                                         style={{
                                             background: statusColors.fill,
                                             border: `1px solid ${statusColors.stroke}`,
                                         }}
                                     />
-                                    <span className="text-sm font-semibold capitalize text-gray-900 dark:text-gray-100">
+                                    <span className="text-xs sm:text-sm font-black capitalize text-slate-900 dark:text-white">
                                         {stall.status}
                                     </span>
                                 </div>
                             </div>
 
                             {/* Rental Rate */}
-                            <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
-                                <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                            <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-900/80 rounded-xl border border-slate-200/70 dark:border-slate-800/70">
+                                <span className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
                                     Monthly Rental Rate
                                 </span>
-                                <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                                <span className="text-xs sm:text-sm font-black text-emerald-600 dark:text-emerald-400">
                                     ₱
                                     {stall.rental_rate?.toLocaleString() || '0'}
                                 </span>
                             </div>
 
                             {/* Establishment */}
-                            <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
-                                <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                            <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-900/80 rounded-xl border border-slate-200/70 dark:border-slate-800/70">
+                                <span className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
                                     Establishment
                                 </span>
-                                <span className="text-sm font-semibold text-gray-900 dark:text-gray-100 capitalize">
+                                <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 capitalize">
                                     {stall.establishment?.replace('_', ' ') ||
                                         'Not specified'}
                                 </span>
@@ -204,11 +206,11 @@ export default function VendorStallDrawer({
 
                             {/* Section */}
                             {stall.section_name && (
-                                <div className="flex items-center justify-between p-3 bg-blue-50/70 dark:bg-blue-950/30 rounded-lg border border-blue-200/50 dark:border-blue-800/40">
-                                    <span className="text-sm font-medium text-blue-700 dark:text-blue-300">
+                                <div className="flex items-center justify-between p-3 bg-blue-50/70 dark:bg-blue-950/30 rounded-xl border border-blue-200/70 dark:border-blue-800/50">
+                                    <span className="text-xs sm:text-sm font-semibold text-blue-700 dark:text-blue-300">
                                         Market Section
                                     </span>
-                                    <span className="text-sm font-bold text-blue-900 dark:text-blue-100">
+                                    <span className="text-xs sm:text-sm font-black text-blue-900 dark:text-blue-100">
                                         {stall.section_name}
                                     </span>
                                 </div>
@@ -322,11 +324,11 @@ export default function VendorStallDrawer({
                 </div>
 
                 {/* Footer Actions */}
-                <div className="border-t p-3 sm:p-4 pb-5 sm:pb-4 bg-gray-50 dark:bg-gray-900 animate-fadeInUp">
+                <div className="border-t p-3.5 sm:p-4 pb-5 sm:pb-4 bg-slate-50/90 dark:bg-slate-900/90 backdrop-blur-md animate-fadeInUp">
                     <div className="flex gap-2.5 sm:gap-3">
                         <button
                             onClick={onClose}
-                            className="flex-1 px-4 h-11 sm:h-12 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-200 font-semibold cursor-pointer text-sm"
+                            className="flex-1 px-4 h-11 sm:h-12 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors duration-200 font-bold cursor-pointer text-xs sm:text-sm shadow-2xs"
                         >
                             Close
                         </button>
@@ -344,6 +346,7 @@ export default function VendorStallDrawer({
                                     onStallsChange,
                                     onUpdateStallVisuals,
                                     onClose,
+                                    isMultiSelectMode,
                                 );
 
                                 return (
@@ -392,7 +395,7 @@ export default function VendorStallDrawer({
                         {isOccupied && (
                             <button
                                 disabled
-                                className="flex-1 px-4 h-12 bg-gray-400 text-white rounded-lg cursor-not-allowed opacity-60 font-semibold"
+                                className="flex-1 px-4 h-11 sm:h-12 bg-slate-300 dark:bg-slate-800 text-slate-500 dark:text-slate-400 rounded-xl cursor-not-allowed opacity-70 font-bold text-xs sm:text-sm"
                             >
                                 Occupied
                             </button>
@@ -400,7 +403,7 @@ export default function VendorStallDrawer({
                         {isReserved && (
                             <button
                                 disabled
-                                className="flex-1 px-4 h-12 bg-amber-500 text-white rounded-lg cursor-not-allowed opacity-60 font-semibold"
+                                className="flex-1 px-4 h-11 sm:h-12 bg-amber-500 text-white rounded-xl cursor-not-allowed opacity-80 font-bold text-xs sm:text-sm shadow-sm shadow-amber-500/20"
                             >
                                 Reserved
                             </button>
@@ -408,7 +411,7 @@ export default function VendorStallDrawer({
                         {isMaintenance && (
                             <button
                                 disabled
-                                className="flex-1 px-4 h-12 bg-gray-500 text-white rounded-lg cursor-not-allowed opacity-60 font-semibold"
+                                className="flex-1 px-4 h-11 sm:h-12 bg-slate-500 text-white rounded-xl cursor-not-allowed opacity-70 font-bold text-xs sm:text-sm"
                             >
                                 Under Maintenance
                             </button>

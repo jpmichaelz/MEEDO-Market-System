@@ -22,7 +22,7 @@ export default function AppSidebarLayout({
                 <NetworkStatusBanner />
 
                 <SidebarInset className="pt-14 md:pt-18 min-w-0 flex-1 min-h-0 h-full overflow-hidden box-border flex flex-col">
-                    <div className="flex flex-1 flex-col min-w-0 h-full overflow-hidden pb-14 md:pb-0">
+                    <div className="flex flex-1 flex-col min-w-0 h-full overflow-hidden pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] md:pb-0">
                         <AppContent variant="sidebar">{children}</AppContent>
                     </div>
                 </SidebarInset>

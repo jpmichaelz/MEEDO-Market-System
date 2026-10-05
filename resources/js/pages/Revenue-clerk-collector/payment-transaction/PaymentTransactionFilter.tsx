@@ -12,9 +12,10 @@ import {
     Shield,
     Sparkles,
     TrendingUp,
+    X,
 } from 'lucide-react';
+import { useState, useRef } from 'react';
 
-import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -29,94 +30,83 @@ interface PaymentTransactionFilterProps {
     onFilterChange: (key: string, value: string) => void;
 }
 
-// Payment category chips shown inline under the search bar
-const categoryChips = [
-    { value: '', label: 'All', icon: null },
+// Payment quick status chips with rich colors for fast scanning
+const statusChips = [
     {
-        value: 'security_deposit',
-        label: 'Security Deposit',
-        icon: <Shield className="w-3 h-3" />,
-        color: 'amber',
+        value: '',
+        label: 'All Records',
+        icon: null,
+        activeClass:
+            'bg-emerald-600 text-white border-emerald-600 shadow-xs ring-1 ring-emerald-600',
+        inactiveClass:
+            'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-200 dark:hover:bg-slate-700',
     },
     {
-        value: 'advance_payment',
-        label: 'Advance Payment',
-        icon: <TrendingUp className="w-3 h-3" />,
-        color: 'indigo',
+        value: 'unpaid',
+        label: 'Unpaid Rent',
+        icon: <AlertCircle className="w-3.5 h-3.5 shrink-0" />,
+        activeClass:
+            'bg-amber-600 text-white border-amber-600 shadow-xs ring-1 ring-amber-600',
+        inactiveClass:
+            'bg-amber-50/80 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200/80 dark:border-amber-900/50 hover:bg-amber-100',
     },
     {
-        value: 'rental',
-        label: 'Monthly Rental',
-        icon: <Sparkles className="w-3 h-3" />,
-        color: 'emerald',
+        value: 'overdue',
+        label: 'Overdue Dues',
+        icon: <AlertTriangle className="w-3.5 h-3.5 shrink-0" />,
+        activeClass:
+            'bg-rose-600 text-white border-rose-600 shadow-xs ring-1 ring-rose-600',
+        inactiveClass:
+            'bg-rose-50/80 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border-rose-200/80 dark:border-rose-900/50 hover:bg-rose-100',
+    },
+    {
+        value: 'paid',
+        label: 'Paid / Up to Date',
+        icon: <CheckCircle className="w-3.5 h-3.5 shrink-0" />,
+        activeClass:
+            'bg-emerald-600 text-white border-emerald-600 shadow-xs ring-1 ring-emerald-600',
+        inactiveClass:
+            'bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-900/50 hover:bg-emerald-100',
+    },
+    {
+        value: 'partial',
+        label: 'Partial Payment',
+        icon: <AlertCircle className="w-3.5 h-3.5 shrink-0" />,
+        activeClass:
+            'bg-orange-600 text-white border-orange-600 shadow-xs ring-1 ring-orange-600',
+        inactiveClass:
+            'bg-orange-50/80 dark:bg-orange-950/40 text-orange-800 dark:text-orange-300 border-orange-200/80 dark:border-orange-900/50 hover:bg-orange-100',
+    },
+    {
+        value: 'advance',
+        label: 'Advance Paid',
+        icon: <TrendingUp className="w-3.5 h-3.5 shrink-0" />,
+        activeClass:
+            'bg-blue-600 text-white border-blue-600 shadow-xs ring-1 ring-blue-600',
+        inactiveClass:
+            'bg-blue-50/80 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border-blue-200/80 dark:border-blue-900/50 hover:bg-blue-100',
     },
     {
         value: 'voided',
         label: 'Voided',
-        icon: <Ban className="w-3 h-3" />,
-        color: 'rose',
+        icon: <Ban className="w-3.5 h-3.5 shrink-0" />,
+        activeClass:
+            'bg-slate-800 dark:bg-slate-700 text-white border-slate-700 shadow-xs ring-1 ring-slate-700',
+        inactiveClass:
+            'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-200',
     },
 ] as const;
 
-type ChipColor = 'amber' | 'indigo' | 'emerald' | 'rose';
-
-const chipActiveClass: Record<ChipColor, string> = {
-    amber: 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border-amber-400 dark:border-amber-600',
-    indigo: 'bg-indigo-100 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200 border-indigo-400 dark:border-indigo-600',
-    emerald: 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border-emerald-400 dark:border-emerald-600',
-    rose: 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200 border-rose-400 dark:border-rose-600',
-};
-
-const chipIconClass: Record<ChipColor, string> = {
-    amber: 'text-amber-600 dark:text-amber-400',
-    indigo: 'text-indigo-600 dark:text-indigo-400',
-    emerald: 'text-emerald-600 dark:text-emerald-400',
-    rose: 'text-rose-600 dark:text-rose-400',
-};
-
-const paymentStatusOptions = [
-    {
-        value: 'action_required',
-        label: 'Action Required (Deposit)',
-        icon: <AlertTriangle className="w-4 h-4 text-amber-500" />,
-    },
-    {
-        value: 'paid',
-        label: 'Paid',
-        icon: <CheckCircle className="w-4 h-4" />,
-    },
-    {
-        value: 'partial',
-        label: 'Partial',
-        icon: <AlertCircle className="w-4 h-4" />,
-    },
-    {
-        value: 'unpaid',
-        label: 'Unpaid',
-        icon: <AlertCircle className="w-4 h-4" />,
-    },
-    {
-        value: 'overdue',
-        label: 'Overdue',
-        icon: <AlertCircle className="w-4 h-4" />,
-    },
-    {
-        value: 'voided',
-        label: 'Voided / Cancelled',
-        icon: <Ban className="w-4 h-4 text-rose-500" />,
-    },
-];
-
 const dateSortOptions = [
-    { value: '', label: 'Default' },
+    { value: '', label: 'Default Date' },
     { value: 'asc', label: 'Oldest First' },
     { value: 'desc', label: 'Newest First' },
 ];
 
 const alphabeticalSortOptions = [
-    { value: '', label: 'Default' },
-    { value: 'asc', label: 'A-Z' },
-    { value: 'desc', label: 'Z-A' },
+    { value: '', label: 'Default Name' },
+    { value: 'asc', label: 'A to Z' },
+    { value: 'desc', label: 'Z to A' },
 ];
 
 export default function PaymentTransactionFilter({
@@ -124,10 +114,39 @@ export default function PaymentTransactionFilter({
     onFilterChange,
 }: PaymentTransactionFilterProps) {
     const [isFilterOpen, setIsFilterOpen] = useState(false);
+    const chipsScrollRef = useRef<HTMLDivElement>(null);
+    const isPointerDownRef = useRef(false);
+    const startXRef = useRef(0);
+    const scrollLeftRef = useRef(0);
+    const isDraggingRef = useRef(false);
 
-    const handleStatusChange = (value: string) => {
-        onFilterChange('paymentStatus', value);
-        setIsFilterOpen(false);
+    const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+        if (e.button !== 0) return;
+        const el = chipsScrollRef.current;
+        if (!el) return;
+        isPointerDownRef.current = true;
+        startXRef.current = e.pageX - el.offsetLeft;
+        scrollLeftRef.current = el.scrollLeft;
+        isDraggingRef.current = false;
+    };
+
+    const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+        if (!isPointerDownRef.current) return;
+        const el = chipsScrollRef.current;
+        if (!el) return;
+        const x = e.pageX - el.offsetLeft;
+        const walk = x - startXRef.current;
+        if (Math.abs(walk) > 5) {
+            isDraggingRef.current = true;
+        }
+        el.scrollLeft = scrollLeftRef.current - walk;
+    };
+
+    const handlePointerUp = () => {
+        isPointerDownRef.current = false;
+        setTimeout(() => {
+            isDraggingRef.current = false;
+        }, 50);
     };
 
     const handleDateSortChange = (value: string) => {
@@ -149,32 +168,41 @@ export default function PaymentTransactionFilter({
         setIsFilterOpen(false);
     };
 
-    const hasActiveFilters =
+    const hasActiveFilters = Boolean(
         filters.paymentStatus ||
         filters.dateSort ||
         filters.alphabeticalSort ||
-        filters.search ||
-        filters.paymentCategory;
+        filters.search,
+    );
 
     return (
-        <div className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 px-2 sm:px-3 py-2 sm:py-3 transition-colors duration-300 space-y-2">
-            {/* Row 1: Search bar + dropdown filter button */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
-                {/* Search Bar - Always visible */}
-                <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
+        <div className="w-full min-w-0 max-w-full overflow-hidden bg-white dark:bg-[#11141F] border-b border-gray-200/80 dark:border-gray-800 px-3 sm:px-4 py-2.5 sm:py-3 transition-colors duration-200 space-y-2.5">
+            {/* Row 1: Search bar + dropdown sort/export button */}
+            <div className="flex items-center gap-2 sm:gap-3">
+                {/* Search Bar with clear button */}
+                <div className="relative flex-1 min-w-0">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 pointer-events-none" />
                     <input
                         type="text"
-                        placeholder="Search by vendor, stall, establishment, or OR number…"
+                        placeholder="Search vendor, stall #, section, or OR #…"
                         value={filters.search}
                         onChange={(e) =>
                             onFilterChange('search', e.target.value)
                         }
-                        className="w-full pl-9 pr-3 py-2 border border-slate-200 dark:border-slate-700 rounded-md bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors duration-200"
+                        className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm border border-gray-200 dark:border-gray-700/80 rounded-xl bg-gray-50/70 dark:bg-[#0B0D14] text-gray-900 dark:text-white placeholder:text-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all"
                     />
+                    {filters.search && (
+                        <button
+                            type="button"
+                            onClick={() => onFilterChange('search', '')}
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors cursor-pointer"
+                        >
+                            <X className="w-3.5 h-3.5" />
+                        </button>
+                    )}
                 </div>
 
-                {/* Filter Dropdown - Three columns on mobile */}
+                {/* Filter & Sort Dropdown */}
                 <DropdownMenu
                     open={isFilterOpen}
                     onOpenChange={setIsFilterOpen}
@@ -182,60 +210,37 @@ export default function PaymentTransactionFilter({
                     <DropdownMenuTrigger asChild>
                         <Button
                             variant="outline"
-                            className={`flex items-center gap-2 ${hasActiveFilters ? 'border-blue-500 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/20' : ''}`}
+                            className={`h-9 px-3 rounded-xl text-xs font-semibold flex items-center gap-1.5 shrink-0 cursor-pointer transition-all ${
+                                hasActiveFilters
+                                    ? 'border-emerald-500 text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/30'
+                                    : 'border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800'
+                            }`}
                         >
-                            <ListFilter className="w-4 h-4" />
-                            Filters
-                            {hasActiveFilters && (
-                                <span className="h-2 w-2 rounded-full bg-blue-500" />
+                            <ListFilter className="w-3.5 h-3.5" />
+                            <span>Sort & Export</span>
+                            {(filters.dateSort || filters.alphabeticalSort) && (
+                                <span className="h-2 w-2 rounded-full bg-emerald-600 animate-pulse" />
                             )}
                         </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-96">
-                        {/* Status Filter Column */}
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 p-2">
-                            <div className="space-y-1">
-                                <div className="px-2 py-1 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                                    Status
-                                </div>
-                                <DropdownMenuItem
-                                    onClick={() => handleStatusChange('')}
-                                    className={`cursor-pointer ${!filters.paymentStatus ? 'bg-blue-50 dark:bg-blue-950/20 text-blue-600 dark:text-blue-400' : ''}`}
-                                >
-                                    All Status
-                                </DropdownMenuItem>
-                                {paymentStatusOptions.map((option) => (
-                                    <DropdownMenuItem
-                                        key={option.value}
-                                        onClick={() =>
-                                            handleStatusChange(option.value)
-                                        }
-                                        className={`cursor-pointer flex items-center gap-2 ${filters.paymentStatus === option.value ? 'bg-blue-50 dark:bg-blue-950/20 text-blue-600 dark:text-blue-400' : ''}`}
-                                    >
-                                        {option.icon}
-                                        {option.label}
-                                    </DropdownMenuItem>
-                                ))}
-                            </div>
-
+                    <DropdownMenuContent
+                        align="end"
+                        className="w-[calc(100vw-2rem)] max-w-xs sm:w-80 p-2.5 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xl"
+                    >
+                        {/* Sort Options Columns */}
+                        <div className="grid grid-cols-2 gap-2 p-1">
                             {/* Date Sort Column */}
                             <div className="space-y-1">
-                                <div className="px-2 py-1 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                                    Date Sort
+                                <div className="px-2 py-1 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                                    Date Order
                                 </div>
-                                <DropdownMenuItem
-                                    onClick={() => handleDateSortChange('')}
-                                    className={`cursor-pointer ${!filters.dateSort ? 'bg-blue-50 dark:bg-blue-950/20 text-blue-600 dark:text-blue-400' : ''}`}
-                                >
-                                    Default
-                                </DropdownMenuItem>
                                 {dateSortOptions.map((option) => (
                                     <DropdownMenuItem
                                         key={option.value}
                                         onClick={() =>
                                             handleDateSortChange(option.value)
                                         }
-                                        className={`cursor-pointer ${filters.dateSort === option.value ? 'bg-blue-50 dark:bg-blue-950/20 text-blue-600 dark:text-blue-400' : ''}`}
+                                        className={`cursor-pointer rounded-lg text-xs ${filters.dateSort === option.value ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-bold' : ''}`}
                                     >
                                         {option.label}
                                     </DropdownMenuItem>
@@ -244,17 +249,9 @@ export default function PaymentTransactionFilter({
 
                             {/* Alphabetical Sort Column */}
                             <div className="space-y-1">
-                                <div className="px-2 py-1 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                                    Name Sort
+                                <div className="px-2 py-1 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                                    Vendor Name
                                 </div>
-                                <DropdownMenuItem
-                                    onClick={() =>
-                                        handleAlphabeticalSortChange('')
-                                    }
-                                    className={`cursor-pointer ${!filters.alphabeticalSort ? 'bg-blue-50 dark:bg-blue-950/20 text-blue-600 dark:text-blue-400' : ''}`}
-                                >
-                                    Default
-                                </DropdownMenuItem>
                                 {alphabeticalSortOptions.map((option) => (
                                     <DropdownMenuItem
                                         key={option.value}
@@ -263,7 +260,7 @@ export default function PaymentTransactionFilter({
                                                 option.value,
                                             )
                                         }
-                                        className={`cursor-pointer ${filters.alphabeticalSort === option.value ? 'bg-blue-50 dark:bg-blue-950/20 text-blue-600 dark:text-blue-400' : ''}`}
+                                        className={`cursor-pointer rounded-lg text-xs ${filters.alphabeticalSort === option.value ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-bold' : ''}`}
                                     >
                                         {option.label}
                                     </DropdownMenuItem>
@@ -271,13 +268,13 @@ export default function PaymentTransactionFilter({
                             </div>
                         </div>
 
-                        {/* Reset and Export Actions */}
-                        <div className="border-t border-slate-200 dark:border-slate-700 p-2 flex gap-2">
+                        {/* Reset & Export Row */}
+                        <div className="border-t border-gray-100 dark:border-gray-800 pt-2.5 mt-2 flex gap-2">
                             <Button
                                 variant="outline"
                                 size="sm"
                                 onClick={resetFilters}
-                                className="flex items-center gap-2 flex-1"
+                                className="flex items-center gap-1.5 flex-1 h-8 text-xs font-semibold rounded-lg cursor-pointer"
                             >
                                 <RotateCcw className="w-3 h-3" />
                                 Reset
@@ -287,27 +284,32 @@ export default function PaymentTransactionFilter({
                                     <Button
                                         variant="outline"
                                         size="sm"
-                                        className="flex items-center gap-2 flex-1"
+                                        className="flex items-center gap-1.5 flex-1 h-8 text-xs font-semibold rounded-lg cursor-pointer"
                                     >
                                         <Download className="w-3 h-3" />
                                         Export
                                     </Button>
                                 </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
+                                <DropdownMenuContent
+                                    align="end"
+                                    className="rounded-xl"
+                                >
                                     <DropdownMenuItem
                                         onClick={() =>
                                             console.log('Export CSV')
                                         }
+                                        className="text-xs cursor-pointer"
                                     >
-                                        <FileSpreadsheet className="w-4 h-4 mr-2" />
+                                        <FileSpreadsheet className="w-4 h-4 mr-2 text-emerald-600" />
                                         Export as CSV
                                     </DropdownMenuItem>
                                     <DropdownMenuItem
                                         onClick={() =>
                                             console.log('Export PDF')
                                         }
+                                        className="text-xs cursor-pointer"
                                     >
-                                        <FileDown className="w-4 h-4 mr-2" />
+                                        <FileDown className="w-4 h-4 mr-2 text-rose-600" />
                                         Export as PDF
                                     </DropdownMenuItem>
                                 </DropdownMenuContent>
@@ -317,41 +319,56 @@ export default function PaymentTransactionFilter({
                 </DropdownMenu>
             </div>
 
-            {/* Row 2: Payment Category Chips */}
-            <div className="flex items-center gap-1.5 flex-wrap">
-                {categoryChips.map((chip) => {
-                    const isActive = filters.paymentCategory === chip.value;
-                    const chipColor = 'color' in chip ? chip.color : undefined;
-                    return (
-                        <button
-                            key={chip.value}
-                            type="button"
-                            onClick={() =>
-                                onFilterChange('paymentCategory', chip.value)
-                            }
-                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border transition-all duration-150 cursor-pointer select-none ${
-                                isActive
-                                    ? chipColor
-                                        ? chipActiveClass[chipColor]
-                                        : 'bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-200 border-blue-400 dark:border-blue-600'
-                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500'
-                            }`}
-                        >
-                            {chip.icon && (
-                                <span
-                                    className={
-                                        isActive && chipColor
-                                            ? chipIconClass[chipColor]
-                                            : 'text-slate-500 dark:text-slate-400'
-                                    }
-                                >
-                                    {chip.icon}
-                                </span>
-                            )}
-                            {chip.label}
-                        </button>
-                    );
-                })}
+            {/* Row 2: Category/Status Filter Chips - Smooth Horizontal Touch/Mouse Drag Scroll on Mobile */}
+            <div
+                ref={chipsScrollRef}
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onPointerCancel={handlePointerUp}
+                className="w-full min-w-0 max-w-full overflow-x-auto pb-1 select-none touch-pan-x cursor-grab active:cursor-grabbing no-scrollbar"
+                style={{
+                    scrollbarWidth: 'none',
+                    msOverflowStyle: 'none',
+                    WebkitOverflowScrolling: 'touch',
+                }}
+            >
+                <div className="flex items-center gap-1.5 w-max pr-2">
+                    {statusChips.map((chip) => {
+                        const isActive = filters.paymentStatus === chip.value;
+                        return (
+                            <button
+                                key={chip.value}
+                                type="button"
+                                onClick={() => {
+                                    if (isDraggingRef.current) return;
+                                    onFilterChange(
+                                        'paymentStatus',
+                                        chip.value,
+                                    );
+                                }}
+                                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all duration-150 cursor-pointer ${
+                                    isActive
+                                        ? chip.activeClass
+                                        : chip.inactiveClass
+                                }`}
+                            >
+                                {chip.icon && (
+                                    <span
+                                        className={
+                                            isActive
+                                                ? 'text-white'
+                                                : 'opacity-70'
+                                        }
+                                    >
+                                        {chip.icon}
+                                    </span>
+                                )}
+                                <span>{chip.label}</span>
+                            </button>
+                        );
+                    })}
+                </div>
             </div>
         </div>
     );

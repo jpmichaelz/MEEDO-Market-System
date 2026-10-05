@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from 'react';
+
 export default function FeatureStall() {
     const sections = [
         {
@@ -92,11 +94,125 @@ export default function FeatureStall() {
             image: '/Images/FeaturedStallsImg/cafeteriaStall.jpg',
         },
     ];
-    // Duplicate sections to ensure seamless infinite looping without gaps
+
+    // Duplicate sections for seamless looping
     const marqueeSections = [...sections, ...sections];
 
+    const containerRef = useRef<HTMLDivElement>(null);
+    const isInteractingRef = useRef(false);
+    const isDraggingRef = useRef(false);
+    const startXRef = useRef(0);
+    const startScrollLeftRef = useRef(0);
+    const resumeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const [isDragging, setIsDragging] = useState(false);
+
+    useEffect(() => {
+        const container = containerRef.current;
+        if (!container) return;
+
+        let animationFrameId: number;
+        const speed = 0.5; // Smooth auto-scroll speed
+
+        const step = () => {
+            if (!isInteractingRef.current && container) {
+                container.scrollLeft += speed;
+                const halfScroll = container.scrollWidth / 2;
+                if (halfScroll > 0) {
+                    if (container.scrollLeft >= halfScroll) {
+                        container.scrollLeft -= halfScroll;
+                    } else if (container.scrollLeft <= 0) {
+                        container.scrollLeft += halfScroll;
+                    }
+                }
+            }
+            animationFrameId = requestAnimationFrame(step);
+        };
+
+        animationFrameId = requestAnimationFrame(step);
+
+        return () => {
+            cancelAnimationFrame(animationFrameId);
+            if (resumeTimeoutRef.current) {
+                clearTimeout(resumeTimeoutRef.current);
+            }
+        };
+    }, []);
+
+    const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+        if (resumeTimeoutRef.current) {
+            clearTimeout(resumeTimeoutRef.current);
+        }
+        isInteractingRef.current = true;
+        isDraggingRef.current = true;
+        setIsDragging(true);
+        startXRef.current = e.pageX - (containerRef.current?.offsetLeft || 0);
+        startScrollLeftRef.current = containerRef.current?.scrollLeft || 0;
+        containerRef.current?.setPointerCapture(e.pointerId);
+    };
+
+    const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+        if (!isDraggingRef.current || !containerRef.current) return;
+        e.preventDefault();
+        const x = e.pageX - containerRef.current.offsetLeft;
+        const walk = (x - startXRef.current) * 1.3;
+        let targetScroll = startScrollLeftRef.current - walk;
+
+        const halfScroll = containerRef.current.scrollWidth / 2;
+        if (halfScroll > 0) {
+            if (targetScroll >= halfScroll) {
+                targetScroll -= halfScroll;
+                startScrollLeftRef.current -= halfScroll;
+            } else if (targetScroll < 0) {
+                targetScroll += halfScroll;
+                startScrollLeftRef.current += halfScroll;
+            }
+        }
+        containerRef.current.scrollLeft = targetScroll;
+    };
+
+    const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+        if (isDraggingRef.current) {
+            isDraggingRef.current = false;
+            setIsDragging(false);
+            try {
+                containerRef.current?.releasePointerCapture(e.pointerId);
+            } catch {
+                // Ignore if release failed
+            }
+        }
+        if (resumeTimeoutRef.current) {
+            clearTimeout(resumeTimeoutRef.current);
+        }
+        resumeTimeoutRef.current = setTimeout(() => {
+            isInteractingRef.current = false;
+        }, 1500);
+    };
+
+    const handleMouseEnter = () => {
+        isInteractingRef.current = true;
+    };
+
+    const handleMouseLeave = () => {
+        if (!isDraggingRef.current) {
+            isInteractingRef.current = false;
+        }
+    };
+
+    const handleScroll = () => {
+        const container = containerRef.current;
+        if (!container) return;
+        const halfScroll = container.scrollWidth / 2;
+        if (halfScroll > 0) {
+            if (container.scrollLeft >= halfScroll) {
+                container.scrollLeft -= halfScroll;
+            } else if (container.scrollLeft <= 0) {
+                container.scrollLeft += halfScroll;
+            }
+        }
+    };
+
     return (
-        <section className="relative border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/60 dark:bg-[#0E131F] py-10 sm:py-14 lg:py-16 backdrop-blur-sm overflow-hidden transition-colors duration-300">
+        <section className="relative border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/60 dark:bg-[#0E131F] py-8 sm:py-14 lg:py-16 backdrop-blur-sm overflow-hidden transition-colors duration-300">
             {/* Background Pattern */}
             <div
                 className="absolute inset-0 z-0 opacity-25 dark:opacity-10 pointer-events-none"
@@ -105,17 +221,17 @@ export default function FeatureStall() {
                 }}
             />
 
-            <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-8 lg:px-12 mb-5 sm:mb-8 text-center">
-                <span className="inline-block px-3 py-0.5 mb-2 text-xs font-bold tracking-widest text-blue-600 dark:text-blue-400 uppercase bg-blue-50 dark:bg-blue-950/60 border border-blue-200/50 dark:border-blue-900/40 rounded-full shadow-2xs">
+            <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-8 lg:px-12 mb-4 sm:mb-8 text-center select-none">
+                <span className="inline-block px-2.5 py-0.5 mb-1.5 sm:mb-2 text-[10px] sm:text-xs font-bold tracking-widest text-blue-600 dark:text-blue-400 uppercase bg-blue-50 dark:bg-blue-950/60 border border-blue-200/50 dark:border-blue-900/40 rounded-full shadow-2xs">
                     Market Directory
                 </span>
-                <h2 className="text-2xl font-black tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl">
+                <h2 className="text-xl font-black tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl">
                     Featured{' '}
                     <span className="bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400 bg-clip-text text-transparent">
                         Market Sections
                     </span>
                 </h2>
-                <div className="mt-2 mx-auto w-12 sm:w-16 h-1 bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-500 dark:to-indigo-500 rounded-full mb-3 sm:mb-4 shadow-2xs" />
+                <div className="mt-1.5 sm:mt-2 mx-auto w-10 sm:w-16 h-0.5 sm:h-1 bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-500 dark:to-indigo-500 rounded-full mb-2.5 sm:mb-4 shadow-2xs" />
                 <p className="max-w-2xl mx-auto text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300 px-2">
                     Explore a diverse range of market sectors managed with{' '}
                     <span className="font-semibold text-slate-900 dark:text-slate-100">
@@ -125,43 +241,63 @@ export default function FeatureStall() {
                 </p>
             </div>
 
-            {/* Infinite Marquee Track with gradient fade edges */}
-            <div className="relative w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)] sm:[mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-                <div className="flex w-max gap-3.5 sm:gap-5 py-2 animate-marquee hover:[animation-play-state:paused]">
-                    {marqueeSections.map((section, idx) => (
-                        <div
-                            key={`${section.type}-${idx}`}
-                            className="group relative w-[230px] sm:w-[270px] md:w-[290px] flex-shrink-0 flex flex-col rounded-xl sm:rounded-2xl bg-white/95 dark:bg-[#111622] backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-blue-500/40 overflow-hidden select-none cursor-pointer"
-                        >
-                            <div className="relative h-36 sm:h-44 overflow-hidden">
-                                <img
-                                    src={section.image}
-                                    alt={section.type}
-                                    loading="lazy"
-                                    decoding="async"
-                                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                />
-                                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent" />
+            {/* Draggable Marquee Track with gradient fade edges */}
+            <div className="relative w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] sm:[mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+                <div
+                    ref={containerRef}
+                    onPointerDown={handlePointerDown}
+                    onPointerMove={handlePointerMove}
+                    onPointerUp={handlePointerUp}
+                    onPointerCancel={handlePointerUp}
+                    onMouseEnter={handleMouseEnter}
+                    onMouseLeave={handleMouseLeave}
+                    onScroll={handleScroll}
+                    className={`flex w-full overflow-x-auto no-scrollbar select-none touch-pan-x py-1.5 sm:py-2 ${
+                        isDragging ? 'cursor-grabbing' : 'cursor-grab'
+                    }`}
+                    style={{
+                        scrollbarWidth: 'none',
+                        msOverflowStyle: 'none',
+                        WebkitOverflowScrolling: 'touch',
+                    }}
+                >
+                    <div className="flex w-max gap-2.5 sm:gap-5 px-3">
+                        {marqueeSections.map((section, idx) => (
+                            <div
+                                key={`${section.type}-${idx}`}
+                                className="group relative w-[160px] xs:w-[175px] sm:w-[260px] md:w-[290px] flex-shrink-0 flex flex-col rounded-xl sm:rounded-2xl bg-white/95 dark:bg-[#111622] backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 shadow-2xs transition-transform duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-blue-500/40 overflow-hidden select-none"
+                            >
+                                <div className="relative h-28 sm:h-44 overflow-hidden pointer-events-none">
+                                    <img
+                                        src={section.image}
+                                        alt={section.type}
+                                        loading="lazy"
+                                        decoding="async"
+                                        draggable={false}
+                                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 pointer-events-none select-none"
+                                    />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent" />
 
-                                <div className="absolute top-2.5 sm:top-3 left-2.5 sm:left-3">
-                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-blue-600/90 text-white backdrop-blur-md shadow-xs">
-                                        {section.badge}
-                                    </span>
+                                    <div className="absolute top-2 sm:top-3 left-2 sm:left-3">
+                                        <span className="inline-flex items-center px-1.5 py-0.5 sm:px-2 sm:py-0.5 rounded-full text-[9px] sm:text-[11px] font-semibold bg-blue-600/90 text-white backdrop-blur-md shadow-xs">
+                                            {section.badge}
+                                        </span>
+                                    </div>
+
+                                    <div className="absolute bottom-0 left-0 right-0 p-2 sm:p-4">
+                                        <h3 className="text-xs sm:text-base font-bold text-white tracking-tight line-clamp-1">
+                                            {section.type}
+                                        </h3>
+                                    </div>
                                 </div>
-
-                                <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4">
-                                    <h3 className="text-sm sm:text-base font-bold text-white tracking-tight">
-                                        {section.type}
-                                    </h3>
+                                <div className="p-2 sm:p-3.5 flex-1 flex flex-col justify-between pointer-events-none select-none">
+                                    <p className="text-[11px] sm:text-xs leading-snug sm:leading-relaxed text-slate-600 dark:text-slate-300 line-clamp-2">
+                                        {section.description}
+                                    </p>
                                 </div>
                             </div>
-                            <div className="p-3 sm:p-3.5 flex-1 flex flex-col justify-between">
-                                <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300 line-clamp-2">
-                                    {section.description}
-                                </p>
-                            </div>
-                        </div>
-                    ))}
+                        ))}
+                    </div>
                 </div>
             </div>
         </section>
