@@ -331,6 +331,11 @@ export function useRecordPaymentHandler({
         return () => clearTimeout(timer);
     }, [formData.or_number]);
 
+    // Prefetch OR number once so the modal opens pre-filled
+    useEffect(() => {
+        fetchNextOr();
+    }, []);
+
     useEffect(() => {
         if (payment && payment.id !== formData.paymentId) {
             const timer = setTimeout(() => {

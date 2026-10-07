@@ -1,6 +1,6 @@
+import { router } from '@inertiajs/react';
 import { LogOut } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
-import { router } from '@inertiajs/react';
 import SystemLogo from '@/pages/Landing-Page/SystemLogo';
 
 export interface LogoutLoadingProps {

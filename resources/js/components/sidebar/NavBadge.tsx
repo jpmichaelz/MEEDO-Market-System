@@ -20,17 +20,7 @@ export const NavBadge: React.FC<NavBadgeProps> = ({
 
     const displayCount = count > 99 ? '99+' : count.toString();
 
-    // If parent menu is active, use harmonious white translucent pill
-    if (isActive) {
-        return (
-            <span
-                className={`ml-auto shrink-0 inline-flex items-center justify-center min-w-[1.25rem] h-4.5 px-1.5 text-[10px] font-bold leading-none rounded-full bg-white/25 text-white border border-white/30 backdrop-blur-xs transition-all duration-200 group-data-[collapsible=icon]:hidden ${className}`}
-                title={`${count} pending`}
-            >
-                {displayCount}
-            </span>
-        );
-    }
+
 
     const variantStyles = {
         urgent: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800/80',

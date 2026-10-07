@@ -9,8 +9,6 @@ import {
     ListFilter,
     RotateCcw,
     Search,
-    Shield,
-    Sparkles,
     TrendingUp,
     X,
 } from 'lucide-react';
@@ -326,7 +324,7 @@ export default function PaymentTransactionFilter({
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
                 onPointerCancel={handlePointerUp}
-                className="w-full min-w-0 max-w-full overflow-x-auto pb-1 select-none touch-pan-x cursor-grab active:cursor-grabbing no-scrollbar"
+                className="w-full min-w-0 max-w-full overflow-x-auto pb-0.5 select-none touch-pan-x cursor-grab active:cursor-grabbing no-scrollbar"
                 style={{
                     scrollbarWidth: 'none',
                     msOverflowStyle: 'none',
@@ -347,7 +345,7 @@ export default function PaymentTransactionFilter({
                                         chip.value,
                                     );
                                 }}
-                                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all duration-150 cursor-pointer ${
+                                className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all duration-150 cursor-pointer ${
                                     isActive
                                         ? chip.activeClass
                                         : chip.inactiveClass

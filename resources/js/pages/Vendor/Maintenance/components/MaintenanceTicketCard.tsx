@@ -1,4 +1,3 @@
-import type { MaintenanceTicket, TicketPriority, TicketStatus } from '@/types';
 import {
     Calendar,
     CheckCircle2,
@@ -11,6 +10,7 @@ import {
     XCircle,
 } from 'lucide-react';
 import React from 'react';
+import type { MaintenanceTicket, TicketPriority, TicketStatus } from '@/types';
 import { getIssueOption } from './constants';
 
 interface MaintenanceTicketCardProps {

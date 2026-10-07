@@ -24,7 +24,6 @@ import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { enqueueOutboxItem, generateClientUuid } from '@/services/offlineDb';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -51,6 +50,7 @@ import {
 } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
+import { enqueueOutboxItem, generateClientUuid } from '@/services/offlineDb';
 import type {
     BreadcrumbItem,
     MaintenanceCounts,

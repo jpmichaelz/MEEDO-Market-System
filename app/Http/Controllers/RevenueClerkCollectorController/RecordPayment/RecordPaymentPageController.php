@@ -1,0 +1,174 @@
+<?php
+
+namespace App\Http\Controllers\RevenueClerkCollectorController\RecordPayment;
+
+use App\Http\Controllers\Controller;
+use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\Concerns\FormatsPaymentRecords;
+use App\Models\Vendor;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class RecordPaymentPageController extends Controller
+{
+    use FormatsPaymentRecords;
+
+    /**
+     * Render the senior-friendly Record Payments page.
+     */
+    public function index(): Response
+    {
+        $pendingDeposits = $this->getPendingSecurityDepositRows();
+
+        return Inertia::render('Revenue-clerk-collector/record-payments/Index', [
+            'pendingDeposits' => $pendingDeposits,
+            'pendingDepositsCount' => count($pendingDeposits),
+            'vendors' => $this->activeVendors(),
+        ]);
+    }
+
+    /**
+     * QR scanner page; vendors feed the manual lookup dropdown.
+     */
+    public function scanQr(): Response
+    {
+        return Inertia::render('Revenue-clerk-collector/payment-transaction/QRCodeScanner', [
+            'vendors' => $this->activeVendors(),
+        ]);
+    }
+
+    /**
+     * All vendors with active/pending stall rentals.
+     */
+    private function activeVendors()
+    {
+        return Vendor::query()
+            ->whereHas('stallRentals', function ($rq) {
+                $rq->whereIn('rental_status', ['active', 'pending']);
+            })
+            ->with([
+                'user:user_id,username',
+                'stallRentals' => function ($rq) {
+                    $rq->whereIn('rental_status', ['active', 'pending'])
+                        ->with([
+                            'stall:stall_id,stall_number,section_id,establishment_id,rental_rate',
+                            'stall.section:section_id,section_name',
+                            'stall.establishment:id,name',
+                        ]);
+                },
+            ])
+            ->orderBy('first_name')
+            ->orderBy('last_name')
+            ->get()
+            ->map(function (Vendor $vendor) {
+                $fullName = trim("{$vendor->first_name} {$vendor->last_name}") ?: ($vendor->user?->username ?? 'Vendor');
+
+                $stalls = $vendor->stallRentals->map(function ($rental) {
+                    $stall = $rental->stall;
+                    $establishmentName = $stall?->establishment?->name
+                        ? $this->formatEstablishment($stall->establishment->name)
+                        : 'Public Market';
+
+                    return [
+                        'rental_id' => $rental->rental_id,
+                        'rental_status' => $rental->rental_status,
+                        'stall_number' => $stall?->stall_number ?? '-',
+                        'section_name' => $stall?->section?->section_name ?? 'General',
+                        'establishment' => $establishmentName,
+                        'monthly_rent' => (float) ($stall?->rental_rate ?? $rental->monthly_rent ?? 0),
+                        'current_balance' => (float) ($rental->current_balance ?? 0),
+                    ];
+                });
+
+                return [
+                    'vendor_id' => $vendor->vendor_id,
+                    'user_id' => $vendor->user_id,
+                    'vendor_name' => $fullName,
+                    'contact_number' => $vendor->contact_number ?? '-',
+                    'account_status' => $vendor->account_status,
+                    'stalls' => $stalls,
+                ];
+            });
+    }
+
+    /**
+     * Search active vendors by name, stall number, or contact for payment collection.
+     * Limit 10 records, only returns vendors with active/pending tenancies.
+     */
+    public function search(Request $request): JsonResponse
+    {
+        $query = trim((string) $request->input('q', ''));
+
+        if (mb_strlen($query) < 1) {
+            return response()->json([
+                'vendors' => [],
+            ]);
+        }
+
+        $vendors = Vendor::query()
+            ->where(function ($q) use ($query) {
+                $q->where('first_name', 'like', "%{$query}%")
+                    ->orWhere('last_name', 'like', "%{$query}%")
+                    ->orWhere('contact_number', 'like', "%{$query}%")
+                    ->orWhereHas('user', function ($uq) use ($query) {
+                        $uq->where('username', 'like', "%{$query}%");
+                    })
+                    ->orWhereHas('stallRentals', function ($rq) use ($query) {
+                        $rq->whereHas('stall', function ($sq) use ($query) {
+                            $sq->where('stall_number', 'like', "%{$query}%");
+                        });
+                    });
+            })
+            ->whereHas('stallRentals', function ($rq) {
+                $rq->whereIn('rental_status', ['active', 'pending']);
+            })
+            ->with([
+                'user:user_id,username',
+                'stallRentals' => function ($rq) {
+                    $rq->whereIn('rental_status', ['active', 'pending'])
+                        ->with([
+                            'stall:stall_id,stall_number,section_id,establishment_id,rental_rate',
+                            'stall.section:section_id,section_name',
+                            'stall.establishment:id,name',
+                        ]);
+                },
+            ])
+            ->limit(10)
+            ->get();
+
+        $results = $vendors->map(function (Vendor $vendor) {
+            $fullName = trim("{$vendor->first_name} {$vendor->last_name}") ?: ($vendor->user?->username ?? 'Vendor');
+
+            $stalls = $vendor->stallRentals->map(function ($rental) {
+                $stall = $rental->stall;
+                $establishmentName = $stall?->establishment?->name
+                    ? $this->formatEstablishment($stall->establishment->name)
+                    : 'Public Market';
+
+                return [
+                    'rental_id' => $rental->rental_id,
+                    'rental_status' => $rental->rental_status,
+                    'stall_number' => $stall?->stall_number ?? '-',
+                    'section_name' => $stall?->section?->section_name ?? 'General',
+                    'establishment' => $establishmentName,
+                    'monthly_rent' => (float) ($stall?->rental_rate ?? $rental->monthly_rent ?? 0),
+                    'current_balance' => (float) ($rental->current_balance ?? 0),
+                ];
+            });
+
+            return [
+                'vendor_id' => $vendor->vendor_id,
+                'user_id' => $vendor->user_id,
+                'vendor_name' => $fullName,
+                'contact_number' => $vendor->contact_number ?? '-',
+                'account_status' => $vendor->account_status,
+                'stalls' => $stalls,
+            ];
+        });
+
+        return response()->json([
+            'vendors' => $results,
+        ]);
+    }
+}

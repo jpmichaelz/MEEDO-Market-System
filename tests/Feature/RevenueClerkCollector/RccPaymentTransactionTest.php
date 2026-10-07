@@ -219,3 +219,193 @@ test('rcc cannot record payment with future payment date', function () {
 
     $response->assertSessionHasErrors('payment_date');
 });
+
+test('rcc cannot record payment with duplicate OR number', function () {
+    RentalPayment::create([
+        'rental_id' => $this->rental->rental_id,
+        'bill_id' => $this->bill->bill_id,
+        'or_number' => 'OR-DUP-001',
+        'payment_type' => 'monthly_rental',
+        'amount' => 1000.00,
+        'payment_date' => now()->toDateString(),
+        'payment_method' => 'cash',
+        'status' => RentalPaymentStatus::COMPLETED,
+        'recorded_by' => $this->rcc->user_id,
+    ]);
+
+    $response = $this->actingAs($this->rcc)
+        ->post(route('rcc.vendors.record-payment', $this->vendor->vendor_id), [
+            'rental_id' => $this->rental->rental_id,
+            'bill_id' => $this->bill->bill_id,
+            'or_number' => 'OR-DUP-001',
+            'amount' => 1000.00,
+            'payment_date' => now()->toDateString(),
+            'payment_method' => 'cash',
+        ]);
+
+    $response->assertSessionHasErrors('or_number');
+});
+
+test('rcc cannot record payment for inactive tenancy', function () {
+    $this->rental->update(['rental_status' => 'terminated']);
+
+    $response = $this->actingAs($this->rcc)
+        ->post(route('rcc.vendors.record-payment', $this->vendor->vendor_id), [
+            'rental_id' => $this->rental->rental_id,
+            'amount' => 2000.00,
+            'payment_date' => now()->toDateString(),
+            'payment_method' => 'cash',
+        ]);
+
+    $response->assertSessionHasErrors('error');
+});
+
+test('rcc payment handles idempotency key correctly', function () {
+    $idempotencyKey = 'idem-token-test-12345';
+
+    // First request succeeds
+    $res1 = $this->actingAs($this->rcc)
+        ->post(route('rcc.vendors.record-payment', $this->vendor->vendor_id), [
+            'rental_id' => $this->rental->rental_id,
+            'bill_id' => $this->bill->bill_id,
+            'amount' => 2000.00,
+            'payment_date' => now()->toDateString(),
+            'payment_method' => 'cash',
+            'idempotency_key' => $idempotencyKey,
+        ]);
+
+    $res1->assertRedirect(route('rcc.payment-transaction.index'));
+
+    // Second request with same idempotency key fails
+    $res2 = $this->actingAs($this->rcc)
+        ->post(route('rcc.vendors.record-payment', $this->vendor->vendor_id), [
+            'rental_id' => $this->rental->rental_id,
+            'bill_id' => $this->bill->bill_id,
+            'amount' => 2000.00,
+            'payment_date' => now()->toDateString(),
+            'payment_method' => 'cash',
+            'idempotency_key' => $idempotencyKey,
+        ]);
+
+    $res2->assertSessionHasErrors('error');
+});
+
+test('void payment requires reason and appends -VOID to or_number', function () {
+    $payment = RentalPayment::create([
+        'rental_id' => $this->rental->rental_id,
+        'bill_id' => $this->bill->bill_id,
+        'or_number' => 'OR-TO-VOID-999',
+        'payment_type' => 'monthly_rental',
+        'amount' => 2000.00,
+        'payment_date' => now()->toDateString(),
+        'payment_method' => 'cash',
+        'status' => RentalPaymentStatus::COMPLETED,
+        'recorded_by' => $this->rcc->user_id,
+    ]);
+
+    // Validation error when reason missing
+    $noReasonRes = $this->actingAs($this->rcc)
+        ->delete(route('rcc.payments.void', $payment->payment_id), [
+            'void_reason' => '',
+        ]);
+    $noReasonRes->assertSessionHasErrors('void_reason');
+
+    // Successful void appends -VOID
+    $successRes = $this->actingAs($this->rcc)
+        ->delete(route('rcc.payments.void', $payment->payment_id), [
+            'void_reason' => 'Duplicate payment entered by error',
+        ]);
+    $successRes->assertRedirect();
+    $successRes->assertSessionHas('success');
+
+    $payment->refresh();
+    expect($payment->status)->toBe(RentalPaymentStatus::VOIDED);
+    expect($payment->or_number)->toBe('OR-TO-VOID-999-VOID');
+});
+
+test('non-rcc roles get 403 on rcc routes', function () {
+    $roles = [
+        UserRole::VENDOR,
+        UserRole::SUPERVISOR,
+        UserRole::HEAD,
+    ];
+
+    foreach ($roles as $role) {
+        $user = User::factory()->create(['role' => $role]);
+
+        $this->actingAs($user)
+            ->get(route('rcc.payment-transaction.index'))
+            ->assertForbidden();
+
+        $this->actingAs($user)
+            ->post(route('rcc.vendors.record-payment', $this->vendor->vendor_id), [
+                'rental_id' => $this->rental->rental_id,
+                'amount' => 500.00,
+                'payment_date' => now()->toDateString(),
+                'payment_method' => 'cash',
+            ])
+            ->assertForbidden();
+
+        $this->actingAs($user)
+            ->post(route('rcc.vendors.record-security-deposit', $this->vendor->vendor_id), [
+                'rental_id' => $this->rental->rental_id,
+                'payment_date' => now()->toDateString(),
+                'payment_method' => 'cash',
+            ])
+            ->assertForbidden();
+    }
+});
+
+test('rcc can view record payments page with pending deposits', function () {
+    $response = $this->actingAs($this->rcc)->get(route('rcc.record-payment.index'));
+
+    $response->assertSuccessful()
+        ->assertInertia(fn ($page) => $page
+            ->component('Revenue-clerk-collector/record-payments/Index')
+            ->has('pendingDeposits')
+            ->has('pendingDepositsCount')
+        );
+});
+
+test('rcc can search vendors by name or stall number for payment recording', function () {
+    // 1. Search by vendor first name
+    $resByName = $this->actingAs($this->rcc)
+        ->getJson(route('rcc.record-payment.search', ['q' => 'Juana']));
+
+    $resByName->assertSuccessful()
+        ->assertJsonCount(1, 'vendors')
+        ->assertJsonFragment([
+            'vendor_id' => $this->vendor->vendor_id,
+            'vendor_name' => 'Juana Change',
+        ]);
+
+    // 2. Search by stall number
+    $resByStall = $this->actingAs($this->rcc)
+        ->getJson(route('rcc.record-payment.search', ['q' => 'STALL-RCC-01']));
+
+    $resByStall->assertSuccessful()
+        ->assertJsonCount(1, 'vendors')
+        ->assertJsonFragment([
+            'stall_number' => 'STALL-RCC-01',
+        ]);
+
+    // 3. Search empty query returns empty
+    $resEmpty = $this->actingAs($this->rcc)
+        ->getJson(route('rcc.record-payment.search', ['q' => '']));
+
+    $resEmpty->assertSuccessful()
+        ->assertJson(['vendors' => []]);
+});
+
+test('rcc can view scan-qr page with active vendors prop', function () {
+    $response = $this->actingAs($this->rcc)->get(route('rcc.payment-transaction.scan-qr'));
+
+    $response->assertSuccessful()
+        ->assertInertia(fn ($page) => $page
+            ->component('Revenue-clerk-collector/payment-transaction/QRCodeScanner')
+            ->has('vendors')
+            ->where('vendors.0.vendor_id', $this->vendor->vendor_id)
+            ->where('vendors.0.vendor_name', 'Juana Change')
+            ->where('vendors.0.stalls.0.stall_number', 'STALL-RCC-01')
+        );
+});

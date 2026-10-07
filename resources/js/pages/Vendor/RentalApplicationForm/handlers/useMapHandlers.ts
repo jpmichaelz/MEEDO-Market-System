@@ -6,6 +6,7 @@ import type { Stall } from '../types';
 import { getStallStatusSvg } from '../types';
 import { useHandleStallClick } from './HandleStallClick';
 import { useDataFetchHandler, useSvgLoadHandler } from './loadingStateHandler';
+import { isStallInList } from './utils';
 import { useVendorVisualHandler } from './VendorVisualHandler';
 
 interface UseMapHandlersProps {
@@ -23,7 +24,6 @@ interface MarkerPosition {
     y: number;
 }
 
-import { isStallInList } from './utils';
 export { isStallInList };
 
 export function useMapHandlers({

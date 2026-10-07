@@ -81,7 +81,7 @@ export default function MiniMapRadar({
     };
 
     return (
-        <div className="absolute bottom-4 right-4 z-30 transition-all duration-300">
+        <div className="hidden md:block absolute bottom-4 right-4 z-30 transition-all duration-300">
             {isCollapsed ? (
                 <button
                     onClick={() => setIsCollapsed(false)}

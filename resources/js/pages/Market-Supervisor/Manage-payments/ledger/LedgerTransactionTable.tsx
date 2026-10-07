@@ -10,9 +10,9 @@ import {
 import React from 'react';
 
 import { Button } from '@/components/ui/button';
-import { StatusBadge } from './LedgerHeaderCard';
 import type { StallPaymentDetailed } from '../payment_types';
 import { formatCurrency, formatFilipinoDate } from '../utils';
+import { StatusBadge } from './LedgerHeaderCard';
 
 interface LedgerTransactionTableProps {
     payments: StallPaymentDetailed[];

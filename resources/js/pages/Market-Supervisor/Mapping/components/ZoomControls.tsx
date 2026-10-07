@@ -29,7 +29,7 @@ export default function ZoomControls({
     const isMinZoomReached = scale <= minScale + 0.005;
 
     return (
-        <div className="absolute top-18 right-3 sm:right-4 z-40 flex flex-col items-center bg-white/95 dark:bg-gray-900/95 rounded-xl shadow-xl border border-gray-200/90 dark:border-gray-700/90 overflow-hidden backdrop-blur-md transition-all duration-200">
+        <div className="absolute top-28 sm:top-20 right-2 sm:right-4 z-30 flex flex-col items-center bg-white/95 dark:bg-gray-900/95 rounded-2xl shadow-xl border border-gray-200/90 dark:border-gray-700/90 overflow-hidden backdrop-blur-md transition-all duration-200">
             {/* Zoom In Button */}
             <button
                 onClick={() => !isMaxZoomReached && zoomIn()}

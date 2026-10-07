@@ -131,7 +131,7 @@ export default function RegisterPersonal({
                                     name="middle_name"
                                     value={formData.middle_name || ''}
                                     onChange={(e) => {
-                                        let val = e.target.value.toUpperCase();
+                                        const val = e.target.value.toUpperCase();
                                         // Strip everything except English letters
                                         const cleanLetter = val.replace(
                                             /[^A-Z]/g,

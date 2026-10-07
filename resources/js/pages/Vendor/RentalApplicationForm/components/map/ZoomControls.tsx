@@ -13,7 +13,7 @@ export default function ZoomControls({
 }: ZoomControlsProps) {
     return (
         <>
-            <div className="absolute bottom-20 right-2 sm:bottom-20 sm:right-4 z-30 flex flex-col bg-white/95 dark:bg-[#111622]/95 rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden backdrop-blur-2xl transition-all duration-300 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.08)]">
+            <div className="absolute top-28 sm:top-20 right-2 sm:right-4 z-30 flex flex-col bg-white/95 dark:bg-[#111622]/95 rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden backdrop-blur-2xl transition-all duration-300 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.08)]">
                 <button
                     type="button"
                     onClick={(e) => {

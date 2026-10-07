@@ -1,9 +1,9 @@
-import { Button } from '@/components/ui/button';
-import { useConnectionState } from '@/hooks/useOnlineStatus';
-import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { Loader2, RefreshCw, WifiOff } from 'lucide-react';
 import React, { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { useConnectionState } from '@/hooks/useOnlineStatus';
+import { cn } from '@/lib/utils';
 
 export interface OfflineStateProps {
     /** Main heading text. Defaults to "You're Offline" */

@@ -1,0 +1,525 @@
+import {
+    ArrowRight,
+    CheckCircle2,
+    Clock,
+    Loader2,
+    Search,
+    ShieldAlert,
+    Store,
+    X,
+} from 'lucide-react';
+import { useMemo, useState } from 'react';
+
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { formatCurrency } from '../payment-transaction/utils';
+
+export interface SearchedVendor {
+    vendor_id: number;
+    user_id: number;
+    vendor_name: string;
+    contact_number: string;
+    account_status: string;
+    stalls: Array<{
+        rental_id: number;
+        rental_status: string;
+        stall_number: string;
+        section_name: string;
+        establishment: string;
+        monthly_rent: number;
+        current_balance: number;
+    }>;
+}
+
+interface VendorDirectoryProps {
+    vendors: SearchedVendor[];
+    selectedVendor: SearchedVendor | null;
+    onSelectVendor: (vendor: SearchedVendor) => void;
+    onPrefetchVendor?: (vendor: SearchedVendor) => void;
+    loadingVendorId?: number | null;
+    onClearSelection?: () => void;
+}
+
+export default function VendorDirectory({
+    vendors,
+    selectedVendor,
+    onSelectVendor,
+    onPrefetchVendor,
+    loadingVendorId = null,
+}: VendorDirectoryProps) {
+    const [searchTerm, setSearchTerm] = useState('');
+    const [activeFilter, setActiveFilter] = useState<
+        'all' | 'with_balance' | 'pending_deposit'
+    >('all');
+
+    // Counts for filter tabs
+    const counts = useMemo(() => {
+        let withBalance = 0;
+        let pendingDeposit = 0;
+        for (const v of vendors) {
+            if (v.stalls.some((s) => s.current_balance > 0)) withBalance++;
+            if (v.stalls.some((s) => s.rental_status === 'pending'))
+                pendingDeposit++;
+        }
+        return {
+            all: vendors.length,
+            withBalance,
+            pendingDeposit,
+        };
+    }, [vendors]);
+
+    // Filter vendors in memory
+    const filteredVendors = useMemo(() => {
+        let list = vendors;
+
+        if (searchTerm.trim()) {
+            const term = searchTerm.trim().toLowerCase();
+            list = list.filter((v) => {
+                const nameMatch = v.vendor_name.toLowerCase().includes(term);
+                const contactMatch = v.contact_number
+                    ?.toLowerCase()
+                    .includes(term);
+                const idMatch = String(v.vendor_id).includes(term);
+                const stallMatch = v.stalls.some(
+                    (s) =>
+                        s.stall_number.toLowerCase().includes(term) ||
+                        s.section_name.toLowerCase().includes(term),
+                );
+                return nameMatch || contactMatch || idMatch || stallMatch;
+            });
+        }
+
+        if (activeFilter === 'with_balance') {
+            list = list.filter((v) =>
+                v.stalls.some((s) => s.current_balance > 0),
+            );
+        } else if (activeFilter === 'pending_deposit') {
+            list = list.filter((v) =>
+                v.stalls.some((s) => s.rental_status === 'pending'),
+            );
+        }
+
+        return list;
+    }, [vendors, searchTerm, activeFilter]);
+
+    return (
+        <div className="space-y-3">
+            {/* Search & Filter Bar */}
+            <div className="bg-slate-50/70 dark:bg-slate-900/40 p-2.5 sm:p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 space-y-2.5">
+                <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                        <Search className="h-4 w-4" />
+                    </div>
+                    <Input
+                        type="text"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        placeholder="Search vendor by name, stall #, or phone number..."
+                        aria-label="Search vendors"
+                        className="h-10 pl-9 pr-8 text-xs sm:text-sm font-medium rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-[#161B26] focus-visible:ring-emerald-500/20"
+                    />
+                    {searchTerm && (
+                        <button
+                            type="button"
+                            onClick={() => setSearchTerm('')}
+                            aria-label="Clear search"
+                            className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                        >
+                            <X className="h-3.5 w-3.5" />
+                        </button>
+                    )}
+                </div>
+
+                {/* Filter Pills & Result Counter */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+                        <button
+                            type="button"
+                            onClick={() => setActiveFilter('all')}
+                            className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                                activeFilter === 'all'
+                                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-2xs'
+                                    : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 border border-slate-200 dark:border-slate-700'
+                            }`}
+                        >
+                            All Active ({counts.all})
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => setActiveFilter('with_balance')}
+                            className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                                activeFilter === 'with_balance'
+                                    ? 'bg-rose-600 text-white shadow-2xs'
+                                    : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 border border-slate-200 dark:border-slate-700'
+                            }`}
+                        >
+                            With Balance ({counts.withBalance})
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => setActiveFilter('pending_deposit')}
+                            className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                                activeFilter === 'pending_deposit'
+                                    ? 'bg-amber-600 text-white shadow-2xs'
+                                    : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 border border-slate-200 dark:border-slate-700'
+                            }`}
+                        >
+                            Pending Deposit ({counts.pendingDeposit})
+                        </button>
+                    </div>
+
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium shrink-0">
+                        Showing {filteredVendors.length} of {vendors.length}{' '}
+                        vendors
+                    </div>
+                </div>
+            </div>
+
+            {/* Empty State */}
+            {filteredVendors.length === 0 ? (
+                <div className="p-8 text-center rounded-xl bg-white dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 text-slate-500 text-xs sm:text-sm">
+                    {searchTerm ? (
+                        <span>
+                            No vendors match your search &ldquo;{searchTerm}
+                            &rdquo;.
+                        </span>
+                    ) : (
+                        <span>No vendors found for this filter.</span>
+                    )}
+                </div>
+            ) : (
+                <>
+                    {/* Desktop / Tablet View: High-Density Clean Table (md:block) */}
+                    <div className="hidden md:block rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#161B26] overflow-hidden shadow-xs">
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left text-xs">
+                                <thead className="bg-slate-50/90 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                    <tr>
+                                        <th className="py-3 px-4">Vendor</th>
+                                        <th className="py-3 px-4">
+                                            Stall / Location
+                                        </th>
+                                        <th className="py-3 px-4">Status</th>
+                                        <th className="py-3 px-4 text-right">
+                                            Balance Due
+                                        </th>
+                                        <th className="py-3 px-4 text-right">
+                                            Action
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                                    {filteredVendors.map((vendor) => {
+                                        const isSelected =
+                                            selectedVendor?.vendor_id ===
+                                            vendor.vendor_id;
+                                        const hasPendingDeposit =
+                                            vendor.stalls.some(
+                                                (s) =>
+                                                    s.rental_status ===
+                                                    'pending',
+                                            );
+                                        const totalBalance =
+                                            vendor.stalls.reduce(
+                                                (sum, s) =>
+                                                    sum +
+                                                    (s.current_balance || 0),
+                                                0,
+                                            );
+
+                                        const rowBgClass = isSelected
+                                            ? 'bg-emerald-50 dark:bg-emerald-950/40 ring-1 ring-inset ring-emerald-500/30'
+                                            : hasPendingDeposit
+                                              ? 'bg-amber-50/30 dark:bg-amber-950/20 hover:bg-amber-50/60 dark:hover:bg-amber-950/35'
+                                              : totalBalance > 0
+                                                ? 'bg-rose-50/30 dark:bg-rose-950/20 hover:bg-rose-50/60 dark:hover:bg-rose-950/35'
+                                                : 'bg-white dark:bg-[#161B26] hover:bg-slate-50/80 dark:hover:bg-slate-900/50';
+
+                                        return (
+                                            <tr
+                                                key={vendor.vendor_id}
+                                                onClick={() =>
+                                                    onSelectVendor(vendor)
+                                                }
+                                                onMouseEnter={() =>
+                                                    onPrefetchVendor?.(vendor)
+                                                }
+                                                onFocus={() =>
+                                                    onPrefetchVendor?.(vendor)
+                                                }
+                                                className={`transition-colors cursor-pointer group ${rowBgClass}`}
+                                            >
+                                                {/* Vendor Name */}
+                                                <td className="py-3 px-4">
+                                                    <span className="text-[15px] font-semibold text-slate-900 dark:text-white block group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors truncate">
+                                                        {vendor.vendor_name}
+                                                    </span>
+                                                </td>
+
+                                                {/* Stall / Location */}
+                                                <td className="py-3 px-4">
+                                                    {vendor.stalls.length ===
+                                                    1 ? (
+                                                        <div className="space-y-0.5">
+                                                            <span className="inline-flex items-center gap-1 font-semibold text-slate-800 dark:text-slate-200">
+                                                                <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-mono text-[11px] border border-slate-200/70 dark:border-slate-700/80">
+                                                                    Stall{' '}
+                                                                    {
+                                                                        vendor
+                                                                            .stalls[0]
+                                                                            ?.stall_number
+                                                                    }
+                                                                </span>
+                                                            </span>
+                                                            <div className="text-[11px] text-slate-400 dark:text-slate-500 truncate max-w-[180px]">
+                                                                {vendor
+                                                                    .stalls[0]
+                                                                    ?.establishment ||
+                                                                    vendor
+                                                                        .stalls[0]
+                                                                        ?.section_name ||
+                                                                    'Public Market'}
+                                                            </div>
+                                                        </div>
+                                                    ) : (
+                                                        <div className="space-y-0.5">
+                                                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-[11px] border border-slate-200/80 dark:border-slate-700/80">
+                                                                {
+                                                                    vendor
+                                                                        .stalls
+                                                                        .length
+                                                                }{' '}
+                                                                Stalls
+                                                            </span>
+                                                            <div className="text-[11px] text-slate-400 dark:text-slate-500 font-mono truncate max-w-[180px]">
+                                                                {vendor.stalls
+                                                                    .map(
+                                                                        (s) =>
+                                                                            `#${s.stall_number}`,
+                                                                    )
+                                                                    .join(', ')}
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </td>
+
+                                                {/* Status Badge */}
+                                                <td className="py-3 px-4">
+                                                    {hasPendingDeposit ? (
+                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/70 shadow-2xs">
+                                                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                                                            <span>
+                                                                Deposit Due
+                                                            </span>
+                                                        </span>
+                                                    ) : totalBalance > 0 ? (
+                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800/70 shadow-2xs">
+                                                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                                                            <span>Overdue</span>
+                                                        </span>
+                                                    ) : (
+                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70 shadow-2xs">
+                                                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                                            <span>Settled</span>
+                                                        </span>
+                                                    )}
+                                                </td>
+
+                                                {/* Balance Due */}
+                                                <td className="py-3 px-4 text-right">
+                                                    {totalBalance > 0 ? (
+                                                        <span className="inline-block px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/60 shadow-2xs">
+                                                            {formatCurrency(
+                                                                totalBalance,
+                                                            )}
+                                                        </span>
+                                                    ) : (
+                                                        <span className="font-mono text-xs font-semibold text-slate-400 dark:text-slate-500">
+                                                            ₱0.00 Due
+                                                        </span>
+                                                    )}
+                                                </td>
+
+                                                {/* Action */}
+                                                <td className="py-3 px-4 text-right">
+                                                    <Button
+                                                        type="button"
+                                                        size="sm"
+                                                        disabled={
+                                                            loadingVendorId !==
+                                                            null
+                                                        }
+                                                        className="h-8 px-3 rounded-lg text-xs font-semibold cursor-pointer transition-all shadow-2xs bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white group-hover:shadow-xs"
+                                                    >
+                                                        {loadingVendorId ===
+                                                        vendor.vendor_id ? (
+                                                            <>
+                                                                <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" />
+                                                                <span>
+                                                                    Opening…
+                                                                </span>
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <span>
+                                                                    Collect
+                                                                </span>
+                                                                <ArrowRight className="w-3.5 h-3.5 ml-1 group-hover:translate-x-0.5 transition-transform" />
+                                                            </>
+                                                        )}
+                                                    </Button>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    {/* Mobile View: Simplified Touch Cards (md:hidden) */}
+                    <div className="grid grid-cols-1 gap-2.5 md:hidden">
+                        {filteredVendors.map((vendor) => {
+                            const isSelected =
+                                selectedVendor?.vendor_id === vendor.vendor_id;
+                            const hasPendingDeposit = vendor.stalls.some(
+                                (s) => s.rental_status === 'pending',
+                            );
+                            const totalBalance = vendor.stalls.reduce(
+                                (sum, s) => sum + (s.current_balance || 0),
+                                0,
+                            );
+                            const nameParts = vendor.vendor_name
+                                .trim()
+                                .split(/\s+/);
+                            const initials = (
+                                (nameParts[0]?.[0] || 'V') +
+                                (nameParts[1]?.[0] || '')
+                            ).toUpperCase();
+
+                            const headerBgClass = hasPendingDeposit
+                                ? 'bg-amber-50/80 dark:bg-amber-950/40 border-amber-200/80 dark:border-amber-800/60'
+                                : totalBalance > 0
+                                  ? 'bg-rose-50/80 dark:bg-rose-950/40 border-rose-200/80 dark:border-rose-800/60'
+                                  : 'bg-slate-50/90 dark:bg-slate-900/60 border-slate-200/80 dark:border-slate-800';
+
+                            const avatarMobileClass = hasPendingDeposit
+                                ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200 border-amber-200 dark:border-amber-800'
+                                : totalBalance > 0
+                                  ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-200 border-rose-200 dark:border-rose-800'
+                                  : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+
+                            return (
+                                <div
+                                    key={vendor.vendor_id}
+                                    role="button"
+                                    tabIndex={0}
+                                    onClick={() => onSelectVendor(vendor)}
+                                    onTouchStart={() =>
+                                        onPrefetchVendor?.(vendor)
+                                    }
+                                    onMouseEnter={() =>
+                                        onPrefetchVendor?.(vendor)
+                                    }
+                                    onKeyDown={(e) => {
+                                        if (
+                                            e.key === 'Enter' ||
+                                            e.key === ' '
+                                        ) {
+                                            e.preventDefault();
+                                            onSelectVendor(vendor);
+                                        }
+                                    }}
+                                    className={`rounded-xl border text-left transition-all duration-200 cursor-pointer overflow-hidden shadow-xs hover:shadow-sm ${
+                                        isSelected
+                                            ? 'bg-emerald-50/60 dark:bg-emerald-950/40 border-emerald-500 ring-2 ring-emerald-500/20'
+                                            : 'bg-white dark:bg-[#161B26] border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                                    }`}
+                                >
+                                    {/* Card Header */}
+                                    <div
+                                        className={`${headerBgClass} px-3.5 py-2.5 border-b flex items-center justify-between gap-2`}
+                                    >
+                                        <div className="flex items-center gap-2 min-w-0">
+                                            <div
+                                                className={`w-6 h-6 rounded-md font-bold text-[10px] flex items-center justify-center shrink-0 border ${avatarMobileClass}`}
+                                            >
+                                                {initials}
+                                            </div>
+                                            <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                                                {vendor.vendor_name}
+                                            </h3>
+                                        </div>
+
+                                        {hasPendingDeposit ? (
+                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-white/90 dark:bg-amber-950 text-amber-800 dark:text-amber-200 border border-amber-300 shrink-0">
+                                                <Clock className="w-2.5 h-2.5 text-amber-600" />
+                                                <span>Deposit Due</span>
+                                            </span>
+                                        ) : totalBalance > 0 ? (
+                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-white/90 dark:bg-rose-950 text-rose-800 dark:text-rose-200 border border-rose-300 shrink-0">
+                                                <ShieldAlert className="w-2.5 h-2.5 text-rose-600" />
+                                                <span>
+                                                    {formatCurrency(
+                                                        totalBalance,
+                                                    )}{' '}
+                                                    Due
+                                                </span>
+                                            </span>
+                                        ) : (
+                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-white/90 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200 border border-emerald-300 shrink-0">
+                                                <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600" />
+                                                <span>Settled</span>
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    {/* Card Body */}
+                                    <div className="p-3 flex items-center justify-between gap-2">
+                                        <div className="flex items-center gap-2 min-w-0">
+                                            <div className="w-7 h-7 rounded-md bg-emerald-500/10 dark:bg-emerald-400/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                                                <Store className="w-3.5 h-3.5" />
+                                            </div>
+                                            <div className="min-w-0">
+                                                <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                                                    {vendor.stalls.length === 1
+                                                        ? `Stall ${vendor.stalls[0]?.stall_number}`
+                                                        : `${vendor.stalls.length} Stalls`}
+                                                </div>
+                                                <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                                                    {vendor.stalls.length === 1
+                                                        ? vendor.stalls[0]
+                                                              ?.establishment ||
+                                                          vendor.stalls[0]
+                                                              ?.section_name ||
+                                                          'Public Market'
+                                                        : vendor.stalls
+                                                              .map(
+                                                                  (s) =>
+                                                                      `#${s.stall_number}`,
+                                                              )
+                                                              .join(', ')}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            className="h-7 px-2.5 rounded-lg text-[11px] font-semibold cursor-pointer shrink-0 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white shadow-2xs"
+                                        >
+                                            <span>Collect</span>
+                                            <ArrowRight className="w-3 h-3 ml-0.5" />
+                                        </Button>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </>
+            )}
+        </div>
+    );
+}

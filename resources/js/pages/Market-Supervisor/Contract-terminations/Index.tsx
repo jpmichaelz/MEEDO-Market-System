@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/dialog';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 
+import { ActiveContractsTable } from './ActiveContractsTable';
 import {
     TerminateContractDialog,
     type ActiveStallRentalItem,
@@ -29,14 +30,13 @@ import {
     TerminationRequestReviewDialog,
     type PendingTerminationRequestItem,
 } from './Dialogs/TerminationRequestReviewDialog';
+
+import { PendingRequestsTable } from './PendingRequestsTable';
+import { TerminatedArchiveTable } from './TerminatedArchiveTable';
 import {
     TerminationNoticePrint,
     type TerminationNoticeData,
 } from './TerminationNoticePrint';
-
-import { ActiveContractsTable } from './ActiveContractsTable';
-import { PendingRequestsTable } from './PendingRequestsTable';
-import { TerminatedArchiveTable } from './TerminatedArchiveTable';
 import { TerminationSummaryCards } from './TerminationSummaryCards';
 import type {
     ActiveRentalItem,

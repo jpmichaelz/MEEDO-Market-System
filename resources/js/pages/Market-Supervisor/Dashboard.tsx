@@ -63,8 +63,8 @@ function SupervisorDashboard({
         <>
             <Head title="Dashboard" />
 
-            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 px-1 pt-1 pb-16 sm:px-1.5 sm:pt-1.5 sm:pb-20 md:px-2 md:pt-2 md:pb-24 transition-colors duration-300">
-                <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5 pb-12 sm:pb-16">
+            <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 pb-16 sm:p-1.5 sm:pb-20 md:p-2 md:pb-16 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5 pb-6 sm:pb-8">
                     {/* Page Header */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-0.5">
                         <div>
@@ -74,7 +74,7 @@ function SupervisorDashboard({
                                 </h1>
                                 <img
                                     src="/Images/waving-hand.svg"
-                                    className="w-7 h-7 sm:w-8 sm:h-8 animate-bounce duration-1000"
+                                    className="w-7 h-7 sm:w-8 sm:h-8"
                                     alt="Waving hand"
                                 />
                             </div>
@@ -84,16 +84,16 @@ function SupervisorDashboard({
                             </p>
                         </div>
 
-                        {/* Simple Date Badge */}
-                        <div className="flex items-center gap-2 self-start sm:self-auto bg-slate-50 dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 px-3 py-1.5 rounded-xl shadow-xs text-xs text-slate-600 dark:text-zinc-300">
-                            <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                            <span className="font-semibold text-[11px] sm:text-xs">
+                        {/* Date Badge */}
+                        <div className="flex items-center gap-1.5 bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 h-8 px-2.5 rounded-lg shadow-2xs text-slate-600 dark:text-zinc-300 shrink-0 self-start sm:self-auto">
+                            <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                            <span className="font-semibold text-[11px] sm:text-xs whitespace-nowrap">
                                 {todayFormatted}
                             </span>
                         </div>
                     </div>
 
-                    {/* METRICS - 3 COLUMNS */}
+                    {/* METRICS ROW */}
                     {stats && <Metrics stats={stats} />}
 
                     {/* CHARTS & LISTS ROW */}

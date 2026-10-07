@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Calendar, QrCode } from 'lucide-react';
+import { Calendar, PhilippinePeso, QrCode } from 'lucide-react';
 
 import CompactRecentActivities from '@/components/CompactRecentActivities';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
@@ -105,7 +105,7 @@ function RevenueDashboard({
                                 </h1>
                                 <img
                                     src="/Images/waving-hand.svg"
-                                    className="w-7 h-7 sm:w-8 sm:h-8 animate-bounce duration-1000"
+                                    className="w-7 h-7 sm:w-8 sm:h-8"
                                     alt="Waving hand"
                                 />
                             </div>
@@ -116,31 +116,40 @@ function RevenueDashboard({
                         </div>
 
                         {/* Date Badge & Quick Action */}
-                        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-                            <div className="flex items-center gap-2 bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 px-3 py-1.5 rounded-xl shadow-xs text-xs text-slate-600 dark:text-zinc-300">
-                                <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                                <span className="font-semibold text-[11px] sm:text-xs">
+                        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 max-w-full overflow-x-auto scrollbar-none">
+                            <div className="flex items-center gap-1.5 bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 h-8 px-2.5 rounded-lg shadow-2xs text-slate-600 dark:text-zinc-300 shrink-0">
+                                <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                                <span className="font-semibold text-[11px] sm:text-xs whitespace-nowrap">
                                     {todayFormatted}
                                 </span>
                             </div>
 
                             <Link
-                                href="/rcc/payment-transaction/scan-qr"
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors"
+                                href="/rcc/record-payment"
+                                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition-colors shrink-0 whitespace-nowrap"
                             >
-                                <QrCode className="w-3.5 h-3.5" />
+                                <PhilippinePeso className="w-3.5 h-3.5 shrink-0" />
+                                <span>Record Payment</span>
+                            </Link>
+
+                            <Link
+                                href="/rcc/payment-transaction/scan-qr"
+                                className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-semibold bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 shadow-2xs transition-colors shrink-0 whitespace-nowrap"
+                            >
+                                <QrCode className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                                 <span>Scan Stall QR</span>
                             </Link>
                         </div>
                     </div>
 
                     {/* METRICS ROW */}
-                    <Metrics stats={stats} onExportCSV={handleExportCSV} />
+                    <Metrics stats={stats} />
 
                     {/* CHARTS & LISTS ROW */}
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-2.5 md:gap-3">
                         <PendingCollectionList
                             pendingCollection={pendingCollection}
+                            onExportCSV={handleExportCSV}
                         />
 
                         <PaymentDistribution stats={stats} />

@@ -74,7 +74,7 @@ export default function MapContainer({
 
     return (
         <div
-            className="bg-slate-100 dark:bg-gray-950 relative overflow-hidden w-full h-full flex-1 flex"
+            className="bg-slate-200/80 dark:bg-[#070A10] relative overflow-hidden w-full h-full flex-1 flex transition-colors duration-300"
             ref={mapRef}
         >
             {/* Map Area (Full Width 100%) */}

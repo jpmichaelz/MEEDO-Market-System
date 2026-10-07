@@ -358,8 +358,8 @@ function ManageVendors() {
                 isLoading={isExporting}
                 message="Exporting market state..."
             >
-                <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 transition-colors duration-300">
-                    <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
+                <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1.5 sm:p-2.5 md:p-3 pb-12 sm:pb-16 md:pb-20 transition-colors duration-300">
+                    <div className="mx-auto max-w-[1600px] space-y-2.5 sm:space-y-3 pb-6 sm:pb-8">
                         {/* Top unified container – Header and KPI Cards */}
                         <div className="rounded-xl border border-slate-200/90 dark:border-white/10 bg-slate-50 dark:bg-[#161B26] shadow-md sm:shadow-lg dark:shadow-2xl overflow-hidden transition-all duration-300">
                             {/* Header section - Refined neutral surface with blue accent elements */}
@@ -483,7 +483,7 @@ function ManageVendors() {
                         </div>
 
                         {/* Separate Vendors Table Container with Filter */}
-                        <div className="rounded-xl border border-slate-200/90 dark:border-white/10 bg-slate-50 dark:bg-[#161B26] shadow-md sm:shadow-lg dark:shadow-2xl overflow-hidden transition-all duration-300">
+                        <div className="rounded-xl border border-slate-200/90 dark:border-white/10 bg-slate-50 dark:bg-[#161B26] shadow-md sm:shadow-lg dark:shadow-2xl overflow-hidden transition-all duration-300 mb-6 sm:mb-8">
                             {/* Filter Bar */}
                             <VendorFilter
                                 filters={filters}
@@ -492,7 +492,7 @@ function ManageVendors() {
                                 vendors={vendors}
                             />
 
-                            <div className="p-2 sm:p-2.5 md:p-3">
+                            <div className="p-2 sm:p-2.5 md:p-3 pb-3 sm:pb-4 md:pb-5">
                                 <VendorTableList
                                     vendors={vendors}
                                     loading={loading}

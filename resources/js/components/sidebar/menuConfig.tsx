@@ -6,6 +6,7 @@ import {
     Crown,
     FileChartPie,
     FileCheck,
+    FileClock,
     FileText,
     FileX2,
     LayoutGrid,
@@ -211,6 +212,11 @@ export const sidebarMenuGroups: Record<string, MenuGroup[]> = {
             label: 'Collections & Records',
             items: [
                 {
+                    label: 'Record Payments',
+                    href: '/rcc/record-payment',
+                    icon: PhilippinePeso,
+                },
+                {
                     label: 'Payment Transaction',
                     href: '/rcc/payment-transaction',
                     icon: FileText,
@@ -220,7 +226,7 @@ export const sidebarMenuGroups: Record<string, MenuGroup[]> = {
                 {
                     label: 'Payments History',
                     href: '/rcc/payments-history',
-                    icon: PhilippinePeso,
+                    icon: FileClock,
                 },
             ],
         },

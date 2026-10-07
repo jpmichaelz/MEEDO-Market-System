@@ -7,8 +7,8 @@ import {
 import axios from 'axios';
 import { ArrowLeft, Layers, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactZoomPanPinchContentRef } from 'react-zoom-pan-pinch';
 import {
-    ReactZoomPanPinchContentRef,
     TransformComponent,
     TransformWrapper,
     useControls,
@@ -143,7 +143,7 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
     hasSelectedStall = false,
 }) => {
     const [selectedEstablishment, setSelectedEstablishment] =
-        useState<string>('all');
+        useState<string>('public_gymnasium');
     const [selectedSectionId, setSelectedSectionId] = useState<number | null>(
         null,
     );
@@ -223,12 +223,7 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
     }, [stalls, propSections]);
 
     // Compute currently displayed establishment
-    const displayedEstablishment = useMemo(() => {
-        if (selectedEstablishment === 'all') {
-            return 'public_gymnasium';
-        }
-        return selectedEstablishment;
-    }, [selectedEstablishment]);
+    const displayedEstablishment = selectedEstablishment || 'public_gymnasium';
 
     // Filter stalls strictly by displayed establishment and active section
     const filteredStalls = useMemo(() => {
@@ -244,9 +239,6 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
 
     // Get current map URL based on selected establishment
     const currentMapUrl = useMemo(() => {
-        if (selectedEstablishment === 'all') {
-            return ESTABLISHMENT_MAPS.public_gymnasium;
-        }
         return (
             ESTABLISHMENT_MAPS[
                 selectedEstablishment as keyof typeof ESTABLISHMENT_MAPS
@@ -263,7 +255,15 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
         axios
             .get('/api/vendor/establishments')
             .then((response) => {
-                setEstablishments(response.data);
+                const list = response.data;
+                setEstablishments(list);
+                if (
+                    Array.isArray(list) &&
+                    list.length > 0 &&
+                    !list.includes(selectedEstablishment)
+                ) {
+                    setSelectedEstablishment(list[0]);
+                }
             })
             .catch((error) => {
                 console.error('Failed to load establishments:', error);
@@ -306,11 +306,10 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
     });
 
     const mapZoomParams = useMemo(() => {
-        const effective =
-            selectedEstablishment === 'all'
-                ? 'public_gymnasium'
-                : selectedEstablishment;
-        const dims = ESTABLISHMENT_SVG_DIMENSIONS[effective];
+        const effective = selectedEstablishment || 'public_gymnasium';
+        const dims =
+            ESTABLISHMENT_SVG_DIMENSIONS[effective] ||
+            ESTABLISHMENT_SVG_DIMENSIONS.public_gymnasium;
 
         if (!dims) {
             return {
@@ -552,7 +551,7 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
             >
                 {/* Stall Selection Error Notification */}
                 {validationError && (
-                    <div className="absolute top-18 sm:top-16 inset-x-2 sm:inset-x-4 z-40 pointer-events-none flex justify-center animate-in fade-in slide-in-from-top-2 duration-200">
+                    <div className="absolute top-28 sm:top-18 inset-x-2 sm:inset-x-4 z-40 pointer-events-none flex justify-center animate-in fade-in slide-in-from-top-2 duration-200">
                         <div className="pointer-events-auto bg-rose-600/95 dark:bg-rose-700/95 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl border border-rose-400/40 flex items-center gap-2 backdrop-blur-md">
                             <span>⚠️</span>
                             <span>{validationError}</span>
@@ -771,7 +770,7 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
 
                 {/* Floating Multi-Select Mode Hint */}
                 {isMultiSelectMode && (
-                    <div className="absolute top-16 sm:top-18 inset-x-2 sm:inset-x-4 z-20 pointer-events-none flex justify-center animate-in fade-in duration-200">
+                    <div className="absolute top-28 sm:top-18 inset-x-2 sm:inset-x-4 z-30 pointer-events-none flex justify-center animate-in fade-in duration-200">
                         <div className="pointer-events-auto bg-blue-600/95 text-white text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-lg border border-blue-400/40 flex items-center gap-2 backdrop-blur-md">
                             <span>
                                 ✨ Multi-Select Active: Tap stalls on the map to
@@ -812,24 +811,27 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
                 </TransformWrapper>
 
                 {/* Subtle mobile interaction hint */}
-                <div className="pointer-events-none absolute bottom-24 inset-x-0 flex justify-center z-20 px-3 sm:hidden">
-                    <div className="bg-black/65 dark:bg-gray-900/80 backdrop-blur-md text-white/95 text-[10px] font-medium px-3 py-1 rounded-full border border-white/10 flex items-center gap-1.5">
-                        <span>💡</span>
-                        <span>
-                            Pinch to zoom • Drag to explore • Tap stall to view
-                        </span>
+                {selectedStallObjects.length === 0 && (
+                    <div className="pointer-events-none absolute bottom-24 inset-x-0 flex justify-center z-20 px-3 sm:hidden">
+                        <div className="bg-black/65 dark:bg-gray-900/80 backdrop-blur-md text-white/95 text-[10px] font-medium px-3 py-1 rounded-full border border-white/10 flex items-center gap-1.5">
+                            <span>💡</span>
+                            <span>
+                                Pinch to zoom • Drag to explore • Tap stall to
+                                view
+                            </span>
+                        </div>
                     </div>
-                </div>
+                )}
 
                 {/* Selected Stalls Floating Sheet (Floats cleanly over the map above bottom footer) */}
                 {selectedStallObjects.length > 0 && (
-                    <div className="absolute bottom-20 sm:bottom-20 inset-x-3 sm:inset-x-6 z-30 pointer-events-none flex justify-center animate-in fade-in slide-in-from-bottom-2 duration-200">
-                        <div className="pointer-events-auto w-full max-w-xl bg-white/95 dark:bg-[#111622]/95 backdrop-blur-2xl p-3 sm:p-3.5 rounded-2xl border border-slate-200/90 dark:border-slate-800 flex flex-col gap-2.5 shadow-xl">
-                            <div className="flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800/80 pb-2">
-                                <div className="flex items-center gap-2.5">
-                                    <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-blue-500/20">
+                    <div className="absolute bottom-20 sm:bottom-20 inset-x-2 sm:inset-x-6 z-30 pointer-events-none flex justify-center animate-in fade-in slide-in-from-bottom-2 duration-200">
+                        <div className="pointer-events-auto w-full max-w-xl bg-white/95 dark:bg-[#111622]/95 backdrop-blur-2xl p-2.5 sm:p-3.5 rounded-2xl border border-slate-200/90 dark:border-slate-800 flex flex-col gap-2.5 shadow-xl">
+                            <div className="flex items-center justify-between gap-2 sm:gap-3 border-b border-slate-100 dark:border-slate-800/80 pb-2">
+                                <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+                                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-blue-500/20">
                                         <svg
-                                            className="w-4 h-4"
+                                            className="w-3.5 h-3.5 sm:w-4 sm:h-4"
                                             fill="none"
                                             stroke="currentColor"
                                             viewBox="0 0 24 24"
@@ -842,9 +844,12 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
                                             />
                                         </svg>
                                     </div>
-                                    <div className="min-w-0">
+                                    <div className="min-w-0 flex-1">
                                         <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
-                                            Combined Rent:{' '}
+                                            <span className="hidden sm:inline">
+                                                Combined{' '}
+                                            </span>
+                                            Rent:{' '}
                                             <span className="text-emerald-600 dark:text-emerald-400 font-black">
                                                 ₱
                                                 {totalMonthlyRent.toLocaleString(
@@ -860,7 +865,7 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
                                     </div>
                                 </div>
 
-                                <div className="flex items-center gap-2 shrink-0">
+                                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                                     {selectedStallObjects.length === 1 && (
                                         <button
                                             type="button"
@@ -870,7 +875,7 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
                                                 );
                                                 setIsDrawerOpen(true);
                                             }}
-                                            className="px-2.5 py-1.5 text-[11px] font-bold bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/80 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-[0.98] transition-all cursor-pointer text-center"
+                                            className="px-2 sm:px-2.5 py-1 sm:py-1.5 text-[10px] sm:text-[11px] font-bold bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/80 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-[0.98] transition-all cursor-pointer text-center"
                                         >
                                             Details
                                         </button>
@@ -878,7 +883,7 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
                                     <button
                                         type="button"
                                         onClick={handleClearAllStalls}
-                                        className="px-2 py-1.5 text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors cursor-pointer"
+                                        className="px-2 sm:px-2 py-1 sm:py-1.5 text-[10px] sm:text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors cursor-pointer"
                                         title="Clear selection"
                                     >
                                         Clear

@@ -6,7 +6,7 @@ import { AppMobileNav } from '@/components/mobile-nav/AppMobileNav';
 import { NetworkStatusBanner } from '@/components/NetworkStatusBanner';
 import { SidebarInset } from '@/components/ui/sidebar';
 import VendorFloatingSupport from '@/components/VendorFloatingSupport';
-import { AppLayoutProps } from '@/types';
+import type { AppLayoutProps } from '@/types';
 
 export default function AppSidebarLayout({
     children,

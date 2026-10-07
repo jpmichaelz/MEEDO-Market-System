@@ -11,7 +11,7 @@ import {
     XCircle,
     Zap,
 } from 'lucide-react';
-import React from 'react';
+import type React from 'react';
 import type { TicketIssueType, TicketPriority, TicketStatus } from '@/types';
 
 export interface IssueTypeOption {

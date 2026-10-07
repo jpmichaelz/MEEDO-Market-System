@@ -13,8 +13,9 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
+import type {
+    ActionSheetSection} from '@/components/mobile-nav/MobileActionSheet';
 import {
-    ActionSheetSection,
     MobileActionSheet,
 } from '@/components/mobile-nav/MobileActionSheet';
 import {
@@ -198,16 +199,16 @@ export default function VendorMobileNav() {
                                             title={tab.fullLabel}
                                             className={`relative flex flex-col items-center justify-center min-h-[46px] rounded-xl py-1 px-0.5 transition-all select-none group cursor-pointer focus:outline-none focus:ring-0 active:scale-95 ${
                                                 tab.active
-                                                    ? 'bg-blue-600 text-white font-black shadow-md shadow-blue-500/30'
-                                                    : 'text-slate-600 dark:text-slate-400'
+                                                    ? 'bg-gradient-to-r from-blue-50/90 to-indigo-50/50 dark:from-blue-950/50 dark:to-indigo-950/30 text-blue-600 dark:text-blue-400 font-bold border border-blue-200/80 dark:border-blue-800/60 shadow-2xs'
+                                                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/60 border border-transparent'
                                             }`}
                                         >
                                             <div className="relative">
                                                 <Icon
                                                     className={`size-5 sm:size-5.5 transition-transform duration-200 ${
                                                         tab.active
-                                                            ? 'scale-105 stroke-[2.35]'
-                                                            : 'stroke-[2.1]'
+                                                            ? 'scale-105 stroke-[2.35] text-blue-600 dark:text-blue-400 fill-current'
+                                                            : 'stroke-[2.1] text-slate-500 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400'
                                                     }`}
                                                 />
                                             </div>
@@ -215,8 +216,8 @@ export default function VendorMobileNav() {
                                                 <span
                                                     className={`text-[10px] sm:text-[10.5px] tracking-tight leading-none text-center ${
                                                         tab.active
-                                                            ? 'font-black text-white'
-                                                            : 'font-semibold'
+                                                            ? 'font-bold text-blue-600 dark:text-blue-400'
+                                                            : 'font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-950 dark:group-hover:text-white'
                                                     }`}
                                                 >
                                                     {tab.label}
@@ -331,25 +332,25 @@ export default function VendorMobileNav() {
                                     type="button"
                                     onClick={() => setSheetOpen(true)}
                                     title={tab.fullLabel}
-                                    className={`relative flex flex-col items-center justify-center min-h-[46px] rounded-xl py-1 px-0.5 transition-colors select-none group cursor-pointer focus:outline-none ${
+                                    className={`relative flex flex-col items-center justify-center min-h-[46px] rounded-xl py-1 px-0.5 transition-all select-none group cursor-pointer focus:outline-none ${
                                         tab.active || sheetOpen
-                                            ? 'bg-blue-600 text-white font-black shadow-md shadow-blue-500/30'
-                                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 active:scale-95'
+                                            ? 'bg-gradient-to-r from-blue-50/90 to-indigo-50/50 dark:from-blue-950/50 dark:to-indigo-950/30 text-blue-600 dark:text-blue-400 font-bold border border-blue-200/80 dark:border-blue-800/60 shadow-2xs'
+                                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/60 border border-transparent active:scale-95'
                                     }`}
                                 >
                                     <div className="relative">
                                         <Icon
                                             className={`size-5 sm:size-5.5 transition-transform duration-200 ${
                                                 tab.active || sheetOpen
-                                                    ? 'scale-105 stroke-[2.35]'
-                                                    : 'stroke-[2.1]'
+                                                    ? 'scale-105 stroke-[2.35] text-blue-600 dark:text-blue-400 fill-current'
+                                                    : 'stroke-[2.1] text-slate-500 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400'
                                             }`}
                                         />
                                         {tab.badge && tab.badge > 0 ? (
                                             <span
                                                 className={`absolute -top-1.5 -right-2.5 min-w-[15px] h-3.5 px-1 rounded-full text-[8.5px] font-black flex items-center justify-center ${
                                                     tab.active || sheetOpen
-                                                        ? 'bg-white text-blue-700 ring-1 ring-blue-600 shadow-xs'
+                                                        ? 'bg-blue-600 text-white shadow-xs'
                                                         : 'bg-amber-500 text-white ring-1 ring-white dark:ring-slate-900 shadow-xs'
                                                 }`}
                                             >
@@ -362,8 +363,8 @@ export default function VendorMobileNav() {
                                     <span
                                         className={`text-[10px] sm:text-[10.5px] tracking-tight truncate max-w-full leading-none mt-1 text-center ${
                                             tab.active || sheetOpen
-                                                ? 'font-black text-white'
-                                                : 'font-semibold'
+                                                ? 'font-bold text-blue-600 dark:text-blue-400'
+                                                : 'font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-950 dark:group-hover:text-white'
                                         }`}
                                     >
                                         {tab.label}
@@ -379,25 +380,25 @@ export default function VendorMobileNav() {
                                 title={tab.fullLabel}
                                 prefetch="hover"
                                 cacheFor="30s"
-                                className={`relative flex flex-col items-center justify-center min-h-[46px] rounded-xl py-1 px-0.5 transition-colors select-none group cursor-pointer ${
+                                className={`relative flex flex-col items-center justify-center min-h-[46px] rounded-xl py-1 px-0.5 transition-all select-none group cursor-pointer ${
                                     tab.active
-                                        ? 'bg-blue-600 text-white font-black shadow-md shadow-blue-500/30'
-                                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 active:scale-95'
+                                        ? 'bg-gradient-to-r from-blue-50/90 to-indigo-50/50 dark:from-blue-950/50 dark:to-indigo-950/30 text-blue-600 dark:text-blue-400 font-bold border border-blue-200/80 dark:border-blue-800/60 shadow-2xs'
+                                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/60 border border-transparent active:scale-95'
                                 }`}
                             >
                                 <div className="relative">
                                     <Icon
                                         className={`size-5 sm:size-5.5 transition-transform duration-200 ${
                                             tab.active
-                                                ? 'scale-105 stroke-[2.35]'
-                                                : 'stroke-[2.1]'
+                                                ? 'scale-105 stroke-[2.35] text-blue-600 dark:text-blue-400 fill-current'
+                                                : 'stroke-[2.1] text-slate-500 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400'
                                         }`}
                                     />
                                     {tab.badge && tab.badge > 0 ? (
                                         <span
                                             className={`absolute -top-1.5 -right-2.5 min-w-[15px] h-3.5 px-1 rounded-full text-[8.5px] font-black flex items-center justify-center ${
                                                 tab.active
-                                                    ? 'bg-white text-blue-700 ring-1 ring-blue-600 shadow-xs'
+                                                    ? 'bg-blue-600 text-white shadow-xs'
                                                     : 'bg-amber-500 text-white ring-1 ring-white dark:ring-slate-900 shadow-xs'
                                             }`}
                                         >
@@ -408,8 +409,8 @@ export default function VendorMobileNav() {
                                 <span
                                     className={`text-[10px] sm:text-[10.5px] tracking-tight truncate max-w-full leading-none mt-1 text-center ${
                                         tab.active
-                                            ? 'font-black text-white'
-                                            : 'font-semibold'
+                                            ? 'font-bold text-blue-600 dark:text-blue-400'
+                                            : 'font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-950 dark:group-hover:text-white'
                                     }`}
                                 >
                                     {tab.label}

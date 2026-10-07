@@ -193,20 +193,13 @@ export default function FormView({
                     {/* Left: Status or Back to Map */}
                     <div className="pointer-events-auto flex items-center gap-2 min-w-0">
                         {currentStep === 1 ? (
-                            hasSelectedStall ? (
-                                <div className="flex items-center gap-2 px-3.5 py-2 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-700/80 rounded-xl shadow-md truncate">
-                                    <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse shrink-0" />
-                                    <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
-                                        {selectedStallLabel}
-                                    </span>
-                                </div>
-                            ) : (
+                            !hasSelectedStall ? (
                                 <div className="flex items-center gap-1.5 px-3.5 py-2 bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-slate-200/70 dark:border-slate-800/70 rounded-xl shadow-md">
                                     <span className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 truncate">
                                         Tap an available stall to choose
                                     </span>
                                 </div>
-                            )
+                            ) : null
                         ) : (
                             <Button
                                 type="button"

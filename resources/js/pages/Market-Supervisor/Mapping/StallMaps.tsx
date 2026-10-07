@@ -40,15 +40,16 @@ export default function StallMap({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
     const [selectedEstablishment, setSelectedEstablishment] =
-        useState<string>('all');
+        useState<string>('public_gymnasium');
 
     // Filter stalls by selected establishment
     const filteredStalls = useMemo(() => {
-        if (selectedEstablishment === 'all') {
-            return initialStalls;
-        }
+        const effective =
+            selectedEstablishment === 'all'
+                ? 'public_gymnasium'
+                : selectedEstablishment;
         return initialStalls.filter(
-            (stall) => stall.establishment === selectedEstablishment,
+            (stall) => stall.establishment === effective,
         );
     }, [initialStalls, selectedEstablishment]);
 
@@ -387,7 +388,11 @@ export default function StallMap({
                 }
             />
 
-            <div className="h-full w-full flex-1 relative overflow-hidden bg-slate-950 flex flex-col">
+            {/* Immersive Fullscreen Focus Mode on All Screen Sizes */}
+            <div className="fixed inset-0 z-50 flex flex-col bg-slate-100 dark:bg-[#070A10] text-slate-900 dark:text-slate-100 transition-colors duration-300 overflow-hidden">
+                {/* Top Brand Hairline Gradient */}
+                <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 z-50" />
+
                 {/* Floating Header */}
                 <Header
                     selectedEstablishment={selectedEstablishment}

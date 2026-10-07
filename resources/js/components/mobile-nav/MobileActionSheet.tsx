@@ -1,9 +1,10 @@
 import { Link, usePage } from '@inertiajs/react';
+import type {
+    LucideIcon} from 'lucide-react';
 import {
     Archive,
     CircleHelp,
     LogOut,
-    LucideIcon,
     Moon,
     Settings,
     Shield,
@@ -148,7 +149,7 @@ export function MobileActionSheet({
                             className="space-y-1.5"
                         >
                             {section.title && (
-                                <span className="text-[10.5px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-1">
+                                <span className="text-[10.5px] font-extrabold text-blue-600 dark:text-blue-400 uppercase tracking-wider px-1">
                                     {section.title}
                                 </span>
                             )}

@@ -1,11 +1,11 @@
 import React, { useMemo } from 'react';
+import type { RentalLedgerData as SupervisorRentalLedgerData } from '@/pages/Market-Supervisor/Manage-payments/payment_types';
 import type {
     RentalLedgerData,
     StallPaymentDetailed,
     RentalBillDetail,
     PaymentAllocationItem,
 } from '@/pages/Vendor/PaymentHistory/types';
-import type { RentalLedgerData as SupervisorRentalLedgerData } from '@/pages/Market-Supervisor/Manage-payments/payment_types';
 
 interface MarketRentalLedgerSheetProps {
     rental: RentalLedgerData | SupervisorRentalLedgerData;

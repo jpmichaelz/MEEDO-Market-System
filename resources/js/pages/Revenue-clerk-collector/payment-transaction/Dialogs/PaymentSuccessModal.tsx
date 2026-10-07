@@ -12,6 +12,7 @@ import {
     User,
     X,
 } from 'lucide-react';
+import { CloudOff } from 'lucide-react';
 import React, { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -25,7 +26,6 @@ import type { Payment } from '../payment_types';
 import OfficialReceipt, { type CollectionItem } from '../receipt/OfficialReceipt';
 import { formatCurrency, formatFilipinoDate } from '../utils';
 
-import { CloudOff } from 'lucide-react';
 
 interface PaymentSuccessModalProps {
     isOpen: boolean;

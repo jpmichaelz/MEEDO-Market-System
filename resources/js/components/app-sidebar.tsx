@@ -104,12 +104,18 @@ export function AppSidebar() {
         })),
     }));
 
+    const isCompact = role === 'market_supervisor';
+
     return (
         <Sidebar
             collapsible="icon"
             className="border-r border-sidebar-border bg-sidebar text-sidebar-foreground [&_[data-sidebar=sidebar]]:border-r [&_[data-sidebar=sidebar]]:border-sidebar-border [&_[data-sidebar=sidebar]]:bg-sidebar [&_[data-sidebar=sidebar]]:text-sidebar-foreground"
         >
-            <SidebarHeader className="p-4 pt-4 md:pt-16">
+            <SidebarHeader
+                className={`p-4 pt-4 md:pt-18 ${
+                    isCompact ? 'md:p-0 md:pt-18 md:pb-0' : 'md:pt-16'
+                }`}
+            >
                 {/* Logo - Only show on mobile when sidebar is open */}
                 <div className="flex-shrink-0 py-2 md:hidden">
                     <Link href={home().url}>
@@ -118,9 +124,19 @@ export function AppSidebar() {
                 </div>
             </SidebarHeader>
 
-            <SidebarContent className="px-2 flex flex-col flex-1">
+            <SidebarContent
+                className={`px-2 flex flex-col flex-1 ${
+                    isCompact
+                        ? 'gap-0 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden'
+                        : ''
+                }`}
+            >
                 {/* We pass the groups to NavMain where categorized section styling happens */}
-                <NavMain groups={navGroups} supportItems={supportNavItems} />
+                <NavMain
+                    groups={navGroups}
+                    supportItems={supportNavItems}
+                    isCompact={isCompact}
+                />
             </SidebarContent>
         </Sidebar>
     );

@@ -1,13 +1,4 @@
-import React, { Suspense } from 'react';
-
-const StallUtilizationChart = React.lazy(
-    () => import('./StallUtilizationChart'),
-);
-
-interface StallUtilizationData {
-    name: string;
-    value: number;
-}
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 
 interface StallUtilizationProps {
     occupied: number;
@@ -18,66 +9,131 @@ export default function StallUtilization({
     occupied,
     available,
 }: StallUtilizationProps) {
-    const stallUtilizationData: StallUtilizationData[] = [
-        { name: 'Occupied', value: occupied },
-        { name: 'Vacant', value: available },
+    const total = occupied + available;
+    const occupancyRate = total > 0 ? Math.round((occupied / total) * 100) : 0;
+    const vacantRate = total > 0 ? 100 - occupancyRate : 0;
+
+    const data = [
+        {
+            name: 'Occupied',
+            value: occupied,
+            pct: occupancyRate,
+            bgClass: 'bg-blue-600',
+        },
+        {
+            name: 'Vacant',
+            value: available,
+            pct: vacantRate,
+            bgClass: 'bg-emerald-500',
+        },
     ];
 
-    const total = stallUtilizationData.reduce(
-        (sum, item) => sum + item.value,
-        0,
-    );
-    const occupancyPercentage =
-        total > 0
-            ? Math.round((stallUtilizationData[0].value / total) * 100)
-            : 0;
-
     return (
-        <div className="bg-slate-50 dark:bg-[#161B26] p-3.5 sm:p-4.5 rounded-2xl shadow-sm border border-slate-200/90 dark:border-slate-800 transition-all duration-200 flex flex-col justify-between">
-            <div className="flex items-center justify-between mb-2 pb-2 border-b border-slate-100 dark:border-slate-800">
-                <h2 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
-                    Stall Utilization
-                </h2>
-                <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-md">
-                    {occupancyPercentage}% Occupied
-                </span>
-            </div>
+        <div className="bg-white dark:bg-[#161B26] p-3.5 sm:p-4 rounded-xl shadow-md border border-slate-200/90 dark:border-slate-800 transition-all duration-200 flex flex-col justify-between">
+            <div>
+                {/* Header */}
+                <div className="flex items-center justify-between mb-3 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+                    <h2 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight">
+                        Stall Utilization
+                    </h2>
+                    <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                        {total.toLocaleString()} total stalls
+                    </span>
+                </div>
 
-            <div className="relative h-44 md:h-48">
-                <Suspense
-                    fallback={
-                        <div className="w-full h-full flex items-center justify-center">
-                            <div className="size-28 rounded-full border-4 border-slate-200 dark:border-slate-800 border-t-blue-500 animate-spin" />
-                        </div>
-                    }
-                >
-                    <StallUtilizationChart data={stallUtilizationData} />
-                </Suspense>
+                {/* Donut Chart */}
+                <div className="relative h-40 md:h-44">
+                    <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                            <defs>
+                                <linearGradient
+                                    id="occupiedBlue"
+                                    x1="0"
+                                    y1="0"
+                                    x2="0"
+                                    y2="1"
+                                >
+                                    <stop offset="0%" stopColor="#3b82f6" />
+                                    <stop offset="100%" stopColor="#1d4ed8" />
+                                </linearGradient>
 
-                {/* CENTER PERCENTAGE NUMBER (WITHOUT 'Occupied' TEXT) */}
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <p className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white leading-none tracking-tight">
-                        {occupancyPercentage}%
-                    </p>
+                                <linearGradient
+                                    id="vacantGreen"
+                                    x1="0"
+                                    y1="0"
+                                    x2="0"
+                                    y2="1"
+                                >
+                                    <stop offset="0%" stopColor="#34d399" />
+                                    <stop offset="100%" stopColor="#059669" />
+                                </linearGradient>
+                            </defs>
+
+                            <Pie
+                                data={data}
+                                dataKey="value"
+                                cx="50%"
+                                cy="50%"
+                                innerRadius={48}
+                                outerRadius={68}
+                                paddingAngle={3}
+                                stroke="none"
+                            >
+                                <Cell
+                                    fill="url(#occupiedBlue)"
+                                    className="hover:opacity-85 transition-opacity"
+                                />
+                                <Cell
+                                    fill="url(#vacantGreen)"
+                                    className="hover:opacity-85 transition-opacity"
+                                />
+                            </Pie>
+
+                            <Tooltip
+                                contentStyle={{
+                                    borderRadius: '8px',
+                                    border: '1px solid rgba(148, 163, 184, 0.2)',
+                                    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
+                                    backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                                    color: '#fff',
+                                    fontSize: '12px',
+                                    padding: '6px 10px',
+                                }}
+                                itemStyle={{ color: '#fff' }}
+                            />
+                        </PieChart>
+                    </ResponsiveContainer>
+
+                    <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                        <p className="text-xl sm:text-2xl font-bold font-mono text-slate-900 dark:text-white tracking-tight">
+                            {occupancyRate}%
+                        </p>
+                        <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                            Occupied Rate
+                        </p>
+                    </div>
                 </div>
             </div>
 
-            {/* SIMPLE LEGEND */}
-            <div className="flex justify-center gap-3 mt-1.5">
-                {stallUtilizationData.map((item, index) => (
-                    <div key={item.name} className="flex items-center gap-1.5">
-                        <div
-                            className="w-2 h-2 rounded-full"
-                            style={{
-                                background:
-                                    index === 0
-                                        ? 'linear-gradient(135deg,#3b82f6,#1d4ed8)'
-                                        : 'linear-gradient(135deg,#93c5fd,#60a5fa)',
-                            }}
-                        />
-                        <span className="text-[11px] text-gray-700 dark:text-gray-300">
-                            {item.name} ({item.value})
-                        </span>
+            {/* Compact Breakdown Grid */}
+            <div className="grid grid-cols-2 gap-1.5 mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800">
+                {data.map((item) => (
+                    <div
+                        key={item.name}
+                        className="p-1.5 rounded-lg bg-slate-50/70 dark:bg-slate-900/40 text-center"
+                    >
+                        <div className="flex items-center justify-center gap-1 text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                            <span
+                                className={`w-1.5 h-1.5 rounded-full ${item.bgClass}`}
+                            />
+                            <span>{item.name}</span>
+                        </div>
+                        <p className="text-xs sm:text-sm font-bold font-mono text-slate-900 dark:text-white mt-0.5">
+                            {item.value.toLocaleString()}
+                        </p>
+                        <p className="text-[10px] text-slate-400 font-mono">
+                            {item.pct}%
+                        </p>
                     </div>
                 ))}
             </div>

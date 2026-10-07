@@ -43,6 +43,7 @@ use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\Paym
 use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\RecordPaymentController;
 use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\RecordSecurityDepositController;
 use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\VoidPaymentController;
+use App\Http\Controllers\RevenueClerkCollectorController\RecordPayment\RecordPaymentPageController;
 use App\Http\Controllers\Vendor\BillingController;
 use App\Http\Controllers\Vendor\LetterOfIntent\LetterOfIntentController;
 // === REVENUE CLERK COLLECTOR ===
@@ -343,6 +344,10 @@ Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name
 
     Route::get('/dashboard', [RCCDashboardController::class, 'index'])->name('dashboard');
 
+    // Senior-Friendly Record Payments Routes
+    Route::get('/record-payment', [RecordPaymentPageController::class, 'index'])->name('record-payment.index');
+    Route::get('/record-payment/search', [RecordPaymentPageController::class, 'search'])->name('record-payment.search');
+
     // Payment Transaction Routes for RCC
     Route::get('/payment-transaction', IndexPaymentRecordController::class)->name('payment-transaction.index');
     Route::get('/vendors/{vendorId}/payments', GetVendorPaymentsController::class)->name('vendors.payments');
@@ -352,9 +357,7 @@ Route::middleware(['auth', 'role:revenue_clerk_collector'])->prefix('rcc')->name
     Route::get('/vendors/{vendorId}/record-security-deposit', fn () => redirect()->route('rcc.payment-transaction.index'));
     Route::delete('/payments/{paymentId}/void', VoidPaymentController::class)->name('payments.void');
 
-    Route::get('/payment-transaction/scan-qr', function () {
-        return Inertia::render('Revenue-clerk-collector/payment-transaction/QRCodeScanner');
-    })->name('payment-transaction.scan-qr');
+    Route::get('/payment-transaction/scan-qr', [RecordPaymentPageController::class, 'scanQr'])->name('payment-transaction.scan-qr');
 
     Route::get('/payment-transaction/next-or-number', [PaymentReceiptController::class, 'getNextOrNumber'])->name('payment-transaction.next-or-number');
     Route::get('/payment-transaction/check-or-number', [PaymentReceiptController::class, 'checkOrNumber'])->name('payment-transaction.check-or-number');

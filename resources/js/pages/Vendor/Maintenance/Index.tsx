@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
 import { Head } from '@inertiajs/react';
+import React, { useMemo, useState } from 'react';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type {
     BreadcrumbItem,
@@ -7,11 +7,11 @@ import type {
     MaintenanceStall,
     MaintenanceTicket,
 } from '@/types';
-import { MaintenanceHeader } from './components/MaintenanceHeader';
 import { MaintenanceFilters } from './components/MaintenanceFilters';
+import { MaintenanceHeader } from './components/MaintenanceHeader';
 import { MaintenanceTicketList } from './components/MaintenanceTicketList';
-import { ReportMaintenanceModal } from './components/ReportMaintenanceModal';
 import { PhotoLightboxModal } from './components/PhotoLightboxModal';
+import { ReportMaintenanceModal } from './components/ReportMaintenanceModal';
 
 interface Props {
     tickets:

@@ -1,12 +1,3 @@
-import {
-    BALINGASAG_BARANGAYS,
-    fetchBarangays,
-    fetchCitiesMunicipalities,
-    MISAMIS_ORIENTAL_CITIES,
-    REGION_10_PROVINCES,
-    type LocationItem,
-} from '@/data/locations';
-import type { LoiFormData, LoiPageProps } from '@/types/loi-types';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -20,6 +11,15 @@ import {
     User,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import {
+    BALINGASAG_BARANGAYS,
+    fetchBarangays,
+    fetchCitiesMunicipalities,
+    MISAMIS_ORIENTAL_CITIES,
+    REGION_10_PROVINCES,
+    type LocationItem,
+} from '@/data/locations';
+import type { LoiFormData, LoiPageProps } from '@/types/loi-types';
 import { generateLoiBody, handlePrintAction, isMarketEstablishment } from './LoiHandler';
 import Step1UserDetails from './steps/Step1UserDetails';
 import Step2StallSelection from './steps/Step2StallSelection';

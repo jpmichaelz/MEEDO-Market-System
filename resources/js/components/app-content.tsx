@@ -1,3 +1,6 @@
+import { router } from '@inertiajs/react';
+import { ArrowLeft } from 'lucide-react';
+import * as React from 'react';
 import { OfflineState } from '@/components/OfflineState';
 import { Button } from '@/components/ui/button';
 import {
@@ -9,9 +12,6 @@ import {
 } from '@/components/ui/loading/skeleton-patterns';
 import { useConnectionState } from '@/hooks/useOnlineStatus';
 import { useOptimisticNavigation } from '@/lib/optimistic-navigation';
-import { router } from '@inertiajs/react';
-import { ArrowLeft } from 'lucide-react';
-import * as React from 'react';
 
 type Props = React.ComponentProps<'main'> & {
     variant?: 'header' | 'sidebar';

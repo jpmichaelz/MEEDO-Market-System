@@ -1,7 +1,7 @@
-import { useConnectionState } from '@/hooks/useOnlineStatus';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, Loader2, WifiOff, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useConnectionState } from '@/hooks/useOnlineStatus';
 
 function formatRelativeTime(date: Date | null): string {
     if (!date) return 'Not synced recently';

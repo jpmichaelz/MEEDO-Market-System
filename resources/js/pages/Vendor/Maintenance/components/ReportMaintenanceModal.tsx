@@ -1,15 +1,3 @@
-import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import type { MaintenanceStall, TicketIssueType } from '@/types';
 import { useForm } from '@inertiajs/react';
 import {
     AlertCircle,
@@ -26,6 +14,18 @@ import {
 } from 'lucide-react';
 import React, { useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import type { MaintenanceStall, TicketIssueType } from '@/types';
 import { CATEGORY_QUICK_TAGS, ISSUE_TYPE_OPTIONS } from './constants';
 
 interface ReportMaintenanceModalProps {

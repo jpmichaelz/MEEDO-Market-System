@@ -1,5 +1,3 @@
-import { Button } from '@/components/ui/button';
-import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import { Head, usePage } from '@inertiajs/react';
 import {
     BarChart3,
@@ -9,6 +7,8 @@ import {
     Printer,
 } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import AnalyticsView from './components/AnalyticsView';
 import type { PageProps } from './type';
 import { breadcrumbs, exportReportCSV, printReportViaIframe } from './utils';

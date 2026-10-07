@@ -13,6 +13,7 @@ This document serves as the implementation backlog and tracking roadmap for upco
 - [x] **Task 5**: Vendor Mobile-First Portal Experience & Digital Pass
 - [ ] **Task 6**: UI Polish: Skeletons, Actionable Empty States & Micro-Interactions
 - [ ] **Task 7**: TypeScript Domain Type Centralization
+- [ ] **Task 8**: RCC Record Payments Page & Read-Only Payment Transactions
 
 ---
 
@@ -133,3 +134,54 @@ This document serves as the implementation backlog and tracking roadmap for upco
         - Update components in `resources/js/pages/` and `resources/js/components/` to import from the centralized `types/` directory.
     - [ ] **Type Check Validation**:
         - Run `npm run type-check` (or `npx tsc --noEmit`) to verify zero type mismatches across the repository.
+
+---
+
+### Task 8: RCC Record Payments Page & Read-Only Payment Transactions
+
+- **Category**: UI / UX & Frontend Architecture (Revenue Clerk Collector)
+- **Objective**: Move all payment recording to a new senior-friendly `Record Payments` page (RCC users are 50+). Make `Payment Transactions` a read-only ledger. No backend payment logic changes; reuse `RecordPaymentController`, `RecordSecurityDepositController`, `VoidPaymentController`, `GetVendorPaymentsController`.
+- **Design rules**: 16px+ body text, 48px+ buttons, high contrast, plain words ("Collect Payment", "Owes ₱3,000"), one primary action per screen, confirm summary before save, big success screen. Follow `frontend-ui-ux-design` and `tailwindcss-development` skills.
+- **Decisions**: pending security deposits live on the new page; search-first layout (big search + QR scan), no vendor-card grid.
+- **Build order**: Phase 0 → 1 → 2 → 4 → 3 → 5 (ship new page first; strip old page only after the new flow is verified).
+- **Deliverables**:
+    - [x] **Phase 0 — Safety net**:
+        - [x] 0.1 Pest tests for `POST /rcc/vendors/{id}/record-payment` (success, duplicate OR, inactive tenancy, idempotency key).
+        - [x] 0.2 Pest tests for `record-security-deposit` and `DELETE /rcc/payments/{id}/void` (reason required, OR gets `-VOID`).
+        - [x] 0.3 Pest test: non-RCC roles get 403 on `/rcc/*`.
+        - [x] 0.4 Confirm whether `partial` / `overdue` / "Collect" rows are fed by the QR flow (`GetVendorPaymentsController`); decides if they are dead code. (Confirmed: fed by QR flow `GetVendorPaymentsController`; not dead code in QR/record payments, will only be removed from Payment Transactions table in Phase 3).
+    - [x] **Phase 1 — Backend: route + page data**:
+        - [x] 1.1 Add `GET /rcc/record-payment` (`rcc.record-payment.index`) in the RCC route group.
+        - [x] 1.2 `RecordPaymentPageController` renders `Revenue-clerk-collector/record-payments/Index` with `pendingDeposits` (extract Part B query from `IndexPaymentRecordController` into shared trait/method, no copy-paste).
+        - [x] 1.3 JSON `GET /rcc/record-payment/search?q=` (vendor name / stall number, limit 10, active rentals only) + Pest test.
+        - [x] 1.4 Keep `GET /rcc/vendors/{id}/payments` unchanged for owed-amount view.
+        - [x] 1.5 Run `php artisan wayfinder:generate`.
+    - [x] **Phase 2 — Frontend: Record Payments page** (`resources/js/pages/Revenue-clerk-collector/record-payments/`):
+        - [x] 2.1 `Index.tsx` layout, breadcrumbs, title "Record Payments".
+        - [x] 2.2 `VendorSearch.tsx`: large debounced search + big "Scan QR" button; reuse `QuickScanModal` / Alt+Q.
+        - [x] 2.3 `VendorSummary.tsx`: vendor, stalls, plain-language amount owed per stall.
+        - [x] 2.4 Big green "Collect Payment" per stall → reuse `ProcessPaymentModal`.
+        - [x] 2.5 `PendingDeposits.tsx`: list above search; big "Record Deposit" → `ProcessSecurityDepositModal`.
+        - [x] 2.6 Extract `handleRecordPayment`, `handleRecordPaymentSubmit`, `isDepositRequiredForPayment`, receipt auto-print, and offline queue wiring from `PaymentTransactionList.tsx` into hook `useRecordPaymentFlow` (shared with `QRCodeScanner`).
+        - [x] 2.7 Success screen: "Payment recorded", OR number, Print Receipt, "Next vendor".
+        - [x] 2.8 Empty / loading / offline states with plain messages.
+    - [x] **Phase 3 — Payment Transactions read-only**:
+        - [x] 3.1 Remove row buttons Collect / Record / Advance / Pay Bal / Pay Balance (mobile and desktop).
+        - [x] 3.2 Remove `deposits` tab and pending-deposit rows; drop Part B from `IndexPaymentRecordController` and `pendingDepositsCount`; keep totals correct.
+        - [x] 3.3 Remove payment modal mounts and unused handlers; delete dead `partial` / `overdue` themes if 0.4 confirms; type-check clean.
+        - [x] 3.4 Keep View Details, receipt view/print, and Void (inside `ViewModal` only).
+        - [x] 3.5 Add prominent "Record Payment" header link to the new page.
+        - [x] 3.6 Keep instant client-side filtering per `AGENTS.md` (no query params, no `router.get`).
+    - [x] **Phase 4 — Navigation & dashboard**:
+        - [x] 4.1 "Record Payments" as first RCC sidebar item.
+        - [x] 4.2 Large "Record Payment" quick-action on RCC dashboard.
+        - [x] 4.3 `QRCodeScanner` success → Record Payments with vendor preselected.
+        - [x] 4.4 Handle post-save `recordedPaymentId` flash on the new page.
+    - [x] **Phase 5 — QA & polish**:
+        - [x] 5.1 Offline queue: disconnect → record → reconnect → syncs once, no duplicates.
+        - [x] 5.2 Double-click / idempotency on "Collect Payment" yields one payment.
+        - [x] 5.3 Accessibility pass (contrast, focus order, keyboard-only, 200% zoom).
+        - [x] 5.4 Responsive (tablet + mobile) and dark mode checks.
+        - [x] 5.5 `vendor/bin/pint --dirty`, eslint, types check, full Pest run green.
+        - [x] 5.6 Usability run-through: scan → collect → print in under 5 clicks.
+- **Risks**: `QRCodeScanner` and offline queue share handlers with the list (do 2.6 before 3.x); removing Part B changes counts (update `Index.tsx` stats with 3.2); no tests exist today (Phase 0 mandatory).

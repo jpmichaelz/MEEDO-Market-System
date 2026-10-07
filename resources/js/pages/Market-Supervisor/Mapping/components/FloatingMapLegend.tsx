@@ -1,12 +1,18 @@
 import { ChevronDown, ChevronUp, Layers } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import MapLegend from './MapLegend';
 
 export default function FloatingMapLegend() {
-    const [isOpen, setIsOpen] = useState(true);
+    const [isOpen, setIsOpen] = useState(false);
+
+    useEffect(() => {
+        if (typeof window !== 'undefined' && window.innerWidth >= 640) {
+            setIsOpen(true);
+        }
+    }, []);
 
     return (
-        <div className="absolute bottom-4 left-4 z-40 transition-all duration-300">
+        <div className="absolute top-28 sm:top-20 left-2 sm:left-4 z-30 transition-all duration-300 max-w-[calc(100%-6rem)] sm:max-w-xs">
             <div className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-md rounded-xl shadow-lg border border-gray-200/80 dark:border-gray-700/80 overflow-hidden transition-all duration-300">
                 {/* Header Toggle Bar */}
                 <button

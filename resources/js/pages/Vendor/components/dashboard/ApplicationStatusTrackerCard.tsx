@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import {
     AlertTriangle,
     Calendar,
@@ -11,7 +12,6 @@ import {
     XCircle,
 } from 'lucide-react';
 import React from 'react';
-import { Link } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 
 interface ApplicationStatusTrackerCardProps {

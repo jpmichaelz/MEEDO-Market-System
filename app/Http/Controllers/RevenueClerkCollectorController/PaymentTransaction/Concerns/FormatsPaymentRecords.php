@@ -2,12 +2,109 @@
 
 namespace App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\Concerns;
 
+use App\Enums\UserRole;
 use App\Models\RentalBill;
 use App\Models\StallRental;
+use App\Models\User;
 use App\Models\Vendor;
 
 trait FormatsPaymentRecords
 {
+    /**
+     * Fetch formatted pending security deposit rows (for Record Payments page and Payment Transactions ledger).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    protected function getPendingSecurityDepositRows(): array
+    {
+        $users = User::where('role', UserRole::VENDOR)
+            ->whereHas('vendor.stallRentals', function ($q) {
+                $q->where('rental_status', 'pending');
+            })
+            ->with([
+                'vendor.stallRentals' => function ($query) {
+                    $query->where('rental_status', 'pending')
+                        ->with([
+                            'stall.section',
+                            'stall.establishment',
+                            'rentalBills',
+                        ]);
+                },
+            ])->get();
+
+        $rows = [];
+
+        foreach ($users as $user) {
+            if (! $user->vendor) {
+                continue;
+            }
+
+            foreach ($user->vendor->stallRentals as $rental) {
+                $monthlyAmount = (float) ($rental->stall?->rental_rate ?? $rental->monthly_rent ?? 0);
+
+                $rows[] = [
+                    'id' => $rental->rental_id,
+                    'paymentRowId' => 'dep-'.$rental->rental_id,
+                    'referenceNumber' => 'RNT-'.str_pad($rental->rental_id, 6, '0', STR_PAD_LEFT),
+                    'vendorId' => (string) $user->vendor->vendor_id,
+                    'vendorName' => $user->vendor->first_name.' '.$user->vendor->last_name,
+                    'vendorEmail' => $user->vendor->email ?? 'no-email@example.com',
+                    'vendorContact' => $user->vendor->contact_number ?? '-',
+                    'vendorAccountStatus' => $user->vendor->account_status ?? 'active',
+                    'vendorApprovalStatus' => $user->vendor->approval_status ?? 'approved',
+                    'paymentType' => 'rental',
+                    'paymentTransactionType' => 'security_deposit',
+                    'paymentId' => null,
+                    'orNumber' => null,
+                    'trackingNumber' => null,
+                    'isPendingSecurityDeposit' => true,
+                    'intendedStartDate' => $rental->intended_start_date?->toDateString() ?? null,
+                    'securityDepositDueAt' => $rental->security_deposit_due_at?->toISOString() ?? null,
+                    'daysRemaining' => $rental->daysUntilDepositExpiry(),
+                    'amount' => $monthlyAmount,
+                    'amountPaid' => 0,
+                    'balance' => $monthlyAmount,
+                    'overdueBalance' => 0,
+                    'currentMonthBalance' => $monthlyAmount,
+                    'unpaidBills' => [],
+                    'isAdvance' => false,
+                    'advanceCoveredUntil' => null,
+                    'advanceMonthsCount' => 0,
+                    'paidMonthName' => null,
+                    'paymentMethod' => 'cash',
+                    'status' => 'pending',
+                    'paymentDate' => null,
+                    'description' => 'Security deposit payment (1-month rental)',
+                    'stallNumber' => $rental->stall?->stall_number ?? '-',
+                    'stallRentalRate' => (float) ($rental->stall?->rental_rate ?? 0),
+                    'stallStatus' => $rental->stall?->status ?? 'available',
+                    'establishment' => $rental->stall?->establishment?->name
+                        ?? $this->formatEstablishment($rental->stall?->establishment ?? null),
+                    'sectionName' => $rental->stall?->section?->section_name ?? null,
+                    'sectionDescription' => $rental->stall?->section?->description ?? null,
+                    'locationLabel' => implode(' – ', array_filter([
+                        $rental->stall?->establishment?->name
+                            ?? $this->formatEstablishment($rental->stall?->establishment ?? null),
+                        $rental->stall?->section?->section_name,
+                    ])),
+                    'rentalStatus' => $rental->rental_status ?? 'pending',
+                    'rentalNotes' => $rental->notes ?? null,
+                    'startDate' => $rental->start_date?->toDateString() ?? null,
+                    'endDate' => $rental->end_date?->toDateString() ?? null,
+                    'recordedBy' => null,
+                    'isVoided' => false,
+                    'voidedAt' => null,
+                    'voidReason' => null,
+                    'voidedBy' => null,
+                    'createdAt' => $rental->created_at?->toISOString() ?? now()->toISOString(),
+                    'updatedAt' => $rental->updated_at?->toISOString() ?? now()->toISOString(),
+                ];
+            }
+        }
+
+        return $rows;
+    }
+
     private function formatEstablishment(?string $establishment): string
     {
         return match ($establishment) {

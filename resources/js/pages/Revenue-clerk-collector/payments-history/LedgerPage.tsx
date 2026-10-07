@@ -27,7 +27,8 @@ import {
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
-import StatusFilter, { StatusOption } from '@/components/Filters/StatusFilter';
+import type { StatusOption } from '@/components/Filters/StatusFilter';
+import StatusFilter from '@/components/Filters/StatusFilter';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,

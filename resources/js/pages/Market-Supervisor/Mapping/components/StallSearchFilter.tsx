@@ -3,14 +3,16 @@ import { Search, X } from 'lucide-react';
 interface StallSearchFilterProps {
     searchQuery: string;
     setSearchQuery: (query: string) => void;
+    className?: string;
 }
 
 export default function StallSearchFilter({
     searchQuery,
     setSearchQuery,
+    className = '',
 }: StallSearchFilterProps) {
     return (
-        <div className="relative flex-1 max-w-xs">
+        <div className={`relative ${className || 'w-full'}`}>
             <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input

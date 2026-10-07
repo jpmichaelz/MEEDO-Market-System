@@ -18,7 +18,6 @@ import { toast } from 'sonner';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { enqueueOutboxItem, generateClientUuid } from '@/services/offlineDb';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
@@ -29,6 +28,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
+import { enqueueOutboxItem, generateClientUuid } from '@/services/offlineDb';
 
 export interface PendingTerminationRequestItem {
     rental_id: number;

@@ -1,4 +1,3 @@
-import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import { Head, Link, usePage } from '@inertiajs/react';
 import {
     AlertCircle,
@@ -11,6 +10,7 @@ import {
     Receipt,
 } from 'lucide-react';
 import { route } from 'ziggy-js';
+import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { VendorRentBillsPageProps } from './type';
 
 const getStatusBadge = (status: string) => {

@@ -34,8 +34,9 @@ export interface MobileTableStatus<T = any> {
 
 export interface MobileViewTableProps<T = any> {
     data: T[];
-    selectedItems: Set<string | number>;
-    onSelectionChange: (selectedItems: Set<string | number>) => void;
+    selectedItems?: Set<string | number>;
+    onSelectionChange?: (selectedItems: Set<string | number>) => void;
+    enableSelection?: boolean;
     getId: (item: T) => string | number;
     getInitials: (firstName: string, lastName: string) => string;
     fields: MobileTableField<T>[];
@@ -54,8 +55,9 @@ export interface MobileViewTableProps<T = any> {
 
 export function MobileViewTable<T extends object = any>({
     data,
-    selectedItems,
+    selectedItems = new Set(),
     onSelectionChange,
+    enableSelection = true,
     getId,
     getInitials,
     fields,
@@ -79,7 +81,7 @@ export function MobileViewTable<T extends object = any>({
     return (
         <div className={`md:hidden ${className}`}>
             {/* Mobile Bulk Actions */}
-            {selectedItems.size > 0 && BulkActionsComponent && (
+            {enableSelection && selectedItems.size > 0 && BulkActionsComponent && (
                 <div className="mb-4 flex items-center gap-3 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 p-4 rounded-xl border border-blue-200/50 dark:border-blue-700/30 shadow-sm">
                     <div className="flex items-center gap-2">
                         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500 text-white text-sm font-semibold">
@@ -92,27 +94,29 @@ export function MobileViewTable<T extends object = any>({
                     <div className="flex-1" />
                     <BulkActionsComponent
                         selectedRows={data.filter(item => selectedItems.has(getId(item)))}
-                        onClearSelection={() => onSelectionChange(new Set())}
+                        onClearSelection={() => onSelectionChange?.(new Set())}
                     />
                 </div>
             )}
 
             {/* Mobile Select All */}
-            <div className="mb-2.5 flex items-center gap-2 px-3 sm:px-4">
-                <Checkbox
-                    checked={selectedItems.size === data.length && data.length > 0}
-                    onCheckedChange={(checked) => {
-                        if (checked) {
-                            onSelectionChange(new Set(data.map(getId)));
-                        } else {
-                            onSelectionChange(new Set());
-                        }
-                    }}
-                    aria-label="Select all items"
-                    className="w-3.5 h-3.5"
-                />
-                <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Select All</span>
-            </div>
+            {enableSelection && (
+                <div className="mb-2.5 flex items-center gap-2 px-3 sm:px-4">
+                    <Checkbox
+                        checked={selectedItems.size === data.length && data.length > 0}
+                        onCheckedChange={(checked) => {
+                            if (checked) {
+                                onSelectionChange?.(new Set(data.map(getId)));
+                            } else {
+                                onSelectionChange?.(new Set());
+                            }
+                        }}
+                        aria-label="Select all items"
+                        className="w-3.5 h-3.5"
+                    />
+                    <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Select All</span>
+                </div>
+            )}
 
             <div className="p-2.5 sm:p-3.5 space-y-2.5 sm:space-y-3">
                 {data.map((item) => {
@@ -134,22 +138,24 @@ export function MobileViewTable<T extends object = any>({
                             {/* Header with Checkbox, ID, Name, and Actions */}
                             <div className="flex items-center justify-between gap-2">
                                 <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                                    <div onClick={(e) => e.stopPropagation()}>
-                                        <Checkbox
-                                            checked={isSelected}
-                                            onCheckedChange={(checked) => {
-                                                const newSelected = new Set(selectedItems);
-                                                if (checked) {
-                                                    newSelected.add(id);
-                                                } else {
-                                                    newSelected.delete(id);
-                                                }
-                                                onSelectionChange(newSelected);
-                                            }}
-                                            aria-label={`Select item ${id}`}
-                                            className="w-3.5 h-3.5"
-                                        />
-                                    </div>
+                                    {enableSelection && (
+                                        <div onClick={(e) => e.stopPropagation()}>
+                                            <Checkbox
+                                                checked={isSelected}
+                                                onCheckedChange={(checked) => {
+                                                    const newSelected = new Set(selectedItems);
+                                                    if (checked) {
+                                                        newSelected.add(id);
+                                                    } else {
+                                                        newSelected.delete(id);
+                                                    }
+                                                    onSelectionChange?.(newSelected);
+                                                }}
+                                                aria-label={`Select item ${id}`}
+                                                className="w-3.5 h-3.5"
+                                            />
+                                        </div>
+                                    )}
                                     <span className="text-[10px] sm:text-xs font-mono text-muted-foreground shrink-0">
                                         #{id}
                                     </span>

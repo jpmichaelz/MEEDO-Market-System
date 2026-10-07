@@ -1,10 +1,10 @@
+import React from 'react';
 import {
     Dialog,
     DialogContent,
     DialogDescription,
     DialogTitle,
 } from '@/components/ui/dialog';
-import React from 'react';
 
 interface PhotoLightboxModalProps {
     photoUrl: string | null;

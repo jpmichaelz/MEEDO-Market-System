@@ -1,4 +1,3 @@
-import { Button } from '@/components/ui/button';
 import { Link } from '@inertiajs/react';
 import {
     QrCode,
@@ -7,6 +6,7 @@ import {
     SquareArrowOutUpRight,
     Store,
 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface SecurityDepositCountdownCardProps {
     statusDetails: any;
