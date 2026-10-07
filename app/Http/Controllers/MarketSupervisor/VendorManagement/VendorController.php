@@ -131,7 +131,7 @@ class VendorController extends Controller
                     'stall' => fn ($sq) => $sq->select(['stall_id', 'stall_number', 'establishment_id', 'section_id'])
                         ->with([
                             'establishment' => fn ($eq) => $eq->select(['id', 'name']),
-                            'section'       => fn ($secQ) => $secQ->select(['section_id', 'section_name']),
+                            'section' => fn ($secQ) => $secQ->select(['section_id', 'section_name']),
                         ]),
                 ]),
         ]);
