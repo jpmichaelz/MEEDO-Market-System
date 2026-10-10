@@ -120,8 +120,9 @@ export function NavMain({
             ${
                 isActive
                     ? 'bg-gradient-to-r from-blue-50/90 to-indigo-50/50 dark:from-blue-950/50 dark:to-indigo-950/30 text-blue-600 dark:text-blue-400 font-semibold border border-blue-200/80 dark:border-blue-800/60 shadow-2xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-950 dark:hover:text-white border border-transparent hover:border-slate-200/70 dark:hover:border-slate-700/60 hover:shadow-2xs active:scale-[0.985]'
+                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-950 dark:hover:text-white border border-transparent hover:border-slate-200/70 dark:hover:border-slate-700/60 hover:shadow-2xs active:scale-[0.985] focus-visible:bg-slate-100/80 dark:focus-visible:bg-slate-800/60 focus-visible:text-slate-950 dark:focus-visible:text-white'
             }
+            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50
             group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:gap-0
             ${
                 isCompact
@@ -154,8 +155,8 @@ export function NavMain({
                                     <item.icon
                                         className={`${isCompact ? 'h-3.5 w-3.5' : 'h-4 w-4'} shrink-0 transition-transform duration-200 ease-out ${
                                             isActive
-                                                ? 'text-blue-600 dark:text-blue-400 fill-current'
-                                                : 'text-slate-500 dark:text-slate-400 group-hover/nav-item:text-blue-600 dark:group-hover/nav-item:text-blue-400 group-hover/nav-item:scale-110'
+                                                ? 'text-blue-600 dark:text-blue-400 stroke-[2.25]'
+                                                : 'text-slate-500 dark:text-slate-400 group-hover/nav-item:text-blue-600 dark:group-hover/nav-item:text-blue-400 group-hover/nav-item:scale-110 group-focus-visible/nav-item:text-blue-600 dark:group-focus-visible/nav-item:text-blue-400 group-focus-visible/nav-item:scale-110'
                                         }`}
                                     />
                                 )}
@@ -169,7 +170,7 @@ export function NavMain({
                                     className={`font-semibold ${isCompact ? 'text-[10.5px]' : 'text-[11px]'} leading-none truncate transition-colors duration-150 ${
                                         isActive
                                             ? 'text-blue-600 dark:text-blue-400'
-                                            : 'text-slate-700 dark:text-slate-200 group-hover/nav-item:text-slate-950 dark:group-hover/nav-item:text-white'
+                                            : 'text-slate-700 dark:text-slate-200 group-hover/nav-item:text-slate-950 dark:group-hover/nav-item:text-white group-focus-visible/nav-item:text-slate-950 dark:group-focus-visible/nav-item:text-white'
                                     }`}
                                 >
                                     {item.title}
@@ -179,7 +180,7 @@ export function NavMain({
                                         className={`${isCompact ? 'text-[8.5px]' : 'text-[9px]'} mt-0.5 truncate transition-colors duration-150 ${
                                             isActive
                                                 ? 'text-blue-600/75 dark:text-blue-400/75'
-                                                : 'text-slate-400 dark:text-slate-500 group-hover/nav-item:text-slate-600 dark:group-hover/nav-item:text-slate-300'
+                                                : 'text-slate-400 dark:text-slate-500 group-hover/nav-item:text-slate-600 dark:group-hover/nav-item:text-slate-300 group-focus-visible/nav-item:text-slate-600 dark:group-focus-visible/nav-item:text-slate-300'
                                         }`}
                                     >
                                         {item.description}
@@ -194,9 +195,9 @@ export function NavMain({
                                     className={isCompact ? 'min-w-[1.1rem] h-3.5 px-1 text-[9px]' : ''}
                                 />
                                 {isExpanded ? (
-                                    <ChevronDown className={`${isCompact ? 'h-2.5 w-2.5' : 'h-3 w-3'} opacity-60 group-hover/nav-item:opacity-100 group-hover/nav-item:text-slate-900 dark:group-hover/nav-item:text-slate-100 transition-all duration-150 shrink-0`} />
+                                    <ChevronDown className={`${isCompact ? 'h-2.5 w-2.5' : 'h-3 w-3'} opacity-60 group-hover/nav-item:opacity-100 group-hover/nav-item:text-slate-900 dark:group-hover/nav-item:text-slate-100 group-focus-visible/nav-item:opacity-100 group-focus-visible/nav-item:text-slate-900 dark:group-focus-visible/nav-item:text-slate-100 transition-all duration-150 shrink-0`} />
                                 ) : (
-                                    <ChevronRight className={`${isCompact ? 'h-2.5 w-2.5' : 'h-3 w-3'} opacity-60 group-hover/nav-item:opacity-100 group-hover/nav-item:translate-x-0.5 group-hover/nav-item:text-slate-900 dark:group-hover/nav-item:text-slate-100 transition-all duration-150 shrink-0`} />
+                                    <ChevronRight className={`${isCompact ? 'h-2.5 w-2.5' : 'h-3 w-3'} opacity-60 group-hover/nav-item:opacity-100 group-hover/nav-item:translate-x-0.5 group-hover/nav-item:text-slate-900 dark:group-hover/nav-item:text-slate-100 group-focus-visible/nav-item:opacity-100 group-focus-visible/nav-item:translate-x-0.5 group-focus-visible/nav-item:text-slate-900 dark:group-focus-visible/nav-item:text-slate-100 transition-all duration-150 shrink-0`} />
                                 )}
                             </div>
                         </SidebarMenuButton>
@@ -223,11 +224,11 @@ export function NavMain({
                                                         child.href,
                                                     )
                                                 }
-                                                className={`group/sub-item ${isCompact ? 'px-1.5 py-0.5 text-[10px]' : 'px-2 py-1 text-[11px]'} rounded-md transition-all duration-150 ease-out flex items-center justify-between gap-1.5 ${
+                                                className={`group/sub-item ${isCompact ? 'px-1.5 py-0.5 text-[10px]' : 'px-2 py-1 text-[11px]'} rounded-md transition-all duration-150 ease-out flex items-center justify-between gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 ${
                                                     child.href &&
                                                     isCurrentUrl(child.href)
                                                         ? 'text-blue-600 dark:text-blue-400 font-semibold bg-gradient-to-r from-blue-50/90 to-indigo-50/50 dark:from-blue-950/50 dark:to-indigo-950/30 border border-blue-200/80 dark:border-blue-800/60 shadow-2xs'
-                                                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:translate-x-1 active:scale-[0.99]'
+                                                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:translate-x-1 active:scale-[0.99] focus-visible:text-slate-950 dark:focus-visible:text-white focus-visible:bg-slate-100/80 dark:focus-visible:bg-slate-800/60'
                                                 }`}
                                             >
                                                 <div className="flex items-center gap-1.5 min-w-0 overflow-hidden whitespace-nowrap">
@@ -238,8 +239,8 @@ export function NavMain({
                                                                 isCurrentUrl(
                                                                     child.href,
                                                                 )
-                                                                    ? 'text-blue-600 dark:text-blue-400 fill-current opacity-100'
-                                                                    : 'opacity-70 group-hover/sub-item:opacity-100 group-hover/sub-item:text-blue-600 dark:group-hover/sub-item:text-blue-400'
+                                                                    ? 'text-blue-600 dark:text-blue-400 stroke-[2.25] opacity-100'
+                                                                    : 'opacity-70 group-hover/sub-item:opacity-100 group-hover/sub-item:text-blue-600 dark:group-hover/sub-item:text-blue-400 group-focus-visible/sub-item:opacity-100 group-focus-visible/sub-item:text-blue-600 dark:group-focus-visible/sub-item:text-blue-400'
                                                             }`}
                                                         />
                                                     )}
@@ -294,8 +295,8 @@ export function NavMain({
                                     <item.icon
                                         className={`${isCompact ? 'h-3.5 w-3.5' : 'h-4 w-4'} shrink-0 transition-transform duration-200 ease-out ${
                                             isActive
-                                                ? 'text-blue-600 dark:text-blue-400 fill-current'
-                                                : 'text-slate-500 dark:text-slate-400 group-hover/nav-item:text-blue-600 dark:group-hover/nav-item:text-blue-400 group-hover/nav-item:scale-110'
+                                                ? 'text-blue-600 dark:text-blue-400 stroke-[2.25]'
+                                                : 'text-slate-500 dark:text-slate-400 group-hover/nav-item:text-blue-600 dark:group-hover/nav-item:text-blue-400 group-hover/nav-item:scale-110 group-focus-visible/nav-item:text-blue-600 dark:group-focus-visible/nav-item:text-blue-400 group-focus-visible/nav-item:scale-110'
                                         }`}
                                     />
                                 )}
@@ -309,7 +310,7 @@ export function NavMain({
                                     className={`font-semibold ${isCompact ? 'text-[10.5px]' : 'text-[11px]'} leading-none truncate transition-colors duration-150 ${
                                         isActive
                                             ? 'text-blue-600 dark:text-blue-400'
-                                            : 'text-slate-700 dark:text-slate-200 group-hover/nav-item:text-slate-950 dark:group-hover/nav-item:text-white'
+                                            : 'text-slate-700 dark:text-slate-200 group-hover/nav-item:text-slate-950 dark:group-hover/nav-item:text-white group-focus-visible/nav-item:text-slate-950 dark:group-focus-visible/nav-item:text-white'
                                     }`}
                                 >
                                     {item.title}
@@ -319,7 +320,7 @@ export function NavMain({
                                         className={`${isCompact ? 'text-[8.5px]' : 'text-[9px]'} mt-0.5 truncate transition-colors duration-150 ${
                                             isActive
                                                 ? 'text-blue-600/75 dark:text-blue-400/75'
-                                                : 'text-slate-400 dark:text-slate-500 group-hover/nav-item:text-slate-600 dark:group-hover/nav-item:text-slate-300'
+                                                : 'text-slate-400 dark:text-slate-500 group-hover/nav-item:text-slate-600 dark:group-hover/nav-item:text-slate-300 group-focus-visible/nav-item:text-slate-600 dark:group-focus-visible/nav-item:text-slate-300'
                                         }`}
                                     >
                                         {item.description}

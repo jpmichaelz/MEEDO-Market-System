@@ -39,7 +39,20 @@ class UpdateStallRequest extends FormRequest
                 'string',
                 'max:200',
                 'regex:/^[A-Z0-9\-_]+$/', // Only uppercase letters, numbers, hyphens, and underscores
-                Rule::unique('stalls', 'stall_number')->ignore($this->stall->stall_id, 'stall_id'),
+                Rule::unique('stalls', 'stall_number')
+                    ->ignore($this->stall?->stall_id, 'stall_id')
+                    ->where(function ($query) {
+                        $establishmentId = $this->stall?->establishment_id;
+                        $sectionId = $this->has('section_id') ? $this->input('section_id') : $this->stall?->section_id;
+                        if ($establishmentId !== null) {
+                            $query->where('establishment_id', $establishmentId);
+                        }
+                        if ($sectionId !== null && $sectionId !== '') {
+                            $query->where('section_id', $sectionId);
+                        } else {
+                            $query->whereNull('section_id');
+                        }
+                    }),
             ],
             'title' => [
                 'nullable',

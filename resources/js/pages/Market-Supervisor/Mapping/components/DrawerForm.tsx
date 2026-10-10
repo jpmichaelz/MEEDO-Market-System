@@ -292,11 +292,34 @@ export default function DrawerForm({
                                             );
                                         }
                                     }}
-                                    className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                    className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white font-mono"
                                     placeholder="0.00"
                                     min="0"
                                     step="0.01"
                                 />
+                                {/* Quick Preset Chips */}
+                                <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                                    <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                        Presets:
+                                    </span>
+                                    {[600, 800, 1200, 1500, 1800, 2000, 2500, 3000].map((preset) => {
+                                        const isActive = formData.rental_rate === preset;
+                                        return (
+                                            <button
+                                                key={preset}
+                                                type="button"
+                                                onClick={() => onFormChange('rental_rate', preset)}
+                                                className={`px-2 py-0.5 text-xs font-semibold rounded-lg border transition-all cursor-pointer ${
+                                                    isActive
+                                                        ? 'bg-blue-600 text-white border-blue-600 shadow-2xs scale-102'
+                                                        : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:border-blue-300 hover:text-blue-600'
+                                                }`}
+                                            >
+                                                ₱{preset.toLocaleString()}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
                             </div>
 
                             <div>

@@ -7,6 +7,33 @@ import {
 } from '@/consts/establishments';
 import type { BulkAssignStallsFormData, Section, Stall } from '../types';
 
+const RATE_PRESETS = [600, 800, 1200, 1500, 1800, 2000, 2500, 3000];
+
+const STANDARD_SECTION_RATES: Record<string, number> = {
+    eatery: 2500,
+    meat: 2500,
+    cafeteria: 2000,
+    fish: 2000,
+    'salted fish': 1800,
+    tobacco: 1800,
+    'dry goods': 1800,
+    grocery: 2200,
+    'general merchandise': 2200,
+    fruit: 1600,
+    vegetable: 1500,
+    fancy: 1500,
+    grinding: 1500,
+    'food court': 3000,
+};
+
+const ESTABLISHMENT_DEFAULT_RATES: Record<string, number> = {
+    public_gymnasium: 1200,
+    bus_terminal: 800,
+    lambago_cafe_barangay_6: 600,
+    lambago_cafe_barangay_3: 600,
+    public_market: 1800,
+};
+
 interface AssignStallsModalProps {
     isOpen: boolean;
     selectedStalls: Set<string>;
@@ -59,6 +86,21 @@ export default function AssignStallsModal({
         'available',
     );
 
+    // Compute suggested rate based on section and establishment
+    const suggestedRate = useMemo(() => {
+        if (isPublicMarket && selectedSectionId) {
+            const sec = sections.find(
+                (s) => s.section_id === selectedSectionId,
+            );
+            const secName = sec?.section_name?.toLowerCase() || '';
+            const matchedKey = Object.keys(STANDARD_SECTION_RATES).find((k) =>
+                secName.includes(k),
+            );
+            if (matchedKey) return STANDARD_SECTION_RATES[matchedKey];
+        }
+        return ESTABLISHMENT_DEFAULT_RATES[effectiveEstablishment] || 1500;
+    }, [isPublicMarket, selectedSectionId, sections, effectiveEstablishment]);
+
     // Reset section selection when modal opens so we always use a valid section from the live prop
     useEffect(() => {
         if (!isOpen) return;
@@ -69,7 +111,9 @@ export default function AssignStallsModal({
         } else {
             setSelectedSectionId(null);
         }
-    }, [isOpen, isPublicMarket, sections]);
+        // Auto-seed rental rate if currently 0
+        setRentalRate((prev) => (prev > 0 ? prev : suggestedRate));
+    }, [isOpen, isPublicMarket, sections, suggestedRate]);
 
     // Recalculate prefix and next starting number when modal opens or establishment/section changes
     useEffect(() => {
@@ -109,6 +153,18 @@ export default function AssignStallsModal({
         const match = nextSuggested.match(/(\d+)$/);
         const nextNum = match ? parseInt(match[1], 10) : 1;
         setStartNumber(nextNum);
+
+        // Auto-update rate to section suggestion if unchanged or default
+        if (sectionId) {
+            const sec = sections.find((s) => s.section_id === sectionId);
+            const secName = sec?.section_name?.toLowerCase() || '';
+            const matchedKey = Object.keys(STANDARD_SECTION_RATES).find((k) =>
+                secName.includes(k),
+            );
+            if (matchedKey) {
+                setRentalRate(STANDARD_SECTION_RATES[matchedKey]);
+            }
+        }
     };
 
     const handlePrefixChange = (newPrefix: string) => {
@@ -307,9 +363,24 @@ export default function AssignStallsModal({
                     {/* Rate & Status */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1">
-                                Monthly Rental Rate (₱)
-                            </label>
+                            <div className="flex items-center justify-between mb-1">
+                                <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                                    Monthly Rental Rate (₱)
+                                </label>
+                                {suggestedRate > 0 &&
+                                    rentalRate !== suggestedRate && (
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setRentalRate(suggestedRate)
+                                            }
+                                            className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                                        >
+                                            Use suggested (₱
+                                            {suggestedRate.toLocaleString()})
+                                        </button>
+                                    )}
+                            </div>
                             <div className="relative">
                                 <span className="absolute left-3 top-2 text-sm text-gray-500 font-bold">
                                     ₱
@@ -330,6 +401,32 @@ export default function AssignStallsModal({
                                     className="w-full pl-7 pr-3 py-2 text-sm bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none dark:text-white font-mono"
                                     required
                                 />
+                            </div>
+
+                            {/* Rate Preset Chips */}
+                            <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mr-0.5">
+                                    Presets:
+                                </span>
+                                {RATE_PRESETS.map((preset) => {
+                                    const isActive = rentalRate === preset;
+                                    return (
+                                        <button
+                                            key={preset}
+                                            type="button"
+                                            onClick={() =>
+                                                setRentalRate(preset)
+                                            }
+                                            className={`px-2 py-0.5 text-xs font-semibold rounded-lg border transition-all cursor-pointer ${
+                                                isActive
+                                                    ? 'bg-blue-600 text-white border-blue-600 shadow-2xs scale-102'
+                                                    : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:border-blue-300 hover:text-blue-600'
+                                            }`}
+                                        >
+                                            ₱{preset.toLocaleString()}
+                                        </button>
+                                    );
+                                })}
                             </div>
                         </div>
 

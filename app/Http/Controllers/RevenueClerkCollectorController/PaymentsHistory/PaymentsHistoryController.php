@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\StallRental;
 use App\Models\Vendor;
 use App\Services\PaymentLedgerService;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -83,7 +84,7 @@ class PaymentsHistoryController extends Controller
     /**
      * Display the active stalls for a specific vendor.
      */
-    public function vendorStalls(int $vendorId): Response
+    public function vendorStalls(int $vendorId): Response|RedirectResponse
     {
         $activeRentalConstraint = function ($query): void {
             $query->where('rental_status', 'active')
@@ -109,6 +110,12 @@ class PaymentsHistoryController extends Controller
                 },
             ])
             ->firstOrFail();
+
+        if ($vendor->stallRentals->count() === 1) {
+            return redirect()->route('rcc.payments-history.ledger', [
+                'rentalId' => $vendor->stallRentals->first()->rental_id,
+            ]);
+        }
 
         return Inertia::render('Revenue-clerk-collector/payments-history/VendorStallsPage', [
             'vendor' => $this->mapVendor($vendor),
@@ -136,6 +143,11 @@ class PaymentsHistoryController extends Controller
 
         $formatted = $this->ledgerService->formatActiveStall($rental);
 
+        $activeStallsCount = $rental->vendor ? $rental->vendor->stallRentals()
+            ->where('rental_status', 'active')
+            ->whereDate('end_date', '>=', now()->toDateString())
+            ->count() : 1;
+
         return Inertia::render('Revenue-clerk-collector/payments-history/LedgerPage', [
             'rental' => array_merge($formatted, [
                 'rental_status' => $rental->rental_status,
@@ -148,6 +160,7 @@ class PaymentsHistoryController extends Controller
                     'contact_number' => $rental->vendor?->contact_number,
                     'email' => $rental->vendor?->email,
                     'payer_rating' => $rental->vendor ? $this->computePayerRating($rental->vendor) : 0,
+                    'active_stalls_count' => $activeStallsCount,
                 ],
             ]),
         ]);

@@ -153,6 +153,7 @@ export interface RentalLedgerData {
         contact_number: string | null;
         email: string;
         payer_rating?: PayerRating;
+        active_stalls_count?: number;
     };
     stall: {
         id: number;

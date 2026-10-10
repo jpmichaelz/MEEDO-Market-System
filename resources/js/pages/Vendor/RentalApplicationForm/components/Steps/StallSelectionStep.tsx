@@ -1,9 +1,3 @@
-import { Button } from '@/components/ui/button';
-import { useInlineSvg } from '@/hooks/useInlineSvg';
-import {
-    ESTABLISHMENT_MAPS,
-    ESTABLISHMENT_SVG_DIMENSIONS,
-} from '@/utils/stallStatus';
 import axios from 'axios';
 import { ArrowLeft, Layers, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -14,6 +8,12 @@ import {
     useControls,
 } from 'react-zoom-pan-pinch';
 import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { useInlineSvg } from '@/hooks/useInlineSvg';
+import {
+    ESTABLISHMENT_MAPS,
+    ESTABLISHMENT_SVG_DIMENSIONS,
+} from '@/utils/stallStatus';
 import { useMapHandlers } from '../../handlers/useMapHandlers';
 import type { Section, Stall } from '../../types';
 import EstablishmentFilter from '../map/EstablishmentFilter';

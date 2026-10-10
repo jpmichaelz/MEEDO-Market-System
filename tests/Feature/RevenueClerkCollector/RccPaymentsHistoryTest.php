@@ -70,7 +70,34 @@ test('rcc can view payments history index page', function () {
         );
 });
 
-test('rcc can view vendor stalls payments page', function () {
+test('rcc is redirected directly to ledger when vendor has only 1 active stall', function () {
+    $response = $this->actingAs($this->rcc)
+        ->get(route('rcc.payments-history.vendor', $this->vendor->vendor_id));
+
+    $response->assertRedirect(route('rcc.payments-history.ledger', $this->rental->rental_id));
+});
+
+test('rcc can view vendor stalls payments page when vendor has multiple active stalls', function () {
+    $secondStall = Stall::create([
+        'stall_number' => 'STALL-HIST-02',
+        'section_id' => $this->section->section_id,
+        'establishment_id' => $this->establishment->id,
+        'status' => 'occupied',
+        'rental_rate' => 1900.00,
+    ]);
+
+    StallRental::create([
+        'vendor_id' => $this->vendor->vendor_id,
+        'stall_id' => $secondStall->stall_id,
+        'monthly_rent' => 1900.00,
+        'total_amount' => 1900.00,
+        'current_balance' => 0.00,
+        'rental_status' => 'active',
+        'payment_status' => 'paid',
+        'start_date' => now()->startOfMonth()->toDateString(),
+        'end_date' => now()->addYear()->toDateString(),
+    ]);
+
     $response = $this->actingAs($this->rcc)
         ->get(route('rcc.payments-history.vendor', $this->vendor->vendor_id));
 
@@ -78,7 +105,7 @@ test('rcc can view vendor stalls payments page', function () {
         ->assertInertia(fn ($page) => $page
             ->component('Revenue-clerk-collector/payments-history/VendorStallsPage')
             ->where('vendor.id', $this->vendor->vendor_id)
-            ->has('active_stalls', 1)
+            ->has('active_stalls', 2)
         );
 });
 
@@ -118,6 +145,26 @@ test('rcc can view tenant ledger on payments history', function () {
 });
 
 test('rcc payment history correctly identifies advance payment status', function () {
+    $secondStall = Stall::create([
+        'stall_number' => 'STALL-HIST-ADV-02',
+        'section_id' => $this->section->section_id,
+        'establishment_id' => $this->establishment->id,
+        'status' => 'occupied',
+        'rental_rate' => 1900.00,
+    ]);
+
+    StallRental::create([
+        'vendor_id' => $this->vendor->vendor_id,
+        'stall_id' => $secondStall->stall_id,
+        'monthly_rent' => 1900.00,
+        'total_amount' => 1900.00,
+        'current_balance' => 0.00,
+        'rental_status' => 'active',
+        'payment_status' => 'paid',
+        'start_date' => now()->startOfMonth()->toDateString(),
+        'end_date' => now()->addYear()->toDateString(),
+    ]);
+
     $futureBill = RentalBill::create([
         'rental_id' => $this->rental->rental_id,
         'bill_number' => 'BILL-HIST-ADV-01',

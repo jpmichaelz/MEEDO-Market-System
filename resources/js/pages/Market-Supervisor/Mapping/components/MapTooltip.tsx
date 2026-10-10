@@ -62,9 +62,22 @@ export default function MapTooltip({
         >
             <div className="bg-slate-900/95 text-slate-100 p-3 rounded-xl shadow-2xl border border-slate-700/80 backdrop-blur-md min-w-[200px] max-w-[280px] animate-in fade-in zoom-in-95 duration-150">
                 {!isRegistered ? (
-                    /* Simple card for unregistered stall */
-                    <div className="text-sm text-slate-300 font-medium text-center py-0.5 tracking-wide">
-                        This stall is not assigned yet
+                    /* Detailed card for unassigned/unmapped cell */
+                    <div className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-800">
+                            <span className="font-mono text-xs font-bold text-amber-400 truncate max-w-[150px]">
+                                {hoveredCellId}
+                            </span>
+                            <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                Unmapped
+                            </span>
+                        </div>
+                        <p className="text-xs text-slate-300 leading-snug">
+                            Floor plan cell not yet registered in database.
+                        </p>
+                        <p className="text-[11px] text-blue-400 font-semibold flex items-center gap-1 pt-0.5">
+                            <span>👆 Click to assign stall</span>
+                        </p>
                     </div>
                 ) : (
                     /* Detailed card for registered stall */

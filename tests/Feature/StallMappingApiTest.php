@@ -352,3 +352,46 @@ test('getVendorPayment filters by stall_id for multi-stall vendors', function ()
         ->assertJsonPath('reference_number', 'REF-STALL-B')
         ->assertJsonPath('amount', 2500);
 });
+
+test('allows same stall number in different sections of public market but rejects duplicates in same section', function () {
+    $user = User::factory()->create(['role' => 'market_supervisor']);
+    actingAs($user);
+
+    $establishment = Establishment::factory()->create(['name' => 'public_market']);
+    $eatery = Section::factory()->create(['section_name' => 'Eatery']);
+    $cafeteria = Section::factory()->create(['section_name' => 'Cafeteria']);
+
+    // Create MARKET-5 in Eatery
+    Stall::factory()->create([
+        'stall_number' => 'MARKET-5',
+        'establishment_id' => $establishment->id,
+        'section_id' => $eatery->section_id,
+        'svg_cell_id' => 'cell_eatery_5',
+    ]);
+
+    // Create MARKET-5 in Cafeteria should succeed
+    $response = post('/api/stalls', [
+        'stall_number' => 'MARKET-5',
+        'establishment' => 'public_market',
+        'section_id' => $cafeteria->section_id,
+        'rental_rate' => 4500.00,
+        'status' => 'available',
+        'svg_cell_id' => 'cell_cafeteria_5',
+    ], ['Accept' => 'application/json']);
+
+    $response->assertStatus(201)
+        ->assertJsonPath('stall_number', 'MARKET-5');
+
+    // Duplicate MARKET-5 in Cafeteria should fail with 422
+    $duplicateResponse = post('/api/stalls', [
+        'stall_number' => 'MARKET-5',
+        'establishment' => 'public_market',
+        'section_id' => $cafeteria->section_id,
+        'rental_rate' => 4500.00,
+        'status' => 'available',
+        'svg_cell_id' => 'cell_cafeteria_5_dup',
+    ], ['Accept' => 'application/json']);
+
+    $duplicateResponse->assertStatus(422)
+        ->assertJsonValidationErrors(['stall_number']);
+});

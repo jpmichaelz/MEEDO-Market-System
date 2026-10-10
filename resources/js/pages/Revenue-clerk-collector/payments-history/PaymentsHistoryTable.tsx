@@ -31,8 +31,14 @@ export default function PaymentsHistoryTable({
     vendors,
     loading = false,
 }: PaymentsHistoryTableProps) {
-    const handleViewVendorStalls = (vendorId: number) => {
-        router.visit(`/rcc/payments-history/vendor/${vendorId}`);
+    const handleViewVendorStalls = (vendor: VendorPaymentRow) => {
+        if (vendor.active_stalls.length === 1) {
+            router.visit(
+                `/rcc/payments-history/rental/${vendor.active_stalls[0].rental_id}`,
+            );
+            return;
+        }
+        router.visit(`/rcc/payments-history/vendor/${vendor.id}`);
     };
 
     // Compute top 3 good payer vendor IDs (by paid bill count, descending)
@@ -217,14 +223,16 @@ export default function PaymentsHistoryTable({
                                         size="sm"
                                         className="h-9 px-3 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 cursor-pointer"
                                         onClick={() =>
-                                            handleViewVendorStalls(vendor.id)
+                                            handleViewVendorStalls(vendor)
                                         }
                                     >
                                         <Eye className="h-4 w-4" />
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent side="top">
-                                    View Stalls & Payment History
+                                    {vendor.active_stalls.length === 1
+                                        ? 'View Payment Ledger'
+                                        : 'View Stalls & Payment History'}
                                 </TooltipContent>
                             </Tooltip>
                         </div>

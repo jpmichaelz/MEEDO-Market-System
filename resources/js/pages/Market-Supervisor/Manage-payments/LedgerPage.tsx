@@ -145,6 +145,14 @@ function LedgerPage() {
         );
     }, [rental.payments]);
 
+    const hasMultipleStalls = (rental.vendor.active_stalls_count ?? 1) > 1;
+    const backHref = hasMultipleStalls
+        ? `/market-supervisor/manage-payments/vendor/${rental.vendor.id}`
+        : '/market-supervisor/manage-payments';
+    const backLabel = hasMultipleStalls
+        ? `Back to ${rental.vendor.first_name}'s Stalls`
+        : 'Back to Payment Ledgers';
+
     return (
         <>
             <Head
@@ -156,13 +164,11 @@ function LedgerPage() {
                     {/* Navigation and Top Actions */}
                     <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
                         <Link
-                            href={`/market-supervisor/manage-payments/vendor/${rental.vendor.id}`}
+                            href={backHref}
                             className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700/80 border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition-all shadow-sm hover:shadow-md cursor-pointer"
                         >
                             <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-500 dark:text-slate-400 shrink-0" />
-                            <span>
-                                Back to {rental.vendor.first_name}&apos;s Stalls
-                            </span>
+                            <span>{backLabel}</span>
                         </Link>
 
                         <div className="flex items-center gap-2">

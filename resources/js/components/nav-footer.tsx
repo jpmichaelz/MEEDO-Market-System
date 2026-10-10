@@ -64,7 +64,7 @@ export function NavFooter({
                                             <item.icon
                                                 className={`h-5 w-5 shrink-0 ${
                                                     isActive
-                                                        ? 'text-blue-600 dark:text-blue-400 fill-current'
+                                                        ? 'text-blue-600 dark:text-blue-400 stroke-[2.25]'
                                                         : ''
                                                 }`}
                                             />

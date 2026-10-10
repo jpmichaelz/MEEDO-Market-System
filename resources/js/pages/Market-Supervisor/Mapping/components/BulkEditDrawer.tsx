@@ -142,11 +142,11 @@ export default function BulkEditDrawer({
                             htmlFor="bulk-rental-rate"
                             className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                         >
-                            Rental Rate
+                            Monthly Rental Rate (₱)
                         </label>
                         <div className="relative">
-                            <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">
-                                $
+                            <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 font-bold">
+                                ₱
                             </span>
                             <input
                                 id="bulk-rental-rate"
@@ -163,11 +163,42 @@ export default function BulkEditDrawer({
                                             : undefined,
                                     )
                                 }
-                                className="w-full pl-8 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                                className="w-full pl-8 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white font-mono"
                             />
                         </div>
-                        <p className="text-xs text-gray-500 mt-1">
-                            Leave empty to keep current rates
+                        {/* Quick Presets */}
+                        <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                                Presets:
+                            </span>
+                            {[600, 800, 1200, 1500, 1800, 2000, 2500, 3000].map(
+                                (preset) => {
+                                    const isActive =
+                                        formData.rental_rate === preset;
+                                    return (
+                                        <button
+                                            key={preset}
+                                            type="button"
+                                            onClick={() =>
+                                                onFormChange(
+                                                    'rental_rate',
+                                                    preset,
+                                                )
+                                            }
+                                            className={`px-2 py-0.5 text-xs font-semibold rounded-lg border transition-all cursor-pointer ${
+                                                isActive
+                                                    ? 'bg-blue-600 text-white border-blue-600 shadow-2xs scale-102'
+                                                    : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:border-blue-300 hover:text-blue-600'
+                                            }`}
+                                        >
+                                            ₱{preset.toLocaleString()}
+                                        </button>
+                                    );
+                                },
+                            )}
+                        </div>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1.5">
+                            Leave empty to keep current rates unchanged.
                         </p>
                     </div>
 

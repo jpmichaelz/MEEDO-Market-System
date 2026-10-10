@@ -1,9 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import type { ReactZoomPanPinchContentRef } from 'react-zoom-pan-pinch';
 import { TransformComponent, TransformWrapper } from 'react-zoom-pan-pinch';
 import { useInlineSvg } from '../hooks/useInlineSvg';
 import type { MarkerPosition } from '../types';
-import FloatingMapLegend from './FloatingMapLegend';
 import MapMarker from './MapMarker';
 import ZoomControls from './ZoomControls';
 
@@ -32,7 +31,7 @@ interface MapContainerProps {
     isDrawerOpen?: boolean;
 }
 
-export default function MapContainer({
+function MapContainer({
     mapRef,
     currentMap,
     onSvgReady,
@@ -99,9 +98,6 @@ export default function MapContainer({
                             maxScale={maxScale}
                         />
 
-                        {/* Floating Collapsible Legend in Bottom-Left */}
-                        <FloatingMapLegend />
-
                         <TransformComponent
                             wrapperStyle={{
                                 width: '100%',
@@ -157,3 +153,5 @@ export default function MapContainer({
         </div>
     );
 }
+
+export default memo(MapContainer);

@@ -74,26 +74,22 @@ export const getStallStatusSvg = (
 };
 
 const getSafeRectBounds = (rect: SVGRectElement) => {
-    let x = 0;
-    let y = 0;
-    let width = 0;
-    let height = 0;
+    let width = parseFloat(rect.getAttribute('width') || '0');
+    let height = parseFloat(rect.getAttribute('height') || '0');
+    let x = parseFloat(rect.getAttribute('x') || '0');
+    let y = parseFloat(rect.getAttribute('y') || '0');
 
-    try {
-        const bbox = rect.getBBox();
-        x = bbox.x;
-        y = bbox.y;
-        width = bbox.width;
-        height = bbox.height;
-    } catch {
-        // Fallback if not currently in render tree
-    }
-
+    // Only query layout engine (reflow) if attributes are missing
     if (!width || !height) {
-        x = parseFloat(rect.getAttribute('x') || '0');
-        y = parseFloat(rect.getAttribute('y') || '0');
-        width = parseFloat(rect.getAttribute('width') || '0');
-        height = parseFloat(rect.getAttribute('height') || '0');
+        try {
+            const bbox = rect.getBBox();
+            x = bbox.x;
+            y = bbox.y;
+            width = bbox.width;
+            height = bbox.height;
+        } catch {
+            // Fallback if not currently in render tree
+        }
     }
 
     return { x, y, width, height };
@@ -185,14 +181,14 @@ const updateStallNumber = (
     const parentElement = rect.parentElement;
     if (!parentElement) return;
 
-    // Remove existing stall number elements
-    const existingElements = parentElement.querySelectorAll(
-        'text.stall-number, rect.stall-number-bg',
-    );
-    existingElements.forEach((el) => el.remove());
-
-    // If no stall number or title provided, we're done
-    if (!stallNumber && !title) return;
+    // If no stall number or title provided, clean up if needed
+    if (!stallNumber && !title) {
+        const existingElements = parentElement.querySelectorAll(
+            'text.stall-number, rect.stall-number-bg',
+        );
+        existingElements.forEach((el) => el.remove());
+        return;
+    }
 
     let displayNum = '';
     if (title && title.trim().length > 0) {
@@ -208,7 +204,26 @@ const updateStallNumber = (
         }
     }
 
-    if (!displayNum) return;
+    if (!displayNum) {
+        const existingElements = parentElement.querySelectorAll(
+            'text.stall-number, rect.stall-number-bg',
+        );
+        existingElements.forEach((el) => el.remove());
+        return;
+    }
+
+    // Fast-path: Check if existing badge text already matches to avoid DOM churn
+    const existingText = parentElement.querySelector('text.stall-number');
+    const existingBg = parentElement.querySelector('rect.stall-number-bg');
+    if (existingText && existingText.textContent === displayNum && existingBg) {
+        return;
+    }
+
+    // Remove existing stall number elements
+    const existingElements = parentElement.querySelectorAll(
+        'text.stall-number, rect.stall-number-bg',
+    );
+    existingElements.forEach((el) => el.remove());
 
     const bounds = getSafeRectBounds(rect);
 

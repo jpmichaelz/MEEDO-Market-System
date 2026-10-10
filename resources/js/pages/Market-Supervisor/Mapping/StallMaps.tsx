@@ -320,7 +320,7 @@ export default function StallMap({
                 // Normal state - all stalls visible at standard appearance
                 svgEl.style.opacity = '1';
                 svgEl.style.filter = '';
-                svgEl.style.transition = 'opacity 0.2s ease, filter 0.2s ease';
+                svgEl.style.transition = 'opacity 0.2s ease';
                 rect.style.opacity = '1';
                 if (!isBulkEditMode) {
                     rect.style.filter = '';
@@ -329,22 +329,20 @@ export default function StallMap({
                 }
             } else if (isMatch && isAssigned) {
                 matchedCellIds.push(id);
-                // Matched stall - clearly highlight it with bright glow and vivid pop!
+                // Matched stall - clearly highlight it with bright outline and subtle single-pass glow
                 svgEl.style.opacity = '1';
-                svgEl.style.filter =
-                    'drop-shadow(0 0 10px rgba(59, 130, 246, 0.95)) drop-shadow(0 0 4px rgba(255, 255, 255, 0.8)) brightness(1.2) contrast(1.1)';
-                svgEl.style.transition = 'opacity 0.2s ease, filter 0.2s ease';
+                svgEl.style.filter = '';
+                svgEl.style.transition = 'opacity 0.2s ease';
                 rect.style.opacity = '1';
                 rect.style.stroke = '#3b82f6';
                 rect.style.strokeWidth = '2.5px';
-                rect.style.filter = '';
+                rect.style.filter = 'drop-shadow(0 0 6px rgba(59, 130, 246, 0.75))';
             } else {
-                // Non-matching stall - clearly darkened without washing out against white floorplan
-                svgEl.style.opacity = '0.65';
-                svgEl.style.filter =
-                    'brightness(0.35) contrast(1.05) grayscale(60%)';
-                svgEl.style.transition = 'opacity 0.2s ease, filter 0.2s ease';
-                rect.style.opacity = '0.65';
+                // Non-matching stall - cleanly dimmed via GPU composite opacity (no multi-pass filter thrashing)
+                svgEl.style.opacity = '0.35';
+                svgEl.style.filter = '';
+                svgEl.style.transition = 'opacity 0.2s ease';
+                rect.style.opacity = '0.35';
                 rect.style.stroke = 'rgba(30, 41, 59, 0.7)';
                 rect.style.strokeWidth = '1px';
                 rect.style.filter = '';
@@ -375,18 +373,6 @@ export default function StallMap({
     return (
         <>
             <Head title="Stall Mapping" />
-
-            {/* Hover Tooltip Overlay */}
-            <MapTooltip
-                hoveredCellId={hoveredCellId}
-                position={hoverPosition}
-                stall={hoveredStall}
-                isOccupied={
-                    hoveredCellId
-                        ? occupiedStalls.includes(hoveredCellId)
-                        : false
-                }
-            />
 
             {/* Immersive Fullscreen Focus Mode on All Screen Sizes */}
             <div className="fixed inset-0 z-50 flex flex-col bg-slate-100 dark:bg-[#070A10] text-slate-900 dark:text-slate-100 transition-colors duration-300 overflow-hidden">
@@ -425,18 +411,12 @@ export default function StallMap({
                 <MapTooltip
                     hoveredCellId={hoveredCellId}
                     position={hoverPosition}
-                    stall={
-                        hoveredCellId
-                            ? stallMap.get(hoveredCellId) || null
-                            : null
-                    }
+                    stall={hoveredStall}
                     isOccupied={
                         hoveredCellId
                             ? occupiedStalls.includes(hoveredCellId) ||
-                              stallMap.get(hoveredCellId)?.status ===
-                                  'occupied' ||
-                              stallMap.get(hoveredCellId)?.status ===
-                                  'missed_payments'
+                              hoveredStall?.status === 'occupied' ||
+                              hoveredStall?.status === 'missed_payments'
                             : false
                     }
                     sections={sections}

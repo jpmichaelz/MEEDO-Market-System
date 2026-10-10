@@ -26,8 +26,14 @@ export default function PaymentTableList({
     vendors,
     loading = false,
 }: PaymentTableListProps) {
-    const handleViewVendorStalls = (vendorId: number) => {
-        router.visit(`/market-supervisor/manage-payments/vendor/${vendorId}`);
+    const handleViewVendorStalls = (vendor: VendorPaymentRow) => {
+        if (vendor.active_stalls.length === 1) {
+            router.visit(
+                `/market-supervisor/manage-payments/rental/${vendor.active_stalls[0].rental_id}`,
+            );
+            return;
+        }
+        router.visit(`/market-supervisor/manage-payments/vendor/${vendor.id}`);
     };
 
     // Compute top 3 good payer vendor IDs (by paid bill count, descending)
@@ -212,14 +218,16 @@ export default function PaymentTableList({
                                         size="sm"
                                         className="h-7 w-7 sm:h-8 sm:w-8 p-0 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 cursor-pointer"
                                         onClick={() =>
-                                            handleViewVendorStalls(vendor.id)
+                                            handleViewVendorStalls(vendor)
                                         }
                                     >
                                         <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent side="top">
-                                    View Stalls & Payment History
+                                    {vendor.active_stalls.length === 1
+                                        ? 'View Payment Ledger'
+                                        : 'View Stalls & Payment History'}
                                 </TooltipContent>
                             </Tooltip>
                         </div>

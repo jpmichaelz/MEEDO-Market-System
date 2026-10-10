@@ -12,7 +12,7 @@ import type { VendorPaymentRow } from './types';
 interface PaymentsHistoryTableMobileCardsProps {
     vendors: VendorPaymentRow[];
     loading?: boolean;
-    onSelectVendor: (vendorId: number) => void;
+    onSelectVendor: (vendor: VendorPaymentRow) => void;
     top3Ids?: Map<number, number>;
 }
 
@@ -85,7 +85,7 @@ export function PaymentsHistoryTableMobileCards({
                     return (
                         <div
                             key={vendor.id}
-                            onClick={() => onSelectVendor(vendor.id)}
+                            onClick={() => onSelectVendor(vendor)}
                             className={`rounded-2xl ${theme.border} ${theme.bg} shadow-xs hover:shadow-md overflow-hidden transition-all duration-150 cursor-pointer`}
                         >
                             {/* Layer 1: Tinted Header */}
@@ -171,12 +171,14 @@ export function PaymentsHistoryTableMobileCards({
                                     size="sm"
                                     onClick={(e) => {
                                         e.stopPropagation();
-                                        onSelectVendor(vendor.id);
+                                        onSelectVendor(vendor);
                                     }}
                                     className="h-7.5 px-3 text-xs font-bold rounded-xl bg-white/90 dark:bg-gray-800 text-gray-800 dark:text-gray-200 border-gray-200 dark:border-gray-700 cursor-pointer shadow-2xs"
                                 >
                                     <Eye className="h-3.5 w-3.5 mr-1 text-gray-500" />
-                                    View Stalls
+                                    {vendor.active_stalls.length === 1
+                                        ? 'View Ledger'
+                                        : 'View Stalls'}
                                 </Button>
                             </div>
                         </div>

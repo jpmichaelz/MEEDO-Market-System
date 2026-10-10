@@ -71,6 +71,7 @@ export const useSvgInteractionHandler = (config: SvgInteractionConfig) => {
             let hasDragged = false;
             let startX = 0;
             let startY = 0;
+            let currentHoveredCellId: string | null = null;
 
             // ── Drag threshold tracker ────────────────────────────────────────
             // RZPP handles actual panning. We only track whether the user dragged
@@ -94,30 +95,48 @@ export const useSvgInteractionHandler = (config: SvgInteractionConfig) => {
             // ── Hover ─────────────────────────────────────────────────────────
             const onMouseMove = (event: MouseEvent) => {
                 if (isDrawerOpenRef?.current) {
-                    if (setHoveredCellId) setHoveredCellId(null);
+                    if (currentHoveredCellId !== null) {
+                        currentHoveredCellId = null;
+                        if (setHoveredCellId) setHoveredCellId(null);
+                    }
                     return;
                 }
 
                 const target = event.target as SVGElement;
                 if (target.tagName.toLowerCase() !== 'rect') {
-                    if (setHoveredCellId) setHoveredCellId(null);
+                    if (currentHoveredCellId !== null) {
+                        currentHoveredCellId = null;
+                        if (setHoveredCellId) setHoveredCellId(null);
+                    }
                     return;
                 }
 
                 const cellElement = target.closest('[data-cell-id]');
                 if (!cellElement) {
-                    if (setHoveredCellId) setHoveredCellId(null);
+                    if (currentHoveredCellId !== null) {
+                        currentHoveredCellId = null;
+                        if (setHoveredCellId) setHoveredCellId(null);
+                    }
                     return;
                 }
 
                 const rect = cellElement.querySelector('rect');
                 if (!rect) {
-                    if (setHoveredCellId) setHoveredCellId(null);
+                    if (currentHoveredCellId !== null) {
+                        currentHoveredCellId = null;
+                        if (setHoveredCellId) setHoveredCellId(null);
+                    }
                     return;
                 }
 
                 const svgCellId = cellElement.getAttribute('data-cell-id');
-                if (svgCellId && setHoveredCellId && setHoverPosition) {
+                if (!svgCellId) return;
+
+                // If cursor is still inside the same stall, avoid layout measurement & React re-render
+                if (svgCellId === currentHoveredCellId) return;
+
+                currentHoveredCellId = svgCellId;
+                if (setHoveredCellId && setHoverPosition) {
                     const stallRect = rect.getBoundingClientRect();
                     setHoveredCellId(svgCellId);
                     setHoverPosition({
@@ -128,6 +147,7 @@ export const useSvgInteractionHandler = (config: SvgInteractionConfig) => {
             };
 
             const onMouseLeave = () => {
+                currentHoveredCellId = null;
                 if (setHoveredCellId) setHoveredCellId(null);
             };
 

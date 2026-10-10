@@ -3,8 +3,10 @@
 namespace App\Http\Requests\MarketSupervisorRequest;
 
 use App\Enums\UserRole;
+use App\Models\Establishment;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreStallRequest extends FormRequest
 {
@@ -23,8 +25,28 @@ class StoreStallRequest extends FormRequest
      */
     public function rules(): array
     {
+        $establishmentName = $this->input('establishment');
+        $establishment = $establishmentName ? Establishment::where('name', $establishmentName)->first() : null;
+        $establishmentId = $establishment?->id;
+        $sectionId = $this->input('section_id');
+
         return [
-            'stall_number' => 'required|string|max:200|unique:stalls,stall_number',
+            'stall_number' => [
+                'required',
+                'string',
+                'max:200',
+                Rule::unique('stalls', 'stall_number')
+                    ->where(function ($query) use ($establishmentId, $sectionId) {
+                        if ($establishmentId !== null) {
+                            $query->where('establishment_id', $establishmentId);
+                        }
+                        if ($sectionId !== null && $sectionId !== '') {
+                            $query->where('section_id', $sectionId);
+                        } else {
+                            $query->whereNull('section_id');
+                        }
+                    }),
+            ],
             'title' => 'nullable|string|max:150',
             'status' => 'required|in:available,occupied,reserved,maintenance',
             'rental_rate' => 'required|numeric|min:0',

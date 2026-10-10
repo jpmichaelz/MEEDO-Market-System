@@ -71,7 +71,34 @@ test('market supervisor can view manage payments overview', function () {
         );
 });
 
-test('market supervisor can view vendor stalls page', function () {
+test('market supervisor is redirected directly to ledger when vendor has only 1 active stall', function () {
+    $response = $this->actingAs($this->supervisor)
+        ->get(route('market-supervisor.payment.vendor', $this->vendor->vendor_id));
+
+    $response->assertRedirect(route('market-supervisor.payment.ledger', $this->rental->rental_id));
+});
+
+test('market supervisor can view vendor stalls page when vendor has multiple active stalls', function () {
+    $secondStall = Stall::create([
+        'stall_number' => 'STALL-VEG-02',
+        'section_id' => $this->section->section_id,
+        'establishment_id' => $this->establishment->id,
+        'status' => 'occupied',
+        'rental_rate' => 1500.00,
+    ]);
+
+    StallRental::create([
+        'vendor_id' => $this->vendor->vendor_id,
+        'stall_id' => $secondStall->stall_id,
+        'monthly_rent' => 1500.00,
+        'total_amount' => 1500.00,
+        'current_balance' => 1500.00,
+        'rental_status' => 'active',
+        'payment_status' => 'unpaid',
+        'start_date' => now()->startOfMonth()->toDateString(),
+        'end_date' => now()->addYear()->toDateString(),
+    ]);
+
     $response = $this->actingAs($this->supervisor)
         ->get(route('market-supervisor.payment.vendor', $this->vendor->vendor_id));
 
@@ -79,7 +106,7 @@ test('market supervisor can view vendor stalls page', function () {
         ->assertInertia(fn ($page) => $page
             ->component('Market-Supervisor/Manage-payments/VendorStallsPage')
             ->where('vendor.id', $this->vendor->vendor_id)
-            ->has('active_stalls', 1)
+            ->has('active_stalls', 2)
         );
 });
 

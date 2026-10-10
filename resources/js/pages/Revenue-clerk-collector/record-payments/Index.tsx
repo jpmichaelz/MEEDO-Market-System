@@ -1,3 +1,4 @@
+import { Head, usePage } from '@inertiajs/react';
 import {
     ArrowLeft,
     CreditCard,
@@ -14,7 +15,6 @@ import { useConnectionState } from '@/hooks/useOnlineStatus';
 import { useRecordPaymentFlow } from '@/hooks/useRecordPaymentFlow';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
-import { Head, usePage } from '@inertiajs/react';
 import PaymentSuccessModal from '../payment-transaction/Dialogs/PaymentSuccessModal';
 import ProcessPaymentModal from '../payment-transaction/Dialogs/ProcessPaymentModal';
 import ProcessSecurityDepositModal from '../payment-transaction/Dialogs/ProcessSecurityDepositModal';

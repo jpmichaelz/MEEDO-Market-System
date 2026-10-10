@@ -3,6 +3,7 @@ import { ArrowLeft, Edit, Layers, PlusCircle, X } from 'lucide-react';
 import { memo } from 'react';
 import type { Section } from '../types';
 import EstablishmentFilter from './EstablishmentFilter';
+import MapLegendPopover from './MapLegendPopover';
 import StallSearchFilter from './StallSearchFilter';
 
 interface HeaderProps {
@@ -82,6 +83,11 @@ function Header({
                             </span>
                         )}
                     </button>
+
+                    {/* Mobile Legend Popover */}
+                    <div className="sm:hidden shrink-0">
+                        <MapLegendPopover />
+                    </div>
                 </div>
 
                 {/* Row 2 on Mobile (Search & Section) / Middle on Desktop */}
@@ -146,6 +152,11 @@ function Header({
 
                 {/* Right Section: Bulk Edit Toggle & Action Buttons */}
                 <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 justify-end w-full sm:w-auto">
+                    {/* Desktop Legend Popover */}
+                    <div className="hidden sm:block shrink-0">
+                        <MapLegendPopover />
+                    </div>
+
                     {/* Desktop Bulk Edit Toggle */}
                     <button
                         type="button"
