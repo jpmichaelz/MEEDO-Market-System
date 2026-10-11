@@ -14,8 +14,21 @@ export const formatRentalRate = (rate: number | string | undefined) => {
         : `₱${rate}`;
 };
 
-export const getStatusClassName = (status: string, isActive: boolean) => {
+export const getStatusClassName = (
+    status: string,
+    isActive: boolean,
+    overdueStage?: 'current' | 'warning' | 'violation' | 'kick',
+) => {
     if (isActive) {
+        if (overdueStage === 'kick') {
+            return 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950/80 dark:text-rose-200 dark:border-rose-700 font-bold shadow-2xs';
+        }
+        if (overdueStage === 'violation') {
+            return 'bg-orange-100 text-orange-800 border-orange-300 dark:bg-orange-950/80 dark:text-orange-200 dark:border-orange-700 font-bold shadow-2xs';
+        }
+        if (overdueStage === 'warning') {
+            return 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-700 font-bold shadow-2xs';
+        }
         return 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/80 dark:text-emerald-200 dark:border-emerald-700 font-bold shadow-2xs';
     }
     const lower = (status || '').toLowerCase();
@@ -28,8 +41,17 @@ export const getStatusClassName = (status: string, isActive: boolean) => {
     return 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-700 font-bold shadow-2xs';
 };
 
-export const getStatusText = (status: string, isActive: boolean) => {
-    if (isActive) return 'Active Lease';
+export const getStatusText = (
+    status: string,
+    isActive: boolean,
+    overdueStage?: 'current' | 'warning' | 'violation' | 'kick',
+) => {
+    if (isActive) {
+        if (overdueStage === 'kick') return '3rd Late (Kick Notice)';
+        if (overdueStage === 'violation') return '2nd Late (Violation)';
+        if (overdueStage === 'warning') return '1st Late (Warning)';
+        return 'Active Lease';
+    }
     if (!status) return 'Inactive';
     if (status.toLowerCase() === 'terminated') return 'Terminated / Closed';
     return status.charAt(0).toUpperCase() + status.slice(1);

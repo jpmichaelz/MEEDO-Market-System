@@ -35,6 +35,15 @@ class MyStallController extends Controller
             foreach ($allRentals as $rental) {
                 if ($rental && $rental->stall) {
                     $stall = $rental->stall;
+                    $overdueBillsCount = $rental->getOverdueBills()->count();
+                    $overdueBalance = $rental->calculateOverdueBalance();
+                    $overdueStage = match (true) {
+                        $overdueBillsCount >= 3 => 'kick',
+                        $overdueBillsCount === 2 => 'violation',
+                        $overdueBillsCount === 1 => 'warning',
+                        default => 'current',
+                    };
+
                     $stallsData[] = [
                         'rental_id' => $rental->rental_id,
                         'stall_id' => $stall->stall_id,
@@ -43,6 +52,10 @@ class MyStallController extends Controller
                         'location' => $stall->section ? $stall->section->section_name : null,
                         'rental_rate' => $stall->rental_rate,
                         'outstanding_balance' => $rental->calculateOutstandingBalance(),
+                        'overdue_balance' => $overdueBalance,
+                        'overdue_bills_count' => $overdueBillsCount,
+                        'overdue_stage' => $overdueStage,
+                        'is_delinquent' => $overdueBillsCount > 0,
                         'status' => $stall->status,
                         'rental_status' => $rental->rental_status,
                         'start_date' => $rental->start_date->format('M d, Y'),
@@ -59,10 +72,15 @@ class MyStallController extends Controller
             }
         }
 
+        $kickWarningStall = collect($stallsData)->first(fn ($s) => ($s['overdue_bills_count'] ?? 0) >= 3);
+        $delinquentStall = collect($stallsData)->first(fn ($s) => ($s['overdue_bills_count'] ?? 0) > 0);
+
         return Inertia::render('Vendor/Stall/MyStall', [
             'stalls' => $stallsData,
             'qr_code' => $qrCodeUrl,
             'vendor_name' => $vendor ? trim($vendor->first_name.' '.$vendor->last_name) : '',
+            'kick_warning_stall' => $kickWarningStall,
+            'critical_delinquent_stall' => $delinquentStall,
         ]);
     }
 }

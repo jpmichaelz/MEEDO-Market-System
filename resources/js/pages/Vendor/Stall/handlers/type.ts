@@ -6,6 +6,10 @@ export type StallDetails = {
     location?: string;
     rental_rate?: number | string;
     outstanding_balance?: number;
+    overdue_balance?: number;
+    overdue_bills_count?: number;
+    overdue_stage?: 'current' | 'warning' | 'violation' | 'kick';
+    is_delinquent?: boolean;
     status?: string;
     rental_status?: string;
     start_date?: string;

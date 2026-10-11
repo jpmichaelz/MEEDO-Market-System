@@ -29,8 +29,8 @@ _(Speak clearly, with confidence, looking at the panelists)_
 
 ```
 [Demo Sequence]
-1. Vendor Onboarding & "My Documents" (SOP 2)
-   └── Online registration + Viewing submitted LOI
+1. Vendor Rental Application & "My Documents" (SOP 2)
+   └── Online stall application + Viewing submitted documents
 2. Supervisor Review & Approval (SOP 1 & 2)
    └── Application list + One-click approval
 3. Interactive Stall Map (SOP 3)
@@ -43,20 +43,20 @@ _(Speak clearly, with confidence, looking at the panelists)_
 
 ---
 
-### Step 1: Vendor Registration & Submitted LOI (`/vendor/documents`)
+### Step 1: Vendor Rental Application & Submitted Documents (`/vendor/rental-application` & `/vendor/documents`)
 
 - **SOP Addressed:** **SOP 2** (Centralized Application & Document Management)
 - **Screen to Show:**
-    1. Quick view of the 4-step registration page (`/register`).
-    2. Logged-in Vendor Portal -> **"My Documents"** page (`/vendor/documents`).
+    1. Vendor Portal -> **"Rental Applications"** page (`/vendor/rental-application`).
+    2. Vendor Portal -> **"My Documents"** page (`/vendor/documents`).
 - **What to Say:**
-    > _"First, I will show you the Vendor side. Before, vendors had to go in person to the MEEDO office to submit paper forms._
+    > _"First, I will show you the Vendor side. Before, when a vendor wanted to apply for a stall, they had to go in person to the MEEDO office, fill out paper forms, and submit physical documents._
     >
-    > _Here in our system, a vendor can register online through this simple form and upload their Letter of Intent directly._
+    > _In our system, everything is centralized online. Here on the **'Rental Applications'** page, the vendor can choose an available stall and submit their application directly._
     >
-    > _Once registered, I will open this **'My Documents'** page. Here, the vendor can easily see the Letter of Intent they submitted, check if it is approved or rejected, and download a copy anytime without going back to the office._
+    > _They can also open this **'My Documents'** page to check their submitted Letter of Intent, see its real-time approval status, and download a copy without visiting the municipal hall._
     >
-    > _**So with this, it helps the Market Supervisor** receive applications in an organized way, without vendors crowding the office or papers getting lost on desks."_
+    > _**So with this, it helps the Market Supervisor** receive all vendor applications and documentary requirements in one organized system, without lost paper folders or long lines at the office."_
 
 ---
 

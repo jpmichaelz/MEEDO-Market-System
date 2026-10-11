@@ -209,7 +209,7 @@ export default function VendorMobileNav() {
                                         <button
                                             type="button"
                                             title={tab.fullLabel}
-                                            className={`relative flex flex-col items-center justify-center min-h-[46px] rounded-xl py-1 px-0.5 transition-all select-none group cursor-pointer focus:outline-none focus:ring-0 active:scale-95 ${
+                                            className={`relative flex flex-col items-center justify-center min-h-[46px] rounded-xl py-1 px-0.5 transition-all select-none group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 active:scale-95 ${
                                                 tab.active
                                                     ? 'bg-gradient-to-r from-blue-50/90 to-indigo-50/50 dark:from-blue-950/50 dark:to-indigo-950/30 text-blue-600 dark:text-blue-400 font-bold border border-blue-200/80 dark:border-blue-800/60 shadow-2xs'
                                                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/60 border border-transparent'
@@ -219,7 +219,7 @@ export default function VendorMobileNav() {
                                                 <Icon
                                                     className={`size-5 sm:size-5.5 transition-transform duration-200 ${
                                                         tab.active
-                                                            ? 'scale-105 stroke-[2.35] text-blue-600 dark:text-blue-400 fill-current'
+                                                            ? 'scale-105 stroke-[2.35] text-blue-600 dark:text-blue-400'
                                                             : 'stroke-[2.1] text-slate-500 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400'
                                                     }`}
                                                 />
@@ -344,7 +344,7 @@ export default function VendorMobileNav() {
                                     type="button"
                                     onClick={() => setSheetOpen(true)}
                                     title={tab.fullLabel}
-                                    className={`relative flex flex-col items-center justify-center min-h-[46px] rounded-xl py-1 px-0.5 transition-all select-none group cursor-pointer focus:outline-none ${
+                                    className={`relative flex flex-col items-center justify-center min-h-[46px] rounded-xl py-1 px-0.5 transition-all select-none group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 ${
                                         tab.active || sheetOpen
                                             ? 'bg-gradient-to-r from-blue-50/90 to-indigo-50/50 dark:from-blue-950/50 dark:to-indigo-950/30 text-blue-600 dark:text-blue-400 font-bold border border-blue-200/80 dark:border-blue-800/60 shadow-2xs'
                                             : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/60 border border-transparent active:scale-95'
@@ -354,7 +354,7 @@ export default function VendorMobileNav() {
                                         <Icon
                                             className={`size-5 sm:size-5.5 transition-transform duration-200 ${
                                                 tab.active || sheetOpen
-                                                    ? 'scale-105 stroke-[2.35] text-blue-600 dark:text-blue-400 fill-current'
+                                                    ? 'scale-105 stroke-[2.35] text-blue-600 dark:text-blue-400'
                                                     : 'stroke-[2.1] text-slate-500 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400'
                                             }`}
                                         />
@@ -392,7 +392,7 @@ export default function VendorMobileNav() {
                                 title={tab.fullLabel}
                                 prefetch="hover"
                                 cacheFor="30s"
-                                className={`relative flex flex-col items-center justify-center min-h-[46px] rounded-xl py-1 px-0.5 transition-all select-none group cursor-pointer ${
+                                className={`relative flex flex-col items-center justify-center min-h-[46px] rounded-xl py-1 px-0.5 transition-all select-none group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 ${
                                     tab.active
                                         ? 'bg-gradient-to-r from-blue-50/90 to-indigo-50/50 dark:from-blue-950/50 dark:to-indigo-950/30 text-blue-600 dark:text-blue-400 font-bold border border-blue-200/80 dark:border-blue-800/60 shadow-2xs'
                                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/60 border border-transparent active:scale-95'
@@ -402,7 +402,7 @@ export default function VendorMobileNav() {
                                     <Icon
                                         className={`size-5 sm:size-5.5 transition-transform duration-200 ${
                                             tab.active
-                                                ? 'scale-105 stroke-[2.35] text-blue-600 dark:text-blue-400 fill-current'
+                                                ? 'scale-105 stroke-[2.35] text-blue-600 dark:text-blue-400'
                                                 : 'stroke-[2.1] text-slate-500 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400'
                                         }`}
                                     />

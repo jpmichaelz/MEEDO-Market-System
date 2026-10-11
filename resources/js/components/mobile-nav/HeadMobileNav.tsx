@@ -147,7 +147,7 @@ export default function HeadMobileNav() {
                                         <Icon
                                             className={`size-5 sm:size-5.5 transition-transform duration-200 ${
                                                 tab.active || sheetOpen
-                                                    ? 'scale-105 stroke-[2.35] text-blue-600 dark:text-blue-400 fill-current'
+                                                    ? 'scale-105 stroke-[2.35] text-blue-600 dark:text-blue-400'
                                                     : 'stroke-[2.1] text-slate-500 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400'
                                             }`}
                                         />
@@ -182,7 +182,7 @@ export default function HeadMobileNav() {
                                     <Icon
                                         className={`size-5 sm:size-5.5 transition-transform duration-200 ${
                                             tab.active
-                                                ? 'scale-105 stroke-[2.35] text-blue-600 dark:text-blue-400 fill-current'
+                                                ? 'scale-105 stroke-[2.35] text-blue-600 dark:text-blue-400'
                                                 : 'stroke-[2.1] text-slate-500 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400'
                                         }`}
                                     />

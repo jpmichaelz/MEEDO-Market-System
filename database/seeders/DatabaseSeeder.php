@@ -42,6 +42,9 @@ class DatabaseSeeder extends Seeder
 
             // Stalls & Physical Space
             StallSeeder::class,
+
+            // Delinquent Vendor for 3-Month Overdue & Kick Policy testing
+            DelinquentVendorSeeder::class,
         ]);
 
         $this->command->info('✅ Database seeding completed successfully!');
@@ -49,5 +52,6 @@ class DatabaseSeeder extends Seeder
         $this->command->info('   - Head Admin: head_admin / password123');
         $this->command->info('   - Market Supervisor: maria_santos / password123');
         $this->command->info('   - Revenue Clerk Collector: john_doe / password123');
+        $this->command->info('   - Delinquent Vendor (3-mo overdue): overdue_vendor / password123');
     }
 }
