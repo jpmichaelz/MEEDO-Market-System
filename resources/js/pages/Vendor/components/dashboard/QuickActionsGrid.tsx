@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Receipt, Store, Wrench } from 'lucide-react';
+import { FileText, Receipt, Store, Wrench } from 'lucide-react';
 import React from 'react';
 import { route } from 'ziggy-js';
 
@@ -105,6 +105,24 @@ export default function QuickActionsGrid({ currentStatus, isApproved }: QuickAct
                             </p>
                             <p className="text-[10px] text-slate-500 dark:text-zinc-400 truncate font-medium">
                                 Report stall issues
+                            </p>
+                        </div>
+                    </Link>
+                )}
+                {isApproved && (
+                    <Link
+                        href="/vendor/documents"
+                        className="flex items-center gap-3 p-3.5 bg-blue-50/50 dark:bg-blue-950/20 rounded-xl border border-blue-200 dark:border-blue-800/70 hover:bg-blue-100/70 dark:hover:bg-blue-950/40 hover:border-blue-400 shadow-2xs hover:shadow-xs hover:-translate-y-0.5 transition-all duration-200 cursor-pointer group w-full sm:w-56"
+                    >
+                        <div className="p-2 bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 rounded-lg shrink-0 group-hover:scale-105 transition-transform shadow-2xs border border-blue-200/60 dark:border-blue-800/50">
+                            <FileText className="h-4 w-4" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                            <p className="font-bold text-slate-900 dark:text-white text-xs truncate">
+                                My Documents
+                            </p>
+                            <p className="text-[10px] text-slate-500 dark:text-zinc-400 truncate font-medium">
+                                View submitted LOI
                             </p>
                         </div>
                     </Link>

@@ -4,6 +4,7 @@ import {
     ChevronUp,
     CircleHelp,
     FileCheck,
+    FileText,
     History,
     LayoutGrid,
     Menu,
@@ -68,6 +69,17 @@ export default function VendorMobileNav() {
                         badgeCount: ticketBadgeCount,
                         badgeVariant: 'warning',
                         description: 'Report stall issues, repairs & track status',
+                    },
+                ],
+            },
+            {
+                title: 'Documents & Records',
+                items: [
+                    {
+                        label: 'My Documents',
+                        href: '/vendor/documents',
+                        icon: FileText,
+                        description: 'View your submitted LOI and compliance files',
                     },
                 ],
             },

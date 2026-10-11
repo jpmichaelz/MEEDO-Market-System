@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { FileCheck, LayoutGrid, PhilippinePeso, Wrench } from 'lucide-react';
+import { FileCheck, FileText, LayoutGrid, PhilippinePeso, Wrench } from 'lucide-react';
 
 import type { MenuGroup, MenuItem } from '@/components/sidebar/menuConfig';
 import {
@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/sidebar';
 import SystemLogoWhite from '@/pages/Landing-Page/SystemLogoWhite';
 import billing from '@/routes/vendor/billing';
+import documents from '@/routes/vendor/documents';
 import rentalApplication from '@/routes/vendor/rental-application';
 import type { NavGroup, NavItem } from '@/types';
 import { NavMain } from '../components/nav-main';
@@ -56,6 +57,11 @@ export function AppSidebar() {
                     label: 'Bills & Payments',
                     href: billing.dashboard().url,
                     icon: PhilippinePeso,
+                },
+                {
+                    label: 'My Documents',
+                    href: documents.index().url,
+                    icon: FileText,
                 },
                 {
                     label: 'Maintenance',

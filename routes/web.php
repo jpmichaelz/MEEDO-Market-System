@@ -45,6 +45,7 @@ use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\Reco
 use App\Http\Controllers\RevenueClerkCollectorController\PaymentTransaction\VoidPaymentController;
 use App\Http\Controllers\RevenueClerkCollectorController\RecordPayment\RecordPaymentPageController;
 use App\Http\Controllers\Vendor\BillingController;
+use App\Http\Controllers\Vendor\DocumentController as VendorDocumentController;
 use App\Http\Controllers\Vendor\LetterOfIntent\LetterOfIntentController;
 // === REVENUE CLERK COLLECTOR ===
 use App\Http\Controllers\Vendor\MaintenanceTicketController as VendorMaintenanceTicketController;
@@ -317,6 +318,11 @@ Route::middleware(['auth', 'role:vendor', 'vendor.approved'])->prefix('vendor')-
     Route::get('/letter-of-intent/download', [LetterOfIntentController::class, 'download'])->name('letter-of-intent.download');
     // The PDF preview route
     Route::get('/letter-of-intent/preview', [LetterOfIntentController::class, 'preview'])->name('letter-of-intent.preview');
+
+    // My Submitted Documents
+    Route::get('/documents', [VendorDocumentController::class, 'index'])->name('documents.index');
+    Route::get('/documents/file/{id?}', [VendorDocumentController::class, 'file'])->name('documents.file');
+    Route::get('/documents/download/{id?}', [VendorDocumentController::class, 'download'])->name('documents.download');
 
     // Application Form and routing
     Route::get('rental-application', ShowRentalApplicationController::class)->name('rental-application.index');
