@@ -82,22 +82,6 @@ jobs:
             # Clear ALL stale cached files before building & caching
             $PHP_BIN artisan optimize:clear || true
 
-            # Install Node deps and build frontend assets
-            export NVM_DIR="/home/u951336596/.nvm"
-            # Load nvm if available
-            if [ -s "$NVM_DIR/nvm.sh" ]; then
-                source "$NVM_DIR/nvm.sh"
-            else
-                # Fallback: manually add the latest node version to PATH
-                NODE_DIR=$(ls -d $NVM_DIR/versions/node/v* 2>/dev/null | sort -V | tail -n 1)
-                if [ -n "$NODE_DIR" ]; then
-                    export PATH="$NODE_DIR/bin:$PATH"
-                fi
-            fi
-            echo "Using Node: $(node -v 2>/dev/null || echo 'NOT FOUND')"
-            echo "Using NPM: $(npm -v 2>/dev/null || echo 'NOT FOUND')"
-            npm ci && npm run build
-
             # Run any new migrations
             $PHP_BIN artisan migrate --force
 
