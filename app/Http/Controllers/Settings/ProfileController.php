@@ -62,36 +62,28 @@ class ProfileController extends Controller
             ]);
 
             if ($user->vendor) {
-                $vendorData = array_filter([
-                    'first_name' => $validated['first_name'] ?? null,
-                    'last_name' => $validated['last_name'] ?? null,
-                    'email' => $validated['email'] ?? null,
-                    'contact_number' => $validated['contact_number'] ?? null,
-                    'address' => $validated['address'] ?? null,
-                    'birthdate' => $validated['birthdate'] ?? null,
-                    'age' => $validated['age'] ?? null,
-                    'sex' => $validated['sex'] ?? null,
-                    'residence' => $validated['residence'] ?? null,
-                    'civil_status' => $validated['civil_status'] ?? null,
-                    'occupation' => $validated['occupation'] ?? null,
-                    'annual_gross_income' => $validated['annual_gross_income'] ?? null,
-                ], fn ($val) => ! is_null($val));
-
-                if (! empty($vendorData)) {
-                    $user->vendor->update($vendorData);
-                }
+                $user->vendor->update([
+                    'first_name' => $validated['first_name'],
+                    'last_name' => $validated['last_name'],
+                    'email' => $validated['email'] ?? $user->vendor->email,
+                    'contact_number' => $validated['contact_number'] ?? $user->vendor->contact_number,
+                    'address' => $validated['address'] ?? $user->vendor->address,
+                    'birthdate' => $validated['birthdate'] ?? $user->vendor->birthdate,
+                    'age' => $validated['age'] ?? $user->vendor->age,
+                    'sex' => $validated['sex'] ?? $user->vendor->sex,
+                    'residence' => $validated['residence'] ?? $user->vendor->residence,
+                    'civil_status' => $validated['civil_status'] ?? $user->vendor->civil_status,
+                    'occupation' => $validated['occupation'] ?? $user->vendor->occupation,
+                    'annual_gross_income' => $validated['annual_gross_income'] ?? $user->vendor->annual_gross_income,
+                ]);
             } elseif ($user->staff) {
-                $staffData = array_filter([
-                    'first_name' => $validated['first_name'] ?? null,
-                    'last_name' => $validated['last_name'] ?? null,
-                    'email' => $validated['email'] ?? null,
-                    'contact_number' => $validated['contact_number'] ?? null,
-                    'position' => $validated['position'] ?? null,
-                ], fn ($val) => ! is_null($val));
-
-                if (! empty($staffData)) {
-                    $user->staff->update($staffData);
-                }
+                $user->staff->update([
+                    'first_name' => $validated['first_name'],
+                    'last_name' => $validated['last_name'],
+                    'email' => $validated['email'] ?? $user->staff->email,
+                    'contact_number' => $validated['contact_number'] ?? $user->staff->contact_number,
+                    'position' => $validated['position'] ?? $user->staff->position,
+                ]);
             }
         });
 

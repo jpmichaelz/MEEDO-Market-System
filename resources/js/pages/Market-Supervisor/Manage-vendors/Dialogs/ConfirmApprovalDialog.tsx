@@ -31,7 +31,12 @@ interface ConfirmApprovalDialogProps {
     onOpenChange: (open: boolean) => void;
     vendor: vendor | null;
     isApproving: boolean;
-    onConfirm: (vendor: vendor, checked: boolean) => void;
+    onConfirm: (
+        vendor: vendor,
+        checked: boolean,
+        onSuccess?: () => void,
+        onError?: () => void,
+    ) => void;
 }
 
 export const ConfirmApprovalDialog: React.FC<ConfirmApprovalDialogProps> = ({
@@ -41,6 +46,14 @@ export const ConfirmApprovalDialog: React.FC<ConfirmApprovalDialogProps> = ({
     isApproving,
     onConfirm,
 }) => {
+    const [isSubmitting, setIsSubmitting] = React.useState(false);
+
+    React.useEffect(() => {
+        if (!open) {
+            setIsSubmitting(false);
+        }
+    }, [open]);
+
     if (!vendor) return null;
 
     const vendorName = useMemo(() => {
@@ -98,8 +111,18 @@ export const ConfirmApprovalDialog: React.FC<ConfirmApprovalDialogProps> = ({
         : null;
 
     const handleProceed = () => {
-        onConfirm(vendor, isApproving);
-        onOpenChange(false);
+        setIsSubmitting(true);
+        onConfirm(
+            vendor,
+            isApproving,
+            () => {
+                setIsSubmitting(false);
+                onOpenChange(false);
+            },
+            () => {
+                setIsSubmitting(false);
+            },
+        );
     };
 
     const handleOpenLoiInNewTab = () => {
@@ -357,21 +380,28 @@ export const ConfirmApprovalDialog: React.FC<ConfirmApprovalDialogProps> = ({
                     <Button
                         type="button"
                         variant="outline"
+                        disabled={isSubmitting}
                         onClick={() => onOpenChange(false)}
-                        className="rounded-xl px-4 py-2 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-300 dark:border-slate-700 cursor-pointer"
+                        className="rounded-xl px-4 py-2 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-300 dark:border-slate-700 cursor-pointer disabled:opacity-50"
                     >
                         Cancel
                     </Button>
                     <Button
                         type="button"
+                        disabled={isSubmitting}
                         onClick={handleProceed}
-                        className={`rounded-xl px-5 py-2 text-xs font-semibold text-white shadow-xs transition-all duration-200 hover:shadow-sm active:scale-98 cursor-pointer flex items-center gap-1.5 ${
+                        className={`rounded-xl px-5 py-2 text-xs font-semibold text-white shadow-xs transition-all duration-200 hover:shadow-sm active:scale-98 cursor-pointer flex items-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed ${
                             isApproving
                                 ? 'bg-blue-600 hover:bg-blue-700'
                                 : 'bg-rose-600 hover:bg-rose-700'
                         }`}
                     >
-                        {isApproving ? (
+                        {isSubmitting ? (
+                            <>
+                                <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                <span>{isApproving ? 'Approving...' : 'Revoking...'}</span>
+                            </>
+                        ) : isApproving ? (
                             <>
                                 <CheckCircle2 className="w-4 h-4" />
                                 <span>Approve Vendor</span>

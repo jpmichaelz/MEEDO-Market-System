@@ -41,7 +41,7 @@ export function EditUserModal({
     onOpenChange,
     user,
 }: EditUserModalProps) {
-    const { data, setData, put, processing, errors, reset } = useForm({
+    const { data, setData, put, processing, errors, reset, clearErrors } = useForm({
         first_name: user?.first_name || '',
         last_name: user?.last_name || '',
         email: user?.email || '',
@@ -53,6 +53,13 @@ export function EditUserModal({
 
     const [submitted, setSubmitted] = useState(false);
 
+    const handleFieldChange = (field: keyof typeof data, value: string) => {
+        setData(field, value);
+        if (errors[field]) {
+            clearErrors(field);
+        }
+    };
+
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (!user) return;
@@ -62,6 +69,7 @@ export function EditUserModal({
         put(`/head/users/${user.user_id}`, {
             onSuccess: () => {
                 reset();
+                clearErrors();
                 setSubmitted(false);
                 onOpenChange(false);
             },
@@ -73,6 +81,7 @@ export function EditUserModal({
 
     const handleClose = () => {
         reset();
+        clearErrors();
         setSubmitted(false);
         onOpenChange(false);
     };
@@ -137,7 +146,7 @@ export function EditUserModal({
                                     id="first_name"
                                     value={data.first_name}
                                     onChange={(e) =>
-                                        setData('first_name', e.target.value)
+                                        handleFieldChange('first_name', e.target.value)
                                     }
                                     placeholder="Juan"
                                     className={cn(
@@ -168,7 +177,7 @@ export function EditUserModal({
                                     id="last_name"
                                     value={data.last_name}
                                     onChange={(e) =>
-                                         setData('last_name', e.target.value)
+                                         handleFieldChange('last_name', e.target.value)
                                      }
                                     placeholder="Dela Cruz"
                                     className={cn(
@@ -200,7 +209,7 @@ export function EditUserModal({
                                     type="email"
                                     value={data.email}
                                     onChange={(e) =>
-                                        setData('email', e.target.value)
+                                        handleFieldChange('email', e.target.value)
                                     }
                                     placeholder="juan@example.com"
                                     className={cn(
@@ -231,7 +240,7 @@ export function EditUserModal({
                                     id="contact_number"
                                     value={data.contact_number}
                                     onChange={(e) =>
-                                        setData(
+                                        handleFieldChange(
                                             'contact_number',
                                             e.target.value,
                                         )
@@ -260,7 +269,7 @@ export function EditUserModal({
                                 id="role"
                                 value={data.role}
                                 onChange={(e) =>
-                                    setData('role', e.target.value)
+                                    handleFieldChange('role', e.target.value)
                                 }
                                 className={cn(
                                     'flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 py-1 text-xs focus:ring-1 focus:ring-blue-500/20 outline-none transition-all',
@@ -296,7 +305,7 @@ export function EditUserModal({
                                     type="password"
                                     value={data.password}
                                     onChange={(e) =>
-                                        setData('password', e.target.value)
+                                        handleFieldChange('password', e.target.value)
                                     }
                                     placeholder="Leave empty to keep current"
                                     className={cn(
@@ -327,7 +336,7 @@ export function EditUserModal({
                                     type="password"
                                     value={data.password_confirmation}
                                     onChange={(e) =>
-                                        setData(
+                                        handleFieldChange(
                                             'password_confirmation',
                                             e.target.value,
                                         )

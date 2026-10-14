@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { router } from "@inertiajs/react";
 import type { vendor } from "@/pages/Market-Supervisor/Manage-vendors/type";
 import { approve } from "@/routes/market-supervisor/vendors";
@@ -18,7 +19,9 @@ export const useToggleApproval = () => {
         setViewingVendor: React.Dispatch<React.SetStateAction<vendor | null>>,
         viewingVendor: vendor | null,
         notifyVendorApproved: (name: string, options?: Record<string, unknown>) => void,
-        notifyVendorRejected: (name: string, message: string, options?: Record<string, unknown>) => void
+        notifyVendorRejected: (name: string, message: string, options?: Record<string, unknown>) => void,
+        onSuccessCallback?: () => void,
+        onErrorCallback?: (errorMsg?: string) => void,
     ) => {
         router.patch(
             approve({ id: vendor.user_id }).url,
@@ -80,12 +83,17 @@ export const useToggleApproval = () => {
                     }
                     // Reload navigation badges
                     router.reload({ only: ['navigationBadges'] });
+                    onSuccessCallback?.();
                 },
                 onError: (errors) => {
                     console.error('Failed to update approval status:', errors);
-                    // You could add error notification here
+                    const errorMsg =
+                        typeof errors === 'object' && errors !== null
+                            ? Object.values(errors)[0]
+                            : 'Failed to update vendor approval status.';
+                    toast.error(String(errorMsg));
+                    onErrorCallback?.(String(errorMsg));
                 },
-
             },
         );
     };

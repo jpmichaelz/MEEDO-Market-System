@@ -110,3 +110,22 @@ test('non-head users cannot create supervisor or rcc accounts', function () {
         'username' => 'unauthorized_user',
     ]);
 });
+
+test('creating user fails validation if required fields are missing', function () {
+    $head = User::factory()->create([
+        'role' => UserRole::HEAD,
+    ]);
+
+    $response = $this->actingAs($head)
+        ->post(route('head.users.store'), []);
+
+    $response->assertSessionHasErrors([
+        'first_name',
+        'last_name',
+        'username',
+        'email',
+        'contact_number',
+        'password',
+        'role',
+    ]);
+});

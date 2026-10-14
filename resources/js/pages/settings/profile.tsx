@@ -62,10 +62,11 @@ function ProfileContent({
                         htmlFor="first_name"
                         className="text-xs font-semibold text-slate-700 dark:text-slate-300"
                     >
-                        First Name
+                        First Name <span className="text-red-500">*</span>
                     </Label>
                     <Input
                         id="first_name"
+                        required
                         className="block w-full bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 font-medium text-slate-900 dark:text-white text-xs h-9"
                         value={data.first_name}
                         onChange={(e) => setData('first_name', e.target.value)}
@@ -79,10 +80,11 @@ function ProfileContent({
                         htmlFor="last_name"
                         className="text-xs font-semibold text-slate-700 dark:text-slate-300"
                     >
-                        Last Name
+                        Last Name <span className="text-red-500">*</span>
                     </Label>
                     <Input
                         id="last_name"
+                        required
                         className="block w-full bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 font-medium text-slate-900 dark:text-white text-xs h-9"
                         value={data.last_name}
                         onChange={(e) => setData('last_name', e.target.value)}

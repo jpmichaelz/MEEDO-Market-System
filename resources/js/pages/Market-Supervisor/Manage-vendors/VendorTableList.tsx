@@ -33,13 +33,23 @@ interface VendorTableListProps {
     loading: boolean;
     handleDeleteVendor: (vendor: vendor, event?: React.MouseEvent) => void;
     handleViewVendor: (vendor: vendor) => void;
-    handleToggleApproval: (vendor: vendor, checked: boolean) => void;
+    handleToggleApproval: (
+        vendor: vendor,
+        checked: boolean,
+        onSuccess?: () => void,
+        onError?: (err?: string) => void,
+    ) => void;
     onUpdateVendors?: () => void;
 }
 
 // Global refs to store functions for the static BulkActionsComponent
 let handleToggleApprovalRef:
-    | ((vendor: vendor, checked: boolean) => void)
+    | ((
+          vendor: vendor,
+          checked: boolean,
+          onSuccess?: () => void,
+          onError?: (err?: string) => void,
+      ) => void)
     | null = null;
 let onUpdateVendorsRef: (() => void) | null = null;
 
@@ -628,7 +638,9 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                 onOpenChange={setConfirmApprovalOpen}
                 vendor={approvalVendorTarget}
                 isApproving={approvalTargetChecked}
-                onConfirm={(v, checked) => handleToggleApproval(v, checked)}
+                onConfirm={(v, checked, onSuccess, onError) =>
+                    handleToggleApproval(v, checked, onSuccess, onError)
+                }
             />
 
             {/* Letter of Intent Rejection Reason Dialog */}

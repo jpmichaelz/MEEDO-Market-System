@@ -64,12 +64,17 @@ export default function ReasonRejection({
 
                     <div className="p-6 space-y-4">
                         <div className="space-y-2">
-                            <Label
-                                htmlFor="rejection-reason"
-                                className="text-sm font-semibold text-slate-600 ml-1"
-                            >
-                                Rejection Reason
-                            </Label>
+                            <div className="flex items-center justify-between ml-1">
+                                <Label
+                                    htmlFor="rejection-reason"
+                                    className="text-sm font-semibold text-slate-700 dark:text-slate-200"
+                                >
+                                    Rejection Reason <span className="text-red-500">*</span>
+                                </Label>
+                                <span className="text-[11px] text-slate-400">
+                                    Min 5 characters
+                                </span>
+                            </div>
                             <div className="relative group">
                                 <textarea
                                     id="rejection-reason"
@@ -77,12 +82,11 @@ export default function ReasonRejection({
                                     onChange={(
                                         e: React.ChangeEvent<HTMLTextAreaElement>,
                                     ) => setRejectionReason(e.target.value)}
-                                    placeholder="Explain why the letter was rejected..."
+                                    placeholder="Explain why the Letter of Intent was rejected (required for the vendor)..."
                                     className="w-full min-h-[140px] p-4 text-sm bg-slate-50 border border-slate-200 rounded-xl transition-all duration-200 
                                  focus:bg-white focus:ring-4 focus:ring-red-500/10 focus:border-red-500 outline-none resize-none placeholder:text-slate-400"
                                     maxLength={1000}
                                 />
-                                {/* Character Counter Ring/Bar could go here, but a simple text one is cleaner */}
                                 <div
                                     className={`absolute bottom-3 right-3 text-[10px] font-bold px-2 py-1 rounded-md transition-colors ${
                                         rejectionReason.length > 900
@@ -108,20 +112,19 @@ export default function ReasonRejection({
                                 Keep Letter
                             </Button>
                             <Button
+                                disabled={rejectionReason.trim().length < 5}
                                 onClick={() => {
-                                    if (handleRejectLetter && vendor) {
-                                        // We pass the reason if it exists, otherwise an empty string or null
+                                    if (handleRejectLetter && vendor && rejectionReason.trim().length >= 5) {
                                         handleRejectLetter(
                                             vendor,
-                                            rejectionReason.trim() ||
-                                                'No reason provided',
+                                            rejectionReason.trim(),
                                         );
                                         onOpenChange(false);
                                         setRejectionReason('');
                                     }
                                 }}
                                 className="bg-red-600 hover:bg-red-700 text-white font-semibold px-6 py-2 rounded-lg shadow-lg shadow-red-500/20 
-                             disabled:opacity-50 disabled:shadow-none transition-all active:scale-95"
+                             disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none transition-all active:scale-95"
                             >
                                 Confirm Rejection
                             </Button>

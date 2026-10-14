@@ -281,7 +281,12 @@ function ManageVendors() {
         setIsViewModalOpen(handleCloseViewModalHook(open, setViewingVendor));
     };
 
-    const handleToggleApproval = (vendor: vendor, checked: boolean) => {
+    const handleToggleApproval = (
+        vendor: vendor,
+        checked: boolean,
+        onSuccess?: () => void,
+        onError?: (err?: string) => void,
+    ) => {
         toggleApproval(
             vendor,
             checked,
@@ -290,6 +295,8 @@ function ManageVendors() {
             viewingVendor,
             notifyVendorApproved,
             notifyVendorRejected,
+            onSuccess,
+            onError,
         );
     };
 

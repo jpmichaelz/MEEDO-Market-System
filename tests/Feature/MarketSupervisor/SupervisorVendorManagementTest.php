@@ -118,6 +118,28 @@ test('market supervisor can reject vendor LOI with reason', function () {
     Notification::assertSentTo($this->vendorUser, VendorRejectedAlert::class);
 });
 
+test('market supervisor cannot reject vendor LOI without a valid reason', function () {
+    $loi = LetterOfIntent::create([
+        'vendor_id' => $this->vendor->vendor_id,
+        'file_name' => 'maria_loi.jpg',
+        'file_path' => 'letter-of-intent/maria_loi.jpg',
+        'file_size' => 12000,
+        'approval_status' => 'pending',
+    ]);
+
+    $response = $this->actingAs($this->supervisor)
+        ->patchJson(route('market-supervisor.vendors.reject', $this->vendorUser->user_id), [
+            'loi_id' => $loi->loi_id,
+            'rejection_reason' => '',
+        ]);
+
+    $response->assertStatus(422)
+        ->assertJsonValidationErrors(['rejection_reason']);
+
+    $this->vendor->refresh();
+    expect($this->vendor->approval_status)->toBe('pending');
+});
+
 test('market supervisor can view vendor rent bills', function () {
     $response = $this->actingAs($this->supervisor)
         ->get(route('market-supervisor.manage-vendors.rent-bills', $this->vendor->vendor_id));

@@ -347,7 +347,7 @@ class VendorController extends Controller
         try {
             $request->validate([
                 'loi_id' => 'required|integer|exists:letter_of_intent,loi_id',
-                'rejection_reason' => 'nullable|string|max:1000',
+                'rejection_reason' => 'required|string|min:5|max:1000',
             ]);
         } catch (ValidationException $e) {
             return response()->json([

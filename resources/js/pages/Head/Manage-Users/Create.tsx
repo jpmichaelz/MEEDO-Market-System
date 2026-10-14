@@ -13,7 +13,7 @@ import {
     User,
     UserPlus,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -42,12 +42,27 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
             username: '',
             email: '',
             contact_number: '',
-            role: 'market_supervisor',
+            role: '',
             password: '',
             password_confirmation: '',
         });
 
     const [showPassword, setShowPassword] = useState(false);
+
+    useEffect(() => {
+        if (!open) {
+            reset();
+            clearErrors();
+            setShowPassword(false);
+        }
+    }, [open]);
+
+    const handleFieldChange = (field: keyof typeof data, value: string) => {
+        setData(field, value);
+        if (errors[field]) {
+            clearErrors(field);
+        }
+    };
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -59,6 +74,8 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
                 });
 
                 reset();
+                clearErrors();
+                setShowPassword(false);
                 onOpenChange(false);
             },
             onError: () => {
@@ -73,6 +90,7 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
     const handleClose = () => {
         reset();
         clearErrors();
+        setShowPassword(false);
         onOpenChange(false);
     };
 
@@ -133,7 +151,10 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
                                     id="first_name"
                                     value={data.first_name}
                                     onChange={(e) =>
-                                        setData('first_name', e.target.value)
+                                        handleFieldChange(
+                                            'first_name',
+                                            e.target.value,
+                                        )
                                     }
                                     placeholder="Juan"
                                     className={cn(
@@ -175,7 +196,10 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
                                     id="last_name"
                                     value={data.last_name}
                                     onChange={(e) =>
-                                        setData('last_name', e.target.value)
+                                        handleFieldChange(
+                                            'last_name',
+                                            e.target.value,
+                                        )
                                     }
                                     placeholder="Dela Cruz"
                                     className={cn(
@@ -217,7 +241,10 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
                                     id="username"
                                     value={data.username}
                                     onChange={(e) =>
-                                        setData('username', e.target.value)
+                                        handleFieldChange(
+                                            'username',
+                                            e.target.value,
+                                        )
                                     }
                                     placeholder="juan_delacruz"
                                     className={cn(
@@ -260,7 +287,10 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
                                     type="email"
                                     value={data.email}
                                     onChange={(e) =>
-                                        setData('email', e.target.value)
+                                        handleFieldChange(
+                                            'email',
+                                            e.target.value,
+                                        )
                                     }
                                     placeholder="juan.delacruz@meedo.gov"
                                     className={cn(
@@ -296,14 +326,18 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
                                 id="role"
                                 value={data.role}
                                 onChange={(e) =>
-                                    setData('role', e.target.value)
+                                    handleFieldChange('role', e.target.value)
                                 }
                                 className={cn(
                                     'h-10 w-full text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 rounded-lg px-3 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all',
                                     errors.role &&
                                         'border-rose-500 dark:border-rose-500/80 bg-rose-50/30 dark:bg-rose-950/20',
+                                    !data.role && 'text-slate-400 dark:text-slate-500',
                                 )}
                             >
+                                <option value="" disabled>
+                                    Select a role...
+                                </option>
                                 <option value="market_supervisor">
                                     Market Supervisor
                                 </option>
@@ -359,7 +393,10 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
                                             formatted = `${val.slice(0, 4)}-${val.slice(4)}`;
                                         }
 
-                                        setData('contact_number', formatted);
+                                        handleFieldChange(
+                                            'contact_number',
+                                            formatted,
+                                        );
                                     }}
                                     placeholder="0912-345-6789"
                                     className={cn(
@@ -406,9 +443,15 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
                                     id="password"
                                     type={showPassword ? 'text' : 'password'}
                                     value={data.password}
-                                    onChange={(e) =>
-                                        setData('password', e.target.value)
-                                    }
+                                    onChange={(e) => {
+                                        handleFieldChange(
+                                            'password',
+                                            e.target.value,
+                                        );
+                                        if (errors.password_confirmation) {
+                                            clearErrors('password_confirmation');
+                                        }
+                                    }}
                                     placeholder="•••••••••"
                                     className={cn(
                                         'h-10 pl-9.5 pr-9 text-xs bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 focus-visible:ring-2 focus-visible:ring-indigo-500/20 focus-visible:border-indigo-500 transition-all rounded-lg',
@@ -466,7 +509,7 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
                                             <>
                                                 <div className="flex items-center justify-between text-[10px] font-semibold">
                                                     <span className="text-slate-400 dark:text-slate-500">
-                                                        Strength:
+                                                         Strength:
                                                     </span>
                                                     <span
                                                         className={
@@ -537,7 +580,7 @@ export function CreateUserModal({ open, onOpenChange }: CreateUserModalProps) {
                                     type={showPassword ? 'text' : 'password'}
                                     value={data.password_confirmation}
                                     onChange={(e) =>
-                                        setData(
+                                        handleFieldChange(
                                             'password_confirmation',
                                             e.target.value,
                                         )
