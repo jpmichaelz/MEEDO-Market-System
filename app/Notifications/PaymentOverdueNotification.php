@@ -14,7 +14,7 @@ class PaymentOverdueNotification extends BaseNotification
             'icon' => 'alert-triangle',
             'origin_role' => 'rcc',
             'priority' => 'high',
-            'url' => '/vendor/payments',
+            'url' => '/vendor/payment-history',
         ]);
     }
 }

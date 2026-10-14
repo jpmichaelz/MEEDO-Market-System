@@ -40,7 +40,19 @@ const LEGEND_ITEMS = [
     },
 ];
 
-function MapLegendPopover() {
+function MapLegendPopover({ includeSelected = false }: { includeSelected?: boolean }) {
+    const items = includeSelected
+        ? [
+              ...LEGEND_ITEMS,
+              {
+                  status: 'selected',
+                  label: 'Selected',
+                  description: 'Your chosen stall',
+                  image: STALL_STATUS.stall_selected,
+                  badgeColor: 'bg-blue-500',
+              },
+          ]
+        : LEGEND_ITEMS;
     const [isOpen, setIsOpen] = useState(false);
     const popoverRef = useRef<HTMLDivElement>(null);
     const buttonRef = useRef<HTMLButtonElement>(null);
@@ -118,7 +130,7 @@ function MapLegendPopover() {
 
                     {/* Legend Items */}
                     <div className="space-y-1.5">
-                        {LEGEND_ITEMS.map((item) => (
+                        {items.map((item) => (
                             <div
                                 key={item.status}
                                 className="flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"

@@ -181,7 +181,9 @@ export default function PaymentQrPassModal({
                             <p className="text-xs sm:text-sm font-bold text-blue-600 dark:text-blue-400 truncate mt-0.5 flex items-center gap-1">
                                 <Store className="w-3.5 h-3.5 shrink-0" />
                                 {statusDetails?.stall_number
-                                    ? `Stall #${statusDetails.stall_number}`
+                                    ? statusDetails.stall_number
+                                          .replace(/^Stall\s*#?\s*/i, '')
+                                          .replace(/-/g, ' ')
                                     : 'Unassigned'}
                             </p>
                         </div>

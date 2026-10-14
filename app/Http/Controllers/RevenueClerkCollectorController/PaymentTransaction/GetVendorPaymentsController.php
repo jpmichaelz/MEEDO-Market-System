@@ -77,10 +77,16 @@ class GetVendorPaymentsController extends Controller
         // 5. Lookup by qr_code filename or qr_value contents
         if (! $vendor) {
             $vendor = (clone $baseQuery)
-                ->where('qr_code', $identifier)
-                ->orWhere('qr_code', 'vendor_'.$identifier.'.svg')
-                ->orWhere('qr_value', 'like', '%"vendor_id":'.$cleanNumericId.'%')
-                ->orWhere('qr_value', 'like', '%"username":"'.$identifier.'"%')
+                ->where(function ($q) use ($identifier, $cleanNumericId) {
+                    $q->where('qr_code', $identifier)
+                        ->orWhere('qr_code', 'vendor_'.$identifier.'.svg')
+                        ->orWhere('qr_value', 'like', '%"username":"'.$identifier.'"%');
+
+                    // Without a numeric id the pattern would be '"vendor_id":' and match every vendor.
+                    if ($cleanNumericId !== null) {
+                        $q->orWhere('qr_value', 'like', '%"vendor_id":'.$cleanNumericId.'%');
+                    }
+                })
                 ->first();
         }
 

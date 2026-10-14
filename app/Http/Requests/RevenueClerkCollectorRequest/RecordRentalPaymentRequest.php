@@ -27,7 +27,7 @@ class RecordRentalPaymentRequest extends FormRequest
     {
         return [
             'rental_id' => 'required|exists:stall_rentals,rental_id',
-            'amount' => 'required|numeric|min:0.01',
+            'amount' => 'required|numeric|min:0.01|max:100000',
             'bill_id' => 'nullable|exists:rental_bills,bill_id',
             'notes' => 'nullable|string|max:1000',
             'payment_tracking_number' => 'nullable|string|max:255',

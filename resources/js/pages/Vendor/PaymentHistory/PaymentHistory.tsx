@@ -92,19 +92,20 @@ function PaymentHistory() {
         <>
             <Head title="Payment History" />
             <div className="w-full text-slate-900 dark:text-slate-100 transition-colors duration-300">
-                <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
-                    <div className="rounded-xl sm:rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-gradient-to-b from-slate-50/80 via-white to-slate-50/80 dark:from-[#111827] dark:via-[#0e1422] dark:to-[#111827] shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)] dark:shadow-2xl overflow-hidden p-3 sm:p-4 transition-colors duration-300">
-                        <div className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 border border-blue-200 dark:border-blue-700/30 rounded-xl p-3 sm:p-4 mb-3 sm:mb-4 shadow-sm sm:shadow-[0_2px_8px_rgba(59,130,246,0.12)]">
+                <div className="mx-auto max-w-[1600px] space-y-4 sm:space-y-6">
+                    {/* Top Section: Header Banner & Summary KPI Metrics */}
+                    <div className="space-y-3 sm:space-y-4">
+                        <div className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 border border-blue-200 dark:border-blue-700/30 rounded-xl sm:rounded-2xl p-4 sm:p-5 shadow-sm sm:shadow-[0_2px_8px_rgba(59,130,246,0.12)]">
                             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                 <div>
-                                    <h1 className="text-lg sm:text-xl font-bold text-blue-900 dark:text-blue-100">
+                                    <h1 className="text-xl sm:text-2xl font-black text-blue-950 dark:text-blue-100 tracking-tight">
                                         Payment History
                                     </h1>
-                                    <p className="text-xs text-blue-700 dark:text-blue-300 mt-0.5">
-                                        Select an active rented unit to view its complete payment ledger
+                                    <p className="text-xs sm:text-sm text-blue-700 dark:text-blue-300 mt-1 font-medium">
+                                        Select an active rented unit to view its complete payment ledger and transactions
                                     </p>
                                 </div>
-                                <span className="px-2.5 py-1 bg-blue-600 text-white rounded-full text-xs font-semibold shadow-xs w-fit sm:w-auto text-center">
+                                <span className="px-3 py-1 bg-blue-600 text-white rounded-full text-xs font-bold shadow-xs w-fit sm:w-auto text-center shrink-0">
                                     {(active_stalls || []).length} Active Rental
                                     {(active_stalls || []).length === 1
                                         ? ''
@@ -115,18 +116,19 @@ function PaymentHistory() {
 
                         {/* Top KPI Metrics Strip */}
                         <PaymentHistoryStats active_stalls={active_stalls || []} />
-
-                        <PaymentHistoryTable
-                            active_stalls={active_stalls || []}
-                            filteredStalls={filteredStalls}
-                            stallSearch={stallSearch}
-                            setStallSearch={setStallSearch}
-                            statusFilter={statusFilter}
-                            setStatusFilter={setStatusFilter}
-                            statusOptions={statusOptions}
-                            onSelectStall={handleSelectStall}
-                        />
                     </div>
+
+                    {/* Main Content Section: Separated Header & List Containers */}
+                    <PaymentHistoryTable
+                        active_stalls={active_stalls || []}
+                        filteredStalls={filteredStalls}
+                        stallSearch={stallSearch}
+                        setStallSearch={setStallSearch}
+                        statusFilter={statusFilter}
+                        setStatusFilter={setStatusFilter}
+                        statusOptions={statusOptions}
+                        onSelectStall={handleSelectStall}
+                    />
                 </div>
             </div>
         </>

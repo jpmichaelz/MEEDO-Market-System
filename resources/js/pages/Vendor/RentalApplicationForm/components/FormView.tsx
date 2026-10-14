@@ -104,7 +104,7 @@ export default function FormView({
                 <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 z-50" />
 
                 {/* 1. Fully Floating Transparent Navigation & Progress Header for Step 2 */}
-                {currentStep === 2 && (
+                {currentStep >= 2 && (
                     <header className="absolute top-2.5 sm:top-3 inset-x-2 sm:inset-x-4 z-40 pointer-events-none flex justify-center">
                         <div className="pointer-events-auto w-full max-w-7xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-1.5 sm:p-2 shadow-lg shadow-black/5 flex items-center justify-between gap-2">
                             {/* Left: Back Button */}
@@ -123,29 +123,43 @@ export default function FormView({
 
                             {/* Center: Modern Segmented Step Indicator Pill */}
                             <div className="flex items-center gap-1 sm:gap-1.5 bg-slate-100/90 dark:bg-slate-800/90 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/80">
-                                <div className="px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-                                    <span className="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-black bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
-                                        1
-                                    </span>
-                                    <span className="hidden sm:inline">Choose Stall</span>
-                                    <span className="sm:hidden">Stall</span>
-                                </div>
-                                <div className="px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm shadow-blue-500/30">
-                                    <span className="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-black bg-white/25 text-white">
-                                        2
-                                    </span>
-                                    <span className="hidden sm:inline">Review & Submit</span>
-                                    <span className="sm:hidden">Review</span>
-                                </div>
+                                {[
+                                    { n: 1, long: 'Choose Stall', short: 'Stall' },
+                                    { n: 2, long: 'Application Details', short: 'Details' },
+                                    { n: 3, long: 'Review & Submit', short: 'Review' },
+                                ].map((s) => (
+                                    <div
+                                        key={s.n}
+                                        className={
+                                            s.n === currentStep
+                                                ? 'px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm shadow-blue-500/30'
+                                                : 'px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 text-slate-500 dark:text-slate-400'
+                                        }
+                                    >
+                                        <span
+                                            className={
+                                                s.n === currentStep
+                                                    ? 'w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-black bg-white/25 text-white'
+                                                    : 'w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-black bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                                            }
+                                        >
+                                            {s.n}
+                                        </span>
+                                        <span className="hidden sm:inline">{s.long}</span>
+                                        <span className="sm:hidden">{s.short}</span>
+                                    </div>
+                                ))}
                             </div>
 
-                            {/* Right: Ready Indicator */}
-                            <div className="flex items-center gap-2 shrink-0">
-                                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/90 dark:border-emerald-800/70 text-xs font-black text-emerald-700 dark:text-emerald-300">
-                                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                                    <span className="hidden sm:inline">Ready for Submission</span>
-                                    <span className="sm:hidden">Ready</span>
-                                </div>
+                            {/* Right: Ready Indicator (review step only) */}
+                            <div className="flex items-center gap-2 shrink-0 min-w-8">
+                                {currentStep === 3 && (
+                                    <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/90 dark:border-emerald-800/70 text-xs font-black text-emerald-700 dark:text-emerald-300">
+                                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                                        <span className="hidden sm:inline">Ready for Submission</span>
+                                        <span className="sm:hidden">Ready</span>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </header>
@@ -209,7 +223,7 @@ export default function FormView({
                                 className="h-11 sm:h-10 px-3.5 sm:px-4 text-xs sm:text-sm font-bold rounded-xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shadow-md"
                             >
                                 <ArrowLeft className="w-4 h-4 mr-1.5" />
-                                <span>Back to Map</span>
+                                <span>{currentStep === 2 ? 'Back to Map' : 'Back to Details'}</span>
                             </Button>
                         )}
                     </div>
@@ -223,12 +237,24 @@ export default function FormView({
                                 disabled={isSubmitting || !hasSelectedStall}
                                 className="h-11 sm:h-10 px-5 sm:px-6 text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl shadow-lg shadow-blue-500/30 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98] transition-all flex items-center gap-1.5"
                             >
-                                <span>Next: Review</span>
+                                <span>Next: Details</span>
                                 <ChevronRight className="w-4 h-4 ml-0.5" />
                             </Button>
                         )}
 
                         {currentStep === 2 && (
+                            <Button
+                                type="button"
+                                onClick={nextStep}
+                                disabled={isSubmitting}
+                                className="h-11 sm:h-10 px-5 sm:px-6 text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl shadow-lg shadow-blue-500/30 cursor-pointer disabled:opacity-50 active:scale-[0.98] transition-all flex items-center gap-1.5"
+                            >
+                                <span>Next: Review</span>
+                                <ChevronRight className="w-4 h-4 ml-0.5" />
+                            </Button>
+                        )}
+
+                        {currentStep === 3 && (
                             <Button
                                 type="button"
                                 onClick={handleSubmit}

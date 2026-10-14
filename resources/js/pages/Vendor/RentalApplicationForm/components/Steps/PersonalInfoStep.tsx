@@ -29,8 +29,8 @@ const PersonalInfoStep: React.FC<PersonalInfoStepProps> = ({
                     </h4>
                     <p className="mt-0.5 font-medium text-[11px] sm:text-xs text-blue-800/90 dark:text-blue-300/90">
                         Your details are pre-filled from your profile. Review or
-                        update any details directly below before selecting your
-                        stall.
+                        update any details directly below before reviewing your
+                        application.
                     </p>
                 </div>
             </div>

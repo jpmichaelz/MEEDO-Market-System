@@ -10,7 +10,6 @@ import {
     XCircle,
 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
-import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { normalizePaymentStatus } from '@/consts/color';
@@ -90,7 +89,9 @@ function BillingDashboard() {
         return 'payment-history';
     };
 
-    const [activeTab, setActiveTab] = useState<'payment-history' | 'bills'>(getInitialTab);
+    const [activeTab, setActiveTab] = useState<'payment-history' | 'bills'>(
+        getInitialTab,
+    );
     const [qrModalOpen, setQrModalOpen] = useState(false);
 
     // Payment History Filters & Handlers
@@ -155,7 +156,8 @@ function BillingDashboard() {
                 stall.is_advance || stall.isAdvance
                     ? 'advance'
                     : stall.payment_status;
-            const normalizedStallStatus = normalizePaymentStatus(effectiveStatus);
+            const normalizedStallStatus =
+                normalizePaymentStatus(effectiveStatus);
             const matchesStatus =
                 !statusFilter || normalizedStallStatus === statusFilter;
 
@@ -209,11 +211,11 @@ function BillingDashboard() {
         <>
             <Head title="Bills & Payments" />
             <div className="w-full text-slate-900 dark:text-slate-100 transition-colors duration-300">
-                <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5">
-                    {/* Master Card Wrapper */}
-                    <div className="rounded-xl sm:rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/90 dark:from-[#111827] dark:via-[#0e1422] dark:to-[#111827] shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)] p-3 sm:p-4 transition-colors duration-300">
+                <div className="mx-auto max-w-[1600px] space-y-4 sm:space-y-6">
+                    {/* Container 1: Header Workspace (Tabs + Banner + Summary Metrics) */}
+                    <div className="rounded-xl sm:rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm sm:shadow-[0_4px_16px_rgba(0,0,0,0.06)] p-3.5 sm:p-5 space-y-4 transition-colors duration-300">
                         {/* Tab Switcher - Client-side Instant Switching */}
-                        <div className="flex items-center gap-2 border-b border-slate-200/90 dark:border-slate-800 pb-3 mb-4">
+                        <div className="flex items-center gap-2 border-b border-slate-100 dark:border-zinc-800 pb-3">
                             <button
                                 type="button"
                                 onClick={() => setActiveTab('payment-history')}
@@ -267,29 +269,23 @@ function BillingDashboard() {
                                                 Payment History
                                             </h1>
                                             <p className="text-xs text-blue-700 dark:text-blue-300 mt-0.5">
-                                                Select an active rented unit to view its complete payment ledger
+                                                Select an active rented unit to
+                                                view its complete payment ledger
                                             </p>
                                         </div>
                                         <span className="px-2.5 py-1 bg-blue-600 text-white rounded-full text-xs font-semibold shadow-xs w-fit sm:w-auto text-center">
-                                            {(active_stalls || []).length} Active Rental
-                                            {(active_stalls || []).length === 1 ? '' : 's'}
+                                            {(active_stalls || []).length}{' '}
+                                            Active Rental
+                                            {(active_stalls || []).length === 1
+                                                ? ''
+                                                : 's'}
                                         </span>
                                     </div>
                                 </div>
 
                                 {/* Top KPI Metrics Strip - Original Design */}
-                                <PaymentHistoryStats active_stalls={active_stalls || []} />
-
-                                {/* Active Stalls Table - Original Design */}
-                                <PaymentHistoryTable
+                                <PaymentHistoryStats
                                     active_stalls={active_stalls || []}
-                                    filteredStalls={filteredStalls}
-                                    stallSearch={stallSearch}
-                                    setStallSearch={setStallSearch}
-                                    statusFilter={statusFilter}
-                                    setStatusFilter={setStatusFilter}
-                                    statusOptions={statusOptions}
-                                    onSelectStall={handleSelectStall}
                                 />
                             </div>
                         )}
@@ -302,15 +298,19 @@ function BillingDashboard() {
                                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                         <div>
                                             <h1 className="text-lg sm:text-xl font-bold text-blue-900 dark:text-blue-100 flex items-center gap-2">
-                                                <Receipt className="w-5 h-5" /> Bills & Payments Dashboard
+                                                <Receipt className="w-5 h-5" />{' '}
+                                                Bills & Payments Dashboard
                                             </h1>
                                             <p className="text-xs text-blue-700 dark:text-blue-300 mt-0.5">
-                                                Manage your monthly rent bills, review payment history, and generate your payment pass.
+                                                Manage your monthly rent bills,
+                                                review payment history, and
+                                                generate your payment pass.
                                             </p>
                                         </div>
                                         {stallNumber && (
                                             <span className="px-2.5 py-1 bg-blue-600 text-white rounded-full text-xs font-semibold shadow-xs w-fit">
-                                                Stall #{stallNumber} ({establishmentName || 'Market'})
+                                                Stall #{stallNumber} (
+                                                {establishmentName || 'Market'})
                                             </span>
                                         )}
                                     </div>
@@ -341,7 +341,9 @@ function BillingDashboard() {
                                             <h2
                                                 className={`text-xl sm:text-2xl font-black font-mono tracking-tight ${summary.current_balance > 0 ? 'text-amber-950 dark:text-amber-300' : 'text-emerald-950 dark:text-emerald-300'}`}
                                             >
-                                                {formatCurrency(summary.current_balance)}
+                                                {formatCurrency(
+                                                    summary.current_balance,
+                                                )}
                                             </h2>
                                         </div>
                                         <p
@@ -349,11 +351,14 @@ function BillingDashboard() {
                                         >
                                             {summary.current_balance > 0 ? (
                                                 <>
-                                                    <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0" /> Pay before due dates to avoid penalties.
+                                                    <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0" />{' '}
+                                                    Pay before due dates to
+                                                    avoid penalties.
                                                 </>
                                             ) : (
                                                 <>
-                                                    <CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" /> Your account is fully paid!
+                                                    <CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />{' '}
+                                                    Your account is fully paid!
                                                 </>
                                             )}
                                         </p>
@@ -390,11 +395,14 @@ function BillingDashboard() {
                                         >
                                             {summary.overdue_bills_count > 0 ? (
                                                 <>
-                                                    <XCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" /> Overdue bills accrue daily interest.
+                                                    <XCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />{' '}
+                                                    Overdue bills accrue daily
+                                                    interest.
                                                 </>
                                             ) : (
                                                 <>
-                                                    <CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" /> No overdue bills. Excellent!
+                                                    <CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />{' '}
+                                                    No overdue bills. Excellent!
                                                 </>
                                             )}
                                         </p>
@@ -413,143 +421,209 @@ function BillingDashboard() {
                                         </div>
                                         <div className="mt-2 flex items-baseline justify-between gap-1">
                                             <h2 className="text-xl sm:text-2xl font-black font-mono text-emerald-950 dark:text-white tracking-tight">
-                                                {formatCurrency(summary.total_paid)}
+                                                {formatCurrency(
+                                                    summary.total_paid,
+                                                )}
                                             </h2>
                                         </div>
                                         <p className="text-[11px] text-emerald-800 dark:text-emerald-300 mt-2 flex items-center gap-1.5 font-medium">
-                                            <CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" /> Total payments made over all active leases.
+                                            <CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />{' '}
+                                            Total payments made over all active
+                                            leases.
                                         </p>
-                                    </div>
-                                </div>
-
-                                {/* Tables Section */}
-                                <div className="w-full space-y-4">
-                                    {/* Recent Bills Table */}
-                                    <div className="bg-slate-50 dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.08)]">
-                                        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-3">
-                                            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
-                                                Recent Rent Bills
-                                            </h3>
-                                            <Link
-                                                href="/vendor/billing/bills"
-                                                className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
-                                            >
-                                                View All Bills
-                                            </Link>
-                                        </div>
-
-                                        {recent_bills.length > 0 ? (
-                                            <div className="overflow-x-auto">
-                                                <table className="w-full text-left border-collapse">
-                                                    <thead>
-                                                        <tr className="border-b border-slate-100 dark:border-slate-800 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-                                                            <th className="pb-2">Period</th>
-                                                            <th className="pb-2">Due Date</th>
-                                                            <th className="pb-2">Amount</th>
-                                                            <th className="pb-2">Status</th>
-                                                            <th className="pb-2 text-right">Action</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        {recent_bills.map((bill) => (
-                                                            <tr
-                                                                key={bill.bill_id}
-                                                                className="border-b border-slate-50 dark:border-slate-800/50 hover:bg-slate-50/50 dark:hover:bg-slate-900/30 text-xs transition-colors"
-                                                            >
-                                                                <td className="py-2.5 font-medium text-slate-900 dark:text-slate-100">
-                                                                    {formatDate(bill.billing_period_start)} - {formatDate(bill.billing_period_end)}
-                                                                </td>
-                                                                <td className="py-2.5 text-slate-600 dark:text-slate-400">
-                                                                    {formatDate(bill.due_date)}
-                                                                </td>
-                                                                <td className="py-2.5 font-semibold text-slate-850 dark:text-white">
-                                                                    {formatCurrency(bill.amount)}
-                                                                </td>
-                                                                <td className="py-2.5">
-                                                                    {getStatusBadge(bill.status)}
-                                                                </td>
-                                                                <td className="py-2.5 text-right">
-                                                                    <Link href={`/vendor/billing/bills/${bill.bill_id}`}>
-                                                                        <Button
-                                                                            variant="ghost"
-                                                                            size="icon"
-                                                                            className="h-7 w-7 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 dark:text-slate-400 dark:hover:text-blue-400 cursor-pointer transition-all duration-200 active:scale-95"
-                                                                        >
-                                                                            <Eye className="w-3.5 h-3.5" />
-                                                                        </Button>
-                                                                    </Link>
-                                                                </td>
-                                                            </tr>
-                                                        ))}
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        ) : (
-                                            <p className="text-xs text-slate-500 text-center py-6">
-                                                No recent rent bills found.
-                                            </p>
-                                        )}
-                                    </div>
-
-                                    {/* Recent Payments Table */}
-                                    <div className="bg-slate-50 dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.08)]">
-                                        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-3">
-                                            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
-                                                Recent Payments
-                                            </h3>
-                                            <button
-                                                type="button"
-                                                onClick={() => setActiveTab('payment-history')}
-                                                className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
-                                            >
-                                                View Full History
-                                            </button>
-                                        </div>
-
-                                        {recent_payments.length > 0 ? (
-                                            <div className="overflow-x-auto">
-                                                <table className="w-full text-left border-collapse">
-                                                    <thead>
-                                                        <tr className="border-b border-slate-100 dark:border-slate-800 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-                                                            <th className="pb-2">Date</th>
-                                                            <th className="pb-2">Reference</th>
-                                                            <th className="pb-2">Method</th>
-                                                            <th className="pb-2 text-right">Amount</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        {recent_payments.map((payment) => (
-                                                            <tr
-                                                                key={payment.payment_id}
-                                                                className="border-b border-slate-50 dark:border-slate-800/50 hover:bg-slate-50/50 dark:hover:bg-slate-900/30 text-xs transition-colors"
-                                                            >
-                                                                <td className="py-2.5 text-slate-600 dark:text-slate-400">
-                                                                    {formatDate(payment.payment_date)}
-                                                                </td>
-                                                                <td className="py-2.5 font-mono text-[11px] text-slate-800 dark:text-slate-200">
-                                                                    {payment.reference_number || 'N/A'}
-                                                                </td>
-                                                                <td className="py-2.5 text-slate-600 dark:text-slate-400 capitalize">
-                                                                    {payment.payment_method.replace(/_/g, ' ')}
-                                                                </td>
-                                                                <td className="py-2.5 font-semibold text-emerald-600 dark:text-emerald-400 text-right">
-                                                                    + {formatCurrency(payment.amount)}
-                                                                </td>
-                                                            </tr>
-                                                        ))}
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        ) : (
-                                            <p className="text-xs text-slate-500 text-center py-6">
-                                                No payments recorded yet.
-                                            </p>
-                                        )}
                                     </div>
                                 </div>
                             </div>
                         )}
                     </div>
+
+                    {activeTab === 'payment-history' && (
+                        <PaymentHistoryTable
+                            active_stalls={active_stalls || []}
+                            filteredStalls={filteredStalls}
+                            stallSearch={stallSearch}
+                            setStallSearch={setStallSearch}
+                            statusFilter={statusFilter}
+                            setStatusFilter={setStatusFilter}
+                            statusOptions={statusOptions}
+                            onSelectStall={handleSelectStall}
+                        />
+                    )}
+
+                    {/* Tables Section for Bills */}
+                    {activeTab === 'bills' && (
+                        <div className="w-full space-y-4">
+                            {/* Recent Bills Table */}
+                            <div className="bg-slate-50 dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.08)]">
+                                <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-3">
+                                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                                        Recent Rent Bills
+                                    </h3>
+                                    <Link
+                                        href="/vendor/billing/bills"
+                                        className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+                                    >
+                                        View All Bills
+                                    </Link>
+                                </div>
+
+                                {recent_bills.length > 0 ? (
+                                    <div className="overflow-x-auto">
+                                        <table className="w-full text-left border-collapse">
+                                            <thead>
+                                                <tr className="border-b border-slate-100 dark:border-slate-800 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                                                    <th className="pb-2">
+                                                        Period
+                                                    </th>
+                                                    <th className="pb-2">
+                                                        Due Date
+                                                    </th>
+                                                    <th className="pb-2">
+                                                        Amount
+                                                    </th>
+                                                    <th className="pb-2">
+                                                        Status
+                                                    </th>
+                                                    <th className="pb-2 text-right">
+                                                        Action
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {recent_bills.map((bill) => (
+                                                    <tr
+                                                        key={bill.bill_id}
+                                                        className="border-b border-slate-50 dark:border-slate-800/50 hover:bg-slate-50/50 dark:hover:bg-slate-900/30 text-xs transition-colors"
+                                                    >
+                                                        <td className="py-2.5 font-medium text-slate-900 dark:text-slate-100">
+                                                            {formatDate(
+                                                                bill.billing_period_start,
+                                                            )}{' '}
+                                                            -{' '}
+                                                            {formatDate(
+                                                                bill.billing_period_end,
+                                                            )}
+                                                        </td>
+                                                        <td className="py-2.5 text-slate-600 dark:text-slate-400">
+                                                            {formatDate(
+                                                                bill.due_date,
+                                                            )}
+                                                        </td>
+                                                        <td className="py-2.5 font-semibold text-slate-850 dark:text-white">
+                                                            {formatCurrency(
+                                                                bill.amount,
+                                                            )}
+                                                        </td>
+                                                        <td className="py-2.5">
+                                                            {getStatusBadge(
+                                                                bill.status,
+                                                            )}
+                                                        </td>
+                                                        <td className="py-2.5 text-right">
+                                                            <Link
+                                                                href={`/vendor/billing/bills/${bill.bill_id}`}
+                                                            >
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="icon"
+                                                                    className="h-7 w-7 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 dark:text-slate-400 dark:hover:text-blue-400 cursor-pointer transition-all duration-200 active:scale-95"
+                                                                >
+                                                                    <Eye className="w-3.5 h-3.5" />
+                                                                </Button>
+                                                            </Link>
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                ) : (
+                                    <p className="text-xs text-slate-500 text-center py-6">
+                                        No recent rent bills found.
+                                    </p>
+                                )}
+                            </div>
+
+                            {/* Recent Payments Table */}
+                            <div className="bg-slate-50 dark:bg-[#161B26] border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.08)]">
+                                <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-3">
+                                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                                        Recent Payments
+                                    </h3>
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setActiveTab('payment-history')
+                                        }
+                                        className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                                    >
+                                        View Full History
+                                    </button>
+                                </div>
+
+                                {recent_payments.length > 0 ? (
+                                    <div className="overflow-x-auto">
+                                        <table className="w-full text-left border-collapse">
+                                            <thead>
+                                                <tr className="border-b border-slate-100 dark:border-slate-800 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                                                    <th className="pb-2">
+                                                        Date
+                                                    </th>
+                                                    <th className="pb-2">
+                                                        Reference
+                                                    </th>
+                                                    <th className="pb-2">
+                                                        Method
+                                                    </th>
+                                                    <th className="pb-2 text-right">
+                                                        Amount
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {recent_payments.map(
+                                                    (payment) => (
+                                                        <tr
+                                                            key={
+                                                                payment.payment_id
+                                                            }
+                                                            className="border-b border-slate-50 dark:border-slate-800/50 hover:bg-slate-50/50 dark:hover:bg-slate-900/30 text-xs transition-colors"
+                                                        >
+                                                            <td className="py-2.5 text-slate-600 dark:text-slate-400">
+                                                                {formatDate(
+                                                                    payment.payment_date,
+                                                                )}
+                                                            </td>
+                                                            <td className="py-2.5 font-mono text-[11px] text-slate-800 dark:text-slate-200">
+                                                                {payment.reference_number ||
+                                                                    'N/A'}
+                                                            </td>
+                                                            <td className="py-2.5 text-slate-600 dark:text-slate-400 capitalize">
+                                                                {payment.payment_method.replace(
+                                                                    /_/g,
+                                                                    ' ',
+                                                                )}
+                                                            </td>
+                                                            <td className="py-2.5 font-semibold text-emerald-600 dark:text-emerald-400 text-right">
+                                                                +{' '}
+                                                                {formatCurrency(
+                                                                    payment.amount,
+                                                                )}
+                                                            </td>
+                                                        </tr>
+                                                    ),
+                                                )}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                ) : (
+                                    <p className="text-xs text-slate-500 text-center py-6">
+                                        No payments recorded yet.
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
 

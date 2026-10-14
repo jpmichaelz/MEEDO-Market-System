@@ -196,11 +196,11 @@ class DelinquentVendorSeeder extends Seeder
         }
 
         $this->command->info('✅ Delinquent Vendor seeded successfully!');
-        $this->command->info("   - Username: overdue_vendor");
-        $this->command->info("   - Password: password123");
-        $this->command->info("   - Vendor: Pedro Penduko");
+        $this->command->info('   - Username: overdue_vendor');
+        $this->command->info('   - Password: password123');
+        $this->command->info('   - Vendor: Pedro Penduko');
         $this->command->info("   - Stall: {$stall->stall_number} (Stall ID: {$stall->stall_id})");
-        $this->command->info("   - Status: Occupied / Missed Payments");
-        $this->command->info("   - Overdue Bills: 3 bills (₱".number_format($monthlyRate * 3, 2)." total)");
+        $this->command->info('   - Status: Occupied / Missed Payments');
+        $this->command->info('   - Overdue Bills: 3 bills (₱'.number_format($monthlyRate * 3, 2).' total)');
     }
 }

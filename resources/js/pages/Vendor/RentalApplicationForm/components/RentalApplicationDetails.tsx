@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import type { RentalApplicationData, Section, Stall } from '../types';
+import PersonalInfoStep from './Steps/PersonalInfoStep';
 import ReviewStep from './Steps/ReviewStep';
 import StallSelectionStep from './Steps/StallSelectionStep';
 
@@ -78,8 +79,17 @@ export default function RentalApplicationDetails({
                     />
                 )}
 
-                {/* Step 2: 1-Screen Confirmation & Submission with prefilled vendor details */}
+                {/* Step 2: Editable application details */}
                 {currentStep === 2 && (
+                    <PersonalInfoStep
+                        vendorData={vendorData}
+                        onChange={handleChange}
+                        errors={errors}
+                    />
+                )}
+
+                {/* Step 3: Review & Submission */}
+                {currentStep === 3 && (
                     <ReviewStep
                         vendorData={vendorData}
                         stalls={stalls}

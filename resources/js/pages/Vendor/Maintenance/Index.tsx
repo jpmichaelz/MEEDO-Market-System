@@ -1,5 +1,3 @@
-import { Head } from '@inertiajs/react';
-import React, { useMemo, useState } from 'react';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type {
     BreadcrumbItem,
@@ -7,6 +5,8 @@ import type {
     MaintenanceStall,
     MaintenanceTicket,
 } from '@/types';
+import { Head } from '@inertiajs/react';
+import React, { useMemo, useState } from 'react';
 import { MaintenanceFilters } from './components/MaintenanceFilters';
 import { MaintenanceHeader } from './components/MaintenanceHeader';
 import { MaintenanceTicketList } from './components/MaintenanceTicketList';
@@ -17,7 +17,11 @@ interface Props {
     tickets:
         | {
               data: MaintenanceTicket[];
-              links?: Array<{ url: string | null; label: string; active: boolean }>;
+              links?: Array<{
+                  url: string | null;
+                  label: string;
+                  active: boolean;
+              }>;
               current_page?: number;
               last_page?: number;
               total?: number;
@@ -32,14 +36,12 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Stall Maintenance', href: '/vendor/maintenance-tickets' },
 ];
 
-function VendorMaintenanceIndex({
-    tickets,
-    counts,
-    rentedStalls,
-}: Props) {
+function VendorMaintenanceIndex({ tickets, counts, rentedStalls }: Props) {
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [previewPhotoUrl, setPreviewPhotoUrl] = useState<string | null>(null);
-    const [selectedStallId, setSelectedStallId] = useState<string | number | null>(null);
+    const [selectedStallId, setSelectedStallId] = useState<
+        string | number | null
+    >(null);
 
     // Check query params on mount (e.g. from My Stall page shortcut)
     React.useEffect(() => {
@@ -86,14 +88,16 @@ function VendorMaintenanceIndex({
             if (
                 filters.status &&
                 filters.status !== 'all' &&
-                (ticket.status || '').toLowerCase() !== filters.status.toLowerCase()
+                (ticket.status || '').toLowerCase() !==
+                    filters.status.toLowerCase()
             ) {
                 return false;
             }
             if (
                 filters.priority &&
                 filters.priority !== 'all' &&
-                (ticket.priority || '').toLowerCase() !== filters.priority.toLowerCase()
+                (ticket.priority || '').toLowerCase() !==
+                    filters.priority.toLowerCase()
             ) {
                 return false;
             }
@@ -101,7 +105,9 @@ function VendorMaintenanceIndex({
                 const q = filters.search.toLowerCase();
                 const ticketNum = (ticket.ticket_number || '').toLowerCase();
                 const title = (ticket.title || '').toLowerCase();
-                const stallNum = (ticket.stall?.stall_number || '').toLowerCase();
+                const stallNum = (
+                    ticket.stall?.stall_number || ''
+                ).toLowerCase();
                 const issueType = (ticket.issue_type || '').toLowerCase();
 
                 return (

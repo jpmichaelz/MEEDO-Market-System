@@ -66,6 +66,84 @@ export default function RentalApplicationTable({
         );
     };
 
+    // Clean, high-contrast mobile corner status badge (clear, not too stylish)
+    const getMobileCornerBadge = (
+        status: string,
+        reason?: string | null,
+        scheduledRaffleAt?: string | null,
+    ) => {
+        if (scheduledRaffleAt) {
+            return (
+                <span className="inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l bg-purple-100 text-purple-950 border-purple-300 dark:bg-purple-950/90 dark:text-purple-200 dark:border-purple-800">
+                    Raffle Scheduled
+                </span>
+            );
+        }
+
+        const s = (status || 'pending').toLowerCase();
+        const reasonLower = (reason || '').toLowerCase();
+        const isRaffleLost =
+            s === 'cancelled' && reasonLower.includes('raffle');
+        const isUnselected =
+            s === 'cancelled' &&
+            (reasonLower.includes('another applicant was selected') ||
+                reasonLower.includes('not selected'));
+        const isRevoked =
+            s === 'cancelled' &&
+            !isUnselected &&
+            !isRaffleLost &&
+            Boolean(reason);
+
+        const config = {
+            approved: {
+                classes:
+                    'bg-emerald-100 text-emerald-950 border-emerald-300 dark:bg-emerald-950/90 dark:text-emerald-200 dark:border-emerald-800',
+                label: 'Approved',
+            },
+            rejected: {
+                classes:
+                    'bg-rose-100 text-rose-950 border-rose-300 dark:bg-rose-950/90 dark:text-rose-200 dark:border-rose-800',
+                label: 'Rejected',
+            },
+            under_review: {
+                classes:
+                    'bg-blue-100 text-blue-950 border-blue-300 dark:bg-blue-950/90 dark:text-blue-200 dark:border-blue-800',
+                label: 'Under Review',
+            },
+            cancelled: {
+                classes: isRevoked
+                    ? 'bg-rose-100 text-rose-950 border-rose-300 dark:bg-rose-950/90 dark:text-rose-200 dark:border-rose-800'
+                    : isRaffleLost
+                      ? 'bg-purple-100 text-purple-950 border-purple-300 dark:bg-purple-950/90 dark:text-purple-200 dark:border-purple-800'
+                      : 'bg-slate-100 text-slate-900 border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700',
+                label: isRaffleLost
+                    ? 'Lost Raffle'
+                    : isUnselected
+                      ? 'Unselected'
+                      : isRevoked
+                        ? 'Revoked'
+                        : 'Cancelled',
+            },
+            pending: {
+                classes:
+                    'bg-amber-100 text-amber-950 border-amber-300 dark:bg-amber-950/90 dark:text-amber-200 dark:border-amber-800',
+                label: 'Pending',
+            },
+        }[s] || {
+            classes:
+                'bg-amber-100 text-amber-950 border-amber-300 dark:bg-amber-950/90 dark:text-amber-200 dark:border-amber-800',
+            label: 'Pending',
+        };
+
+        return (
+            <span
+                className={`inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l shadow-2xs ${config.classes}`}
+            >
+                {config.label}
+            </span>
+        );
+    };
+
     return (
         <>
             {/* Desktop Table View */}
@@ -164,44 +242,68 @@ export default function RentalApplicationTable({
                                                     'cancelled') && (
                                                 <div className="mt-1">
                                                     {(() => {
-                                                        const reasonLower = (application.rejection_reason || '').toLowerCase();
+                                                        const reasonLower = (
+                                                            application.rejection_reason ||
+                                                            ''
+                                                        ).toLowerCase();
                                                         const isUnselected =
-                                                            reasonLower.includes('another applicant was selected') ||
-                                                            reasonLower.includes('not selected');
-                                                        const isRaffle = reasonLower.includes('raffle');
-                                                        const isRevoked = application.status === 'cancelled' && !isUnselected && !isRaffle;
+                                                            reasonLower.includes(
+                                                                'another applicant was selected',
+                                                            ) ||
+                                                            reasonLower.includes(
+                                                                'not selected',
+                                                            );
+                                                        const isRaffle =
+                                                            reasonLower.includes(
+                                                                'raffle',
+                                                            );
+                                                        const isRevoked =
+                                                            application.status ===
+                                                                'cancelled' &&
+                                                            !isUnselected &&
+                                                            !isRaffle;
 
-                                                        const buttonLabel = isRaffle
-                                                            ? 'Raffle Result'
-                                                            : isUnselected
-                                                              ? 'Selection Outcome'
-                                                              : isRevoked
-                                                                ? 'View Revocation'
-                                                                : 'View Reason';
+                                                        const buttonLabel =
+                                                            isRaffle
+                                                                ? 'Raffle Result'
+                                                                : isUnselected
+                                                                  ? 'Selection Outcome'
+                                                                  : isRevoked
+                                                                    ? 'View Revocation'
+                                                                    : 'View Reason';
 
-                                                        const dialogTitle = isRaffle
-                                                            ? 'Raffle Draw Outcome'
-                                                            : isUnselected
-                                                              ? 'Stall Selection Outcome'
-                                                              : isRevoked
-                                                                ? 'Reason for Revocation'
-                                                                : 'Reason for Rejection';
+                                                        const dialogTitle =
+                                                            isRaffle
+                                                                ? 'Raffle Draw Outcome'
+                                                                : isUnselected
+                                                                  ? 'Stall Selection Outcome'
+                                                                  : isRevoked
+                                                                    ? 'Reason for Revocation'
+                                                                    : 'Reason for Rejection';
 
                                                         return (
                                                             <DropdownMenu>
-                                                                <DropdownMenuTrigger asChild>
+                                                                <DropdownMenuTrigger
+                                                                    asChild
+                                                                >
                                                                     <button
                                                                         type="button"
                                                                         className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 hover:bg-rose-100/90 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200/90 dark:border-rose-900/60 transition-all duration-150 shadow-2xs hover:shadow-xs cursor-pointer group"
                                                                     >
                                                                         <MessageSquareText className="w-3 h-3 text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform shrink-0" />
-                                                                        <span>{buttonLabel}</span>
+                                                                        <span>
+                                                                            {
+                                                                                buttonLabel
+                                                                            }
+                                                                        </span>
                                                                     </button>
                                                                 </DropdownMenuTrigger>
                                                                 <DropdownMenuContent
                                                                     align="start"
                                                                     side="top"
-                                                                    sideOffset={6}
+                                                                    sideOffset={
+                                                                        6
+                                                                    }
                                                                     className="w-72 sm:w-80 p-3.5 bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 shadow-xl rounded-xl z-50 text-slate-800 dark:text-slate-100"
                                                                 >
                                                                     <div className="flex items-start gap-2.5">
@@ -210,13 +312,27 @@ export default function RentalApplicationTable({
                                                                         </div>
                                                                         <div className="flex-1 min-w-0">
                                                                             <h4 className="text-xs font-bold text-rose-900 dark:text-rose-200 leading-tight">
-                                                                                {dialogTitle}
+                                                                                {
+                                                                                    dialogTitle
+                                                                                }
                                                                             </h4>
                                                                             <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-                                                                                {application.rejection_reason}
+                                                                                {
+                                                                                    application.rejection_reason
+                                                                                }
                                                                             </p>
                                                                             <div className="mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-400 dark:text-slate-500 font-mono">
-                                                                                Application #{application.applicationNumber} • Stall #{application.stallNumber}
+                                                                                Application
+                                                                                #
+                                                                                {
+                                                                                    application.applicationNumber
+                                                                                }{' '}
+                                                                                •
+                                                                                Stall
+                                                                                #
+                                                                                {
+                                                                                    application.stallNumber
+                                                                                }
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -340,46 +456,37 @@ export default function RentalApplicationTable({
                     applications.map((application) => (
                         <div
                             key={application.id}
-                            className={`rounded-xl p-4 space-y-3 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)] transition-colors ${getApplicationStatusCardClasses(
+                            className={`relative rounded-xl p-4 pt-4.5 space-y-3 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)] transition-colors overflow-hidden ${getApplicationStatusCardClasses(
                                 application.status,
                             )}`}
                         >
-                            {/* Header with Application Number and Status */}
-                            <div className="flex items-start justify-between gap-3">
-                                <div className="flex-1 min-w-0">
-                                    <div className="flex items-center gap-1.5 mb-1 flex-wrap">
-                                        <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800">
-                                            #{application.applicationNumber}
-                                        </span>
-                                        {getPaymentStatusBadge(
-                                            application.paymentStatus,
-                                        )}
-                                    </div>
-                                    <div className="font-bold text-base text-slate-900 dark:text-white truncate">
-                                        Stall {application.stallNumber}
-                                    </div>
-                                    <div className="flex items-center gap-1 text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                                        <MapPin className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-                                        <span className="truncate">
-                                            {application.stallLocation}
-                                        </span>
-                                    </div>
+                            {/* Status Badge sticking to Top-Right Corner */}
+                            <div className="absolute top-0 right-0 z-10">
+                                {getMobileCornerBadge(
+                                    application.status,
+                                    application.rejection_reason,
+                                    application.scheduled_raffle_at,
+                                )}
+                            </div>
+
+                            {/* Header with Stall Details & Sub-badges */}
+                            <div className="pr-24 min-w-0 space-y-1">
+                                <h3 className="font-black text-base text-slate-900 dark:text-white tracking-tight truncate">
+                                    Stall {application.stallNumber}
+                                </h3>
+                                <div className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
+                                    <MapPin className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                                    <span className="truncate">
+                                        {application.stallLocation}
+                                    </span>
                                 </div>
-                                <div className="flex flex-col items-end gap-1.5 shrink-0">
-                                    {application.scheduled_raffle_at ? (
-                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/40 dark:text-purple-400 dark:border-purple-900/60">
-                                            Raffle Scheduled
-                                        </span>
-                                    ) : (
-                                        getStatusBadge(
-                                            application.status,
-                                            application.rejection_reason,
-                                        )
+                                <div className="flex items-center gap-1.5 pt-0.5 flex-wrap">
+                                    <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                                        #{application.applicationNumber}
+                                    </span>
+                                    {getPaymentStatusBadge(
+                                        application.paymentStatus,
                                     )}
-                                    <div className="text-[11px] font-mono text-slate-600 dark:text-slate-400 flex items-center gap-1">
-                                        <Calendar className="h-3 w-3 text-slate-400" />
-                                        {application.applicationDate}
-                                    </div>
                                 </div>
                             </div>
 
@@ -408,13 +515,26 @@ export default function RentalApplicationTable({
                             {application.rejection_reason &&
                                 (application.status === 'rejected' ||
                                     application.status === 'cancelled') && (
-                                    <div>{(() => {
-                                            const reasonLower = (application.rejection_reason || '').toLowerCase();
+                                    <div>
+                                        {(() => {
+                                            const reasonLower = (
+                                                application.rejection_reason ||
+                                                ''
+                                            ).toLowerCase();
                                             const isUnselected =
-                                                reasonLower.includes('another applicant was selected') ||
-                                                reasonLower.includes('not selected');
-                                            const isRaffle = reasonLower.includes('raffle');
-                                            const isRevoked = application.status === 'cancelled' && !isUnselected && !isRaffle;
+                                                reasonLower.includes(
+                                                    'another applicant was selected',
+                                                ) ||
+                                                reasonLower.includes(
+                                                    'not selected',
+                                                );
+                                            const isRaffle =
+                                                reasonLower.includes('raffle');
+                                            const isRevoked =
+                                                application.status ===
+                                                    'cancelled' &&
+                                                !isUnselected &&
+                                                !isRaffle;
 
                                             const buttonLabel = isRaffle
                                                 ? 'Raffle Result'
@@ -435,13 +555,19 @@ export default function RentalApplicationTable({
                                             return (
                                                 <div className="mb-2.5">
                                                     <DropdownMenu>
-                                                        <DropdownMenuTrigger asChild>
+                                                        <DropdownMenuTrigger
+                                                            asChild
+                                                        >
                                                             <button
                                                                 type="button"
                                                                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 hover:bg-rose-100/90 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200/90 dark:border-rose-900/60 transition-all shadow-2xs hover:shadow-xs cursor-pointer group"
                                                             >
                                                                 <MessageSquareText className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform shrink-0" />
-                                                                <span>{buttonLabel}</span>
+                                                                <span>
+                                                                    {
+                                                                        buttonLabel
+                                                                    }
+                                                                </span>
                                                             </button>
                                                         </DropdownMenuTrigger>
                                                         <DropdownMenuContent
@@ -456,13 +582,26 @@ export default function RentalApplicationTable({
                                                                 </div>
                                                                 <div className="flex-1 min-w-0">
                                                                     <h4 className="text-xs font-bold text-rose-900 dark:text-rose-200 leading-tight">
-                                                                        {dialogTitle}
+                                                                        {
+                                                                            dialogTitle
+                                                                        }
                                                                     </h4>
                                                                     <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
-                                                                        {application.rejection_reason}
+                                                                        {
+                                                                            application.rejection_reason
+                                                                        }
                                                                     </p>
                                                                     <div className="mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-400 dark:text-slate-500 font-mono">
-                                                                        Application #{application.applicationNumber} • Stall #{application.stallNumber}
+                                                                        Application
+                                                                        #
+                                                                        {
+                                                                            application.applicationNumber
+                                                                        }{' '}
+                                                                        • Stall
+                                                                        #
+                                                                        {
+                                                                            application.stallNumber
+                                                                        }
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -470,67 +609,76 @@ export default function RentalApplicationTable({
                                                     </DropdownMenu>
                                                 </div>
                                             );
-                                        })()}</div>
+                                        })()}
+                                    </div>
                                 )}
 
-                            {/* Rent & Details Grid - Klaro Emerald Green Theme */}
-                            <div className="p-2.5 sm:p-3 rounded-lg bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-300/80 dark:border-emerald-800/60 flex items-center justify-between">
-                                <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
-                                    Monthly Rate
-                                </span>
-                                <span className="font-mono font-bold text-emerald-950 dark:text-emerald-100 text-sm sm:text-base">
-                                    ₱{application.monthlyRent.toLocaleString()}
-                                </span>
+                            {/* Integrated Rate & Submission Date Strip */}
+                            <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 text-xs">
+                                <div className="flex items-baseline gap-1.5">
+                                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                        Rent
+                                    </span>
+                                    <span className="font-mono font-black text-emerald-600 dark:text-emerald-400 text-sm sm:text-base">
+                                        ₱{application.monthlyRent.toLocaleString()}
+                                    </span>
+                                    <span className="text-[10px] font-medium text-slate-400">/mo</span>
+                                </div>
+                                <div className="flex items-center gap-1 text-[11px] font-mono text-slate-500 dark:text-slate-400 shrink-0">
+                                    <Calendar className="h-3 w-3 text-slate-400 shrink-0" />
+                                    <span>{application.applicationDate}</span>
+                                </div>
                             </div>
 
                             {/* Actions Toolbar */}
-                            <div className="flex items-center justify-between pt-2.5 border-t border-slate-200/80 dark:border-slate-800">
-                                <span className="text-[11px] font-mono text-slate-400">
-                                    ID: #{application.id}
-                                </span>
-                                <div className="flex items-center gap-1.5">
+                            <div className="pt-2.5 border-t border-slate-200/80 dark:border-slate-800">
+                                <div className="flex items-center gap-2 w-full">
                                     <Button
+                                        type="button"
                                         variant="outline"
                                         size="sm"
-                                        className="h-8 px-2.5 text-xs text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-900/50 hover:bg-blue-50 dark:hover:bg-blue-950/40 gap-1 font-medium cursor-pointer"
+                                        className="flex-1 h-9 px-3 text-xs font-semibold rounded-xl bg-blue-50/80 hover:bg-blue-100 dark:bg-blue-950/40 dark:hover:bg-blue-900/60 text-blue-700 hover:text-blue-800 dark:text-blue-300 dark:hover:text-blue-200 border-blue-200 hover:border-blue-300 dark:border-blue-900/60 dark:hover:border-blue-800 gap-1.5 shadow-2xs cursor-pointer active:scale-95 transition-all justify-center"
                                         onClick={() =>
                                             onViewDetails(application)
                                         }
                                     >
-                                        <Eye className="h-3.5 w-3.5" />
+                                        <Eye className="h-3.5 w-3.5 shrink-0" />
                                         <span>View</span>
                                     </Button>
 
                                     {onDeleteApplication && (
                                         <Button
+                                            type="button"
                                             variant="outline"
                                             size="sm"
-                                            className="h-8 px-2.5 text-xs text-red-600 dark:text-red-400 border-red-200 dark:border-red-900/50 hover:bg-red-50 dark:hover:bg-red-950/40 gap-1 font-medium cursor-pointer"
+                                            className="flex-1 h-9 px-3 text-xs font-semibold rounded-xl bg-rose-50/80 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 hover:text-rose-800 dark:text-rose-300 dark:hover:text-rose-200 border-rose-200 hover:border-rose-300 dark:border-rose-900/60 dark:hover:border-rose-800 gap-1.5 shadow-2xs cursor-pointer active:scale-95 transition-all justify-center"
                                             onClick={() =>
                                                 onDeleteApplication(application)
                                             }
                                         >
-                                            <Trash2 className="h-3.5 w-3.5" />
+                                            <Trash2 className="h-3.5 w-3.5 shrink-0" />
                                             <span>Delete</span>
                                         </Button>
                                     )}
 
                                     {showApprovalToggle && (
-                                        <Switch
-                                            checked={
-                                                application.status ===
-                                                'approved'
-                                            }
-                                            onCheckedChange={(
-                                                checked: boolean,
-                                            ) =>
-                                                onToggleApproval?.(
-                                                    application,
-                                                    checked,
-                                                )
-                                            }
-                                            className="data-[state=checked]:bg-emerald-500 scale-75"
-                                        />
+                                        <div className="flex items-center gap-1.5 pl-1 shrink-0">
+                                            <Switch
+                                                checked={
+                                                    application.status ===
+                                                    'approved'
+                                                }
+                                                onCheckedChange={(
+                                                    checked: boolean,
+                                                ) =>
+                                                    onToggleApproval?.(
+                                                        application,
+                                                        checked,
+                                                    )
+                                                }
+                                                className="data-[state=checked]:bg-emerald-500 scale-75"
+                                            />
+                                        </div>
                                     )}
                                 </div>
                             </div>

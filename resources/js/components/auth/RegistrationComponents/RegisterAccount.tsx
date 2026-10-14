@@ -69,6 +69,10 @@ export default function RegisterAccount({
             label: 'Passwords match',
             met: password.length > 0 && password === confirmation,
         },
+        {
+            label: 'At least 1 symbol',
+            met: /[^A-Za-z0-9\s]/.test(password),
+        },
     ];
 
     return (

@@ -57,7 +57,7 @@ test('loi approved notification has correct payload', function () {
     expect($data['message'])->toContain($vendorName);
     expect($data['icon'])->toBe('check-circle');
     expect($data['priority'])->toBe('high');
-    expect($data['url'])->toBe('/vendor/letter-of-intent');
+    expect($data['url'])->toBe('/vendor/documents');
 });
 
 test('loi approved notification is delivered via database channel', function () {

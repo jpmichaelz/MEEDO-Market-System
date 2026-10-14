@@ -16,7 +16,7 @@ class ContractTerminatedNotification extends BaseNotification
             'message' => "Your rental contract for stall {$stallNumber} has been terminated (Reason: {$reasonFormatted}).",
             'icon' => 'alert-triangle',
             'origin_role' => 'market_supervisor',
-            'url' => '/vendor/stalls',
+            'url' => '/vendor/mystall',
             'priority' => 'high',
             'rental_id' => $rental->rental_id,
             'stall_number' => $stallNumber,

@@ -14,7 +14,7 @@ class PaymentReceivedNotification extends BaseNotification
             'icon' => 'check-circle',
             'origin_role' => 'rcc',
             'priority' => 'normal',
-            'url' => '/vendor/payments',
+            'url' => '/vendor/payment-history',
         ]);
     }
 }

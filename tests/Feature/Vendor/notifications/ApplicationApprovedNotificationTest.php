@@ -82,7 +82,7 @@ test('application approved notification has correct payload data', function () {
     expect($data['message'])->toContain($stallNumber);
     expect($data['icon'])->toBe('check-circle');
     expect($data['priority'])->toBe('high');
-    expect($data['url'])->toBe('/vendor/rental-applications');
+    expect($data['url'])->toBe('/vendor/rental-application');
 });
 
 test('application approved notification is sent via database channel', function () {

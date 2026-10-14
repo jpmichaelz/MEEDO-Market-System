@@ -12,7 +12,7 @@ class ApplicationApprovedNotification extends BaseNotification
             'icon' => 'check-circle',
             'priority' => 'high',
             'origin_role' => 'market_supervisor',
-            'url' => '/vendor/rental-applications',
+            'url' => '/vendor/rental-application',
         ]);
     }
 }

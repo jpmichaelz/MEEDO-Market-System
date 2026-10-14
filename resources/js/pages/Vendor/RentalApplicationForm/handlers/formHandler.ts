@@ -20,7 +20,7 @@ export function useRentalApplicationForm(vendorData?: RentalApplicationData) {
     );
 
     const nextStep = () => {
-        if (currentStep < 2) {
+        if (currentStep < 3) {
             // Validate the current step
             const validation = validateStepWithErrors(currentStep, formData);
             if (!validation.isValid) {
@@ -80,14 +80,14 @@ export function useRentalApplicationForm(vendorData?: RentalApplicationData) {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         
-        // Only allow submission from step 2 (Review & Confirm)
-        if (currentStep !== 2) {
+        // Only allow submission from step 3 (Review & Confirm)
+        if (currentStep !== 3) {
             console.error('Submission attempted from invalid step:', currentStep);
             return;
         }
         
         if (!isStepValid()) {
-            console.error('Form validation failed on step 2');
+            console.error('Form validation failed on step 3');
             return;
         }
 

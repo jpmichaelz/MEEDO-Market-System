@@ -1,11 +1,8 @@
 import {
-    AlertCircle,
-    AlertTriangle,
     Building2,
     Calendar,
     CheckCircle,
     ChevronRight,
-    Clock,
     MapPin,
     PhilippinePeso,
     Receipt,
@@ -18,7 +15,6 @@ import StatusFilter, {
     type StatusOption,
 } from '@/components/Filters/StatusFilter';
 import {
-    getPaymentStatusColor,
     getPaymentStatusRowClasses,
     normalizePaymentStatus,
 } from '@/consts/color';
@@ -36,11 +32,7 @@ interface PaymentHistoryTableProps {
     onSelectStall: (stall: ActiveStall) => void;
 }
 
-function StatusPill({
-    stall,
-}: {
-    stall: ActiveStall;
-}) {
+function getCornerPaymentBadge(stall: ActiveStall) {
     const isAdv =
         stall.is_advance ||
         stall.isAdvance ||
@@ -50,75 +42,51 @@ function StatusPill({
         ? 'advance'
         : normalizePaymentStatus(stall.payment_status);
 
-    if (isAdv) {
-        return (
-            <div className="flex flex-col items-end gap-0.5">
-                <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] sm:text-xs font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300 border border-indigo-300/80 dark:border-indigo-800/60 shadow-2xs leading-tight">
-                    <Sparkles className="h-3 w-3 text-indigo-600 dark:text-indigo-400 shrink-0" />
-                    Paid in Advance
-                </span>
-                <span className="text-[10px] font-semibold text-indigo-700/80 dark:text-indigo-300/80">
-                    Until {stall.advance_covered_until || stall.advanceCoveredUntil || 'Next Cycle'}
-                </span>
-            </div>
-        );
+    switch (normalized) {
+        case 'advance':
+            return {
+                label: 'Paid in Advance',
+                classes:
+                    'bg-indigo-100 text-indigo-950 border-indigo-300 dark:bg-indigo-950/90 dark:text-indigo-200 dark:border-indigo-800',
+            };
+        case 'completed':
+            return {
+                label: 'Fully Paid',
+                classes:
+                    'bg-emerald-100 text-emerald-950 border-emerald-300 dark:bg-emerald-950/90 dark:text-emerald-200 dark:border-emerald-800',
+            };
+        case 'partial':
+            return {
+                label: 'Partial Pay',
+                classes:
+                    'bg-orange-100 text-orange-950 border-orange-300 dark:bg-orange-950/90 dark:text-orange-200 dark:border-orange-800',
+            };
+        case 'overdue':
+            return {
+                label: 'Overdue',
+                classes:
+                    'bg-rose-100 text-rose-950 border-rose-300 dark:bg-rose-950/90 dark:text-rose-200 dark:border-rose-800',
+            };
+        case 'due_soon':
+            return {
+                label: 'Due Soon',
+                classes:
+                    'bg-amber-100 text-amber-950 border-amber-300 dark:bg-amber-950/90 dark:text-amber-200 dark:border-amber-800',
+            };
+        case 'upcoming':
+            return {
+                label: 'Upcoming',
+                classes:
+                    'bg-sky-100 text-sky-950 border-sky-300 dark:bg-sky-950/90 dark:text-sky-200 dark:border-sky-800',
+            };
+        case 'pending':
+        default:
+            return {
+                label: 'Pending',
+                classes:
+                    'bg-amber-100 text-amber-950 border-amber-300 dark:bg-amber-950/90 dark:text-amber-200 dark:border-amber-800',
+            };
     }
-
-    if (normalized === 'completed') {
-        const lastPayment = stall.last_payment_date || stall.payments?.[0]?.payment_date;
-        return (
-            <div className="flex flex-col items-end gap-0.5">
-                <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] sm:text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-400 border border-emerald-300/80 dark:border-emerald-800/60 shadow-2xs leading-tight">
-                    <CheckCircle className="h-3 w-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    Fully Paid
-                </span>
-                <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                    {lastPayment ? `Paid on ${formatFilipinoDate(lastPayment)}` : 'Up to date'}
-                </span>
-            </div>
-        );
-    }
-
-    if (normalized === 'partial') {
-        const rem = stall.current_balance ?? stall.balance;
-        return (
-            <div className="flex flex-col items-end gap-0.5">
-                <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] sm:text-xs font-semibold bg-orange-100 text-orange-800 dark:bg-orange-950/50 dark:text-orange-400 border border-orange-300/80 dark:border-orange-800/60 shadow-2xs leading-tight">
-                    <Clock className="h-3 w-3 text-orange-600 dark:text-orange-400 shrink-0" />
-                    Partial Pay
-                </span>
-                <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                    {rem !== undefined && rem > 0 ? `₱${rem.toFixed(2)} left · ` : ''}Due {formatFilipinoDate(stall.end_date)}
-                </span>
-            </div>
-        );
-    }
-
-    if (normalized === 'overdue') {
-        return (
-            <div className="flex flex-col items-end gap-0.5">
-                <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] sm:text-xs font-semibold bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-400 border border-red-300/80 dark:border-red-800/60 shadow-2xs leading-tight">
-                    <AlertTriangle className="h-3 w-3 text-red-600 dark:text-red-400 shrink-0" />
-                    Overdue
-                </span>
-                <span className="text-[10px] text-red-600/80 dark:text-red-400/80 font-medium">
-                    Since {formatFilipinoDate(stall.end_date)}
-                </span>
-            </div>
-        );
-    }
-
-    return (
-        <div className="flex flex-col items-end gap-0.5">
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] sm:text-xs font-semibold bg-yellow-100 text-yellow-800 dark:bg-yellow-950/50 dark:text-yellow-400 border border-yellow-300/80 dark:border-yellow-800/60 shadow-2xs leading-tight">
-                <Clock className="h-3 w-3 text-yellow-600 dark:text-yellow-400 shrink-0" />
-                Pending
-            </span>
-            <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                Due {formatFilipinoDate(stall.end_date)}
-            </span>
-        </div>
-    );
 }
 
 function formatEstablishmentName(name?: string | null): string {
@@ -141,27 +109,37 @@ export default function PaymentHistoryTable({
 }: PaymentHistoryTableProps) {
     return (
         <div className="space-y-4">
-            {/* Search and Filters Header */}
-            <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-                <div className="w-full sm:w-72">
-                    <SearchBarFilter
-                        value={stallSearch}
-                        onChange={setStallSearch}
-                        placeholder="Search by stall no., facility..."
-                    />
-                </div>
+            {/* Container 1: Header & Filter Controls Container */}
+            <div className="rounded-xl sm:rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm sm:shadow-[0_4px_16px_rgba(0,0,0,0.06)] p-3.5 sm:p-5 transition-colors duration-300">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                            Active Rental Units
+                        </h2>
+                        <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+                            Select any unit below to inspect detailed bill allocations and official receipts
+                        </p>
+                    </div>
 
-                <div className="flex items-center gap-2">
-                    <StatusFilter
-                        value={statusFilter}
-                        onChange={setStatusFilter}
-                        options={statusOptions}
-                        emptyLabel="All Payment Statuses"
-                    />
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                        <div className="w-full sm:w-64">
+                            <SearchBarFilter
+                                value={stallSearch}
+                                onChange={setStallSearch}
+                                placeholder="Search stall, facility..."
+                            />
+                        </div>
+                        <StatusFilter
+                            value={statusFilter}
+                            onChange={setStatusFilter}
+                            options={statusOptions}
+                            emptyLabel="All Payment Statuses"
+                        />
+                    </div>
                 </div>
             </div>
 
-            {/* List of Active Rentals / Cards */}
+            {/* Container 2: Active Rentals List */}
             {active_stalls.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 p-12 text-center shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
                     <Store className="mx-auto mb-3 h-10 w-10 text-slate-400 dark:text-slate-600" />
@@ -184,11 +162,9 @@ export default function PaymentHistoryTable({
                     </p>
                 </div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
                     {filteredStalls.map((stall) => {
-                        const isMarket = (
-                            stall.stall.establishment?.name || ''
-                        )
+                        const isMarket = (stall.stall.establishment?.name || '')
                             .toLowerCase()
                             .includes('market');
                         const unitLabel = isMarket ? 'Stall' : 'Unit / Space';
@@ -204,112 +180,281 @@ export default function PaymentHistoryTable({
                         const effectiveStatus = isAdv
                             ? 'advance'
                             : stall.payment_status;
+                        const normalizedStatus = isAdv
+                            ? 'advance'
+                            : normalizePaymentStatus(stall.payment_status);
+                        const badge = getCornerPaymentBadge(stall);
+                        const lastPayment =
+                            stall.last_payment_date ||
+                            stall.payments?.[0]?.payment_date;
 
                         return (
                             <div
                                 key={stall.rental_id}
                                 onClick={() => onSelectStall(stall)}
-                                className={`group relative rounded-xl border p-4 sm:p-5 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.08)] hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex flex-col justify-between ${getPaymentStatusRowClasses(
+                                className={`group relative rounded-xl border p-3.5 sm:p-5 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.08)] hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex flex-col justify-between overflow-hidden space-y-3 sm:space-y-3.5 ${getPaymentStatusRowClasses(
                                     effectiveStatus,
                                 )}`}
                             >
-                                <div>
-                                    {/* Top Row: Unit Badge & Payment Status */}
-                                    <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-200/70 dark:border-slate-800/80">
-                                        <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                                            <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 flex items-center justify-center text-blue-600 dark:text-blue-400 group-hover:scale-105 transition-transform shrink-0 shadow-2xs">
-                                                <Store className="w-5 h-5" />
-                                            </div>
-                                            <div className="min-w-0 flex-1">
-                                                <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-1.5 truncate">
+                                {/* Status Badge sticking to Top-Right Corner */}
+                                <div className="absolute top-0 right-0 z-10">
+                                    <span
+                                        className={`inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l shadow-2xs ${badge.classes}`}
+                                    >
+                                        {badge.label}
+                                    </span>
+                                </div>
+
+                                <div className="space-y-3 sm:space-y-3.5">
+                                    {/* Header Row */}
+                                    <div className="flex items-start justify-between gap-2 pt-0.5">
+                                        <div className="min-w-0 pr-32 sm:pr-36 space-y-1">
+                                            <div className="flex items-center gap-1.5 flex-wrap">
+                                                <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate">
                                                     {unitLabel}{' '}
                                                     {stall.stall.stall_number}
                                                 </h3>
-                                                <p className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5 truncate">
-                                                    <Building2 className="w-3 h-3 text-slate-400 shrink-0" />
-                                                    {stall.stall.section?.section_name
-                                                        ? `${establishmentFormatted} – ${stall.stall.section.section_name}`
-                                                        : establishmentFormatted}
-                                                </p>
+                                                <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-white/80 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200/90 dark:border-zinc-700 shadow-2xs">
+                                                    ID: {stall.stall.id}
+                                                </span>
+                                            </div>
+                                            <div className="flex items-center gap-1.5 flex-wrap text-xs text-slate-600 dark:text-zinc-400 font-medium">
+                                                <div className="flex items-center gap-1.5">
+                                                    <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                                    <span className="truncate max-w-[130px] sm:max-w-none">
+                                                        {establishmentFormatted}
+                                                    </span>
+                                                </div>
+                                                {stall.stall.section
+                                                    ?.section_name && (
+                                                    <div className="flex items-center gap-1.5">
+                                                        <span>•</span>
+                                                        <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                                        <span className="truncate max-w-[130px] sm:max-w-none">
+                                                            {
+                                                                stall.stall
+                                                                    .section
+                                                                    .section_name
+                                                            }
+                                                        </span>
+                                                    </div>
+                                                )}
+                                                {/* Inline Contract on Desktop */}
+                                                <div className="hidden sm:flex items-center gap-1.5 text-slate-600 dark:text-zinc-300 font-medium">
+                                                    <span>•</span>
+                                                    <Calendar className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                                                    <span className="font-mono text-[11px] font-semibold text-slate-800 dark:text-zinc-200">
+                                                        {formatFilipinoDate(
+                                                            stall.start_date,
+                                                        )}{' '}
+                                                        –{' '}
+                                                        {formatFilipinoDate(
+                                                            stall.end_date,
+                                                        )}
+                                                    </span>
+                                                </div>
                                             </div>
                                         </div>
-
-                                        <StatusPill stall={stall} />
                                     </div>
 
-                                    {/* Middle Details Grid */}
-                                    <div className="grid grid-cols-2 gap-2.5 py-3.5 text-xs">
-                                        {stall.stall.section?.section_name && (
-                                            <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                                                <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                                <span className="truncate">
-                                                    Section:{' '}
-                                                    <span className="font-semibold text-slate-800 dark:text-slate-200">
-                                                        {
-                                                            stall.stall.section
-                                                                .section_name
+                                    {/* Mobile-only Contract Strip (Hidden on Desktop) */}
+                                    <div className="sm:hidden flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-white/80 dark:bg-zinc-900/60 border border-slate-200/80 dark:border-zinc-800/70 text-xs">
+                                        <Calendar
+                                            size={13}
+                                            className="text-blue-600 dark:text-blue-400 shrink-0"
+                                        />
+                                        <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium shrink-0">
+                                            Contract:
+                                        </span>
+                                        <span className="font-mono text-[11px] font-semibold text-slate-800 dark:text-zinc-200">
+                                            {formatFilipinoDate(
+                                                stall.start_date,
+                                            )}{' '}
+                                            –{' '}
+                                            {formatFilipinoDate(stall.end_date)}
+                                        </span>
+                                    </div>
+
+                                    {/* Primary Financial Strip (2 cols mobile, 3 cols desktop) */}
+                                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 p-3 rounded-xl bg-white/85 dark:bg-zinc-900/60 border border-slate-200/80 dark:border-zinc-800/70 shadow-2xs">
+                                        {/* Col 1: Monthly Rent */}
+                                        <div className="flex flex-col justify-between">
+                                            <div className="flex items-center gap-1 text-slate-500 dark:text-zinc-400 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider mb-1 truncate">
+                                                <PhilippinePeso
+                                                    size={12}
+                                                    className="text-emerald-600 dark:text-emerald-400 shrink-0"
+                                                />
+                                                <span>Monthly Rent</span>
+                                            </div>
+                                            <div className="font-black text-slate-900 dark:text-white font-mono text-base sm:text-lg leading-tight truncate">
+                                                {formatCurrency(
+                                                    stall.monthly_rent,
+                                                    'PHP',
+                                                )}
+                                            </div>
+                                            <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-medium truncate mt-0.5">
+                                                per month
+                                            </span>
+                                        </div>
+
+                                        {/* Col 2: Ledger Activity (Desktop only) */}
+                                        <div className="hidden sm:flex flex-col justify-between border-l border-slate-200/70 dark:border-zinc-700/60 pl-3">
+                                            <div className="flex items-center gap-1 text-slate-500 dark:text-zinc-400 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider mb-1 truncate">
+                                                <Receipt
+                                                    size={12}
+                                                    className="text-blue-600 dark:text-blue-400 shrink-0"
+                                                />
+                                                <span>Payments</span>
+                                            </div>
+                                            <div className="font-black text-slate-900 dark:text-white font-mono text-base sm:text-lg leading-tight truncate">
+                                                {paymentCount}{' '}
+                                                <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400 font-sans">
+                                                    {paymentCount === 1
+                                                        ? 'record'
+                                                        : 'records'}
+                                                </span>
+                                            </div>
+                                            <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-medium truncate mt-0.5">
+                                                {lastPayment
+                                                    ? `Last paid ${formatFilipinoDate(lastPayment)}`
+                                                    : 'No payments yet'}
+                                            </span>
+                                        </div>
+
+                                        {/* Col 3: Account Balance / Payment Status */}
+                                        <div className="flex flex-col justify-between border-l border-slate-200/70 dark:border-zinc-700/60 pl-3">
+                                            <div className="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider mb-1 truncate">
+                                                {normalizedStatus ===
+                                                'completed' ? (
+                                                    <CheckCircle
+                                                        size={12}
+                                                        className="text-emerald-600 dark:text-emerald-400 shrink-0"
+                                                    />
+                                                ) : normalizedStatus ===
+                                                  'advance' ? (
+                                                    <Sparkles
+                                                        size={12}
+                                                        className="text-indigo-600 dark:text-indigo-400 shrink-0"
+                                                    />
+                                                ) : (
+                                                    <PhilippinePeso
+                                                        size={12}
+                                                        className={
+                                                            normalizedStatus ===
+                                                            'overdue'
+                                                                ? 'text-rose-600 dark:text-rose-400 shrink-0'
+                                                                : normalizedStatus ===
+                                                                    'partial'
+                                                                  ? 'text-orange-600 dark:text-orange-400 shrink-0'
+                                                                  : 'text-amber-600 dark:text-amber-400 shrink-0'
                                                         }
-                                                    </span>
+                                                    />
+                                                )}
+                                                <span className="text-slate-500 dark:text-zinc-400">
+                                                    {normalizedStatus ===
+                                                    'completed'
+                                                        ? 'Status'
+                                                        : normalizedStatus ===
+                                                            'advance'
+                                                          ? 'Advance Cycle'
+                                                          : 'Balance Due'}
                                                 </span>
                                             </div>
-                                        )}
-
-                                        <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                                            <PhilippinePeso className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                                            <span>
-                                                Rent:{' '}
-                                                <span className="font-semibold text-slate-800 dark:text-slate-200">
-                                                    {formatCurrency(
-                                                        stall.monthly_rent,
-                                                        'PHP',
-                                                    )}
-                                                </span>
-                                                /mo
-                                            </span>
-                                        </div>
-
-                                        <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 col-span-2">
-                                            <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                            <span>
-                                                Contract:{' '}
-                                                <span className="font-medium text-slate-700 dark:text-slate-300">
-                                                    {formatFilipinoDate(
-                                                        stall.start_date,
-                                                    )}{' '}
-                                                    –{' '}
-                                                    {formatFilipinoDate(
-                                                        stall.end_date,
-                                                    )}
-                                                </span>
-                                            </span>
-                                        </div>
-
-                                        {isAdv && (
-                                            <div className="col-span-2 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 text-indigo-900 dark:text-indigo-200">
-                                                <Sparkles className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-                                                <span className="text-[11px] font-medium">
-                                                    Advance payment active until{' '}
-                                                    <span className="font-bold text-indigo-700 dark:text-indigo-300">
-                                                        {stall.advance_covered_until ||
-                                                            stall.advanceCoveredUntil ||
-                                                            'Next Cycle'}
+                                            <div className="font-black font-mono text-base sm:text-lg leading-tight truncate">
+                                                {normalizedStatus ===
+                                                'completed' ? (
+                                                    <span className="text-emerald-700 dark:text-emerald-300 flex items-center gap-1 text-sm sm:text-base font-bold">
+                                                        <CheckCircle
+                                                            size={15}
+                                                            className="text-emerald-600 dark:text-emerald-400 shrink-0"
+                                                        />
+                                                        Settled
                                                     </span>
-                                                </span>
+                                                ) : normalizedStatus ===
+                                                  'advance' ? (
+                                                    <span className="text-indigo-700 dark:text-indigo-300 text-sm sm:text-base font-bold">
+                                                        Covered
+                                                    </span>
+                                                ) : (
+                                                    <span
+                                                        className={
+                                                            normalizedStatus ===
+                                                            'overdue'
+                                                                ? 'text-rose-700 dark:text-rose-300'
+                                                                : normalizedStatus ===
+                                                                    'partial'
+                                                                  ? 'text-orange-700 dark:text-orange-300'
+                                                                  : 'text-amber-700 dark:text-amber-300'
+                                                        }
+                                                    >
+                                                        ₱
+                                                        {(
+                                                            stall.current_balance ??
+                                                            stall.balance ??
+                                                            stall.monthly_rent ??
+                                                            0
+                                                        ).toLocaleString(
+                                                            undefined,
+                                                            {
+                                                                minimumFractionDigits: 2,
+                                                                maximumFractionDigits: 2,
+                                                            },
+                                                        )}
+                                                    </span>
+                                                )}
                                             </div>
-                                        )}
+                                            <span
+                                                className={`text-[10px] font-medium truncate mt-0.5 ${
+                                                    normalizedStatus ===
+                                                    'completed'
+                                                        ? 'text-emerald-700 dark:text-emerald-400'
+                                                        : normalizedStatus ===
+                                                            'advance'
+                                                          ? 'text-indigo-700 dark:text-indigo-400 font-semibold'
+                                                          : normalizedStatus ===
+                                                              'overdue'
+                                                            ? 'text-rose-700 dark:text-rose-400 font-bold'
+                                                            : 'text-slate-500 dark:text-zinc-400'
+                                                }`}
+                                            >
+                                                {normalizedStatus ===
+                                                'completed'
+                                                    ? lastPayment
+                                                        ? `Paid ${formatFilipinoDate(lastPayment)}`
+                                                        : 'Up to date'
+                                                    : normalizedStatus ===
+                                                        'advance'
+                                                      ? `Until ${stall.advance_covered_until || stall.advanceCoveredUntil || 'Next Cycle'}`
+                                                      : normalizedStatus ===
+                                                          'overdue'
+                                                        ? `Overdue since ${formatFilipinoDate(stall.end_date)}`
+                                                        : `Due ${formatFilipinoDate(stall.end_date)}`}
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
 
                                 {/* Bottom Action Footer */}
-                                <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800/80 flex items-center justify-between text-xs">
+                                <div className="pt-2.5 border-t border-slate-200/70 dark:border-slate-800/80 flex items-center justify-between text-xs mt-1">
                                     <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5 font-medium">
-                                        <Receipt className="w-3.5 h-3.5 text-blue-500" />
-                                        {paymentCount} payment record
-                                        {paymentCount === 1 ? '' : 's'}
+                                        <Receipt className="w-3.5 h-3.5 text-blue-500 shrink-0 sm:hidden" />
+                                        <span className="sm:hidden">
+                                            {paymentCount} payment record
+                                            {paymentCount === 1 ? '' : 's'}
+                                        </span>
+                                        <span className="hidden sm:inline-flex items-center gap-1.5 text-slate-600 dark:text-zinc-400 font-semibold">
+                                            <span>
+                                                Agreement #{stall.rental_id}
+                                            </span>
+                                            <span>•</span>
+                                            <span className="font-normal text-slate-500">
+                                                Active Rental
+                                            </span>
+                                        </span>
                                     </span>
 
                                     <div className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 dark:text-blue-400 group-hover:translate-x-0.5 transition-transform">
-                                        <span>View Payment Ledger</span>
+                                        <span>View Ledger</span>
                                         <ChevronRight className="w-4 h-4" />
                                     </div>
                                 </div>

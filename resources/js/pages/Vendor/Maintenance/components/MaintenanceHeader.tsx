@@ -1,7 +1,14 @@
-import { AlertCircle, CheckCircle2, Clock, Layers, Plus, Wrench } from 'lucide-react';
-import React from 'react';
 import { Button } from '@/components/ui/button';
 import type { MaintenanceCounts, MaintenanceStall } from '@/types';
+import {
+    AlertCircle,
+    CheckCircle2,
+    Clock,
+    Layers,
+    Plus,
+    Wrench,
+} from 'lucide-react';
+import React from 'react';
 
 interface MaintenanceHeaderProps {
     counts: MaintenanceCounts;
@@ -31,7 +38,8 @@ export const MaintenanceHeader: React.FC<MaintenanceHeaderProps> = ({
                             Stall Maintenance & Issues
                         </h1>
                         <p className="text-xs text-blue-100/90 mt-0.5 leading-snug">
-                            Report stall problems, attach photos, and track repair status.
+                            Report stall problems, attach photos, and track
+                            repair status.
                         </p>
                     </div>
                 </div>
@@ -52,7 +60,8 @@ export const MaintenanceHeader: React.FC<MaintenanceHeaderProps> = ({
                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
                     <div>
                         <span className="font-bold">No Active Stall: </span>
-                        You currently have no active stall rental. You can file maintenance tickets once your stall is active.
+                        You currently have no active stall rental. You can file
+                        maintenance tickets once your stall is active.
                     </div>
                 </div>
             )}

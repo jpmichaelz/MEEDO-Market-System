@@ -12,7 +12,7 @@ class LoiApprovedNotification extends BaseNotification
             'icon' => 'check-circle',
             'priority' => 'high',
             'origin_role' => 'market_supervisor',
-            'url' => '/vendor/letter-of-intent',
+            'url' => '/vendor/documents',
         ]);
     }
 }

@@ -106,7 +106,7 @@ test('contract terminated notification url points to vendor stalls page', functi
     $notification = new ContractTerminatedNotification($this->rental);
     $data = $notification->toDatabase($this->vendorUser);
 
-    expect($data['url'])->toBe('/vendor/stalls');
+    expect($data['url'])->toBe('/vendor/mystall');
 });
 
 test('contract terminated notification is sent via database channel', function () {

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\LetterOfIntent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -138,12 +139,12 @@ class DocumentController extends Controller
      */
     protected function resolveFilePath(string $filePath): string
     {
-        if (\Illuminate\Support\Facades\Storage::disk('public')->exists($filePath)) {
-            return \Illuminate\Support\Facades\Storage::disk('public')->path($filePath);
+        if (Storage::disk('public')->exists($filePath)) {
+            return Storage::disk('public')->path($filePath);
         }
 
-        if (\Illuminate\Support\Facades\Storage::disk('local')->exists($filePath)) {
-            return \Illuminate\Support\Facades\Storage::disk('local')->path($filePath);
+        if (Storage::disk('local')->exists($filePath)) {
+            return Storage::disk('local')->path($filePath);
         }
 
         $locations = [

@@ -598,7 +598,7 @@ function QRCodeScanner({ vendors = [] }: QRCodeScannerProps) {
             <Head title="Scan Stall QR" />
 
             <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 pb-24 sm:pb-32 lg:pb-36 transition-colors duration-300">
-                <div className="mx-auto max-w-[1100px] space-y-3">
+                <div className="mx-auto max-w-[1100px] space-y-3 pb-12 sm:pb-16">
                     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_460px] items-start">
                         {/* LEFT COLUMN: Controls & Header Panel */}
                         <div className="space-y-4">
@@ -966,7 +966,7 @@ function QRCodeScanner({ vendors = [] }: QRCodeScannerProps) {
 
                     {/* INLINE SCANNED VENDOR TRANSACTIONS SECTION */}
                     {scannedVendor && (
-                        <div className="mt-6 rounded-2xl bg-white dark:bg-gray-800 p-4 sm:p-5 border border-gray-200 dark:border-gray-700 shadow-sm space-y-4">
+                        <div className="mt-6 mb-8 sm:mb-12 rounded-2xl bg-white dark:bg-gray-800 p-4 sm:p-5 border border-gray-200 dark:border-gray-700 shadow-sm space-y-4">
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 dark:border-gray-700/60 pb-3">
                                 <div>
                                     <h2 className="text-base font-bold text-gray-900 dark:text-white">

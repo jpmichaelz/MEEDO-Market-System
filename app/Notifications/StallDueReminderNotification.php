@@ -14,7 +14,7 @@ class StallDueReminderNotification extends BaseNotification
             'icon' => 'clock',
             'origin_role' => 'rcc',
             'priority' => 'normal',
-            'url' => '/vendor/payments',
+            'url' => '/vendor/payment-history',
             'days_remaining' => $daysRemaining,
         ]);
     }

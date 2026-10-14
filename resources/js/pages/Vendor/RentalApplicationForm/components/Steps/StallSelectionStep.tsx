@@ -17,7 +17,7 @@ import {
 import { useMapHandlers } from '../../handlers/useMapHandlers';
 import type { Section, Stall } from '../../types';
 import EstablishmentFilter from '../map/EstablishmentFilter';
-import FloatingMapLegend from '../map/FloatingMapLegend';
+import MapLegendPopover from '@/pages/Market-Supervisor/Mapping/components/MapLegendPopover';
 import MapMarker from '../map/MapMarker';
 import MapTooltip from '../map/MapTooltip';
 import StallSearchFilter from '../map/StallSearchFilter';
@@ -76,8 +76,6 @@ const MapContent: React.FC<MapContentProps> = ({
                 resetTransform={resetTransform}
             />
 
-            {/* Floating Collapsible Legend in Top-Left */}
-            <FloatingMapLegend />
 
             <TransformComponent
                 wrapperStyle={{
@@ -620,6 +618,9 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
                                 </span>
                             </button>
 
+                            {/* Legend dropdown */}
+                            <MapLegendPopover includeSelected />
+
                             {/* Mobile Step Badge */}
                             <div className="flex sm:hidden items-center shrink-0">
                                 <span className="px-2 py-1 rounded-lg text-[10px] font-black bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80">
@@ -758,6 +759,14 @@ const StallSelectionStep: React.FC<StallSelectionStepProps> = ({
                                 <div className="px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 text-slate-400 dark:text-slate-500">
                                     <span className="w-3.5 h-3.5 rounded-full flex items-center justify-center text-[10px] font-black bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400">
                                         2
+                                    </span>
+                                    <span className="hidden md:inline">
+                                        Details
+                                    </span>
+                                </div>
+                                <div className="px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 text-slate-400 dark:text-slate-500">
+                                    <span className="w-3.5 h-3.5 rounded-full flex items-center justify-center text-[10px] font-black bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400">
+                                        3
                                     </span>
                                     <span className="hidden md:inline">
                                         Review

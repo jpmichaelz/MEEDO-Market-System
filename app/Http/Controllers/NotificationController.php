@@ -53,9 +53,16 @@ class NotificationController extends Controller
                 'id' => $notification->id,
                 'type' => $notification->type,
                 'title' => $data['title'] ?? 'Notification',
-                'message' => $data['message'] ?? 'You have a new notification.',
+                'message' => $data['message'] ?? 'You have a ne w notification.',
                 'icon' => $data['icon'] ?? 'bell',
-                'url' => $data['url'] ?? null,
+                'url' => isset($data['url'])
+                    ? strtr($data['url'], [
+                        '/vendor/payments' => '/vendor/payment-history',
+                        '/vendor/letter-of-intent' => '/vendor/documents',
+                        '/vendor/stalls' => '/vendor/mystall',
+                        '/vendor/rental-applications' => '/vendor/rental-application',
+                    ])
+                    : null,
                 'priority' => $data['priority'] ?? 'normal',
                 'origin_role' => $notification->origin_role ?? ($data['origin_role'] ?? null),
                 'vendor_id' => $data['vendor_id'] ?? null,

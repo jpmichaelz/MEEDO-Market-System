@@ -56,7 +56,8 @@ class ViewUsersController extends Controller
         $hasFilters = $request->hasAny(['search', 'role', 'supervisor_id']);
 
         if ($hasFilters && $isApiRequest) {
-            $users = $query->paginate(10);
+            // The table paginates client-side, so send the full (newest-first) list.
+            $users = $query->orderByDesc('created_at')->orderByDesc('user_id')->paginate(1000);
 
             // Transform the data to include name and email fields
             $transformedUsers = $users->getCollection()->map(function ($user) {
@@ -86,7 +87,7 @@ class ViewUsersController extends Controller
         }
 
         // For regular page requests, return the Inertia page with initial data
-        $initialUsers = $query->paginate(10);
+        $initialUsers = $query->orderByDesc('created_at')->orderByDesc('user_id')->paginate(1000);
 
         // Transform the data to include name and email fields
         $transformedInitialUsers = $initialUsers->getCollection()->map(function ($user) {

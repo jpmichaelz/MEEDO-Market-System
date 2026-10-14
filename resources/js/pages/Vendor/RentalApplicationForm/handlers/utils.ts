@@ -33,7 +33,7 @@ export const getInitialStep = (): number => {
     // Only restore the saved step if there's actual form data to restore
     if (savedStep && savedData) {
         const step = parseInt(savedStep, 10);
-        return step > 2 ? 1 : step;
+        return step > 3 ? 1 : step;
     }
     return 1;
 };
@@ -44,7 +44,7 @@ export const saveFormProgress = (
     isSubmitted: boolean,
 ): void => {
     if (!isSubmitted) {
-        const stepToSave = step > 2 ? 2 : step;
+        const stepToSave = step > 3 ? 3 : step;
         localStorage.setItem('rental_form_step', stepToSave.toString());
         localStorage.setItem('rental_form_data', JSON.stringify(data));
     } else {
@@ -68,8 +68,8 @@ export const validateStepWithErrors = (
             errors.selectedStall =
                 'Please select at least one available stall on the map to proceed.';
         }
-    } else if (step === 2) {
-        // Step 2: Confirmation & Applicant Information
+    } else if (step === 2 || step === 3) {
+        // Step 2: Application Details, Step 3: Review (re-validates details)
         if (!formData.name?.trim()) {
             errors.name = 'Full name is required';
         }
