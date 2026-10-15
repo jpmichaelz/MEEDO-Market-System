@@ -196,11 +196,11 @@ function LedgerPage() {
                                             ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
                                             : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                                     }`}
-                                    title="Switch to official physical government ledger view"
+                                    title="Switch to manual official government ledger layout"
                                 >
                                     <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                                    <span className="hidden sm:inline">Official Ledger</span>
-                                    <span className="sm:hidden">Ledger</span>
+                                    <span className="hidden sm:inline">Manual Ledger Layout</span>
+                                    <span className="sm:hidden">Ledger Layout</span>
                                 </button>
                             </div>
 

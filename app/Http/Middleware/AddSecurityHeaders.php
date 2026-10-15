@@ -65,7 +65,7 @@ class AddSecurityHeaders
         // Legacy XSS filter — still respected by some older browsers
         $response->headers->set('X-XSS-Protection', '1; mode=block');
 
-        // Content-Security-Policy — nonce-based, no 'unsafe-inline' for scripts/style elements
+        // Content-Security-Policy — nonce-based for scripts; unsafe-inline for styles (React/UI libraries inject dynamic styles)
         if ($applyCsp) {
             $nonce = Vite::cspNonce();
             $response->headers->set(
@@ -73,9 +73,7 @@ class AddSecurityHeaders
                 implode('; ', [
                     "default-src 'self'",
                     "script-src 'self' 'nonce-{$nonce}'",
-                    "style-src 'self' 'nonce-{$nonce}' https://fonts.bunny.net",
-                    // React/Radix/charts set inline style attributes (cannot carry a nonce)
-                    "style-src-attr 'unsafe-inline'",
+                    "style-src 'self' 'unsafe-inline' https://fonts.bunny.net",
                     "font-src 'self' data: https://fonts.bunny.net",
                     "img-src 'self' data: blob:",
                     "connect-src 'self'",

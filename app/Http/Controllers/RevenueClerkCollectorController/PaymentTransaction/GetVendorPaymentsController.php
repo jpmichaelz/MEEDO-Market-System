@@ -70,7 +70,7 @@ class GetVendorPaymentsController extends Controller
 
             // B. If numeric (e.g. "1"), check stalls ending in that number (e.g. "MARKET-1", "LC6-01", "1", "001") or stall_id
             if (! $vendor && $cleanNumericId !== null) {
-                $vendor = (clone $baseQuery)->whereHas('stallRentals', function ($rq) use ($cleanNumericId) {
+                $numericMatches = (clone $baseQuery)->whereHas('stallRentals', function ($rq) use ($cleanNumericId) {
                     $rq->whereHas('stall', function ($sq) use ($cleanNumericId) {
                         $sq->where('stall_number', (string) $cleanNumericId)
                             ->orWhere('stall_number', str_pad((string) $cleanNumericId, 2, '0', STR_PAD_LEFT))
@@ -80,7 +80,27 @@ class GetVendorPaymentsController extends Controller
                             ->orWhere('stall_number', 'like', '%-'.str_pad((string) $cleanNumericId, 3, '0', STR_PAD_LEFT))
                             ->orWhere('stall_id', $cleanNumericId);
                     });
-                })->first();
+                })->take(5)->get();
+
+                if ($numericMatches->count() > 1) {
+                    $matchedStalls = $numericMatches->flatMap(function ($v) {
+                        return $v->stallRentals->map(function ($r) use ($v) {
+                            $stallNum = $r->stall?->stall_number ?? 'N/A';
+                            $vName = $v->first_name ? "{$v->first_name} {$v->last_name}" : ($v->user->username ?? 'Vendor');
+
+                            return "{$stallNum} ({$vName})";
+                        });
+                    })->unique()->take(3)->implode(', ');
+
+                    return response()->json([
+                        'vendor' => null,
+                        'payments' => [],
+                        'hasPendingSecurityDeposit' => false,
+                        'message' => "Ambiguous stall query '{$identifier}': matches multiple stalls [{$matchedStalls}]. Please enter the full stall code (e.g. LC6-01) or vendor full name.",
+                    ], 422);
+                }
+
+                $vendor = $numericMatches->first();
             }
 
             // C. Partial stall number or establishment/section name match (e.g. "Lambago")

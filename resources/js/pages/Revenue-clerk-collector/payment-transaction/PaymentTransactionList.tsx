@@ -288,7 +288,7 @@ export default function PaymentTransactionList({
                                             size="sm"
                                             className="h-9 px-3 text-xs font-semibold text-gray-700 dark:text-gray-300 bg-white/90 dark:bg-gray-800/90 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl cursor-pointer shadow-2xs gap-1.5"
                                             onClick={() => setSelectedPayment(payment)}
-                                            title="View Details"
+                                            title={payment.isVoided || payment.status === 'voided' ? 'View Voided Details' : 'View Details'}
                                         >
                                             <Eye className="h-3.5 w-3.5" />
                                             <span>View</span>
@@ -474,8 +474,10 @@ export default function PaymentTransactionList({
                                                         <div className="flex flex-col items-center">
                                                             <span className="text-xs font-bold text-slate-900 dark:text-white font-mono">
                                                                 {formatCurrency(
-                                                                    payment.amountPaid ||
-                                                                        payment.amount,
+                                                                    payment.paymentAmount ??
+                                                                        (payment.orNumber || payment.trackingNumber
+                                                                            ? payment.amountPaid ?? payment.amount
+                                                                            : payment.amountPaid || payment.amount),
                                                                 )}
                                                             </span>
                                                             <span className="text-[9.5px] uppercase font-semibold text-slate-400">
@@ -500,7 +502,7 @@ export default function PaymentTransactionList({
                                                                         payment,
                                                                     )
                                                                 }
-                                                                title="View Details"
+                                                                title={payment.isVoided || payment.status === 'voided' ? 'View Voided Details' : 'View Details'}
                                                             >
                                                                 <Eye className="w-3.5 h-3.5" />
                                                                 <span>View</span>

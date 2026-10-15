@@ -3,7 +3,10 @@
 use App\Enums\UserRole;
 use App\Models\ActivityLog;
 use App\Models\RentalPayment;
+use App\Models\Stall;
+use App\Models\StallRental;
 use App\Models\User;
+use App\Models\Vendor;
 use App\Services\Cache\DashboardCacheService;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Logout;
@@ -66,8 +69,72 @@ test('responses drop X-Powered-By and CSP has no unsafe-inline for scripts', fun
     }
 });
 
-test('payments history endpoint returns vendors successfully with status filter', function () {
+test('payments history endpoint returns vendors successfully with status filter including balance tenancies', function () {
     $rcc = User::factory()->create(['role' => UserRole::REVENUE_CLERK_COLLECTOR]);
-    $this->actingAs($rcc)->get(route('rcc.payments-history.index', ['status' => 'overdue']))
+    $vendorUser = User::factory()->create(['role' => UserRole::VENDOR]);
+    $vendor = Vendor::factory()->create(['user_id' => $vendorUser->user_id]);
+
+    $stall = Stall::create([
+        'stall_number' => 'STALL-AUDIT-01',
+        'status' => 'occupied',
+        'rental_rate' => 8000.00,
+    ]);
+    $rental = StallRental::create([
+        'vendor_id' => $vendor->vendor_id,
+        'stall_id' => $stall->stall_id,
+        'rental_status' => 'active',
+        'monthly_rent' => 8000,
+        'total_amount' => 8000,
+        'current_balance' => 10000,
+        'start_date' => now()->subMonths(6)->toDateString(),
+        'end_date' => now()->subMonth()->toDateString(),
+    ]);
+
+    $response = $this->actingAs($rcc)->get(route('rcc.payments-history.index', ['status' => 'overdue']))
         ->assertOk();
+
+    $vendorsProp = collect($response->viewData('page')['props']['vendors']);
+    expect($vendorsProp->pluck('id'))->toContain($vendor->vendor_id);
+});
+
+test('vendor payment scan endpoint returns exact payment amount matching official receipt', function () {
+    $rcc = User::factory()->create(['role' => UserRole::REVENUE_CLERK_COLLECTOR]);
+    $vendorUser = User::factory()->create(['role' => UserRole::VENDOR]);
+    $vendor = Vendor::factory()->create(['user_id' => $vendorUser->user_id]);
+
+    $stall = Stall::create([
+        'stall_number' => 'STALL-AUDIT-02',
+        'status' => 'occupied',
+        'rental_rate' => 8000.00,
+    ]);
+    $rental = StallRental::create([
+        'vendor_id' => $vendor->vendor_id,
+        'stall_id' => $stall->stall_id,
+        'rental_status' => 'active',
+        'monthly_rent' => 8000,
+        'total_amount' => 8000,
+        'current_balance' => 5000,
+        'start_date' => now()->subMonth()->toDateString(),
+        'end_date' => now()->addMonths(6)->toDateString(),
+    ]);
+
+    $payment = RentalPayment::create([
+        'rental_id' => $rental->rental_id,
+        'payment_tracking_number' => 'OFF-TEST-001',
+        'or_number' => '5019984 B',
+        'amount' => 3000,
+        'payment_date' => now()->toDateString(),
+        'payment_type' => 'monthly_rental',
+        'payment_method' => 'cash',
+        'status' => 'completed',
+        'recorded_by' => $rcc->user_id,
+    ]);
+
+    $response = $this->actingAs($rcc)->getJson(route('rcc.vendors.payments', $vendor->vendor_id))
+        ->assertOk();
+
+    $paymentData = collect($response->json('payments'))->firstWhere('orNumber', '5019984 B');
+    expect($paymentData)->not->toBeNull()
+        ->and((float) $paymentData['amountPaid'])->toBe(3000.0)
+        ->and((float) $paymentData['paymentAmount'])->toBe(3000.0);
 });

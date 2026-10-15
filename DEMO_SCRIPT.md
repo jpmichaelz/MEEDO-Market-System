@@ -82,13 +82,13 @@ _(Speak clearly, with confidence, looking at the panelists)_
     >
     > _Before, the supervisor had to walk around the market or look at spreadsheets to know which stalls were empty._
     >
-    > _On this map that I am presenting, everything is color-coded:_
+    > _On this map that I am presenting, everything is color-coded in real time:_
     >
     > - **Green** means Available,
     > - **Red** means Occupied,
-    > - **Orange** means Reserved.
+    > - **Orange / Yellow** means Reserved.
     >
-    > _When I click any stall here, I can instantly see who is renting it, the monthly price, and if their payment is updated._
+    > _When I click any stall here, an inspection drawer opens instantly showing who is renting it, the monthly rate, and their current payment status._
     >
     > _**So with this, it helps the Market Supervisor** monitor all stall locations and occupancy easily at a single glance, without having to walk around under the heat or scan confusing spreadsheets."_
 
@@ -101,11 +101,13 @@ _(Speak clearly, with confidence, looking at the panelists)_
 - **What to Say:**
     > _"For payment monitoring, I will now switch to the Revenue Clerk (RCC)._
     >
+    > _Before, cashiers used physical receipt booklets and manually calculated balances, which led to computation errors and missing records._
+    >
     > _Here, I can search for the vendor or scan their QR code, enter their payment, and print an official receipt._
     >
-    > _The system automatically updates the vendor's balance and records it in their digital ledger, so no payments get lost._
+    > _The system automatically calculates arrears and updates the vendor's digital ledger in real time._
     >
-    > _**So with this, it helps the Market Supervisor and cashier** track rent collections accurately, easily see who is overdue, and make sure every payment is properly recorded."_
+    > _**So with this, it helps the Market Supervisor and cashier** track rent collections accurately, easily see who is overdue, and eliminate manual computation mistakes."_
 
 ---
 
@@ -116,11 +118,13 @@ _(Speak clearly, with confidence, looking at the panelists)_
 - **What to Say:**
     > _"Finally, I will present the Dashboard and Reports._
     >
-    > _Instead of computing numbers by hand, I can immediately see how much rent was collected, how many stalls are occupied, and who has overdue payments._
+    > _Before, creating monthly reports for the Municipal Mayor and MEEDO heads required days of manual counting across paper logbooks._
     >
-    > _I can also download these reports as Excel or PDF with one click for official records._
+    > _Now, the dashboard shows real-time KPI metrics: total collections, stall occupancy rates, and overdue vendors._
     >
-    > _**So with this, it helps the Market Supervisor and MEEDO heads** see the overall market status in real time and prepare official reports without manual counting."_
+    > _I can also generate official Excel and PDF reports with just one click._
+    >
+    > _**So with this, it helps the Market Supervisor and MEEDO heads** make fast, data-driven decisions and submit official municipal reports in seconds without manual counting."_
 
 ---
 
@@ -128,7 +132,7 @@ _(Speak clearly, with confidence, looking at the panelists)_
 
 _(Turn back to panelists and conclude)_
 
-> _"In summary: our system helps MEEDO move away from paper and spreadsheets, making vendor applications, stall mapping, payments, and reports faster and easier for everyone._
+> _"In summary: our system helps MEEDO move away from paper folders and spreadsheets, making vendor applications, stall mapping, payments, and reports faster, transparent, and easier for everyone._
 >
 > _Thank you very much, dear panelists. I am now ready for your questions."_
 
@@ -136,9 +140,11 @@ _(Turn back to panelists and conclude)_
 
 ## 5. Panel Q&A Quick Reference
 
-| Question                                         | Simple Answer                                                                                                                          |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| **Why not just use Excel?**                      | Excel can't let vendors upload documents online, doesn't have an interactive map, and anyone can accidentally delete formulas or data. |
-| **Why is the "My Documents" page helpful?**      | Vendors can check their own submitted documents and approval status from home without traveling to the office to ask.                  |
-| **How does the map update?**                     | It updates automatically from the database. When an application is approved, the stall color changes to blue (occupied) right away.    |
-| **Can this be used for other municipal spaces?** | Yes, the system supports other municipal economic enterprises under MEEDO, not just the public market.                                 |
+| Question                                                       | Direct Answer                                                                                                                                                                                  |
+| :------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Why not just use Excel?**                                    | Excel cannot let vendors apply and submit documents online, has no interactive visual stall map, and cells or formulas can easily be accidentally overwritten or deleted.                      |
+| **Why is the "My Documents" page helpful?**                    | Vendors can track their submitted documents and real-time approval status from their phone, avoiding unnecessary trips to the municipal hall.                                                  |
+| **How does the map update?**                                   | It updates in real time from the database. When an application is approved or a stall is assigned, its color changes immediately to **red (occupied)** or **orange/yellow (reserved)**.        |
+| **What happens if a vendor is overdue / has arrears?**         | The system automatically flags them in red on the cashier and supervisor dashboards, tracking accumulated monthly dues so MEEDO can issue notices before renewing contracts.                   |
+| **What if there is a brownout or no internet at the cashier?** | Cashiers can issue standard manual LGU paper receipt booklets temporarily, then encode the exact Official Receipt (OR) numbers into the system once connection resumes, preventing duplicates. |
+| **Can this be used for other municipal spaces?**               | Yes, the architecture is built to support other municipal economic enterprises under MEEDO (e.g., slaughterhouse, bus terminal, public cemetery), not just the market stalls.                  |

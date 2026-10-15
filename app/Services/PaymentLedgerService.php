@@ -61,7 +61,7 @@ class PaymentLedgerService
         $balance = (float) $rental->calculateOutstandingBalance();
 
         // Resolve Status matching RCC logic
-        if ($hasOverdue || ($daysUntilDue !== null && $daysUntilDue < 0)) {
+        if ($hasOverdue || ($daysUntilDue !== null && $daysUntilDue < 0) || $rental->payment_status === 'overdue' || ($balance > 0 && $rental->end_date && $rental->end_date->isPast())) {
             $paymentStatus = 'overdue';
         } elseif ($partialBill && $balance > 0) {
             $paymentStatus = 'partial';

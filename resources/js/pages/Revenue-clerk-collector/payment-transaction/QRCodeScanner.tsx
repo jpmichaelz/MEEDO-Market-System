@@ -257,7 +257,7 @@ function QRCodeScanner({ vendors = [] }: QRCodeScannerProps) {
                             );
                         }
                     }
-                } else if (res.status === 404) {
+                } else if (res.status === 404 || res.status === 422) {
                     isProcessingRef.current = false;
                     const errData = await res.json().catch(() => ({}));
                     setScannedVendor(null);
@@ -269,14 +269,16 @@ function QRCodeScanner({ vendors = [] }: QRCodeScannerProps) {
                         errData.message ||
                         `Vendor '${vendorIdentifier}' was not found in the database records. Please scan a valid registered vendor pass.`;
                     setError(errorMsg);
-                    toast.error(errorMsg, { id: 'vendor-scan-status' });
+                    toast.error(errorMsg, { id: 'vendor-scan-status', duration: 6000 });
                 } else {
                     isProcessingRef.current = false;
+                    const errData = await res.json().catch(() => ({}));
                     setScannedVendor(null);
                     setResolvedVendorName('');
                     setVendorPayments([]);
                     setStatus('idle');
                     const errorMsg =
+                        errData.message ||
                         'Failed to load vendor payment records. Please try scanning again.';
                     setError(errorMsg);
                     toast.error(errorMsg, { id: 'vendor-scan-status' });
@@ -709,7 +711,10 @@ function QRCodeScanner({ vendors = [] }: QRCodeScannerProps) {
                             {/* Manual Stall / Vendor Lookup Fallback Card */}
                             <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-[#11141F] space-y-3">
                                 <div className="flex items-center justify-between">
-                                    <label className="text-xs font-bold text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
+                                    <label
+                                        htmlFor="manual-stall-input"
+                                        className="text-xs font-bold text-gray-800 dark:text-gray-200 flex items-center gap-1.5 cursor-pointer"
+                                    >
                                         <Search className="w-3.5 h-3.5 text-emerald-600" />
                                         <span>Manual Stall Lookup</span>
                                     </label>
@@ -723,6 +728,8 @@ function QRCodeScanner({ vendors = [] }: QRCodeScannerProps) {
                                 >
                                     <div className="relative flex-1">
                                         <Input
+                                            id="manual-stall-input"
+                                            aria-label="Manual Stall Lookup"
                                             type="text"
                                             value={manualQuery}
                                             onChange={(e) => {

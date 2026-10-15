@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Notifications\ApplicationApprovedNotification;
 use App\Notifications\LoiApprovedNotification;
 use App\Notifications\TenancyCreatedRccNotification;
+use App\Notifications\VendorRejectedAlert;
 use App\Observers\Logs\MarketSupervisorLogObserver;
 use App\Services\HttpSmsService;
 use App\Services\NotificationService;
@@ -115,6 +116,12 @@ class UpdateApprovalController extends Controller
                     }
 
                     $vendorUser = $vendorProfile?->user ?? $vendor;
+                    // Dismiss any previous LOI rejection alerts so stale rejection toasts do not linger
+                    $vendorUser->unreadNotifications()
+                        ->where('type', VendorRejectedAlert::class)
+                        ->update(['read_at' => now()]);
+                    app(NotificationService::class)->clearUnreadCountCache($vendorUser);
+
                     app(NotificationService::class)->send(
                         new LoiApprovedNotification($vendorName),
                         $vendorUser

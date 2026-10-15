@@ -25,8 +25,10 @@ class PaymentsHistoryController extends Controller
     public function index(): Response
     {
         $activeRentalConstraint = function ($query): void {
-            $query->where('rental_status', 'active')
-                ->whereDate('end_date', '>=', now()->toDateString());
+            $query->where(function ($q) {
+                $q->whereIn('rental_status', ['active', 'pending'])
+                    ->orWhere('current_balance', '>', 0);
+            });
         };
 
         $vendors = Vendor::query()
@@ -87,8 +89,10 @@ class PaymentsHistoryController extends Controller
     public function vendorStalls(int $vendorId): Response|RedirectResponse
     {
         $activeRentalConstraint = function ($query): void {
-            $query->where('rental_status', 'active')
-                ->whereDate('end_date', '>=', now()->toDateString());
+            $query->where(function ($q) {
+                $q->whereIn('rental_status', ['active', 'pending'])
+                    ->orWhere('current_balance', '>', 0);
+            });
         };
 
         $vendor = Vendor::query()

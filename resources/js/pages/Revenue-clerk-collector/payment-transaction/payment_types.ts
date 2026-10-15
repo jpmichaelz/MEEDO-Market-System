@@ -36,6 +36,7 @@ export interface Payment {
     daysRemaining?: number;
     amount: number;
     amountPaid?: number;
+    paymentAmount?: number | null;
     balance?: number;
     overdueBalance?: number;
     currentMonthBalance?: number;

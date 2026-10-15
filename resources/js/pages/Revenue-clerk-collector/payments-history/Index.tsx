@@ -63,16 +63,26 @@ function PaymentsHistory() {
             const hasMatchingStall = vendor.active_stalls?.some((stall) => {
                 const s = (stall.status || stall.payment_status || '').toLowerCase();
                 if (filters.status === 'overdue') {
-                    return s === 'overdue' || (stall.balance !== undefined && stall.balance > 0 && s === 'overdue');
+                    return (
+                        s === 'overdue' ||
+                        (stall.balance !== undefined && Number(stall.balance) > 0) ||
+                        (stall.current_balance !== undefined && Number(stall.current_balance) > 0) ||
+                        Boolean(stall.bills?.some((b: any) => b.status === 'overdue'))
+                    );
                 }
                 if (filters.status === 'advance') {
                     return s === 'advance' || Boolean(stall.is_advance || stall.isAdvance);
                 }
                 if (filters.status === 'partial') {
-                    return s === 'partial';
+                    return s === 'partial' || Boolean(stall.bills?.some((b: any) => b.status === 'partial'));
                 }
                 if (filters.status === 'completed') {
-                    return s === 'completed';
+                    return (
+                        s === 'completed' ||
+                        ((stall.balance === undefined || Number(stall.balance) <= 0) &&
+                            (stall.current_balance === undefined || Number(stall.current_balance) <= 0) &&
+                            !stall.bills?.some((b: any) => b.status === 'overdue'))
+                    );
                 }
                 return s === filters.status.toLowerCase();
             });

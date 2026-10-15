@@ -151,6 +151,14 @@ export default function Login({
                 />
             </Head>
             <div className="relative flex min-h-svh items-center justify-center overflow-x-hidden px-6 py-10 sm:px-8 sm:py-12">
+                {/* Accessible skip link for keyboard & screen reader navigation */}
+                <a
+                    href="#main-login-form"
+                    className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-slate-900 focus:font-semibold focus:text-xs focus:rounded-md focus:shadow-xl focus:ring-2 focus:ring-blue-600 focus:outline-none"
+                >
+                    Skip to login form
+                </a>
+
                 {/* Modern & Simple Back button */}
                 <div className="absolute top-5 left-5 sm:top-6 sm:left-6 z-30 animate-in fade-in duration-200">
                     <Link
@@ -167,6 +175,7 @@ export default function Login({
                 <LoginProcessing success={isSuccess} />
 
                 <form
+                    id="main-login-form"
                     onSubmit={handleSubmit}
                     className="w-full flex justify-center"
                 >

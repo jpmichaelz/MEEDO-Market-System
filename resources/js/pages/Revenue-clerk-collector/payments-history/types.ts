@@ -60,6 +60,7 @@ export interface ActiveStall {
         } | null;
     };
     payments: StallPayment[];
+    bills?: RentalBillDetail[];
 }
 
 export type PayerRating = 'good' | 'bad' | 'neutral';

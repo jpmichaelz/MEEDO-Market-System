@@ -48,7 +48,7 @@ export const getPaymentStatusRowClasses = (
         case 'overdue':
             return 'bg-rose-50/40 dark:bg-rose-950/15 border-rose-300/80 dark:border-rose-800/60 hover:border-rose-400';
         case 'voided':
-            return 'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 opacity-60';
+            return 'bg-slate-50/70 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800';
         default:
             return 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800/90 hover:border-slate-300 dark:hover:border-slate-700';
     }

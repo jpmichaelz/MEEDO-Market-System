@@ -379,37 +379,35 @@ export function useSvgLoadHandler({
 
             // Wait for SVG to be fully rendered
             setTimeout(() => {
-                // Add click listener to SVG document
+                // Add click & keyboard listeners to SVG document
+                const onStallTrigger = (event: Event, targetEl: Element) => {
+                    const cellElement = targetEl.closest('[data-cell-id]');
+                    if (!cellElement) return;
+                    const rect = cellElement.querySelector('rect');
+                    if (!rect) return;
+                    const svgCellId = cellElement.getAttribute('data-cell-id');
+                    if (!svgCellId) return;
+
+                    onClickHandler(event as any, svgCellId, cellElement);
+                };
+
                 svgDoc.addEventListener('click', async (event: MouseEvent) => {
-                    // Suppress click if user was dragging/panning
                     if (hasDragged) {
                         event.stopPropagation();
                         event.preventDefault();
                         hasDragged = false;
                         return;
                     }
-
                     event.stopPropagation();
+                    onStallTrigger(event, event.target as Element);
+                });
 
-                    // Find the closest element with a data-cell-id
-                    const target = event.target as SVGElement;
-                    const cellElement = target.closest('[data-cell-id]');
-
-                    if (!cellElement) {
-                        return;
+                svgDoc.addEventListener('keydown', (event: KeyboardEvent) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        onStallTrigger(event, event.target as Element);
                     }
-
-                    // Only respond to elements that contain a <rect> (stall shapes)
-                    const rect = cellElement.querySelector('rect');
-                    if (!rect) {
-                        return;
-                    }
-
-                    const svgCellId = cellElement.getAttribute('data-cell-id');
-                    if (!svgCellId) return;
-
-                    // Delegate click handling to the provided handler
-                    onClickHandler(event, svgCellId, cellElement);
                 });
 
                 // Process and cache all clickable stall elements
@@ -429,8 +427,19 @@ export function useSvgLoadHandler({
                     svgElementsRef.current?.set(id, el);
                     (el as HTMLElement).style.cursor = 'pointer';
 
-                    // If this SVG element is linked to a stall, apply styling
                     const stallData = stallMap.get(id);
+                    const stallNum = stallData?.stall_number || id;
+                    const statusText = stallData?.status || 'available';
+
+                    // Accessibility enhancements: keyboard navigation & screen readers
+                    el.setAttribute('role', 'button');
+                    el.setAttribute('tabindex', '0');
+                    el.setAttribute(
+                        'aria-label',
+                        `Stall ${stallNum} (${statusText})`,
+                    );
+
+                    // If this SVG element is linked to a stall, apply styling
                     if (stallData) {
                         const statusImagePath = getStallStatusSvg(
                             stallData.status,
@@ -596,6 +605,17 @@ export function useSvgLoadHandler({
                 (el as HTMLElement).style.cursor = 'pointer';
 
                 const stallData = currentStallMap.get(id);
+                const stallNum = stallData?.stall_number || id;
+                const statusText = stallData?.status || 'available';
+
+                // Accessibility enhancements: keyboard navigation & screen readers
+                el.setAttribute('role', 'button');
+                el.setAttribute('tabindex', '0');
+                el.setAttribute(
+                    'aria-label',
+                    `Stall ${stallNum} (${statusText})`,
+                );
+
                 if (stallData) {
                     const isSelected = isStallInList(
                         stallData,
@@ -634,11 +654,32 @@ export function useSvgLoadHandler({
                 completeSvgProcessing();
             }
 
+            const onKeyDown = (event: KeyboardEvent) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    const target = event.target as SVGElement;
+                    const cellElement = target.closest('[data-cell-id]');
+                    if (!cellElement) return;
+                    const rect = cellElement.querySelector('rect');
+                    if (!rect) return;
+                    const svgCellId = cellElement.getAttribute('data-cell-id');
+                    if (!svgCellId) return;
+
+                    event.preventDefault();
+                    event.stopPropagation();
+                    const fakeMouseEvent = new MouseEvent('click', {
+                        bubbles: true,
+                        cancelable: true,
+                    });
+                    onClickHandlerRef.current(fakeMouseEvent, svgCellId, cellElement);
+                }
+            };
+
             svgEl.addEventListener('pointerdown', onPointerDown, { passive: true });
             svgEl.addEventListener('pointermove', onPointerMove, { passive: true });
             svgEl.addEventListener('mousemove', onMouseMove, { passive: true });
             svgEl.addEventListener('mouseleave', onMouseLeave, { passive: true });
             svgEl.addEventListener('click', onClick);
+            svgEl.addEventListener('keydown', onKeyDown);
 
             return () => {
                 svgEl.removeEventListener('pointerdown', onPointerDown);
@@ -646,6 +687,7 @@ export function useSvgLoadHandler({
                 svgEl.removeEventListener('mousemove', onMouseMove);
                 svgEl.removeEventListener('mouseleave', onMouseLeave);
                 svgEl.removeEventListener('click', onClick);
+                svgEl.removeEventListener('keydown', onKeyDown);
             };
         },
         [

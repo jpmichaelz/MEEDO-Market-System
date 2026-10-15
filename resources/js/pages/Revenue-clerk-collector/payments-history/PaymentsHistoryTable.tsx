@@ -1,7 +1,3 @@
-import { router } from '@inertiajs/react';
-import type { ColumnDef } from '@tanstack/react-table';
-import { Eye, Phone, Store } from 'lucide-react';
-import { useMemo } from 'react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/ui/data-table';
@@ -17,6 +13,10 @@ import {
     payerRowBg,
     ratingConfig,
 } from '@/consts/color';
+import { router } from '@inertiajs/react';
+import type { ColumnDef } from '@tanstack/react-table';
+import { Eye, Phone, Store } from 'lucide-react';
+import { useMemo } from 'react';
 import { PaymentsHistoryTableMobileCards } from './PaymentsHistoryTableMobileCards';
 import type { VendorPaymentRow } from './types';
 
@@ -213,6 +213,9 @@ export default function PaymentsHistoryTable({
             meta: { className: cellClass },
             cell: ({ row }) => {
                 const vendor = row.original;
+                const vendorFullName =
+                    `${vendor.first_name} ${vendor.last_name}`.trim() ||
+                    'Vendor';
                 return (
                     <TooltipProvider>
                         <div className="flex items-center justify-center">
@@ -225,8 +228,13 @@ export default function PaymentsHistoryTable({
                                         onClick={() =>
                                             handleViewVendorStalls(vendor)
                                         }
+                                        aria-label={`View payment ledger for ${vendorFullName}`}
                                     >
                                         <Eye className="h-4 w-4" />
+                                        <span className="sr-only">
+                                            View payment ledger for{' '}
+                                            {vendorFullName}
+                                        </span>
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent side="top">

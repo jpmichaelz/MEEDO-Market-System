@@ -10,8 +10,10 @@ import {
     CreditCard,
     Download,
     Eye,
+    FileSpreadsheet,
     FileText,
     Layers,
+    LayoutList,
     MapPin,
     Printer,
     Receipt,
@@ -26,6 +28,9 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
+
+import MarketRentalLedgerSheet from '@/components/Print/MarketRentalLedgerSheet';
+import { printMarketRentalLedgerElement } from '@/utils/printMarketRentalLedger';
 
 import type { StatusOption } from '@/components/Filters/StatusFilter';
 import StatusFilter from '@/components/Filters/StatusFilter';
@@ -153,6 +158,9 @@ function LedgerPage() {
         useState<StallPaymentDetailed | null>(null);
     const [paymentToVoid, setPaymentToVoid] =
         useState<StallPaymentDetailed | null>(null);
+
+    // View mode: interactive modern view vs official physical government ledger
+    const [viewMode, setViewMode] = useState<'timeline' | 'ledger'>('timeline');
 
     // In-memory filter states
     const [searchQuery, setSearchQuery] = useState('');
@@ -557,7 +565,12 @@ function LedgerPage() {
     const [isDownloadingImage, setIsDownloadingImage] = useState(false);
 
     const handlePrint = () => {
-        window.print();
+        const ledgerEl = document.getElementById('market-rental-ledger-sheet');
+        if (ledgerEl) {
+            printMarketRentalLedgerElement(ledgerEl);
+        } else {
+            window.print();
+        }
     };
 
     const handlePrintOR = () => {
@@ -701,6 +714,38 @@ function LedgerPage() {
                         </Link>
 
                         <div className="flex items-center gap-2">
+                            {/* Layout Switcher (Interactive vs Manual Ledger Layout) */}
+                            <div className="flex items-center p-0.5 bg-slate-100 dark:bg-slate-800/90 rounded-xl border border-slate-200/80 dark:border-slate-700/80">
+                                <button
+                                    type="button"
+                                    onClick={() => setViewMode('timeline')}
+                                    className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                                        viewMode === 'timeline'
+                                            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                                            : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                                    }`}
+                                    title="Switch to interactive modern view"
+                                >
+                                    <LayoutList className="w-3.5 h-3.5" />
+                                    <span className="hidden sm:inline">Interactive View</span>
+                                    <span className="sm:hidden">Interactive</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setViewMode('ledger')}
+                                    className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                                        viewMode === 'ledger'
+                                            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                                            : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                                    }`}
+                                    title="Switch to manual official government ledger layout"
+                                >
+                                    <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                    <span className="hidden sm:inline">Manual Ledger Layout</span>
+                                    <span className="sm:hidden">Ledger Layout</span>
+                                </button>
+                            </div>
+
                             <Button
                                 variant="outline"
                                 size="sm"
@@ -709,17 +754,19 @@ function LedgerPage() {
                             >
                                 <Printer className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                                 <span className="hidden xs:inline">
-                                    Print Summary
+                                    Print Ledger
                                 </span>
                                 <span className="xs:hidden">Print</span>
                             </Button>
                         </div>
                     </div>
 
-                    {/* HERO CARD: Unit Profile & Integrated Real-time Status Callout + KPI Strip */}
-                    <div
-                        className={`bg-white dark:bg-slate-900 rounded-2xl border ${heroTheme.cardBorder} ${heroTheme.glowRing} ${heroTheme.shadow} overflow-hidden print:border-none print:shadow-none print:ring-0 transition-all duration-300`}
-                    >
+                    {viewMode === 'timeline' ? (
+                        <>
+                            {/* HERO CARD: Unit Profile & Integrated Real-time Status Callout + KPI Strip */}
+                            <div
+                                className={`bg-white dark:bg-slate-900 rounded-2xl border ${heroTheme.cardBorder} ${heroTheme.glowRing} ${heroTheme.shadow} overflow-hidden print:border-none print:shadow-none print:ring-0 transition-all duration-300`}
+                            >
                         {/* Elegant Top Status Gradient Beam */}
                         <div
                             className={`h-1.5 w-full bg-gradient-to-r ${heroTheme.topGradient} print:hidden`}
@@ -2084,8 +2131,63 @@ function LedgerPage() {
                             </div>
                         </div>
                     </div>
-                </div>
+                        {/* Hidden printable sheet for interactive mode */}
+                        <MarketRentalLedgerSheet
+                            rental={rental}
+                            isPrintOnly={true}
+                            suppressPrint={!!selectedReceiptPayment}
+                            id="market-rental-ledger-sheet"
+                        />
+                    </>
+                ) : (
+                    /* OFFICIAL GOVERNMENT PHYSICAL LEDGER VIEW */
+                    <div className="space-y-3.5 print:space-y-0">
+                        {/* Document Control Header */}
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm print:hidden">
+                            <div className="flex items-center gap-3">
+                                <div className="h-10 w-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/90 dark:border-emerald-800/80 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0 shadow-2xs">
+                                    <FileSpreadsheet className="w-5 h-5" />
+                                </div>
+                                <div>
+                                    <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                                        Market Rental Ledger
+                                        <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                                            Official Form
+                                        </span>
+                                    </h3>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                                        Official landscape municipal accounting document for physical archiving and printing.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                                <Button
+                                    size="sm"
+                                    onClick={handlePrint}
+                                    className="h-8.5 px-3.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-xs flex items-center gap-1.5"
+                                >
+                                    <Printer className="w-3.5 h-3.5" />
+                                    <span>Print Official Ledger</span>
+                                </Button>
+                            </div>
+                        </div>
+
+                        {/* Physical Paper Desk Stage */}
+                        <div className="p-3 sm:p-6 md:p-8 bg-slate-200/70 dark:bg-slate-950 rounded-2xl border border-slate-300/60 dark:border-slate-800 overflow-x-auto print:p-0 print:border-none print:bg-transparent shadow-inner">
+                            <div className="shadow-2xl rounded-xs bg-white print:shadow-none mx-auto min-w-[850px] max-w-[1250px] 2xl:max-w-[1450px] w-full print:min-w-0 print:max-w-none print:w-full min-h-[880px] flex flex-col">
+                                <MarketRentalLedgerSheet
+                                    rental={rental}
+                                    isPrintOnly={false}
+                                    suppressPrint={!!selectedReceiptPayment}
+                                    id="market-rental-ledger-sheet"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                )}
             </div>
+        </div>
 
             {/* Global & Print Isolation Styles */}
             <style>{`

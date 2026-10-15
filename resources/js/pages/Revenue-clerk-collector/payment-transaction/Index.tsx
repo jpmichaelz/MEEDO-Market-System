@@ -1,4 +1,4 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { QrCode, Receipt } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -175,6 +175,7 @@ function PaymentTransactionIndex() {
 
     return (
         <div className="w-full space-y-2 sm:space-y-2.5">
+            <Head title="Payment Transactions" />
             {/* Main unified container – clearly elevated from background with depth */}
             <div className="rounded-xl border border-slate-200/80 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-sm dark:shadow-xl overflow-hidden transition-colors duration-300">
                 {/* Seamless header bar */}

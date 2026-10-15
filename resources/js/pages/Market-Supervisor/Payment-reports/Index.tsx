@@ -54,7 +54,7 @@ export default function PaymentReportsIndex() {
 
     return (
         <>
-            <Head title="Reports & Analytics — MEEDO Market System" />
+            <Head title="Reports & Analytics" />
 
             <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 p-1 sm:p-1.5 md:p-2 pb-20 sm:pb-28 transition-colors duration-300">
                 <div className="mx-auto max-w-[1600px] space-y-2 sm:space-y-2.5 pb-16 sm:pb-24">

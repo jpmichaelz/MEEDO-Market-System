@@ -3,16 +3,12 @@ import {
     BadgeCheck,
     Calendar,
     CheckCircle2,
-    Clock,
     ExternalLink,
     FileText,
-    Mail,
-    MapPin,
     Phone,
     ShieldAlert,
     ShieldCheck,
     Store,
-    User,
     ZoomIn,
 } from 'lucide-react';
 import React, { useMemo } from 'react';
@@ -58,8 +54,14 @@ export const ConfirmApprovalDialog: React.FC<ConfirmApprovalDialogProps> = ({
         if (!vendor) return 'Vendor';
         return (
             [
-                vendor.vendor_first_name ?? vendor.vendor?.first_name ?? vendor.first_name ?? '',
-                vendor.vendor_last_name ?? vendor.vendor?.last_name ?? vendor.last_name ?? '',
+                vendor.vendor_first_name ??
+                    vendor.vendor?.first_name ??
+                    vendor.first_name ??
+                    '',
+                vendor.vendor_last_name ??
+                    vendor.vendor?.last_name ??
+                    vendor.last_name ??
+                    '',
             ]
                 .filter(Boolean)
                 .join(' ')
@@ -81,21 +83,27 @@ export const ConfirmApprovalDialog: React.FC<ConfirmApprovalDialogProps> = ({
     if (!vendor) return null;
 
     const email = vendor.email || vendor.vendor?.email || '—';
-    const contact = vendor.contact_number || vendor.vendor?.contact_number || '—';
+    const contact =
+        vendor.contact_number || vendor.vendor?.contact_number || '—';
     const stallNumber =
         vendor.stall_number || vendor.vendor?.stall_number || null;
-    const establishment =
-        vendor.establishment || 'Public Market';
-    const vendorId = vendor.user_id ?? vendor.vendor_id ?? (vendor.vendor as any)?.vendor_id;
-    const loi = vendor.letter_of_intent ?? vendor.vendor?.letter_of_intent ?? (vendor as any)?.letterOfIntent;
+    const establishment = vendor.establishment || 'Public Market';
+    const vendorId =
+        vendor.user_id ?? vendor.vendor_id ?? (vendor.vendor as any)?.vendor_id;
+    const loi =
+        vendor.letter_of_intent ??
+        vendor.vendor?.letter_of_intent ??
+        (vendor as any)?.letterOfIntent;
     const rawLoiPath = loi?.file_path;
-    const streamLoiUrl = vendorId && loi ? `/staff/vendors/${vendorId}/loi-file` : null;
-    const loiUrl = (loi as any)?.file_url
-        ?? streamLoiUrl
-        ?? (rawLoiPath
-            ? (rawLoiPath.startsWith('http') || rawLoiPath.startsWith('/')
+    const streamLoiUrl =
+        vendorId && loi ? `/staff/vendors/${vendorId}/loi-file` : null;
+    const loiUrl =
+        (loi as any)?.file_url ??
+        streamLoiUrl ??
+        (rawLoiPath
+            ? rawLoiPath.startsWith('http') || rawLoiPath.startsWith('/')
                 ? rawLoiPath
-                : `/storage/${rawLoiPath}`)
+                : `/storage/${rawLoiPath}`
             : null);
     const loiUploadDate = loi?.created_at
         ? new Date(loi.created_at).toLocaleDateString('en-US', {
@@ -173,7 +181,9 @@ export const ConfirmApprovalDialog: React.FC<ConfirmApprovalDialogProps> = ({
                         </div>
 
                         <div className="hidden xs:flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs font-semibold text-white shrink-0">
-                            <span>ID: #{String(vendor.user_id).padStart(4, '0')}</span>
+                            <span>
+                                ID: #{String(vendor.user_id).padStart(4, '0')}
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -281,11 +291,16 @@ export const ConfirmApprovalDialog: React.FC<ConfirmApprovalDialogProps> = ({
                                 <div className="text-[11px] sm:text-xs">
                                     {isApproving ? (
                                         <span>
-                                            Approving grants <strong>{vendorName}</strong> verified vendor status and activates portal privileges.
+                                            Approving grants{' '}
+                                            <strong>{vendorName}</strong>{' '}
+                                            verified vendor status and activates
+                                            portal privileges.
                                         </span>
                                     ) : (
                                         <span>
-                                            Revoking approval will suspend <strong>{vendorName}</strong>'s access until reviewed again.
+                                            Revoking approval will suspend{' '}
+                                            <strong>{vendorName}</strong>'s
+                                            access until reviewed again.
                                         </span>
                                     )}
                                 </div>
@@ -329,10 +344,16 @@ export const ConfirmApprovalDialog: React.FC<ConfirmApprovalDialogProps> = ({
                                                 className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
                                                 onError={(e) => {
                                                     if (vendorId) {
-                                                        const target = e.currentTarget;
+                                                        const target =
+                                                            e.currentTarget;
                                                         const fallback = `/staff/vendors/${vendorId}/loi-file`;
-                                                        if (!target.src.includes('/staff/vendors/')) {
-                                                            target.src = fallback;
+                                                        if (
+                                                            !target.src.includes(
+                                                                '/staff/vendors/',
+                                                            )
+                                                        ) {
+                                                            target.src =
+                                                                fallback;
                                                         }
                                                     }
                                                 }}
@@ -369,7 +390,8 @@ export const ConfirmApprovalDialog: React.FC<ConfirmApprovalDialogProps> = ({
                                             No Letter of Intent Uploaded
                                         </p>
                                         <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 max-w-[220px] mx-auto">
-                                            This vendor has not attached an LOI document to their profile yet.
+                                            This vendor has not attached an LOI
+                                            document to their profile yet.
                                         </p>
                                     </div>
                                 )}
@@ -402,7 +424,11 @@ export const ConfirmApprovalDialog: React.FC<ConfirmApprovalDialogProps> = ({
                         {isSubmitting ? (
                             <>
                                 <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                <span>{isApproving ? 'Approving...' : 'Revoking...'}</span>
+                                <span>
+                                    {isApproving
+                                        ? 'Approving...'
+                                        : 'Revoking...'}
+                                </span>
                             </>
                         ) : isApproving ? (
                             <>

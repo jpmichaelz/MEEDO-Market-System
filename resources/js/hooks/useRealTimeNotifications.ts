@@ -161,11 +161,27 @@ export function useRealTimeNotifications(
 
         if (unseenItems.length === 0) return;
 
+        // If an approval notification is present, drop conflicting stale LOI rejection alerts
+        const hasApproval = unseenItems.some(
+            (item) =>
+                item.type?.includes('approv') ||
+                item.title?.toLowerCase().includes('approv'),
+        );
+        const filteredItems = hasApproval
+            ? unseenItems.filter(
+                  (item) =>
+                      !item.type?.includes('reject') &&
+                      !item.title?.toLowerCase().includes('reject'),
+              )
+            : unseenItems;
+
+        if (filteredItems.length === 0) return;
+
         // Brief delay (600ms) to let dashboard mount smoothly before displaying toasts
         const timer = setTimeout(() => {
             unseenItems.forEach((item) => markToastIdSeen(item.id));
             playNotificationSound();
-            unseenItems.forEach((item) => displayNotificationToast(item));
+            filteredItems.forEach((item) => displayNotificationToast(item));
         }, 600);
 
         return () => clearTimeout(timer);

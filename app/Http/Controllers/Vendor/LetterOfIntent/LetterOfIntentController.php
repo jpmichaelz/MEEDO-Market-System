@@ -7,6 +7,7 @@ use App\Http\Requests\VendorRequest\StoreLoiUploadImageRequest;
 use App\Models\LetterOfIntent;
 use App\Models\User;
 use App\Notifications\LoiSubmittedNotification;
+use App\Notifications\VendorRejectedAlert;
 use App\Services\NotificationService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -111,6 +112,12 @@ class LetterOfIntentController extends Controller
                         'approval_status' => 'pending',
                         'rejection_reason' => null,
                     ]);
+
+                    // Dismiss prior rejection notification so it does not toast again
+                    Auth::user()->unreadNotifications()
+                        ->where('type', VendorRejectedAlert::class)
+                        ->update(['read_at' => now()]);
+                    app(NotificationService::class)->clearUnreadCountCache(Auth::user());
                 }
 
                 // Store with a UUID filename to prevent path-traversal and client-name disclosure

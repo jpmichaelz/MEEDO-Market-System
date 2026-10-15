@@ -89,6 +89,12 @@ function StatusPill({
             bg: 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800',
             label: 'Pending',
         },
+        voided: {
+            dot: 'bg-rose-500 dark:bg-rose-400',
+            text: 'text-rose-700 dark:text-rose-300',
+            bg: 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800',
+            label: 'Voided',
+        },
     }[s] ?? {
         dot: 'bg-amber-500 dark:bg-amber-400',
         text: 'text-amber-700 dark:text-amber-300',
@@ -222,22 +228,29 @@ export default function ViewModal({
         .map((n) => n[0].toUpperCase())
         .join('');
 
-    const status = payment?.status ?? 'pending';
+    const isVoided = Boolean(payment?.isVoided || payment?.status === 'voided');
+    const status = isVoided ? 'voided' : (payment?.status ?? 'pending');
     const totalAmount = payment?.amount ?? 0;
     const balance = payment?.balance ?? 0;
     const overdueBalance = payment?.overdueBalance ?? 0;
     const amountPaid = payment?.amountPaid ?? 0;
 
     const rawPaidPercentage =
-        totalAmount > 0 ? Math.min(100, (amountPaid / totalAmount) * 100) : -1;
+        isVoided
+            ? 0
+            : totalAmount > 0
+              ? Math.min(100, (amountPaid / totalAmount) * 100)
+              : -1;
     const paidPercentage =
-        rawPaidPercentage < 0
-            ? balance === 0
-                ? 100
-                : 0
-            : balance > 0
-              ? Math.min(99, Math.floor(rawPaidPercentage))
-              : Math.round(rawPaidPercentage);
+        isVoided
+            ? 0
+            : rawPaidPercentage < 0
+              ? balance === 0
+                  ? 100
+                  : 0
+              : balance > 0
+                ? Math.min(99, Math.floor(rawPaidPercentage))
+                : Math.round(rawPaidPercentage);
 
     const resetOnClose = (open: boolean) => {
         if (!open) {
@@ -248,11 +261,13 @@ export default function ViewModal({
 
     const statusCardClass = payment?.isPendingSecurityDeposit
         ? 'bg-amber-50/90 border-amber-300 dark:bg-amber-950/30 dark:border-amber-800/80'
-        : status === 'completed'
-          ? 'bg-emerald-50/80 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-900/60'
-          : status === 'overdue'
-            ? 'bg-red-50/80 border-red-200 dark:bg-red-950/20 dark:border-red-900/60'
-            : 'bg-amber-50/80 border-amber-200 dark:bg-amber-950/20 dark:border-amber-900/60';
+        : isVoided
+          ? 'bg-rose-50/80 border-rose-200 dark:bg-rose-950/20 dark:border-rose-900/60'
+          : status === 'completed'
+            ? 'bg-emerald-50/80 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-900/60'
+            : status === 'overdue'
+              ? 'bg-red-50/80 border-red-200 dark:bg-red-950/20 dark:border-red-900/60'
+              : 'bg-amber-50/80 border-amber-200 dark:bg-amber-950/20 dark:border-amber-900/60';
 
     const statusIconClass = payment?.isPendingSecurityDeposit
         ? 'text-amber-600 dark:text-amber-400'
@@ -385,14 +400,29 @@ export default function ViewModal({
                                 </div>
                             )}
 
+                            {isVoided && (
+                                <div className="flex items-center gap-2 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-rose-800 dark:text-rose-200 text-xs">
+                                    <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0" />
+                                    <span>This payment record has been voided. All collected amounts are cancelled and reversed.</span>
+                                </div>
+                            )}
+
                             {/* Financial Hero Summary Card */}
                             <div className="bg-white dark:bg-[#11141F] rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-3">
                                 <div className="flex items-center justify-between">
                                     <span className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wide">
                                         Payment Summary
                                     </span>
-                                    <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                                        {paidPercentage}% Paid
+                                    <span
+                                        className={`text-xs font-semibold ${
+                                            isVoided
+                                                ? 'text-rose-600 dark:text-rose-400'
+                                                : 'text-emerald-600 dark:text-emerald-400'
+                                        }`}
+                                    >
+                                        {isVoided
+                                            ? 'Voided (0% Effective)'
+                                            : `${paidPercentage}% Paid`}
                                     </span>
                                 </div>
 
@@ -409,7 +439,7 @@ export default function ViewModal({
                                         <p className="text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-wide font-medium">
                                             Amount Paid
                                         </p>
-                                        <p className="text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                                        <p className={`text-sm sm:text-base font-bold mt-0.5 ${isVoided ? 'text-slate-400 line-through' : 'text-emerald-600 dark:text-emerald-400'}`}>
                                             {formatCurrency(amountPaid, 'PHP')}
                                         </p>
                                     </div>
@@ -419,9 +449,11 @@ export default function ViewModal({
                                         </p>
                                         <p
                                             className={`text-sm sm:text-base font-bold mt-0.5 ${
-                                                balance > 0
-                                                    ? 'text-amber-600 dark:text-amber-400'
-                                                    : 'text-slate-400'
+                                                isVoided
+                                                    ? 'text-slate-400'
+                                                    : balance > 0
+                                                      ? 'text-amber-600 dark:text-amber-400'
+                                                      : 'text-slate-400'
                                             }`}
                                         >
                                             {formatCurrency(balance, 'PHP')}
@@ -432,7 +464,11 @@ export default function ViewModal({
                                 {/* Visual Progress Bar */}
                                 <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
                                     <div
-                                        className="bg-emerald-500 h-full transition-all duration-500 rounded-full"
+                                        className={`h-full transition-all duration-500 rounded-full ${
+                                            isVoided
+                                                ? 'bg-rose-500/70'
+                                                : 'bg-emerald-500'
+                                        }`}
                                         style={{ width: `${paidPercentage}%` }}
                                     />
                                 </div>
