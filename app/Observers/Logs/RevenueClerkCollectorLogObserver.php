@@ -46,7 +46,7 @@ class RevenueClerkCollectorLogObserver
     ): ActivityLog {
         $stallNumber = $stallRental->stall?->stall_number ?? 'Unknown';
         $vendorName = self::vendorName($stallRental->vendor);
-        $cleanOrNumber = ! empty($payment->or_number) ? preg_replace('/-VOID$/', '', $payment->or_number) : 'N/A';
+        $cleanOrNumber = ! empty($payment->or_number) ? preg_replace('/-VOID.*$/', '', $payment->or_number) : 'N/A';
         $formattedAmount = number_format((float) $payment->amount, 2);
         $voider = $voidedBy ?? auth()->user();
         $voiderName = $voider?->username ?? 'Unknown';

@@ -54,9 +54,8 @@ export const ConfirmApprovalDialog: React.FC<ConfirmApprovalDialogProps> = ({
         }
     }, [open]);
 
-    if (!vendor) return null;
-
     const vendorName = useMemo(() => {
+        if (!vendor) return 'Vendor';
         return (
             [
                 vendor.vendor_first_name ?? vendor.vendor?.first_name ?? vendor.first_name ?? '',
@@ -69,13 +68,17 @@ export const ConfirmApprovalDialog: React.FC<ConfirmApprovalDialogProps> = ({
     }, [vendor]);
 
     const initials = useMemo(() => {
-        return vendorName
-            .split(' ')
-            .filter(Boolean)
-            .slice(0, 2)
-            .map((n) => n[0].toUpperCase())
-            .join('') || 'V';
+        return (
+            vendorName
+                .split(' ')
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((n) => n[0].toUpperCase())
+                .join('') || 'V'
+        );
     }, [vendorName]);
+
+    if (!vendor) return null;
 
     const email = vendor.email || vendor.vendor?.email || '—';
     const contact = vendor.contact_number || vendor.vendor?.contact_number || '—';

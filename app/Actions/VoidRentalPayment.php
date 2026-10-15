@@ -27,9 +27,20 @@ class VoidRentalPayment
             }
 
             $originalOrNumber = $payment->or_number;
-            $voidedOrNumber = ! empty($originalOrNumber) && ! str_ends_with($originalOrNumber, '-VOID')
+            $baseVoidedOrNumber = ! empty($originalOrNumber) && ! str_ends_with($originalOrNumber, '-VOID')
                 ? "{$originalOrNumber}-VOID"
                 : $originalOrNumber;
+
+            $voidedOrNumber = $baseVoidedOrNumber;
+            if (! empty($voidedOrNumber)) {
+                $collision = RentalPayment::where('or_number', $voidedOrNumber)
+                    ->where('payment_id', '!=', $payment->payment_id)
+                    ->exists();
+
+                if ($collision) {
+                    $voidedOrNumber = "{$baseVoidedOrNumber}-{$payment->payment_id}";
+                }
+            }
 
             // Mark payment as voided and free the active OR number
             $payment->update([

@@ -749,7 +749,7 @@ export default function ViewModal({
                                 </Button>
                             ) : null}
 
-                            {payment?.paymentId && payment?.status !== 'pending' && (
+                            {payment?.paymentId && payment?.status !== 'pending' && !payment?.isVoided && payment?.status !== 'voided' && (
                                 <Button
                                     variant="outline"
                                     size="sm"

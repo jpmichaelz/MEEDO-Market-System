@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { AlertTriangle, Loader2, X } from 'lucide-react';
 import { useState } from 'react';
+import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -62,8 +63,15 @@ export default function VoidPaymentModal({
             },
             preserveScroll: true,
             preserveState: true,
-            onSuccess: () => {
+            onSuccess: (page) => {
                 setIsSubmitting(false);
+                const flashError = (page?.props as any)?.flash?.error;
+                if (flashError) {
+                    setErrorMessage(flashError);
+                    toast.error(flashError);
+                    return;
+                }
+                toast.success('Payment has been successfully voided and reversed.');
                 setVoidReason('');
                 setErrorMessage(null);
                 onClose();
@@ -77,6 +85,7 @@ export default function VoidPaymentModal({
                     errors.message ||
                     'Failed to void payment. Please check the reason and try again.';
                 setErrorMessage(msg);
+                toast.error(msg);
             },
         });
     };

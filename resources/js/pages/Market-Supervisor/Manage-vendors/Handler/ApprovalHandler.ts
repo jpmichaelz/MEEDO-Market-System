@@ -45,6 +45,7 @@ export class ApprovalHandler {
             const response = await axios.patch(
                 `/market-supervisor/vendors/${vendorData.user_id}/approve`,
                 {
+                    approval_status: 'approved',
                     loi_id: vendorData.vendor.letter_of_intent.loi_id,
                 },
             );
@@ -54,9 +55,12 @@ export class ApprovalHandler {
                 onSuccess?.();
                 router.reload({ only: ['navigationBadges'] });
             }
-        } catch (error) {
+        } catch (error: any) {
             console.error('Approval error:', error);
-            toast.error('Failed to approve document. Please try again.');
+            const msg =
+                error?.response?.data?.message ||
+                'Failed to approve document. Please try again.';
+            toast.error(msg);
         } finally {
             onProcessingChange(false);
         }

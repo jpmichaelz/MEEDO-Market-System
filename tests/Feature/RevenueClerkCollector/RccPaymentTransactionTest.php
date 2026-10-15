@@ -323,6 +323,42 @@ test('void payment requires reason and appends -VOID to or_number', function () 
     expect($payment->or_number)->toBe('OR-TO-VOID-999-VOID');
 });
 
+test('void payment avoids unique collision when voided OR already exists', function () {
+    $firstPayment = RentalPayment::create([
+        'rental_id' => $this->rental->rental_id,
+        'amount' => 1000.00,
+        'or_number' => 'OR-DUPE-COLLISION-VOID',
+        'payment_type' => 'monthly_rental',
+        'payment_date' => now()->toDateString(),
+        'payment_method' => 'cash',
+        'status' => RentalPaymentStatus::VOIDED,
+        'recorded_by' => $this->rcc->user_id,
+    ]);
+
+    $secondPayment = RentalPayment::create([
+        'rental_id' => $this->rental->rental_id,
+        'amount' => 1000.00,
+        'or_number' => 'OR-DUPE-COLLISION',
+        'payment_type' => 'monthly_rental',
+        'payment_date' => now()->toDateString(),
+        'payment_method' => 'cash',
+        'status' => RentalPaymentStatus::COMPLETED,
+        'recorded_by' => $this->rcc->user_id,
+    ]);
+
+    $res = $this->actingAs($this->rcc)
+        ->delete(route('rcc.payments.void', $secondPayment->payment_id), [
+            'void_reason' => 'Testing collision fallback logic',
+        ]);
+
+    $res->assertRedirect();
+    $res->assertSessionHas('success');
+
+    $secondPayment->refresh();
+    expect($secondPayment->status)->toBe(RentalPaymentStatus::VOIDED);
+    expect($secondPayment->or_number)->toBe("OR-DUPE-COLLISION-VOID-{$secondPayment->payment_id}");
+});
+
 test('non-rcc roles get 403 on rcc routes', function () {
     $roles = [
         UserRole::VENDOR,
