@@ -22,7 +22,6 @@ class Vendor extends Model
         'supervisor_id',
         'address',
         'birthdate',
-        'age',
         'sex',
         'residence',
         'civil_status',
@@ -111,5 +110,10 @@ class Vendor extends Model
     public function getIsApprovedAttribute()
     {
         return $this->approval_status === 'approved';
+    }
+
+    public function getAgeAttribute(): ?int
+    {
+        return $this->birthdate ? \Carbon\Carbon::parse($this->birthdate)->age : null;
     }
 }

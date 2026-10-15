@@ -1,4 +1,4 @@
-import { CheckCircle, MinusCircle, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle, Clock, MinusCircle, Sparkles, XCircle } from 'lucide-react';
 import AlphabeticalSortFilter from '@/components/Filters/AlphabeticalSortFilter';
 import SearchBarFilter from '@/components/Filters/SearchBarFilter';
 import StatusFilter from '@/components/Filters/StatusFilter';
@@ -8,6 +8,33 @@ interface PaymentsHistoryFiltersProps {
     filters: VendorPaymentFilters;
     onFilterChange: (key: string, value: string) => void;
 }
+
+const paymentStatusOptions = [
+    {
+        value: 'overdue',
+        label: 'Overdue',
+        icon: <AlertTriangle className="w-4 h-4 text-rose-500" />,
+        color: 'red' as const,
+    },
+    {
+        value: 'partial',
+        label: 'Partial Pay',
+        icon: <Clock className="w-4 h-4 text-amber-500" />,
+        color: 'yellow' as const,
+    },
+    {
+        value: 'advance',
+        label: 'Paid in Advance',
+        icon: <Sparkles className="w-4 h-4 text-indigo-500" />,
+        color: 'indigo' as const,
+    },
+    {
+        value: 'completed',
+        label: 'Fully Paid',
+        icon: <CheckCircle className="w-4 h-4 text-emerald-500" />,
+        color: 'green' as const,
+    },
+];
 
 const payerRatingOptions = [
     {
@@ -45,9 +72,16 @@ export default function PaymentsHistoryFilters({
                 />
                 <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                     <StatusFilter
+                        value={filters.status}
+                        onChange={(value) => onFilterChange('status', value)}
+                        options={paymentStatusOptions}
+                        emptyLabel="Payment Status"
+                        className="cursor-pointer"
+                    />
+                    <StatusFilter
                         value={filters.payerRating}
                         onChange={(value) =>
-                            onFilterChange('payerRating', value)
+                        onFilterChange('payerRating', value)
                         }
                         options={payerRatingOptions}
                         emptyLabel="Payer Rating"

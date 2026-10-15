@@ -69,7 +69,6 @@ class ProfileController extends Controller
                     'contact_number' => $validated['contact_number'] ?? $user->vendor->contact_number,
                     'address' => $validated['address'] ?? $user->vendor->address,
                     'birthdate' => $validated['birthdate'] ?? $user->vendor->birthdate,
-                    'age' => $validated['age'] ?? $user->vendor->age,
                     'sex' => $validated['sex'] ?? $user->vendor->sex,
                     'residence' => $validated['residence'] ?? $user->vendor->residence,
                     'civil_status' => $validated['civil_status'] ?? $user->vendor->civil_status,

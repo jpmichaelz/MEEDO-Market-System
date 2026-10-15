@@ -13,6 +13,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 interface DashboardStats {
     vendors: number;
+    total?: number;
     occupied: number;
     available: number;
     revenue: number;
@@ -70,12 +71,14 @@ function HeadDashboard({ stats }: HeadDashboardProps) {
                                 <div className="lg:col-span-2">
                                     <SystemOverview
                                         revenue={stats.revenue}
+                                        total={stats.total}
                                         occupied={stats.occupied}
                                         available={stats.available}
                                     />
                                 </div>
                                 <div>
                                     <StallUtilization
+                                        total={stats.total}
                                         occupied={stats.occupied}
                                         available={stats.available}
                                     />

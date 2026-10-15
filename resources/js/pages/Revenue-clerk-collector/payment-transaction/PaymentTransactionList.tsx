@@ -77,7 +77,7 @@ function PaymentTypeBadge({ payment }: { payment: Payment }) {
             </span>
         );
     }
-    if (payment.status === 'partial') {
+    if (payment.status === 'partial' && (payment.balance === undefined || payment.balance > 0)) {
         return (
             <span className="inline-flex items-center gap-1.5 px-2 xl:px-2.5 py-0.5 xl:py-1 rounded-md text-[10.5px] xl:text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300">
                 <span className="w-1.5 h-1.5 xl:w-2 xl:h-2 rounded-full bg-amber-500 shrink-0" />
@@ -251,7 +251,7 @@ export default function PaymentTransactionList({
                                         <p className="text-xs text-gray-600 dark:text-gray-400 truncate">
                                             {payment.status === 'advance' || payment.isAdvance
                                                 ? `Advance paid until ${payment.advanceCoveredUntil || 'Next Cycle'}`
-                                                : payment.status === 'completed'
+                                                : payment.status === 'completed' || (!payment.balance || payment.balance <= 0)
                                                   ? `Settled on ${formatFilipinoDate(payment.paymentDate)}`
                                                   : payment.status === 'partial'
                                                     ? `₱${payment.balance?.toFixed(2)} remaining · Due ${formatFilipinoDate(payment.endDate)}`
@@ -453,7 +453,7 @@ export default function PaymentTransactionList({
                                                                     Voided
                                                                 </span>
                                                             ) : payment.status ===
-                                                              'completed' ? (
+                                                              'completed' || (!payment.balance || payment.balance <= 0) ? (
                                                                 <span className="text-[9.5px] text-emerald-600 font-bold">
                                                                     Settled
                                                                 </span>

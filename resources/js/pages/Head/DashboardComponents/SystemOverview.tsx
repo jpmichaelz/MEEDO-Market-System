@@ -9,17 +9,19 @@ import {
 import { route } from 'ziggy-js';
 
 interface SystemOverviewProps {
+    total?: number;
     revenue: number;
     occupied: number;
     available: number;
 }
 
 export default function SystemOverview({
+    total,
     revenue,
     occupied,
     available,
 }: SystemOverviewProps) {
-    const totalStalls = occupied + available;
+    const totalStalls = total ?? occupied + available;
     const occupancyRate =
         totalStalls > 0 ? Math.round((occupied / totalStalls) * 100) : 0;
 

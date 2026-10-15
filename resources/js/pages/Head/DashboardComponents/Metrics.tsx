@@ -10,6 +10,7 @@ import { route } from 'ziggy-js';
 
 interface DashboardStats {
     vendors: number;
+    total?: number;
     occupied: number;
     available: number;
     revenue: number;
@@ -20,7 +21,7 @@ interface HeadMetricsProps {
 }
 
 export default function Metrics({ stats }: HeadMetricsProps) {
-    const totalStalls = stats.occupied + stats.available;
+    const totalStalls = stats.total ?? stats.occupied + stats.available;
 
     return (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5">

@@ -230,18 +230,20 @@ trait FormatsPaymentRecords
             })->values()->all();
 
             // Resolve Status
-            if ($isAdvance) {
+            if ($hasOverdue) {
+                $paymentStatus = 'overdue';
+            } elseif ($partialBill && $balance > 0) {
+                $paymentStatus = 'partial';
+            } elseif ($balance <= 0) {
+                $paymentStatus = $isAdvance ? 'advance' : 'completed';
+            } elseif ($isAdvance) {
                 $paymentStatus = 'advance';
             } elseif ($isDepositCoveredTenancy) {
                 $paymentStatus = 'completed';
             } elseif ($currentMonthBill && $currentMonthBill->status === 'paid') {
                 $paymentStatus = 'completed';
-            } elseif ($rental->payment_status === 'paid' && $balance <= 0) {
+            } elseif ($rental->payment_status === 'paid') {
                 $paymentStatus = 'completed';
-            } elseif ($hasOverdue) {
-                $paymentStatus = 'overdue';
-            } elseif ($partialBill) {
-                $paymentStatus = 'partial';
             } elseif ($currentMonthBill) {
                 $paymentStatus = match ($currentMonthBill->status) {
                     'paid' => 'completed',

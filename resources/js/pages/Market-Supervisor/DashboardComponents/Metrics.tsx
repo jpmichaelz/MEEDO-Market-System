@@ -5,6 +5,7 @@ import { PesoSign } from '@/components/CurrencyIcon';
 
 interface DashboardStats {
     vendors: number;
+    total?: number;
     occupied: number;
     available: number;
     revenue: number;

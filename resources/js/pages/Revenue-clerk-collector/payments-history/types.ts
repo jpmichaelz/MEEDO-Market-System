@@ -85,6 +85,7 @@ export type VendorPaymentFilters = {
     search: string;
     alphabeticalSort: '' | 'asc' | 'desc';
     payerRating: '' | PayerRating;
+    status: string;
 };
 
 export interface Payment {

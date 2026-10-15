@@ -22,9 +22,14 @@ class DashboardCacheService
 
             return [
                 'vendors' => Vendor::count(),
+                'total' => Stall::count(),
                 'occupied' => (int) ($stallCounts?->occupied_count ?? 0),
                 'available' => (int) ($stallCounts?->available_count ?? 0),
-                'revenue' => (float) RentalPayment::where('status', '!=', RentalPaymentStatus::VOIDED)->sum('amount'),
+                // Rent collected only: security deposits are refundable, not billed revenue.
+                'revenue' => (float) RentalPayment::where('status', '!=', RentalPaymentStatus::VOIDED)
+                    ->whereNull('voided_at')
+                    ->where('payment_type', 'monthly_rental')
+                    ->sum('amount'),
             ];
         });
     }

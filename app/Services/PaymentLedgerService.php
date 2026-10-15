@@ -61,16 +61,18 @@ class PaymentLedgerService
         $balance = (float) $rental->calculateOutstandingBalance();
 
         // Resolve Status matching RCC logic
-        if ($isAdvance) {
+        if ($hasOverdue || ($daysUntilDue !== null && $daysUntilDue < 0)) {
+            $paymentStatus = 'overdue';
+        } elseif ($partialBill && $balance > 0) {
+            $paymentStatus = 'partial';
+        } elseif ($balance <= 0) {
+            $paymentStatus = $isAdvance ? 'advance' : 'completed';
+        } elseif ($isAdvance) {
             $paymentStatus = 'advance';
         } elseif ($currentMonthBill && $currentMonthBill->status === 'paid') {
             $paymentStatus = 'completed';
-        } elseif ($rental->payment_status === 'paid' || $balance <= 0) {
+        } elseif ($rental->payment_status === 'paid') {
             $paymentStatus = 'completed';
-        } elseif ($hasOverdue || ($daysUntilDue !== null && $daysUntilDue < 0)) {
-            $paymentStatus = 'overdue';
-        } elseif ($partialBill) {
-            $paymentStatus = 'partial';
         } elseif ($isDueSoon) {
             $paymentStatus = 'due_soon';
         } elseif ($earliestUnpaidBill && $daysUntilDue !== null && $daysUntilDue > 10) {

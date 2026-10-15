@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
         {{-- Inline script to apply theme preference, defaulting to light --}}
-        <script>
+        <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
             (function() {
                 const storedAppearance = localStorage.getItem('appearance');
                 const appearance = storedAppearance || '{{ $appearance ?? "light" }}';
@@ -26,7 +26,7 @@
         </script>
 
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
-        <style>
+        <style nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
             html {
                 background-color: #F4F7FE;
             }
@@ -60,7 +60,7 @@
         @viteReactRefresh
         @vite(['resources/js/app.tsx'])
         @inertiaHead
-        @routes
+        @routes(nonce: \Illuminate\Support\Facades\Vite::cspNonce())
     </head>
     <body class="font-sans antialiased">
         @inertia

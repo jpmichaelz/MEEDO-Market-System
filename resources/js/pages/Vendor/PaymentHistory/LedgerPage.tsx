@@ -175,11 +175,17 @@ function LedgerPage() {
         const paymentItems: CentralizedLedgerItem[] = (
             rental.payments || []
         ).map((p) => {
-            const hasAdvanceNotes = Boolean(
-                p.notes?.toLowerCase().includes('covers:') ||
-                p.notes?.toLowerCase().includes('advance'),
-            );
+            const isVoided = p.payment_status === 'voided';
             const isDeposit = p.payment_type === 'security_deposit';
+            const isAdvance = !isVoided && !isDeposit && Boolean(
+                p.payment_type === 'advance_payment' ||
+                p.payment_status === 'advance' ||
+                p.allocations?.some((a) => a.allocation_status === 'advance' || (a.billing_period_label && a.billing_period_label.toLowerCase().includes('advance')))
+            );
+            const isPartial = !isVoided && !isDeposit && !isAdvance && Boolean(
+                p.payment_status === 'partial' ||
+                p.allocations?.some((a) => a.allocation_status === 'partial')
+            );
             const orLabel = p.or_number
                 ? `OR #${p.or_number}`
                 : p.payment_tracking_number || `#${p.id}`;
@@ -201,10 +207,14 @@ function LedgerPage() {
                     ? p.payment_method.toUpperCase()
                     : 'CASH',
                 amount: p.amount,
-                status: hasAdvanceNotes
-                    ? 'advance'
-                    : p.payment_status || 'completed',
-                isAdvance: hasAdvanceNotes,
+                status: isVoided
+                    ? 'voided'
+                    : isAdvance
+                      ? 'advance'
+                      : isPartial
+                        ? 'partial'
+                        : p.payment_status || 'completed',
+                isAdvance,
                 notes:
                     p.notes ||
                     (isDeposit

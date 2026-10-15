@@ -228,12 +228,16 @@ export default function ViewModal({
     const overdueBalance = payment?.overdueBalance ?? 0;
     const amountPaid = payment?.amountPaid ?? 0;
 
+    const rawPaidPercentage =
+        totalAmount > 0 ? Math.min(100, (amountPaid / totalAmount) * 100) : -1;
     const paidPercentage =
-        totalAmount > 0
-            ? Math.min(100, Math.round((amountPaid / totalAmount) * 100))
-            : balance === 0
-              ? 100
-              : 0;
+        rawPaidPercentage < 0
+            ? balance === 0
+                ? 100
+                : 0
+            : balance > 0
+              ? Math.min(99, Math.floor(rawPaidPercentage))
+              : Math.round(rawPaidPercentage);
 
     const resetOnClose = (open: boolean) => {
         if (!open) {

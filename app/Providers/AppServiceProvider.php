@@ -20,6 +20,10 @@ use App\Observers\StallObserver;
 use App\Observers\StallRentalObserver;
 use App\Observers\VendorObserver;
 use App\Services\ActivityLogCleanupService;
+use App\Services\ActivityLogger;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Support\Facades\Event;
 use Carbon\CarbonImmutable;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\Date;
@@ -45,6 +49,21 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->registerObservers();
         $this->scheduleActivityLogCleanup();
+
+        Event::listen(Failed::class, function (Failed $event) {
+            $attempted = (string) ($event->credentials['username'] ?? $event->credentials['email'] ?? 'unknown');
+            ActivityLogger::log(
+                action: 'login_failed',
+                description: 'Failed login attempt for "'.mb_substr($attempted, 0, 100).'" from IP '.request()->ip(),
+                user: $event->user instanceof \App\Models\User ? $event->user : null,
+            );
+        });
+
+        Event::listen(Logout::class, function (Logout $event) {
+            if ($event->user instanceof \App\Models\User) {
+                ActivityLogger::logout($event->user);
+            }
+        });
 
         DatabaseNotification::creating(function ($notification) {
             if (isset($notification->data['origin_role'])) {

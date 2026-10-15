@@ -67,15 +67,7 @@ class ActivityLog extends Model
                     ->orWhere('action', 'login')  // Also show login actions
                     ->orWhere('action', 'logout'); // Also show logout actions
             }),
-            UserRole::REVENUE_CLERK_COLLECTOR => $query->where(function ($q) {
-                // Revenue clerks can see financial logs and their own actions
-                $q->where('subject_type', 'like', '%Payment%')
-                    ->orWhere('subject_type', 'like', '%Revenue%')
-                    ->orWhere('subject_type', 'like', '%Billing%')
-                    ->orWhere('action', 'login')
-                    ->orWhere('action', 'logout')
-                    ->orWhere('user_id', auth()->user()?->user_id);
-            }),
+            UserRole::REVENUE_CLERK_COLLECTOR => $query->where('user_id', $userId ?? auth()->id()), // RCC sees only own actions
             UserRole::VENDOR => $query->where('user_id', $userId ?? auth()->id()), // Vendors see only their logs
             default => $query->where('user_id', $userId ?? auth()->id()),
         };
@@ -148,6 +140,7 @@ class ActivityLog extends Model
             'delete' => 'red',
             'login' => 'emerald',
             'logout' => 'gray',
+            'login_failed' => 'red',
             default => 'gray',
         };
     }
@@ -163,6 +156,7 @@ class ActivityLog extends Model
             'delete' => 'Deleted',
             'login' => 'Login',
             'logout' => 'Logout',
+            'login_failed' => 'Failed Login',
             default => ucfirst($this->action),
         };
     }

@@ -47,8 +47,10 @@ class ActivityLogController extends Controller
         $logs = $this->getRecentLogs($userRole);
         $filters = $this->getFilterOptions($userRole);
 
-        // Fetch soft-deleted (archived) vendors with preserved relations
-        $archivedVendors = User::onlyTrashed()
+        // Archived vendor contact details are only for roles that can manage archives
+        $canViewArchivedVendors = in_array($userRole, [UserRole::HEAD, UserRole::SUPERVISOR]);
+
+        $archivedVendors = ! $canViewArchivedVendors ? collect() : User::onlyTrashed()
             ->with([
                 'vendor' => fn ($q) => $q->withTrashed()->with([
                     'stallRentals' => fn ($sq) => $sq->withTrashed()->with('stall.establishment'),
@@ -256,9 +258,13 @@ class ActivityLogController extends Controller
      */
     private function clearActivityLogCaches(): void
     {
+        $userIds = User::pluck('user_id');
+
         foreach (UserRole::cases() as $role) {
-            Cache::forget("activity_logs_latest_50_{$role->value}");
-            Cache::forget("activity_log_filter_options_{$role->value}");
+            foreach ($userIds as $id) {
+                Cache::forget("activity_logs_latest_50_{$role->value}_u{$id}");
+                Cache::forget("activity_log_filter_options_{$role->value}_u{$id}");
+            }
         }
     }
 
@@ -303,7 +309,7 @@ class ActivityLogController extends Controller
      */
     private function getFilterOptions(UserRole $userRole): array
     {
-        $cacheKey = 'activity_log_filter_options_'.$userRole->value;
+        $cacheKey = 'activity_log_filter_options_'.$userRole->value.'_u'.auth()->id();
 
         return Cache::remember($cacheKey, 300, function () use ($userRole) {
             $baseQuery = ActivityLog::forUserRole($userRole);
@@ -335,7 +341,7 @@ class ActivityLogController extends Controller
             // Get available users (limited based on role)
             $usersQuery = User::query();
 
-            if ($userRole === UserRole::VENDOR) {
+            if (! in_array($userRole, [UserRole::HEAD, UserRole::SUPERVISOR])) {
                 $usersQuery->where('user_id', auth()->id());
             }
 
@@ -367,7 +373,7 @@ class ActivityLogController extends Controller
      */
     protected function getRecentLogs(UserRole $userRole)
     {
-        $cacheKey = "activity_logs_latest_50_{$userRole->value}";
+        $cacheKey = "activity_logs_latest_50_{$userRole->value}_u".auth()->id();
 
         return Cache::remember($cacheKey, 60, function () use ($userRole) {
             return ActivityLog::select([

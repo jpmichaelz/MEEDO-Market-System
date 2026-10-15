@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Vite;
 use Symfony\Component\HttpFoundation\Response;
 
 class AddSecurityHeaders
@@ -27,7 +28,18 @@ class AddSecurityHeaders
             URL::forceScheme('https');
         }
 
+        // CSP is skipped while the Vite dev server runs (HMR needs inline/eval + ws).
+        $applyCsp = ! is_file(public_path('hot'));
+
+        if ($applyCsp) {
+            Vite::useCspNonce();
+        }
+
         $response = $next($request);
+
+        // Do not leak the PHP version/stack
+        header_remove('X-Powered-By');
+        $response->headers->remove('X-Powered-By');
 
         // Prevent clickjacking — only allow framing from same origin
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
@@ -53,18 +65,21 @@ class AddSecurityHeaders
         // Legacy XSS filter — still respected by some older browsers
         $response->headers->set('X-XSS-Protection', '1; mode=block');
 
-        // Content-Security-Policy — only set in production to avoid
-        // breaking Vite HMR/hot-reload in local development
-        if (app()->isProduction()) {
+        // Content-Security-Policy — nonce-based, no 'unsafe-inline' for scripts/style elements
+        if ($applyCsp) {
+            $nonce = Vite::cspNonce();
             $response->headers->set(
                 'Content-Security-Policy',
                 implode('; ', [
                     "default-src 'self'",
-                    "script-src 'self' 'unsafe-inline'",
-                    "style-src 'self' 'unsafe-inline' https://fonts.bunny.net",
+                    "script-src 'self' 'nonce-{$nonce}'",
+                    "style-src 'self' 'nonce-{$nonce}' https://fonts.bunny.net",
+                    // React/Radix/charts set inline style attributes (cannot carry a nonce)
+                    "style-src-attr 'unsafe-inline'",
                     "font-src 'self' data: https://fonts.bunny.net",
                     "img-src 'self' data: blob:",
                     "connect-src 'self'",
+                    "object-src 'none'",
                     "frame-ancestors 'self'",
                     "base-uri 'self'",
                     "form-action 'self'",

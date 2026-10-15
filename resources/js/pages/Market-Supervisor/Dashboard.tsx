@@ -14,6 +14,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 interface DashboardStats {
     vendors: number;
+    total?: number;
     occupied: number;
     available: number;
     revenue: number;
@@ -108,6 +109,7 @@ function SupervisorDashboard({
                         {/* Stall Utilization */}
                         {stats && (
                             <StallUtilization
+                                total={stats.total}
                                 occupied={stats.occupied}
                                 available={stats.available}
                             />

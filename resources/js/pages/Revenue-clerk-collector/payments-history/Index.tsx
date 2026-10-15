@@ -17,17 +17,71 @@ function PaymentsHistory() {
         [page.props.vendors],
     );
 
-    const [filters, setFilters] = useState<VendorPaymentFilters>({
-        search: '',
-        alphabeticalSort: '',
-        payerRating: '',
-    });
+    const getInitialFilters = (): VendorPaymentFilters => {
+        if (typeof window === 'undefined') {
+            return {
+                search: '',
+                alphabeticalSort: '',
+                payerRating: '',
+                status: '',
+            };
+        }
+        const params = new URLSearchParams(window.location.search);
+        return {
+            search: params.get('search') || '',
+            alphabeticalSort: (params.get('alphabeticalSort') as '' | 'asc' | 'desc') || '',
+            payerRating: (params.get('payerRating') as '' | 'good' | 'bad' | 'neutral') || '',
+            status: params.get('status') || '',
+        };
+    };
+
+    const [filters, setFilters] = useState<VendorPaymentFilters>(getInitialFilters);
 
     const updateFilter = (key: string, value: string) => {
-        setFilters((prev) => ({ ...prev, [key]: value }));
+        setFilters((prev) => {
+            const next = { ...prev, [key]: value };
+            if (typeof window !== 'undefined') {
+                const cleanParams = new URLSearchParams();
+                if (next.status && next.status !== 'all') cleanParams.set('status', next.status);
+                if (next.search && next.search.trim() !== '') cleanParams.set('search', next.search.trim());
+                if (next.payerRating) cleanParams.set('payerRating', next.payerRating);
+                if (next.alphabeticalSort) cleanParams.set('alphabeticalSort', next.alphabeticalSort);
+
+                const query = cleanParams.toString();
+                const newUrl = query ? `${window.location.pathname}?${query}` : window.location.pathname;
+                window.history.replaceState(null, '', newUrl);
+            }
+            return next;
+        });
     };
 
     const filteredVendors = initialVendors.filter((vendor) => {
+        if (
+            filters.status &&
+            filters.status !== 'all'
+        ) {
+            const hasMatchingStall = vendor.active_stalls?.some((stall) => {
+                const s = (stall.status || stall.payment_status || '').toLowerCase();
+                if (filters.status === 'overdue') {
+                    return s === 'overdue' || (stall.balance !== undefined && stall.balance > 0 && s === 'overdue');
+                }
+                if (filters.status === 'advance') {
+                    return s === 'advance' || Boolean(stall.is_advance || stall.isAdvance);
+                }
+                if (filters.status === 'partial') {
+                    return s === 'partial';
+                }
+                if (filters.status === 'completed') {
+                    return s === 'completed';
+                }
+                return s === filters.status.toLowerCase();
+            });
+
+            if (!hasMatchingStall) {
+                return false;
+            }
+        }
+
         if (
             filters.payerRating &&
             vendor.payer_rating !== filters.payerRating

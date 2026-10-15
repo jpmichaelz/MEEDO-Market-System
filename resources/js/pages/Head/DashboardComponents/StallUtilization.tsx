@@ -1,15 +1,17 @@
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 
 interface StallUtilizationProps {
+    total?: number;
     occupied: number;
     available: number;
 }
 
 export default function StallUtilization({
+    total: totalStalls,
     occupied,
     available,
 }: StallUtilizationProps) {
-    const total = occupied + available;
+    const total = totalStalls ?? occupied + available;
     const occupiedPercent = total > 0 ? Math.round((occupied / total) * 100) : 0;
 
     const data = [
