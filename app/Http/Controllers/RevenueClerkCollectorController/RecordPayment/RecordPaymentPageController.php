@@ -116,7 +116,9 @@ class RecordPaymentPageController extends Controller
                     })
                     ->orWhereHas('stallRentals', function ($rq) use ($query) {
                         $rq->whereHas('stall', function ($sq) use ($query) {
-                            $sq->where('stall_number', 'like', "%{$query}%");
+                            $sq->where('stall_number', 'like', "%{$query}%")
+                                ->orWhereHas('establishment', fn ($eq) => $eq->where('name', 'like', "%{$query}%"))
+                                ->orWhereHas('section', fn ($seq) => $seq->where('section_name', 'like', "%{$query}%"));
                         });
                     });
             })

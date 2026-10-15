@@ -363,7 +363,22 @@ export function useRecordPaymentHandler({
         setFormData((prev) => ({ ...prev, [field]: value }));
 
         // Clear error or perform reactive check
-        if (field === 'paymentDate') {
+        if (field === 'amount') {
+            const num = parseFloat(value);
+            if (value === '' || isNaN(num) || num <= 0) {
+                setErrors((prev) => ({
+                    ...prev,
+                    amount: 'Payment amount must be greater than ₱0.00.',
+                }));
+            } else if (num > 100000) {
+                setErrors((prev) => ({
+                    ...prev,
+                    amount: 'Payment amount cannot exceed ₱100,000.00.',
+                }));
+            } else {
+                setErrors((prev) => ({ ...prev, amount: '' }));
+            }
+        } else if (field === 'paymentDate') {
             const todayStr = new Date().toLocaleDateString('en-CA');
             if (value && value > todayStr) {
                 setErrors((prev) => ({
@@ -382,8 +397,11 @@ export function useRecordPaymentHandler({
     const validateForm = () => {
         const newErrors: RecordPaymentErrors = {};
 
-        if (!formData.amount || parseFloat(formData.amount) <= 0) {
-            newErrors.amount = 'Valid payment amount is required';
+        const numAmount = parseFloat(formData.amount);
+        if (!formData.amount || isNaN(numAmount) || numAmount <= 0) {
+            newErrors.amount = 'Payment amount must be greater than ₱0.00.';
+        } else if (numAmount > 100000) {
+            newErrors.amount = 'Payment amount cannot exceed ₱100,000.00.';
         }
         if (!formData.paymentDate) {
             newErrors.paymentDate = 'Payment date is required';

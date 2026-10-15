@@ -20,6 +20,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
+import axios from '@/lib/axios';
 
 interface LoiData {
     loi_id: number;
@@ -174,19 +175,8 @@ export default function PendingApproval({
 
         setIsCancelling(true);
         try {
-            const response = await fetch('/vendor/letter-of-intent/cancel', {
-                method: 'DELETE',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN':
-                        (
-                            document.querySelector(
-                                'meta[name="csrf-token"]',
-                            ) as HTMLMetaElement
-                        )?.content || '',
-                },
-            });
-            const data = await response.json();
+            const response = await axios.delete('/vendor/letter-of-intent/cancel');
+            const data = response.data;
 
             if (data.success) {
                 toast.success(
@@ -235,20 +225,13 @@ export default function PendingApproval({
         formData.append('file', selectedFile);
 
         try {
-            const response = await fetch('/vendor/letter-of-intent/upload', {
-                method: 'POST',
+            const response = await axios.post('/vendor/letter-of-intent/upload', formData, {
                 headers: {
-                    'X-CSRF-TOKEN':
-                        (
-                            document.querySelector(
-                                'meta[name="csrf-token"]',
-                            ) as HTMLMetaElement
-                        )?.content || '',
+                    'Content-Type': 'multipart/form-data',
                 },
-                body: formData,
             });
 
-            const data = await response.json();
+            const data = response.data;
 
             if (data.success) {
                 toast.success('Letter of Intent uploaded successfully!');
@@ -269,9 +252,11 @@ export default function PendingApproval({
             } else {
                 toast.error(data.message || 'Failed to upload file');
             }
-        } catch (error) {
+        } catch (error: unknown) {
             console.error(error);
-            toast.error('An error occurred during upload.');
+            const axiosError = error as { response?: { data?: { message?: string } } };
+            const msg = axiosError?.response?.data?.message || 'An error occurred during upload.';
+            toast.error(msg);
         } finally {
             setIsUploading(false);
         }

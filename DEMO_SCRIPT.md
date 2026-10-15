@@ -85,8 +85,8 @@ _(Speak clearly, with confidence, looking at the panelists)_
     > _On this map that I am presenting, everything is color-coded:_
     >
     > - **Green** means Available,
-    > - **Blue** means Occupied,
-    > - **Orange** means Under Maintenance.
+    > - **Red** means Occupied,
+    > - **Orange** means Reserved.
     >
     > _When I click any stall here, I can instantly see who is renting it, the monthly price, and if their payment is updated._
     >

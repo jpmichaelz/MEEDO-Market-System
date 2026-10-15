@@ -47,14 +47,17 @@ interface ViewModalProps {
     setSelectedVendor: (vendor: VendorPaymentRow | null) => void;
 }
 
-function StatusPill({ status }: { status?: string }) {
+function StatusPill({ status, balance }: { status?: string; balance?: number }) {
     const normalized = normalizePaymentStatus(status);
+    const hasBalance = balance !== undefined && Number(balance) > 0;
     const configs = {
         completed: {
-            dot: 'bg-emerald-400',
-            text: 'text-emerald-800',
-            bg: 'bg-emerald-100 border-emerald-300',
-            label: 'Full Paid',
+            dot: hasBalance ? 'bg-amber-400' : 'bg-emerald-400',
+            text: hasBalance ? 'text-amber-800' : 'text-emerald-800',
+            bg: hasBalance
+                ? 'bg-amber-100 border-amber-300'
+                : 'bg-emerald-100 border-emerald-300',
+            label: hasBalance ? 'Partial Pay' : 'Fully Paid',
         },
         partial: {
             dot: 'bg-amber-400',

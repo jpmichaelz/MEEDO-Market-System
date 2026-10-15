@@ -11,6 +11,7 @@ use App\Models\RentalBill;
 use App\Models\RentalPayment;
 use App\Models\StallRental;
 use App\Models\User;
+use App\Services\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -52,7 +53,7 @@ class DeleteVendorController extends Controller
         }
 
         try {
-            DB::transaction(function () use ($user) {
+            DB::transaction(function () use ($user, $auth) {
                 if ($user->vendor) {
                     // Soft delete all remaining vendor rentals
                     foreach ($user->vendor->stallRentals as $rental) {
@@ -63,6 +64,14 @@ class DeleteVendorController extends Controller
                 }
 
                 $user->delete();
+
+                ActivityLogger::log(
+                    action: 'delete',
+                    subjectType: User::class,
+                    subjectId: $user->user_id,
+                    description: "Archived vendor {$user->username} (User #{$user->user_id})",
+                    user: $auth
+                );
             });
 
             if ($request->expectsJson()) {
@@ -105,7 +114,7 @@ class DeleteVendorController extends Controller
             ->findOrFail($id);
 
         try {
-            DB::transaction(function () use ($user) {
+            DB::transaction(function () use ($user, $auth) {
                 $user->restore();
 
                 if ($user->vendor) {
@@ -114,6 +123,14 @@ class DeleteVendorController extends Controller
                         ->where('vendor_id', $user->vendor->vendor_id)
                         ->restore();
                 }
+
+                ActivityLogger::log(
+                    action: 'update',
+                    subjectType: User::class,
+                    subjectId: $user->user_id,
+                    description: "Restored archived vendor {$user->username} (User #{$user->user_id})",
+                    user: $auth
+                );
             });
 
             if ($request->expectsJson()) {
@@ -170,8 +187,11 @@ class DeleteVendorController extends Controller
             }
         }
 
+        $username = $user->username;
+        $userId = $user->user_id;
+
         try {
-            DB::transaction(function () use ($user) {
+            DB::transaction(function () use ($user, $auth, $username, $userId) {
                 if ($user->vendor) {
                     $vendor = $user->vendor;
                     $rentals = StallRental::withTrashed()->where('vendor_id', $vendor->vendor_id)->get();
@@ -189,6 +209,14 @@ class DeleteVendorController extends Controller
                 }
 
                 $user->forceDelete();
+
+                ActivityLogger::log(
+                    action: 'delete',
+                    subjectType: User::class,
+                    subjectId: $userId,
+                    description: "Permanently purged vendor {$username} (User #{$userId})",
+                    user: $auth
+                );
             });
 
             if ($request->expectsJson()) {

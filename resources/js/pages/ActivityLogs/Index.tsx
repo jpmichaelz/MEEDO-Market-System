@@ -349,6 +349,7 @@ function ActivityLogsIndex() {
                                         variant="outline"
                                         size="sm"
                                         disabled={isReloading}
+                                        aria-label="Refresh activity logs"
                                         className="h-7.5 text-xs px-2.5 font-semibold rounded-lg border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer shadow-2xs"
                                     >
                                         <RefreshCw
@@ -367,6 +368,7 @@ function ActivityLogsIndex() {
                                             variant="outline"
                                             size="sm"
                                             disabled={isExporting}
+                                            aria-label="Export activity logs to CSV"
                                             className="h-7.5 text-xs px-2.5 font-semibold rounded-lg border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer shadow-2xs"
                                         >
                                             <FileSpreadsheet className="h-3 w-3 mr-1 text-emerald-600 dark:text-emerald-400" />
@@ -381,6 +383,7 @@ function ActivityLogsIndex() {
                                             }
                                             variant="outline"
                                             size="sm"
+                                            aria-label="Clear or purge activity logs"
                                             className="h-7.5 text-xs px-2.5 font-semibold rounded-lg bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border-rose-200/90 dark:border-rose-800/60 hover:bg-rose-100 dark:hover:bg-rose-900/40 cursor-pointer shadow-2xs"
                                         >
                                             <Trash2 className="h-3 w-3 mr-1" />

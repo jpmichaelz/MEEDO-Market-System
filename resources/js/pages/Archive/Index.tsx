@@ -327,8 +327,9 @@ export default function ArchiveIndex() {
                                             Archive & Activity Repository
                                         </h1>
                                         <span className="rounded-md border border-blue-200/90 bg-blue-50 px-1.5 sm:px-2 py-0.2 text-[10px] sm:text-[11px] font-bold text-blue-700 dark:border-blue-800/60 dark:bg-blue-950/50 dark:text-blue-300">
-                                            {rawLogs.length.toLocaleString()}{' '}
-                                            Entries
+                                            {activeTab === 'vendors'
+                                                ? `${archivedVendors.length.toLocaleString()} Archived ${archivedVendors.length === 1 ? 'Vendor' : 'Vendors'}`
+                                                : `${rawLogs.length.toLocaleString()} Entries`}
                                         </span>
                                     </div>
                                     <p className="mt-0.5 text-[11px] sm:text-xs font-normal text-slate-500 dark:text-slate-400">
@@ -342,6 +343,7 @@ export default function ArchiveIndex() {
                                         variant="outline"
                                         size="sm"
                                         disabled={isReloading}
+                                        aria-label="Refresh repository records"
                                         className="h-7.5 text-xs px-2.5 font-semibold rounded-lg border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer shadow-2xs"
                                     >
                                         <RefreshCw
@@ -360,6 +362,7 @@ export default function ArchiveIndex() {
                                             variant="outline"
                                             size="sm"
                                             disabled={isExporting}
+                                            aria-label="Export activity logs to CSV"
                                             className="h-7.5 text-xs px-2.5 font-semibold rounded-lg border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer shadow-2xs"
                                         >
                                             <FileSpreadsheet className="h-3 w-3 mr-1 text-emerald-600 dark:text-emerald-400" />
@@ -374,6 +377,7 @@ export default function ArchiveIndex() {
                                             }
                                             variant="outline"
                                             size="sm"
+                                            aria-label="Clear or purge archive logs"
                                             className="h-7.5 text-xs px-2.5 font-semibold rounded-lg bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border-rose-200/90 dark:border-rose-800/60 hover:bg-rose-100 dark:hover:bg-rose-900/40 cursor-pointer shadow-2xs"
                                         >
                                             <Trash2 className="h-3 w-3 mr-1" />
@@ -397,7 +401,10 @@ export default function ArchiveIndex() {
                                     }`}
                                 >
                                     <History className="w-3 h-3" />
-                                    Audit Activity Logs
+                                    <span>Audit Activity Logs</span>
+                                    <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold">
+                                        {rawLogs.length}
+                                    </span>
                                 </button>
                                 <button
                                     type="button"
@@ -409,7 +416,10 @@ export default function ArchiveIndex() {
                                     }`}
                                 >
                                     <UserX className="w-3 h-3" />
-                                    Archived Vendors
+                                    <span>Archived Vendors</span>
+                                    <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold">
+                                        {archivedVendors.length}
+                                    </span>
                                 </button>
                                 <button
                                     type="button"
@@ -421,7 +431,7 @@ export default function ArchiveIndex() {
                                     }`}
                                 >
                                     <FileText className="w-3 h-3" />
-                                    Archived Applications
+                                    <span>Archived Applications</span>
                                 </button>
                             </div>
                         </div>

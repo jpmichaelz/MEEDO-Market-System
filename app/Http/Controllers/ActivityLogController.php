@@ -123,7 +123,7 @@ class ActivityLogController extends Controller
                 'description' => $log->description,
                 'subject_name' => $log->subject_name,
                 'user' => $userData,
-                'created_at' => $log->created_at->format('M j, Y g:i A'),
+                'created_at' => $log->created_at?->toIso8601String(),
                 'action_badge_color' => $log->action_badge_color,
                 'is_critical' => in_array($log->action, ['delete', 'update']),
             ];

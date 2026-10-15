@@ -64,7 +64,12 @@ function PaymentTypeBadge({ payment }: { payment: Payment }) {
             </span>
         );
     }
-    if (payment.status === 'overdue') {
+    const isOverdue =
+        payment.status === 'overdue' ||
+        (payment.overdueBalance !== undefined && Number(payment.overdueBalance) > 0) ||
+        Boolean(payment.unpaidBills?.some((b) => b.status === 'overdue'));
+
+    if (isOverdue) {
         return (
             <span className="inline-flex items-center gap-1.5 px-2 xl:px-2.5 py-0.5 xl:py-1 rounded-md text-[10.5px] xl:text-xs font-semibold bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200/60 dark:border-rose-900/50">
                 <span className="w-1.5 h-1.5 xl:w-2 xl:h-2 rounded-full bg-rose-500 shrink-0" />
@@ -97,6 +102,11 @@ function getInitials(name?: string) {
 }
 
 function getMobileCardTheme(payment: Payment) {
+    const isOverdue =
+        payment.status === 'overdue' ||
+        (payment.overdueBalance !== undefined && Number(payment.overdueBalance) > 0) ||
+        Boolean(payment.unpaidBills?.some((b) => b.status === 'overdue'));
+
     if (payment.isPendingSecurityDeposit || payment.paymentTransactionType === 'security_deposit') {
         return {
             border: 'border-l-[3.5px] border-l-amber-500 border-y border-r border-amber-200/80 dark:border-amber-900/60',
@@ -105,7 +115,7 @@ function getMobileCardTheme(payment: Payment) {
             stallBadge: 'bg-amber-100/90 text-amber-950 border-amber-300/80 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-800/80',
         };
     }
-    if (payment.status === 'overdue') {
+    if (isOverdue) {
         return {
             border: 'border-l-[3.5px] border-l-rose-500 border-y border-r border-rose-200/80 dark:border-rose-900/60',
             bg: 'bg-gradient-to-br from-rose-50/60 via-rose-50/15 to-slate-50/60 dark:from-rose-950/30 dark:via-[#131622] dark:to-[#11141F]',

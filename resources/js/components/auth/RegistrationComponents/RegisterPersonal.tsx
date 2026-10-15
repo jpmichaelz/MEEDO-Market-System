@@ -93,7 +93,6 @@ export default function RegisterPersonal({
                                         )
                                     }
                                     required
-                                    tabIndex={1}
                                     autoComplete="first_name"
                                     placeholder="Enter first name"
                                     className={`h-9 sm:h-9 text-base sm:text-sm border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500 pl-10 pr-3 w-full min-h-[38px] transition-colors ${
@@ -150,7 +149,6 @@ export default function RegisterPersonal({
                                         }
                                     }}
                                     maxLength={2}
-                                    tabIndex={2}
                                     autoComplete="additional-name"
                                     placeholder="A."
                                     className={`h-9 sm:h-9 text-center font-normal uppercase tracking-wider text-base sm:text-sm border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500 px-2 w-full min-h-[38px] transition-colors ${
@@ -190,7 +188,6 @@ export default function RegisterPersonal({
                                         )
                                     }
                                     required
-                                    tabIndex={3}
                                     autoComplete="last_name"
                                     placeholder="Enter last name"
                                     className={`h-9 sm:h-9 text-base sm:text-sm border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500 pl-10 pr-3 w-full min-h-[38px] transition-colors ${
@@ -384,7 +381,6 @@ export default function RegisterPersonal({
                     type="button"
                     onClick={nextStep}
                     className="w-full rounded-lg bg-blue-600 text-white hover:bg-blue-700 active:scale-[0.99] h-9.5 sm:h-9.5 min-h-[38px] text-sm font-semibold cursor-pointer shadow-xs hover:shadow-md transition-all duration-150"
-                    tabIndex={6}
                 >
                     <span>Next Step</span>
                     <ArrowRightFromLine className="ml-1.5 h-4 w-4" />

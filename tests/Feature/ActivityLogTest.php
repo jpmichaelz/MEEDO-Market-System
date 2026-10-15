@@ -32,7 +32,7 @@ test('recent activities endpoint returns json data', function () {
         'description' => 'User logged in',
     ]);
 
-    $this->actingAs($user)
+    $response = $this->actingAs($user)
         ->get(route('activity-logs.recent'))
         ->assertOk()
         ->assertJsonStructure([
@@ -45,6 +45,9 @@ test('recent activities endpoint returns json data', function () {
                 'created_at',
             ],
         ]);
+
+    $createdAt = $response->json()[0]['created_at'];
+    expect($createdAt)->toMatch('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/');
 });
 
 test('authorized users can export activity logs to csv', function () {

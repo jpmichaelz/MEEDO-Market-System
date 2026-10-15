@@ -67,10 +67,15 @@ class IndexPaymentRecordController extends Controller
                 }
             }
 
+            $hasPartialAllocation = $rp->allocations->contains(fn ($alloc) => $alloc->allocation_status === 'partial');
+            $isBillPartial = $rp->bill && $rp->bill->status === 'partial';
+
             if ($isVoided) {
                 $paymentStatus = 'voided';
             } elseif ($isAdvance) {
                 $paymentStatus = 'advance';
+            } elseif ($hasPartialAllocation || $isBillPartial) {
+                $paymentStatus = 'partial';
             } else {
                 $paymentStatus = 'completed';
             }
@@ -83,6 +88,9 @@ class IndexPaymentRecordController extends Controller
             $description = $isAdvance && $advanceCoveredUntil
                 ? "Monthly rental (Paid in advance until {$advanceCoveredUntil})"
                 : $this->describePaymentType($effectiveTransactionType);
+
+            $balance = (float) $rental->calculateOutstandingBalance();
+            $overdueBalance = (float) $rental->calculateOverdueBalance();
 
             $paymentRows[] = [
                 // Use payment_id as the unique row key (prefixed to avoid collision with rental-based rows)
@@ -106,8 +114,8 @@ class IndexPaymentRecordController extends Controller
                 'daysRemaining' => null,
                 'amount' => (float) $rp->amount,
                 'amountPaid' => (float) $rp->amount,
-                'balance' => 0,
-                'overdueBalance' => 0,
+                'balance' => $balance,
+                'overdueBalance' => $overdueBalance,
                 'currentMonthBalance' => 0,
                 'unpaidBills' => [],
                 'isAdvance' => $isAdvance,

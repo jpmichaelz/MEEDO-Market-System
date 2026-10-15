@@ -297,3 +297,33 @@ test('vendor is blocked from submitting an application if they have an approved 
     expect($response->status())->toBeIn([409, 422]);
     expect(json_encode($response->json()))->toContain('awaiting security deposit payment');
 });
+
+test('rental application requires residence, civilStatus, and annualGrossIncome with specific 422 errors', function () {
+    $payload = [
+        'name' => 'Juan Dela Cruz',
+        'address' => 'Balingasag, Misamis Oriental',
+        'birthdate' => '1990-01-01',
+        'sex' => 'Male',
+        'occupation' => 'Vendor',
+        'contact_number' => '09123456789',
+        'selectedStall' => (string) $this->stall->stall_id,
+        // residence, civilStatus, annualGrossIncome omitted
+    ];
+
+    $response = $this->actingAs($this->vendorUser)->postJson(
+        route('vendor.rental-application.store'),
+        $payload
+    );
+
+    $response->assertStatus(422)
+        ->assertJsonValidationErrors(['residence', 'civilStatus', 'annualGrossIncome']);
+});
+
+test('vendor page visit provides csrf_token in shared inertia props', function () {
+    $this->actingAs($this->vendorUser)
+        ->get(route('vendor.dashboard'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->has('csrf_token')
+        );
+});

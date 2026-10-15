@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { toast } from 'sonner';
 import type { RentalApplicationData } from '../types';
 import { ApiHandler } from './api';
 import { 
@@ -25,6 +26,12 @@ export function useRentalApplicationForm(vendorData?: RentalApplicationData) {
             const validation = validateStepWithErrors(currentStep, formData);
             if (!validation.isValid) {
                 setErrors(validation.errors);
+                const firstError = Object.values(validation.errors)[0];
+                if (firstError) {
+                    toast.error('Incomplete Details', {
+                        description: firstError,
+                    });
+                }
                 return false;
             }
             setErrors({});

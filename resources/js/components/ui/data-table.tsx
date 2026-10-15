@@ -280,6 +280,7 @@ export function DataTable<TData, TValue>({
               onChange={(e) => {
                 table.setPageSize(Number(e.target.value))
               }}
+              aria-label="Rows per page"
               className="h-7 w-[65px] rounded border border-input bg-background px-2 py-0.5 text-xs focus:ring-1 focus:ring-ring"
             >
               {[10, 20, 30, 40, 50].map((pageSize) => (
@@ -301,6 +302,7 @@ export function DataTable<TData, TValue>({
             <Button
               variant="outline"
               size="sm"
+              aria-label="Go to previous page"
               className="h-7 px-2 text-xs"
               onClick={() => table.previousPage()}
               disabled={!table.getCanPreviousPage()}
@@ -310,6 +312,7 @@ export function DataTable<TData, TValue>({
             <Button
               variant="outline"
               size="sm"
+              aria-label="Go to next page"
               className="h-7 px-2 text-xs"
               onClick={() => table.nextPage()}
               disabled={!table.getCanNextPage()}

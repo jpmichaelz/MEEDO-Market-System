@@ -513,6 +513,7 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                                         <Button
                                             variant="ghost"
                                             size="icon"
+                                            aria-label={`View vendor profile for ${vendor.vendor_name || 'vendor'}`}
                                             className="h-7 w-7 sm:h-7 sm:w-7 md:h-8 md:w-8 rounded-lg text-slate-600 dark:text-slate-300 group-hover:bg-white dark:group-hover:bg-zinc-800 group-hover:shadow-2xs group-hover:border-slate-200/80 dark:group-hover:border-zinc-700/80 hover:text-blue-600 hover:bg-blue-50 dark:hover:text-blue-300 dark:hover:bg-blue-950/50 transition-all duration-150 cursor-pointer active:scale-95 border border-transparent"
                                             onClick={() =>
                                                 handleViewVendor(vendor)
@@ -536,6 +537,7 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
+                                                aria-label={`Reject letter of intent for ${vendor.vendor_name || 'vendor'}`}
                                                 className="h-7 w-7 sm:h-7 sm:w-7 md:h-8 md:w-8 rounded-lg text-slate-500 dark:text-slate-400 group-hover:bg-white dark:group-hover:bg-zinc-800 group-hover:shadow-2xs group-hover:border-slate-200/80 dark:group-hover:border-zinc-700/80 hover:text-rose-600 hover:bg-rose-50 dark:hover:text-rose-400 dark:hover:bg-rose-950/50 transition-all duration-150 cursor-pointer active:scale-95 border border-transparent"
                                                 onClick={() => {
                                                     setRejectVendorTarget(
@@ -559,6 +561,7 @@ const VendorTableList: React.FC<VendorTableListProps> = ({
                                     <Button
                                         variant="ghost"
                                         size="icon"
+                                        aria-label={`Delete or archive vendor ${vendor.vendor_name || 'vendor'}`}
                                         className="h-7 w-7 sm:h-7 sm:w-7 md:h-8 md:w-8 rounded-lg text-slate-500 dark:text-slate-400 group-hover:bg-white dark:group-hover:bg-zinc-800 group-hover:shadow-2xs group-hover:border-slate-200/80 dark:group-hover:border-zinc-700/80 hover:text-rose-600 hover:bg-rose-50 dark:hover:text-rose-400 dark:hover:bg-rose-950/50 transition-all duration-150 cursor-pointer active:scale-95 border border-transparent"
                                         onClick={(e) =>
                                             handleDeleteVendor(vendor, e)

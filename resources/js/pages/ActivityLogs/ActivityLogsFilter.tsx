@@ -116,6 +116,7 @@ export const ActivityLogsFilter: React.FC<ActivityLogsFilterProps> = ({
                         {searchTerm && (
                             <button
                                 type="button"
+                                aria-label="Clear search input"
                                 onClick={() => onSearchChange('')}
                                 className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 rounded-full cursor-pointer"
                             >

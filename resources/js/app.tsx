@@ -1,5 +1,5 @@
 import '@aejkatappaja/phantom-ui';
-import { createInertiaApp } from '@inertiajs/react';
+import { createInertiaApp, router } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -14,6 +14,17 @@ import { QueryProvider } from './providers/QueryClientProvider';
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 initOptimisticNavigation();
+
+// Keep CSRF meta tag up to date on Inertia SPA navigation
+router.on('navigate', (event) => {
+    const token = (event.detail.page.props as { csrf_token?: string })?.csrf_token;
+    if (token) {
+        const meta = document.querySelector('meta[name="csrf-token"]');
+        if (meta) {
+            meta.setAttribute('content', token);
+        }
+    }
+});
 
 // Lazy-load all pages to split into separate chunks (improves load time)
 const pages = import.meta.glob('./pages/**/*.tsx') as Record<

@@ -57,6 +57,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'csrf_token' => csrf_token(),
             'reference' => $needsReferenceData ? Inertia::lazy(function () use ($referenceCache) {
                 return [
                     'establishments' => $referenceCache->getEstablishments(),

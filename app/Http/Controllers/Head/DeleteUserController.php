@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Head;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -71,6 +72,14 @@ class DeleteUserController extends Controller
             \Log::info('Deleting user record', ['user_id' => $user->user_id]);
             $user->delete();
 
+            ActivityLogger::log(
+                action: 'delete',
+                subjectType: User::class,
+                subjectId: $user->user_id,
+                description: "Archived user account {$user->username} (User #{$user->user_id})",
+                user: $auth
+            );
+
             DB::commit();
 
             \Log::info('User deleted successfully', ['user_id' => $user->user_id]);
@@ -126,6 +135,14 @@ class DeleteUserController extends Controller
                 $user->staff->restore();
             }
 
+            ActivityLogger::log(
+                action: 'update',
+                subjectType: User::class,
+                subjectId: $user->user_id,
+                description: "Restored user account {$user->username} (User #{$user->user_id})",
+                user: $auth
+            );
+
             DB::commit();
 
             if ($request->expectsJson()) {
@@ -168,6 +185,9 @@ class DeleteUserController extends Controller
             return back()->with('error', 'You cannot permanently delete your own account.');
         }
 
+        $username = $user->username;
+        $userId = $user->user_id;
+
         try {
             DB::beginTransaction();
 
@@ -180,6 +200,14 @@ class DeleteUserController extends Controller
             }
 
             $user->forceDelete();
+
+            ActivityLogger::log(
+                action: 'delete',
+                subjectType: User::class,
+                subjectId: $userId,
+                description: "Permanently purged user account {$username} (User #{$userId})",
+                user: $auth
+            );
 
             DB::commit();
 

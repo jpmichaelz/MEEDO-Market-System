@@ -140,7 +140,6 @@ export default function RegisterAccount({
                                     )
                                 }
                                 required
-                                tabIndex={1}
                                 autoComplete="username"
                                 placeholder="Choose a username"
                                 className={`h-9 sm:h-9 text-base sm:text-sm pl-10 border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500 w-full min-h-[38px] transition-colors ${
@@ -180,7 +179,6 @@ export default function RegisterAccount({
                                         )
                                     }
                                     required
-                                    tabIndex={2}
                                     autoComplete="new-password"
                                     placeholder="Create strong password"
                                     className={`h-9 sm:h-9 text-base sm:text-sm pr-9 pl-10 border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500 w-full min-h-[38px] transition-colors ${
@@ -244,7 +242,6 @@ export default function RegisterAccount({
                                         )
                                     }
                                     required
-                                    tabIndex={3}
                                     autoComplete="new-password"
                                     placeholder="Confirm password"
                                     className={`h-9 sm:h-9 text-base sm:text-sm pr-9 pl-10 border-blue-200 hover:border-blue-300 dark:border-slate-700 dark:hover:border-blue-500 focus:border-blue-500 w-full min-h-[38px] transition-colors ${
@@ -323,7 +320,6 @@ export default function RegisterAccount({
                     onClick={prevStep}
                     variant="outline"
                     className="w-full rounded-lg border border-slate-300 hover:border-slate-400 hover:bg-slate-100 dark:border-slate-700 dark:hover:border-slate-600 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 h-9.5 sm:h-9.5 min-h-[38px] text-xs sm:text-sm font-semibold cursor-pointer active:scale-[0.99] transition-all duration-150"
-                    tabIndex={4}
                 >
                     <ArrowLeftFromLine className="mr-1.5 h-4 w-4" />
                     <span>Previous</span>
@@ -335,7 +331,6 @@ export default function RegisterAccount({
                             ? 'bg-red-600 text-white cursor-not-allowed hover:bg-red-600'
                             : 'bg-blue-600 text-white hover:bg-blue-700 cursor-pointer'
                     }`}
-                    tabIndex={5}
                     disabled={processing || lockoutSeconds > 0}
                 >
                     {processing ? (

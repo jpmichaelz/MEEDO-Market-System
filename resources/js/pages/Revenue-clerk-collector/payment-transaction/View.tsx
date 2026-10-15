@@ -40,9 +40,11 @@ interface ViewModalProps {
 function StatusPill({
     status,
     isPendingSecurityDeposit,
+    balance,
 }: {
     status?: string;
     isPendingSecurityDeposit?: boolean;
+    balance?: number;
 }) {
     if (isPendingSecurityDeposit) {
         return (
@@ -54,12 +56,20 @@ function StatusPill({
     }
 
     const s = (status ?? 'pending').toLowerCase();
+    const hasRemainingBalance = balance !== undefined && Number(balance) > 0;
+
     const cfg = {
         completed: {
-            dot: 'bg-emerald-500 dark:bg-emerald-400',
-            text: 'text-emerald-700 dark:text-emerald-300',
-            bg: 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800',
-            label: 'Fully Paid',
+            dot: hasRemainingBalance
+                ? 'bg-amber-500 dark:bg-amber-400'
+                : 'bg-emerald-500 dark:bg-emerald-400',
+            text: hasRemainingBalance
+                ? 'text-amber-700 dark:text-amber-300'
+                : 'text-emerald-700 dark:text-emerald-300',
+            bg: hasRemainingBalance
+                ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800'
+                : 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800',
+            label: hasRemainingBalance ? 'Partial' : 'Fully Paid',
         },
         partial: {
             dot: 'bg-amber-500 dark:bg-amber-400',
@@ -326,6 +336,7 @@ export default function ViewModal({
                         <StatusPill
                             status={status}
                             isPendingSecurityDeposit={payment?.isPendingSecurityDeposit}
+                            balance={payment?.balance}
                         />
                     </div>
                 </DialogHeader>
@@ -516,6 +527,7 @@ export default function ViewModal({
                                         isPendingSecurityDeposit={
                                             payment?.isPendingSecurityDeposit
                                         }
+                                        balance={payment?.balance}
                                     />
                                 </div>
 

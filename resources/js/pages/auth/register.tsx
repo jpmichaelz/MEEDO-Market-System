@@ -1,6 +1,5 @@
 import { Head } from '@inertiajs/react';
 import { Check, FileImage, Lock, MapPin, User } from 'lucide-react';
-import { useState } from 'react';
 
 import RegisterAccount from '@/components/auth/RegistrationComponents/RegisterAccount';
 import RegisterContact from '@/components/auth/RegistrationComponents/RegisterContact';
@@ -104,8 +103,12 @@ export default function Register() {
                                             : 'text-slate-400 dark:text-slate-500'
                                     }`}
                                 >
-                                    <span className="sm:hidden">{s.shortName}</span>
-                                    <span className="hidden sm:inline">{s.name}</span>
+                                    <span className="sm:hidden">
+                                        {s.shortName}
+                                    </span>
+                                    <span className="hidden sm:inline">
+                                        {s.name}
+                                    </span>
                                 </span>
                             </div>
                         );
@@ -114,7 +117,11 @@ export default function Register() {
             </div>
 
             {/* Register form with balanced margin from stepper */}
-            <form onSubmit={handleSubmit} noValidate className="relative mt-2.5 sm:mt-3 lg:mt-2.5">
+            <form
+                onSubmit={handleSubmit}
+                noValidate
+                className="relative mt-2.5 sm:mt-3 lg:mt-2.5"
+            >
                 {/* Step 1: Personal Information */}
                 {currentStep === 1 && (
                     <section aria-labelledby="step1-heading">
@@ -240,7 +247,6 @@ export default function Register() {
                         href={login()}
                         prefetch
                         className="text-blue-600 hover:text-blue-700 font-semibold"
-                        tabIndex={10}
                     >
                         Log in
                     </TextLink>

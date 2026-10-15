@@ -289,7 +289,6 @@ export default function Login({
                                                         name="username"
                                                         required
                                                         autoFocus
-                                                        tabIndex={1}
                                                         autoComplete="username"
                                                         autoCapitalize="none"
                                                         autoCorrect="off"
@@ -315,7 +314,6 @@ export default function Login({
                                                         }
                                                         name="password"
                                                         required
-                                                        tabIndex={2}
                                                         autoComplete="current-password"
                                                         placeholder="Password"
                                                         className="pl-10 pr-11 lg:pr-10 text-black h-12 lg:h-11 text-base"
@@ -351,7 +349,6 @@ export default function Login({
                                                     <Checkbox
                                                         id="remember"
                                                         name="remember"
-                                                        tabIndex={3}
                                                         className="border-black data-[state=checked]:bg-blue-500 data-[state=checked]:border-blue-200 cursor-pointer"
                                                     />
                                                     <Label
@@ -365,7 +362,6 @@ export default function Login({
                                                     <TextLink
                                                         href={request()}
                                                         className="text-sm text-black font-medium"
-                                                        tabIndex={5}
                                                     >
                                                         Forgot password?
                                                     </TextLink>
@@ -380,7 +376,6 @@ export default function Login({
                                                         ? 'bg-red-600/90 text-white cursor-not-allowed hover:bg-red-600/90'
                                                         : 'bg-blue-600 text-white hover:bg-blue-700 cursor-pointer'
                                                 }`}
-                                                tabIndex={4}
                                                 disabled={
                                                     isValidating ||
                                                     isSuccess ||
@@ -430,7 +425,6 @@ export default function Login({
                                                     href={register()}
                                                     prefetch
                                                     className="text-black font-medium hover:text-blue-600"
-                                                    tabIndex={5}
                                                 >
                                                     Sign up
                                                 </TextLink>

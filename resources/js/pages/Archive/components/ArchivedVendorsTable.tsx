@@ -210,6 +210,7 @@ export function ArchivedVendorsTable({
                     {searchTerm && (
                         <button
                             type="button"
+                            aria-label="Clear search input"
                             onClick={() => setSearchTerm('')}
                             className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 hover:text-slate-600"
                         >
@@ -225,11 +226,11 @@ export function ArchivedVendorsTable({
                     <table className="w-full text-left text-xs border-collapse">
                         <thead>
                             <tr className="border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 text-slate-500 dark:text-slate-400 font-semibold text-[11px] uppercase tracking-wider">
-                                <th className="px-4 py-3">Vendor / Account</th>
-                                <th className="px-4 py-3">Contact Information</th>
-                                <th className="px-4 py-3">Stalls & Leases</th>
-                                <th className="px-4 py-3">Archived Date</th>
-                                <th className="px-4 py-3 text-right">Actions</th>
+                                <th scope="col" className="px-4 py-3">Vendor / Account</th>
+                                <th scope="col" className="px-4 py-3">Contact Information</th>
+                                <th scope="col" className="px-4 py-3">Stalls & Leases</th>
+                                <th scope="col" className="px-4 py-3">Archived Date</th>
+                                <th scope="col" className="px-4 py-3 text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
@@ -325,6 +326,7 @@ export function ArchivedVendorsTable({
                                                         type="button"
                                                         size="sm"
                                                         variant="outline"
+                                                        aria-label={`Restore vendor ${vendor.full_name}`}
                                                         onClick={() => {
                                                             setVendorToRestore(vendor);
                                                             setIsRestoreOpen(true);
@@ -341,6 +343,7 @@ export function ArchivedVendorsTable({
                                                         type="button"
                                                         size="sm"
                                                         variant="outline"
+                                                        aria-label={`Permanently delete vendor ${vendor.full_name}`}
                                                         onClick={() => {
                                                             setVendorToDelete(vendor);
                                                             setIsDeleteOpen(true);
@@ -375,6 +378,7 @@ export function ArchivedVendorsTable({
                             <Button
                                 size="sm"
                                 variant="outline"
+                                aria-label="Previous page"
                                 disabled={currentPage === 1}
                                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                                 className="h-6.5 text-xs px-2"
@@ -387,6 +391,7 @@ export function ArchivedVendorsTable({
                             <Button
                                 size="sm"
                                 variant="outline"
+                                aria-label="Next page"
                                 disabled={currentPage === totalPages}
                                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                                 className="h-6.5 text-xs px-2"

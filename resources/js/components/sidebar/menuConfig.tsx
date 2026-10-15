@@ -42,14 +42,19 @@ export interface MenuGroup {
 }
 
 export const defaultSupportMenu: MenuItem[] = [
-    { label: 'Activity Logs', href: '/archive', icon: Archive },
     { label: 'Help & Support', href: help().url, icon: CircleHelp },
 ];
 
 export const supportMenus: Record<string, MenuItem[]> = {
-    head: defaultSupportMenu,
+    head: [
+        { label: 'Activity Logs', href: '/archive', icon: Archive },
+        { label: 'Help & Support', href: help().url, icon: CircleHelp },
+    ],
+    market_supervisor: [
+        { label: 'Activity Logs', href: '/archive', icon: Archive },
+        { label: 'Help & Support', href: help().url, icon: CircleHelp },
+    ],
     vendor: defaultSupportMenu,
-    market_supervisor: defaultSupportMenu,
     revenue_clerk_collector: defaultSupportMenu,
 };
 

@@ -83,7 +83,8 @@ export default function VendorDirectory({
                 const stallMatch = v.stalls.some(
                     (s) =>
                         s.stall_number.toLowerCase().includes(term) ||
-                        s.section_name.toLowerCase().includes(term),
+                        s.section_name.toLowerCase().includes(term) ||
+                        s.establishment?.toLowerCase().includes(term),
                 );
                 return nameMatch || contactMatch || idMatch || stallMatch;
             });

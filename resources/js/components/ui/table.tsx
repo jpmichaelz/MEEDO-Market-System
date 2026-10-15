@@ -60,10 +60,11 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
   )
 }
 
-function TableHead({ className, ...props }: React.ComponentProps<"th">) {
+function TableHead({ className, scope = "col", ...props }: React.ComponentProps<"th">) {
   return (
     <th
       data-slot="table-head"
+      scope={scope}
       className={cn(
         "text-slate-600 dark:text-zinc-400 h-9.5 px-3 py-2 text-left align-middle text-xs font-bold uppercase tracking-wider whitespace-nowrap border-b border-blue-200/80 sm:border-b-0 dark:border-blue-900/60 [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className

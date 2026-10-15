@@ -40,6 +40,7 @@ interface SearchedVendor {
         rental_id: number;
         stall_number: string;
         establishment: string;
+        section_name?: string;
     }>;
 }
 
@@ -228,13 +229,15 @@ function QRCodeScanner({ vendors = [] }: QRCodeScannerProps) {
                                 { id: TOAST_ID },
                             );
                         } else if (
-                            data.isFullyPaid ||
-                            (payments.length > 0 &&
-                                payments.every(
-                                    (p: Payment) =>
-                                        p.status === 'completed' ||
-                                        p.status === 'advance',
-                                ))
+                            (data.isFullyPaid ||
+                                (payments.length > 0 &&
+                                    payments.every(
+                                        (p: Payment) =>
+                                            (p.status === 'completed' ||
+                                                p.status === 'advance') &&
+                                            Number(p.balance || 0) <= 0,
+                                    ))) &&
+                            Number(data.totalBalance || 0) <= 0
                         ) {
                             toast.success(
                                 'Vendor Verified: Account is in good standing! All current dues are paid.',
@@ -499,7 +502,7 @@ function QRCodeScanner({ vendors = [] }: QRCodeScannerProps) {
         };
     }, [startCamera]);
 
-    // Active vendors whose name (or any name part) / stall number starts with the query
+    // Active vendors whose name (or any name part) / stall number / establishment starts with or includes query
     const suggestions = useMemo(() => {
         const q = manualQuery.trim().toLowerCase();
         if (!q) return [];
@@ -510,8 +513,11 @@ function QRCodeScanner({ vendors = [] }: QRCodeScannerProps) {
                         .toLowerCase()
                         .split(' ')
                         .some((part) => part.startsWith(q)) ||
-                    v.stalls.some((s) =>
-                        s.stall_number.toLowerCase().startsWith(q),
+                    v.stalls.some(
+                        (s) =>
+                            s.stall_number.toLowerCase().includes(q) ||
+                            s.establishment.toLowerCase().includes(q) ||
+                            Boolean(s.section_name?.toLowerCase().includes(q)),
                     ),
             )
             .slice(0, 8);

@@ -82,11 +82,11 @@ const RecentActivitiesWidget: React.FC<RecentActivitiesWidgetProps> = ({
         const date = new Date(dateString);
         const now = new Date();
         const diffMs = now.getTime() - date.getTime();
+        if (diffMs < 60000) return 'Just now';
         const diffMins = Math.floor(diffMs / 60000);
         const diffHours = Math.floor(diffMins / 60);
         const diffDays = Math.floor(diffHours / 24);
 
-        if (diffMins < 1) return 'Just now';
         if (diffMins < 60) return `${diffMins} min ago`;
         if (diffHours < 24)
             return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;

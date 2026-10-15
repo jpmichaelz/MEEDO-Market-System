@@ -9,7 +9,6 @@ import {
     CreditCard,
     Eye,
     FileText,
-    Loader2,
     Printer,
     QrCode,
     Receipt,
@@ -141,7 +140,64 @@ export default function ProcessPaymentModal({
 
     // Overdue calculations for dynamic quick presets and waterfall settlement
     const overdueBalance = Number(payment.overdueBalance) || 0;
-    const hasOverdue = overdueBalance > 0;
+    const isOverdue =
+        payment.status === 'overdue' ||
+        overdueBalance > 0 ||
+        Boolean(payment.unpaidBills?.some((b) => b.status === 'overdue'));
+    const hasOverdue = isOverdue;
+
+    const getAccountStatusInfo = () => {
+        if (isOverdue) {
+            return {
+                label: 'Overdue',
+                className:
+                    'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950/60 dark:text-rose-300',
+            };
+        }
+        if (
+            payment.isPendingSecurityDeposit ||
+            payment.paymentTransactionType === 'security_deposit' ||
+            payment.rentalStatus === 'pending'
+        ) {
+            return {
+                label: 'Security Deposit',
+                className:
+                    'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300',
+            };
+        }
+        if (payment.status === 'partial') {
+            return {
+                label: 'Partial Balance',
+                className:
+                    'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300',
+            };
+        }
+        if (
+            payment.paymentTransactionType === 'advance_payment' ||
+            payment.isAdvance ||
+            payment.status === 'advance'
+        ) {
+            return {
+                label: 'Advance Paid',
+                className:
+                    'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-950/60 dark:text-blue-300',
+            };
+        }
+        if (payment.balance !== undefined && Number(payment.balance) > 0) {
+            return {
+                label: 'Monthly Rent',
+                className:
+                    'bg-slate-100 text-slate-800 border-slate-300 dark:bg-slate-800 dark:text-slate-300',
+            };
+        }
+        return {
+            label: 'Up to Date',
+            className:
+                'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300',
+        };
+    };
+
+    const accountStatus = getAccountStatusInfo();
     const unpaidBills = payment.unpaidBills || [];
     const oldestBill = unpaidBills.length > 0 ? unpaidBills[0] : null;
     const oldestBillRemaining = oldestBill
@@ -246,15 +302,24 @@ export default function ProcessPaymentModal({
                             {/* Amount Confirmation Pill */}
                             {currentAmount > 0 && (
                                 <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/70 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300">
-                                    <span className="text-[11px] font-medium text-emerald-600/80 dark:text-emerald-400/80">Amount:</span>
+                                    <span className="text-[11px] font-medium text-emerald-600/80 dark:text-emerald-400/80">
+                                        Amount:
+                                    </span>
                                     <span className="font-mono text-xs font-semibold">
-                                        ₱{currentAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                        ₱
+                                        {currentAmount.toLocaleString('en-US', {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2,
+                                        })}
                                     </span>
                                 </div>
                             )}
 
                             {/* Subtle Activity Micro-Dots */}
-                            <div className="mt-3.5 flex items-center justify-center gap-1.5" aria-hidden="true">
+                            <div
+                                className="mt-3.5 flex items-center justify-center gap-1.5"
+                                aria-hidden="true"
+                            >
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500/70 animate-bounce [animation-delay:-0.3s]" />
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500/70 animate-bounce [animation-delay:-0.15s]" />
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500/70 animate-bounce" />
@@ -347,7 +412,7 @@ export default function ProcessPaymentModal({
                     <form
                         onSubmit={(e) => {
                             e.preventDefault();
-                            handleSubmit(e);
+                            handleProceedToReview(e);
                         }}
                         className="flex flex-col flex-1 min-h-0"
                     >
@@ -409,15 +474,9 @@ export default function ProcessPaymentModal({
                                         <div className="sm:hidden">
                                             <Badge
                                                 variant="outline"
-                                                className={`text-[10px] font-bold px-2 py-0.5 ${
-                                                    hasOverdue
-                                                        ? 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300'
-                                                        : 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                                }`}
+                                                className={`text-[10px] font-bold px-2 py-0.5 ${accountStatus.className}`}
                                             >
-                                                {hasOverdue
-                                                    ? 'Overdue Bills'
-                                                    : 'Up to Date'}
+                                                {accountStatus.label}
                                             </Badge>
                                         </div>
                                     </div>
@@ -428,15 +487,9 @@ export default function ProcessPaymentModal({
                                         </span>
                                         <Badge
                                             variant="outline"
-                                            className={`text-[10px] font-bold px-2 py-0.5 mt-0.5 ${
-                                                hasOverdue
-                                                    ? 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300'
-                                                    : 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                            }`}
+                                            className={`text-[10px] font-bold px-2 py-0.5 mt-0.5 ${accountStatus.className}`}
                                         >
-                                            {hasOverdue
-                                                ? 'Overdue Bills'
-                                                : 'Up to Date'}
+                                            {accountStatus.label}
                                         </Badge>
                                     </div>
                                 </div>
@@ -445,7 +498,7 @@ export default function ProcessPaymentModal({
                             {/* POS Amount Section & High-Contrast Presets */}
                             <section className="bg-white dark:bg-[#11141F] rounded-xl border border-gray-200 dark:border-gray-800 shadow-2xs p-3.5 sm:p-4 space-y-3">
                                 <div className="flex items-center justify-between">
-                                    <label className="text-xs font-bold text-gray-900 dark:text-white flex items-center gap-1.5">
+                                    <label htmlFor="collection-amount" className="text-xs font-bold text-gray-900 dark:text-white flex items-center gap-1.5">
                                         <Wallet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                                         Collection Amount
                                     </label>
@@ -459,8 +512,12 @@ export default function ProcessPaymentModal({
                                         ₱
                                     </span>
                                     <input
+                                        id="collection-amount"
+                                        aria-label="Collection Amount"
                                         type="number"
                                         step="0.01"
+                                        min="0.01"
+                                        max="100000"
                                         autoFocus
                                         value={formData.amount}
                                         onChange={(e) =>
@@ -477,6 +534,11 @@ export default function ProcessPaymentModal({
                                         placeholder="0.00"
                                     />
                                 </div>
+                                {mergedErrors.amount && (
+                                    <p className="text-xs font-semibold text-rose-500 mt-1">
+                                        {mergedErrors.amount}
+                                    </p>
+                                )}
 
                                 {/* Smart Quick Presets */}
                                 <div>
@@ -897,7 +959,7 @@ export default function ProcessPaymentModal({
                                     {/* OR # is always primary & visible */}
                                     <div>
                                         <div className="flex items-center justify-between mb-1">
-                                            <label className="block text-[11px] font-semibold text-gray-700 dark:text-gray-300">
+                                            <label htmlFor="payment_or_number" className="block text-[11px] font-semibold text-gray-700 dark:text-gray-300">
                                                 Official Receipt (OR) #
                                             </label>
                                             <div className="flex items-center gap-1">
@@ -927,6 +989,8 @@ export default function ProcessPaymentModal({
                                                 }`}
                                             />
                                             <input
+                                                id="payment_or_number"
+                                                aria-label="Official Receipt Number"
                                                 type="text"
                                                 value={formData.or_number || ''}
                                                 onChange={(e) =>
@@ -959,7 +1023,7 @@ export default function ProcessPaymentModal({
                                         className={`${showMoreDetails ? 'block' : 'hidden sm:block'}`}
                                     >
                                         <div className="flex items-center justify-between mb-1">
-                                            <label className="block text-[11px] font-semibold text-gray-700 dark:text-gray-300">
+                                            <label htmlFor="payment_date" className="block text-[11px] font-semibold text-gray-700 dark:text-gray-300">
                                                 Payment Date
                                             </label>
                                         </div>
@@ -972,6 +1036,8 @@ export default function ProcessPaymentModal({
                                                 }`}
                                             />
                                             <input
+                                                id="payment_date"
+                                                aria-label="Payment Date"
                                                 type="date"
                                                 max={new Date().toLocaleDateString(
                                                     'en-CA',
@@ -1001,10 +1067,12 @@ export default function ProcessPaymentModal({
                                     <div
                                         className={`${showMoreDetails ? 'block' : 'hidden sm:block'}`}
                                     >
-                                        <label className="block text-[11px] font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                                        <label htmlFor="payment_notes" className="block text-[11px] font-semibold text-gray-700 dark:text-gray-300 mb-1">
                                             Ref / Notes (Optional)
                                         </label>
                                         <input
+                                            id="payment_notes"
+                                            aria-label="Reference or notes"
                                             type="text"
                                             value={formData.notes}
                                             onChange={(e) =>
@@ -1134,57 +1202,28 @@ export default function ProcessPaymentModal({
 
                             <div className="flex items-center gap-1.5 sm:gap-2 flex-1 sm:flex-none justify-end min-w-0">
                                 <Button
-                                    type="button"
-                                    variant="outline"
-                                    onClick={handleProceedToReview}
-                                    disabled={
-                                        effectiveLoading ||
-                                        currentAmount <= 0 ||
-                                        isDuplicateOr ||
-                                        isCheckingOr
-                                    }
-                                    className="h-9 px-2.5 sm:px-3 text-xs font-semibold text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 rounded-xl cursor-pointer shrink-0"
-                                    title="Review Official Receipt"
-                                >
-                                    <FileText className="w-3.5 h-3.5 sm:mr-1" />
-                                    <span className="hidden sm:inline">
-                                        Review OR
-                                    </span>
-                                </Button>
-
-                                <Button
                                     type="submit"
                                     disabled={
                                         effectiveLoading ||
                                         currentAmount <= 0 ||
+                                        currentAmount > 100000 ||
                                         isDuplicateOr ||
                                         isCheckingOr
                                     }
                                     className="h-9 px-3 sm:px-4 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-xs rounded-xl gap-1.5 flex-1 sm:flex-none justify-center min-w-0 disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
-                                    {effectiveLoading ? (
-                                        <>
-                                            <div className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-white border-t-transparent shrink-0" />
-                                            <span className="truncate">
-                                                Recording...
-                                            </span>
-                                        </>
-                                    ) : (
-                                        <>
-                                            <Banknote className="w-3.5 h-3.5 shrink-0" />
-                                            <span className="truncate font-mono">
-                                                Collect ₱
-                                                {currentAmount > 0
-                                                    ? currentAmount.toLocaleString(
-                                                          'en-PH',
-                                                          {
-                                                              minimumFractionDigits: 2,
-                                                          },
-                                                      )
-                                                    : '0.00'}
-                                            </span>
-                                        </>
-                                    )}
+                                    <FileText className="w-3.5 h-3.5 shrink-0" />
+                                    <span className="truncate font-mono">
+                                        Review & Collect ₱
+                                        {currentAmount > 0
+                                            ? currentAmount.toLocaleString(
+                                                  'en-PH',
+                                                  {
+                                                      minimumFractionDigits: 2,
+                                                  },
+                                              )
+                                            : '0.00'}
+                                    </span>
                                 </Button>
                             </div>
                         </div>

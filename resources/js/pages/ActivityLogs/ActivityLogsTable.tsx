@@ -237,6 +237,7 @@ export const ActivityLogsTable: React.FC<ActivityLogsTableProps> = ({
                                         <Button
                                             variant="ghost"
                                             size="sm"
+                                            aria-label={`Inspect activity log entry #${log.id}`}
                                             onClick={(e) => {
                                                 e.stopPropagation();
                                                 onInspectLog(log);
@@ -403,6 +404,7 @@ export const ActivityLogsTable: React.FC<ActivityLogsTableProps> = ({
                                                 <Button
                                                     variant="ghost"
                                                     size="sm"
+                                                    aria-label={`Inspect activity log entry #${log.id}`}
                                                     onClick={(e) => {
                                                         e.stopPropagation();
                                                         onInspectLog(log);
@@ -477,6 +479,7 @@ export const ActivityLogsTable: React.FC<ActivityLogsTableProps> = ({
                                             key={index}
                                             type="button"
                                             disabled={isDisabled}
+                                            aria-label={isPrev ? 'Previous page' : isNext ? 'Next page' : `Page ${pageNum}`}
                                             onClick={() => !isNaN(pageNum) && onPageChange(pageNum)}
                                             className={classNames}
                                         >
@@ -499,6 +502,7 @@ export const ActivityLogsTable: React.FC<ActivityLogsTableProps> = ({
                                     <Link
                                         key={index}
                                         href={link.url || '#'}
+                                        aria-label={isPrev ? 'Previous page' : isNext ? 'Next page' : `Page ${pageNum}`}
                                         preserveScroll
                                         preserveState
                                         className={classNames}

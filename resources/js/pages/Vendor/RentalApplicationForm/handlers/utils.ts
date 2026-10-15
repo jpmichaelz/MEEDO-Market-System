@@ -81,6 +81,32 @@ export const validateStepWithErrors = (
                 errors.contact_number = 'Please enter a valid contact number (e.g. 09XXXXXXXXX)';
             }
         }
+        if (!formData.residence?.trim()) {
+            errors.residence = 'City / Municipality is required';
+        }
+        if (!formData.civilStatus?.trim()) {
+            errors.civilStatus = 'Civil status is required';
+        }
+        if (
+            formData.annualGrossIncome === undefined ||
+            formData.annualGrossIncome === null ||
+            (typeof formData.annualGrossIncome === 'string' &&
+                !formData.annualGrossIncome.trim())
+        ) {
+            errors.annualGrossIncome = 'Annual gross income is required';
+        }
+        if (!formData.address?.trim()) {
+            errors.address = 'Complete address is required';
+        }
+        if (!formData.birthdate?.trim()) {
+            errors.birthdate = 'Birthdate is required';
+        }
+        if (!formData.sex?.trim()) {
+            errors.sex = 'Sex is required';
+        }
+        if (!formData.occupation?.trim()) {
+            errors.occupation = 'Occupation is required';
+        }
     }
 
     return {

@@ -220,29 +220,31 @@ class HelpContentService
                 ],
                 [
                     'title' => '3. Record the payment',
-                    'body' => 'Enter amount (cannot exceed remaining balance), method (Cash, GCash, Bank Transfer, Check), date, and optional notes/reference. Full payment marks the bill Paid; underpayment marks Partial.',
+                    'body' => 'Enter amount (cannot exceed remaining balance or maximum limit), method (Cash, GCash), date, and optional notes/reference. Full payment marks the bill Paid; underpayment marks Partial.',
                 ],
                 [
                     'title' => '4. Partial payments & surplus',
                     'body' => 'If the vendor pays less than due, the bill stays Partial with a remaining balance. If they overpay relative to one bill, surplus can roll to the next outstanding bill.',
                 ],
                 [
-                    'title' => '5. Review history',
-                    'body' => 'Payments History shows completed/historical records. Payment records are not meant to be edited after posting — record carefully.',
+                    'title' => '5. Review history & voiding errors',
+                    'body' => 'Payments History shows completed records. If an error was made during collection, you can void the payment with a mandatory justification reason to reverse the balance.',
                 ],
             ],
             'reminders' => [
                 'Always confirm the correct vendor before posting (name + QR).',
-                'Amount is capped by the remaining balance on the dues screen.',
+                'Amount is capped by the remaining balance or maximum single transaction limit (₱100,000.00).',
                 'Partial is normal — remaining balance stays collectible.',
-                'You record payments; Market Supervisor only views history/reports.',
+                'You record payments and manage voids; Market Supervisor only views history/reports.',
                 'Vendors see their balance on their own dashboard after you record.',
+                'Privileges: RCC cannot approve rental applications, configure stalls, or modify system user accounts.',
             ],
             'statuses' => [
                 ['group' => 'Bill / due', 'label' => 'Pending', 'meaning' => 'Not yet paid for the billing month.'],
                 ['group' => 'Bill / due', 'label' => 'Partial', 'meaning' => 'Some amount paid; balance remains.'],
                 ['group' => 'Bill / due', 'label' => 'Overdue', 'meaning' => 'Past due date and still unpaid/partial.'],
                 ['group' => 'Bill / due', 'label' => 'Paid', 'meaning' => 'Fully settled for that bill.'],
+                ['group' => 'Payment', 'label' => 'Voided', 'meaning' => 'Reversed payment with recorded reason; balance is restored.'],
             ],
             'faqs' => [
                 [
@@ -254,12 +256,16 @@ class HelpContentService
                     'answer' => 'Yes. Enter the amount received. The bill becomes Partial and the remaining balance stays on the account for the next collection.',
                 ],
                 [
-                    'question' => 'I recorded the wrong amount. Can I edit it?',
-                    'answer' => 'Posted payments are treated as permanent records. Contact your Head / supervisor for correction procedures — do not try to “fix” it by posting a second wrong payment without guidance.',
+                    'question' => 'I recorded the wrong amount. Can I edit or void it?',
+                    'answer' => 'Payments cannot be edited directly, but you can Void a transaction from Payment Transaction or Payments History by providing a clear, required void reason. This reverses the payment and restores the vendor\'s balance.',
                 ],
                 [
                     'question' => 'What payment methods are allowed?',
-                    'answer' => 'Cash, GCash, Bank Transfer, and Check. Put reference numbers in the notes/reference field when useful (especially GCash or bank transfer).',
+                    'answer' => 'Cash and GCash. For GCash, record the reference number in the reference/notes field.',
+                ],
+                [
+                    'question' => 'What privileges does the Revenue Clerk Collector have?',
+                    'answer' => 'The RCC role is authorized to look up vendor dues, scan vendor QR codes, collect and record cash/GCash rent payments, issue receipts, and void erroneous transactions. RCC does not have permission to approve applications, alter stall rates, or access system activity logs and user management.',
                 ],
                 [
                     'question' => 'Where do vendors see that they paid?',
@@ -268,9 +274,9 @@ class HelpContentService
             ],
             'quick_links' => [
                 ['label' => 'Dashboard', 'href' => '/rcc/dashboard', 'description' => 'Revenue metrics and pending collection'],
-                ['label' => 'Payment Transaction', 'href' => '/rcc/payment-transaction', 'description' => 'Record dues and open QR scan'],
+                ['label' => 'Payment Transaction', 'href' => '/rcc/payment-transaction', 'description' => 'Record dues, void transactions, and open QR scan'],
                 ['label' => 'Scan Vendor QR', 'href' => '/rcc/payment-transaction/scan-qr', 'description' => 'Look up vendor by QR code'],
-                ['label' => 'Payments History', 'href' => '/rcc/payments-history', 'description' => 'Past recorded payments'],
+                ['label' => 'Payments History', 'href' => '/rcc/payments-history', 'description' => 'Past recorded payments and receipts'],
             ],
         ];
     }

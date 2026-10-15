@@ -1,4 +1,4 @@
-import { usePage } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import axios from 'axios';
 import {
     Download,
@@ -361,6 +361,8 @@ function ManageVendors() {
 
     return (
         <>
+            <Head title="Manage Vendors" />
+
             <LoadingStateOverlay
                 isLoading={isExporting}
                 message="Exporting market state..."
@@ -390,7 +392,7 @@ function ManageVendors() {
 
                                         <p className="mt-0.5 text-[11px] sm:text-xs font-normal text-slate-500 dark:text-slate-400 transition-colors duration-300">
                                             Quickly review, approve, and manage
-                                            market vendor registrations.
+                                             market vendor registrations.
                                         </p>
                                     </div>
 
@@ -419,6 +421,7 @@ function ManageVendors() {
                                                 <Button
                                                     variant="ghost"
                                                     size="icon"
+                                                    aria-label="More vendor management options"
                                                     className="h-7.5 w-7.5 sm:h-8 sm:w-8 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 shadow-2xs transition-all duration-200 hover:bg-slate-100 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
                                                 >
                                                     <MoreHorizontal className="h-3.5 w-3.5" />

@@ -47,6 +47,16 @@ export class ApiHandler {
                 } else if (error.response?.status === 419) {
                     errorMessage =
                         'Session expired (CSRF mismatch). Please refresh the page and try again.';
+                } else if (error.response?.status === 422) {
+                    const validationErrors = error.response.data?.errors;
+                    if (validationErrors && typeof validationErrors === 'object') {
+                        const messages = Object.values(validationErrors).flat();
+                        if (messages.length > 0) {
+                            errorMessage = messages.join(' ');
+                        }
+                    } else if (error.response.data?.message) {
+                        errorMessage = error.response.data.message;
+                    }
                 } else if (error.response?.data?.message) {
                     errorMessage = error.response.data.message;
                 }
