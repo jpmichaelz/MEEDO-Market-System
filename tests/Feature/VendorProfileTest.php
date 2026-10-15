@@ -15,7 +15,7 @@ test('vendor profile update succeeds without 500 column error', function () {
         'email' => $vendor->email,
         'contact_number' => $vendor->contact_number,
     ])->assertRedirect(route('profile.edit'))
-      ->assertSessionHasNoErrors();
+        ->assertSessionHasNoErrors();
 });
 
 test('vendor profile update preserves vendor fields when unchanged', function () {
@@ -34,7 +34,7 @@ test('vendor profile update preserves vendor fields when unchanged', function ()
         'email' => $vendor->email,
         'contact_number' => $vendor->contact_number,
     ])->assertRedirect(route('profile.edit'))
-      ->assertSessionHasNoErrors();
+        ->assertSessionHasNoErrors();
 
     $vendor->refresh();
     expect($vendor->first_name)->toBe('OriginalFirst')

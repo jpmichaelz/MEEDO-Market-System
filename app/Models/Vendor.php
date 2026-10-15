@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -114,6 +115,6 @@ class Vendor extends Model
 
     public function getAgeAttribute(): ?int
     {
-        return $this->birthdate ? \Carbon\Carbon::parse($this->birthdate)->age : null;
+        return $this->birthdate ? Carbon::parse($this->birthdate)->age : null;
     }
 }

@@ -52,7 +52,7 @@ test('dashboard revenue counts rent only, excluding deposits and voided', functi
 
     expect($stats)->toHaveKeys(['total', 'occupied', 'available', 'revenue'])
         ->and($stats['revenue'])->toBe((float) RentalPayment::where('payment_type', 'monthly_rental')
-            ->where('status', '!=', 'voided')->whereNull('voided_at')->sum('amount'));
+        ->where('status', '!=', 'voided')->whereNull('voided_at')->sum('amount'));
 });
 
 test('responses drop X-Powered-By and CSP has no unsafe-inline for scripts', function () {
@@ -66,9 +66,8 @@ test('responses drop X-Powered-By and CSP has no unsafe-inline for scripts', fun
     }
 });
 
-
 test('payments history endpoint returns vendors successfully with status filter', function () {
     $rcc = User::factory()->create(['role' => UserRole::REVENUE_CLERK_COLLECTOR]);
-    $this->actingAs($rcc)->get(route('payments-history.index', ['status' => 'overdue']))
+    $this->actingAs($rcc)->get(route('rcc.payments-history.index', ['status' => 'overdue']))
         ->assertOk();
 });

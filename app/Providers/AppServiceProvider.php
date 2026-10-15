@@ -10,6 +10,7 @@ use App\Models\RentalPayment;
 use App\Models\Section;
 use App\Models\Stall;
 use App\Models\StallRental;
+use App\Models\User;
 use App\Models\Vendor;
 use App\Observers\DashboardCacheObserver;
 use App\Observers\LetterOfIntentObserver;
@@ -21,13 +22,13 @@ use App\Observers\StallRentalObserver;
 use App\Observers\VendorObserver;
 use App\Services\ActivityLogCleanupService;
 use App\Services\ActivityLogger;
+use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Logout;
-use Illuminate\Support\Facades\Event;
-use Carbon\CarbonImmutable;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -55,12 +56,12 @@ class AppServiceProvider extends ServiceProvider
             ActivityLogger::log(
                 action: 'login_failed',
                 description: 'Failed login attempt for "'.mb_substr($attempted, 0, 100).'" from IP '.request()->ip(),
-                user: $event->user instanceof \App\Models\User ? $event->user : null,
+                user: $event->user instanceof User ? $event->user : null,
             );
         });
 
         Event::listen(Logout::class, function (Logout $event) {
-            if ($event->user instanceof \App\Models\User) {
+            if ($event->user instanceof User) {
                 ActivityLogger::logout($event->user);
             }
         });

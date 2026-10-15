@@ -23,7 +23,6 @@ import {
     XCircle,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
 
 import type { StatusOption } from '@/components/Filters/StatusFilter';
 import StatusFilter from '@/components/Filters/StatusFilter';
