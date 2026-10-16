@@ -79,7 +79,7 @@ class AddSecurityHeaders
                 implode('; ', [
                     "default-src 'self'",
                     "script-src 'self' 'nonce-{$nonce}'",
-                    "style-src 'self' 'nonce-{$nonce}' https://fonts.bunny.net",
+                    "style-src 'self' 'unsafe-inline' https://fonts.bunny.net",
                     "style-src-attr 'unsafe-inline'",
                     "font-src 'self' data: https://fonts.bunny.net",
                     "img-src 'self' data: blob:",

@@ -9,6 +9,7 @@ use App\Models\Staff;
 use App\Models\Stall;
 use App\Services\NumberToWordsService;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 
 class ReportGenerationService
 {
@@ -17,7 +18,7 @@ class ReportGenerationService
      *
      * @return array<string, mixed>
      */
-    public function generateDailyCollectionReport(Carbon $date, ?string $paymentMethod = null): array
+    public function generateDailyCollectionReport(CarbonInterface $date, ?string $paymentMethod = null): array
     {
         $query = RentalPayment::with([
             'rental.vendor',
