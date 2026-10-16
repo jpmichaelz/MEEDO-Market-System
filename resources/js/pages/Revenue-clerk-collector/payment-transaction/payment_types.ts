@@ -35,6 +35,7 @@ export interface Payment {
     securityDepositDueAt?: string | null;
     daysRemaining?: number;
     amount: number;
+    totalAmount?: number;
     amountPaid?: number;
     paymentAmount?: number | null;
     balance?: number;

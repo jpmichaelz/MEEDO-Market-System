@@ -230,27 +230,32 @@ export default function ViewModal({
 
     const isVoided = Boolean(payment?.isVoided || payment?.status === 'voided');
     const status = isVoided ? 'voided' : (payment?.status ?? 'pending');
-    const totalAmount = payment?.amount ?? 0;
-    const balance = payment?.balance ?? 0;
     const overdueBalance = payment?.overdueBalance ?? 0;
-    const amountPaid = payment?.amountPaid ?? 0;
 
-    const rawPaidPercentage =
-        isVoided
-            ? 0
-            : totalAmount > 0
-              ? Math.min(100, (amountPaid / totalAmount) * 100)
-              : -1;
-    const paidPercentage =
-        isVoided
-            ? 0
-            : rawPaidPercentage < 0
-              ? balance === 0
-                  ? 100
-                  : 0
-              : balance > 0
-                ? Math.min(99, Math.floor(rawPaidPercentage))
-                : Math.round(rawPaidPercentage);
+    const rawPaid = Number(payment?.amountPaid ?? (payment?.paymentAmount ?? payment?.amount ?? 0));
+    const effectivePaid = isVoided ? 0 : rawPaid;
+    const effectiveBalance = isVoided ? 0 : Math.max(0, Number(payment?.balance ?? 0));
+    const computedTotal = effectivePaid + effectiveBalance;
+    const totalAmount = payment?.totalAmount
+        ? Number(payment.totalAmount)
+        : computedTotal > 0
+          ? computedTotal
+          : Number(payment?.amount ?? 0);
+
+    const amountPaid = effectivePaid;
+    const balance = isVoided
+        ? Number(payment?.balance ?? 0)
+        : totalAmount >= amountPaid
+          ? totalAmount - amountPaid
+          : effectiveBalance;
+
+    const paidPercentage = isVoided
+        ? 0
+        : totalAmount > 0
+          ? Math.min(100, Math.max(0, Math.round((amountPaid / totalAmount) * 100)))
+          : balance === 0
+            ? 100
+            : 0;
 
     const resetOnClose = (open: boolean) => {
         if (!open) {

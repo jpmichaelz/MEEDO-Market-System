@@ -37,9 +37,15 @@ class AddSecurityHeaders
 
         $response = $next($request);
 
-        // Do not leak the PHP version/stack
+        // Do not leak the PHP version, server identity, or internal stack headers
         header_remove('X-Powered-By');
+        header_remove('Server');
+        header_remove('panel');
+        header_remove('platform');
         $response->headers->remove('X-Powered-By');
+        $response->headers->remove('Server');
+        $response->headers->remove('panel');
+        $response->headers->remove('platform');
 
         // Prevent clickjacking — only allow framing from same origin
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
@@ -65,7 +71,7 @@ class AddSecurityHeaders
         // Legacy XSS filter — still respected by some older browsers
         $response->headers->set('X-XSS-Protection', '1; mode=block');
 
-        // Content-Security-Policy — nonce-based for scripts; unsafe-inline for styles (React/UI libraries inject dynamic styles)
+        // Content-Security-Policy — nonce-based for scripts & styles, no unsafe-inline
         if ($applyCsp) {
             $nonce = Vite::cspNonce();
             $response->headers->set(
@@ -73,7 +79,7 @@ class AddSecurityHeaders
                 implode('; ', [
                     "default-src 'self'",
                     "script-src 'self' 'nonce-{$nonce}'",
-                    "style-src 'self' 'unsafe-inline' https://fonts.bunny.net",
+                    "style-src 'self' 'nonce-{$nonce}' https://fonts.bunny.net",
                     "font-src 'self' data: https://fonts.bunny.net",
                     "img-src 'self' data: blob:",
                     "connect-src 'self'",

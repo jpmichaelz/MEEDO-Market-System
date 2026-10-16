@@ -277,6 +277,14 @@ trait FormatsPaymentRecords
                 : 'Monthly rental payment';
         }
 
+        $totalBilled = (float) $rental->rentalBills->sum('amount_due');
+        $totalPaidBills = $rental->rentalBills->isNotEmpty()
+            ? (float) $rental->rentalBills->sum('amount_paid')
+            : $totalRecordedPayments;
+        $effectiveTotal = $isPendingDeposit
+            ? $monthlyAmount
+            : ($totalBilled > 0 ? $totalBilled : (float) ($totalPaidBills + $balance));
+
         return [
             'item' => [
                 'id' => $rental->rental_id,
@@ -296,7 +304,8 @@ trait FormatsPaymentRecords
                 'securityDepositDueAt' => $rental->security_deposit_due_at?->toISOString() ?? null,
                 'daysRemaining' => $rental->daysUntilDepositExpiry(),
                 'amount' => $monthlyAmount,
-                'amountPaid' => $latestPayment ? (float) $latestPayment->amount : ($isPendingDeposit ? 0 : $actualAmountPaid),
+                'totalAmount' => $effectiveTotal,
+                'amountPaid' => $isPendingDeposit ? 0 : $totalPaidBills,
                 'paymentAmount' => $latestPayment ? (float) $latestPayment->amount : null,
                 'balance' => (float) $balance,
                 'overdueBalance' => $isPendingDeposit ? 0 : $overdueBalance,

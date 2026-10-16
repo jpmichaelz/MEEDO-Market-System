@@ -85,12 +85,14 @@ export default function RegisterLoiUpload({
 
             {/* Upload Zone */}
             <div className="space-y-1">
-                <label className="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
+                <label htmlFor="loi_file" className="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
                     Upload Approved LOI Image{' '}
                     <span className="text-red-500">*</span>
                 </label>
 
                 <input
+                    id="loi_file"
+                    aria-label="Upload Approved LOI Image"
                     ref={fileInputRef}
                     type="file"
                     name="loi_file"

@@ -81,12 +81,13 @@ export function ResetPasswordModal({
 
                 <form onSubmit={handleSubmit} className="px-6 py-5 bg-white dark:bg-slate-950 space-y-4">
                     <div className="space-y-1.5">
-                        <Label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        <Label htmlFor="new-password" className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                             New Password
                         </Label>
                         <div className="relative">
                             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                             <Input
+                                id="new-password"
                                 type="password"
                                 placeholder="Enter new password"
                                 className="pl-9 h-9 text-xs"
@@ -101,12 +102,13 @@ export function ResetPasswordModal({
                     </div>
 
                     <div className="space-y-1.5">
-                        <Label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        <Label htmlFor="confirm-new-password" className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                             Confirm New Password
                         </Label>
                         <div className="relative">
                             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                             <Input
+                                id="confirm-new-password"
                                 type="password"
                                 placeholder="Confirm new password"
                                 className="pl-9 h-9 text-xs"

@@ -454,7 +454,7 @@ export default function PaymentHistoryTable({
                                     </span>
 
                                     <div className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 dark:text-blue-400 group-hover:translate-x-0.5 transition-transform">
-                                        <span>View Ledger</span>
+                                        <span>View History</span>
                                         <ChevronRight className="w-4 h-4" />
                                     </div>
                                 </div>

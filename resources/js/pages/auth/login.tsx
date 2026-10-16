@@ -150,7 +150,7 @@ export default function Login({
                     fetchPriority="high"
                 />
             </Head>
-            <div className="relative flex min-h-svh items-center justify-center overflow-x-hidden px-6 py-10 sm:px-8 sm:py-12">
+            <main className="relative flex min-h-svh items-center justify-center overflow-x-hidden px-6 py-10 sm:px-8 sm:py-12">
                 {/* Accessible skip link for keyboard & screen reader navigation */}
                 <a
                     href="#main-login-form"
@@ -186,7 +186,7 @@ export default function Login({
 
                         {/* 2. Increased Opacity: Makes the pattern stand out clearly */}
                         <div
-                            className="absolute inset-0 opacity-[0.4]"
+                            className="absolute inset-0 opacity-[0.35]"
                             style={{
                                 backgroundImage: `url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEMAAABkCAMAAADqvX3PAAAAKlBMVEUAAADX19fX19fBwcHT09PX19fW1tbT09PW1tbV1dXOzs7Ozs7BwcHV1dX5uIg2AAAADnRSTlMAPQAKH0czAAApFAAAAHys1goAAAHwSURBVHja7ZfdcuMwCEb1GUIDcd//dZuk2n5rZzCKOzuzFzo3+XNOBAIHtQosxwi0XUw/jjh2qN1pVzV43FJwJIDLuq5tvaNmzxeEZI5wWP/p9v0gypgGYhGH8fL28yyM7ycOJkFlJW3tZDHhRdBjIO22JR6a1BGMgTAWopvr6BC1jSB1MDWyXYfvkpDlg4iiV83lITiuoXZL+U4/ltcNq2MhogaYBWMYjYU8HHfSRdTrCIOLYImemrfz8dMO6DlVGYyFMWz3tmuGY6GgO1ikXVM51JDXurBO0nyEcyPTnvOXvmyb0hzqfV64jUUYw47Re9CZe6EbeC+M39+TcfK/gTFZuxZgOSag7aMASwGkrQW1Y2lLwXRMx3RMx3T8Pw67FpSOcA5RCccOcTMNL05aRw7Fn2kizA7+1VNH6ENAOBgOxiIK888dHPVqh+Q/yeknzQfHkhx+nqyjT0QFzDUd2Skp53lp7PdFnEkYIhzQv/KRzJUV0QdDSON5+S14CEW0vqSTiAPWWDknCLsY0BZxnNP0L/Z9YQEO8yznXZ2yNwfgTu7rNFgj9aamvS9eZljMTNOeoybSGNwQkvZ+3XrCU07t4HmWSBjDLBzEwdSzhMYcRPRZNYmgdjA1FyahcKQIqpKZs8N0TMd0TMd0/BvHF8n9f8tHo7HcAAAAAElFTkSuQmCC')`,
                                 backgroundRepeat: 'repeat',
@@ -255,9 +255,9 @@ export default function Login({
                                         <div className="mb-2">
                                             <SystemLogo />
                                         </div>
-                                        <h2 className="text-lg sm:text-xl font-semibold text-slate-900">
+                                        <h1 className="text-lg sm:text-xl font-semibold text-slate-900">
                                             Log in to your account
-                                        </h2>
+                                        </h1>
                                         <p className="text-xs text-slate-500">
                                             Use your username and password to
                                             access the system.
@@ -266,9 +266,9 @@ export default function Login({
 
                                     {/* Desktop Header (Original untouched) */}
                                     <div className="hidden lg:block space-y-1 animate-in fade-in duration-150">
-                                        <h2 className="text-lg sm:text-xl font-semibold text-slate-900">
+                                        <h1 className="text-lg sm:text-xl font-semibold text-slate-900">
                                             Log in to your account
-                                        </h2>
+                                        </h1>
                                         <p className="text-xs text-slate-500">
                                             Use your username and password to
                                             access the system.
@@ -312,6 +312,12 @@ export default function Login({
                                             </div>
 
                                             <div className="grid gap-2 animate-in fade-in duration-150">
+                                                <Label
+                                                    htmlFor="password"
+                                                    className="text-sm text-gray-700"
+                                                >
+                                                    Password
+                                                </Label>
                                                 <div className="relative">
                                                     <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500 pointer-events-none" />
                                                     <Input
@@ -451,7 +457,7 @@ export default function Login({
                         {status}
                     </div>
                 )}
-            </div>
+            </main>
         </>
     );
 }

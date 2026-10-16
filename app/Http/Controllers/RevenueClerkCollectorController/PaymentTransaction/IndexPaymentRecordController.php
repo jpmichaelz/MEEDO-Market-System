@@ -94,6 +94,10 @@ class IndexPaymentRecordController extends Controller
                 ? "Monthly rental (Paid in advance until {$advanceCoveredUntil})"
                 : $this->describePaymentType($effectiveTransactionType);
 
+            $totalBilled = (float) $rental->rentalBills->sum('amount_due');
+            $totalPaidBills = (float) $rental->rentalBills->sum('amount_paid');
+            $rowTotalAmount = $totalBilled > 0 ? $totalBilled : (float) ($rp->amount + $balance);
+
             $paymentRows[] = [
                 // Use payment_id as the unique row key (prefixed to avoid collision with rental-based rows)
                 'id' => $rental->rental_id,
@@ -115,7 +119,9 @@ class IndexPaymentRecordController extends Controller
                 'securityDepositDueAt' => null,
                 'daysRemaining' => null,
                 'amount' => (float) $rp->amount,
-                'amountPaid' => (float) $rp->amount,
+                'paymentAmount' => (float) $rp->amount,
+                'totalAmount' => $rowTotalAmount,
+                'amountPaid' => $totalPaidBills > 0 ? $totalPaidBills : (float) $rp->amount,
                 'balance' => $balance,
                 'overdueBalance' => $overdueBalance,
                 'currentMonthBalance' => 0,

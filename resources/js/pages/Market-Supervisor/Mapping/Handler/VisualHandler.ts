@@ -245,6 +245,18 @@ export const useSvgInteractionHandler = (config: SvgInteractionConfig) => {
             };
 
             // ── Cache + color stall elements ──────────────────────────────────
+            // ── Unwrap dummy draw.io layer wrappers (data-cell-id="0" and data-cell-id="1")
+            ['1', '0'].forEach((layerId) => {
+                const layer = svgEl.querySelector(`[data-cell-id="${layerId}"]`);
+                if (layer && layer.parentNode) {
+                    while (layer.firstChild) {
+                        layer.parentNode.insertBefore(layer.firstChild, layer);
+                    }
+                    layer.remove();
+                }
+            });
+
+            // ── Cache + color stall elements ──────────────────────────────────
             if (svgElementsRef.current) {
                 svgElementsRef.current.clear();
                 const currentStallMap = stallMapRef.current;
@@ -264,6 +276,25 @@ export const useSvgInteractionHandler = (config: SvgInteractionConfig) => {
                     (rect as HTMLElement & SVGRectElement).style.cursor = 'pointer';
 
                     const stallData = currentStallMap ? currentStallMap.get(id) : undefined;
+                    const stallNum = stallData?.stall_number || id;
+                    const statusText = stallData?.status || (currentOccupiedSet?.has(id) ? 'occupied' : 'available');
+                    const vendorLabel = stallData?.vendor?.name ? ` - ${stallData.vendor.name}` : '';
+                    const labelText = `Stall ${stallNum} (${statusText}${vendorLabel})`;
+
+                    // Accessibility enhancements: screen reader labels and keyboard focus
+                    el.setAttribute('role', 'button');
+                    el.setAttribute('tabindex', '0');
+                    el.setAttribute('aria-label', labelText);
+
+                    let titleEl = el.querySelector<SVGTitleElement>('title');
+                    if (!titleEl) {
+                        titleEl = document.createElementNS('http://www.w3.org/2000/svg', 'title') as SVGTitleElement;
+                        el.insertBefore(titleEl, el.firstChild);
+                    }
+                    if (titleEl) {
+                        titleEl.textContent = labelText;
+                    }
+
                     if (stallData) {
                         applyStallStyling(
                             rect as SVGRectElement,
@@ -278,12 +309,24 @@ export const useSvgInteractionHandler = (config: SvgInteractionConfig) => {
                 });
             }
 
+            const onKeyDown = (e: KeyboardEvent) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    const target = e.target as Element | null;
+                    const cellElement = target?.closest('[data-cell-id]');
+                    if (cellElement) {
+                        e.preventDefault();
+                        (cellElement as HTMLElement).click();
+                    }
+                }
+            };
+
             // Register all listeners on the inline SVG element (same DOM, no cross-doc)
             svgEl.addEventListener('pointerdown', onPointerDown);
             svgEl.addEventListener('pointermove', onPointerMove);
             svgEl.addEventListener('mousemove', onMouseMove);
             svgEl.addEventListener('mouseleave', onMouseLeave);
             svgEl.addEventListener('click', onClick);
+            svgEl.addEventListener('keydown', onKeyDown);
 
             // Cleanup function
             return () => {
@@ -292,6 +335,7 @@ export const useSvgInteractionHandler = (config: SvgInteractionConfig) => {
                 svgEl.removeEventListener('mousemove', onMouseMove);
                 svgEl.removeEventListener('mouseleave', onMouseLeave);
                 svgEl.removeEventListener('click', onClick);
+                svgEl.removeEventListener('keydown', onKeyDown);
             };
         },
         [

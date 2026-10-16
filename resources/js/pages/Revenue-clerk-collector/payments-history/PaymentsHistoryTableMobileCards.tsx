@@ -173,12 +173,10 @@ export function PaymentsHistoryTableMobileCards({
                                         e.stopPropagation();
                                         onSelectVendor(vendor);
                                     }}
-                                    className="h-7.5 px-3 text-xs font-bold rounded-xl bg-white/90 dark:bg-gray-800 text-gray-800 dark:text-gray-200 border-gray-200 dark:border-gray-700 cursor-pointer shadow-2xs"
+                                    className="h-7.5 px-3 text-xs font-bold rounded-xl bg-white/90 dark:bg-gray-800 text-gray-800 dark:text-gray-200 border-gray-200 dark:border-gray-700 cursor-pointer shadow-2xs inline-flex items-center gap-1.5"
                                 >
-                                    <Eye className="h-3.5 w-3.5 mr-1 text-gray-500" />
-                                    {vendor.active_stalls.length === 1
-                                        ? 'View Ledger'
-                                        : 'View Stalls'}
+                                    <Eye className="h-3.5 w-3.5 text-gray-500" />
+                                    View History
                                 </Button>
                             </div>
                         </div>

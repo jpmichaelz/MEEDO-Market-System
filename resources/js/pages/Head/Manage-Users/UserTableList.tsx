@@ -297,8 +297,10 @@ export default function UserTableList({
 
                     <div className="flex items-center gap-3">
                         <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-gray-400">
-                            <span>Rows:</span>
+                            <label htmlFor="rows-per-page-select">Rows:</label>
                             <select
+                                id="rows-per-page-select"
+                                aria-label="Rows per page"
                                 value={rowsPerPage}
                                 onChange={(e) => {
                                     onRowsPerPageChange(Number(e.target.value));

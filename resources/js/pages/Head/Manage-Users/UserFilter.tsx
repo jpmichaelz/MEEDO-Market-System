@@ -53,6 +53,8 @@ export default function UserFilter({
                 <div className="relative flex-1 min-w-0">
                     <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 dark:text-gray-500" />
                     <Input
+                        id="user-search-input"
+                        aria-label="Search users by name or email"
                         placeholder="Search users by name, email..."
                         className="pl-8 h-8 bg-white dark:bg-slate-800 border-slate-200 dark:border-gray-700 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-gray-500 focus:border-blue-500 focus:ring-blue-500/20 text-xs rounded-md"
                         value={filters.search}
@@ -63,6 +65,8 @@ export default function UserFilter({
                 </div>
 
                 <select
+                    id="supervisor-filter-select"
+                    aria-label="Filter by supervisor"
                     value={filters.supervisor_id}
                     onChange={(e) =>
                         onFilterChange('supervisor_id', e.target.value)

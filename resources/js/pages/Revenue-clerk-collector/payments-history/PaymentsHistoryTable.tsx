@@ -1,12 +1,7 @@
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/ui/data-table';
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from '@/components/ui/tooltip';
+
 import {
     avatarRatingStyles,
     medals,
@@ -140,7 +135,13 @@ export default function PaymentsHistoryTable({
                 );
                 const totalPaid = stalls.reduce(
                     (sum, s) =>
-                        sum + s.payments.reduce((ps, p) => ps + p.amount, 0),
+                        sum +
+                        s.payments.reduce(
+                            (ps, p) =>
+                                ps +
+                                (p.payment_status !== 'voided' ? p.amount : 0),
+                            0,
+                        ),
                     0,
                 );
                 const balance = yearlyTotal - totalPaid;
@@ -217,34 +218,18 @@ export default function PaymentsHistoryTable({
                     `${vendor.first_name} ${vendor.last_name}`.trim() ||
                     'Vendor';
                 return (
-                    <TooltipProvider>
-                        <div className="flex items-center justify-center">
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        className="h-9 px-3 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950 cursor-pointer"
-                                        onClick={() =>
-                                            handleViewVendorStalls(vendor)
-                                        }
-                                        aria-label={`View payment ledger for ${vendorFullName}`}
-                                    >
-                                        <Eye className="h-4 w-4" />
-                                        <span className="sr-only">
-                                            View payment ledger for{' '}
-                                            {vendorFullName}
-                                        </span>
-                                    </Button>
-                                </TooltipTrigger>
-                                <TooltipContent side="top">
-                                    {vendor.active_stalls.length === 1
-                                        ? 'View Payment Ledger'
-                                        : 'View Stalls & Payment History'}
-                                </TooltipContent>
-                            </Tooltip>
-                        </div>
-                    </TooltipProvider>
+                    <div className="flex items-center justify-center">
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-7 px-2.5 text-xs font-medium gap-1.5 text-blue-700 bg-blue-50/70 hover:bg-blue-100 hover:text-blue-800 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900/60 dark:hover:bg-blue-900/40 cursor-pointer shadow-2xs"
+                            onClick={() => handleViewVendorStalls(vendor)}
+                            aria-label={`View history for ${vendorFullName}`}
+                        >
+                            <Eye className="h-3.5 w-3.5 shrink-0" />
+                            <span>View History</span>
+                        </Button>
+                    </div>
                 );
             },
         },

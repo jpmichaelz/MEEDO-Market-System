@@ -233,15 +233,39 @@ export default function ProcessPaymentModal({
         window.print();
     };
 
+    const isFormDirty =
+        Boolean(formData.amount && parseFloat(formData.amount) > 0) ||
+        Boolean(formData.notes && formData.notes.trim().length > 0) ||
+        step === 'review';
+
+    const safeClose = () => {
+        if (effectiveLoading) return;
+        if (isFormDirty) {
+            const confirmed = window.confirm(
+                'You have unsaved payment details. Are you sure you want to discard this transaction?'
+            );
+            if (!confirmed) return;
+        }
+        handleClose();
+    };
+
     return (
         <Dialog
             open={isOpen}
             onOpenChange={(open) => {
-                if (!effectiveLoading && !open) handleClose();
+                if (!open) {
+                    safeClose();
+                }
             }}
         >
             <DialogContent
                 showCloseButton={false}
+                onEscapeKeyDown={(e) => {
+                    if (isFormDirty) {
+                        e.preventDefault();
+                        safeClose();
+                    }
+                }}
                 onPointerDownOutside={(e) => e.preventDefault()}
                 onInteractOutside={(e) => e.preventDefault()}
                 className={`w-[calc(100vw-1.25rem)] max-h-[90vh] overflow-hidden bg-gray-50 dark:bg-[#0B0D14] p-0 gap-0 rounded-2xl flex flex-col border border-gray-200/80 dark:border-gray-800 shadow-2xl transition-all duration-300 ${
@@ -395,7 +419,7 @@ export default function ProcessPaymentModal({
 
                             <button
                                 type="button"
-                                onClick={handleClose}
+                                onClick={safeClose}
                                 disabled={effectiveLoading}
                                 className="p-1 rounded-lg text-white/80 hover:text-white hover:bg-white/20 disabled:opacity-40 transition-colors cursor-pointer shrink-0 ml-1"
                                 title="Close"

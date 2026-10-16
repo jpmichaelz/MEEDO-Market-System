@@ -1,7 +1,12 @@
-import { Eye, Phone, Store, Users } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { avatarRatingStyles, medals, payerCardBg, ratingConfig } from '@/consts/color';
+import {
+    avatarRatingStyles,
+    medals,
+    payerCardBg,
+    ratingConfig,
+} from '@/consts/color';
+import { Eye, Phone, Store, Users } from 'lucide-react';
 import type { VendorPaymentRow } from './payment_types';
 
 interface PaymentTableMobileCardsProps {
@@ -164,9 +169,7 @@ export function PaymentTableMobileCards({
                                     onClick={() => onSelectVendor(vendor)}
                                 >
                                     <Eye className="h-3.5 w-3.5" />
-                                    {vendor.active_stalls.length === 1
-                                        ? 'View Payment Ledger'
-                                        : 'View Stalls & Payment History'}
+                                    View History
                                 </Button>
                             </div>
                         </div>

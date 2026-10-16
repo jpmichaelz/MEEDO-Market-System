@@ -104,6 +104,8 @@ class PaymentLedgerService
             'end_date' => $rental->end_date ? ($rental->end_date instanceof \DateTimeInterface ? $rental->end_date->format('Y-m-d') : (string) $rental->end_date) : null,
             'monthly_rent' => (float) $rental->monthly_rent,
             'total_amount' => (float) $rental->total_amount,
+            'total_paid' => (float) $activePayments->sum('amount'),
+            'paid_percent' => $rental->total_amount > 0 ? (float) round(($activePayments->sum('amount') / $rental->total_amount) * 100, 1) : 100.0,
             'current_balance' => (float) $balance,
             'balance' => (float) $balance,
             'payment_status' => $paymentStatus,
@@ -133,12 +135,12 @@ class PaymentLedgerService
                     'description' => $stall->section->description,
                 ] : null,
             ],
-            'bills' => $rental->rentalBills->map(function (RentalBill $bill) use ($rental) {
-                // Find matching allocation for this bill
+            'bills' => $rental->rentalBills->map(function (RentalBill $bill) use ($activePayments) {
+                // Find matching allocation for this bill among active (non-voided) payments
                 $matchingAllocation = null;
                 $matchingPayment = null;
 
-                foreach ($rental->rentalPayments as $p) {
+                foreach ($activePayments as $p) {
                     $alloc = $p->allocations->firstWhere('bill_id', $bill->bill_id);
                     if ($alloc) {
                         $matchingAllocation = $alloc;
@@ -150,7 +152,7 @@ class PaymentLedgerService
                     }
                 }
 
-                $matchingPayments = $rental->rentalPayments->filter(function ($p) use ($bill) {
+                $matchingPayments = $activePayments->filter(function ($p) use ($bill) {
                     return $p->bill_id === $bill->bill_id
                         || $p->allocations->contains('bill_id', $bill->bill_id);
                 });

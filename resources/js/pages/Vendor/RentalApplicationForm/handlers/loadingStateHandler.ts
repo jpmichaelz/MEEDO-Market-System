@@ -410,6 +410,17 @@ export function useSvgLoadHandler({
                     }
                 });
 
+                // Unwrap dummy draw.io layer wrappers (data-cell-id="0" and data-cell-id="1")
+                ['1', '0'].forEach((layerId) => {
+                    const layer = svgDoc.querySelector(`[data-cell-id="${layerId}"]`);
+                    if (layer && layer.parentNode) {
+                        while (layer.firstChild) {
+                            layer.parentNode.insertBefore(layer.firstChild, layer);
+                        }
+                        layer.remove();
+                    }
+                });
+
                 // Process and cache all clickable stall elements
                 svgElementsRef.current?.clear();
                 let processedCount = 0;
@@ -418,7 +429,7 @@ export function useSvgLoadHandler({
 
                 svgDoc.querySelectorAll('[data-cell-id]').forEach((el) => {
                     const id = el.getAttribute('data-cell-id');
-                    if (!id) return;
+                    if (!id || id === '0' || id === '1' || el.querySelector('[data-cell-id]')) return;
 
                     // Only cache elements that have a rect child (stall shapes)
                     const rect = el.querySelector('rect');
@@ -438,6 +449,15 @@ export function useSvgLoadHandler({
                         'aria-label',
                         `Stall ${stallNum} (${statusText})`,
                     );
+
+                    let titleEl = el.querySelector<SVGTitleElement>('title');
+                    if (!titleEl) {
+                        titleEl = document.createElementNS('http://www.w3.org/2000/svg', 'title') as SVGTitleElement;
+                        el.insertBefore(titleEl, el.firstChild);
+                    }
+                    if (titleEl) {
+                        titleEl.textContent = `Stall ${stallNum} (${statusText})`;
+                    }
 
                     // If this SVG element is linked to a stall, apply styling
                     if (stallData) {
@@ -584,6 +604,17 @@ export function useSvgLoadHandler({
                 onClickHandlerRef.current(event, svgCellId, cellElement);
             };
 
+            // Unwrap dummy draw.io layer wrappers (data-cell-id="0" and data-cell-id="1")
+            ['1', '0'].forEach((layerId) => {
+                const layer = svgEl.querySelector(`[data-cell-id="${layerId}"]`);
+                if (layer && layer.parentNode) {
+                    while (layer.firstChild) {
+                        layer.parentNode.insertBefore(layer.firstChild, layer);
+                    }
+                    layer.remove();
+                }
+            });
+
             // Process and cache all clickable stall elements
             svgElementsRef.current?.clear();
             const elements = svgEl.querySelectorAll('[data-cell-id]');
@@ -596,7 +627,7 @@ export function useSvgLoadHandler({
 
             elements.forEach((el) => {
                 const id = el.getAttribute('data-cell-id');
-                if (!id) return;
+                if (!id || id === '0' || id === '1' || el.querySelector('[data-cell-id]')) return;
 
                 const rect = el.querySelector('rect');
                 if (!rect) return;
@@ -615,6 +646,15 @@ export function useSvgLoadHandler({
                     'aria-label',
                     `Stall ${stallNum} (${statusText})`,
                 );
+
+                let titleEl = el.querySelector<SVGTitleElement>('title');
+                if (!titleEl) {
+                    titleEl = document.createElementNS('http://www.w3.org/2000/svg', 'title') as SVGTitleElement;
+                    el.insertBefore(titleEl, el.firstChild);
+                }
+                if (titleEl) {
+                    titleEl.textContent = `Stall ${stallNum} (${statusText})`;
+                }
 
                 if (stallData) {
                     const isSelected = isStallInList(

@@ -63,6 +63,17 @@ function MapContainer({
 
         const svgEl = svgContainerRef.current.querySelector('svg');
         if (svgEl) {
+            // Unwrap dummy draw.io layer wrappers (data-cell-id="0" and data-cell-id="1")
+            ['1', '0'].forEach((layerId) => {
+                const layer = svgEl.querySelector(`[data-cell-id="${layerId}"]`);
+                if (layer && layer.parentNode) {
+                    while (layer.firstChild) {
+                        layer.parentNode.insertBefore(layer.firstChild, layer);
+                    }
+                    layer.remove();
+                }
+            });
+
             // Make SVG fill its container naturally
             svgEl.style.display = 'block';
             svgEl.style.width = '100%';

@@ -6,6 +6,14 @@ import type { AuthLayoutProps } from '@/types';
 export default function AuthSplitLayout({ children, title }: AuthLayoutProps) {
     return (
         <main className="flex min-h-[100dvh] flex-col lg:flex-row overflow-x-hidden relative">
+            {/* Accessible skip link for keyboard & screen reader navigation */}
+            <a
+                href="#main-register-form"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-slate-900 focus:font-semibold focus:text-xs focus:rounded-md focus:shadow-xl focus:ring-2 focus:ring-blue-600 focus:outline-none"
+            >
+                Skip to main content
+            </a>
+
             {/* Top-Left Back Button with Smooth Hover Transition */}
             <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-20 animate-in fade-in duration-200">
                 <Link
@@ -33,7 +41,7 @@ export default function AuthSplitLayout({ children, title }: AuthLayoutProps) {
                     </div>
 
                     {/* Form Body */}
-                    <div className="w-full">{children}</div>
+                    <div id="main-register-form" className="w-full">{children}</div>
                 </div>
             </section>
 
