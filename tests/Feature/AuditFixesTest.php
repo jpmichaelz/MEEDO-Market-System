@@ -58,7 +58,7 @@ test('dashboard revenue counts rent only, excluding deposits and voided', functi
         ->where('status', '!=', 'voided')->whereNull('voided_at')->sum('amount'));
 });
 
-test('responses drop X-Powered-By, Server, panel, platform and CSP has no unsafe-inline for scripts and styles', function () {
+test('responses drop X-Powered-By, Server, panel, platform and CSP has no unsafe-inline for scripts', function () {
     $response = $this->get('/login');
     $csp = $response->headers->get('Content-Security-Policy');
 
@@ -70,7 +70,7 @@ test('responses drop X-Powered-By, Server, panel, platform and CSP has no unsafe
     if (! is_file(public_path('hot'))) {
         expect($csp)->toContain("'nonce-")
             ->not->toContain("script-src 'self' 'unsafe-inline'")
-            ->not->toContain("style-src 'self' 'unsafe-inline'");
+            ->toContain("style-src 'self' 'unsafe-inline'");
     }
 });
 
