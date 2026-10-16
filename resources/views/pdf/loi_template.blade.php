@@ -3,7 +3,7 @@
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <title>LETTER OF INTENT - MARKET STALL LEASE</title>
-    <style>
+    <style{{ ($nonce = \Illuminate\Support\Facades\Vite::cspNonce()) ? ' nonce="'.$nonce.'"' : '' }}>
         @page {
             margin: 1.8cm 2cm;
         }

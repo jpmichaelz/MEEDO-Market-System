@@ -4,7 +4,7 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Report of Collections and Deposits (RCD) - {{ $report['report_no'] ?? '032' }}</title>
-    <style>
+    <style{{ ($nonce = \Illuminate\Support\Facades\Vite::cspNonce()) ? ' nonce="'.$nonce.'"' : '' }}>
         @page {
             size: A4 portrait;
             margin: 8mm 10mm;
@@ -278,8 +278,8 @@
 <body>
 
     <div class="screen-toolbar">
-        <button type="button" class="btn-print" onclick="window.print()">🖨️ Print Official RCD (A4)</button>
-        <button type="button" class="btn-close" onclick="window.close()">Close</button>
+        <button type="button" class="btn-print" id="btn-print-rcd">🖨️ Print Official RCD (A4)</button>
+        <button type="button" class="btn-close" id="btn-close-rcd">Close</button>
     </div>
 
     <div class="rcd-document">
@@ -649,14 +649,20 @@
         </table>
     </div>
 
-    @if(request()->has('auto_print') || request()->boolean('print'))
-    <script>
+    <script{{ ($nonce = \Illuminate\Support\Facades\Vite::cspNonce()) ? ' nonce="'.$nonce.'"' : '' }}>
+        document.getElementById('btn-print-rcd')?.addEventListener('click', function () {
+            window.print();
+        });
+        document.getElementById('btn-close-rcd')?.addEventListener('click', function () {
+            window.close();
+        });
+        @if(request()->has('auto_print') || request()->boolean('print'))
         window.addEventListener('DOMContentLoaded', function () {
             setTimeout(function () {
                 window.print();
             }, 350);
         });
+        @endif
     </script>
-    @endif
 </body>
 </html>

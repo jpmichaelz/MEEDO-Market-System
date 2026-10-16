@@ -3,7 +3,7 @@
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <title>Official Receipt - {{ $receiptNumber ?? 'OR' }}</title>
-    <style>
+    <style{{ ($nonce = \Illuminate\Support\Facades\Vite::cspNonce()) ? ' nonce="'.$nonce.'"' : '' }}>
         @page {
             size: 80mm 200mm;
             margin: 3mm 4mm;
@@ -646,7 +646,7 @@
     </div>
 
     @if(request()->has('auto_print') && request('auto_print') == '1')
-    <script>
+    <script{{ ($nonce = \Illuminate\Support\Facades\Vite::cspNonce()) ? ' nonce="'.$nonce.'"' : '' }}>
         window.addEventListener('DOMContentLoaded', function() {
             setTimeout(function() {
                 try {
