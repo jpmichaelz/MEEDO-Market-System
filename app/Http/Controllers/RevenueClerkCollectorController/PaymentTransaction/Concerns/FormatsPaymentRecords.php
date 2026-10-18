@@ -44,6 +44,7 @@ trait FormatsPaymentRecords
 
                 $rows[] = [
                     'id' => $rental->rental_id,
+                    'rentalId' => $rental->rental_id,
                     'paymentRowId' => 'dep-'.$rental->rental_id,
                     'referenceNumber' => 'RNT-'.str_pad($rental->rental_id, 6, '0', STR_PAD_LEFT),
                     'vendorId' => (string) $user->vendor->vendor_id,
@@ -139,6 +140,8 @@ trait FormatsPaymentRecords
     private function formatRentalReportItem(StallRental $rental, Vendor $vendor): array
     {
         $isPendingDeposit = $rental->rental_status === 'pending';
+
+        $totalRecordedPayments = 0.0;
 
         if ($isPendingDeposit) {
             $monthlyAmount = (float) ($rental->stall?->rental_rate ?? $rental->monthly_rent ?? 0);
@@ -288,6 +291,7 @@ trait FormatsPaymentRecords
         return [
             'item' => [
                 'id' => $rental->rental_id,
+                'rentalId' => $rental->rental_id,
                 'referenceNumber' => 'RNT-'.str_pad($rental->rental_id, 6, '0', STR_PAD_LEFT),
                 'vendorId' => (string) $vendor->vendor_id,
                 'vendorName' => $vendor->first_name.' '.$vendor->last_name,

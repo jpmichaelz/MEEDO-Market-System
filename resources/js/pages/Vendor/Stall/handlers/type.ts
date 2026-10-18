@@ -2,6 +2,7 @@ export type StallDetails = {
     rental_id?: number;
     stall_id?: number | string;
     stall_number?: string;
+    qr_code?: string | null;
     establishment?: string;
     location?: string;
     rental_rate?: number | string;

@@ -131,3 +131,15 @@ test('vendor cannot access another vendor document', function () {
 
     $response->assertNotFound();
 });
+
+test('documents index renders focused LOI inspector with vendor status', function () {
+    $response = $this->actingAs($this->vendorUser->fresh())->get(route('vendor.documents.index'));
+
+    $response->assertSuccessful()
+        ->assertInertia(fn ($page) => $page
+            ->component('Vendor/Documents/Index')
+            ->where('hasSubmitted', false)
+            ->where('primaryDocument', null)
+            ->where('vendor.approval_status', 'approved')
+        );
+});

@@ -10,7 +10,7 @@ import {
 } from '@/consts/color';
 import { router } from '@inertiajs/react';
 import type { ColumnDef } from '@tanstack/react-table';
-import { Eye, Phone, Store } from 'lucide-react';
+import { History, Phone, Store } from 'lucide-react';
 import { useMemo } from 'react';
 import type { VendorPaymentRow } from './payment_types';
 import { PaymentTableMobileCards } from './PaymentTableMobileCards';
@@ -215,8 +215,9 @@ export default function PaymentTableList({
                             size="sm"
                             className="h-7 px-2.5 text-xs font-medium gap-1.5 text-blue-700 bg-blue-50/70 hover:bg-blue-100 hover:text-blue-800 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900/60 dark:hover:bg-blue-900/40 cursor-pointer shadow-2xs"
                             onClick={() => handleViewVendorStalls(vendor)}
+                            aria-label={`View history for ${vendor.first_name} ${vendor.last_name}`}
                         >
-                            <Eye className="h-3.5 w-3.5 shrink-0" />
+                            <History className="h-3.5 w-3.5 shrink-0" />
                             <span>View History</span>
                         </Button>
                     </div>

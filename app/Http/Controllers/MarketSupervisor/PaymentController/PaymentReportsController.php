@@ -74,6 +74,9 @@ class PaymentReportsController extends Controller
 
         $delinquentAccounts = $this->analyticsService->getDelinquentAccounts(15);
         $recentCollections = $this->analyticsService->getRecentCollections(15);
+        $agingOfReceivables = $this->analyticsService->getAgingOfReceivables(
+            $establishment !== 'all' ? $establishment : null
+        );
 
         // 2. Active Report Generation Data
         $generatedReport = match ($reportType) {
@@ -136,6 +139,7 @@ class PaymentReportsController extends Controller
                 'occupancyMetrics' => $occupancyMetrics,
                 'delinquentAccounts' => $delinquentAccounts,
                 'recentCollections' => $recentCollections,
+                'agingOfReceivables' => $agingOfReceivables,
             ],
             'generatedReport' => $generatedReport,
             'filters' => [

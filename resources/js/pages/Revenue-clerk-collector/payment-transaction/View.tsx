@@ -383,8 +383,7 @@ export default function ViewModal({
                                                 Security Deposit Pending
                                             </h4>
                                             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-600 text-white shadow-2xs">
-                                                {payment.daysRemaining !==
-                                                undefined
+                                                {typeof payment.daysRemaining === 'number' && !isNaN(payment.daysRemaining)
                                                     ? `${payment.daysRemaining} days remaining`
                                                     : '5-day deadline'}
                                             </span>

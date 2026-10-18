@@ -22,16 +22,21 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useNotificationSound } from '@/hooks/useNotificationSounds';
+import { useRecordPaymentFlow } from '@/hooks/useRecordPaymentFlow';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import { getMasterlistCache } from '@/services/offlineDb';
 import type { BreadcrumbItem } from '@/types';
 import { triggerInstantScanFeedback } from '@/utils/scanFeedback';
 
 import FullyPaidVendorModal from './Dialogs/FullyPaidVendorModal';
+import PaymentSuccessModal from './Dialogs/PaymentSuccessModal';
+import ProcessPaymentModal from './Dialogs/ProcessPaymentModal';
+import ProcessSecurityDepositModal from './Dialogs/ProcessSecurityDepositModal';
 import { parseVendorQr, type VendorQrPayload } from './handler/QRcodeHandler';
 
 import type { Payment } from './payment_types';
 import PaymentTransactionList from './PaymentTransactionList';
+import { formatCurrency } from './utils';
 
 interface SearchedVendor {
     vendor_id: number;
@@ -93,6 +98,90 @@ function QRCodeScanner({ vendors = [] }: QRCodeScannerProps) {
             error?: string;
         };
     }>().props;
+
+    const {
+        paymentToProcess,
+        processPaymentModalOpen,
+        setProcessPaymentModalOpen,
+        depositPaymentToProcess,
+        securityDepositModalOpen,
+        setSecurityDepositModalOpen,
+        isSubmitting,
+        paymentServerError,
+        successModalOpen,
+        setSuccessModalOpen,
+        successPaymentData,
+        handleRecordPayment,
+        handleRecordPaymentSubmit,
+        handleSecurityDepositSuccess,
+    } = useRecordPaymentFlow({
+        payments: vendorPayments,
+        recordedPaymentId: flash?.recordedPaymentId,
+        onPaymentSuccess: () => {
+            if (scannedVendor?.vendor_id) {
+                fetchVendorPayments(scannedVendor.vendor_id, false, {
+                    target_stall_number: scannedVendor.target_stall_number,
+                    target_rental_id: scannedVendor.target_rental_id,
+                });
+            }
+        },
+    });
+
+    // Filter payments down to the targeted stall when a stall is scanned or selected
+    const displayedPayments = useMemo(() => {
+        if (
+            !scannedVendor?.target_stall_number &&
+            !scannedVendor?.target_rental_id
+        ) {
+            return vendorPayments;
+        }
+
+        const cleanStallName = (val?: string | null) =>
+            val ? val.replace(/^stall\s*#?\s*/i, '').trim().toLowerCase() : '';
+
+        const targetStall = cleanStallName(scannedVendor.target_stall_number);
+        const targetRental = scannedVendor.target_rental_id
+            ? Number(scannedVendor.target_rental_id)
+            : undefined;
+
+        const filtered = vendorPayments.filter((p) => {
+            if (
+                targetRental &&
+                (Number(p.id) === targetRental ||
+                    (p.rentalId !== undefined && Number(p.rentalId) === targetRental))
+            ) {
+                return true;
+            }
+            if (targetStall && p.stallNumber) {
+                const pStall = cleanStallName(p.stallNumber);
+                if (pStall === targetStall) {
+                    return true;
+                }
+            }
+            return false;
+        });
+        return filtered.length > 0 ? filtered : vendorPayments;
+    }, [
+        vendorPayments,
+        scannedVendor?.target_stall_number,
+        scannedVendor?.target_rental_id,
+    ]);
+
+    const pendingTargetPayment = useMemo(() => {
+        return (
+            displayedPayments.find((p) => p.isPendingSecurityDeposit) ||
+            displayedPayments.find(
+                (p) =>
+                    !p.isVoided &&
+                    p.status !== 'voided' &&
+                    (p.status === 'pending' ||
+                        p.status === 'overdue' ||
+                        p.status === 'partial' ||
+                        (p.balance !== undefined && Number(p.balance) > 0)),
+            ) ||
+            null
+        );
+    }, [displayedPayments]);
 
     // Manual lookup fallback state
     const [manualQuery, setManualQuery] = useState('');
@@ -186,12 +275,52 @@ function QRCodeScanner({ vendors = [] }: QRCodeScannerProps) {
                         setResolvedVendorName(data.vendor.vendor_name);
                     }
                     if (data.vendor?.vendor_id) {
+                        const cleanStallName = (val?: string | null) =>
+                            val
+                                ? val
+                                      .replace(/^stall\s*#?\s*/i, '')
+                                      .trim()
+                                      .toLowerCase()
+                                : '';
+
+                        const matchedStallInPayments = payments.find(
+                            (p) =>
+                                p.stallNumber &&
+                                cleanStallName(p.stallNumber) ===
+                                    cleanStallName(String(vendorIdentifier)),
+                        );
+
+                        // If vendor has a pending security deposit, and no stall was explicitly targeted in the scan,
+                        // smart auto-target the pending security deposit stall!
+                        const pendingDepositPayment = payments.find(
+                            (p) => p.isPendingSecurityDeposit,
+                        );
+
+                        const effectiveStall =
+                            targetInfo?.target_stall_number ||
+                            matchedStallInPayments?.stallNumber ||
+                            (pendingDepositPayment
+                                ? pendingDepositPayment.stallNumber
+                                : payments.length === 1
+                                  ? payments[0].stallNumber
+                                  : undefined);
+
+                        const effectiveRental =
+                            targetInfo?.target_rental_id ||
+                            (matchedStallInPayments
+                                ? Number(matchedStallInPayments.id)
+                                : undefined) ||
+                            (pendingDepositPayment
+                                ? Number(pendingDepositPayment.id)
+                                : payments.length === 1
+                                  ? Number(payments[0].id)
+                                  : undefined);
+
                         setScannedVendor({
                             vendor_id: data.vendor.vendor_id,
                             vendor_name: data.vendor.vendor_name,
-                            target_stall_number:
-                                targetInfo?.target_stall_number,
-                            target_rental_id: targetInfo?.target_rental_id,
+                            target_stall_number: effectiveStall,
+                            target_rental_id: effectiveRental,
                         });
                     }
 
@@ -269,7 +398,10 @@ function QRCodeScanner({ vendors = [] }: QRCodeScannerProps) {
                         errData.message ||
                         `Vendor '${vendorIdentifier}' was not found in the database records. Please scan a valid registered vendor pass.`;
                     setError(errorMsg);
-                    toast.error(errorMsg, { id: 'vendor-scan-status', duration: 6000 });
+                    toast.error(errorMsg, {
+                        id: 'vendor-scan-status',
+                        duration: 6000,
+                    });
                 } else {
                     isProcessingRef.current = false;
                     const errData = await res.json().catch(() => ({}));
@@ -1049,11 +1181,18 @@ function QRCodeScanner({ vendors = [] }: QRCodeScannerProps) {
                                                         <div className="flex items-center gap-2">
                                                             <button
                                                                 type="button"
-                                                                onClick={() =>
-                                                                    setOpenPaymentTrigger(
-                                                                        Date.now(),
-                                                                    )
-                                                                }
+                                                                onClick={() => {
+                                                                    const target =
+                                                                        displayedPayments[0] ||
+                                                                        vendorPayments[0];
+                                                                    if (
+                                                                        target
+                                                                    ) {
+                                                                        handleRecordPayment(
+                                                                            target,
+                                                                        );
+                                                                    }
+                                                                }}
                                                                 className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition-colors cursor-pointer"
                                                             >
                                                                 <CreditCard className="h-3.5 w-3.5" />
@@ -1096,6 +1235,27 @@ function QRCodeScanner({ vendors = [] }: QRCodeScannerProps) {
                                                         </p>
                                                     </div>
                                                 </div>
+
+                                                {pendingTargetPayment && (
+                                                    <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 border-t border-amber-200/60 dark:border-amber-900/40">
+                                                        <Button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                handleRecordPayment(
+                                                                    pendingTargetPayment,
+                                                                )
+                                                            }
+                                                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white px-4 py-2.5 text-xs font-bold shadow-xs cursor-pointer"
+                                                        >
+                                                            <CreditCard className="h-4 w-4" />
+                                                            <span>
+                                                                {pendingTargetPayment.isPendingSecurityDeposit
+                                                                    ? `Collect Security Deposit Now (${formatCurrency(pendingTargetPayment.amountPaid || pendingTargetPayment.amount || 0)})`
+                                                                    : `Collect Payment Now (${formatCurrency(pendingTargetPayment.balance || pendingTargetPayment.amount || 0)})`}
+                                                            </span>
+                                                        </Button>
+                                                    </div>
+                                                )}
                                             </div>
                                         )}
                                     </>
@@ -1117,19 +1277,92 @@ function QRCodeScanner({ vendors = [] }: QRCodeScannerProps) {
                                                 </h4>
                                                 <p className="text-[11px] text-indigo-700 dark:text-indigo-300">
                                                     Click a stall below to
-                                                    target that stall and
-                                                    collect payment immediately:
+                                                    filter and collect payment
+                                                    for that specific stall:
                                                 </p>
                                             </div>
                                         </div>
 
                                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 pt-1">
+                                            {/* All Stalls Chip */}
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setScannedVendor((prev) =>
+                                                        prev
+                                                            ? {
+                                                                  ...prev,
+                                                                  target_stall_number:
+                                                                      undefined,
+                                                                  target_rental_id:
+                                                                      undefined,
+                                                              }
+                                                            : null,
+                                                    );
+                                                }}
+                                                className={`flex items-center justify-between p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                                                    !scannedVendor?.target_stall_number &&
+                                                    !scannedVendor?.target_rental_id
+                                                        ? 'bg-indigo-600 text-white border-indigo-700 shadow-xs ring-2 ring-indigo-400/40'
+                                                        : 'bg-white dark:bg-gray-800/90 hover:bg-indigo-50/60 dark:hover:bg-indigo-950/40 border-indigo-200/80 dark:border-indigo-800/60 text-slate-800 dark:text-slate-200 shadow-2xs'
+                                                }`}
+                                            >
+                                                <div className="min-w-0 pr-2">
+                                                    <span className="text-xs font-bold block truncate">
+                                                        All Stalls (
+                                                        {distinctStalls.length})
+                                                    </span>
+                                                    <span
+                                                        className={`text-[10px] block truncate ${
+                                                            !scannedVendor?.target_stall_number &&
+                                                            !scannedVendor?.target_rental_id
+                                                                ? 'text-indigo-100'
+                                                                : 'text-slate-500 dark:text-slate-400'
+                                                        }`}
+                                                    >
+                                                        Combined stall ledger
+                                                    </span>
+                                                </div>
+                                                <div className="text-right shrink-0">
+                                                    <span
+                                                        className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full ${
+                                                            !scannedVendor?.target_stall_number &&
+                                                            !scannedVendor?.target_rental_id
+                                                                ? 'bg-white/20 text-white'
+                                                                : 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-300'
+                                                        }`}
+                                                    >
+                                                        All
+                                                    </span>
+                                                </div>
+                                            </button>
+
                                             {distinctStalls.map((st) => {
+                                                const cleanStallName = (
+                                                    val?: string | null,
+                                                ) =>
+                                                    val
+                                                        ? val
+                                                              .replace(
+                                                                  /^stall\s*#?\s*/i,
+                                                                  '',
+                                                              )
+                                                              .trim()
+                                                              .toLowerCase()
+                                                        : '';
+
                                                 const isSelected =
-                                                    scannedVendor?.target_stall_number ===
-                                                        st.stallNumber ||
-                                                    scannedVendor?.target_rental_id ===
-                                                        st.rentalId;
+                                                    (scannedVendor?.target_rental_id &&
+                                                        Number(
+                                                            scannedVendor.target_rental_id,
+                                                        ) === st.rentalId) ||
+                                                    (scannedVendor?.target_stall_number &&
+                                                        cleanStallName(
+                                                            scannedVendor.target_stall_number,
+                                                        ) ===
+                                                            cleanStallName(
+                                                                st.stallNumber,
+                                                            ));
                                                 return (
                                                     <button
                                                         key={`${st.stallNumber}-${st.rentalId}`}
@@ -1146,9 +1379,6 @@ function QRCodeScanner({ vendors = [] }: QRCodeScannerProps) {
                                                                                   st.rentalId,
                                                                           }
                                                                         : null,
-                                                            );
-                                                            setOpenPaymentTrigger(
-                                                                Date.now(),
                                                             );
                                                         }}
                                                         className={`flex items-center justify-between p-3 rounded-xl border text-left transition-all cursor-pointer ${
@@ -1207,7 +1437,7 @@ function QRCodeScanner({ vendors = [] }: QRCodeScannerProps) {
                                 )}
 
                             <PaymentTransactionList
-                                payments={vendorPayments}
+                                payments={displayedPayments}
                                 loading={isFetchingPayments}
                                 hideVendorColumn={true}
                                 onPaymentVoided={() => {
@@ -1215,12 +1445,54 @@ function QRCodeScanner({ vendors = [] }: QRCodeScannerProps) {
                                         fetchVendorPayments(
                                             scannedVendor.vendor_id,
                                             false,
+                                            {
+                                                target_stall_number:
+                                                    scannedVendor.target_stall_number,
+                                                target_rental_id:
+                                                    scannedVendor.target_rental_id,
+                                            },
                                         );
                                     }
                                 }}
+                                onRecordPayment={handleRecordPayment}
                             />
                         </div>
                     )}
+
+                    {/* Payment Processing Modals */}
+                    <ProcessPaymentModal
+                        isOpen={processPaymentModalOpen}
+                        onClose={() => setProcessPaymentModalOpen(false)}
+                        onSubmit={handleRecordPaymentSubmit}
+                        payment={paymentToProcess}
+                        loading={isSubmitting}
+                        serverError={paymentServerError}
+                    />
+
+                    <ProcessSecurityDepositModal
+                        isOpen={securityDepositModalOpen}
+                        onClose={() => setSecurityDepositModalOpen(false)}
+                        payment={depositPaymentToProcess}
+                        onSuccess={handleSecurityDepositSuccess}
+                    />
+
+                    <PaymentSuccessModal
+                        isOpen={successModalOpen}
+                        onClose={() => setSuccessModalOpen(false)}
+                        payment={successPaymentData?.payment || null}
+                        amountPaid={successPaymentData?.amountPaid || 0}
+                        paymentMethod={
+                            successPaymentData?.paymentMethod || 'cash'
+                        }
+                        paymentDate={successPaymentData?.paymentDate || ''}
+                        notes={successPaymentData?.notes}
+                        orNumber={successPaymentData?.orNumber}
+                        isSecurityDeposit={
+                            successPaymentData?.isSecurityDeposit
+                        }
+                        isOfflineQueued={successPaymentData?.isOfflineQueued}
+                        onScanNext={handleRescan}
+                    />
 
                     {/* Fully Paid & Advance Payment Information Modal */}
                     <FullyPaidVendorModal
@@ -1232,10 +1504,14 @@ function QRCodeScanner({ vendors = [] }: QRCodeScannerProps) {
                             'Vendor'
                         }
                         vendorId={scannedVendor?.vendor_id}
-                        payments={vendorPayments}
+                        payments={displayedPayments}
                         onPayAdvance={() => {
                             setIsFullyPaidModalOpen(false);
-                            setOpenPaymentTrigger(Date.now());
+                            const target =
+                                displayedPayments[0] || vendorPayments[0];
+                            if (target) {
+                                handleRecordPayment(target);
+                            }
                         }}
                         onScanNext={handleRescan}
                     />

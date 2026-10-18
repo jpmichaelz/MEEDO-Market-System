@@ -16,6 +16,12 @@ export interface FinancialMetrics {
     collection_growth_percent: number;
     completed_transactions_count: number;
     overdue_accounts_count: number;
+    or_audit_summary?: {
+        total_or_issued: number;
+        earliest_or: string | null;
+        latest_or: string | null;
+        voided_count: number;
+    };
 }
 
 export interface MonthlyTrendItem {
@@ -156,6 +162,22 @@ export interface ReferenceData {
     collectors: { staff_id: number; first_name: string; last_name: string }[];
 }
 
+export interface AgingBucketItem {
+    code: 'days_1_30' | 'days_31_60' | 'days_61_90' | 'over_90';
+    label: string;
+    sublabel: string;
+    amount: number;
+    accounts_count: number;
+    percent_of_total: number;
+    severity: 'low' | 'medium' | 'high' | 'critical';
+}
+
+export interface AgingOfReceivables {
+    total_arrears: number;
+    critical_default_count: number;
+    buckets: AgingBucketItem[];
+}
+
 export interface AnalyticsProps {
     financialMetrics: FinancialMetrics;
     monthlyTrend: MonthlyTrendItem[];
@@ -164,6 +186,7 @@ export interface AnalyticsProps {
     occupancyMetrics: OccupancyMetrics;
     delinquentAccounts: DelinquentAccountItem[];
     recentCollections: RecentCollectionItem[];
+    agingOfReceivables?: AgingOfReceivables;
 }
 
 export interface PageProps {

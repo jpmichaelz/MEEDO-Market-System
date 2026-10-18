@@ -42,16 +42,80 @@ export function useCurrentUrl(): UseCurrentUrlReturn {
         const urlToCompare = currentUrl ?? currentUrlPath;
         const urlString = toUrl(urlToCheck);
 
-        if (!urlString.startsWith('http')) {
-            return urlString === urlToCompare;
-        }
+        let targetPath = urlString;
+        let targetSearch = '';
 
         try {
-            const absoluteUrl = new URL(urlString);
-            return absoluteUrl.pathname === urlToCompare;
+            const origin =
+                typeof window !== 'undefined'
+                    ? window.location.origin
+                    : 'http://localhost';
+            const parsedTarget = new URL(urlString, origin);
+            targetPath = parsedTarget.pathname;
+            targetSearch = parsedTarget.search;
         } catch {
-            return false;
+            // fallback to raw urlString
         }
+
+        const normalizedTarget =
+            targetPath.length > 1 && targetPath.endsWith('/')
+                ? targetPath.slice(0, -1)
+                : targetPath;
+
+        const normalizedCompare =
+            urlToCompare.length > 1 && urlToCompare.endsWith('/')
+                ? urlToCompare.slice(0, -1)
+                : urlToCompare;
+
+        // If target specifies query params, check both pathname and query
+        if (targetSearch) {
+            const origin =
+                typeof window !== 'undefined'
+                    ? window.location.origin
+                    : 'http://localhost';
+            const compareSearch = new URL(
+                pendingUrl ?? page.url,
+                origin,
+            ).search;
+            return (
+                normalizedTarget === normalizedCompare &&
+                targetSearch === compareSearch
+            );
+        }
+
+        // Exact match
+        if (normalizedTarget === normalizedCompare) {
+            return true;
+        }
+
+        // Nested sub-route match (e.g. /market-supervisor/manage-payments/rental/1 under /market-supervisor/manage-payments)
+        if (
+            normalizedTarget !== '/' &&
+            normalizedCompare.startsWith(normalizedTarget + '/')
+        ) {
+            return true;
+        }
+
+        // Route family / alias mappings (e.g. /vendor/payment-history belongs to /vendor/billing, /vendor/vendorqrcode belongs to /vendor/mystall)
+        const routeAliases: Record<string, string[]> = {
+            '/vendor/billing': ['/vendor/payment-history'],
+            '/vendor/mystall': ['/vendor/vendorqrcode'],
+            '/head/manage-users': ['/head/users'],
+        };
+
+        const aliases = routeAliases[normalizedTarget];
+        if (aliases) {
+            for (const alias of aliases) {
+                if (
+                    normalizedCompare === alias ||
+                    normalizedCompare.startsWith(alias + '/')
+                ) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     };
 
     const whenCurrentUrl: WhenCurrentUrlFn = <TIfTrue, TIfFalse = null>(

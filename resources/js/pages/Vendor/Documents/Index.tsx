@@ -1,18 +1,28 @@
-import { Head } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import {
     AlertCircle,
-    Calendar,
+    CheckCircle2,
+    Clock,
     Download,
     ExternalLink,
     FileCheck,
-    FileCheck2,
     FileText,
     History,
-    ShieldCheck,
+    UploadCloud,
+    XCircle,
 } from 'lucide-react';
-import React from 'react';
+import React, { useRef, useState } from 'react';
+import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
 
@@ -38,7 +48,9 @@ interface VendorProfile {
     email?: string;
     contact_number?: string;
     approval_status?: string;
+    account_status?: string;
     record_source?: string;
+    supervisor_name?: string | null;
 }
 
 interface DocumentsIndexProps {
@@ -59,128 +71,150 @@ export default function DocumentsIndex({
     history = [],
     hasSubmitted,
 }: DocumentsIndexProps) {
+    const [reuploadModalOpen, setReuploadModalOpen] = useState(false);
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const [isUploading, setIsUploading] = useState(false);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
     const isApproved =
         primaryDocument?.approval_status === 'approved' ||
         vendor.approval_status === 'approved';
     const isRejected = primaryDocument?.approval_status === 'rejected';
+
+    const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (e.target.files && e.target.files[0]) {
+            const file = e.target.files[0];
+            if (file.size > 10 * 1024 * 1024) {
+                toast.error('File exceeds 10MB limit. Please upload a smaller file.');
+                return;
+            }
+            setSelectedFile(file);
+        }
+    };
+
+    const handleUploadSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!selectedFile) {
+            toast.error('Please select a file to upload.');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('file', selectedFile);
+
+        setIsUploading(true);
+        router.post('/vendor/letter-of-intent/upload', formData, {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => {
+                toast.success('Letter of Intent submitted successfully.');
+                setReuploadModalOpen(false);
+                setSelectedFile(null);
+            },
+            onError: (errors) => {
+                const message =
+                    errors.file ||
+                    errors.message ||
+                    'Failed to submit document. Please check the file requirements.';
+                toast.error(message as string);
+            },
+            onFinish: () => {
+                setIsUploading(false);
+            },
+        });
+    };
 
     return (
         <>
             <Head title="My Documents - Letter of Intent" />
 
             <div className="w-full text-slate-900 dark:text-slate-100 transition-colors duration-300 pb-24 sm:pb-16">
-                <div className="mx-auto max-w-[1600px] space-y-2.5 sm:space-y-3">
-                    {/* Master Card Wrapper: consistent with RentalApplication and Billing pages */}
-                    <div className="bg-white dark:bg-[#111622] rounded-xl sm:rounded-2xl shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)] border border-slate-200 dark:border-slate-800 p-3 sm:p-4 space-y-3 transition-colors duration-300">
+                <div className="mx-auto max-w-[1400px] space-y-3 sm:space-y-4">
+                    {/* Main Container Card */}
+                    <div className="bg-white dark:bg-[#111622] rounded-xl sm:rounded-2xl shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.08)] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4 transition-colors duration-300">
 
-                        {/* Header: Rich Blue Gradient Theme matching Rental Applications header */}
-                        <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white rounded-xl p-3.5 sm:p-4 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.10)] border border-blue-500/30 relative overflow-hidden">
-                            <div className="flex items-center gap-3 relative z-10">
-                                <div className="flex h-9.5 w-9.5 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-white/15 backdrop-blur-md text-white border border-white/20 shadow-sm shrink-0">
+                        {/* Streamlined Header Bar */}
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3.5 border-b border-slate-200 dark:border-slate-800">
+                            <div className="flex items-center gap-3">
+                                <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800 shrink-0">
                                     <FileCheck className="h-5 w-5" />
                                 </div>
-                                <div>
-                                    <h1 className="text-lg sm:text-xl font-bold text-white tracking-tight">
-                                        My Submitted Documents
-                                    </h1>
-                                    <p className="text-xs text-blue-100/90 mt-0.5">
-                                        View your submitted Letter of Intent (LOI) and verification details.
+                                <div className="min-w-0">
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                        <h1 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+                                            Letter of Intent (LOI)
+                                        </h1>
+                                        {/* Status Pill */}
+                                        {isApproved ? (
+                                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 dark:bg-emerald-950/80 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                                                <CheckCircle2 className="w-3 h-3" />
+                                                Verified & Approved
+                                            </span>
+                                        ) : isRejected ? (
+                                            <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 dark:bg-rose-950/80 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
+                                                <XCircle className="w-3 h-3" />
+                                                Needs Revision
+                                            </span>
+                                        ) : (
+                                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 dark:bg-amber-950/80 px-2.5 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                                                <Clock className="w-3 h-3" />
+                                                Under Review
+                                            </span>
+                                        )}
+                                    </div>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                        Official letter of intent submitted for municipal market stall leasing.
                                     </p>
                                 </div>
+                            </div>
+
+                            {/* Header Actions */}
+                            <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
+                                {isRejected && (
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        onClick={() => setReuploadModalOpen(true)}
+                                        className="h-8.5 text-xs font-bold px-3 gap-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg cursor-pointer shadow-xs"
+                                    >
+                                        <UploadCloud className="w-3.5 h-3.5" />
+                                        <span>Re-upload LOI</span>
+                                    </Button>
+                                )}
+                                {primaryDocument && (
+                                    <>
+                                        <a
+                                            href={primaryDocument.file_url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                className="h-8.5 text-xs font-semibold px-3 gap-1.5 cursor-pointer rounded-lg border-slate-300 dark:border-slate-700"
+                                            >
+                                                <ExternalLink className="w-3.5 h-3.5" />
+                                                <span>Open</span>
+                                            </Button>
+                                        </a>
+                                        <a href={primaryDocument.download_url}>
+                                            <Button
+                                                size="sm"
+                                                className="h-8.5 text-xs font-bold px-3.5 gap-1.5 cursor-pointer rounded-lg bg-blue-600 hover:bg-blue-700 text-white shadow-2xs"
+                                            >
+                                                <Download className="w-3.5 h-3.5" />
+                                                <span>Download</span>
+                                            </Button>
+                                        </a>
+                                    </>
+                                )}
                             </div>
                         </div>
 
-                        {/* Stats Grid: Styled matching ApplicationStats cards */}
-                        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-                            {/* Card 1: Verification Status */}
-                            <div className="relative bg-blue-100/60 dark:bg-blue-950/40 p-2.5 sm:p-3 rounded-xl border border-blue-300/90 dark:border-blue-800/80 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.08)] hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 overflow-hidden group flex flex-col justify-between">
-                                <div className="absolute top-0 left-0 right-0 h-1 bg-blue-600 rounded-t-xl" />
-                                <div className="flex items-center justify-between gap-2">
-                                    <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-blue-950 dark:text-blue-200 truncate">
-                                        LOI Status
-                                    </span>
-                                    <div className="p-1 sm:p-1.5 rounded-lg bg-blue-200/80 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-300/70 dark:border-blue-800/50 shadow-2xs shrink-0">
-                                        <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                                    </div>
-                                </div>
-                                <div className="mt-2 flex items-baseline justify-between gap-1">
-                                    <p className="text-sm sm:text-base font-black text-blue-950 dark:white capitalize truncate">
-                                        {isApproved ? 'Verified' : isRejected ? 'Rejected' : 'Pending'}
-                                    </p>
-                                    <span className="text-[10px] sm:text-[11px] font-semibold text-blue-800 dark:text-blue-300 truncate">
-                                        {isApproved ? 'Approved' : isRejected ? 'Needs Fix' : 'In Review'}
-                                    </span>
-                                </div>
-                            </div>
-
-                            {/* Card 2: Document Type */}
-                            <div className="relative bg-indigo-100/60 dark:bg-indigo-950/40 p-2.5 sm:p-3 rounded-xl border border-indigo-300/90 dark:border-indigo-800/80 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.08)] hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 overflow-hidden group flex flex-col justify-between">
-                                <div className="absolute top-0 left-0 right-0 h-1 bg-indigo-600 rounded-t-xl" />
-                                <div className="flex items-center justify-between gap-2">
-                                    <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-indigo-950 dark:text-indigo-200 truncate">
-                                        Document
-                                    </span>
-                                    <div className="p-1 sm:p-1.5 rounded-lg bg-indigo-200/80 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-300/70 dark:border-indigo-800/50 shadow-2xs shrink-0">
-                                        <FileCheck2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                                    </div>
-                                </div>
-                                <div className="mt-2 flex items-baseline justify-between gap-1">
-                                    <p className="text-sm sm:text-base font-black text-indigo-950 dark:text-white truncate">
-                                        Letter of Intent
-                                    </p>
-                                    <span className="text-[10px] sm:text-[11px] font-semibold text-indigo-800 dark:text-indigo-300 truncate">
-                                        Primary
-                                    </span>
-                                </div>
-                            </div>
-
-                            {/* Card 3: File Format & Size */}
-                            <div className="relative bg-emerald-100/60 dark:bg-emerald-950/40 p-2.5 sm:p-3 rounded-xl border border-emerald-300/90 dark:border-emerald-800/80 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.08)] hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 overflow-hidden group flex flex-col justify-between">
-                                <div className="absolute top-0 left-0 right-0 h-1 bg-emerald-500 rounded-t-xl" />
-                                <div className="flex items-center justify-between gap-2">
-                                    <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-emerald-950 dark:text-emerald-200 truncate">
-                                        File Details
-                                    </span>
-                                    <div className="p-1 sm:p-1.5 rounded-lg bg-emerald-200/80 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-800/60 shadow-2xs shrink-0">
-                                        <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                                    </div>
-                                </div>
-                                <div className="mt-2 flex items-baseline justify-between gap-1">
-                                    <p className="text-sm sm:text-base font-black font-mono text-emerald-950 dark:text-emerald-100">
-                                        {primaryDocument?.formatted_size || '—'}
-                                    </p>
-                                    <span className="text-[10px] sm:text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 truncate">
-                                        {primaryDocument?.is_pdf ? 'PDF Format' : 'Image File'}
-                                    </span>
-                                </div>
-                            </div>
-
-                            {/* Card 4: Submission Date */}
-                            <div className="relative bg-amber-100/60 dark:bg-amber-950/40 p-2.5 sm:p-3 rounded-xl border border-amber-300/90 dark:border-amber-800/80 shadow-md sm:shadow-[0_4px_16px_rgba(0,0,0,0.08)] hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 overflow-hidden group flex flex-col justify-between">
-                                <div className="absolute top-0 left-0 right-0 h-1 bg-amber-500 rounded-t-xl" />
-                                <div className="flex items-center justify-between gap-2">
-                                    <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-950 dark:text-amber-200 truncate">
-                                        Submitted On
-                                    </span>
-                                    <div className="p-1 sm:p-1.5 rounded-lg bg-amber-200/80 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 border border-amber-300/70 dark:border-amber-800/50 shadow-2xs shrink-0">
-                                        <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                                    </div>
-                                </div>
-                                <div className="mt-2 flex items-baseline justify-between gap-1">
-                                    <p className="text-xs sm:text-sm font-bold text-amber-950 dark:text-amber-100 truncate">
-                                        {primaryDocument?.submitted_at || '—'}
-                                    </p>
-                                    <span className="text-[10px] sm:text-[11px] font-semibold text-amber-800 dark:text-amber-300 truncate">
-                                        Record
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Rejection Alert Banner (if applicable) */}
+                        {/* Rejection Alert Banner (Only when rejected) */}
                         {isRejected && primaryDocument?.rejection_reason && (
                             <div className="p-3.5 sm:p-4 rounded-xl bg-rose-50/90 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-900 shadow-2xs flex items-start gap-2.5">
-                                <AlertCircle className="w-4.5 h-4.5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                                <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                                 <div className="min-w-0 flex-1">
                                     <h3 className="text-xs font-bold text-rose-900 dark:text-rose-200">
                                         Reviewer Feedback / Rejection Reason
@@ -192,53 +226,33 @@ export default function DocumentsIndex({
                             </div>
                         )}
 
-                        {/* Main Document Inspection Container */}
+                        {/* Primary Document Viewing Area */}
                         {primaryDocument ? (
                             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 overflow-hidden shadow-xs">
-                                {/* Inspection Toolbar Header */}
-                                <div className="px-3.5 py-3 sm:px-4 sm:py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-                                    <div className="flex items-center gap-2.5 min-w-0">
-                                        <div className="h-8 w-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
-                                            <FileText className="w-4 h-4" />
-                                        </div>
-                                        <div className="min-w-0">
-                                            <h2 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight truncate">
-                                                {primaryDocument.file_name}
-                                            </h2>
-                                            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                                                <span>{primaryDocument.formatted_size}</span>
-                                                <span className="mx-1.5">•</span>
-                                                <span>{primaryDocument.is_pdf ? 'PDF File' : 'Image'}</span>
-                                                {primaryDocument.reviewer_name && (
-                                                    <>
-                                                        <span className="mx-1.5">•</span>
-                                                        <span>Reviewed by {primaryDocument.reviewer_name}</span>
-                                                    </>
-                                                )}
-                                            </p>
-                                        </div>
+                                {/* Inspection File Info Header */}
+                                <div className="px-3.5 py-2.5 sm:px-4 sm:py-3 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
+                                    <div className="flex items-center gap-2 min-w-0 text-slate-700 dark:text-slate-300">
+                                        <FileText className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+                                        <span className="font-semibold truncate">
+                                            {primaryDocument.file_name}
+                                        </span>
+                                        <span className="text-slate-400">•</span>
+                                        <span className="font-mono text-slate-500 dark:text-slate-400">
+                                            {primaryDocument.formatted_size}
+                                        </span>
                                     </div>
-
-                                    {/* Action toolbar: Download */}
-                                    <div className="self-end sm:self-auto">
-                                        <a href={primaryDocument.download_url}>
-                                            <Button
-                                                size="sm"
-                                                className="h-8 text-xs font-bold px-3.5 gap-1.5 cursor-pointer rounded-lg bg-blue-600 hover:bg-blue-700 text-white shadow-2xs"
-                                            >
-                                                <Download className="w-3.5 h-3.5" />
-                                                <span>Download</span>
-                                            </Button>
-                                        </a>
+                                    <div className="text-[11px] text-slate-500 dark:text-slate-400 shrink-0 hidden sm:block">
+                                        Submitted on {primaryDocument.submitted_at || '—'}
+                                        {primaryDocument.reviewer_name && ` • Verified by ${primaryDocument.reviewer_name}`}
                                     </div>
                                 </div>
 
-                                {/* Viewing Stage */}
-                                <div className="p-3 sm:p-5 bg-slate-200/70 dark:bg-slate-950/70 flex items-center justify-center">
+                                {/* Viewer Canvas */}
+                                <div className="p-3 sm:p-5 bg-slate-200/60 dark:bg-slate-950/60 flex items-center justify-center">
                                     {primaryDocument.is_pdf ? (
                                         <div className="w-full flex flex-col items-center gap-2.5">
-                                            {/* Mobile view for PDF */}
-                                            <div className="sm:hidden w-full bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-300/80 dark:border-slate-800 text-center space-y-3 shadow-xs">
+                                            {/* Mobile view fallback card for PDF */}
+                                            <div className="sm:hidden w-full bg-white dark:bg-slate-900 rounded-xl p-5 border border-slate-300/80 dark:border-slate-800 text-center space-y-3 shadow-xs">
                                                 <div className="h-12 w-12 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 mx-auto flex items-center justify-center">
                                                     <FileText className="w-6 h-6" />
                                                 </div>
@@ -250,28 +264,24 @@ export default function DocumentsIndex({
                                                         PDF Document • {primaryDocument.formatted_size}
                                                     </p>
                                                 </div>
-                                                <div className="pt-1">
-                                                    <a
-                                                        href={primaryDocument.file_url}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="w-full"
-                                                    >
-                                                        <Button
-                                                            className="w-full h-9 text-xs font-bold gap-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-xs cursor-pointer"
-                                                        >
-                                                            <ExternalLink className="w-3.5 h-3.5" />
-                                                            Preview in New Tab
-                                                        </Button>
-                                                    </a>
-                                                </div>
+                                                <a
+                                                    href={primaryDocument.file_url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="w-full block pt-1"
+                                                >
+                                                    <Button className="w-full h-9 text-xs font-bold gap-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-xs cursor-pointer">
+                                                        <ExternalLink className="w-3.5 h-3.5" />
+                                                        Preview PDF in New Tab
+                                                    </Button>
+                                                </a>
                                             </div>
 
-                                            {/* Desktop embedded PDF */}
-                                            <div className="hidden sm:block w-full h-[620px] rounded-xl overflow-hidden border border-slate-300/80 dark:border-slate-800 bg-white shadow-md">
+                                            {/* Desktop embedded full PDF frame */}
+                                            <div className="hidden sm:block w-full h-[680px] rounded-xl overflow-hidden border border-slate-300/80 dark:border-slate-800 bg-white shadow-md">
                                                 <iframe
                                                     src={`${primaryDocument.file_url}#toolbar=0&navpanes=0`}
-                                                    title="Submitted Letter of Intent PDF"
+                                                    title="Letter of Intent Document"
                                                     className="w-full h-full border-0"
                                                 />
                                             </div>
@@ -286,8 +296,8 @@ export default function DocumentsIndex({
                                             >
                                                 <img
                                                     src={primaryDocument.file_url}
-                                                    alt="Submitted Letter of Intent"
-                                                    className="max-h-[380px] sm:max-h-[580px] w-auto max-w-full object-contain mx-auto"
+                                                    alt="Letter of Intent Document"
+                                                    className="max-h-[420px] sm:max-h-[620px] w-auto max-w-full object-contain mx-auto"
                                                 />
                                                 <div className="absolute inset-0 bg-slate-900/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                                                     <span className="px-3.5 py-1.5 rounded-full bg-blue-600 text-white text-xs font-bold shadow-md flex items-center gap-1.5">
@@ -297,7 +307,7 @@ export default function DocumentsIndex({
                                                 </div>
                                             </a>
                                             <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                                                Click document image to open in new tab
+                                                Click document image to view full resolution in a new tab
                                             </span>
                                         </div>
                                     )}
@@ -309,15 +319,36 @@ export default function DocumentsIndex({
                                     <FileText className="w-6 h-6" />
                                 </div>
                                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                                    No Letter of Intent Found
+                                    No Letter of Intent Submitted
                                 </h3>
                                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-                                    You do not have an active uploaded Letter of Intent recorded on this account.
+                                    You have not uploaded a Letter of Intent yet. You can upload a signed document or generate one using the wizard.
                                 </p>
+                                <div className="mt-4 flex items-center justify-center gap-2">
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        onClick={() => setReuploadModalOpen(true)}
+                                        className="h-8.5 px-3.5 text-xs font-bold gap-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-xs cursor-pointer"
+                                    >
+                                        <UploadCloud className="w-4 h-4" />
+                                        <span>Upload Document</span>
+                                    </Button>
+                                    <a href="/loi-wizard">
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="outline"
+                                            className="h-8.5 px-3 text-xs font-semibold rounded-lg cursor-pointer"
+                                        >
+                                            Use Generator Wizard
+                                        </Button>
+                                    </a>
+                                </div>
                             </div>
                         )}
 
-                        {/* Submission History Section */}
+                        {/* Submission History Section (Only if previous versions exist) */}
                         {history.length > 0 && (
                             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 space-y-3">
                                 <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-sm">
@@ -325,42 +356,7 @@ export default function DocumentsIndex({
                                     <h3>Previous Submissions</h3>
                                 </div>
 
-                                {/* Mobile cards */}
-                                <div className="sm:hidden space-y-2">
-                                    {history.map((doc) => (
-                                        <div
-                                            key={doc.loi_id}
-                                            className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2.5"
-                                        >
-                                            <div className="min-w-0 flex-1">
-                                                <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                                                    {doc.file_name}
-                                                </p>
-                                                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
-                                                    {doc.formatted_size} • {doc.submitted_at || '—'}
-                                                </p>
-                                            </div>
-                                            <a
-                                                href={doc.file_url}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="shrink-0"
-                                            >
-                                                <Button
-                                                    variant="outline"
-                                                    size="sm"
-                                                    className="h-7 px-2.5 text-xs text-blue-600 dark:text-blue-400 rounded-md gap-1"
-                                                >
-                                                    <ExternalLink className="w-3 h-3" />
-                                                    Preview
-                                                </Button>
-                                            </a>
-                                        </div>
-                                    ))}
-                                </div>
-
-                                {/* Desktop Table */}
-                                <div className="hidden sm:block overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+                                <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
                                     <table className="w-full text-left text-xs text-slate-600 dark:text-slate-300">
                                         <thead className="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 uppercase font-bold text-[10px] tracking-wider border-b border-slate-200 dark:border-slate-800">
                                             <tr>
@@ -413,6 +409,92 @@ export default function DocumentsIndex({
                     </div>
                 </div>
             </div>
+
+            {/* Re-upload / Upload LOI Dialog */}
+            <Dialog open={reuploadModalOpen} onOpenChange={setReuploadModalOpen}>
+                <DialogContent className="max-w-md p-5 rounded-2xl bg-white dark:bg-[#111622] border-slate-200 dark:border-slate-800">
+                    <DialogHeader>
+                        <DialogTitle className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <UploadCloud className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                            <span>Upload Letter of Intent</span>
+                        </DialogTitle>
+                        <DialogDescription className="text-xs text-slate-500 dark:text-slate-400">
+                            Upload a signed PDF document or clear photo/scan (JPG, PNG) of your Letter of Intent.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <form onSubmit={handleUploadSubmit} className="space-y-4 pt-2">
+                        <div
+                            onClick={() => fileInputRef.current?.click()}
+                            className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-blue-500 rounded-xl p-5 text-center cursor-pointer bg-slate-50 dark:bg-slate-900/50 transition-colors"
+                        >
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept=".pdf,.jpg,.jpeg,.png"
+                                onChange={handleFileSelect}
+                                className="hidden"
+                            />
+                            <div className="h-10 w-10 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 mx-auto flex items-center justify-center mb-2">
+                                <FileText className="w-5 h-5" />
+                            </div>
+                            {selectedFile ? (
+                                <div>
+                                    <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                                        {selectedFile.name}
+                                    </p>
+                                    <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">
+                                        {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB • Ready to submit
+                                    </p>
+                                </div>
+                            ) : (
+                                <div>
+                                    <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                        Click to browse or drag & drop file
+                                    </p>
+                                    <p className="text-[11px] text-slate-400 mt-0.5">
+                                        PDF, PNG, JPG up to 10MB
+                                    </p>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="flex items-center justify-between text-[11px] text-slate-500">
+                            <span>Need to generate a new LOI?</span>
+                            <a
+                                href="/loi-wizard"
+                                className="font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+                            >
+                                Open LOI Wizard →
+                            </a>
+                        </div>
+
+                        <DialogFooter className="gap-2 sm:gap-0 pt-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                    setReuploadModalOpen(false);
+                                    setSelectedFile(null);
+                                }}
+                                disabled={isUploading}
+                                className="h-8 text-xs cursor-pointer rounded-lg"
+                            >
+                                Cancel
+                            </Button>
+                            <Button
+                                type="submit"
+                                size="sm"
+                                disabled={!selectedFile || isUploading}
+                                className="h-8 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-lg cursor-pointer"
+                            >
+                                {isUploading ? 'Uploading...' : 'Submit Document'}
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
         </>
     );
 }

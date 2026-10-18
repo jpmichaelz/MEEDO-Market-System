@@ -6,7 +6,7 @@ import {
     payerCardBg,
     ratingConfig,
 } from '@/consts/color';
-import { Eye, Phone, Store, Users } from 'lucide-react';
+import { History, Phone, Store, Users } from 'lucide-react';
 import type { VendorPaymentRow } from './payment_types';
 
 interface PaymentTableMobileCardsProps {
@@ -167,8 +167,9 @@ export function PaymentTableMobileCards({
                                     size="sm"
                                     className="w-full h-7 text-xs flex items-center justify-center gap-1.5 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800 hover:bg-blue-50 dark:hover:bg-blue-950"
                                     onClick={() => onSelectVendor(vendor)}
+                                    aria-label={`View history for ${vendor.first_name} ${vendor.last_name}`}
                                 >
-                                    <Eye className="h-3.5 w-3.5" />
+                                    <History className="h-3.5 w-3.5" />
                                     View History
                                 </Button>
                             </div>

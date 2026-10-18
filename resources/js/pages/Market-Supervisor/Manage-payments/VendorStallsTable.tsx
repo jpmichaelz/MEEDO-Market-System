@@ -189,7 +189,7 @@ export default function VendorStallsTable({
                                             {paymentCount} {paymentCount === 1 ? 'record' : 'records'}
                                         </span>
                                         <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-blue-600 dark:text-blue-400 group-hover:translate-x-0.5 transition-transform">
-                                            View Ledger
+                                            View History
                                             <ChevronRight className="w-3 h-3 shrink-0" />
                                         </span>
                                     </div>

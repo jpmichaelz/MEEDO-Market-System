@@ -1,7 +1,8 @@
-import { Head, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import {
     ArrowLeft,
     CreditCard,
+    Maximize2,
     QrCode,
     RefreshCw,
     Users,
@@ -287,6 +288,15 @@ export default function RecordPaymentsIndex({
                                         Alt+Q
                                     </kbd>
                                 </Button>
+
+                                <Link
+                                    href="/rcc/payment-transaction/scan-qr"
+                                    className="inline-flex items-center justify-center h-8.5 px-3 rounded-lg text-xs font-semibold bg-white dark:bg-gray-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-gray-700 shadow-2xs transition-colors gap-1.5"
+                                    title="Open Fullscreen Mobile Scanner"
+                                >
+                                    <Maximize2 className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                                    <span>Full Scanner</span>
+                                </Link>
                             </div>
                         </div>
                     </div>

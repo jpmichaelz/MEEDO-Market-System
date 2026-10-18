@@ -641,9 +641,15 @@ function BillingDashboard() {
                         : undefined
                 }
                 statusDetails={{
+                    rental_id: active_rental?.rental_id,
                     stall_number: stallNumber,
                     establishment_name: establishmentName,
                 }}
+                qrCodeUrl={
+                    active_rental?.rental_id
+                        ? `/storage/qrcodes/stall_rental_${active_rental.rental_id}.svg`
+                        : undefined
+                }
                 userFirstName={user?.first_name}
             />
         </>

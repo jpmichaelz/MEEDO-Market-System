@@ -182,6 +182,32 @@ class MarketAnalyticsService
                 ? round(($totalCollected / $totalBilled) * 100, 1)
                 : ($totalCollected > 0 ? 100.0 : 0.0);
 
+            // 5. Official Receipt (AF #51) Audit Summary
+            $orQuery = (clone $paymentQuery)
+                ->whereNotNull('rental_payments.or_number')
+                ->where('rental_payments.or_number', '!=', '');
+
+            $orStats = (clone $orQuery)
+                ->selectRaw('MIN(rental_payments.or_number) as min_or, MAX(rental_payments.or_number) as max_or, COUNT(rental_payments.payment_id) as or_count')
+                ->first();
+
+            $voidedQuery = RentalPayment::query()
+                ->where(function ($q) {
+                    $q->where('rental_payments.status', RentalPaymentStatus::VOIDED)
+                        ->orWhereNotNull('rental_payments.voided_at');
+                });
+            if ($startDate && $endDate) {
+                $voidedQuery->whereBetween('rental_payments.payment_date', [$startDate->startOfDay(), $endDate->endOfDay()]);
+            }
+            $voidedCount = $voidedQuery->count();
+
+            $orAuditSummary = [
+                'total_or_issued' => (int) ($orStats?->or_count ?? 0),
+                'earliest_or' => $orStats?->min_or ?? null,
+                'latest_or' => $orStats?->max_or ?? null,
+                'voided_count' => $voidedCount,
+            ];
+
             return [
                 'total_collected' => $totalCollected,
                 'total_billed' => $totalBilled,
@@ -191,6 +217,122 @@ class MarketAnalyticsService
                 'collection_growth_percent' => $prevGrowth,
                 'completed_transactions_count' => $completedTransactionsCount,
                 'overdue_accounts_count' => $overdueAccountsCount,
+                'or_audit_summary' => $orAuditSummary,
+            ];
+        });
+    }
+
+    /**
+     * Get Aging of Accounts Receivable (Arrears Schedule) according to Philippine LGU/COA standards.
+     *
+     * @return array<string, mixed>
+     */
+    public function getAgingOfReceivables(?string $establishmentName = null): array
+    {
+        $v = $this->getCacheVersion();
+        $key = "market_analytics_v{$v}_aging_".($establishmentName ?? 'all');
+
+        return Cache::remember($key, self::CACHE_TTL, function () use ($establishmentName) {
+            $query = RentalBill::query()
+                ->whereIn('rental_bills.status', ['overdue', 'partial', 'pending'])
+                ->where('rental_bills.due_date', '<', now()->toDateString())
+                ->whereRaw('rental_bills.amount_due > rental_bills.amount_paid');
+
+            if ($establishmentName && $establishmentName !== 'all') {
+                $query->join('stall_rentals', 'rental_bills.rental_id', '=', 'stall_rentals.rental_id')
+                    ->join('stalls', 'stalls.stall_id', '=', 'stall_rentals.stall_id')
+                    ->join('establishments', 'establishments.id', '=', 'stalls.establishment_id')
+                    ->where('establishments.name', $establishmentName);
+            }
+
+            $overdueBills = $query->select([
+                'rental_bills.bill_id',
+                'rental_bills.rental_id',
+                'rental_bills.due_date',
+                'rental_bills.amount_due',
+                'rental_bills.amount_paid',
+            ])->get();
+
+            $now = now();
+            $buckets = [
+                'days_1_30' => [
+                    'code' => 'days_1_30',
+                    'label' => '1 - 30 Days',
+                    'sublabel' => 'Recent Arrears',
+                    'amount' => 0.0,
+                    'rental_ids' => [],
+                    'severity' => 'low',
+                ],
+                'days_31_60' => [
+                    'code' => 'days_31_60',
+                    'label' => '31 - 60 Days',
+                    'sublabel' => '1st Notice Due',
+                    'amount' => 0.0,
+                    'rental_ids' => [],
+                    'severity' => 'medium',
+                ],
+                'days_61_90' => [
+                    'code' => 'days_61_90',
+                    'label' => '61 - 90 Days',
+                    'sublabel' => 'Final Demand',
+                    'amount' => 0.0,
+                    'rental_ids' => [],
+                    'severity' => 'high',
+                ],
+                'over_90' => [
+                    'code' => 'over_90',
+                    'label' => 'Over 90 Days',
+                    'sublabel' => 'Default / Revocation Risk',
+                    'amount' => 0.0,
+                    'rental_ids' => [],
+                    'severity' => 'critical',
+                ],
+            ];
+
+            $totalArrears = 0.0;
+
+            foreach ($overdueBills as $bill) {
+                $days = Carbon::parse($bill->due_date)->diffInDays($now);
+                $balance = (float) ($bill->amount_due - $bill->amount_paid);
+                if ($balance <= 0) {
+                    continue;
+                }
+
+                $totalArrears += $balance;
+
+                if ($days <= 30) {
+                    $bucketKey = 'days_1_30';
+                } elseif ($days <= 60) {
+                    $bucketKey = 'days_31_60';
+                } elseif ($days <= 90) {
+                    $bucketKey = 'days_61_90';
+                } else {
+                    $bucketKey = 'over_90';
+                }
+
+                $buckets[$bucketKey]['amount'] += $balance;
+                $buckets[$bucketKey]['rental_ids'][$bill->rental_id] = true;
+            }
+
+            $formattedBuckets = [];
+            foreach ($buckets as $key => $data) {
+                $amount = round($data['amount'], 2);
+                $percent = $totalArrears > 0 ? round(($amount / $totalArrears) * 100, 1) : 0.0;
+                $formattedBuckets[] = [
+                    'code' => $data['code'],
+                    'label' => $data['label'],
+                    'sublabel' => $data['sublabel'],
+                    'amount' => $amount,
+                    'accounts_count' => count($data['rental_ids']),
+                    'percent_of_total' => $percent,
+                    'severity' => $data['severity'],
+                ];
+            }
+
+            return [
+                'total_arrears' => round($totalArrears, 2),
+                'critical_default_count' => count($buckets['over_90']['rental_ids']),
+                'buckets' => $formattedBuckets,
             ];
         });
     }

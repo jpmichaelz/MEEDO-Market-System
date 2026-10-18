@@ -146,12 +146,13 @@ test('supervisor approval sets stall status to reserved, creates pending rental,
     // Stall status must be RESERVED (not occupied yet)
     expect($this->stall->fresh()->status)->toBe('reserved');
 
-    // StallRental created with pending status, intended_start_date set, security_deposit_due_at set
+    // StallRental created with pending status, intended_start_date set, security_deposit_due_at set (7 days)
     $rental = $result['stallRental'];
     expect($rental->rental_status)->toBe('pending');
     expect($rental->intended_start_date->toDateString())->toBe('2026-09-01');
     expect($rental->occupancy_start_date)->toBeNull();
-    expect($rental->security_deposit_due_at)->toBeNull();
+    expect($rental->security_deposit_due_at)->not->toBeNull();
+    expect($rental->daysUntilDepositExpiry())->toBeGreaterThanOrEqual(6);
 
     // No bill should be generated at approval time
     expect(RentalBill::where('rental_id', $rental->rental_id)->count())->toBe(0);

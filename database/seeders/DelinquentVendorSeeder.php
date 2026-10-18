@@ -137,7 +137,7 @@ class DelinquentVendorSeeder extends Seeder
         RentalPayment::create([
             'rental_id' => $rental->rental_id,
             'payment_tracking_number' => 'DEP-OVERDUE-'.str_pad($vendor->vendor_id, 4, '0', STR_PAD_LEFT),
-            'or_number' => 'OR-DEP-'.str_pad($vendor->vendor_id, 4, '0', STR_PAD_LEFT),
+            'or_number' => '5019975 B',
             'payment_type' => 'security_deposit',
             'amount' => $monthlyRate,
             'payment_date' => now()->subMonths(4)->startOfMonth()->toDateString(),

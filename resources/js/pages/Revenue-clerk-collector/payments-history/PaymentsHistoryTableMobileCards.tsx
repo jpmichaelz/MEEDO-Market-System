@@ -86,10 +86,19 @@ export function PaymentsHistoryTableMobileCards({
                         <div
                             key={vendor.id}
                             onClick={() => onSelectVendor(vendor)}
-                            className={`rounded-2xl ${theme.border} ${theme.bg} shadow-xs hover:shadow-md overflow-hidden transition-all duration-150 cursor-pointer`}
+                            className={`relative rounded-2xl ${theme.border} ${theme.bg} shadow-xs hover:shadow-md overflow-hidden transition-all duration-150 cursor-pointer`}
                         >
+                            {/* Corner Status Badge sticking directly to Top-Right Corner */}
+                            <div className="absolute top-0 right-0 z-10">
+                                <span
+                                    className={`inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l shadow-2xs ${cfg.bg} ${cfg.text}`}
+                                >
+                                    {cfg.label}
+                                </span>
+                            </div>
+
                             {/* Layer 1: Tinted Header */}
-                            <div className={`${theme.headerBg} px-3.5 py-2.5 border-b border-gray-200/60 dark:border-gray-800/80 flex items-center justify-between gap-3`}>
+                            <div className={`${theme.headerBg} px-3.5 py-2.5 border-b border-gray-200/60 dark:border-gray-800/80 flex items-center justify-between gap-3 pr-24`}>
                                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
                                     <Avatar className="h-8 w-8 border border-gray-200 dark:border-gray-700 shrink-0 shadow-2xs">
                                         <AvatarFallback
@@ -123,14 +132,6 @@ export function PaymentsHistoryTableMobileCards({
                                         </p>
                                     </div>
                                 </div>
-                                <span
-                                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-bold shrink-0 shadow-2xs ${cfg.bg} ${cfg.text}`}
-                                >
-                                    <span
-                                        className={`h-1.5 w-1.5 rounded-full ${cfg.dot}`}
-                                    />
-                                    {cfg.label}
-                                </span>
                             </div>
 
                             {/* Layer 2: Details Body */}

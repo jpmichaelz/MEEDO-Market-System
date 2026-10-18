@@ -11,11 +11,11 @@ import {
     MapPin,
     PhilippinePeso,
     Phone,
-    Printer,
     Receipt,
     ShieldCheck,
     Store,
     User,
+    X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -38,7 +38,6 @@ import OfficialReceipt, {
     type CollectionItem,
 } from '@/pages/Revenue-clerk-collector/payment-transaction/receipt/OfficialReceipt';
 import { downloadReceiptAsImage } from '@/utils/downloadReceiptImage';
-import { printOfficialReceiptElement } from '@/utils/printOfficialReceipt';
 import type { ActiveStall, StallPayment, VendorPaymentRow } from './types';
 import { formatCurrency, formatFilipinoDate } from './utils';
 
@@ -47,7 +46,13 @@ interface ViewModalProps {
     setSelectedVendor: (vendor: VendorPaymentRow | null) => void;
 }
 
-function StatusPill({ status, balance }: { status?: string; balance?: number }) {
+function StatusPill({
+    status,
+    balance,
+}: {
+    status?: string;
+    balance?: number;
+}) {
     const normalized = normalizePaymentStatus(status);
     const hasBalance = balance !== undefined && Number(balance) > 0;
     const configs = {
@@ -179,25 +184,7 @@ export default function ViewModal({
         }
     };
 
-    const [isPrintingOR, setIsPrintingOR] = useState(false);
     const [isDownloadingImage, setIsDownloadingImage] = useState(false);
-
-    const handlePrint = () => {
-        window.print();
-    };
-
-    const handlePrintOR = () => {
-        const receiptEl = document.getElementById(
-            'official-receipt-print-area',
-        );
-        if (!receiptEl) {
-            window.print();
-            return;
-        }
-        setIsPrintingOR(true);
-        printOfficialReceiptElement(receiptEl);
-        setTimeout(() => setIsPrintingOR(false), 700);
-    };
 
     const handleDownloadReceiptImage = async (
         format: 'png' | 'jpeg' = 'png',
@@ -827,10 +814,10 @@ export default function ViewModal({
                                                                                             payment,
                                                                                         )
                                                                                     }
-                                                                                    className="h-7.5 px-2.5 text-[11px] font-bold border-emerald-300 dark:border-emerald-700/70 text-emerald-700 dark:text-emerald-300 bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 shadow-2xs transition-all cursor-pointer rounded-lg"
+                                                                                    className="h-7.5 px-2.5 text-[11px] font-bold border-emerald-300 dark:border-emerald-700/70 text-emerald-700 dark:text-emerald-300 bg-white dark:bg-slate-800 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 dark:hover:bg-emerald-600 dark:hover:text-white shadow-2xs transition-all cursor-pointer rounded-lg"
                                                                                     title="View Official Receipt"
                                                                                 >
-                                                                                    <Receipt className="w-3.5 h-3.5 mr-1 text-emerald-600 dark:text-emerald-400" />
+                                                                                    <Receipt className="w-3.5 h-3.5 mr-1" />
                                                                                     <span>
                                                                                         View
                                                                                         OR
@@ -894,7 +881,7 @@ export default function ViewModal({
                 >
                     <DialogContent
                         showCloseButton={false}
-                        className="max-w-xl w-[calc(100vw-1.5rem)] max-h-[94vh] overflow-hidden bg-white text-gray-900 p-0 flex flex-col border border-emerald-300 shadow-2xl rounded-2xl"
+                        className="w-[calc(100vw-1.5rem)] max-w-[360px] sm:max-w-[400px] max-h-[96vh] overflow-hidden bg-white text-gray-900 p-0 flex flex-col border border-emerald-300 shadow-2xl rounded-2xl"
                     >
                         {/* Print Isolation Style */}
                         <style>{`
@@ -918,22 +905,22 @@ export default function ViewModal({
                         `}</style>
 
                         {/* Header Banner */}
-                        <div className="relative px-4 sm:px-6 py-3.5 bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 text-white shadow-xs shrink-0">
-                            <div className="flex items-center justify-between gap-3">
-                                <div className="flex items-center gap-3 min-w-0">
-                                    <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white shrink-0 shadow-sm">
-                                        <Receipt className="w-5 h-5 text-emerald-100" />
+                        <div className="relative px-3.5 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 text-white shadow-xs shrink-0">
+                            <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                    <div className="w-8 h-8 rounded-lg bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white shrink-0 shadow-xs">
+                                        <Receipt className="w-4 h-4 text-emerald-100" />
                                     </div>
                                     <div className="min-w-0">
-                                        <div className="flex items-center gap-2">
-                                            <DialogTitle className="text-sm sm:text-base font-bold text-white tracking-tight leading-tight truncate">
+                                        <div className="flex items-center gap-1.5">
+                                            <DialogTitle className="text-xs sm:text-sm font-bold text-white tracking-tight leading-tight truncate">
                                                 Official Receipt
                                             </DialogTitle>
-                                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white border border-white/25 shrink-0">
+                                            <span className="inline-flex items-center px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-white/20 text-white border border-white/25 shrink-0">
                                                 Form 51
                                             </span>
                                         </div>
-                                        <p className="text-xs text-emerald-100 mt-0.5 truncate font-medium">
+                                        <p className="text-[11px] text-emerald-100 truncate font-medium leading-tight">
                                             {fullName}
                                             {receiptStallInfo
                                                 ? ` · ${receiptStallInfo}`
@@ -943,22 +930,7 @@ export default function ViewModal({
                                 </div>
 
                                 {/* Header Actions */}
-                                <div className="flex items-center gap-1.5 shrink-0">
-                                    <Button
-                                        type="button"
-                                        size="sm"
-                                        onClick={handlePrintOR}
-                                        disabled={isPrintingOR}
-                                        className="h-8 px-3 text-xs font-bold bg-white text-emerald-800 hover:bg-emerald-50 shadow-xs transition-all cursor-pointer"
-                                    >
-                                        <Printer className="w-3.5 h-3.5 mr-1 text-emerald-700" />
-                                        <span>
-                                            {isPrintingOR
-                                                ? 'Printing...'
-                                                : 'Print OR'}
-                                        </span>
-                                    </Button>
-
+                                <div className="flex items-center gap-1 shrink-0">
                                     <DropdownMenu>
                                         <DropdownMenuTrigger asChild>
                                             <Button
@@ -966,16 +938,16 @@ export default function ViewModal({
                                                 size="sm"
                                                 variant="outline"
                                                 disabled={isDownloadingImage}
-                                                className="h-8 px-2.5 text-xs font-semibold border-white/30 bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer flex items-center gap-1"
+                                                className="h-7 px-2 text-xs font-semibold border-white/30 bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer flex items-center gap-1"
                                                 title="Download official receipt image (PNG or JPG)"
                                             >
-                                                <Download className="w-3.5 h-3.5" />
+                                                <Download className="w-3 h-3" />
                                                 <span>
                                                     {isDownloadingImage
-                                                        ? 'Saving...'
+                                                        ? '...'
                                                         : 'Image'}
                                                 </span>
-                                                <ChevronDown className="w-3 h-3 opacity-70" />
+                                                <ChevronDown className="w-2.5 h-2.5 opacity-70" />
                                             </Button>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent
@@ -1010,13 +982,24 @@ export default function ViewModal({
                                             </DropdownMenuItem>
                                         </DropdownMenuContent>
                                     </DropdownMenu>
+
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setSelectedReceiptPayment(null)
+                                        }
+                                        className="w-7 h-7 rounded-lg text-white/80 hover:text-white hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer"
+                                        title="Close preview"
+                                    >
+                                        <X className="w-4 h-4" />
+                                    </button>
                                 </div>
                             </div>
                         </div>
 
                         {/* Quick Summary Strip */}
-                        <div className="px-4 sm:px-6 py-2 bg-emerald-50/90 border-b border-emerald-200/80 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
-                            <div className="flex items-center gap-2">
+                        <div className="px-3.5 sm:px-4 py-1.5 bg-emerald-50/90 border-b border-emerald-200/80 flex flex-wrap items-center justify-between gap-1.5 text-xs shrink-0">
+                            <div className="flex items-center gap-1.5">
                                 <span className="text-emerald-900 font-medium">
                                     Total Paid:
                                 </span>
@@ -1026,7 +1009,7 @@ export default function ViewModal({
                                     )}
                                 </span>
                                 <span className="text-emerald-400">·</span>
-                                <span className="text-emerald-800 uppercase font-semibold text-[11px] bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200">
+                                <span className="text-emerald-800 uppercase font-semibold text-[10px] bg-emerald-100 px-1.5 py-0.5 rounded border border-emerald-200">
                                     {selectedReceiptPayment.payment_method ||
                                         'cash'}
                                 </span>
@@ -1040,7 +1023,7 @@ export default function ViewModal({
                                             String(selectedReceiptPayment.id),
                                     )
                                 }
-                                className="flex items-center gap-1 text-[11px] font-mono text-emerald-800 hover:text-emerald-950 bg-white hover:bg-emerald-100/70 px-2.5 py-1 rounded-md border border-emerald-300 shadow-2xs transition-colors cursor-pointer"
+                                className="flex items-center gap-1 text-[10px] font-mono text-emerald-800 hover:text-emerald-950 bg-white hover:bg-emerald-100/70 px-2 py-0.5 rounded border border-emerald-300 shadow-2xs transition-colors cursor-pointer"
                                 title="Click to copy Reference Number"
                             >
                                 {copiedRef ? (
@@ -1063,9 +1046,9 @@ export default function ViewModal({
                         </div>
 
                         {/* Document Viewer Stage (Green Theme) */}
-                        <div className="flex-1 overflow-y-auto p-4 sm:p-6 flex justify-center items-start bg-gradient-to-b from-emerald-50/80 via-teal-50/40 to-emerald-100/30 select-none">
-                            <div className="relative shadow-xl rounded-sm border border-emerald-200 bg-white transition-all">
-                                <div className="p-1 sm:p-2 bg-white rounded-xs">
+                        <div className="flex-1 overflow-y-auto overflow-x-auto p-1.5 sm:p-2 flex justify-center items-center bg-gradient-to-b from-emerald-50/80 via-teal-50/40 to-emerald-100/30 select-none w-full min-h-0">
+                            <div className="relative shadow-lg rounded-sm border border-emerald-200 bg-white transition-all max-w-full shrink-0">
+                                <div className="p-0.5 sm:p-1 bg-white rounded-xs overflow-x-auto">
                                     <OfficialReceipt
                                         receiptNumber={
                                             selectedReceiptPayment.payment_tracking_number ||
@@ -1092,109 +1075,27 @@ export default function ViewModal({
                                         }
                                         collectionOfficer={receiptCollectorName}
                                         officeName="OFFICE OF THE TREASURER"
-                                        locationName="Province of Davao De Oro"
+                                        locationName="Municipality of Balingasag, Misamis Oriental"
                                     />
                                 </div>
                             </div>
                         </div>
 
                         {/* Footer */}
-                        <div className="px-4 sm:px-6 py-3 bg-white border-t border-emerald-100 flex items-center justify-between gap-3 shrink-0">
-                            <div className="text-xs text-emerald-900 hidden sm:flex items-center gap-1.5 font-medium">
-                                <FileCheck className="w-4 h-4 text-emerald-600" />
-                                <span>
-                                    Official Receipt (Accountable Form No. 51)
-                                </span>
+                        <div className="px-3.5 sm:px-4 py-1.5 sm:py-2 bg-white border-t border-emerald-100 flex items-center justify-between gap-2 shrink-0">
+                            <div className="text-[11px] text-emerald-900 hidden sm:flex items-center gap-1 font-medium">
+                                <FileCheck className="w-3.5 h-3.5 text-emerald-600" />
+                                <span>Accountable Form 51</span>
                             </div>
 
-                            <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    onClick={() =>
-                                        setSelectedReceiptPayment(null)
-                                    }
-                                    className="h-9 px-4 text-xs font-semibold border-emerald-200 text-emerald-900 hover:bg-emerald-50"
-                                >
-                                    Close
-                                </Button>
-                                <Button
-                                    type="button"
-                                    onClick={handlePrintOR}
-                                    disabled={isPrintingOR}
-                                    className="h-9 px-4 text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm cursor-pointer flex items-center gap-1.5"
-                                >
-                                    <Printer className="w-3.5 h-3.5 mr-1" />
-                                    <span>
-                                        {isPrintingOR
-                                            ? 'Printing...'
-                                            : 'Print OR'}
-                                    </span>
-                                </Button>
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                        <Button
-                                            type="button"
-                                            disabled={isDownloadingImage}
-                                            className="h-9 px-4 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm cursor-pointer flex items-center gap-1.5"
-                                            title="Download official receipt image (PNG or JPG)"
-                                        >
-                                            <Download className="w-3.5 h-3.5" />
-                                            <span>
-                                                {isDownloadingImage
-                                                    ? 'Saving...'
-                                                    : 'Download Image'}
-                                            </span>
-                                            <ChevronDown className="w-3 h-3 opacity-80" />
-                                        </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent
-                                        align="end"
-                                        className="w-48 z-50 bg-white text-slate-800 shadow-md"
-                                    >
-                                        <DropdownMenuItem
-                                            onClick={() =>
-                                                handleDownloadReceiptImage(
-                                                    'png',
-                                                )
-                                            }
-                                            className="cursor-pointer text-xs flex items-center gap-2.5 px-3 py-2 hover:bg-emerald-50 hover:text-emerald-800"
-                                        >
-                                            <span className="font-bold text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">
-                                                PNG
-                                            </span>
-                                            <div className="flex flex-col">
-                                                <span className="font-medium">
-                                                    Download as PNG
-                                                </span>
-                                                <span className="text-[10px] text-slate-500">
-                                                    Best quality & crisp text
-                                                </span>
-                                            </div>
-                                        </DropdownMenuItem>
-                                        <DropdownMenuItem
-                                            onClick={() =>
-                                                handleDownloadReceiptImage(
-                                                    'jpeg',
-                                                )
-                                            }
-                                            className="cursor-pointer text-xs flex items-center gap-2.5 px-3 py-2 hover:bg-emerald-50 hover:text-emerald-800"
-                                        >
-                                            <span className="font-bold text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">
-                                                JPG
-                                            </span>
-                                            <div className="flex flex-col">
-                                                <span className="font-medium">
-                                                    Download as JPG
-                                                </span>
-                                                <span className="text-[10px] text-slate-500">
-                                                    Compressed standard image
-                                                </span>
-                                            </div>
-                                        </DropdownMenuItem>
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
-                            </div>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setSelectedReceiptPayment(null)}
+                                className="h-7 px-3 text-xs font-semibold border-emerald-200 text-emerald-900 hover:bg-emerald-50 ml-auto cursor-pointer"
+                            >
+                                Close
+                            </Button>
                         </div>
                     </DialogContent>
                 </Dialog>

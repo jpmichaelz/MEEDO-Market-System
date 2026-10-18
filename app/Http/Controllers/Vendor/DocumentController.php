@@ -21,6 +21,10 @@ class DocumentController extends Controller
         $user = Auth::user();
         $vendor = $user?->vendor;
 
+        if ($vendor) {
+            $vendor->loadMissing('supervisor');
+        }
+
         $loiRecords = LetterOfIntent::query()
             ->where('vendor_id', $vendor?->vendor_id)
             ->with(['reviewer'])
@@ -59,14 +63,20 @@ class DocumentController extends Controller
 
         $history = $loiRecords->slice(1)->map($formatLoi)->values()->all();
 
+        $supervisorName = $vendor?->supervisor
+            ? trim("{$vendor->supervisor->first_name} {$vendor->supervisor->last_name}")
+            : null;
+
         return Inertia::render('Vendor/Documents/Index', [
             'vendor' => [
                 'vendor_id' => $vendor?->vendor_id,
-                'full_name' => trim(($vendor?->first_name ?? '').' '.($vendor?->last_name ?? '')),
+                'full_name' => trim(($vendor?->first_name ?? '').' '.($vendor?->last_name ?? '')) ?: ($user?->name ?? 'Vendor'),
                 'email' => $vendor?->email ?? $user?->email,
                 'contact_number' => $vendor?->contact_number,
                 'approval_status' => $vendor?->approval_status ?? 'approved',
+                'account_status' => $vendor?->account_status ?? 'active',
                 'record_source' => $vendor?->record_source ?? 'digital',
+                'supervisor_name' => $supervisorName,
             ],
             'primaryDocument' => $primaryLoi,
             'history' => $history,

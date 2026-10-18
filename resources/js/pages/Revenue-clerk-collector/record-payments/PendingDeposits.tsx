@@ -77,10 +77,33 @@ export default function PendingDeposits({
                         {deposits.map((item) => (
                             <div
                                 key={item.id}
-                                className="p-3 sm:p-3.5 rounded-lg bg-white dark:bg-[#161B26] border border-amber-200/80 dark:border-amber-900/50 shadow-2xs flex flex-col justify-between gap-2.5 transition-all"
+                                className="relative overflow-hidden p-3 sm:p-3.5 rounded-lg bg-white dark:bg-[#161B26] border border-amber-200/80 dark:border-amber-900/50 shadow-2xs flex flex-col justify-between gap-2.5 transition-all"
                             >
+                                {/* Corner Status Badge sticking directly to Top-Right Corner */}
+                                <div className="absolute top-0 right-0 z-10">
+                                    {typeof item.daysRemaining === 'number' && !isNaN(item.daysRemaining) ? (
+                                        <span
+                                            className={`inline-flex items-center px-2.5 py-0.5 rounded-bl-xl text-[10.5px] font-bold border-b border-l shadow-2xs ${
+                                                item.daysRemaining <= 2
+                                                    ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-900/60'
+                                                    : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-900/60'
+                                            }`}
+                                        >
+                                            {item.daysRemaining === 0
+                                                ? 'Due Today'
+                                                : item.daysRemaining < 0
+                                                  ? 'Overdue'
+                                                  : `${item.daysRemaining}d left`}
+                                        </span>
+                                    ) : (
+                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-bl-xl text-[10.5px] font-bold border-b border-l shadow-2xs bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-900/60">
+                                            Pending
+                                        </span>
+                                    )}
+                                </div>
+
                                 <div className="space-y-1.5">
-                                    <div className="flex items-start justify-between gap-2">
+                                    <div className="flex items-start justify-between gap-2 pr-20">
                                         <div className="min-w-0">
                                             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block truncate">
                                                 {item.locationLabel ||
@@ -90,13 +113,6 @@ export default function PendingDeposits({
                                                 Stall #{item.stallNumber}
                                             </h3>
                                         </div>
-                                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 shrink-0">
-                                            <Clock className="w-2.5 h-2.5" />
-                                            {item.daysRemaining !== null &&
-                                            item.daysRemaining !== undefined
-                                                ? `${item.daysRemaining}d`
-                                                : 'Pending'}
-                                        </span>
                                     </div>
 
                                     <div className="text-xs text-slate-600 dark:text-slate-300">

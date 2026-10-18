@@ -325,9 +325,23 @@ export default function VendorSummary({
                                         {/* Status Tag */}
                                         <div className="shrink-0">
                                             {isDeposit ? (
-                                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700">
+                                                <span
+                                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border ${
+                                                        item.daysRemaining !== undefined &&
+                                                        item.daysRemaining !== null &&
+                                                        item.daysRemaining <= 2
+                                                            ? 'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300 border-rose-300 dark:border-rose-700 animate-pulse'
+                                                            : 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700'
+                                                    }`}
+                                                >
                                                     <Clock className="w-2.5 h-2.5" />
-                                                    Deposit Due
+                                                    <span>
+                                                        Deposit Due
+                                                        {item.daysRemaining !== undefined &&
+                                                        item.daysRemaining !== null
+                                                            ? ` (${item.daysRemaining === 0 ? 'Today' : `${item.daysRemaining}d`})`
+                                                            : ''}
+                                                    </span>
                                                 </span>
                                             ) : isOverdue ? (
                                                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-700">

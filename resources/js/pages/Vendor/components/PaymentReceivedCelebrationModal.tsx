@@ -2,7 +2,13 @@ import { ArrowRight, CheckCircle2, Receipt, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogTitle,
+} from '@/components/ui/dialog';
 
 interface PaymentReceivedCelebrationModalProps {
     vendorId?: number;
@@ -55,13 +61,13 @@ export default function PaymentReceivedCelebrationModal({
                         <CheckCircle2 className="w-8 h-8 text-emerald-200 animate-pulse" />
                     </div>
 
-                    <h2 className="text-xl sm:text-2xl font-black tracking-tight drop-shadow-xs">
+                    <DialogTitle className="text-xl sm:text-2xl font-black tracking-tight drop-shadow-xs">
                         Payment Recorded! 🎉
-                    </h2>
-                    <p className="text-xs sm:text-sm text-emerald-100 font-medium mt-1">
+                    </DialogTitle>
+                    <DialogDescription className="text-xs sm:text-sm text-emerald-100 font-medium mt-1">
                         Your payment has been successfully received & verified
                         by the Revenue Collector.
-                    </p>
+                    </DialogDescription>
                 </div>
 
                 <div className="p-5 space-y-4 bg-white dark:bg-slate-900">

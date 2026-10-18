@@ -537,6 +537,12 @@ function VendorDashboard({
                             activeStallList[0] ||
                             status_details
                         }
+                        qrCodeUrl={
+                            selectedStallForQr?.qr_code ||
+                            (selectedStallForQr?.rental_id
+                                ? `/storage/qrcodes/stall_rental_${selectedStallForQr.rental_id}.svg`
+                                : undefined)
+                        }
                         userFirstName={auth.user.first_name}
                     />
                 </Suspense>

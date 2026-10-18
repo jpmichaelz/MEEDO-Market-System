@@ -159,8 +159,8 @@ function LedgerPage() {
                 title={`${unitLabel} ${rental.stall.stall_number} - Payment Ledger`}
             />
 
-            <div className="w-full text-slate-900 dark:text-slate-100 transition-colors duration-300 bg-slate-100/90 dark:bg-[#0b0f19] min-h-screen p-2 sm:p-3 md:p-4">
-                <div className="mx-auto max-w-[1600px] w-full space-y-2.5 sm:space-y-3">
+            <div className="w-full text-slate-900 dark:text-slate-100 transition-colors duration-300 bg-slate-100/90 dark:bg-[#0b0f19] min-h-screen p-2 sm:p-3 md:p-4 pb-12 sm:pb-16 md:pb-20">
+                <div className="mx-auto max-w-[1600px] w-full space-y-2.5 sm:space-y-3 pb-6 sm:pb-8">
                     {/* Navigation and Top Actions */}
                     <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
                         <Link

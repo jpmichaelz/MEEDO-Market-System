@@ -47,7 +47,7 @@ class ApproveRentalApplicationController extends Controller
 
             if ($vendor && $vendor->contact_number) {
                 $firstName = $vendor->first_name ?? $vendor->full_name ?? 'Vendor';
-                $smsMessage = "Hello {$firstName}! 🎉 Your rental application for {$stallNumber} has been approved by the Market Supervisor! Please pay your security deposit within 5 days to confirm your stall occupancy.";
+                $smsMessage = "Hello {$firstName}! 🎉 Your rental application for {$stallNumber} has been approved by the Market Supervisor! Please pay your security deposit within 7 days (1 week) to confirm your stall occupancy.";
                 app(HttpSmsService::class)->send($vendor->contact_number, $smsMessage);
             }
 

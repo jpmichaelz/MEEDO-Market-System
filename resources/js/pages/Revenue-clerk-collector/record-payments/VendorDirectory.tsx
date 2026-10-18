@@ -433,15 +433,32 @@ export default function VendorDirectory({
                                             onSelectVendor(vendor);
                                         }
                                     }}
-                                    className={`rounded-xl border text-left transition-all duration-200 cursor-pointer overflow-hidden shadow-xs hover:shadow-sm ${
+                                    className={`relative rounded-xl border text-left transition-all duration-200 cursor-pointer overflow-hidden shadow-xs hover:shadow-sm ${
                                         isSelected
                                             ? 'bg-emerald-50/60 dark:bg-emerald-950/40 border-emerald-500 ring-2 ring-emerald-500/20'
                                             : 'bg-white dark:bg-[#161B26] border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                                     }`}
                                 >
+                                    {/* Corner Status Badge sticking directly to Top-Right Corner */}
+                                    <div className="absolute top-0 right-0 z-10">
+                                        {hasPendingDeposit ? (
+                                            <span className="inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l shadow-2xs bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-900/60">
+                                                Deposit Due
+                                            </span>
+                                        ) : totalBalance > 0 ? (
+                                            <span className="inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l shadow-2xs bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-900/60">
+                                                {formatCurrency(totalBalance)} Due
+                                            </span>
+                                        ) : (
+                                            <span className="inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l shadow-2xs bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-900/60">
+                                                Settled
+                                            </span>
+                                        )}
+                                    </div>
+
                                     {/* Card Header */}
                                     <div
-                                        className={`${headerBgClass} px-3.5 py-2.5 border-b flex items-center justify-between gap-2`}
+                                        className={`${headerBgClass} px-3.5 py-2.5 border-b flex items-center justify-between gap-2 pr-28`}
                                     >
                                         <div className="flex items-center gap-2 min-w-0">
                                             <div
@@ -453,28 +470,6 @@ export default function VendorDirectory({
                                                 {vendor.vendor_name}
                                             </h3>
                                         </div>
-
-                                        {hasPendingDeposit ? (
-                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-white/90 dark:bg-amber-950 text-amber-800 dark:text-amber-200 border border-amber-300 shrink-0">
-                                                <Clock className="w-2.5 h-2.5 text-amber-600" />
-                                                <span>Deposit Due</span>
-                                            </span>
-                                        ) : totalBalance > 0 ? (
-                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-white/90 dark:bg-rose-950 text-rose-800 dark:text-rose-200 border border-rose-300 shrink-0">
-                                                <ShieldAlert className="w-2.5 h-2.5 text-rose-600" />
-                                                <span>
-                                                    {formatCurrency(
-                                                        totalBalance,
-                                                    )}{' '}
-                                                    Due
-                                                </span>
-                                            </span>
-                                        ) : (
-                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-white/90 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200 border border-emerald-300 shrink-0">
-                                                <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600" />
-                                                <span>Settled</span>
-                                            </span>
-                                        )}
                                     </div>
 
                                     {/* Card Body */}

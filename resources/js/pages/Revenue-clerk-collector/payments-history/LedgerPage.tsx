@@ -55,7 +55,6 @@ import OfficialReceipt, {
     type CollectionItem,
 } from '@/pages/Revenue-clerk-collector/payment-transaction/receipt/OfficialReceipt';
 import { downloadReceiptAsImage } from '@/utils/downloadReceiptImage';
-import { printOfficialReceiptElement } from '@/utils/printOfficialReceipt';
 import type { RentalLedgerData, StallPaymentDetailed } from './types';
 import { formatCurrency, formatFilipinoDate } from './utils';
 
@@ -128,14 +127,39 @@ function StatusBadge({
         <span
             className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] sm:text-xs font-semibold ${color.bg} ${color.text} ${color.border} shadow-2xs leading-tight`}
         >
-            {isAdv ? (
+            {isAdv && (
                 <Sparkles className="h-3 w-3 text-indigo-600 dark:text-indigo-400 shrink-0" />
-            ) : (
-                <span
-                    className="h-1.5 w-1.5 rounded-full animate-pulse shrink-0"
-                    style={{ backgroundColor: color.hex }}
-                />
             )}
+            {label}
+        </span>
+    );
+}
+
+function CornerStatusBadge({
+    status,
+    isAdvance,
+}: {
+    status?: string;
+    isAdvance?: boolean;
+}) {
+    const isAdv = isAdvance || status === 'advance';
+    const normalized = isAdv ? 'advance' : normalizePaymentStatus(status);
+    const color = getPaymentStatusColor(isAdv ? 'advance' : status);
+    const labelMap: Record<string, string> = {
+        advance: 'Paid in Advance',
+        completed: 'Fully Paid',
+        partial: 'Partial Pay',
+        overdue: 'Overdue',
+        pending: 'Pending',
+        upcoming: 'Upcoming Cycle',
+        voided: 'Voided',
+    };
+    const label = labelMap[normalized] || 'Pending';
+
+    return (
+        <span
+            className={`inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l shadow-2xs ${color.bg} ${color.text} ${color.border}`}
+        >
             {label}
         </span>
     );
@@ -247,7 +271,9 @@ function LedgerPage() {
                     ),
                 );
             const orLabel = p.or_number
-                ? `OR #${p.or_number}`
+                ? (p.or_number.startsWith('#')
+                      ? p.or_number
+                      : `#${p.or_number}`)
                 : p.payment_tracking_number || `#${p.id}`;
 
             const paymentAllocations: LedgerAllocationItem[] = (
@@ -350,9 +376,9 @@ function LedgerPage() {
                       : undefined;
 
                 const billOrDisplay = billPayment?.or_number
-                    ? billPayment.or_number.startsWith('OR')
-                        ? billPayment.or_number
-                        : `OR #${billPayment.or_number}`
+                    ? (billPayment.or_number.startsWith('#')
+                          ? billPayment.or_number
+                          : `#${billPayment.or_number}`)
                     : billPayment?.payment_tracking_number;
 
                 const billRefNo =
@@ -561,7 +587,6 @@ function LedgerPage() {
         );
     }, [rental.vendor]);
 
-    const [isPrintingOR, setIsPrintingOR] = useState(false);
     const [isDownloadingImage, setIsDownloadingImage] = useState(false);
 
     const handlePrint = () => {
@@ -571,19 +596,6 @@ function LedgerPage() {
         } else {
             window.print();
         }
-    };
-
-    const handlePrintOR = () => {
-        const receiptEl = document.getElementById(
-            'official-receipt-print-area',
-        );
-        if (!receiptEl) {
-            window.print();
-            return;
-        }
-        setIsPrintingOR(true);
-        printOfficialReceiptElement(receiptEl);
-        setTimeout(() => setIsPrintingOR(false), 700);
     };
 
     const handleDownloadReceiptImage = async (
@@ -911,104 +923,110 @@ function LedgerPage() {
                                 )}
                             </div>
                         </div>
-                    </div>
 
-                    {/* SEPARATE KPI METRICS: 4 Distinct Standalone Cards */}
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 print:grid-cols-4 print:gap-2">
-                        {/* KPI 1: Contract Duration */}
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-3.5 sm:p-4 shadow-sm hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 flex flex-col justify-between space-y-2">
-                            <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
-                                <div className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 shadow-2xs shrink-0">
-                                    <Calendar className="w-3.5 h-3.5" />
+                        {/* Integrated 4-Column KPI Metrics Strip */}
+                        <div className="p-2 sm:p-0 grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-0 sm:divide-x divide-slate-200/80 dark:divide-slate-800 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 print:grid-cols-4 print:divide-x print:gap-0 print:p-0">
+                            {/* KPI 1: Contract Duration */}
+                            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 sm:rounded-none sm:border-0 sm:bg-transparent p-2.5 sm:p-4 flex flex-col justify-between space-y-1">
+                                <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+                                    <div className="hidden sm:flex p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 shadow-2xs shrink-0">
+                                        <Calendar className="w-3.5 h-3.5" />
+                                    </div>
+                                    <span className="text-[9.5px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
+                                        Contract Duration
+                                    </span>
                                 </div>
-                                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
-                                    Contract Duration
-                                </span>
+                                <div className="font-bold text-[11px] sm:text-xs text-slate-900 dark:text-white leading-tight">
+                                    {formatFilipinoDate(rental.start_date)} –{' '}
+                                    {formatFilipinoDate(rental.end_date)}
+                                </div>
                             </div>
-                            <div className="font-semibold text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-snug">
-                                {formatFilipinoDate(rental.start_date)} –{' '}
-                                {formatFilipinoDate(rental.end_date)}
-                            </div>
-                        </div>
 
-                        {/* KPI 2: Total Paid (Collections) */}
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-emerald-200/90 dark:border-emerald-900/60 bg-gradient-to-b from-emerald-50/30 to-white dark:from-emerald-950/15 dark:to-slate-900 p-3.5 sm:p-4 shadow-sm hover:shadow-md hover:border-emerald-300 dark:hover:border-emerald-700 transition-all duration-200 flex flex-col justify-between space-y-2">
-                            <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
-                                <div className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400 shadow-2xs shrink-0">
-                                    <BadgeCheck className="w-3.5 h-3.5" />
+                            {/* KPI 2: Total Paid (Collections) */}
+                            <div className="rounded-xl border border-emerald-200/80 dark:border-emerald-800/60 bg-emerald-50/30 dark:bg-emerald-950/20 sm:rounded-none sm:border-0 sm:bg-emerald-50/20 sm:dark:bg-emerald-950/10 p-2.5 sm:p-4 flex flex-col justify-between space-y-1">
+                                <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+                                    <div className="hidden sm:flex p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400 shadow-2xs shrink-0">
+                                        <BadgeCheck className="w-3.5 h-3.5" />
+                                    </div>
+                                    <span className="text-[9.5px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 sm:text-slate-500 sm:dark:text-slate-400 truncate">
+                                        Total Paid
+                                    </span>
                                 </div>
-                                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
-                                    Total Paid (Collections)
-                                </span>
+                                <div className="font-black text-emerald-600 dark:text-emerald-400 font-mono tabular-nums text-sm sm:text-base lg:text-lg leading-tight">
+                                    {formatCurrency(totalPaidCalculated, 'PHP')}
+                                </div>
                             </div>
-                            <div className="font-bold text-slate-900 dark:text-white font-mono tabular-nums text-base sm:text-lg leading-tight">
-                                {formatCurrency(totalPaidCalculated, 'PHP')}
-                            </div>
-                        </div>
 
-                        {/* KPI 3: Outstanding Rent Due */}
-                        <div
-                            className={`bg-white dark:bg-slate-900 rounded-2xl border p-3.5 sm:p-4 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between space-y-2 ${
-                                displayBalance > 0
-                                    ? 'border-amber-200/90 dark:border-amber-900/60 bg-gradient-to-b from-amber-50/30 to-white dark:from-amber-950/15 dark:to-slate-900 hover:border-amber-300 dark:hover:border-amber-700'
-                                    : 'border-emerald-200/90 dark:border-emerald-900/60 bg-gradient-to-b from-emerald-50/30 to-white dark:from-emerald-950/15 dark:to-slate-900 hover:border-emerald-300 dark:hover:border-emerald-700'
-                            }`}
-                        >
-                            <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
-                                <div
-                                    className={`p-1.5 rounded-lg shadow-2xs shrink-0 ${
-                                        displayBalance > 0
-                                            ? 'bg-amber-50 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800/60 text-amber-600 dark:text-amber-400'
-                                            : 'bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400'
-                                    }`}
-                                >
-                                    <Wallet className="w-3.5 h-3.5" />
-                                </div>
-                                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
-                                    Outstanding Rent Due
-                                </span>
-                            </div>
+                            {/* KPI 3: Outstanding Rent Due */}
                             <div
-                                className={`font-bold font-mono tabular-nums text-base sm:text-lg leading-tight ${
+                                className={`rounded-xl border p-2.5 sm:p-4 flex flex-col justify-between space-y-1 sm:rounded-none sm:border-0 ${
                                     displayBalance > 0
-                                        ? 'text-amber-600 dark:text-amber-400'
-                                        : 'text-emerald-600 dark:text-emerald-400'
+                                        ? 'border-amber-200/80 dark:border-amber-800/60 bg-amber-50/30 dark:bg-amber-950/20 sm:bg-amber-50/20 sm:dark:bg-amber-950/10'
+                                        : 'border-emerald-200/80 dark:border-emerald-800/60 bg-emerald-50/30 dark:bg-emerald-950/20 sm:bg-emerald-50/20 sm:dark:bg-emerald-950/10'
                                 }`}
                             >
-                                {isAdv
-                                    ? '₱0.00 (Advance)'
-                                    : formatCurrency(displayBalance, 'PHP')}
-                            </div>
-                        </div>
-
-                        {/* KPI 4: Security Deposit Held / Assigned Collector */}
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-blue-200/90 dark:border-blue-900/60 bg-gradient-to-b from-blue-50/30 to-white dark:from-blue-950/15 dark:to-slate-900 p-3.5 sm:p-4 shadow-sm hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700 transition-all duration-200 flex flex-col justify-between space-y-2">
-                            <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
-                                <div className="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 text-blue-600 dark:text-blue-400 shadow-2xs shrink-0">
-                                    <ShieldCheck className="w-3.5 h-3.5" />
+                                <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+                                    <div
+                                        className={`hidden sm:flex p-1.5 rounded-lg shadow-2xs shrink-0 ${
+                                            displayBalance > 0
+                                                ? 'bg-amber-50 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800/60 text-amber-600 dark:text-amber-400'
+                                                : 'bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400'
+                                        }`}
+                                    >
+                                        <Wallet className="w-3.5 h-3.5" />
+                                    </div>
+                                    <span
+                                        className={`text-[9.5px] sm:text-[11px] font-bold uppercase tracking-wider truncate ${
+                                            displayBalance > 0
+                                                ? 'text-amber-800 dark:text-amber-300 sm:text-slate-500 sm:dark:text-slate-400'
+                                                : 'text-emerald-800 dark:text-emerald-300 sm:text-slate-500 sm:dark:text-slate-400'
+                                        }`}
+                                    >
+                                        Outstanding Due
+                                    </span>
                                 </div>
-                                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
-                                    {securityDepositAmount > 0
-                                        ? 'Security Deposit'
-                                        : 'Assigned Collector'}
-                                </span>
+                                <div
+                                    className={`font-black font-mono tabular-nums text-sm sm:text-base lg:text-lg leading-tight ${
+                                        displayBalance > 0
+                                            ? 'text-amber-600 dark:text-amber-400'
+                                            : 'text-emerald-600 dark:text-emerald-400'
+                                    }`}
+                                >
+                                    {isAdv
+                                        ? '₱0.00'
+                                        : formatCurrency(displayBalance, 'PHP')}
+                                </div>
                             </div>
-                            <div className="font-semibold text-xs sm:text-sm text-slate-800 dark:text-slate-200 truncate leading-snug">
-                                {securityDepositAmount > 0 ? (
-                                    <span className="font-bold font-mono tabular-nums text-slate-900 dark:text-white text-base sm:text-lg">
-                                        {formatCurrency(
-                                            securityDepositAmount,
-                                            'PHP',
-                                        )}{' '}
-                                        <span className="text-[10px] font-normal text-slate-500 dark:text-slate-400">
-                                            (1-Mo Deposit)
+
+                            {/* KPI 4: Security Deposit Held / Assigned Collector */}
+                            <div className="rounded-xl border border-blue-200/80 dark:border-blue-800/60 bg-blue-50/30 dark:bg-blue-950/20 sm:rounded-none sm:border-0 sm:bg-blue-50/20 sm:dark:bg-blue-950/10 p-2.5 sm:p-4 flex flex-col justify-between space-y-1">
+                                <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+                                    <div className="hidden sm:flex p-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 text-blue-600 dark:text-blue-400 shadow-2xs shrink-0">
+                                        <ShieldCheck className="w-3.5 h-3.5" />
+                                    </div>
+                                    <span className="text-[9.5px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-800 dark:text-blue-300 sm:text-slate-500 sm:dark:text-slate-400 truncate">
+                                        {securityDepositAmount > 0
+                                            ? 'Security Deposit'
+                                            : 'Assigned Collector'}
+                                    </span>
+                                </div>
+                                <div className="leading-tight">
+                                    {securityDepositAmount > 0 ? (
+                                        <div className="font-black font-mono tabular-nums text-blue-600 dark:text-blue-400 text-sm sm:text-base lg:text-lg">
+                                            {formatCurrency(
+                                                securityDepositAmount,
+                                                'PHP',
+                                            )}{' '}
+                                            <span className="text-[9px] sm:text-[10px] font-normal text-slate-500 dark:text-slate-400">
+                                                (1-Mo)
+                                            </span>
+                                        </div>
+                                    ) : (
+                                        <span className="font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-200 truncate">
+                                            {lastCollector}
                                         </span>
-                                    </span>
-                                ) : (
-                                    <span className="truncate">
-                                        {lastCollector}
-                                    </span>
-                                )}
+                                    )}
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1181,103 +1199,67 @@ function LedgerPage() {
                                         return (
                                             <div
                                                 key={item.id}
-                                                className={`rounded-xl border p-3.5 shadow-2xs transition-all ${
+                                                className={`group relative rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-xs overflow-hidden space-y-3 transition-all ${
                                                     item.isAdvance
-                                                        ? 'border-indigo-200/90 dark:border-indigo-900/60 bg-gradient-to-r from-indigo-50/25 via-white to-white dark:from-indigo-950/15 dark:via-slate-900 dark:to-slate-900'
-                                                        : 'border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
+                                                        ? 'bg-indigo-50/20 dark:bg-indigo-950/10'
+                                                        : ''
                                                 }`}
                                             >
-                                                {/* Main Row: Icon + Title/Details on Left, Amount + Status on Right */}
-                                                <div className="flex items-start justify-between gap-3">
-                                                    {/* Left: Transaction Icon + Full Title & Date/Ref */}
-                                                    <div className="flex items-start gap-2.5 min-w-0 flex-1">
-                                                        <div
-                                                            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border mt-0.5 ${
-                                                                item.isAdvance
-                                                                    ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-200/80 dark:border-indigo-800/60 text-indigo-600 dark:text-indigo-400 shadow-2xs'
-                                                                    : item.type ===
-                                                                        'payment'
-                                                                      ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200/80 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400 shadow-2xs'
-                                                                      : 'bg-blue-50 dark:bg-blue-950/60 border-blue-200/80 dark:border-blue-800/60 text-blue-600 dark:text-blue-400 shadow-2xs'
-                                                            }`}
-                                                        >
-                                                            {item.isAdvance ? (
-                                                                <Sparkles className="w-4 h-4" />
-                                                            ) : item.type ===
-                                                              'payment' ? (
-                                                                <Receipt className="w-4 h-4" />
-                                                            ) : (
-                                                                <Calendar className="w-4 h-4" />
-                                                            )}
-                                                        </div>
+                                                {/* Corner Status Badge sticking directly to Top-Right Corner */}
+                                                <div className="absolute top-0 right-0 z-10">
+                                                    <CornerStatusBadge
+                                                        status={item.status}
+                                                        isAdvance={
+                                                            item.isAdvance
+                                                        }
+                                                    />
+                                                </div>
 
-                                                        <div className="min-w-0 flex-1">
-                                                            {/* Full Transaction Title - Most important */}
-                                                            <h4 className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm leading-snug break-words">
-                                                                {item.title}
-                                                            </h4>
-                                                            {/* Date and OR/Bill number underneath */}
-                                                            <div className="flex items-center flex-wrap gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                                                                <span>
-                                                                    {formatFilipinoDate(
-                                                                        item.date,
-                                                                    )}
-                                                                </span>
-                                                                <span className="text-slate-300 dark:text-slate-600">
-                                                                    ·
-                                                                </span>
-                                                                <span className="font-mono font-medium text-slate-700 dark:text-slate-300">
-                                                                    {
-                                                                        item.ref_no
-                                                                    }
-                                                                </span>
-                                                                {item.methodOrDue && (
-                                                                    <>
-                                                                        <span className="text-slate-300 dark:text-slate-600">
-                                                                            ·
-                                                                        </span>
-                                                                        <span className="uppercase text-[10px] text-slate-500 dark:text-slate-400 font-medium">
-                                                                            {
-                                                                                item.methodOrDue
-                                                                            }
-                                                                        </span>
-                                                                    </>
-                                                                )}
-                                                            </div>
-                                                        </div>
+                                                {/* Header: Title and Ref Pill */}
+                                                <div className="pr-28 space-y-1">
+                                                    <h4 className="font-bold text-slate-900 dark:text-white text-sm sm:text-base leading-snug break-words">
+                                                        {item.title}
+                                                    </h4>
+                                                    <div className="flex items-center gap-1.5 flex-wrap text-xs text-slate-500 dark:text-slate-400">
+                                                        <span className="font-mono font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-[11px]">
+                                                            {item.ref_no}
+                                                        </span>
+                                                        {item.methodOrDue && (
+                                                            <span className="uppercase text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                                                                · {item.methodOrDue}
+                                                            </span>
+                                                        )}
                                                     </div>
+                                                </div>
 
-                                                    {/* Right: Payment Amount Prominent + Status Badge below */}
-                                                    <div className="text-right shrink-0 flex flex-col items-end">
+                                                {/* Inset Strip: Amount on Left, Date on Right (Matches Screenshot) */}
+                                                <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 text-xs">
+                                                    <div className="flex items-center gap-1.5">
+                                                        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                                                            {item.type === 'payment' ? 'AMOUNT' : 'RENT'}
+                                                        </span>
                                                         <span
-                                                            className={`font-bold font-mono tabular-nums text-sm sm:text-base ${
-                                                                item.type ===
-                                                                'payment'
+                                                            className={`font-black font-mono tabular-nums text-sm sm:text-base ${
+                                                                item.type === 'payment'
                                                                     ? 'text-emerald-600 dark:text-emerald-400'
                                                                     : 'text-slate-900 dark:text-white'
                                                             }`}
                                                         >
-                                                            {formatCurrency(
-                                                                item.amount,
-                                                                'PHP',
-                                                            )}
+                                                            {formatCurrency(item.amount, 'PHP')}
                                                         </span>
-                                                        <div className="mt-1">
-                                                            <StatusBadge
-                                                                status={
-                                                                    item.status
-                                                                }
-                                                                isAdvance={
-                                                                    item.isAdvance
-                                                                }
-                                                            />
-                                                        </div>
+                                                        <span className="text-slate-400 text-[10px]">
+                                                            {item.type === 'payment' ? '' : '/mo'}
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                                                        <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                                        <span>{formatFilipinoDate(item.date)}</span>
                                                     </div>
                                                 </div>
 
                                                 {/* Description / Note below main transaction info */}
                                                 {item.notes && (
-                                                    <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800/70 text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                                                    <div className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed px-0.5">
                                                         <span className="font-semibold text-slate-700 dark:text-slate-300 mr-1">
                                                             Note:
                                                         </span>
@@ -1287,75 +1269,75 @@ function LedgerPage() {
                                                     </div>
                                                 )}
 
-                                                {/* Card Actions: Expand Button & View OR */}
-                                                <div
-                                                    className={`flex items-center justify-between gap-2 pt-2.5 ${item.notes ? 'mt-1' : 'mt-2.5 border-t border-slate-100 dark:border-slate-800/70'}`}
-                                                >
-                                                    {canExpand ? (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() =>
-                                                                toggleRow(
-                                                                    item.id,
-                                                                )
-                                                            }
-                                                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer"
-                                                        >
-                                                            <ChevronDown
-                                                                className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                                                                    isExpanded
-                                                                        ? 'rotate-180'
-                                                                        : ''
-                                                                }`}
-                                                            />
-                                                            <span>
-                                                                {item.type ===
-                                                                'bill'
-                                                                    ? `${item.installments?.length || 0} Installment${(item.installments?.length ?? 0) === 1 ? '' : 's'}`
-                                                                    : `${item.allocations?.length || 0} Allocations`}
-                                                            </span>
-                                                        </button>
-                                                    ) : (
-                                                        <div />
-                                                    )}
-
-                                                    {item.rawPayment && (
-                                                        <div className="flex items-center gap-1.5">
+                                                {/* Card Actions: Expand Button & Full-Width 2-Column Buttons */}
+                                                {(canExpand || item.rawPayment) && (
+                                                    <div className="pt-2 mt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                                                        {canExpand && (
                                                             <button
                                                                 type="button"
                                                                 onClick={() =>
-                                                                    setSelectedReceiptPayment(
-                                                                        item.rawPayment!,
+                                                                    toggleRow(
+                                                                        item.id,
                                                                     )
                                                                 }
-                                                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50/70 dark:bg-blue-950/50 border border-blue-200/80 dark:border-blue-900/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 active:scale-95 transition-all cursor-pointer shadow-2xs"
+                                                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer"
                                                             >
-                                                                <Eye className="w-3.5 h-3.5" />
+                                                                <ChevronDown
+                                                                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                                                                        isExpanded
+                                                                            ? 'rotate-180'
+                                                                            : ''
+                                                                    }`}
+                                                                />
                                                                 <span>
-                                                                    View OR
+                                                                    {item.type ===
+                                                                    'bill'
+                                                                        ? `${item.installments?.length || 0} Installment${(item.installments?.length ?? 0) === 1 ? '' : 's'}`
+                                                                        : `${item.allocations?.length || 0} Allocations`}
                                                                 </span>
                                                             </button>
-                                                            {item.status !==
-                                                                'voided' && (
+                                                        )}
+
+                                                        {item.rawPayment && (
+                                                            <div className="grid grid-cols-2 gap-2 w-full">
                                                                 <button
                                                                     type="button"
                                                                     onClick={() =>
-                                                                        setPaymentToVoid(
+                                                                        setSelectedReceiptPayment(
                                                                             item.rawPayment!,
                                                                         )
                                                                     }
-                                                                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50/70 dark:bg-rose-950/50 border border-rose-200/80 dark:border-rose-900/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 active:scale-95 transition-all cursor-pointer shadow-2xs"
-                                                                    title="Void / Cancel Payment"
+                                                                    className={`w-full justify-center inline-flex items-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold text-blue-700 dark:text-blue-300 bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 hover:bg-blue-600 hover:text-white hover:border-blue-600 dark:hover:bg-blue-600 dark:hover:text-white active:scale-[0.98] transition-all cursor-pointer shadow-2xs ${
+                                                                        item.status === 'voided' ? 'col-span-2' : ''
+                                                                    }`}
                                                                 >
-                                                                    <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+                                                                    <Eye className="w-3.5 h-3.5" />
                                                                     <span>
-                                                                        Void
+                                                                        View OR
                                                                     </span>
                                                                 </button>
-                                                            )}
-                                                        </div>
-                                                    )}
-                                                </div>
+                                                                {item.status !==
+                                                                    'voided' && (
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() =>
+                                                                            setPaymentToVoid(
+                                                                                item.rawPayment!,
+                                                                            )
+                                                                        }
+                                                                        className="w-full justify-center inline-flex items-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50/70 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 hover:bg-rose-600 hover:text-white hover:border-rose-600 dark:hover:bg-rose-600 dark:hover:text-white active:scale-[0.98] transition-all cursor-pointer shadow-2xs"
+                                                                        title="Void / Cancel Payment"
+                                                                    >
+                                                                        <Trash2 className="w-3.5 h-3.5" />
+                                                                        <span>
+                                                                            Void
+                                                                        </span>
+                                                                    </button>
+                                                                )}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                )}
 
                                                 {/* Accordion Expandable Content (Mobile) */}
                                                 {canExpand && isExpanded && (
@@ -1408,7 +1390,9 @@ function LedgerPage() {
                                                                                     <div className="min-w-0">
                                                                                         <p className="font-mono font-semibold text-slate-800 dark:text-slate-200 truncate">
                                                                                             {inst.or_number
-                                                                                                ? `OR #${inst.or_number}`
+                                                                                                ? (inst.or_number.startsWith('#')
+                                                                                                      ? inst.or_number
+                                                                                                      : `#${inst.or_number}`)
                                                                                                 : `#${inst.id}`}
                                                                                         </p>
                                                                                         <p className="text-[10px] text-slate-500">
@@ -1439,7 +1423,7 @@ function LedgerPage() {
                                                                                                     inst.rawPayment,
                                                                                                 )
                                                                                             }
-                                                                                            className="p-1 rounded text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/40 cursor-pointer"
+                                                                                            className="p-1.5 rounded-md text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 dark:hover:text-white transition-colors cursor-pointer"
                                                                                             title="View Official Receipt"
                                                                                         >
                                                                                             <Eye className="w-3.5 h-3.5" />
@@ -1453,7 +1437,7 @@ function LedgerPage() {
                                                                                                         inst.rawPayment,
                                                                                                     )
                                                                                                 }
-                                                                                                className="p-1 rounded text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/40 cursor-pointer"
+                                                                                                className="p-1.5 rounded-md text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white dark:hover:bg-rose-600 dark:hover:text-white transition-colors cursor-pointer"
                                                                                                 title="Void / Cancel Payment"
                                                                                             >
                                                                                                 <Trash2 className="w-3.5 h-3.5" />
@@ -1541,7 +1525,7 @@ function LedgerPage() {
                                 <table className="w-full text-left text-xs sm:text-sm min-w-[750px]">
                                     <thead className="bg-slate-200/70 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800 font-bold text-[10px] sm:text-[11px] uppercase tracking-wider">
                                         <tr>
-                                            <th className="py-2.5 px-3 w-[13%]">
+                                            <th className="py-2.5 px-3 w-[13%] text-left">
                                                 Date
                                             </th>
                                             <th className="py-2.5 px-3 w-[16%]">
@@ -1624,9 +1608,14 @@ function LedgerPage() {
                                                                       : 'hover:bg-slate-200/40 dark:hover:bg-slate-800/50'
                                                             }`}
                                                         >
-                                                            <td className="py-2.5 px-3 font-medium text-slate-900 dark:text-slate-100 text-xs whitespace-nowrap">
+                                                            <td className="py-2.5 px-3 text-left font-medium text-slate-900 dark:text-slate-100 text-xs whitespace-nowrap">
                                                                 <div className="flex items-center gap-1.5">
-                                                                    {canExpand ? (
+                                                                    <span>
+                                                                        {formatFilipinoDate(
+                                                                            item.date,
+                                                                        )}
+                                                                    </span>
+                                                                    {canExpand && (
                                                                         <button
                                                                             type="button"
                                                                             onClick={() =>
@@ -1649,14 +1638,7 @@ function LedgerPage() {
                                                                                 }`}
                                                                             />
                                                                         </button>
-                                                                    ) : (
-                                                                        <span className="w-5" />
                                                                     )}
-                                                                    <span>
-                                                                        {formatFilipinoDate(
-                                                                            item.date,
-                                                                        )}
-                                                                    </span>
                                                                 </div>
                                                             </td>
                                                             <td className="py-2.5 px-3">
@@ -1761,7 +1743,7 @@ function LedgerPage() {
                                                                                     item.rawPayment!,
                                                                                 )
                                                                             }
-                                                                            className="h-6 sm:h-7 px-2 text-[11px] sm:text-xs text-blue-700 dark:text-blue-400 border-blue-300 dark:border-blue-800 hover:bg-blue-100/60 dark:hover:bg-blue-950/60 bg-blue-50/50 dark:bg-blue-950/30 inline-flex items-center gap-1 cursor-pointer font-semibold rounded-lg shadow-2xs transition-colors"
+                                                                            className="h-6 sm:h-7 px-2 text-[11px] sm:text-xs text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700 bg-blue-50/70 dark:bg-blue-950/40 hover:bg-blue-600 hover:text-white hover:border-blue-600 dark:hover:bg-blue-600 dark:hover:text-white dark:hover:border-blue-600 inline-flex items-center gap-1 cursor-pointer font-semibold rounded-lg shadow-2xs transition-colors"
                                                                         >
                                                                             <Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                                                                             <span>
@@ -1782,10 +1764,10 @@ function LedgerPage() {
                                                                                         item.rawPayment!,
                                                                                     )
                                                                                 }
-                                                                                className="h-6 sm:h-7 px-2 text-[11px] sm:text-xs text-rose-700 dark:text-rose-400 border-rose-300 dark:border-rose-800 hover:bg-rose-100/60 dark:hover:bg-rose-950/60 bg-rose-50/50 dark:bg-rose-950/30 inline-flex items-center gap-1 cursor-pointer font-semibold rounded-lg shadow-2xs transition-colors"
+                                                                                className="h-6 sm:h-7 px-2 text-[11px] sm:text-xs text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-700 bg-rose-50/70 dark:bg-rose-950/40 hover:bg-rose-600 hover:text-white hover:border-rose-600 dark:hover:bg-rose-600 dark:hover:text-white dark:hover:border-rose-600 inline-flex items-center gap-1 cursor-pointer font-semibold rounded-lg shadow-2xs transition-colors"
                                                                                 title="Void / Cancel Payment"
                                                                             >
-                                                                                <Trash2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-rose-600" />
+                                                                                <Trash2 className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                                                                                 <span>
                                                                                     Void
                                                                                 </span>
@@ -1955,7 +1937,9 @@ function LedgerPage() {
                                                                                                                 </td>
                                                                                                                 <td className="py-2 px-3 font-mono font-semibold text-slate-900 dark:text-white">
                                                                                                                     {inst.or_number
-                                                                                                                        ? `OR #${inst.or_number}`
+                                                                                                                        ? (inst.or_number.startsWith('#')
+                                                                                                                              ? inst.or_number
+                                                                                                                              : `#${inst.or_number}`)
                                                                                                                         : `#${inst.id}`}
                                                                                                                 </td>
                                                                                                                 <td className="py-2 px-3 uppercase text-slate-600 dark:text-slate-400">
@@ -1986,7 +1970,7 @@ function LedgerPage() {
                                                                                                                                     inst.rawPayment,
                                                                                                                                 )
                                                                                                                             }
-                                                                                                                            className="h-6 px-2 text-[11px] text-blue-600 hover:text-blue-700 border-blue-200 dark:border-blue-900 bg-blue-50/50 dark:bg-blue-950/40 cursor-pointer"
+                                                                                                                            className="h-6 px-2 text-[11px] font-semibold text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-950/40 hover:bg-blue-600 hover:text-white hover:border-blue-600 dark:hover:bg-blue-600 dark:hover:text-white cursor-pointer"
                                                                                                                         >
                                                                                                                             <Eye className="w-3 h-3 mr-1" />
                                                                                                                             View
@@ -2002,10 +1986,10 @@ function LedgerPage() {
                                                                                                                                         inst.rawPayment,
                                                                                                                                     )
                                                                                                                                 }
-                                                                                                                                className="h-6 px-2 text-[11px] text-rose-600 hover:text-rose-700 border-rose-200 dark:border-rose-900 bg-rose-50/50 dark:bg-rose-950/40 cursor-pointer"
+                                                                                                                                className="h-6 px-2 text-[11px] font-semibold text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/40 hover:bg-rose-600 hover:text-white hover:border-rose-600 dark:hover:bg-rose-600 dark:hover:text-white cursor-pointer"
                                                                                                                                 title="Void / Cancel Payment"
                                                                                                                             >
-                                                                                                                                <Trash2 className="w-3 h-3 mr-1 text-rose-600" />
+                                                                                                                                <Trash2 className="w-3 h-3 mr-1" />
                                                                                                                                 Void
                                                                                                                             </Button>
                                                                                                                         )}
@@ -2217,7 +2201,7 @@ function LedgerPage() {
             >
                 <DialogContent
                     showCloseButton={false}
-                    className="max-w-2xl w-[calc(100vw-1rem)] sm:w-full max-h-[92vh] sm:max-h-[88vh] overflow-hidden bg-white text-gray-900 p-0 flex flex-col border border-emerald-300 dark:border-emerald-700/80 shadow-2xl rounded-2xl"
+                    className="w-[calc(100vw-1.5rem)] max-w-[360px] sm:max-w-[400px] max-h-[96vh] overflow-hidden bg-white text-gray-900 p-0 flex flex-col border border-emerald-300 dark:border-emerald-700/80 shadow-2xl rounded-2xl"
                 >
                     <DialogHeader className="sr-only">
                         <DialogTitle>Official Receipt Preview</DialogTitle>
@@ -2228,22 +2212,22 @@ function LedgerPage() {
                     </DialogHeader>
 
                     {/* Header Banner */}
-                    <div className="relative px-3.5 sm:px-6 py-3 sm:py-3.5 bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 text-white shadow-xs shrink-0">
-                        <div className="flex items-center justify-between gap-2.5 sm:gap-3">
-                            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white shrink-0 shadow-xs">
-                                    <Receipt className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-100" />
+                    <div className="relative px-3.5 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 text-white shadow-xs shrink-0">
+                        <div className="flex items-center justify-between gap-2.5">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                                <div className="w-8 h-8 rounded-lg bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white shrink-0 shadow-xs">
+                                    <Receipt className="w-4 h-4 text-emerald-100" />
                                 </div>
                                 <div className="min-w-0">
-                                    <div className="flex items-center gap-1.5 sm:gap-2">
-                                        <h3 className="text-sm sm:text-base font-bold text-white tracking-tight leading-tight truncate">
+                                    <div className="flex items-center gap-1.5">
+                                        <h3 className="text-xs sm:text-sm font-bold text-white tracking-tight leading-tight truncate">
                                             Official Receipt
                                         </h3>
-                                        <span className="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-white/20 text-white border border-white/25 shrink-0">
+                                        <span className="inline-flex items-center px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-white/20 text-white border border-white/25 shrink-0">
                                             Form 51
                                         </span>
                                     </div>
-                                    <p className="text-[11px] sm:text-xs text-emerald-100 mt-0.5 truncate font-medium">
+                                    <p className="text-[11px] text-emerald-100 truncate font-medium leading-tight">
                                         {rental.vendor?.full_name || 'Tenant'}
                                         {receiptStallInfo
                                             ? ` · ${receiptStallInfo}`
@@ -2256,19 +2240,19 @@ function LedgerPage() {
                             <button
                                 type="button"
                                 onClick={() => setSelectedReceiptPayment(null)}
-                                className="p-1.5 sm:p-2 rounded-lg text-white/80 hover:text-white hover:bg-white/20 active:scale-95 transition-all shrink-0 cursor-pointer"
+                                className="w-7 h-7 rounded-lg text-white/80 hover:text-white hover:bg-white/20 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
                                 title="Close receipt preview"
                             >
-                                <X className="w-5 h-5" />
+                                <X className="w-4 h-4" />
                             </button>
                         </div>
                     </div>
 
                     {/* Modal Body with Official Receipt Preview */}
-                    <div className="flex-1 overflow-y-auto overflow-x-auto p-3 sm:p-6 flex justify-center items-center sm:items-start bg-gradient-to-b from-slate-100/90 via-emerald-50/40 to-slate-100/90 dark:from-slate-900/40 select-none w-full min-h-0">
+                    <div className="flex-1 overflow-y-auto overflow-x-auto p-1.5 sm:p-2 flex justify-center items-center bg-gradient-to-b from-slate-100/90 via-emerald-50/40 to-slate-100/90 dark:from-slate-900/40 select-none w-full min-h-0">
                         {selectedReceiptPayment && (
-                            <div className="relative shadow-xl sm:shadow-2xl rounded-sm border border-slate-300/80 bg-white transition-all max-w-full my-auto shrink-0">
-                                <div className="p-1 sm:p-2 bg-white rounded-xs overflow-x-auto">
+                            <div className="relative shadow-lg rounded-sm border border-slate-300/80 bg-white transition-all max-w-full shrink-0">
+                                <div className="p-0.5 sm:p-1 bg-white rounded-xs overflow-x-auto">
                                     <OfficialReceipt
                                         receiptNumber={
                                             selectedReceiptPayment.or_number ||
@@ -2304,20 +2288,17 @@ function LedgerPage() {
                     </div>
 
                     {/* Modal Footer */}
-                    <div className="px-3 sm:px-6 py-2.5 sm:py-3 bg-white border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0">
-                        <div className="text-xs text-slate-600 hidden sm:flex items-center gap-1.5 font-medium">
-                            <Receipt className="w-4 h-4 text-emerald-600" />
-                            <span>
-                                Republic of the Philippines · Accountable Form
-                                No. 51
-                            </span>
+                    <div className="px-3 sm:px-4 py-1.5 sm:py-2 bg-white border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
+                        <div className="text-[11px] text-slate-600 hidden sm:flex items-center gap-1 font-medium">
+                            <Receipt className="w-3.5 h-3.5 text-emerald-600" />
+                            <span>Accountable Form 51</span>
                         </div>
-                        <div className="grid grid-cols-3 gap-1.5 w-full sm:w-auto sm:flex sm:items-center sm:gap-2 sm:ml-auto">
+                        <div className="flex items-center gap-1.5 w-full sm:w-auto sm:ml-auto">
                             <Button
                                 type="button"
                                 variant="outline"
                                 onClick={() => setSelectedReceiptPayment(null)}
-                                className="h-9 px-2.5 sm:px-4 text-xs font-semibold border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer w-full sm:w-auto"
+                                className="h-7 px-2.5 sm:px-3 text-xs font-semibold border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer flex-1 sm:flex-initial"
                             >
                                 Close
                             </Button>
@@ -2326,10 +2307,10 @@ function LedgerPage() {
                                     <Button
                                         type="button"
                                         disabled={isDownloadingImage}
-                                        className="h-9 px-2 sm:px-4 text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow-xs flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer w-full sm:w-auto"
+                                        className="h-7 px-2 sm:px-3 text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow-xs flex items-center justify-center gap-1 cursor-pointer flex-1 sm:flex-initial"
                                         title="Download official receipt image (PNG or JPG)"
                                     >
-                                        <Download className="w-3.5 h-3.5 text-white shrink-0" />
+                                        <Download className="w-3 h-3 text-white shrink-0" />
                                         <span className="truncate">
                                             {isDownloadingImage ? (
                                                 'Saving...'
@@ -2388,17 +2369,6 @@ function LedgerPage() {
                                     </DropdownMenuItem>
                                 </DropdownMenuContent>
                             </DropdownMenu>
-                            <Button
-                                type="button"
-                                onClick={handlePrintOR}
-                                disabled={isPrintingOR}
-                                className="h-9 px-2.5 sm:px-4 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer w-full sm:w-auto"
-                            >
-                                <Printer className="w-3.5 h-3.5 text-white shrink-0" />
-                                <span className="truncate">
-                                    {isPrintingOR ? 'Printing...' : 'Print OR'}
-                                </span>
-                            </Button>
                         </div>
                     </div>
                 </DialogContent>

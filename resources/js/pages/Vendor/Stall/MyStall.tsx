@@ -193,7 +193,7 @@ function MyStall() {
             <PaymentQrPassModal
                 open={isQrModalOpen}
                 onOpenChange={setIsQrModalOpen}
-                qrCodeUrl={qr_code}
+                qrCodeUrl={selectedStallForQr?.qr_code || qr_code}
                 vendor={{
                     first_name: vendor_name?.split(' ')[0] || 'Vendor',
                     last_name: vendor_name?.split(' ').slice(1).join(' ') || '',

@@ -22,7 +22,7 @@ class ExpirePendingSecurityDeposits extends Command
      *
      * @var string
      */
-    protected $description = 'Expire approved stall rental applications where security deposit was not paid within 5 days';
+    protected $description = 'Expire approved stall rental applications where security deposit was not paid within 7 days';
 
     /**
      * Execute the console command.
@@ -57,7 +57,7 @@ class ExpirePendingSecurityDeposits extends Command
                     if ($application) {
                         $application->update([
                             'application_status' => 'rejected',
-                            'rejection_reason' => 'Security deposit was not paid within the required 5-day window.',
+                            'rejection_reason' => 'Security deposit was not paid within the required 7-day window.',
                             'reviewed_at' => now(),
                         ]);
                     }
@@ -67,7 +67,7 @@ class ExpirePendingSecurityDeposits extends Command
                         'rental_status' => 'terminated',
                         'termination_reason' => 'deposit_expired',
                         'terminated_at' => now(),
-                        'termination_notes' => 'Auto-expired after 5 days without security deposit payment.',
+                        'termination_notes' => 'Auto-expired after 7 days without security deposit payment.',
                     ]);
 
                     // 3. Reset Stall status to available if no other active/reserved rental exists
@@ -89,7 +89,7 @@ class ExpirePendingSecurityDeposits extends Command
                         $stallNum = $stall?->stall_number ?? 'assigned stall';
                         $smsPayload = [
                             'to' => $vendor->contact_number,
-                            'message' => "Hello {$vendorName}, your approval for Stall {$stallNum} at MEEDO Market System has expired because the security deposit was not paid within 5 days. The stall is now available for re-application.",
+                            'message' => "Hello {$vendorName}, your approval for Stall {$stallNum} at MEEDO Market System has expired because the security deposit was not paid within 7 days. The stall is now available for re-application.",
                         ];
                     }
                 });

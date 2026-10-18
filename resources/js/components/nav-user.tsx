@@ -1,5 +1,3 @@
-import { usePage } from '@inertiajs/react';
-import { ChevronDown } from 'lucide-react';
 import { OfflineSyncBadge } from '@/components/OfflineSyncBadge';
 import {
     DropdownMenu,
@@ -9,16 +7,25 @@ import {
 import { UserInfo } from '@/components/user-info';
 import { UserMenuContent } from '@/components/user-menu-content';
 import type { SharedData } from '@/types';
+import { usePage } from '@inertiajs/react';
+import { ChevronDown } from 'lucide-react';
 import { NotificationBell } from './notifications';
 
 export function NavUser() {
     const { auth } = usePage<SharedData>().props;
     const user = auth?.user;
 
+    const canSyncOffline = [
+        'revenue_clerk_collector',
+        'market_supervisor',
+        'head',
+        'admin',
+    ].includes(user?.role || '');
+
     return (
         <div className="flex items-center gap-2">
-            {/* Offline Outbox & Sync Badge */}
-            <OfflineSyncBadge />
+            {/* Offline Outbox & Sync Badge - only for operational staff who have offline masterlist access */}
+            {canSyncOffline && <OfflineSyncBadge />}
 
             {/* Notification Bell - Available for all users with dynamic count */}
             <NotificationBell />

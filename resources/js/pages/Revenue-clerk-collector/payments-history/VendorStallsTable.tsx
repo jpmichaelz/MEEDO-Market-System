@@ -124,6 +124,51 @@ function StatusPill({ stall }: { stall: ActiveStall }) {
     );
 }
 
+function CornerStallStatusBadge({ stall }: { stall: ActiveStall }) {
+    const isAdv =
+        stall.is_advance ||
+        stall.isAdvance ||
+        stall.payment_status === 'advance' ||
+        stall.status === 'advance';
+    const normalized = isAdv
+        ? 'advance'
+        : normalizePaymentStatus(stall.payment_status);
+
+    if (isAdv) {
+        return (
+            <span className="inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l shadow-2xs bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-900/60">
+                Paid in Advance
+            </span>
+        );
+    }
+    if (normalized === 'completed') {
+        return (
+            <span className="inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l shadow-2xs bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-900/60">
+                Fully Paid
+            </span>
+        );
+    }
+    if (normalized === 'partial') {
+        return (
+            <span className="inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l shadow-2xs bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-900/60">
+                Partial Pay
+            </span>
+        );
+    }
+    if (normalized === 'overdue') {
+        return (
+            <span className="inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l shadow-2xs bg-red-50 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-900/60">
+                Overdue
+            </span>
+        );
+    }
+    return (
+        <span className="inline-flex items-center px-3 py-1 rounded-bl-xl text-xs font-bold border-b border-l shadow-2xs bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-900/60">
+            Pending
+        </span>
+    );
+}
+
 function formatEstablishmentName(name?: string | null): string {
     if (!name) return 'Municipal Facility';
     return name
@@ -210,13 +255,18 @@ export default function VendorStallsTable({
                             <div
                                 key={stall.rental_id}
                                 onClick={() => onSelectStall(stall)}
-                                className={`group relative rounded-xl border p-4 sm:p-5 shadow-xs hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col justify-between ${getPaymentStatusRowClasses(
+                                className={`group relative rounded-xl border p-4 sm:p-5 shadow-xs hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col justify-between overflow-hidden ${getPaymentStatusRowClasses(
                                     effectiveStatus,
                                 )}`}
                             >
+                                {/* Corner Status Badge sticking directly to Top-Right Corner */}
+                                <div className="absolute top-0 right-0 z-10">
+                                    <CornerStallStatusBadge stall={stall} />
+                                </div>
+
                                 <div>
-                                    {/* Top Row: Unit Badge & Payment Status */}
-                                    <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-200/70 dark:border-slate-800/80">
+                                    {/* Top Row: Unit Badge & Info */}
+                                    <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-200/70 dark:border-slate-800/80 pr-24">
                                         <div className="flex items-center gap-2.5 min-w-0 flex-1">
                                             <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 flex items-center justify-center text-blue-600 dark:text-blue-400 group-hover:scale-105 transition-transform shrink-0 shadow-2xs">
                                                 <Store className="w-5 h-5" />
@@ -235,8 +285,6 @@ export default function VendorStallsTable({
                                                 </p>
                                             </div>
                                         </div>
-
-                                        <StatusPill stall={stall} />
                                     </div>
 
                                     {/* Middle Details Grid */}

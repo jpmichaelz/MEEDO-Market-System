@@ -98,7 +98,7 @@ function OccupancySummaryBar({
                 title="Filter available assigned stalls"
             >
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Avail:</span>
+                <span>Available:</span>
                 <span className="font-bold">{counts.available}</span>
             </button>
 
@@ -112,7 +112,7 @@ function OccupancySummaryBar({
                 title="Filter occupied assigned stalls"
             >
                 <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-                <span>Occ:</span>
+                <span>Occupied:</span>
                 <span className="font-bold">{counts.occupied}</span>
             </button>
 
@@ -142,7 +142,7 @@ function OccupancySummaryBar({
                 title="Filter reserved assigned stalls"
             >
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                <span>Res:</span>
+                <span>Reserved:</span>
                 <span className="font-bold">{counts.reserved}</span>
             </button>
 
@@ -156,7 +156,7 @@ function OccupancySummaryBar({
                 title="Filter maintenance assigned stalls"
             >
                 <span className="w-1.5 h-1.5 rounded-full bg-gray-500" />
-                <span>Maint:</span>
+                <span>Maintenance:</span>
                 <span className="font-bold">{counts.maintenance}</span>
             </button>
 

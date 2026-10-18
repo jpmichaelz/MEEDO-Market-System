@@ -1,12 +1,8 @@
-import { Head, Link, usePage } from '@inertiajs/react';
-import { QrCode, Receipt } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { toast } from 'sonner';
+import { Head, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 
-import { Button } from '@/components/ui/button';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
-import QuickScanModal from './Dialogs/QuickScanModal';
 import type { Payment, PaymentFilters } from './payment_types';
 import PaymentTransactionFilter from './PaymentTransactionFilter';
 import PaymentTransactionList from './PaymentTransactionList';
@@ -29,19 +25,6 @@ function PaymentTransactionIndex() {
     }>();
 
     const payments = page.props.payments || [];
-    const [isQuickScanOpen, setIsQuickScanOpen] = useState(false);
-
-    // Global keyboard shortcut: Alt + Q to open Quick Scanner
-    useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.altKey && (e.key === 'q' || e.key === 'Q')) {
-                e.preventDefault();
-                setIsQuickScanOpen((prev) => !prev);
-            }
-        };
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, []);
 
     const [filters, setFilters] = useState<PaymentFilters>({
         search: '',
@@ -52,32 +35,6 @@ function PaymentTransactionIndex() {
     });
     const updateFilter = (key: string, value: string) => {
         setFilters((prev) => ({ ...prev, [key]: value }));
-    };
-
-    const handleQuickScanVendorFound = (vendorIdentifier: string | number) => {
-        const cleanId = String(vendorIdentifier).trim().toLowerCase();
-        const match = payments.find(
-            (p) =>
-                String(p.vendorId).toLowerCase() === cleanId ||
-                p.vendorName.toLowerCase().includes(cleanId) ||
-                (p.stallNumber && p.stallNumber.toLowerCase() === cleanId),
-        );
-
-        if (match) {
-            setFilters((prev) => ({
-                ...prev,
-                search: match.vendorName,
-            }));
-            toast.success(
-                `Found: ${match.vendorName} (Stall #${match.stallNumber || 'N/A'})`,
-            );
-        } else {
-            setFilters((prev) => ({
-                ...prev,
-                search: String(vendorIdentifier),
-            }));
-            toast.info(`Filtering records for: ${vendorIdentifier}`);
-        }
     };
 
     // Client-side filtering for search across all recorded payments
@@ -180,60 +137,33 @@ function PaymentTransactionIndex() {
             <div className="rounded-xl border border-slate-200/80 dark:border-white/5 bg-white dark:bg-[#161B26] shadow-sm dark:shadow-xl overflow-hidden transition-colors duration-300">
                 {/* Seamless header bar */}
                 <div className="border-b border-blue-500/20 dark:border-blue-400/20 bg-gradient-to-r from-blue-50/70 via-blue-50/40 to-indigo-50/60 dark:from-blue-950/40 dark:via-blue-900/10 dark:to-indigo-950/30 px-3.5 sm:px-4 py-3 sm:py-3.5 transition-colors duration-300">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                        <div>
-                            <h1 className="text-lg sm:text-xl font-bold text-blue-900 dark:text-blue-100">
-                                Payment Transactions Terminal
-                            </h1>
-                            <p className="text-xs text-blue-700 dark:text-blue-300 mt-0.5">
-                                Track, verify, and reconcile vendor payments
-                                with Accountable Form 51 issuance.
-                            </p>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2">
-                            <Link
-                                href="/rcc/record-payment"
-                                className="inline-flex items-center justify-center h-8.5 px-3.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors cursor-pointer gap-1.5"
-                            >
-                                <Receipt className="w-4 h-4" />
-                                <span>Record Payment</span>
-                            </Link>
-                            <Button
-                                type="button"
-                                onClick={() => setIsQuickScanOpen(true)}
-                                className="h-8.5 px-3 rounded-lg text-xs font-semibold bg-white dark:bg-gray-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-gray-700 shadow-2xs transition-colors cursor-pointer gap-1.5"
-                            >
-                                <QrCode className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                                <span>Quick Scan</span>
-                                <kbd className="hidden sm:inline-block text-[10px] bg-slate-100 dark:bg-slate-800 px-1 py-0.2 rounded font-mono border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400">
-                                    Alt+Q
-                                </kbd>
-                            </Button>
-                            <Link
-                                href="/rcc/payment-transaction/scan-qr"
-                                className="inline-flex items-center justify-center h-8.5 px-3 rounded-lg text-xs font-semibold bg-white dark:bg-gray-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-gray-700 shadow-2xs transition-colors"
-                                title="Open Fullscreen Mobile Scanner"
-                            >
-                                <span>Full Scanner</span>
-                            </Link>
-                        </div>
+                    <div>
+                        <h1 className="text-lg sm:text-xl font-bold text-blue-900 dark:text-blue-100">
+                            Payment Transactions Terminal
+                        </h1>
+                        <p className="text-xs text-blue-700 dark:text-blue-300 mt-0.5">
+                            Track, verify, and reconcile vendor payments
+                            with Accountable Form 51 issuance.
+                        </p>
                     </div>
                 </div>
 
                 {/* Sub-header info bar */}
-                <div className="bg-slate-50/60 dark:bg-[#121620]/60 px-3 sm:px-4 py-2 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 transition-colors">
-                    <div className="flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-blue-500" />
-                        <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                            Payment Records Ledger
-                        </span>
-                        <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">
+                <div className="bg-slate-50/60 dark:bg-[#121620]/60 px-3 sm:px-4 py-2 sm:py-2.5 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors">
+                    <div className="flex items-center justify-between sm:justify-start gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                            <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />
+                            <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 truncate">
+                                Payment Records Ledger
+                            </span>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 shrink-0">
                             {sortedPayments.length} records
                         </span>
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                        Total Settled Collections:{' '}
-                        <span className="font-bold text-slate-900 dark:text-white font-mono">
+                    <div className="flex items-center justify-between sm:justify-end gap-1.5 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium pt-1.5 sm:pt-0 border-t border-slate-200/60 dark:border-slate-800/60 sm:border-0">
+                        <span>Total Settled Collections:</span>
+                        <span className="font-bold text-slate-900 dark:text-white font-mono px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/50">
                             ₱
                             {Number(
                                 page.props.totalCompleted || 0,
@@ -261,13 +191,6 @@ function PaymentTransactionIndex() {
                     />
                 </div>
             </div>
-
-            {/* In-Terminal Quick Scanner Modal (Alt + Q) */}
-            <QuickScanModal
-                isOpen={isQuickScanOpen}
-                onClose={() => setIsQuickScanOpen(false)}
-                onVendorFound={handleQuickScanVendorFound}
-            />
         </div>
     );
 }

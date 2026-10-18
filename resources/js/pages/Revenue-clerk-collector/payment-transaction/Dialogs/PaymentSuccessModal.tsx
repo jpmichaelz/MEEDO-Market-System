@@ -125,7 +125,7 @@ export default function PaymentSuccessModal({
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent showCloseButton={false} className="max-w-xl w-[calc(100vw-1.5rem)] max-h-[94vh] overflow-hidden bg-white text-gray-900 p-0 flex flex-col border border-emerald-300 shadow-2xl rounded-2xl">
+            <DialogContent showCloseButton={false} className="w-[calc(100vw-1.5rem)] max-w-[360px] sm:max-w-[400px] max-h-[96vh] overflow-hidden bg-white text-gray-900 p-0 flex flex-col border border-emerald-300 shadow-2xl rounded-2xl">
                 {/* Print Isolation Style */}
                 <style>{`
                     @media print {
@@ -149,56 +149,55 @@ export default function PaymentSuccessModal({
 
                 {/* ── Header Banner (Emerald for online, Amber for offline queued) ── */}
                 <div
-                    className={`relative px-4 sm:px-6 py-3.5 text-white shadow-xs shrink-0 ${
+                    className={`relative px-3.5 sm:px-4 py-2 sm:py-2.5 text-white shadow-xs shrink-0 ${
                         isOfflineQueued
                             ? 'bg-gradient-to-r from-amber-600 via-amber-700 to-orange-700'
                             : 'bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700'
                     }`}
                 >
-                    <div className="flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white shrink-0 shadow-sm">
+                    <div className="flex items-center justify-between gap-2.5">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-8 h-8 rounded-lg bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white shrink-0 shadow-xs">
                                 {isOfflineQueued ? (
-                                    <CloudOff className="w-5 h-5 text-amber-100" />
+                                    <CloudOff className="w-4 h-4 text-amber-100" />
                                 ) : (
-                                    <CheckCircle2 className="w-5 h-5 text-emerald-100 animate-pulse" />
+                                    <CheckCircle2 className="w-4 h-4 text-emerald-100 animate-pulse" />
                                 )}
                             </div>
                             <div className="min-w-0">
-                                <div className="flex items-center gap-2">
-                                    <DialogTitle className="text-sm sm:text-base font-bold text-white tracking-tight leading-tight truncate">
+                                <div className="flex items-center gap-1.5">
+                                    <DialogTitle className="text-xs sm:text-sm font-bold text-white tracking-tight leading-tight truncate">
                                         {isOfflineQueued
                                             ? 'Payment Saved Offline'
-                                            : 'Payment Recorded Successfully'}
+                                            : 'Payment Successful'}
                                     </DialogTitle>
-                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white border border-white/25 shrink-0">
+                                    <span className="inline-flex items-center px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-white/20 text-white border border-white/25 shrink-0">
                                         {isOfflineQueued
-                                            ? 'Queued for Sync'
+                                            ? 'Queued'
                                             : 'OR Ready'}
                                     </span>
                                 </div>
-                                <p className="text-xs text-white/90 mt-0.5 truncate font-medium">
+                                <p className="text-[11px] text-white/90 truncate font-medium leading-tight">
                                     {payment.vendorName}
                                     {stallInfo ? ` · ${stallInfo}` : ''}
-                                    {isOfflineQueued && ' · Will auto-sync when online'}
                                 </p>
                             </div>
                         </div>
 
                         {/* Top Fast Action Buttons */}
-                        <div className="flex items-center gap-1.5 shrink-0">
+                        <div className="flex items-center gap-1 shrink-0">
                             <Button
                                 type="button"
                                 size="sm"
                                 onClick={handlePrint}
-                                className={`h-8 px-3 text-xs font-bold bg-white shadow-xs transition-all cursor-pointer ${
+                                className={`h-7 px-2 text-xs font-bold bg-white shadow-xs transition-all cursor-pointer ${
                                     isOfflineQueued
                                         ? 'text-amber-900 hover:bg-amber-50'
                                         : 'text-emerald-800 hover:bg-emerald-50'
                                 }`}
                             >
-                                <Printer className="w-3.5 h-3.5 mr-1" />
-                                <span>Print Slip</span>
+                                <Printer className="w-3 h-3 mr-1" />
+                                <span>Print</span>
                             </Button>
 
                             <Button
@@ -207,29 +206,38 @@ export default function PaymentSuccessModal({
                                 variant="outline"
                                 disabled={isOfflineQueued}
                                 onClick={handleDownloadPdf}
-                                className="h-8 px-2.5 text-xs font-semibold border-white/30 bg-white/10 hover:bg-white/20 text-white disabled:opacity-40 transition-colors cursor-pointer"
+                                className="h-7 px-2 text-xs font-semibold border-white/30 bg-white/10 hover:bg-white/20 text-white disabled:opacity-40 transition-colors cursor-pointer"
                                 title={
                                     isOfflineQueued
                                         ? 'PDF will be available after syncing'
                                         : 'Download Official Receipt PDF'
                                 }
                             >
-                                <Download className="w-3.5 h-3.5 mr-1" />
+                                <Download className="w-3 h-3 mr-1" />
                                 <span>PDF</span>
                             </Button>
+
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                className="w-7 h-7 rounded-lg text-white/80 hover:text-white hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer"
+                                title="Close dialog"
+                            >
+                                <X className="w-4 h-4" />
+                            </button>
                         </div>
                     </div>
                 </div>
 
                 {/* ── Transaction Quick Summary Strip (Light Emerald Tint) ── */}
-                <div className="px-4 sm:px-6 py-2 bg-emerald-50/90 border-b border-emerald-200/80 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
-                    <div className="flex items-center gap-2">
+                <div className="px-3.5 sm:px-4 py-1.5 bg-emerald-50/90 border-b border-emerald-200/80 flex flex-wrap items-center justify-between gap-1.5 text-xs shrink-0">
+                    <div className="flex items-center gap-1.5">
                         <span className="text-emerald-900 font-medium">Total Paid:</span>
                         <span className="font-bold text-emerald-800 text-sm">
                             {formatCurrency(amountPaid)}
                         </span>
                         <span className="text-emerald-400">·</span>
-                        <span className="text-emerald-800 uppercase font-semibold text-[11px] bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200">
+                        <span className="text-emerald-800 uppercase font-semibold text-[10px] bg-emerald-100 px-1.5 py-0.5 rounded border border-emerald-200">
                             {paymentMethod}
                         </span>
                     </div>
@@ -237,13 +245,13 @@ export default function PaymentSuccessModal({
                     <button
                         type="button"
                         onClick={handleCopyRef}
-                        className="flex items-center gap-1 text-[11px] font-mono text-emerald-800 hover:text-emerald-950 bg-white hover:bg-emerald-100/70 px-2.5 py-1 rounded-md border border-emerald-300 shadow-2xs transition-colors cursor-pointer"
+                        className="flex items-center gap-1 text-[10px] font-mono text-emerald-800 hover:text-emerald-950 bg-white hover:bg-emerald-100/70 px-2 py-0.5 rounded border border-emerald-300 shadow-2xs transition-colors cursor-pointer"
                         title="Click to copy Official Receipt (OR) Number"
                     >
                         {copied ? (
                             <>
                                 <Check className="w-3 h-3 text-emerald-600 font-bold" />
-                                <span className="text-emerald-600 font-sans font-bold">Copied OR!</span>
+                                <span className="text-emerald-600 font-sans font-bold">Copied!</span>
                             </>
                         ) : (
                             <>
@@ -255,10 +263,10 @@ export default function PaymentSuccessModal({
                 </div>
 
                 {/* ── Clear Document Viewing Stage (Light Green Theme) ── */}
-                <div className="flex-1 overflow-y-auto p-4 sm:p-6 flex justify-center items-start bg-gradient-to-b from-emerald-50/80 via-teal-50/40 to-emerald-100/30 select-none">
-                    <div className="relative shadow-xl rounded-sm border border-emerald-200 bg-white transition-all">
+                <div className="flex-1 overflow-y-auto overflow-x-auto p-1.5 sm:p-2 flex justify-center items-center bg-gradient-to-b from-emerald-50/80 via-teal-50/40 to-emerald-100/30 select-none w-full min-h-0">
+                    <div className="relative shadow-lg rounded-sm border border-emerald-200 bg-white transition-all max-w-full shrink-0">
                         {/* Official Receipt physical document */}
-                        <div className="p-1 sm:p-2 bg-white rounded-xs">
+                        <div className="p-0.5 sm:p-1 bg-white rounded-xs overflow-x-auto">
                             <OfficialReceipt
                                 receiptNumber={effectiveOrNumber}
                                 paymentDate={paymentDate}
@@ -277,20 +285,20 @@ export default function PaymentSuccessModal({
                 </div>
 
                 {/* ── Professional Modal Footer ── */}
-                <div className="px-4 sm:px-6 py-3 bg-white border-t border-emerald-100 flex items-center justify-between gap-3 shrink-0">
-                    <div className="text-xs text-emerald-900 hidden sm:flex items-center gap-1.5 font-medium">
-                        <FileCheck className="w-4 h-4 text-emerald-600" />
-                        <span>Official Receipt (Accountable Form No. 51)</span>
+                <div className="px-3.5 sm:px-4 py-1.5 sm:py-2 bg-white border-t border-emerald-100 flex items-center justify-between gap-2 shrink-0">
+                    <div className="text-[11px] text-emerald-900 hidden sm:flex items-center gap-1 font-medium">
+                        <FileCheck className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>Accountable Form 51</span>
                     </div>
 
-                    <div className="flex items-center gap-2 w-full sm:w-auto">
+                    <div className="flex items-center gap-1.5 w-full sm:w-auto">
                         {onScanNext ? (
                             <>
                                 <Button
                                     type="button"
                                     variant="outline"
                                     onClick={onClose}
-                                    className="flex-1 sm:flex-none h-9 px-4 text-xs font-semibold border-emerald-200 text-emerald-900 hover:bg-emerald-50"
+                                    className="flex-1 sm:flex-none h-7 px-3 text-xs font-semibold border-emerald-200 text-emerald-900 hover:bg-emerald-50"
                                 >
                                     Close
                                 </Button>
@@ -300,18 +308,18 @@ export default function PaymentSuccessModal({
                                         onClose();
                                         onScanNext();
                                     }}
-                                    className="flex-1 sm:flex-none h-9 px-4 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm cursor-pointer gap-1.5"
+                                    className="flex-1 sm:flex-none h-7 px-3 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm cursor-pointer gap-1"
                                 >
-                                    <QrCode className="w-3.5 h-3.5" />
+                                    <QrCode className="w-3 h-3" />
                                     <span>Scan Next QR</span>
-                                    <kbd className="hidden sm:inline-block text-[10px] bg-emerald-800/40 px-1.5 py-0.2 rounded font-mono">↵ Enter</kbd>
+                                    <kbd className="hidden sm:inline-block text-[9px] bg-emerald-800/40 px-1 py-0.2 rounded font-mono">↵ Enter</kbd>
                                 </Button>
                             </>
                         ) : (
                             <Button
                                 type="button"
                                 onClick={onClose}
-                                className="w-full sm:w-auto h-9 px-7 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm cursor-pointer"
+                                className="w-full sm:w-auto h-7 px-5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm cursor-pointer ml-auto"
                             >
                                 Done
                             </Button>

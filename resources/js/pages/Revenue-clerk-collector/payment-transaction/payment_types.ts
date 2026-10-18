@@ -15,6 +15,7 @@ export interface UnpaidBillItem {
 
 export interface Payment {
     id: number;
+    rentalId?: number;
     /** Unique row key: "pay-<payment_id>" for paid rows, "dep-<rental_id>" for pending deposits */
     paymentRowId?: string;
     referenceNumber: string;
@@ -26,7 +27,7 @@ export interface Payment {
     vendorApprovalStatus?: string;
     paymentType: 'rental';
     /** The category of the individual transaction: 'security_deposit' | 'advance_payment' | 'rental' */
-    paymentTransactionType?: string;
+    paymentTransactionType?: string;    
     paymentId?: number | null;
     orNumber?: string | null;
     trackingNumber?: string | null;

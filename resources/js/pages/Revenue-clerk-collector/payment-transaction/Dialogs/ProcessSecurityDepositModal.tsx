@@ -5,6 +5,7 @@ import {
     CheckCircle2,
     CreditCard,
     QrCode,
+    Receipt,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -274,7 +275,7 @@ export default function ProcessSecurityDepositModal({
                                 Equivalent to 1-month stall rental rate
                             </p>
                         </div>
-                        {payment.daysRemaining !== undefined && (
+                        {typeof payment.daysRemaining === 'number' && !isNaN(payment.daysRemaining) && (
                             <div className="text-right">
                                 <span className="text-xs text-gray-500 dark:text-gray-400">
                                     Deposit Window
@@ -291,7 +292,7 @@ export default function ProcessSecurityDepositModal({
                     {/* Cashier Payment Inputs */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <div className="flex items-center justify-between">
+                            <div className="flex items-center justify-between min-h-[18px]">
                                 <Label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
                                     Official Receipt (OR) #
                                 </Label>
@@ -312,14 +313,15 @@ export default function ProcessSecurityDepositModal({
                                 </div>
                             </div>
                             <div className="relative">
+                                <Receipt className="w-4 h-4 text-gray-400 absolute left-3 top-2.5 pointer-events-none" />
                                 <Input
                                     type="text"
                                     value={orNumber}
                                     onChange={(e) =>
-                                        setOrNumber(e.target.value)
+                                        setOrNumber(e.target.value.toUpperCase())
                                     }
-                                    placeholder={suggestedOr || '5019981 B'}
-                                    className={`bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white text-sm font-mono ${
+                                    placeholder={suggestedOr || '5019986 B'}
+                                    className={`bg-white dark:bg-[#0B0D14] text-gray-900 dark:text-white text-sm font-mono pl-9 ${
                                         isDuplicateOr
                                             ? 'border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/20'
                                             : 'border-gray-200 dark:border-gray-700'
@@ -339,10 +341,12 @@ export default function ProcessSecurityDepositModal({
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
-                                Payment Date{' '}
-                                <span className="text-rose-500">*</span>
-                            </Label>
+                            <div className="flex items-center justify-between min-h-[18px]">
+                                <Label className="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                                    Payment Date{' '}
+                                    <span className="text-rose-500">*</span>
+                                </Label>
+                            </div>
                             <div className="relative">
                                 <Input
                                     type="date"
@@ -353,7 +357,7 @@ export default function ProcessSecurityDepositModal({
                                     required
                                     className="bg-white dark:bg-[#0B0D14] border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white text-sm pl-9"
                                 />
-                                <Calendar className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
+                                <Calendar className="w-4 h-4 text-gray-400 absolute left-3 top-2.5 pointer-events-none" />
                             </div>
                             <p className="text-[11px] text-gray-500 dark:text-gray-400">
                                 Date payment is collected at cashier

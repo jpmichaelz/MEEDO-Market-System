@@ -24,19 +24,37 @@ class OfficialReceiptService
             return self::incrementOrString($customBase);
         }
 
-        // Find the latest recorded payment with an or_number
-        $latestPayment = RentalPayment::query()
+        // Find the highest existing standard Accountable Form 51 OR number
+        $payments = RentalPayment::query()
             ->whereNotNull('or_number')
             ->where('or_number', '!=', '')
             ->where('status', '!=', 'voided')
-            ->orderByDesc('payment_id')
-            ->first();
+            ->get();
 
-        if (! $latestPayment || empty($latestPayment->or_number)) {
+        $maxNum = 0;
+        $maxOr = null;
+
+        foreach ($payments as $payment) {
+            $trimmed = trim((string) $payment->or_number);
+            // Skip void markers and test prefixes like OR-DEP- or DEP-
+            if (str_contains($trimmed, 'VOID') || str_starts_with($trimmed, 'OR-DEP-') || str_starts_with($trimmed, 'DEP-') || str_starts_with($trimmed, 'RNT-')) {
+                continue;
+            }
+
+            if (preg_match('/^(\d+)(\s*[A-Za-z]+)?$/', $trimmed, $matches)) {
+                $num = (int) $matches[1];
+                if ($num > $maxNum) {
+                    $maxNum = $num;
+                    $maxOr = $trimmed;
+                }
+            }
+        }
+
+        if (! $maxOr) {
             return self::DEFAULT_STARTING_OR;
         }
 
-        return self::incrementOrString($latestPayment->or_number);
+        return self::incrementOrString($maxOr);
     }
 
     /**

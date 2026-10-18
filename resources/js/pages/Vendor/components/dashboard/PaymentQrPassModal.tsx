@@ -44,9 +44,16 @@ export default function PaymentQrPassModal({
     const [isDownloading, setIsDownloading] = useState(false);
     const [isHighBrightness, setIsHighBrightness] = useState(false);
 
+    const rentalId = (statusDetails?.rental_id as number | undefined) || undefined;
+    const stallQrFromDetails = statusDetails?.qr_code as string | undefined;
+    const stallQr =
+        stallQrFromDetails ??
+        (rentalId ? `/storage/qrcodes/stall_rental_${rentalId}.svg` : null);
+
     const qrFileName = vendor?.qr_code;
     const qrCodeUrl =
         directQrCodeUrl ??
+        stallQr ??
         (qrFileName
             ? qrFileName.startsWith('http') || qrFileName.startsWith('/')
                 ? qrFileName
@@ -133,7 +140,9 @@ export default function PaymentQrPassModal({
                                         const target = e.currentTarget;
                                         if (!target.dataset.fallbackTried) {
                                             target.dataset.fallbackTried = 'true';
-                                            target.src = '/vendor/vendorqrcode/image?t=' + Date.now();
+                                            target.src = rentalId
+                                                ? `/vendor/vendorqrcode/image?rental_id=${rentalId}&t=${Date.now()}`
+                                                : '/vendor/vendorqrcode/image?t=' + Date.now();
                                         }
                                     }}
                                 />

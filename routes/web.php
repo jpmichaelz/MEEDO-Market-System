@@ -50,6 +50,7 @@ use App\Http\Controllers\Vendor\LetterOfIntent\LetterOfIntentController;
 // === REVENUE CLERK COLLECTOR ===
 use App\Http\Controllers\Vendor\MaintenanceTicketController as VendorMaintenanceTicketController;
 use App\Http\Controllers\Vendor\MyStall\GetQRCodeController;
+use App\Http\Controllers\Vendor\MyStall\GetQRCodeImageController;
 use App\Http\Controllers\Vendor\MyStall\MyStallController;
 use App\Http\Controllers\Vendor\PendingApprovalController;
 use App\Http\Controllers\Vendor\RentalApplication\DeleteRentalApplicationController;
@@ -60,7 +61,6 @@ use App\Http\Controllers\Vendor\VendorPaymentController\PaymentHistoryController
 use App\Models\User;
 use App\Models\Vendor;
 use App\Services\Cache\ReferenceDataCacheService;
-use App\Services\VendorQrCodeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
@@ -404,32 +404,9 @@ Route::get('/policy', function () {
 })->name('policy');
 
 // Dedicated QR Code direct image response for vendors (works even if storage:link symlink is absent)
-Route::middleware(['auth', 'role:vendor', 'vendor.approved'])->get('/vendor/vendorqrcode/image', function () {
-    $user = Auth::user();
-    $vendor = $user?->vendor;
-
-    if (! $vendor) {
-        abort(404, 'Vendor not found');
-    }
-
-    $qrCodeService = app(VendorQrCodeService::class);
-    $fileName = $qrCodeService->ensureQrCode($vendor);
-
-    if (! $fileName) {
-        abort(404, 'QR code not found');
-    }
-
-    $filePath = storage_path('app/public/qrcodes/'.$fileName);
-
-    if (! file_exists($filePath)) {
-        abort(404, 'QR code file missing');
-    }
-
-    return response()->file($filePath, [
-        'Content-Type' => 'image/svg+xml',
-        'Cache-Control' => 'no-cache, private',
-    ]);
-})->name('vendor.vendorqrcode.image');
+Route::middleware(['auth', 'role:vendor', 'vendor.approved'])
+    ->get('/vendor/vendorqrcode/image', GetQRCodeImageController::class)
+    ->name('vendor.vendorqrcode.image');
 
 // Hostinger One-Click Storage Setup & QR Generator (visit in browser once to fix symlink & missing QRs)
 Route::get('/hostinger-storage-setup', function () {

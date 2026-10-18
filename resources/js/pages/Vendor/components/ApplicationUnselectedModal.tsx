@@ -78,13 +78,13 @@ export default function ApplicationUnselectedModal({
                         <XCircle className="w-8 h-8 text-white" />
                     </div>
 
-                    <h2 className="text-xl sm:text-2xl font-black tracking-tight drop-shadow-xs">
+                    <DialogTitle className="text-xl sm:text-2xl font-black tracking-tight drop-shadow-xs">
                         Application Update
-                    </h2>
-                    <p className="text-xs sm:text-sm text-rose-100 font-medium mt-1">
+                    </DialogTitle>
+                    <DialogDescription className="text-xs sm:text-sm text-rose-100 font-medium mt-1">
                         Stall #{statusDetails.stall_number} (
                         {statusDetails.establishment_name})
-                    </p>
+                    </DialogDescription>
                 </div>
 
                 <div className="p-5 space-y-4 bg-white dark:bg-slate-900">

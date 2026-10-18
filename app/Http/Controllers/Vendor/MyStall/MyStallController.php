@@ -44,10 +44,14 @@ class MyStallController extends Controller
                         default => 'current',
                     };
 
+                    $stallQrFileName = $this->qrCodeService->ensureStallQrCode($rental);
+                    $stallQrUrl = $stallQrFileName ? asset('storage/qrcodes/'.$stallQrFileName) : $qrCodeUrl;
+
                     $stallsData[] = [
                         'rental_id' => $rental->rental_id,
                         'stall_id' => $stall->stall_id,
                         'stall_number' => $stall->stall_number,
+                        'qr_code' => $stallQrUrl,
                         'establishment' => $stall->establishment?->name,
                         'location' => $stall->section ? $stall->section->section_name : null,
                         'rental_rate' => $stall->rental_rate,

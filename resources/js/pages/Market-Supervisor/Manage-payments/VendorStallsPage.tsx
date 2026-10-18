@@ -119,8 +119,8 @@ function VendorStallsPage() {
     return (
         <>
             <Head title={`Active Stalls - ${vendorFullName}`} />
-            <div className="p-2 sm:p-3 md:p-4 bg-slate-100/90 dark:bg-[#0b0f19] transition-colors duration-300 min-h-screen">
-                <div className="mx-auto max-w-[1600px] space-y-3">
+            <div className="p-2 sm:p-3 md:p-4 pb-12 sm:pb-16 md:pb-20 bg-slate-100/90 dark:bg-[#0b0f19] transition-colors duration-300 min-h-screen">
+                <div className="mx-auto max-w-[1600px] space-y-3 pb-6 sm:pb-8">
                     {/* Back nav */}
                     <div className="flex items-center justify-between gap-2">
                         <Link

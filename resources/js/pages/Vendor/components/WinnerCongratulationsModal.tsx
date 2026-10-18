@@ -89,12 +89,12 @@ export default function WinnerCongratulationsModal({
                         <Trophy className="w-8 h-8 text-yellow-300 animate-bounce" />
                     </div>
 
-                    <h2 className="text-xl sm:text-2xl font-black tracking-tight drop-shadow-xs">
+                    <DialogTitle className="text-xl sm:text-2xl font-black tracking-tight drop-shadow-xs">
                         Congratulations, {vendor?.first_name || 'Vendor'}! 🎉
-                    </h2>
-                    <p className="text-xs sm:text-sm text-emerald-100 font-medium mt-1">
+                    </DialogTitle>
+                    <DialogDescription className="text-xs sm:text-sm text-emerald-100 font-medium mt-1">
                         Your application has been selected for approval!
-                    </p>
+                    </DialogDescription>
                 </div>
 
                 <div className="p-5 space-y-4 bg-white dark:bg-slate-900">
