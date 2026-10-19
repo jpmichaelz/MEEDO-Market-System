@@ -19,9 +19,11 @@ import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 
 interface Bill {
     bill_id: number;
-    billing_period_start: string;
-    billing_period_end: string;
-    amount: string | number;
+    billing_period_start?: string;
+    billing_period_end?: string;
+    billing_month?: string;
+    amount?: string | number;
+    amount_due?: string | number;
     due_date: string;
     status: 'paid' | 'unpaid' | 'overdue';
     rental: {
@@ -58,19 +60,43 @@ function RentalBills() {
     const { bills, filters } = usePage<BillsProps>().props;
     const currentStatus = filters.status || 'all';
 
-    const formatCurrency = (amount: number | string) => {
+    const formatCurrency = (amount?: number | string | null) => {
+        const num = Number(amount);
+        if (isNaN(num)) return '₱0.00';
         return new Intl.NumberFormat('en-PH', {
             style: 'currency',
             currency: 'PHP',
-        }).format(Number(amount));
+        }).format(num);
     };
 
-    const formatDate = (dateString: string) => {
-        return new Date(dateString).toLocaleDateString('en-US', {
+    const formatDate = (dateString?: string | null) => {
+        if (!dateString) return '—';
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) return '—';
+        return date.toLocaleDateString('en-US', {
             month: 'short',
             day: 'numeric',
             year: 'numeric',
         });
+    };
+
+    const formatBillingPeriod = (bill: Bill) => {
+        if (bill.billing_period_start && bill.billing_period_end) {
+            const start = formatDate(bill.billing_period_start);
+            const end = formatDate(bill.billing_period_end);
+            if (start !== '—' && end !== '—') return `${start} - ${end}`;
+        }
+        if (bill.billing_month) {
+            const date = new Date(bill.billing_month);
+            if (!isNaN(date.getTime())) {
+                return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+            }
+        }
+        if (bill.due_date) {
+            const d = formatDate(bill.due_date);
+            if (d !== '—') return `Due ${d}`;
+        }
+        return 'Monthly Rent';
     };
 
     const getStatusBadge = (status: string) => {
@@ -210,7 +236,7 @@ function RentalBills() {
                                                         </div>
                                                         <div className="flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1">
                                                             <Calendar className="w-3.5 h-3.5" />
-                                                            {formatDate(bill.billing_period_start)} - {formatDate(bill.billing_period_end)}
+                                                            {formatBillingPeriod(bill)}
                                                         </div>
                                                     </div>
                                                     {getStatusBadge(bill.status)}
@@ -222,7 +248,7 @@ function RentalBills() {
                                                             Amount Due
                                                         </span>
                                                         <span className="text-base font-black text-slate-900 dark:text-white">
-                                                            {formatCurrency(bill.amount)}
+                                                            {formatCurrency(bill.amount ?? bill.amount_due)}
                                                         </span>
                                                     </div>
 
@@ -286,13 +312,13 @@ function RentalBills() {
                                                         : '—'}
                                                 </td>
                                                 <td className="py-4 text-slate-600 dark:text-slate-400 font-medium">
-                                                    {formatDate(bill.billing_period_start)} - {formatDate(bill.billing_period_end)}
+                                                    {formatBillingPeriod(bill)}
                                                 </td>
                                                 <td className="py-4 text-slate-600 dark:text-slate-400">
                                                     {formatDate(bill.due_date)}
                                                 </td>
                                                 <td className="py-4 font-extrabold text-slate-900 dark:text-white">
-                                                    {formatCurrency(bill.amount)}
+                                                    {formatCurrency(bill.amount ?? bill.amount_due)}
                                                 </td>
                                                 <td className="py-4">
                                                     {getStatusBadge(bill.status)}

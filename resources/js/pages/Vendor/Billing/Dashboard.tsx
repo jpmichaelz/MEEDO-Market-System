@@ -169,15 +169,20 @@ function BillingDashboard() {
     const stallNumber = active_rental?.stall?.stall_number;
     const establishmentName = active_rental?.stall?.establishment?.name;
 
-    const formatCurrency = (amount: number | string) => {
+    const formatCurrency = (amount?: number | string | null) => {
+        const num = Number(amount);
+        if (isNaN(num)) return '₱0.00';
         return new Intl.NumberFormat('en-PH', {
             style: 'currency',
             currency: 'PHP',
-        }).format(Number(amount));
+        }).format(num);
     };
 
-    const formatDate = (dateString: string) => {
-        return new Date(dateString).toLocaleDateString('en-US', {
+    const formatDate = (dateString?: string | null) => {
+        if (!dateString) return '—';
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) return '—';
+        return date.toLocaleDateString('en-US', {
             month: 'short',
             day: 'numeric',
             year: 'numeric',
@@ -496,13 +501,11 @@ function BillingDashboard() {
                                                         className="border-b border-slate-50 dark:border-slate-800/50 hover:bg-slate-50/50 dark:hover:bg-slate-900/30 text-xs transition-colors"
                                                     >
                                                         <td className="py-2.5 font-medium text-slate-900 dark:text-slate-100">
-                                                            {formatDate(
-                                                                bill.billing_period_start,
-                                                            )}{' '}
-                                                            -{' '}
-                                                            {formatDate(
-                                                                bill.billing_period_end,
-                                                            )}
+                                                            {bill.billing_period_start && bill.billing_period_end && formatDate(bill.billing_period_start) !== '—'
+                                                                ? `${formatDate(bill.billing_period_start)} - ${formatDate(bill.billing_period_end)}`
+                                                                : bill.due_date
+                                                                  ? `Due ${formatDate(bill.due_date)}`
+                                                                  : 'Monthly Rent'}
                                                         </td>
                                                         <td className="py-2.5 text-slate-600 dark:text-slate-400">
                                                             {formatDate(
@@ -511,7 +514,7 @@ function BillingDashboard() {
                                                         </td>
                                                         <td className="py-2.5 font-semibold text-slate-850 dark:text-white">
                                                             {formatCurrency(
-                                                                bill.amount,
+                                                                bill.amount ?? (bill as any).amount_due,
                                                             )}
                                                         </td>
                                                         <td className="py-2.5">

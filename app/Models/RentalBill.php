@@ -30,6 +30,35 @@ class RentalBill extends Model
         'amount_paid' => 'decimal:2',
     ];
 
+    protected $appends = [
+        'amount',
+        'billing_period_start',
+        'billing_period_end',
+    ];
+
+    public function getAmountAttribute()
+    {
+        return $this->amount_due;
+    }
+
+    public function getBillingPeriodStartAttribute()
+    {
+        if ($this->billing_month) {
+            return $this->billing_month->copy()->startOfMonth()->toDateString();
+        }
+
+        return $this->created_at ? $this->created_at->copy()->startOfMonth()->toDateString() : null;
+    }
+
+    public function getBillingPeriodEndAttribute()
+    {
+        if ($this->billing_month) {
+            return $this->billing_month->copy()->endOfMonth()->toDateString();
+        }
+
+        return $this->due_date ? $this->due_date->toDateString() : null;
+    }
+
     public function rental()
     {
         return $this->belongsTo(StallRental::class, 'rental_id', 'rental_id');

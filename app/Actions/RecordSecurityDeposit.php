@@ -109,6 +109,7 @@ class RecordSecurityDeposit
 
             // Generate first monthly rental bill
             $this->generateFirstBill($lockedRental);
+            $lockedRental->syncPaymentStatusFromCurrentBill();
 
             // Log activity
             RevenueClerkCollectorLogObserver::recordedRentalPayment($lockedRental, $payment, $amount, $recordedBy);

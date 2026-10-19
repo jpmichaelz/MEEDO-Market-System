@@ -243,10 +243,6 @@ trait FormatsPaymentRecords
                 $paymentStatus = 'advance';
             } elseif ($isDepositCoveredTenancy) {
                 $paymentStatus = 'completed';
-            } elseif ($currentMonthBill && $currentMonthBill->status === 'paid') {
-                $paymentStatus = 'completed';
-            } elseif ($rental->payment_status === 'paid') {
-                $paymentStatus = 'completed';
             } elseif ($currentMonthBill) {
                 $paymentStatus = match ($currentMonthBill->status) {
                     'paid' => 'completed',

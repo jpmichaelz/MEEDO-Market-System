@@ -113,7 +113,7 @@ export default function PendingApproval({
                     setVendorStatus(newVendorStatus);
                 }
 
-                if (newLoi) {
+                if (newLoi && newLoi.approval_status !== 'cancelled') {
                     setCurrentLoi((prev) => {
                         if (
                             !prev ||
@@ -124,6 +124,8 @@ export default function PendingApproval({
                         }
                         return prev;
                     });
+                } else if (!newLoi || newLoi.approval_status === 'cancelled') {
+                    setCurrentLoi(null);
                 }
             } catch (error) {
                 // Silently ignore background polling network errors
@@ -262,9 +264,13 @@ export default function PendingApproval({
         }
     };
 
+    const hasActiveLoi = Boolean(
+        currentLoi && currentLoi.approval_status !== 'cancelled',
+    );
+
     const isRejected =
         vendorStatus === 'rejected' ||
-        (currentLoi && currentLoi.approval_status === 'rejected');
+        (hasActiveLoi && currentLoi?.approval_status === 'rejected');
 
     return (
         <div className="min-h-screen relative flex flex-col justify-between p-3 sm:p-4 md:p-6 font-sans antialiased selection:bg-blue-600 selection:text-white bg-[#0f172a] overflow-x-hidden">
@@ -564,7 +570,7 @@ export default function PendingApproval({
                                     <FileText className="h-4 w-4 text-blue-600" />
                                     Letter of Intent Document
                                 </h3>
-                                {currentLoi && (
+                                {hasActiveLoi && currentLoi && (
                                     <span
                                         className={`text-xs px-2.5 py-1 rounded-full font-semibold capitalize border ${
                                             currentLoi.approval_status ===
@@ -581,7 +587,7 @@ export default function PendingApproval({
                                 )}
                             </div>
 
-                            {currentLoi ? (
+                            {hasActiveLoi && currentLoi ? (
                                 <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
                                     <div className="flex items-center justify-between gap-3">
                                         <div className="flex items-center gap-3 min-w-0">

@@ -77,7 +77,7 @@ class BillingController extends Controller
                 ->get();
 
             foreach ($activeRentals as $rental) {
-                $totalBalance += (float) $rental->current_balance;
+                $totalBalance += (float) $rental->calculateOutstandingBalance();
                 $totalOverdueBills += $rental->getOverdueBills()->count();
             }
         }

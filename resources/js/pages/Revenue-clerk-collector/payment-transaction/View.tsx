@@ -60,16 +60,10 @@ function StatusPill({
 
     const cfg = {
         completed: {
-            dot: hasRemainingBalance
-                ? 'bg-amber-500 dark:bg-amber-400'
-                : 'bg-emerald-500 dark:bg-emerald-400',
-            text: hasRemainingBalance
-                ? 'text-amber-700 dark:text-amber-300'
-                : 'text-emerald-700 dark:text-emerald-300',
-            bg: hasRemainingBalance
-                ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800'
-                : 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800',
-            label: hasRemainingBalance ? 'Partial' : 'Fully Paid',
+            dot: 'bg-emerald-500 dark:bg-emerald-400',
+            text: 'text-emerald-700 dark:text-emerald-300',
+            bg: 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800',
+            label: 'Fully Paid',
         },
         partial: {
             dot: 'bg-amber-500 dark:bg-amber-400',
@@ -232,9 +226,13 @@ export default function ViewModal({
     const status = isVoided ? 'voided' : (payment?.status ?? 'pending');
     const overdueBalance = payment?.overdueBalance ?? 0;
 
-    const rawPaid = Number(payment?.amountPaid ?? (payment?.paymentAmount ?? payment?.amount ?? 0));
+    const rawPaid = Number(
+        payment?.amountPaid ?? payment?.paymentAmount ?? payment?.amount ?? 0,
+    );
     const effectivePaid = isVoided ? 0 : rawPaid;
-    const effectiveBalance = isVoided ? 0 : Math.max(0, Number(payment?.balance ?? 0));
+    const effectiveBalance = isVoided
+        ? 0
+        : Math.max(0, Number(payment?.balance ?? 0));
     const computedTotal = effectivePaid + effectiveBalance;
     const totalAmount = payment?.totalAmount
         ? Number(payment.totalAmount)
@@ -245,14 +243,29 @@ export default function ViewModal({
     const amountPaid = effectivePaid;
     const balance = isVoided
         ? Number(payment?.balance ?? 0)
-        : totalAmount >= amountPaid
-          ? totalAmount - amountPaid
-          : effectiveBalance;
+        : payment?.status === 'partial' && Number(payment?.balance ?? 0) > 0
+          ? Number(payment.balance)
+          : totalAmount >= amountPaid
+            ? totalAmount - amountPaid
+            : effectiveBalance;
+
+    const displayTotalAmount =
+        payment?.status === 'partial' &&
+        balance > 0 &&
+        totalAmount <= amountPaid
+            ? amountPaid + balance
+            : totalAmount;
 
     const paidPercentage = isVoided
         ? 0
-        : totalAmount > 0
-          ? Math.min(100, Math.max(0, Math.round((amountPaid / totalAmount) * 100)))
+        : displayTotalAmount > 0
+          ? Math.min(
+                100,
+                Math.max(
+                    0,
+                    Math.round((amountPaid / displayTotalAmount) * 100),
+                ),
+            )
           : balance === 0
             ? 100
             : 0;
@@ -308,7 +321,9 @@ export default function ViewModal({
                                 </div>
                                 <div className="flex items-center gap-1.5 text-[11px] text-emerald-100 font-medium truncate mt-0.5">
                                     <span className="truncate opacity-90">
-                                        {payment?.locationLabel || payment?.establishment || 'Public Market'}
+                                        {payment?.locationLabel ||
+                                            payment?.establishment ||
+                                            'Public Market'}
                                     </span>
                                 </div>
                             </div>
@@ -333,7 +348,9 @@ export default function ViewModal({
                                 {
                                     key: 'overview' as const,
                                     label: 'Overview',
-                                    icon: <CreditCard className="w-3.5 h-3.5" />,
+                                    icon: (
+                                        <CreditCard className="w-3.5 h-3.5" />
+                                    ),
                                 },
                                 {
                                     key: 'rental' as const,
@@ -359,8 +376,10 @@ export default function ViewModal({
 
                         <StatusPill
                             status={status}
-                            isPendingSecurityDeposit={payment?.isPendingSecurityDeposit}
-                            balance={payment?.balance}
+                            isPendingSecurityDeposit={
+                                payment?.isPendingSecurityDeposit
+                            }
+                            balance={balance}
                         />
                     </div>
                 </DialogHeader>
@@ -383,7 +402,9 @@ export default function ViewModal({
                                                 Security Deposit Pending
                                             </h4>
                                             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-600 text-white shadow-2xs">
-                                                {typeof payment.daysRemaining === 'number' && !isNaN(payment.daysRemaining)
+                                                {typeof payment.daysRemaining ===
+                                                    'number' &&
+                                                !isNaN(payment.daysRemaining)
                                                     ? `${payment.daysRemaining} days remaining`
                                                     : '5-day deadline'}
                                             </span>
@@ -407,7 +428,11 @@ export default function ViewModal({
                             {isVoided && (
                                 <div className="flex items-center gap-2 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-rose-800 dark:text-rose-200 text-xs">
                                     <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0" />
-                                    <span>This payment record has been voided. All collected amounts are cancelled and reversed.</span>
+                                    <span>
+                                        This payment record has been voided. All
+                                        collected amounts are cancelled and
+                                        reversed.
+                                    </span>
                                 </div>
                             )}
 
@@ -436,14 +461,19 @@ export default function ViewModal({
                                             Total Amount
                                         </p>
                                         <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-white mt-0.5">
-                                            {formatCurrency(totalAmount, 'PHP')}
+                                            {formatCurrency(
+                                                displayTotalAmount,
+                                                'PHP',
+                                            )}
                                         </p>
                                     </div>
                                     <div className="border-l border-slate-100 dark:border-slate-800 pl-3">
                                         <p className="text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-wide font-medium">
                                             Amount Paid
                                         </p>
-                                        <p className={`text-sm sm:text-base font-bold mt-0.5 ${isVoided ? 'text-slate-400 line-through' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                                        <p
+                                            className={`text-sm sm:text-base font-bold mt-0.5 ${isVoided ? 'text-slate-400 line-through' : 'text-emerald-600 dark:text-emerald-400'}`}
+                                        >
                                             {formatCurrency(amountPaid, 'PHP')}
                                         </p>
                                     </div>
@@ -571,7 +601,7 @@ export default function ViewModal({
                                         isPendingSecurityDeposit={
                                             payment?.isPendingSecurityDeposit
                                         }
-                                        balance={payment?.balance}
+                                        balance={balance}
                                     />
                                 </div>
 
@@ -599,10 +629,7 @@ export default function ViewModal({
                                         Partial payment received. Remaining
                                         balance of{' '}
                                         <span className="font-semibold">
-                                            {formatCurrency(
-                                                payment?.balance,
-                                                'PHP',
-                                            )}
+                                            {formatCurrency(balance, 'PHP')}
                                         </span>{' '}
                                         is pending collection.
                                     </p>
@@ -771,7 +798,12 @@ export default function ViewModal({
                 <div className="shrink-0 px-3.5 sm:px-5 py-2.5 sm:py-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11141F]">
                     <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5 sm:gap-2 flex-1 sm:flex-none min-w-0">
-                            {payment?.id && (payment?.orNumber || payment?.status === 'completed' || payment?.status === 'partial' || payment?.status === 'advance') && !payment?.isPendingSecurityDeposit ? (
+                            {payment?.id &&
+                            (payment?.orNumber ||
+                                payment?.status === 'completed' ||
+                                payment?.status === 'partial' ||
+                                payment?.status === 'advance') &&
+                            !payment?.isPendingSecurityDeposit ? (
                                 <Button
                                     variant="outline"
                                     size="sm"
@@ -784,23 +816,30 @@ export default function ViewModal({
                                     className="rounded-xl h-9 px-3 text-xs font-semibold border-emerald-300 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 cursor-pointer shrink-0"
                                 >
                                     <Receipt className="w-3.5 h-3.5 sm:mr-1.5" />
-                                    <span className="hidden sm:inline">Official Receipt (PDF)</span>
+                                    <span className="hidden sm:inline">
+                                        Official Receipt (PDF)
+                                    </span>
                                     <span className="sm:hidden">OR PDF</span>
                                 </Button>
                             ) : null}
 
-                            {payment?.paymentId && payment?.status !== 'pending' && !payment?.isVoided && payment?.status !== 'voided' && (
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => setVoidModalOpen(true)}
-                                    className="rounded-xl h-9 px-3 text-xs font-semibold border-rose-200 text-rose-700 bg-rose-50 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-900/50 cursor-pointer shrink-0"
-                                >
-                                    <Trash2 className="w-3.5 h-3.5 sm:mr-1.5 text-rose-600" />
-                                    <span className="hidden sm:inline">Void Payment</span>
-                                    <span className="sm:hidden">Void</span>
-                                </Button>
-                            )}
+                            {payment?.paymentId &&
+                                payment?.status !== 'pending' &&
+                                !payment?.isVoided &&
+                                payment?.status !== 'voided' && (
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => setVoidModalOpen(true)}
+                                        className="rounded-xl h-9 px-3 text-xs font-semibold border-rose-200 text-rose-700 bg-rose-50 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-900/50 cursor-pointer shrink-0"
+                                    >
+                                        <Trash2 className="w-3.5 h-3.5 sm:mr-1.5 text-rose-600" />
+                                        <span className="hidden sm:inline">
+                                            Void Payment
+                                        </span>
+                                        <span className="sm:hidden">Void</span>
+                                    </Button>
+                                )}
                         </div>
 
                         <Button

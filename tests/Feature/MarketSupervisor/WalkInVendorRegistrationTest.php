@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\LetterOfIntent;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -125,8 +126,7 @@ test('market supervisor walk-in registration approves immediately when paper LOI
     expect($vendor->approval_status)->toBe('approved');
     expect($vendor->loi_required_by)->toBeNull();
 
-    $loi = \App\Models\LetterOfIntent::where('vendor_id', $vendor->vendor_id)->first();
+    $loi = LetterOfIntent::where('vendor_id', $vendor->vendor_id)->first();
     expect($loi)->not->toBeNull();
     expect($loi->approval_status)->toBe('approved');
 });
-

@@ -69,10 +69,6 @@ class PaymentLedgerService
             $paymentStatus = $isAdvance ? 'advance' : 'completed';
         } elseif ($isAdvance) {
             $paymentStatus = 'advance';
-        } elseif ($currentMonthBill && $currentMonthBill->status === 'paid') {
-            $paymentStatus = 'completed';
-        } elseif ($rental->payment_status === 'paid') {
-            $paymentStatus = 'completed';
         } elseif ($isDueSoon) {
             $paymentStatus = 'due_soon';
         } elseif ($earliestUnpaidBill && $daysUntilDue !== null && $daysUntilDue > 10) {

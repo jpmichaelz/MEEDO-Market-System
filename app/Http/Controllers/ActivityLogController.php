@@ -31,7 +31,7 @@ class ActivityLogController extends Controller
             'permissions' => [
                 'can_view_all' => $userRole === UserRole::HEAD,
                 'can_export' => in_array($userRole, [UserRole::HEAD, UserRole::SUPERVISOR]),
-                'can_clear_logs' => in_array($userRole, [UserRole::HEAD, UserRole::SUPERVISOR]),
+                'can_clear_logs' => false,
             ],
         ]);
     }
@@ -87,7 +87,7 @@ class ActivityLogController extends Controller
             'permissions' => [
                 'can_view_all' => $userRole === UserRole::HEAD,
                 'can_export' => in_array($userRole, [UserRole::HEAD, UserRole::SUPERVISOR]),
-                'can_clear_logs' => in_array($userRole, [UserRole::HEAD, UserRole::SUPERVISOR]),
+                'can_clear_logs' => false,
                 'can_restore_vendors' => in_array($userRole, [UserRole::HEAD, UserRole::SUPERVISOR]),
                 'can_delete_vendors' => in_array($userRole, [UserRole::HEAD, UserRole::SUPERVISOR]),
             ],
@@ -192,65 +192,13 @@ class ActivityLogController extends Controller
     }
 
     /**
-     * Clear / permanently delete activity logs.
+     * Clear / permanently delete activity logs (disabled to protect audit trail integrity).
      */
     public function clear(Request $request): JsonResponse
     {
-        $user = $request->user();
-        $userRole = is_string($user->role) ? UserRole::from($user->role) : $user->role;
-
-        // Head and Market Supervisor roles can clear logs
-        if (! in_array($userRole, [UserRole::HEAD, UserRole::SUPERVISOR])) {
-            return response()->json(['error' => 'Unauthorized'], 403);
-        }
-
-        $logId = $request->input('log_id');
-        if ($logId) {
-            $log = ActivityLog::find($logId);
-            if ($log) {
-                $log->delete();
-                $this->clearActivityLogCaches();
-
-                return response()->json([
-                    'message' => 'Activity log entry permanently deleted.',
-                ]);
-            }
-
-            return response()->json(['error' => 'Log record not found.'], 404);
-        }
-
-        $scope = $request->input('scope');
-        $all = $request->boolean('all');
-
-        if ($all || $scope === 'all') {
-            $deletedCount = ActivityLog::query()->delete();
-            $this->clearActivityLogCaches();
-
-            return response()->json([
-                'message' => "Permanently deleted all {$deletedCount} activity & archive log entries.",
-            ]);
-        }
-
-        $days = $request->input('days');
-        if ($days !== null && (int) $days > 0) {
-            $cutoffDate = now()->subDays((int) $days);
-            $deletedCount = ActivityLog::where('created_at', '<', $cutoffDate)->delete();
-            $this->clearActivityLogCaches();
-
-            return response()->json([
-                'message' => "Permanently deleted {$deletedCount} log entries older than {$days} days.",
-            ]);
-        }
-
-        $months = $request->input('months', 6);
-        $cutoffDate = now()->subMonths((int) $months);
-
-        $deletedCount = ActivityLog::where('created_at', '<', $cutoffDate)->delete();
-        $this->clearActivityLogCaches();
-
         return response()->json([
-            'message' => "Permanently deleted {$deletedCount} activity logs older than {$months} months.",
-        ]);
+            'error' => 'Audit logs are immutable for compliance and cannot be deleted or purged.',
+        ], 403);
     }
 
     /**
@@ -262,7 +210,7 @@ class ActivityLogController extends Controller
 
         foreach (UserRole::cases() as $role) {
             foreach ($userIds as $id) {
-                Cache::forget("activity_logs_latest_50_{$role->value}_u{$id}");
+                Cache::forget("activity_logs_all_{$role->value}_u{$id}");
                 Cache::forget("activity_log_filter_options_{$role->value}_u{$id}");
             }
         }
@@ -366,14 +314,14 @@ class ActivityLogController extends Controller
     }
 
     /**
-     * Get recent 50 activity logs, cached for 60 seconds.
+     * Get activity logs for the user's role, cached for 60 seconds.
      * Shared between index and archive pages to eliminate duplicate queries.
      *
      * @return Collection<int, ActivityLog>
      */
     protected function getRecentLogs(UserRole $userRole)
     {
-        $cacheKey = "activity_logs_latest_50_{$userRole->value}_u".auth()->id();
+        $cacheKey = "activity_logs_all_{$userRole->value}_u".auth()->id();
 
         return Cache::remember($cacheKey, 60, function () use ($userRole) {
             return ActivityLog::select([
@@ -390,7 +338,6 @@ class ActivityLogController extends Controller
                 ->with(['user:user_id,username,role'])
                 ->forUserRole($userRole)
                 ->latest('created_at')
-                ->take(50)
                 ->get();
         });
     }

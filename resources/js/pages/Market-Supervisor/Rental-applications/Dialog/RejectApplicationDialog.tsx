@@ -52,6 +52,11 @@ export function RejectApplicationDialog({
             return;
         }
 
+        if (rejectionReason.trim().length < 10) {
+            toast.error('Please provide a detailed rejection reason (minimum 10 characters)');
+            return;
+        }
+
         setIsSubmitting(true);
 
         try {
@@ -245,7 +250,7 @@ export function RejectApplicationDialog({
                         <Button
                             type="submit"
                             variant="destructive"
-                            disabled={isSubmitting || !rejectionReason.trim()}
+                            disabled={isSubmitting || rejectionReason.trim().length < 10}
                             className="bg-red-600 hover:bg-red-700 font-medium"
                         >
                             {isSubmitting ? (

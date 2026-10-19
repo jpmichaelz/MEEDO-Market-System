@@ -164,18 +164,13 @@ export const useSvgInteractionHandler = (config: SvgInteractionConfig) => {
                 event.stopPropagation();
 
                 const target = event.target as SVGElement;
-                if (target.tagName.toLowerCase() !== 'rect') {
-                    if (!isBulkEditModeRef.current) clearSelection();
-                    return;
-                }
-
-                const cellElement = target.closest('[data-cell-id]');
+                const cellElement = target.closest('[data-cell-id]') || (target.getAttribute?.('data-cell-id') ? target : null);
                 if (!cellElement) {
                     if (!isBulkEditModeRef.current) clearSelection();
                     return;
                 }
 
-                const rect = cellElement.querySelector('rect');
+                const rect = cellElement.querySelector('rect') || (target.tagName?.toLowerCase() === 'rect' ? target : null);
                 if (!rect) {
                     if (!isBulkEditModeRef.current) clearSelection();
                     return;

@@ -42,6 +42,8 @@ class LetterOfIntentController extends Controller
 
             // Optimized query - only select necessary columns, no eager loading
             $loi = LetterOfIntent::where('vendor_id', $vendor->vendor_id)
+                ->where('approval_status', '!=', 'cancelled')
+                ->latest('loi_id')
                 ->select(['loi_id', 'vendor_id', 'file_path', 'file_name', 'file_size', 'approval_status', 'review_date', 'reviewed_by'])
                 ->first();
 

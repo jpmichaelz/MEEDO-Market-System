@@ -62,15 +62,22 @@ function ShowBill() {
     const tenantEmail = auth.user.email;
     const stall = bill.rental?.stall;
 
-    const formatCurrency = (amount: number | string) => {
+    const billAmount = Number(bill.amount ?? (bill as any).amount_due ?? 0);
+
+    const formatCurrency = (amount?: number | string | null) => {
+        const num = Number(amount);
+        if (isNaN(num)) return '₱0.00';
         return new Intl.NumberFormat('en-PH', {
             style: 'currency',
             currency: 'PHP',
-        }).format(Number(amount));
+        }).format(num);
     };
 
-    const formatDate = (dateString: string) => {
-        return new Date(dateString).toLocaleDateString('en-US', {
+    const formatDate = (dateString?: string | null) => {
+        if (!dateString) return '—';
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) return '—';
+        return date.toLocaleDateString('en-US', {
             month: 'long',
             day: 'numeric',
             year: 'numeric',
@@ -84,7 +91,7 @@ function ShowBill() {
     );
 
     // Calculate remaining balance
-    const remainingBalance = Math.max(0, Number(bill.amount) - totalPayments);
+    const remainingBalance = Math.max(0, billAmount - totalPayments);
 
     const getStatusBadge = (status: string) => {
         const s = status.toLowerCase();
@@ -216,7 +223,11 @@ function ShowBill() {
                                 <div>
                                     <span className="font-semibold text-slate-500 block text-[10px] uppercase">Billing Period</span>
                                     <span className="font-bold">
-                                        {formatDate(bill.billing_period_start)} — {formatDate(bill.billing_period_end)}
+                                        {bill.billing_period_start && bill.billing_period_end && formatDate(bill.billing_period_start) !== '—' && formatDate(bill.billing_period_end) !== '—'
+                                            ? `${formatDate(bill.billing_period_start)} — ${formatDate(bill.billing_period_end)}`
+                                            : bill.due_date
+                                              ? `Due ${formatDate(bill.due_date)}`
+                                              : 'Monthly Rent'}
                                     </span>
                                 </div>
                             </div>
@@ -255,7 +266,7 @@ function ShowBill() {
                                             </td>
                                             <td className="p-3 text-right font-medium">Monthly</td>
                                             <td className="p-3 text-right font-semibold text-slate-900 dark:text-white">
-                                                {formatCurrency(bill.amount)}
+                                                {formatCurrency(billAmount)}
                                             </td>
                                         </tr>
                                         {/* Financial Summary Lines */}
@@ -264,7 +275,7 @@ function ShowBill() {
                                                 Total Invoice Cost
                                             </td>
                                             <td className="p-3 text-right font-semibold text-slate-850 dark:text-white">
-                                                {formatCurrency(bill.amount)}
+                                                {formatCurrency(billAmount)}
                                             </td>
                                         </tr>
                                         <tr className="bg-emerald-50/30 dark:bg-emerald-950/10 text-emerald-700 dark:text-emerald-400 font-medium">

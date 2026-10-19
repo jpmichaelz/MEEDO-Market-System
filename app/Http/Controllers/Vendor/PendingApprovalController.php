@@ -17,6 +17,7 @@ class PendingApprovalController extends Controller
         $loi = null;
         if ($vendor) {
             $loiRecord = LetterOfIntent::where('vendor_id', $vendor->vendor_id)
+                ->where('approval_status', '!=', 'cancelled')
                 ->latest('loi_id')
                 ->first();
 

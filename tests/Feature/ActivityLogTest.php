@@ -72,11 +72,11 @@ test('head can clear activity logs', function () {
     $response = $this->actingAs($head)
         ->postJson(route('activity-logs.clear'), ['months' => 6]);
 
-    $response->assertOk()
-        ->assertJsonStructure(['message']);
+    $response->assertForbidden()
+        ->assertJsonStructure(['error']);
 });
 
-test('authorized users can permanently delete all logs', function () {
+test('audit logs cannot be permanently deleted by authorized users', function () {
     $head = User::factory()->create(['role' => UserRole::HEAD]);
 
     ActivityLog::create([
@@ -88,13 +88,13 @@ test('authorized users can permanently delete all logs', function () {
     $response = $this->actingAs($head)
         ->postJson(route('activity-logs.clear'), ['all' => true]);
 
-    $response->assertOk()
-        ->assertJsonStructure(['message']);
+    $response->assertForbidden()
+        ->assertJsonStructure(['error']);
 
-    expect(ActivityLog::count())->toBe(0);
+    expect(ActivityLog::count())->toBeGreaterThan(0);
 });
 
-test('authorized users can permanently delete a single log entry', function () {
+test('individual log entry cannot be deleted by authorized users', function () {
     $supervisor = User::factory()->create(['role' => UserRole::SUPERVISOR]);
 
     $log = ActivityLog::create([
@@ -106,10 +106,10 @@ test('authorized users can permanently delete a single log entry', function () {
     $response = $this->actingAs($supervisor)
         ->postJson(route('activity-logs.clear'), ['log_id' => $log->id]);
 
-    $response->assertOk()
-        ->assertJsonStructure(['message']);
+    $response->assertForbidden()
+        ->assertJsonStructure(['error']);
 
-    expect(ActivityLog::find($log->id))->toBeNull();
+    expect(ActivityLog::find($log->id))->not->toBeNull();
 });
 
 test('unauthorized users cannot clear logs', function () {

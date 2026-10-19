@@ -2,14 +2,15 @@
 
 namespace Tests\Feature\MarketSupervisor;
 
+use App\Models\LetterOfIntent;
 use App\Models\RentalPayment;
 use App\Models\Stall;
 use App\Models\StallRental;
 use App\Models\User;
 use App\Models\Vendor;
-use Carbon\Carbon;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -102,7 +103,7 @@ class WalkInImportTest extends TestCase
         $response->assertRedirect();
 
         // Vendor is created
-        $vendor = \App\Models\Vendor::where('email', 'late.vendor@example.com')->first();
+        $vendor = Vendor::where('email', 'late.vendor@example.com')->first();
         $this->assertNotNull($vendor);
 
         // Occupied stall is NOT overwritten or reserved
@@ -147,10 +148,10 @@ class WalkInImportTest extends TestCase
 
         $response->assertRedirect();
 
-        $vendor = \App\Models\Vendor::where('email', 'duration.vendor@example.com')->first();
+        $vendor = Vendor::where('email', 'duration.vendor@example.com')->first();
         $this->assertNotNull($vendor);
 
-        $rental = \App\Models\StallRental::where('vendor_id', $vendor->vendor_id)->first();
+        $rental = StallRental::where('vendor_id', $vendor->vendor_id)->first();
         $this->assertNotNull($rental);
         $this->assertEquals(1500.00, (float) $rental->monthly_rent);
         // 12 months * 1500 = 18000
@@ -227,13 +228,13 @@ class WalkInImportTest extends TestCase
 
         $response->assertRedirect();
 
-        $vendor = \App\Models\Vendor::where('email', 'approved.direct@example.com')->first();
+        $vendor = Vendor::where('email', 'approved.direct@example.com')->first();
         $this->assertNotNull($vendor);
         $this->assertEquals('approved', $vendor->approval_status);
         $this->assertNull($vendor->loi_required_by);
 
         // Assert LetterOfIntent record created as approved
-        $loi = \App\Models\LetterOfIntent::where('vendor_id', $vendor->vendor_id)->first();
+        $loi = LetterOfIntent::where('vendor_id', $vendor->vendor_id)->first();
         $this->assertNotNull($loi);
         $this->assertEquals('approved', $loi->approval_status);
 
@@ -280,7 +281,7 @@ class WalkInImportTest extends TestCase
         ]);
 
         $token = 'test-cache-token-123';
-        \Illuminate\Support\Facades\Cache::put("walkin_import_{$token}", [
+        Cache::put("walkin_import_{$token}", [
             [
                 'email' => 'cached.vendor@example.com',
                 'first_name' => 'Cached',
@@ -297,7 +298,7 @@ class WalkInImportTest extends TestCase
 
         $response->assertRedirect();
         $this->assertDatabaseHas('vendors', ['email' => 'cached.vendor@example.com']);
-        $this->assertNull(\Illuminate\Support\Facades\Cache::get("walkin_import_{$token}"));
+        $this->assertNull(Cache::get("walkin_import_{$token}"));
     }
 
     public function test_supervisor_can_download_failed_rows_csv_using_import_token()
@@ -307,7 +308,7 @@ class WalkInImportTest extends TestCase
         ]);
 
         $token = 'failed-rows-token-456';
-        \Illuminate\Support\Facades\Cache::put("walkin_import_failed_{$token}", [
+        Cache::put("walkin_import_failed_{$token}", [
             [
                 'row' => 2,
                 'name' => 'Invalid Vendor',

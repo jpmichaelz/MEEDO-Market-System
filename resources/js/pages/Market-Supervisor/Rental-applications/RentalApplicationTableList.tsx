@@ -481,6 +481,7 @@ export default function RentalApplicationTableList({
                                     <Button
                                         variant="ghost"
                                         size="icon"
+                                        aria-label={`View application details for ${app.vendor?.first_name || ''} ${app.vendor?.last_name || ''}`}
                                         className="h-8 w-8 rounded-lg text-slate-600 dark:text-slate-300 hover:text-blue-600 hover:bg-blue-50 dark:hover:text-blue-300 dark:hover:bg-blue-950/50 transition-all duration-150 cursor-pointer active:scale-95"
                                         onClick={() =>
                                             handleViewApplication(app)
@@ -501,6 +502,7 @@ export default function RentalApplicationTableList({
                                         <Button
                                             variant="ghost"
                                             size="icon"
+                                            aria-label={`Reject application for ${app.vendor?.first_name || ''} ${app.vendor?.last_name || ''}`}
                                             className="h-8 w-8 rounded-lg text-slate-500 dark:text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:text-rose-400 dark:hover:bg-rose-950/50 transition-all duration-150 cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
                                             onClick={() =>
                                                 handleRejectApplication(app)

@@ -31,6 +31,7 @@ function ManageUsers() {
     const urlParams = new URLSearchParams(window.location.search);
     const initialRole = urlParams.get('role') || '';
 
+    const [allUsers, setAllUsers] = useState<User[]>(initialUsers);
     const [filters, setFilters] = useState<Filters>({
         search: '',
         role: initialRole,
@@ -71,6 +72,9 @@ function ManageUsers() {
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             const data: PaginatedUsers = await response.json();
             setUsers(data.data);
+            if (!filters.search && !filters.role && !filters.supervisor_id) {
+                setAllUsers(data.data);
+            }
             setCurrentPage(1);
         } catch (err) {
             console.error('Failed to load users:', err);
@@ -81,7 +85,10 @@ function ManageUsers() {
     }, [filters]);
 
     useEffect(() => {
-        fetchFilteredUsers();
+        const timer = setTimeout(() => {
+            fetchFilteredUsers();
+        }, 250);
+        return () => clearTimeout(timer);
     }, [filters, fetchFilteredUsers]);
 
     const updateFilter = (key: keyof Filters, value: string) => {
@@ -161,7 +168,7 @@ function ManageUsers() {
                 <div className="mx-auto max-w-[1600px] space-y-3">
                     {/* Summary Metric Cards */}
                     <ManageUsersMetrics
-                        users={users}
+                        users={allUsers}
                         activeRole={filters.role}
                         onSelectRole={(role) => updateFilter('role', role)}
                     />
@@ -288,6 +295,7 @@ function ManageUsers() {
                 }}
                 onSuccess={(deletedId) => {
                     setUsers((prevUsers) => prevUsers.filter((u) => u.user_id !== deletedId));
+                    setAllUsers((prevUsers) => prevUsers.filter((u) => u.user_id !== deletedId));
                 }}
             />
         </>

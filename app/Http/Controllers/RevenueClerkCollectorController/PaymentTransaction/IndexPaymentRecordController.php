@@ -94,9 +94,12 @@ class IndexPaymentRecordController extends Controller
                 ? "Monthly rental (Paid in advance until {$advanceCoveredUntil})"
                 : $this->describePaymentType($effectiveTransactionType);
 
-            $totalBilled = (float) $rental->rentalBills->sum('amount_due');
-            $totalPaidBills = (float) $rental->rentalBills->sum('amount_paid');
-            $rowTotalAmount = $totalBilled > 0 ? $totalBilled : (float) ($rp->amount + $balance);
+            $rowAmount = (float) $rp->amount;
+
+            // Target bill for this payment transaction (if payment is applied to a specific bill)
+            $targetBill = $rp->bill ?? $rp->allocations->first(fn ($a) => $a->bill !== null)?->bill;
+            $rowTotalAmount = $targetBill ? (float) $targetBill->amount_due : $rowAmount;
+            $rowBillBalance = $targetBill ? (float) $targetBill->calculateRemainingBalance() : 0.0;
 
             $paymentRows[] = [
                 // Use payment_id as the unique row key (prefixed to avoid collision with rental-based rows)
@@ -118,11 +121,11 @@ class IndexPaymentRecordController extends Controller
                 'intendedStartDate' => $rental->intended_start_date?->toDateString() ?? null,
                 'securityDepositDueAt' => null,
                 'daysRemaining' => null,
-                'amount' => (float) $rp->amount,
-                'paymentAmount' => (float) $rp->amount,
+                'amount' => $rowAmount,
+                'paymentAmount' => $rowAmount,
                 'totalAmount' => $rowTotalAmount,
-                'amountPaid' => $totalPaidBills > 0 ? $totalPaidBills : (float) $rp->amount,
-                'balance' => $balance,
+                'amountPaid' => $rowAmount,
+                'balance' => $paymentStatus === 'partial' ? $rowBillBalance : $balance,
                 'overdueBalance' => $overdueBalance,
                 'currentMonthBalance' => 0,
                 'unpaidBills' => [],
@@ -176,7 +179,7 @@ class IndexPaymentRecordController extends Controller
 
         $totalCompletedAmount = array_sum(
             array_map(
-                fn ($row) => (! $row['isVoided'] && $row['status'] === 'completed') ? $row['amountPaid'] : 0,
+                fn ($row) => (! $row['isVoided'] && in_array($row['status'], ['completed', 'advance', 'partial'], true)) ? (float) ($row['paymentAmount'] ?? $row['amount']) : 0,
                 $paymentRows
             )
         );
