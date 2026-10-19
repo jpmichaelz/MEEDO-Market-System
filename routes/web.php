@@ -279,6 +279,9 @@ Route::middleware(['auth', 'role:market_supervisor'])->prefix('market-supervisor
     Route::post('walk-in/import', [WalkInController::class, 'import'])->name('walk-in.import');
     Route::post('walk-in/confirm', [WalkInController::class, 'confirmImport'])->name('walk-in.confirm');
     Route::post('walk-in/register', [WalkInController::class, 'registerSingle'])->name('walk-in.register');
+    Route::get('walk-in/export-credentials', [WalkInController::class, 'exportCredentials'])->name('walk-in.export-credentials');
+    Route::get('walk-in/export-failed/{token}', [WalkInController::class, 'exportFailedRows'])->name('walk-in.export-failed');
+    Route::post('walk-in/rollback', [WalkInController::class, 'rollbackBatch'])->name('walk-in.rollback');
 
     // Contract Termination
     Route::get('contract-terminations', [ContractTerminationController::class, 'index'])->name('contract-terminations.index');

@@ -46,6 +46,7 @@ export default function ImportWalkIn({
     onValidated,
 }: ImportWalkInProps) {
     const [file, setFile] = useState<File | null>(null);
+    const [allPaperLoiVerified, setAllPaperLoiVerified] = useState(false);
     const [isDragging, setIsDragging] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
     const [isDownloadingTemplate, setIsDownloadingTemplate] = useState<'xlsx' | 'csv' | null>(null);
@@ -142,6 +143,9 @@ export default function ImportWalkIn({
 
         const formData = new FormData();
         formData.append('file', file);
+        if (allPaperLoiVerified) {
+            formData.append('all_paper_loi_verified', '1');
+        }
 
         setIsUploading(true);
 
@@ -182,8 +186,8 @@ export default function ImportWalkIn({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="overflow-hidden border-none bg-white p-0 shadow-2xl ring-1 ring-black/5 sm:max-w-[480px] dark:bg-[#111827] dark:ring-white/10">
-                <div className="relative overflow-hidden">
+            <DialogContent className="flex max-h-[85vh] w-[95vw] sm:max-w-[500px] flex-col gap-0 overflow-hidden rounded-2xl border-none bg-white p-0 shadow-2xl ring-1 ring-black/5 dark:bg-[#111827] dark:ring-white/10">
+                <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
                     {/* Glowing Accent Orbs */}
                     <div className="pointer-events-none absolute -top-20 -right-20 h-48 w-48 rounded-full bg-blue-500/15 blur-3xl" />
                     <div className="pointer-events-none absolute -bottom-20 -left-20 h-48 w-48 rounded-full bg-indigo-500/15 blur-3xl" />
@@ -228,32 +232,33 @@ export default function ImportWalkIn({
                         </div>
                     )}
 
-                    <div className="relative space-y-5 p-6">
-                        {/* Header */}
-                        <DialogHeader className="space-y-2 text-left">
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-3">
-                                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/25">
-                                        <FileUp className="h-5 w-5" />
-                                    </div>
-                                    <div>
-                                        <DialogTitle className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
-                                            Import Vendors List
-                                        </DialogTitle>
-                                        <DialogDescription className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                                            Bulk add walk-in vendor records
-                                        </DialogDescription>
-                                    </div>
+                    {/* Header - Pinned at top */}
+                    <DialogHeader className="shrink-0 border-b border-slate-100 bg-white/90 px-6 py-4 text-left dark:border-slate-800/80 dark:bg-[#111827]/90">
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/25">
+                                    <FileUp className="h-5 w-5" />
                                 </div>
-                                <Badge
-                                    variant="outline"
-                                    className="border-blue-500/20 bg-blue-500/5 px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400"
-                                >
-                                    CSV / XLSX
-                                </Badge>
+                                <div>
+                                    <DialogTitle className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
+                                        Import Vendors List
+                                    </DialogTitle>
+                                    <DialogDescription className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                                        Bulk add walk-in vendor records
+                                    </DialogDescription>
+                                </div>
                             </div>
-                        </DialogHeader>
+                            <Badge
+                                variant="outline"
+                                className="border-blue-500/20 bg-blue-500/5 px-2.5 py-1 text-[10px] font-bold text-blue-600 dark:text-blue-400"
+                            >
+                                CSV / XLSX
+                            </Badge>
+                        </div>
+                    </DialogHeader>
 
+                    {/* Scrollable Form Content */}
+                    <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4 space-y-4">
                         {/* File Upload Zone */}
                         <div className="space-y-4">
                             {!file ? (
@@ -345,6 +350,24 @@ export default function ImportWalkIn({
                                     </Button>
                                 </div>
                             )}
+
+                            {/* Global Physical LOI Verified Option */}
+                            <label className="flex items-start gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-50/50 p-3 cursor-pointer transition-colors hover:bg-emerald-50/80 dark:border-emerald-500/20 dark:bg-emerald-950/20 dark:hover:bg-emerald-950/30">
+                                <input
+                                    type="checkbox"
+                                    checked={allPaperLoiVerified}
+                                    onChange={(e) => setAllPaperLoiVerified(e.target.checked)}
+                                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 dark:border-slate-700 dark:bg-slate-900"
+                                />
+                                <div className="text-left">
+                                    <span className="text-xs font-bold text-emerald-900 dark:text-emerald-200">
+                                        Physical Paper LOI submitted for all records
+                                    </span>
+                                    <p className="text-[11px] text-emerald-700/90 dark:text-emerald-400/90 leading-relaxed">
+                                        Vendors will be marked approved immediately without the 7-day digital LOI deadline. Individual rows can also specify &quot;Yes&quot; in the spreadsheet column.
+                                    </p>
+                                </div>
+                            </label>
 
                             {/* Download Sample Template Bar */}
                             <div className="flex items-center justify-between gap-3 rounded-2xl border border-blue-200/80 bg-blue-50/70 p-3 dark:border-blue-900/50 dark:bg-blue-950/30">

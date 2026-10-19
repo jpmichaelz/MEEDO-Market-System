@@ -3,21 +3,26 @@
 namespace App\Http\Controllers\MarketSupervisor\VendorManagement\WalkIn;
 
 use App\Exports\MarketStateExport;
+use App\Exports\VendorCredentialsExport;
+use App\Exports\WalkInFailedRowsExport;
 use App\Exports\WalkInSampleSheetExport;
 use App\Exports\WalkInTemplateExport;
 use App\Http\Controllers\Controller;
 use App\Imports\WalkInVendorsImport;
 use App\Models\LetterOfIntent;
 use App\Models\RentalApplication;
+use App\Models\RentalPayment;
 use App\Models\Stall;
 use App\Models\StallRental;
 use App\Models\User;
 use App\Models\Vendor;
+use App\Services\ActivityLogger;
 use App\Services\VendorQrCodeService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -129,7 +134,8 @@ class WalkInController extends Controller
                 $firstName = trim($row['new_vendor_first_name'] ?? $row['first_name'] ?? '');
                 $middleName = trim($row['new_vendor_middle_name'] ?? $row['middle_name'] ?? '');
                 $lastName = trim($row['new_vendor_last_name'] ?? $row['last_name'] ?? '');
-                $contactNumber = trim($row['new_vendor_contact_number'] ?? $row['contact_number'] ?? '00000000000');
+                $rawContactNumber = trim($row['new_vendor_contact_number'] ?? $row['contact_number'] ?? '');
+                $contactNumber = $this->sanitizePhilippinePhone($rawContactNumber) ?? ($rawContactNumber ?: '00000000000');
                 $address = trim($row['new_vendor_address'] ?? $row['address'] ?? '');
                 $stallRaw = trim($row['stall_id'] ?? $row['stall_number'] ?? $row['stall'] ?? '');
 
@@ -147,46 +153,69 @@ class WalkInController extends Controller
 
                 $vendorName = trim(preg_replace('/\s+/', ' ', "$firstName $middleName $lastName")) ?: 'Unknown Vendor';
 
-                // 1. Validate Email (Required for Vendor table)
-                if (empty($email) || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                // Check physical LOI status
+                $paperLoiRaw = strtolower(trim((string) ($row['paper_loi_verified'] ?? $row['physical_loi_submitted'] ?? $row['loi_verified'] ?? '')));
+                $paperLoiVerified = in_array($paperLoiRaw, ['yes', 'true', '1', 'y']) || $request->boolean('all_paper_loi_verified');
+
+                // 1. Validate Email (Optional for walk-ins; auto-generates internal ID if empty)
+                if (! empty($email)) {
+                    if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                        $failedRecords[] = [
+                            'row' => $rowNum,
+                            'name' => $vendorName,
+                            'email' => $email,
+                            'stall' => $stallRaw ?: 'None',
+                            'reason' => "The provided email '{$email}' has an invalid format.",
+                            'raw_row' => $row,
+                        ];
+
+                        continue;
+                    }
+
+                    // Check duplicate email within the uploaded file
+                    if (in_array($email, $fileEmails)) {
+                        $failedRecords[] = [
+                            'row' => $rowNum,
+                            'name' => $vendorName,
+                            'email' => $email,
+                            'stall' => $stallRaw ?: 'None',
+                            'reason' => 'Email is duplicated within the uploaded file.',
+                            'raw_row' => $row,
+                        ];
+
+                        continue;
+                    }
+
+                    // Check existing email in DB
+                    if (Vendor::where('email', $email)->exists()) {
+                        $failedRecords[] = [
+                            'row' => $rowNum,
+                            'name' => $vendorName,
+                            'email' => $email,
+                            'stall' => $stallRaw ?: 'None',
+                            'reason' => "Email '{$email}' already exists in the system.",
+                            'raw_row' => $row,
+                        ];
+
+                        continue;
+                    }
+
+                    $fileEmails[] = $email;
+                }
+
+                // 1b. Validate Contact Number format if provided
+                if (! empty($rawContactNumber) && ! $this->sanitizePhilippinePhone($rawContactNumber)) {
                     $failedRecords[] = [
                         'row' => $rowNum,
                         'name' => $vendorName,
-                        'email' => $email ?: 'N/A',
+                        'email' => $email ?: 'Auto-generated ID',
                         'stall' => $stallRaw ?: 'None',
-                        'reason' => 'A valid email address is required.',
+                        'reason' => "Contact number '{$rawContactNumber}' is invalid. Please provide an 11-digit Philippine mobile number (e.g. 09171234567).",
+                        'raw_row' => $row,
                     ];
 
                     continue;
                 }
-
-                // 2. Check for duplicate email within the uploaded file
-                if (in_array($email, $fileEmails)) {
-                    $failedRecords[] = [
-                        'row' => $rowNum,
-                        'name' => $vendorName,
-                        'email' => $email,
-                        'stall' => $stallRaw ?: 'None',
-                        'reason' => 'Email is duplicated within the uploaded file.',
-                    ];
-
-                    continue;
-                }
-
-                // 3. Check existing email in DB
-                if (Vendor::where('email', $email)->exists()) {
-                    $failedRecords[] = [
-                        'row' => $rowNum,
-                        'name' => $vendorName,
-                        'email' => $email,
-                        'stall' => $stallRaw ?: 'None',
-                        'reason' => "Email '{$email}' already exists in the system.",
-                    ];
-
-                    continue;
-                }
-
-                $fileEmails[] = $email;
 
                 // 4. Validate Stall if provided
                 $stallObj = null;
@@ -199,6 +228,7 @@ class WalkInController extends Controller
                             'email' => $email,
                             'stall' => $stallRaw,
                             'reason' => "Stall ID/Number '{$stallRaw}' does not exist.",
+                            'raw_row' => $row,
                         ];
 
                         continue;
@@ -211,6 +241,7 @@ class WalkInController extends Controller
                             'email' => $email,
                             'stall' => $stallObj->stall_number ?: $stallRaw,
                             'reason' => "Stall '{$stallObj->stall_number}' is already {$stallObj->status}.",
+                            'raw_row' => $row,
                         ];
 
                         continue;
@@ -223,6 +254,7 @@ class WalkInController extends Controller
                             'email' => $email,
                             'stall' => $stallObj->stall_number ?: $stallRaw,
                             'reason' => "Stall '{$stallObj->stall_number}' is already assigned to another vendor in this import file.",
+                            'raw_row' => $row,
                         ];
 
                         continue;
@@ -234,10 +266,12 @@ class WalkInController extends Controller
                 $successfulRecords[] = [
                     'row' => $rowNum,
                     'name' => $vendorName,
-                    'email' => $email,
+                    'email' => $email ?: 'Auto-generated (No email)',
+                    'contact_number' => $contactNumber ?: 'None',
                     'stall' => $stallObj
                         ? ($stallObj->stall_number ?: $stallObj->stall_id)
                         : 'None',
+                    'loi_status' => $paperLoiVerified ? 'Verified (Physical LOI)' : 'Pending (7-day upload)',
                 ];
 
                 $validatedRows[] = [
@@ -253,11 +287,23 @@ class WalkInController extends Controller
                     'application_status' => $applicationStatus,
                     'application_submitted_at' => $applicationSubmittedAt,
                     'application_reviewed_at' => $applicationReviewedAt,
+                    'paper_loi_verified' => $paperLoiVerified,
                 ];
+            }
+
+            $importToken = (string) Str::uuid();
+
+            // Cache validated rows for confirmation (2 hours)
+            Cache::put("walkin_import_{$importToken}", $validatedRows, now()->addHours(2));
+
+            // Cache failed rows for remediation export (2 hours)
+            if (! empty($failedRecords)) {
+                Cache::put("walkin_import_failed_{$importToken}", $failedRecords, now()->addHours(2));
             }
 
             session([
                 'walkin_import_preview' => $validatedRows,
+                'walkin_import_token' => $importToken,
             ]);
 
             $importResult = [
@@ -266,6 +312,7 @@ class WalkInController extends Controller
                 'failed_count' => count($failedRecords),
                 'successful_records' => $successfulRecords,
                 'failed_records' => $failedRecords,
+                'import_token' => $importToken,
             ];
 
             // Return JSON directly for AJAX (fetch) requests so the frontend
@@ -288,33 +335,48 @@ class WalkInController extends Controller
         }
     }
 
-    public function confirmImport()
+    public function confirmImport(Request $request)
     {
-        $rows = session('walkin_import_preview', []);
+        $token = $request->input('import_token') ?? session('walkin_import_token');
+        $rows = [];
+        if ($token) {
+            $rows = Cache::get("walkin_import_{$token}", []);
+        }
+        if (empty($rows)) {
+            $rows = session('walkin_import_preview', []);
+        }
 
         if (empty($rows)) {
-            return back()->with('error', 'No import data found.');
+            return back()->with('error', 'No import data found or session expired. Please re-upload your spreadsheet.');
         }
 
         DB::beginTransaction();
 
         try {
+            $importedCount = 0;
+            $skippedStallsCount = 0;
+            $importedCredentials = [];
+            $importTime = now();
+
+            // Pre-fetch existing usernames to eliminate repeated DB queries during bulk generation
+            $existingUsernames = User::pluck('username')->flip()->toArray();
 
             foreach ($rows as $row) {
 
                 $baseUsername = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $row['first_name'].$row['last_name']));
 
                 if (empty($baseUsername)) {
-                    $baseUsername = explode('@', $row['email'])[0] ?? 'vendor';
+                    $baseUsername = ! empty($row['email']) ? explode('@', $row['email'])[0] : 'vendor';
                 }
 
                 $username = $baseUsername;
                 $counter = 1;
 
-                while (User::where('username', $username)->exists()) {
+                while (isset($existingUsernames[$username])) {
                     $username = $baseUsername.$counter;
                     $counter++;
                 }
+                $existingUsernames[$username] = true;
 
                 $user = User::create([
                     'username' => $username,
@@ -324,9 +386,16 @@ class WalkInController extends Controller
                     'must_change_password' => true,
                 ]);
 
+                // Assign email or fallback internal local identifier
+                $vendorEmail = ! empty($row['email'])
+                    ? $row['email']
+                    : "vendor_{$username}@balingasag-market.local";
+
+                $paperLoiVerified = (bool) ($row['paper_loi_verified'] ?? false);
+
                 $vendor = Vendor::create([
                     'user_id' => $user->user_id,
-                    'email' => $row['email'],
+                    'email' => $vendorEmail,
                     'first_name' => $row['first_name'],
                     'middle_name' => $row['middle_name'] ?? null,
                     'last_name' => $row['last_name'],
@@ -334,60 +403,129 @@ class WalkInController extends Controller
                     'address' => $row['address'],
                     'supervisor_id' => Auth::id(),
                     'account_status' => 'active',
-                    'approval_status' => 'pending',
+                    'approval_status' => $paperLoiVerified ? 'approved' : 'pending',
                     'record_source' => 'walk_in_digital',
-                    'loi_required_by' => now()->addDays(7),
-                    'imported_at' => now(),
+                    'loi_required_by' => $paperLoiVerified ? null : now()->addDays(7),
+                    'imported_at' => $importTime,
                     'imported_by' => Auth::id(),
                 ]);
 
                 // Ensure QR code is generated for the walk-in vendor
                 app(VendorQrCodeService::class)->ensureQrCode($vendor);
 
-                if ($row['stall_id']) {
-
-                    $stall = Stall::find($row['stall_id']);
-
-                    // Parse dates from import, use defaults if not provided
-                    $submittedAt = ! empty($row['application_submitted_at']) ? Carbon::parse($row['application_submitted_at']) : now();
-                    $reviewedAt = ! empty($row['application_reviewed_at']) ? Carbon::parse($row['application_reviewed_at']) : now();
-                    $startDate = ! empty($row['rental_start_date']) ? Carbon::parse($row['rental_start_date']) : now();
-                    $endDate = ! empty($row['rental_end_date']) ? Carbon::parse($row['rental_end_date']) : now()->addYear();
-
-                    $rentalApplication = RentalApplication::create([
+                // If physical paper LOI is verified, create an approved LOI record
+                if ($paperLoiVerified) {
+                    LetterOfIntent::create([
                         'vendor_id' => $vendor->vendor_id,
-                        'stall_id' => $stall->stall_id,
-                        'application_status' => 'pending',
-                        'record_source' => 'walk_in_digital',
-                        'submitted_at' => $submittedAt,
-                        'reviewed_at' => $reviewedAt,
-                        'reviewed_by' => Auth::id(),
-                        'notes' => 'Imported via walk-in vendor CSV/XLSX file upload',
-                    ]);
-
-                    StallRental::create([
-                        'vendor_id' => $vendor->vendor_id,
-                        'stall_id' => $stall->stall_id,
-                        'application_id' => $rentalApplication->application_id,
-                        'start_date' => $startDate,
-                        'end_date' => $endDate,
-                        'rental_status' => 'pending',
-                        'record_source' => 'walk_in_digital',
-                        'monthly_rent' => $stall->rental_rate,
-                        'total_amount' => $stall->rental_rate,
-                    ]);
-
-                    $stall->update([
-                        'status' => 'reserved',
+                        'file_path' => 'physical_loi_on_file',
+                        'file_name' => 'Physical Paper LOI (Verified in Office)',
+                        'file_size' => 0,
+                        'approval_status' => 'approved',
                     ]);
                 }
+
+                $assignedStall = null;
+
+                if (! empty($row['stall_id'])) {
+                    // Pessimistic lock on stall to ensure atomic reservation and prevent race condition
+                    $stall = Stall::where('stall_id', $row['stall_id'])
+                        ->lockForUpdate()
+                        ->first();
+
+                    if (! $stall || in_array($stall->status, ['occupied', 'reserved'])) {
+                        $skippedStallsCount++;
+                        Log::warning('Stall became unavailable during walk-in import confirmation', [
+                            'stall_id' => $row['stall_id'],
+                            'stall_status' => $stall?->status,
+                            'vendor_id' => $vendor->vendor_id,
+                        ]);
+                    } else {
+                        $assignedStall = $stall;
+
+                        // Parse dates from import, use defaults if not provided
+                        $submittedAt = ! empty($row['application_submitted_at']) ? Carbon::parse($row['application_submitted_at']) : now();
+                        $reviewedAt = ! empty($row['application_reviewed_at']) ? Carbon::parse($row['application_reviewed_at']) : now();
+                        $startDate = ! empty($row['rental_start_date']) ? Carbon::parse($row['rental_start_date']) : now();
+                        $endDate = ! empty($row['rental_end_date']) ? Carbon::parse($row['rental_end_date']) : now()->addYear();
+
+                        $durationMonths = max(1, $startDate->diffInMonths($endDate));
+                        $totalAmount = round((float) ($stall->rental_rate ?? 0) * $durationMonths, 2);
+
+                        $rentalApplication = RentalApplication::create([
+                            'vendor_id' => $vendor->vendor_id,
+                            'stall_id' => $stall->stall_id,
+                            'application_status' => $paperLoiVerified ? 'approved' : 'pending',
+                            'record_source' => 'walk_in_digital',
+                            'submitted_at' => $submittedAt,
+                            'reviewed_at' => $reviewedAt,
+                            'reviewed_by' => Auth::id(),
+                            'notes' => 'Imported via walk-in vendor CSV/XLSX file upload',
+                        ]);
+
+                        StallRental::create([
+                            'vendor_id' => $vendor->vendor_id,
+                            'stall_id' => $stall->stall_id,
+                            'application_id' => $rentalApplication->application_id,
+                            'start_date' => $startDate,
+                            'end_date' => $endDate,
+                            'rental_status' => $paperLoiVerified ? 'active' : 'pending',
+                            'record_source' => 'walk_in_digital',
+                            'monthly_rent' => $stall->rental_rate,
+                            'total_amount' => $totalAmount,
+                        ]);
+
+                        $stall->update([
+                            'status' => $paperLoiVerified ? 'occupied' : 'reserved',
+                        ]);
+                    }
+                }
+
+                $importedCredentials[] = [
+                    'vendor_id' => $vendor->vendor_id,
+                    'full_name' => trim("{$vendor->first_name} {$vendor->last_name}"),
+                    'username' => $username,
+                    'default_password' => 'password12345',
+                    'stall' => $assignedStall ? ($assignedStall->stall_number ?: "Stall #{$assignedStall->stall_id}") : 'Unassigned',
+                    'contact_number' => $vendor->contact_number,
+                    'email' => $vendor->email,
+                    'approval_status' => $vendor->approval_status,
+                    'created_at' => now()->toDateTimeString(),
+                ];
+
+                $importedCount++;
             }
+
+            ActivityLogger::log(
+                action: 'bulk_import',
+                subjectType: Vendor::class,
+                subjectId: null,
+                description: "Bulk imported {$importedCount} walk-in vendors (Batch at {$importTime->toDateTimeString()}). {$skippedStallsCount} stall(s) skipped.",
+                user: Auth::user()
+            );
 
             DB::commit();
 
-            session()->forget('walkin_import_preview');
+            session()->forget(['walkin_import_preview', 'walkin_import_token']);
+            if ($token) {
+                Cache::forget("walkin_import_{$token}");
+            }
+            session(['last_imported_batch_timestamp' => $importTime->toDateTimeString()]);
+            session(['last_imported_credentials' => $importedCredentials]);
 
-            Inertia::flash('success', 'Walk-in vendors imported successfully.');
+            $successMsg = $skippedStallsCount > 0
+                ? "{$importedCount} walk-in vendors imported. Note: {$skippedStallsCount} stall(s) could not be reserved because they are no longer available."
+                : 'Walk-in vendors imported successfully.';
+
+            Inertia::flash('success', $successMsg);
+            Inertia::flash('importedCredentials', $importedCredentials);
+
+            if (request()->wantsJson() || request()->ajax()) {
+                return response()->json([
+                    'message' => $successMsg,
+                    'importedCredentials' => $importedCredentials,
+                    'batch_timestamp' => $importTime->toDateTimeString(),
+                ]);
+            }
 
             return back();
         } catch (\Exception $e) {
@@ -402,6 +540,121 @@ class WalkInController extends Controller
     }
 
     /**
+     * Download CSV of credentials from the last successful import.
+     */
+    public function exportCredentials(Request $request): BinaryFileResponse|RedirectResponse
+    {
+        $credentials = session('last_imported_credentials', []);
+
+        if (empty($credentials)) {
+            return back()->with('error', 'No recent import credentials found to export.');
+        }
+
+        $fileName = 'walk_in_vendor_credentials_'.now()->format('Y-m-d_H-i-s');
+
+        return Excel::download(
+            new VendorCredentialsExport($credentials),
+            $fileName.'.csv',
+            \Maatwebsite\Excel\Excel::CSV
+        );
+    }
+
+    /**
+     * Download CSV of failed rows from an import session.
+     */
+    public function exportFailedRows(string $token): BinaryFileResponse|RedirectResponse
+    {
+        $records = Cache::get("walkin_import_failed_{$token}", []);
+
+        if (empty($records)) {
+            return back()->with('error', 'No failed records found for this import session, or the session has expired.');
+        }
+
+        $fileName = 'walk_in_failed_rows_'.now()->format('Y-m-d_H-i-s');
+
+        return Excel::download(
+            new WalkInFailedRowsExport($records),
+            $fileName.'.csv',
+            \Maatwebsite\Excel\Excel::CSV
+        );
+    }
+
+    /**
+     * Rollback a bulk import batch, freeing stalls and removing accounts.
+     */
+    public function rollbackBatch(Request $request): RedirectResponse
+    {
+        $timestampInput = $request->input('imported_at') ?? session('last_imported_batch_timestamp');
+
+        if (empty($timestampInput)) {
+            return back()->with('error', 'No import batch timestamp specified to rollback.');
+        }
+
+        $batchTimestamp = Carbon::parse($timestampInput)->toDateTimeString();
+
+        $vendors = Vendor::where('imported_by', Auth::id())
+            ->where('imported_at', $batchTimestamp)
+            ->get();
+
+        if ($vendors->isEmpty()) {
+            return back()->with('error', 'No vendors found for this import batch timestamp.');
+        }
+
+        $vendorIds = $vendors->pluck('vendor_id');
+        $userIds = $vendors->pluck('user_id')->filter();
+
+        $stallRentals = StallRental::whereIn('vendor_id', $vendorIds)->get();
+        $rentalIds = $stallRentals->pluck('rental_id');
+        $stallIds = $stallRentals->pluck('stall_id')->filter()->unique();
+
+        // Check if any active payments exist on these rentals
+        if (RentalPayment::whereIn('rental_id', $rentalIds)->whereNull('voided_at')->exists()) {
+            return back()->with('error', 'Cannot rollback import: payments have already been collected for vendors in this batch.');
+        }
+
+        DB::beginTransaction();
+
+        try {
+            foreach ($stallRentals as $rental) {
+                $rental->forceDelete();
+            }
+
+            foreach ($stallIds as $stallId) {
+                $hasOtherActiveRental = StallRental::where('stall_id', $stallId)
+                    ->whereIn('rental_status', ['active', 'pending'])
+                    ->exists();
+
+                if (! $hasOtherActiveRental) {
+                    Stall::where('stall_id', $stallId)->update(['status' => 'available']);
+                }
+            }
+
+            RentalApplication::whereIn('vendor_id', $vendorIds)->forceDelete();
+            LetterOfIntent::whereIn('vendor_id', $vendorIds)->forceDelete();
+            Vendor::whereIn('vendor_id', $vendorIds)->forceDelete();
+            User::whereIn('user_id', $userIds)->forceDelete();
+
+            ActivityLogger::log(
+                action: 'bulk_import_rollback',
+                subjectType: Vendor::class,
+                subjectId: null,
+                description: "Rolled back walk-in import batch from {$batchTimestamp} ({$vendors->count()} vendors removed).",
+                user: Auth::user()
+            );
+
+            DB::commit();
+
+            session()->forget(['last_imported_batch_timestamp', 'last_imported_credentials']);
+
+            return back()->with('success', "Import batch from {$batchTimestamp} rolled back successfully ({$vendors->count()} vendors removed).");
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            return back()->with('error', 'Rollback failed: '.$e->getMessage());
+        }
+    }
+
+    /**
      * Register a single walk-in vendor.
      */
     public function registerSingle(Request $request): RedirectResponse
@@ -410,18 +663,27 @@ class WalkInController extends Controller
             'first_name' => 'required|string|max:100',
             'middle_name' => 'nullable|string|max:100',
             'last_name' => 'required|string|max:100',
-            'email' => 'required|email|max:255|unique:vendors,email',
-            'contact_number' => 'required|string|regex:/^[0-9+() -]+$/|max:20',
+            'email' => 'nullable|email|max:255|unique:vendors,email',
+            'contact_number' => 'required|string|max:20',
             'address' => 'required|string|max:255',
             'loi_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
+            'paper_loi_verified' => 'nullable|boolean',
         ]);
+
+        $sanitizedPhone = $this->sanitizePhilippinePhone($validated['contact_number']);
+        if (! $sanitizedPhone) {
+            return back()->withErrors([
+                'contact_number' => 'Please provide a valid 11-digit Philippine contact number (e.g. 09171234567).',
+            ])->withInput();
+        }
+        $validated['contact_number'] = $sanitizedPhone;
 
         try {
             DB::beginTransaction();
 
             $baseUsername = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $validated['first_name'].$validated['last_name']));
             if (empty($baseUsername)) {
-                $baseUsername = explode('@', $validated['email'])[0] ?? 'vendor';
+                $baseUsername = ! empty($validated['email']) ? explode('@', $validated['email'])[0] : 'vendor';
             }
 
             $username = $baseUsername;
@@ -439,9 +701,15 @@ class WalkInController extends Controller
                 'must_change_password' => true,
             ]);
 
+            $vendorEmail = ! empty($validated['email'])
+                ? $validated['email']
+                : "vendor_{$username}@balingasag-market.local";
+
+            $paperLoiVerified = $request->boolean('paper_loi_verified');
+
             $vendor = Vendor::create([
                 'user_id' => $user->user_id,
-                'email' => $validated['email'],
+                'email' => $vendorEmail,
                 'first_name' => $validated['first_name'],
                 'middle_name' => $validated['middle_name'] ?? null,
                 'last_name' => $validated['last_name'],
@@ -449,18 +717,25 @@ class WalkInController extends Controller
                 'address' => $validated['address'],
                 'supervisor_id' => Auth::id(),
                 'account_status' => 'active',
-                'approval_status' => 'pending',
+                'approval_status' => $paperLoiVerified ? 'approved' : 'pending',
                 'record_source' => 'walk_in_digital',
-                'loi_required_by' => now()->addDays(7),
+                'loi_required_by' => $paperLoiVerified ? null : now()->addDays(7),
                 'imported_at' => now(),
                 'imported_by' => Auth::id(),
             ]);
 
             app(VendorQrCodeService::class)->ensureQrCode($vendor);
 
-            if ($request->hasFile('loi_file')) {
+            if ($paperLoiVerified) {
+                LetterOfIntent::create([
+                    'vendor_id' => $vendor->vendor_id,
+                    'file_path' => 'physical_loi_on_file',
+                    'file_name' => 'Physical Paper LOI (Verified in Office)',
+                    'file_size' => 0,
+                    'approval_status' => 'approved',
+                ]);
+            } elseif ($request->hasFile('loi_file')) {
                 $file = $request->file('loi_file');
-                // Use a UUID filename to prevent path-traversal and client-name disclosure.
                 $safeExtension = $file->extension() ?: 'jpg';
                 $filePath = $file->storeAs(
                     'letter-of-intent',
@@ -471,7 +746,7 @@ class WalkInController extends Controller
                 LetterOfIntent::create([
                     'vendor_id' => $vendor->vendor_id,
                     'file_path' => $filePath,
-                    'file_name' => basename($file->getClientOriginalName()), // strip any path component
+                    'file_name' => basename($file->getClientOriginalName()),
                     'file_size' => $file->getSize(),
                     'approval_status' => 'pending',
                 ]);
@@ -479,7 +754,8 @@ class WalkInController extends Controller
 
             DB::commit();
 
-            Inertia::flash('success', "Walk-in vendor {$validated['first_name']} {$validated['last_name']} registered successfully. Username: {$username}");
+            $statusText = $paperLoiVerified ? 'Approved immediately (Paper LOI verified)' : 'Pending (7-day LOI submission)';
+            Inertia::flash('success', "Walk-in vendor {$validated['first_name']} {$validated['last_name']} registered successfully ({$statusText}). Username: {$username}");
 
             return back();
         } catch (\Exception $e) {
@@ -491,5 +767,39 @@ class WalkInController extends Controller
 
             return back()->with('error', 'Failed to register walk-in vendor: '.$e->getMessage());
         }
+    }
+
+    /**
+     * Normalize and sanitize Philippine mobile numbers.
+     * Converts formats like '09171234567', '639171234567', '9171234567',
+     * '0917-123-4567', or scientific notation '9.17123E+09' to '09XXXXXXXXX'.
+     */
+    protected function sanitizePhilippinePhone(?string $input): ?string
+    {
+        if (empty($input)) {
+            return null;
+        }
+
+        $raw = trim((string) $input);
+
+        // Handle scientific notation from spreadsheet (e.g. 9.17123E+09)
+        if (stripos($raw, 'E+') !== false && is_numeric($raw)) {
+            $raw = sprintf('%.0f', (float) $raw);
+        }
+
+        // Remove all non-numeric characters
+        $cleaned = preg_replace('/[^0-9]/', '', $raw);
+
+        // 639XXXXXXXXX (12 digits) -> 09XXXXXXXXX
+        if (str_starts_with($cleaned, '63') && strlen($cleaned) === 12) {
+            $cleaned = '0'.substr($cleaned, 2);
+        }
+
+        // 9XXXXXXXXX (10 digits, missing leading zero) -> 09XXXXXXXXX
+        if (strlen($cleaned) === 10 && str_starts_with($cleaned, '9')) {
+            $cleaned = '0'.$cleaned;
+        }
+
+        return preg_match('/^09[0-9]{9}$/', $cleaned) ? $cleaned : null;
     }
 }

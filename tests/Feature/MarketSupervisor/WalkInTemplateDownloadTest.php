@@ -85,6 +85,7 @@ test('walk-in template export contains sample collection and available stalls', 
         'stall_number',
         'rental_start_date',
         'rental_end_date',
+        'paper_loi_verified',
     ]);
     expect($sampleSheet->headings())->toEqual([
         'first_name',
@@ -96,5 +97,6 @@ test('walk-in template export contains sample collection and available stalls', 
         'stall_number',
         'rental_start_date',
         'rental_end_date',
+        'paper_loi_verified',
     ]);
 });

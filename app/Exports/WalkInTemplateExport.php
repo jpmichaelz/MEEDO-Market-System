@@ -45,17 +45,19 @@ class WalkInSampleSheetExport implements FromCollection, ShouldAutoSize, WithHea
                 'stall_number' => 'A-01',
                 'rental_start_date' => now()->toDateString(),
                 'rental_end_date' => now()->addYear()->toDateString(),
+                'paper_loi_verified' => 'Yes',
             ],
             [
                 'first_name' => 'Maria',
                 'middle_name' => 'Clara',
                 'last_name' => 'Santos',
-                'email' => 'maria.santos@example.com',
+                'email' => '', // optional, can be left blank
                 'contact_number' => '09189876543',
                 'address' => 'Hermano, Balingasag, Misamis Oriental',
                 'stall_number' => 'B-02',
                 'rental_start_date' => now()->toDateString(),
                 'rental_end_date' => now()->addYear()->toDateString(),
+                'paper_loi_verified' => 'No',
             ],
         ]);
     }
@@ -72,6 +74,7 @@ class WalkInSampleSheetExport implements FromCollection, ShouldAutoSize, WithHea
             'stall_number',
             'rental_start_date',
             'rental_end_date',
+            'paper_loi_verified',
         ];
     }
 

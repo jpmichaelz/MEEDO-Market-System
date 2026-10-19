@@ -2,8 +2,12 @@
 
 namespace Tests\Feature\MarketSupervisor;
 
+use App\Models\RentalPayment;
 use App\Models\Stall;
+use App\Models\StallRental;
 use App\Models\User;
+use App\Models\Vendor;
+use Carbon\Carbon;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -59,5 +63,421 @@ class WalkInImportTest extends TestCase
 
         // Verify stall is reserved (not occupied yet)
         $this->assertEquals('reserved', $stall->fresh()->status);
+
+        // Verify consolidated activity log recorded
+        $this->assertDatabaseHas('activity_logs', [
+            'action' => 'bulk_import',
+            'user_id' => $supervisor->user_id,
+        ]);
+    }
+
+    public function test_walk_in_import_skips_stall_if_it_becomes_unavailable_before_confirmation()
+    {
+        $this->withoutMiddleware(ValidateCsrfToken::class);
+
+        $supervisor = User::factory()->create([
+            'role' => 'market_supervisor',
+        ]);
+
+        $occupiedStall = Stall::factory()->create([
+            'stall_number' => 'OCC-99',
+            'status' => 'occupied',
+        ]);
+
+        session([
+            'walkin_import_preview' => [
+                [
+                    'email' => 'late.vendor@example.com',
+                    'first_name' => 'Late',
+                    'last_name' => 'Comer',
+                    'contact_number' => '09123456789',
+                    'address' => '456 Market St',
+                    'stall_id' => $occupiedStall->stall_id,
+                ],
+            ],
+        ]);
+
+        $response = $this->actingAs($supervisor)->post(route('market-supervisor.walk-in.confirm'));
+
+        $response->assertRedirect();
+
+        // Vendor is created
+        $vendor = \App\Models\Vendor::where('email', 'late.vendor@example.com')->first();
+        $this->assertNotNull($vendor);
+
+        // Occupied stall is NOT overwritten or reserved
+        $this->assertEquals('occupied', $occupiedStall->fresh()->status);
+
+        // No StallRental was created for this vendor
+        $this->assertDatabaseMissing('stall_rentals', [
+            'vendor_id' => $vendor->vendor_id,
+        ]);
+    }
+
+    public function test_walk_in_import_calculates_total_amount_based_on_lease_duration()
+    {
+        $this->withoutMiddleware(ValidateCsrfToken::class);
+
+        $supervisor = User::factory()->create([
+            'role' => 'market_supervisor',
+        ]);
+
+        $stall = Stall::factory()->create([
+            'stall_number' => 'RATE-01',
+            'status' => 'available',
+            'rental_rate' => 1500.00,
+        ]);
+
+        session([
+            'walkin_import_preview' => [
+                [
+                    'email' => 'duration.vendor@example.com',
+                    'first_name' => 'Duration',
+                    'last_name' => 'Tester',
+                    'contact_number' => '09123456789',
+                    'address' => '789 Market St',
+                    'stall_id' => $stall->stall_id,
+                    'rental_start_date' => '2026-01-01',
+                    'rental_end_date' => '2027-01-01', // 12 months
+                ],
+            ],
+        ]);
+
+        $response = $this->actingAs($supervisor)->post(route('market-supervisor.walk-in.confirm'));
+
+        $response->assertRedirect();
+
+        $vendor = \App\Models\Vendor::where('email', 'duration.vendor@example.com')->first();
+        $this->assertNotNull($vendor);
+
+        $rental = \App\Models\StallRental::where('vendor_id', $vendor->vendor_id)->first();
+        $this->assertNotNull($rental);
+        $this->assertEquals(1500.00, (float) $rental->monthly_rent);
+        // 12 months * 1500 = 18000
+        $this->assertEquals(18000.00, (float) $rental->total_amount);
+    }
+
+    public function test_walk_in_import_supports_vendors_without_email_and_generates_fallback_email()
+    {
+        $this->withoutMiddleware(ValidateCsrfToken::class);
+
+        $supervisor = User::factory()->create([
+            'role' => 'market_supervisor',
+        ]);
+
+        session([
+            'walkin_import_preview' => [
+                [
+                    'email' => '', // Vendor has no email
+                    'first_name' => 'Tatay',
+                    'last_name' => 'Digong',
+                    'contact_number' => '09171234567',
+                    'address' => 'Poblacion Market',
+                    'stall_id' => null,
+                ],
+            ],
+        ]);
+
+        $response = $this->actingAs($supervisor)->post(route('market-supervisor.walk-in.confirm'));
+
+        $response->assertRedirect();
+
+        $user = User::where('username', 'tataydigong')->first();
+        $this->assertNotNull($user);
+
+        $vendor = $user->vendor;
+        $this->assertNotNull($vendor);
+        $this->assertEquals('vendor_tataydigong@balingasag-market.local', $vendor->email);
+
+        // Assert credentials were stored in session for distribution
+        $creds = session('last_imported_credentials');
+        $this->assertNotEmpty($creds);
+        $this->assertEquals('Tatay Digong', $creds[0]['full_name']);
+        $this->assertEquals('tataydigong', $creds[0]['username']);
+    }
+
+    public function test_walk_in_import_with_paper_loi_verified_sets_approved_status_and_creates_loi_record()
+    {
+        $this->withoutMiddleware(ValidateCsrfToken::class);
+
+        $supervisor = User::factory()->create([
+            'role' => 'market_supervisor',
+        ]);
+
+        $stall = Stall::factory()->create([
+            'stall_number' => 'APP-01',
+            'status' => 'available',
+        ]);
+
+        session([
+            'walkin_import_preview' => [
+                [
+                    'email' => 'approved.direct@example.com',
+                    'first_name' => 'Approved',
+                    'last_name' => 'Vendor',
+                    'contact_number' => '09171234567',
+                    'address' => 'Market Square',
+                    'stall_id' => $stall->stall_id,
+                    'paper_loi_verified' => true,
+                ],
+            ],
+        ]);
+
+        $response = $this->actingAs($supervisor)->post(route('market-supervisor.walk-in.confirm'));
+
+        $response->assertRedirect();
+
+        $vendor = \App\Models\Vendor::where('email', 'approved.direct@example.com')->first();
+        $this->assertNotNull($vendor);
+        $this->assertEquals('approved', $vendor->approval_status);
+        $this->assertNull($vendor->loi_required_by);
+
+        // Assert LetterOfIntent record created as approved
+        $loi = \App\Models\LetterOfIntent::where('vendor_id', $vendor->vendor_id)->first();
+        $this->assertNotNull($loi);
+        $this->assertEquals('approved', $loi->approval_status);
+
+        // Stall marked occupied because rental is active
+        $this->assertEquals('occupied', $stall->fresh()->status);
+    }
+
+    public function test_supervisor_can_export_credentials_csv_after_import()
+    {
+        $supervisor = User::factory()->create([
+            'role' => 'market_supervisor',
+        ]);
+
+        session([
+            'last_imported_credentials' => [
+                [
+                    'vendor_id' => 1,
+                    'full_name' => 'Juan Dela Cruz',
+                    'username' => 'juandelacruz',
+                    'default_password' => 'password12345',
+                    'stall' => 'Stall A-01',
+                    'contact_number' => '09171234567',
+                    'email' => 'juan@example.com',
+                    'approval_status' => 'approved',
+                    'created_at' => now()->toDateTimeString(),
+                ],
+            ],
+        ]);
+
+        $response = $this->actingAs($supervisor)->get(route('market-supervisor.walk-in.export-credentials'));
+
+        $response->assertSuccessful();
+        $this->assertTrue(
+            str_contains((string) $response->headers->get('content-disposition'), 'walk_in_vendor_credentials_')
+        );
+    }
+
+    public function test_walk_in_import_can_confirm_using_cached_token()
+    {
+        $this->withoutMiddleware(ValidateCsrfToken::class);
+
+        $supervisor = User::factory()->create([
+            'role' => 'market_supervisor',
+        ]);
+
+        $token = 'test-cache-token-123';
+        \Illuminate\Support\Facades\Cache::put("walkin_import_{$token}", [
+            [
+                'email' => 'cached.vendor@example.com',
+                'first_name' => 'Cached',
+                'last_name' => 'User',
+                'contact_number' => '09123456789',
+                'address' => '789 Market St',
+                'stall_id' => null,
+            ],
+        ], now()->addHour());
+
+        $response = $this->actingAs($supervisor)->post(route('market-supervisor.walk-in.confirm'), [
+            'import_token' => $token,
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('vendors', ['email' => 'cached.vendor@example.com']);
+        $this->assertNull(\Illuminate\Support\Facades\Cache::get("walkin_import_{$token}"));
+    }
+
+    public function test_supervisor_can_download_failed_rows_csv_using_import_token()
+    {
+        $supervisor = User::factory()->create([
+            'role' => 'market_supervisor',
+        ]);
+
+        $token = 'failed-rows-token-456';
+        \Illuminate\Support\Facades\Cache::put("walkin_import_failed_{$token}", [
+            [
+                'row' => 2,
+                'name' => 'Invalid Vendor',
+                'email' => 'invalid-email',
+                'stall' => 'Stall-99',
+                'reason' => 'Invalid email format',
+                'raw_row' => [
+                    'first_name' => 'Invalid',
+                    'last_name' => 'Vendor',
+                    'email' => 'invalid-email',
+                    'contact_number' => '09123456789',
+                    'address' => 'Test Address',
+                    'stall_number' => 'Stall-99',
+                ],
+            ],
+        ], now()->addHour());
+
+        $response = $this->actingAs($supervisor)->get(route('market-supervisor.walk-in.export-failed', ['token' => $token]));
+
+        $response->assertSuccessful();
+        $this->assertTrue(
+            str_contains((string) $response->headers->get('content-disposition'), 'walk_in_failed_rows_')
+        );
+    }
+
+    public function test_download_failed_rows_csv_returns_error_if_token_not_found()
+    {
+        $supervisor = User::factory()->create([
+            'role' => 'market_supervisor',
+        ]);
+
+        $response = $this->actingAs($supervisor)->get(route('market-supervisor.walk-in.export-failed', ['token' => 'non-existent-token']));
+
+        $response->assertRedirect();
+        $response->assertSessionHas('error');
+    }
+
+    public function test_supervisor_can_rollback_recent_import_batch()
+    {
+        $this->withoutMiddleware(ValidateCsrfToken::class);
+
+        $supervisor = User::factory()->create([
+            'role' => 'market_supervisor',
+        ]);
+
+        $stall = Stall::factory()->create([
+            'stall_number' => 'ROLL-01',
+            'status' => 'available',
+        ]);
+
+        $batchTime = now()->subMinutes(10)->toDateTimeString();
+
+        $user = User::factory()->create([
+            'role' => 'vendor',
+            'username' => 'rollbackvendor',
+        ]);
+
+        $vendor = Vendor::create([
+            'user_id' => $user->user_id,
+            'first_name' => 'Rollback',
+            'last_name' => 'Target',
+            'email' => 'rollback@example.com',
+            'contact_number' => '09171234567',
+            'address' => 'Sample Address',
+            'supervisor_id' => $supervisor->user_id,
+            'approval_status' => 'approved',
+            'record_source' => 'walk_in_digital',
+            'imported_at' => $batchTime,
+            'imported_by' => $supervisor->user_id,
+        ]);
+
+        $rental = StallRental::create([
+            'vendor_id' => $vendor->vendor_id,
+            'stall_id' => $stall->stall_id,
+            'start_date' => now(),
+            'end_date' => now()->addYear(),
+            'rental_status' => 'active',
+            'monthly_rent' => 1000,
+            'total_amount' => 12000,
+        ]);
+
+        $stall->update(['status' => 'occupied']);
+
+        // Verify pre-conditions
+        $this->assertDatabaseHas('vendors', ['vendor_id' => $vendor->vendor_id]);
+        $this->assertEquals('occupied', $stall->fresh()->status);
+
+        // Execute rollback
+        $response = $this->actingAs($supervisor)->post(route('market-supervisor.walk-in.rollback'), [
+            'imported_at' => $batchTime,
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+
+        // Verify post-conditions
+        $this->assertDatabaseMissing('vendors', ['vendor_id' => $vendor->vendor_id]);
+        $this->assertDatabaseMissing('users', ['user_id' => $user->user_id]);
+        $this->assertDatabaseMissing('stall_rentals', ['rental_id' => $rental->rental_id]);
+        $this->assertEquals('available', $stall->fresh()->status);
+
+        // Verify activity log
+        $this->assertDatabaseHas('activity_logs', [
+            'action' => 'bulk_import_rollback',
+            'user_id' => $supervisor->user_id,
+        ]);
+    }
+
+    public function test_rollback_is_blocked_if_payments_have_been_recorded()
+    {
+        $this->withoutMiddleware(ValidateCsrfToken::class);
+
+        $supervisor = User::factory()->create([
+            'role' => 'market_supervisor',
+        ]);
+
+        $stall = Stall::factory()->create([
+            'stall_number' => 'PAY-01',
+            'status' => 'available',
+        ]);
+
+        $batchTime = now()->subMinutes(5)->toDateTimeString();
+
+        $user = User::factory()->create(['role' => 'vendor']);
+
+        $vendor = Vendor::create([
+            'user_id' => $user->user_id,
+            'first_name' => 'Paid',
+            'last_name' => 'Vendor',
+            'email' => 'paid@example.com',
+            'contact_number' => '09171234567',
+            'address' => 'Sample Address',
+            'supervisor_id' => $supervisor->user_id,
+            'imported_at' => $batchTime,
+            'imported_by' => $supervisor->user_id,
+        ]);
+
+        $rental = StallRental::create([
+            'vendor_id' => $vendor->vendor_id,
+            'stall_id' => $stall->stall_id,
+            'start_date' => now(),
+            'end_date' => now()->addYear(),
+            'rental_status' => 'active',
+            'monthly_rent' => 1000,
+            'total_amount' => 12000,
+        ]);
+
+        // Record a payment on this rental
+        RentalPayment::create([
+            'rental_id' => $rental->rental_id,
+            'payment_tracking_number' => 'TRK-TEST-999',
+            'or_number' => 'OR-999',
+            'amount' => 1000,
+            'payment_date' => now(),
+            'payment_method' => 'cash',
+            'payment_type' => 'monthly_rent',
+            'status' => 'completed',
+            'recorded_by' => $supervisor->user_id,
+        ]);
+
+        // Attempt rollback
+        $response = $this->actingAs($supervisor)->post(route('market-supervisor.walk-in.rollback'), [
+            'imported_at' => $batchTime,
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('error');
+
+        // Vendor and rental MUST remain intact
+        $this->assertDatabaseHas('vendors', ['vendor_id' => $vendor->vendor_id]);
+        $this->assertDatabaseHas('stall_rentals', ['rental_id' => $rental->rental_id]);
     }
 }

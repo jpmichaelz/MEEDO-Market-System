@@ -57,3 +57,76 @@ test('market supervisor walk-in registration rejects duplicate vendor email', fu
 
     $response->assertSessionHasErrors(['email']);
 });
+
+test('market supervisor walk-in registration normalizes contact numbers with country code or missing leading zero', function () {
+    $supervisor = User::factory()->create(['role' => 'market_supervisor']);
+
+    $response = $this->actingAs($supervisor)->post(route('market-supervisor.walk-in.register'), [
+        'first_name' => 'Maria',
+        'last_name' => 'Makiling',
+        'email' => 'maria.makiling@example.com',
+        'contact_number' => '639181234567', // 639... format
+        'address' => 'Barangay 3, Balingasag',
+    ]);
+
+    $response->assertSessionHasNoErrors();
+    $vendor = Vendor::where('email', 'maria.makiling@example.com')->first();
+    expect($vendor)->not->toBeNull();
+    expect($vendor->contact_number)->toBe('09181234567');
+});
+
+test('market supervisor walk-in registration rejects invalid contact numbers', function () {
+    $supervisor = User::factory()->create(['role' => 'market_supervisor']);
+
+    $response = $this->actingAs($supervisor)->post(route('market-supervisor.walk-in.register'), [
+        'first_name' => 'Invalid',
+        'last_name' => 'Phone',
+        'email' => 'invalid.phone@example.com',
+        'contact_number' => '12345',
+        'address' => 'Barangay 4, Balingasag',
+    ]);
+
+    $response->assertSessionHasErrors(['contact_number']);
+});
+
+test('market supervisor walk-in registration succeeds without email and generates fallback email', function () {
+    $supervisor = User::factory()->create(['role' => 'market_supervisor']);
+
+    $response = $this->actingAs($supervisor)->post(route('market-supervisor.walk-in.register'), [
+        'first_name' => 'Nanay',
+        'last_name' => 'Rosa',
+        'email' => '', // No email provided
+        'contact_number' => '09171112222',
+        'address' => 'Barangay 5, Balingasag',
+    ]);
+
+    $response->assertSessionHasNoErrors();
+    $user = User::where('username', 'nanayrosa')->first();
+    expect($user)->not->toBeNull();
+    expect($user->vendor)->not->toBeNull();
+    expect($user->vendor->email)->toBe('vendor_nanayrosa@balingasag-market.local');
+});
+
+test('market supervisor walk-in registration approves immediately when paper LOI verified is checked', function () {
+    $supervisor = User::factory()->create(['role' => 'market_supervisor']);
+
+    $response = $this->actingAs($supervisor)->post(route('market-supervisor.walk-in.register'), [
+        'first_name' => 'Cardo',
+        'last_name' => 'Dalisay',
+        'email' => 'cardo@example.com',
+        'contact_number' => '09173334444',
+        'address' => 'Barangay 6, Balingasag',
+        'paper_loi_verified' => true,
+    ]);
+
+    $response->assertSessionHasNoErrors();
+    $vendor = Vendor::where('email', 'cardo@example.com')->first();
+    expect($vendor)->not->toBeNull();
+    expect($vendor->approval_status)->toBe('approved');
+    expect($vendor->loi_required_by)->toBeNull();
+
+    $loi = \App\Models\LetterOfIntent::where('vendor_id', $vendor->vendor_id)->first();
+    expect($loi)->not->toBeNull();
+    expect($loi->approval_status)->toBe('approved');
+});
+

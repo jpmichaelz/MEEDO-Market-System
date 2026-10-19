@@ -83,6 +83,7 @@ export function RegisterWalkInVendorModal({
             contact_number: string;
             address: string;
             loi_file: File | null;
+            paper_loi_verified: boolean;
         }>({
             first_name: '',
             middle_name: '',
@@ -91,6 +92,7 @@ export function RegisterWalkInVendorModal({
             contact_number: '',
             address: '',
             loi_file: null,
+            paper_loi_verified: false,
         });
 
     // Cascading address calculation
@@ -581,8 +583,8 @@ export function RegisterWalkInVendorModal({
                                             className="text-[11px] font-semibold text-slate-700 dark:text-slate-300"
                                         >
                                             Email Address{' '}
-                                            <span className="text-red-500">
-                                                *
+                                            <span className="font-normal text-slate-400">
+                                                (Optional)
                                             </span>
                                         </Label>
                                         <div className="relative">
@@ -590,7 +592,7 @@ export function RegisterWalkInVendorModal({
                                             <Input
                                                 id="email"
                                                 type="email"
-                                                placeholder="vendor@example.com"
+                                                placeholder="vendor@example.com (or leave empty)"
                                                 value={data.email}
                                                 onChange={(e) =>
                                                     setData(
@@ -600,9 +602,11 @@ export function RegisterWalkInVendorModal({
                                                 }
                                                 className="h-8 rounded-lg border-slate-200 pl-8 text-xs transition-colors focus-visible:border-blue-500 focus-visible:ring-1 focus-visible:ring-blue-500/30 dark:border-slate-800 dark:bg-slate-900/60 dark:focus-visible:border-blue-500"
                                                 disabled={processing}
-                                                required
                                             />
                                         </div>
+                                        <p className="text-[9.5px] text-slate-400">
+                                            Leave empty if vendor has no email. A local login ID will be auto-generated.
+                                        </p>
                                         {errors.email && (
                                             <p className="text-[10px] font-medium text-red-500">
                                                 {errors.email}
@@ -723,13 +727,32 @@ export function RegisterWalkInVendorModal({
                                     </span>
                                 </div>
 
+                                <label className="flex items-start gap-2.5 rounded-lg border border-emerald-500/30 bg-emerald-50/50 p-2.5 cursor-pointer transition-colors hover:bg-emerald-50 dark:border-emerald-500/20 dark:bg-emerald-950/20 dark:hover:bg-emerald-950/30">
+                                    <input
+                                        type="checkbox"
+                                        checked={data.paper_loi_verified}
+                                        onChange={(e) =>
+                                            setData('paper_loi_verified', e.target.checked)
+                                        }
+                                        className="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 dark:border-slate-700 dark:bg-slate-900"
+                                    />
+                                    <div className="text-left">
+                                        <span className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
+                                            Signed Paper LOI Verified in Office
+                                        </span>
+                                        <p className="text-[10px] text-emerald-700/80 dark:text-emerald-400/80">
+                                            Vendor has submitted a physical signed Letter of Intent. Check to approve immediately without digital file upload.
+                                        </p>
+                                    </div>
+                                </label>
+
                                 <input
                                     ref={fileInputRef}
                                     type="file"
                                     accept=".pdf,.jpg,.jpeg,.png"
                                     className="hidden"
                                     onChange={handleFileChange}
-                                    disabled={processing}
+                                    disabled={processing || data.paper_loi_verified}
                                 />
 
                                 {!selectedFile ? (
