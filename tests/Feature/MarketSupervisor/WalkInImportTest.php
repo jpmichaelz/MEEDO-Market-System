@@ -464,7 +464,7 @@ class WalkInImportTest extends TestCase
             'amount' => 1000,
             'payment_date' => now(),
             'payment_method' => 'cash',
-            'payment_type' => 'monthly_rent',
+            'payment_type' => 'monthly_rental',
             'status' => 'completed',
             'recorded_by' => $supervisor->user_id,
         ]);

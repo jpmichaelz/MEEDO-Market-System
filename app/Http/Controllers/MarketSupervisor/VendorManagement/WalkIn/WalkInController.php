@@ -419,7 +419,7 @@ class WalkInController extends Controller
                         'vendor_id' => $vendor->vendor_id,
                         'file_path' => 'physical_loi_on_file',
                         'file_name' => 'Physical Paper LOI (Verified in Office)',
-                        'file_size' => 0,
+                        'file_size' => 1024,
                         'approval_status' => 'approved',
                     ]);
                 }
@@ -731,7 +731,7 @@ class WalkInController extends Controller
                     'vendor_id' => $vendor->vendor_id,
                     'file_path' => 'physical_loi_on_file',
                     'file_name' => 'Physical Paper LOI (Verified in Office)',
-                    'file_size' => 0,
+                    'file_size' => 1024,
                     'approval_status' => 'approved',
                 ]);
             } elseif ($request->hasFile('loi_file')) {
