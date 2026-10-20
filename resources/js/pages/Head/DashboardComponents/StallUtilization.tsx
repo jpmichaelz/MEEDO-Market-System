@@ -12,7 +12,8 @@ export default function StallUtilization({
     available,
 }: StallUtilizationProps) {
     const total = totalStalls ?? occupied + available;
-    const occupiedPercent = total > 0 ? Math.round((occupied / total) * 100) : 0;
+    const occupiedPercent =
+        total > 0 ? Math.round((occupied / total) * 100) : 0;
 
     const data = [
         { name: 'Occupied', value: occupied },
@@ -39,7 +40,9 @@ export default function StallUtilization({
             >
                 <div className="sr-only">
                     <p>
-                        Stall utilization: {occupiedPercent}% occupied ({occupied} occupied, {vacant} vacant out of {total} stalls).
+                        Stall utilization: {occupiedPercent}% occupied (
+                        {occupied} occupied, {available} vacant out of {total}{' '}
+                        stalls).
                     </p>
                 </div>
                 <ResponsiveContainer width="100%" height="100%">
