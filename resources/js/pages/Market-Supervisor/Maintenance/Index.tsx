@@ -13,7 +13,6 @@ import {
     ShieldAlert,
     Sparkles,
     User,
-    UserCheck,
     Wrench,
     X,
     XCircle,
@@ -361,6 +360,55 @@ function SupervisorMaintenanceIndex({ tickets, counts, staffList }: Props) {
                 return <Sparkles className="h-3.5 w-3.5 text-teal-500" />;
             default:
                 return <AlertCircle className="h-3.5 w-3.5 text-zinc-500" />;
+        }
+    };
+
+    const getCategoryBadge = (type: TicketIssueType) => {
+        switch (type) {
+            case 'electrical':
+                return (
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/80 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60">
+                        <Zap className="h-3 w-3 text-amber-500" /> Electrical
+                    </span>
+                );
+            case 'plumbing':
+                return (
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/80 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800/60">
+                        <Wrench className="h-3 w-3 text-blue-500" /> Plumbing
+                    </span>
+                );
+            case 'roof_leak':
+                return (
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/80 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800/60">
+                        <Layers className="h-3 w-3 text-indigo-500" /> Roof Leak
+                    </span>
+                );
+            case 'structural':
+                return (
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-stone-100 text-stone-700 border border-stone-200/80 dark:bg-stone-900/40 dark:text-stone-300 dark:border-stone-800/60">
+                        <Building2 className="h-3 w-3 text-stone-500" />{' '}
+                        Structural
+                    </span>
+                );
+            case 'pest_control':
+                return (
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-red-50 text-red-700 border border-red-200/80 dark:bg-red-950/40 dark:text-red-300 dark:border-red-800/60">
+                        <Flame className="h-3 w-3 text-red-500" /> Pest Control
+                    </span>
+                );
+            case 'cleanliness':
+                return (
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200/80 dark:bg-teal-950/40 dark:text-teal-300 dark:border-teal-800/60">
+                        <Sparkles className="h-3 w-3 text-teal-500" />{' '}
+                        Cleanliness
+                    </span>
+                );
+            default:
+                return (
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200/80 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700/60">
+                        <AlertCircle className="h-3 w-3 text-slate-500" /> Other
+                    </span>
+                );
         }
     };
 
@@ -825,280 +873,256 @@ function SupervisorMaintenanceIndex({ tickets, counts, staffList }: Props) {
                                     </div>
                                 </div>
                             </div>
-                            {/* Tickets Table */}
-                            <div className="overflow-hidden">
-                                <div className="overflow-x-auto">
-                                    <Table>
-                                        <TableHeader className="bg-slate-50/80 dark:bg-slate-900/60">
-                                            <TableRow className="border-slate-200/80 dark:border-slate-800">
-                                                <TableHead className="w-[130px] text-xs font-bold text-slate-700 dark:text-slate-300">
-                                                    Ticket #
-                                                </TableHead>
-                                                <TableHead className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                                                    Stall & Vendor
-                                                </TableHead>
-                                                <TableHead className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                                                    Issue Summary
-                                                </TableHead>
-                                                <TableHead className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                                                    Priority
-                                                </TableHead>
-                                                <TableHead className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                                                    Status
-                                                </TableHead>
-                                                <TableHead className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                                                    Assigned Staff
-                                                </TableHead>
-                                                <TableHead className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                                                    Reported Date
-                                                </TableHead>
-                                                <TableHead className="text-right text-xs font-bold text-slate-700 dark:text-slate-300">
-                                                    Action
-                                                </TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {paginatedTickets.length === 0 ? (
-                                                <TableRow>
-                                                    <TableCell
-                                                        colSpan={8}
-                                                        className="text-center py-12 text-slate-500 text-sm"
-                                                    >
-                                                        <div className="mx-auto w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800/60 flex items-center justify-center mb-2.5">
-                                                            <Wrench className="h-6 w-6 text-slate-400" />
-                                                        </div>
-                                                        No maintenance incident
-                                                        tickets found matching
-                                                        your query.
-                                                    </TableCell>
-                                                </TableRow>
-                                            ) : (
-                                                paginatedTickets.map(
-                                                    (ticket) => (
-                                                        <TableRow
-                                                            key={
-                                                                ticket.ticket_id
-                                                            }
-                                                            className="hover:bg-slate-50 dark:hover:bg-slate-850/60 transition-colors cursor-pointer border-slate-100 dark:border-slate-800/60"
-                                                            onClick={() =>
-                                                                openDrawer(
-                                                                    ticket,
-                                                                )
-                                                            }
-                                                        >
-                                                            <TableCell className="font-mono font-bold text-xs text-slate-900 dark:text-slate-100">
-                                                                {
-                                                                    ticket.ticket_number
-                                                                }
-                                                            </TableCell>
-
-                                                            <TableCell>
-                                                                <div className="flex flex-col">
-                                                                    <span className="font-semibold text-xs text-slate-900 dark:text-white">
-                                                                        Stall #
-                                                                        {ticket
-                                                                            .stall
-                                                                            ?.stall_number ||
-                                                                            'N/A'}
-                                                                    </span>
-                                                                    <span className="text-[11px] text-slate-500">
-                                                                        {
-                                                                            ticket
-                                                                                .vendor
-                                                                                ?.first_name
-                                                                        }{' '}
-                                                                        {
-                                                                            ticket
-                                                                                .vendor
-                                                                                ?.last_name
-                                                                        }
-                                                                    </span>
-                                                                </div>
-                                                            </TableCell>
-
-                                                            <TableCell className="max-w-[260px]">
-                                                                <div className="flex items-center gap-1.5 mb-0.5">
-                                                                    {getIssueIcon(
-                                                                        ticket.issue_type,
-                                                                    )}
-                                                                    <span className="text-xs font-semibold text-slate-900 dark:text-white truncate">
-                                                                        {
-                                                                            ticket.title
-                                                                        }
-                                                                    </span>
-                                                                </div>
-                                                                <p className="text-[11px] text-slate-500 truncate">
-                                                                    {
-                                                                        ticket.description
-                                                                    }
-                                                                </p>
-                                                            </TableCell>
-
-                                                            <TableCell>
-                                                                {getPriorityBadge(
-                                                                    ticket.priority,
-                                                                )}
-                                                            </TableCell>
-
-                                                            <TableCell>
-                                                                {getStatusBadge(
-                                                                    ticket.status,
-                                                                )}
-                                                            </TableCell>
-
-                                                            <TableCell>
-                                                                {ticket.assigned_staff ? (
-                                                                    <span className="text-xs text-slate-800 dark:text-slate-200 font-medium flex items-center gap-1">
-                                                                        <UserCheck className="h-3.5 w-3.5 text-blue-500" />
-                                                                        {
-                                                                            ticket
-                                                                                .assigned_staff
-                                                                                .first_name
-                                                                        }{' '}
-                                                                        {
-                                                                            ticket
-                                                                                .assigned_staff
-                                                                                .last_name
-                                                                        }
-                                                                    </span>
-                                                                ) : (
-                                                                    <span className="text-xs text-slate-400 italic">
-                                                                        Unassigned
-                                                                    </span>
-                                                                )}
-                                                            </TableCell>
-
-                                                            <TableCell className="text-xs text-slate-500 whitespace-nowrap">
-                                                                {new Date(
-                                                                    ticket.created_at,
-                                                                ).toLocaleDateString(
-                                                                    'en-US',
-                                                                    {
-                                                                        month: 'short',
-                                                                        day: 'numeric',
-                                                                        year: 'numeric',
-                                                                    },
-                                                                )}
-                                                            </TableCell>
-
-                                                            <TableCell
-                                                                className="text-right"
-                                                                onClick={(e) =>
-                                                                    e.stopPropagation()
-                                                                }
-                                                            >
-                                                                <Button
-                                                                    variant="ghost"
-                                                                    size="sm"
-                                                                    onClick={() =>
-                                                                        openDrawer(
-                                                                            ticket,
-                                                                        )
-                                                                    }
-                                                                    className="h-8 px-3 text-xs text-blue-600 dark:text-blue-400 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-xl font-semibold cursor-pointer"
-                                                                >
-                                                                    Manage
-                                                                </Button>
-                                                            </TableCell>
-                                                        </TableRow>
-                                                    ),
-                                                )
-                                            )}
-                                        </TableBody>
-                                    </Table>
-                                </div>
-
-                                {/* Pagination Controls */}
-                                {totalPages > 1 && (
-                                    <div className="flex items-center justify-between px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30">
-                                        <span className="text-xs text-slate-500">
-                                            Showing page {currentPage} of{' '}
-                                            {totalPages} (
-                                            {filteredTickets.length} total
-                                            tickets)
-                                        </span>
-                                        <div className="flex items-center gap-1">
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                disabled={currentPage <= 1}
-                                                onClick={() =>
-                                                    setCurrentPage((p) =>
-                                                        Math.max(1, p - 1),
-                                                    )
-                                                }
-                                                className="h-8 text-xs px-2.5 rounded-xl cursor-pointer disabled:opacity-50"
-                                            >
-                                                Previous
-                                            </Button>
-
-                                            {Array.from(
-                                                { length: totalPages },
-                                                (_, i) => i + 1,
-                                            )
-                                                .filter(
-                                                    (p) =>
-                                                        p === 1 ||
-                                                        p === totalPages ||
-                                                        Math.abs(
-                                                            p - currentPage,
-                                                        ) <= 1,
-                                                )
-                                                .map((p, idx, arr) => {
-                                                    const prev = arr[idx - 1];
-                                                    return (
-                                                        <React.Fragment key={p}>
-                                                            {prev &&
-                                                                p - prev >
-                                                                    1 && (
-                                                                    <span className="px-1 text-slate-400 text-xs">
-                                                                        ...
-                                                                    </span>
-                                                                )}
-                                                            <Button
-                                                                variant={
-                                                                    currentPage ===
-                                                                    p
-                                                                        ? 'default'
-                                                                        : 'outline'
-                                                                }
-                                                                size="sm"
-                                                                onClick={() =>
-                                                                    setCurrentPage(
-                                                                        p,
-                                                                    )
-                                                                }
-                                                                className={`h-8 text-xs px-2.5 rounded-xl cursor-pointer ${currentPage === p ? 'bg-blue-600 text-white' : ''}`}
-                                                            >
-                                                                {p}
-                                                            </Button>
-                                                        </React.Fragment>
-                                                    );
-                                                })}
-
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                disabled={
-                                                    currentPage >= totalPages
-                                                }
-                                                onClick={() =>
-                                                    setCurrentPage((p) =>
-                                                        Math.min(
-                                                            totalPages,
-                                                            p + 1,
-                                                        ),
-                                                    )
-                                                }
-                                                className="h-8 text-xs px-2.5 rounded-xl cursor-pointer disabled:opacity-50"
-                                            >
-                                                Next
-                                            </Button>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>{' '}
                         </div>
+
+                        {/* Tickets Table */}
+                        <div className="overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                            <Table className="w-full">
+                                <TableHeader className="bg-slate-50/80 dark:bg-slate-900/60">
+                                    <TableRow className="border-slate-200/80 dark:border-slate-800">
+                                        <TableHead className="w-[110px] text-xs font-bold text-slate-700 dark:text-slate-300">
+                                            Ticket #
+                                        </TableHead>
+                                        <TableHead className="w-[180px] text-xs font-bold text-slate-700 dark:text-slate-300">
+                                            Stall & Vendor
+                                        </TableHead>
+                                        <TableHead className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                                            Issue Summary
+                                        </TableHead>
+                                        <TableHead className="w-[130px] text-xs font-bold text-slate-700 dark:text-slate-300">
+                                            Status
+                                        </TableHead>
+                                        <TableHead className="w-[120px] text-xs font-bold text-slate-700 dark:text-slate-300">
+                                            Reported Date
+                                        </TableHead>
+                                        <TableHead className="text-right text-xs font-bold text-slate-700 dark:text-slate-300 w-[90px]">
+                                            Action
+                                        </TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {paginatedTickets.length === 0 ? (
+                                        <TableRow>
+                                            <TableCell
+                                                colSpan={6}
+                                                className="text-center py-12 text-slate-500 text-sm"
+                                            >
+                                                <div className="mx-auto w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800/60 flex items-center justify-center mb-2.5">
+                                                    <Wrench className="h-6 w-6 text-slate-400" />
+                                                </div>
+                                                No maintenance incident tickets
+                                                found matching your query.
+                                            </TableCell>
+                                        </TableRow>
+                                    ) : (
+                                        paginatedTickets.map((ticket) => (
+                                            <TableRow
+                                                key={ticket.ticket_id}
+                                                className="hover:bg-slate-50/80 dark:hover:bg-slate-850/60 transition-colors cursor-pointer border-slate-100 dark:border-slate-800/60 group"
+                                                onClick={() =>
+                                                    openDrawer(ticket)
+                                                }
+                                            >
+                                                <TableCell className="whitespace-nowrap font-mono font-medium text-xs text-slate-900 dark:text-slate-100">
+                                                    <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 text-[11px] font-semibold">
+                                                        {ticket.ticket_number}
+                                                    </span>
+                                                </TableCell>
+
+                                                <TableCell className="whitespace-nowrap">
+                                                    <div className="flex flex-col">
+                                                        <div className="flex items-center gap-1.5">
+                                                            <span className="font-semibold text-xs text-slate-900 dark:text-white">
+                                                                Stall #
+                                                                {ticket.stall
+                                                                    ?.stall_number ||
+                                                                    'N/A'}
+                                                            </span>
+                                                            {ticket.stall
+                                                                ?.establishment
+                                                                ?.name && (
+                                                                <span className="text-[10px] text-slate-400 dark:text-slate-500 font-normal">
+                                                                    (
+                                                                    {
+                                                                        ticket
+                                                                            .stall
+                                                                            .establishment
+                                                                            .name
+                                                                    }
+                                                                    )
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        <span className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                                                            <User className="w-3 h-3 text-slate-400 shrink-0" />
+                                                            {ticket.vendor
+                                                                ? `${ticket.vendor.first_name} ${ticket.vendor.last_name}`
+                                                                : 'Unregistered Vendor'}
+                                                        </span>
+                                                    </div>
+                                                </TableCell>
+
+                                                <TableCell>
+                                                    <div className="flex flex-col gap-1">
+                                                        <div className="flex items-center gap-1.5 flex-wrap">
+                                                            {getCategoryBadge(
+                                                                ticket.issue_type,
+                                                            )}
+                                                            {ticket.priority ===
+                                                                'urgent' && (
+                                                                <span className="inline-flex items-center gap-1 text-[9px] font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-800 px-1.5 py-0.2 rounded animate-pulse">
+                                                                    <ShieldAlert className="w-2.5 h-2.5 text-rose-600" />{' '}
+                                                                    Urgent
+                                                                </span>
+                                                            )}
+                                                            {ticket.photo_url && (
+                                                                <span className="inline-flex items-center gap-0.5 text-[9px] font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/60 px-1.5 py-0.2 rounded">
+                                                                    Photo
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        <span
+                                                            className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate block"
+                                                            title={ticket.title}
+                                                        >
+                                                            {ticket.title}
+                                                        </span>
+                                                    </div>
+                                                </TableCell>
+
+                                                <TableCell className="whitespace-nowrap">
+                                                    {getStatusBadge(
+                                                        ticket.status,
+                                                    )}
+                                                </TableCell>
+
+                                                <TableCell className="whitespace-nowrap">
+                                                    <div className="flex flex-col text-slate-500 dark:text-slate-400">
+                                                        <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                                            {new Date(
+                                                                ticket.created_at,
+                                                            ).toLocaleDateString(
+                                                                'en-US',
+                                                                {
+                                                                    month: 'short',
+                                                                    day: 'numeric',
+                                                                    year: 'numeric',
+                                                                },
+                                                            )}
+                                                        </span>
+                                                        <span className="text-[10px] text-slate-400 dark:text-slate-500">
+                                                            {new Date(
+                                                                ticket.created_at,
+                                                            ).toLocaleTimeString(
+                                                                'en-US',
+                                                                {
+                                                                    hour: 'numeric',
+                                                                    minute: '2-digit',
+                                                                },
+                                                            )}
+                                                        </span>
+                                                    </div>
+                                                </TableCell>
+
+                                                <TableCell
+                                                    className="text-right whitespace-nowrap"
+                                                    onClick={(e) =>
+                                                        e.stopPropagation()
+                                                    }
+                                                >
+                                                    <Button
+                                                        size="sm"
+                                                        onClick={() =>
+                                                            openDrawer(ticket)
+                                                        }
+                                                        className="h-7.5 px-3 text-xs font-semibold text-blue-700 dark:text-blue-300 bg-blue-50/90 dark:bg-blue-950/60 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 dark:hover:text-white border border-blue-200/80 dark:border-blue-800/80 hover:border-blue-600 shadow-2xs rounded-lg transition-all duration-200 cursor-pointer inline-flex items-center gap-1.5 group/btn"
+                                                    >
+                                                        <Wrench className="w-3 h-3 text-blue-600 dark:text-blue-400 group-hover/btn:text-white transition-colors" />
+                                                        <span>Manage</span>
+                                                    </Button>
+                                                </TableCell>
+                                            </TableRow>
+                                        ))
+                                    )}
+                                </TableBody>
+                            </Table>
+                        </div>
+
+                        {/* Pagination Controls */}
+                        {totalPages > 1 && (
+                            <div className="flex items-center justify-between px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30">
+                                <span className="text-xs text-slate-500">
+                                    Showing page {currentPage} of {totalPages} (
+                                    {filteredTickets.length} total tickets)
+                                </span>
+                                <div className="flex items-center gap-1">
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        disabled={currentPage <= 1}
+                                        onClick={() =>
+                                            setCurrentPage((p) =>
+                                                Math.max(1, p - 1),
+                                            )
+                                        }
+                                        className="h-8 text-xs px-2.5 rounded-xl cursor-pointer disabled:opacity-50"
+                                    >
+                                        Previous
+                                    </Button>
+
+                                    {Array.from(
+                                        { length: totalPages },
+                                        (_, i) => i + 1,
+                                    )
+                                        .filter(
+                                            (p) =>
+                                                p === 1 ||
+                                                p === totalPages ||
+                                                Math.abs(p - currentPage) <= 1,
+                                        )
+                                        .map((p, idx, arr) => {
+                                            const prev = arr[idx - 1];
+                                            return (
+                                                <React.Fragment key={p}>
+                                                    {prev && p - prev > 1 && (
+                                                        <span className="px-1 text-slate-400 text-xs">
+                                                            ...
+                                                        </span>
+                                                    )}
+                                                    <Button
+                                                        variant={
+                                                            currentPage === p
+                                                                ? 'default'
+                                                                : 'outline'
+                                                        }
+                                                        size="sm"
+                                                        onClick={() =>
+                                                            setCurrentPage(p)
+                                                        }
+                                                        className={`h-8 text-xs px-2.5 rounded-xl cursor-pointer ${currentPage === p ? 'bg-blue-600 text-white' : ''}`}
+                                                    >
+                                                        {p}
+                                                    </Button>
+                                                </React.Fragment>
+                                            );
+                                        })}
+
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        disabled={currentPage >= totalPages}
+                                        onClick={() =>
+                                            setCurrentPage((p) =>
+                                                Math.min(totalPages, p + 1),
+                                            )
+                                        }
+                                        className="h-8 text-xs px-2.5 rounded-xl cursor-pointer disabled:opacity-50"
+                                    >
+                                        Next
+                                    </Button>
+                                </div>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>

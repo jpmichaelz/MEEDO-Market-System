@@ -48,7 +48,9 @@ function MapContainer({
 }: MapContainerProps) {
     // Key forces TransformWrapper to remount (and reset zoom) when the map changes
     const mapKey = `${currentMap}-${initialScale}`;
-    const internalTransformRef = useRef<ReactZoomPanPinchContentRef | null>(null);
+    const internalTransformRef = useRef<ReactZoomPanPinchContentRef | null>(
+        null,
+    );
     const activeTransformRef = transformComponentRef || internalTransformRef;
 
     // Fetch SVG markup for inline rendering — eliminates the <object> cross-document event problem
@@ -65,12 +67,25 @@ function MapContainer({
         if (svgEl) {
             // Unwrap dummy draw.io layer wrappers (data-cell-id="0" and data-cell-id="1")
             ['1', '0'].forEach((layerId) => {
-                const layer = svgEl.querySelector(`[data-cell-id="${layerId}"]`);
+                const layer = svgEl.querySelector(
+                    `[data-cell-id="${layerId}"]`,
+                );
                 if (layer && layer.parentNode) {
                     while (layer.firstChild) {
                         layer.parentNode.insertBefore(layer.firstChild, layer);
                     }
                     layer.remove();
+                }
+            });
+
+            // Strip any remaining draw.io drop-shadow filters that cause drag lag
+            svgEl.querySelectorAll('*').forEach((node) => {
+                const el = node as HTMLElement;
+                if (
+                    el.style?.filter &&
+                    el.style.filter.includes('drop-shadow')
+                ) {
+                    el.style.filter = 'none';
                 }
             });
 
@@ -116,23 +131,37 @@ function MapContainer({
                                 overflow: 'hidden',
                             }}
                             contentStyle={{
-                                width: svgNaturalWidth ? `${svgNaturalWidth}px` : '100%',
-                                height: svgNaturalHeight ? `${svgNaturalHeight}px` : '100%',
+                                width: svgNaturalWidth
+                                    ? `${svgNaturalWidth}px`
+                                    : '100%',
+                                height: svgNaturalHeight
+                                    ? `${svgNaturalHeight}px`
+                                    : '100%',
                                 position: 'relative',
+                                willChange: 'transform',
+                                transform: 'translateZ(0)',
                             }}
                         >
                             {/* Inline SVG floor plan — events live in the parent DOM, RZPP pans natively */}
                             <div
                                 ref={svgContainerRef}
-                                className="select-none"
+                                className="select-none [&_svg_*]:[filter:none!important]"
                                 style={{
                                     display: 'block',
-                                    width: svgNaturalWidth ? `${svgNaturalWidth}px` : '100%',
-                                    height: svgNaturalHeight ? `${svgNaturalHeight}px` : '100%',
+                                    width: svgNaturalWidth
+                                        ? `${svgNaturalWidth}px`
+                                        : '100%',
+                                    height: svgNaturalHeight
+                                        ? `${svgNaturalHeight}px`
+                                        : '100%',
                                     cursor: isDrawerOpen ? 'default' : 'grab',
                                 }}
                                 // Inject fetched SVG markup directly
-                                dangerouslySetInnerHTML={svgMarkup ? { __html: svgMarkup } : undefined}
+                                dangerouslySetInnerHTML={
+                                    svgMarkup
+                                        ? { __html: svgMarkup }
+                                        : undefined
+                                }
                             />
 
                             {/* Loading placeholder while SVG fetches */}
